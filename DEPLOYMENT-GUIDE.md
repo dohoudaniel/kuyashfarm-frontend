@@ -150,6 +150,9 @@ where links spread on WhatsApp.
 | Variable | Value | Notes |
 |---|---|---|
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Google OAuth client ID | Blank is a working state — the Google button renders nothing at all rather than failing when pressed |
+| `NEXT_PUBLIC_SENTRY_DSN` | from a Sentry **Next.js** project | Error reporting is off while blank. A DSN is public by design (it can only *send* events), so `NEXT_PUBLIC_` is correct. §8.7 |
+| `NEXT_PUBLIC_SENTRY_ENVIRONMENT` | leave blank | Defaults to Vercel's own `production` / `preview`, so a broken preview is not reported as a production outage |
+| `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` | from Sentry | Uploads source maps at build time for readable stack traces. **The auth token is a secret:** no `NEXT_PUBLIC_` prefix, ever. `check:bundle` fails if it reaches client JS |
 
 ### 4.3 What must never go here
 
@@ -328,6 +331,41 @@ curl -sI https://kuyashfarmsmvp.vercel.app/admin | grep -i x-robots-tag
 # X-Robots-Tag: noindex, nofollow
 ```
 
+### 8.7 Confirm errors reach Sentry
+
+After setting `NEXT_PUBLIC_SENTRY_DSN` and redeploying, open the live site,
+then DevTools → Console:
+
+```js
+setTimeout(() => { throw new Error("Sentry check " + new Date().toISOString()) })
+```
+
+Network tab: a `POST` to **`/monitoring?o=…&p=…`** on the site's own domain,
+answering 200. The issue appears in Sentry within a minute.
+
+That request goes to `/monitoring`, not to `sentry.io`. Next rewrites the path to
+Sentry on the server. So the Content-Security-Policy needed no new host, and
+ad-blockers, which block `sentry.io`, don't hide errors from you. If you see a
+request going directly to `ingest.sentry.io` instead, the tunnel isn't
+configured.
+
+**What is sent, and what isn't.** Only errors: no performance tracing, and no
+session replay, which would record what customers type at checkout. Before an
+event leaves the browser, emails are masked to `a***@gmail.com`, and
+`token`, `uid`, `t` and `email` query parameters are replaced with `[redacted]`.
+That covers `/verify-email`, `/reset-password` and guest order links, whose
+URLs are credentials. This was checked in a real browser: an error thrown on
+`/verify-email?token=…` arrived at `/monitoring` without the token.
+
+Every error page now shows a short **reference** the customer can quote. It is
+the start of the Sentry event ID. When the error came from an API call, the
+event also carries the API's `request_id` tag, which finds that request's
+lines in the backend logs. See `kuyashfarm-backend/DEPLOYMENT-GUIDE.md` §15.3.
+
+The Sentry SDK adds about **37 KB** (gzipped) to first-load JavaScript, after
+its tracing and debug code are compiled out in `next.config.ts`. Without that
+it was 58 KB.
+
 ---
 
 ## 9. A custom domain
@@ -418,6 +456,9 @@ Two things to know:
 | Images 404 or 400 | Host not in `images.remotePatterns`. §11. |
 | Everything works on production, nothing works on a preview URL | Expected. §10. |
 | Build succeeds locally, fails on Vercel | Usually a case-sensitivity difference — macOS is case-insensitive, Vercel's builders are not. Check your import paths. |
+| Error pages show no reference, and Sentry is empty | `NEXT_PUBLIC_SENTRY_DSN` was not set **at build time** — like every `NEXT_PUBLIC_` variable it is inlined by the build. Set it, redeploy. §8.7. |
+| Sentry events show `environment: preview` for the live site | You are on a preview deployment URL, not the production domain. Correct. |
+| Stack traces in Sentry are minified | No source maps uploaded. Set `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` (build env only). |
 
 ### The build genuinely does need the API
 
@@ -587,4 +628,10 @@ In a browser
   [ ] Guest can add to basket
   [ ] Registration email arrives, link points at the Vercel domain
   [ ] /admin returns X-Robots-Tag: noindex
+
+Error reporting (§8.7)
+  [ ] NEXT_PUBLIC_SENTRY_DSN set, redeployed
+  [ ] Test error sent from the console arrived in Sentry
+  [ ] It went through /monitoring, not directly to sentry.io
+  [ ] SENTRY_AUTH_TOKEN (if used) has no NEXT_PUBLIC_ prefix
 ```

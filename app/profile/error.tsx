@@ -8,7 +8,8 @@
  */
 import Link from "next/link";
 
-import { useEffect } from "react";
+import { ErrorReference } from "@/components/ui/ErrorReference";
+import { useReportedError } from "@/lib/monitoring/report";
 import { UserCircle, RotateCcw } from "lucide-react";
 
 export default function ProfileError({
@@ -18,9 +19,8 @@ export default function ProfileError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
-  useEffect(() => {
-    console.error(error);
-  }, [error]);
+  // Reports to Sentry and returns something the visitor can quote.
+  const reference = useReportedError(error, "profile");
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-cream px-4 pt-20">
@@ -49,6 +49,7 @@ export default function ProfileError({
             Go home
           </Link>
         </div>
+        <ErrorReference reference={reference} />
       </div>
     </div>
   );

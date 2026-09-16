@@ -1,6 +1,7 @@
 import { networkInterfaces } from "node:os";
 
 import type { NextConfig } from "next";
+import { withSentryConfig } from "@sentry/nextjs";
 
 /**
  * Where `next/image` is allowed to load from.
@@ -123,6 +124,30 @@ function devOrigins(): string[] {
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: devOrigins(),
+
+  compiler: {
+    /*
+     * Compile Sentry's debug logging and tracing code out of every bundle.
+     *
+     * Measured, not assumed: adding the SDK took the homepage's first-load
+     * JavaScript from 266 KB to 325 KB gzipped — 22% more script for every
+     * visitor, most of them on mobile data. This site reports errors only
+     * (lib/monitoring/options.ts), so the tracing machinery is dead weight,
+     * and the debug branch only runs when `debug: true` is passed, which it
+     * never is.
+     *
+     * The SDK guards both behind these build-time flags. Sentry's own
+     * `bundleSizeOptimizations` option sets them under webpack only; Next 16
+     * builds with Turbopack, where `compiler.define` is what reaches them.
+     *
+     * If tracing is ever wanted, delete `__SENTRY_TRACING__` here first —
+     * otherwise setting a sample rate will silently record nothing.
+     */
+    define: {
+      __SENTRY_DEBUG__: false,
+      __SENTRY_TRACING__: false,
+    },
+  },
 
   images: {
     /*
@@ -315,4 +340,33 @@ function contentSecurityPolicy(): string {
   ].join("; ");
 }
 
-export default nextConfig;
+/**
+ * Sentry's build integration.
+ *
+ * **`tunnelRoute` is why the CSP above did not change.** The browser SDK posts
+ * events to `/monitoring` on this origin, which Next rewrites to Sentry's
+ * ingest host; `connect-src 'self'` already allows that. The alternative —
+ * adding `*.ingest.sentry.io` to `connect-src` — widens exactly the directive
+ * that stops injected script sending data to a third party, and ad-blockers
+ * drop direct Sentry requests anyway, which would hide errors from the
+ * visitors most likely to hit unusual ones. The rewrite only accepts numeric
+ * org and project IDs and a two-letter region, so it is not an open proxy.
+ *
+ * **Source maps upload only when `SENTRY_AUTH_TOKEN` is present.** Without it
+ * the build is unchanged and stack traces show minified names — still useful,
+ * not pretty. The token is a build-time secret and must never be given a
+ * `NEXT_PUBLIC_` prefix; `npm run check:bundle` fails if it reaches client JS.
+ *
+ * Sentry's `bundleSizeOptimizations` are not set because Next 16 builds with
+ * Turbopack and the SDK applies them only under webpack. Setting them would
+ * read as a size saving that does not happen.
+ */
+export default withSentryConfig(nextConfig, {
+  org: process.env.SENTRY_ORG,
+  project: process.env.SENTRY_PROJECT,
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  sourcemaps: { disable: !process.env.SENTRY_AUTH_TOKEN },
+  tunnelRoute: "/monitoring",
+  silent: !process.env.CI,
+  telemetry: false,
+});

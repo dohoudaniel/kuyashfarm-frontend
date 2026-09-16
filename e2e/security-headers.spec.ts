@@ -36,9 +36,12 @@ test.describe("security headers", () => {
     const cart = page.getByRole("button", { name: /cart/i }).first();
     await cart.click();
 
-    await expect(page.getByRole("dialog").or(page.getByText(/your (basket|cart)/i))).toBeVisible({
-      timeout: 5000,
-    });
+    // `.first()`: the open drawer is a dialog *and* contains the "Your cart"
+    // heading, so the `or` matches both and strict mode rejects the locator —
+    // failing a test whose whole point is that the drawer did open.
+    await expect(
+      page.getByRole("dialog").or(page.getByText(/your (basket|cart)/i)).first(),
+    ).toBeVisible({ timeout: 5000 });
   });
 
   test("the back office cannot be framed", async ({ page }) => {

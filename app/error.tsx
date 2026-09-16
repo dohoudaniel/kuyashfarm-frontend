@@ -8,7 +8,8 @@
  */
 import Link from "next/link";
 
-import { useEffect } from "react";
+import { ErrorReference } from "@/components/ui/ErrorReference";
+import { useReportedError } from "@/lib/monitoring/report";
 import { AlertTriangle, RotateCcw } from "lucide-react";
 
 export default function Error({
@@ -18,9 +19,8 @@ export default function Error({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
-  useEffect(() => {
-    console.error(error);
-  }, [error]);
+  // Reports to Sentry and returns something the visitor can quote.
+  const reference = useReportedError(error, "root");
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-cream px-4">
@@ -32,8 +32,8 @@ export default function Error({
           Something went wrong
         </h1>
         <p className="mb-8 font-sans text-sm leading-relaxed text-gray-500">
-          An unexpected error occurred. Our team has been notified. Please try
-          again or return to the homepage.
+          An unexpected error occurred. Please try again or return to the
+          homepage.
         </p>
         <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
           <button
@@ -50,6 +50,7 @@ export default function Error({
             Go home
           </Link>
         </div>
+        <ErrorReference reference={reference} />
       </div>
     </div>
   );

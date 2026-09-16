@@ -124,12 +124,28 @@ const UNREAD_HEADER = "X-Unread-Notifications";
 export class ApiError extends Error {
   readonly status: number;
   readonly fieldErrors: Record<string, string[]>;
+  /**
+   * The API's `X-Request-ID` for the failed call, when the response carried
+   * one. Searching the backend's logs for it finds every line that request
+   * wrote, and error pages show it so a customer's report can be traced.
+   *
+   * Readable cross-origin only because the API lists it in
+   * `CORS_EXPOSE_HEADERS`; without that the browser returns null here in
+   * production while every local test passes.
+   */
+  readonly requestId: string | undefined;
 
-  constructor(message: string, status: number, fieldErrors: Record<string, string[]> = {}) {
+  constructor(
+    message: string,
+    status: number,
+    fieldErrors: Record<string, string[]> = {},
+    requestId?: string,
+  ) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.fieldErrors = fieldErrors;
+    this.requestId = requestId;
   }
 
   /** First message for a field, for rendering next to an input. */
@@ -137,6 +153,19 @@ export class ApiError extends Error {
     return this.fieldErrors[field]?.[0];
   }
 }
+
+/**
+ * The request ID the API stamped on a response, if it is readable.
+ *
+ * Guarded like `readUnreadCount`: tests and some fetch polyfills hand back
+ * responses without a working `headers.get`, and reading a diagnostic must
+ * never be the reason an error cannot be constructed.
+ */
+export function requestIdOf(response: Response): string | undefined {
+  return response.headers?.get?.(REQUEST_ID_HEADER) ?? undefined;
+}
+
+const REQUEST_ID_HEADER = "X-Request-ID";
 
 /** The request never reached the server. Worth distinguishing when retrying. */
 export class NetworkError extends Error {
@@ -301,6 +330,8 @@ export class ApiClient {
           ? "The server returned an unreadable response."
           : `Request failed (${response.status}).`,
         response.status,
+        {},
+        requestIdOf(response),
       );
     }
 
@@ -309,6 +340,7 @@ export class ApiClient {
         envelope.message || `Request failed (${response.status}).`,
         response.status,
         collectFieldErrors(envelope),
+        requestIdOf(response),
       );
     }
 
@@ -520,7 +552,12 @@ export async function fetchPublic<T>(
     // None of them is a page-level error when the caller can render without
     // the data.
     if (canDegrade) return degrade(`HTTP ${response.status}`);
-    throw new ApiError(`Request failed (${response.status}).`, response.status);
+    throw new ApiError(
+      `Request failed (${response.status}).`,
+      response.status,
+      {},
+      requestIdOf(response),
+    );
   }
 
   try {

@@ -28,6 +28,9 @@ const BUILD_DIR = ".next/static";
 const RULES = [
   { name: "Django secret key", re: /django-insecure-[A-Za-z0-9!@#$%^&*()_+=-]{20,}/ },
   { name: "Paystack secret key", re: /\bsk_(?:test|live)_[A-Za-z0-9]{20,}/ },
+  // Uploads source maps and can read every event in the organisation. Belongs
+  // in the build environment only; a DSN is public, this is not.
+  { name: "Sentry auth token", re: /\bsntrys_[A-Za-z0-9+/=_-]{20,}/ },
   { name: "Resend API key", re: /\bre_[A-Za-z0-9]{20,}/ },
   { name: "AWS access key id", re: /\bAKIA[0-9A-Z]{16}\b/ },
   { name: "Private key block", re: /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/ },

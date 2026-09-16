@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
+import { ErrorReference } from "@/components/ui/ErrorReference";
+import { useReportedError } from "@/lib/monitoring/report";
 import { RotateCcw, BookOpen } from "lucide-react";
 import Link from "next/link";
 
@@ -11,9 +12,8 @@ export default function BlogError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
-  useEffect(() => {
-    console.error(error);
-  }, [error]);
+  // Reports to Sentry and returns something the visitor can quote.
+  const reference = useReportedError(error, "blog");
 
   return (
     <div className="min-h-screen bg-cream flex items-center justify-center px-4">
@@ -44,6 +44,7 @@ export default function BlogError({
             Back to Home
           </Link>
         </div>
+        <ErrorReference reference={reference} />
       </div>
     </div>
   );

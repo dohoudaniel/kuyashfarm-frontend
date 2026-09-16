@@ -6,7 +6,8 @@
  * Keep this alongside the route when moving it — losing it turns a failed
  * request into a crash rather than a recoverable message.
  */
-import { useEffect } from "react";
+import { ErrorReference } from "@/components/ui/ErrorReference";
+import { useReportedError } from "@/lib/monitoring/report";
 import { BookOpen, RotateCcw } from "lucide-react";
 
 export default function ClassError({
@@ -16,9 +17,8 @@ export default function ClassError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
-  useEffect(() => {
-    console.error(error);
-  }, [error]);
+  // Reports to Sentry and returns something the visitor can quote.
+  const reference = useReportedError(error, "academy/classes/[slug]");
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-cream px-4 pt-20">
@@ -47,6 +47,7 @@ export default function ClassError({
             Back to Academy
           </a>
         </div>
+        <ErrorReference reference={reference} />
       </div>
     </div>
   );
