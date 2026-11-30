@@ -264,7 +264,7 @@ function MobileModel() {
                 <p className="font-serif font-bold text-sm mb-0.5" style={{ color: "var(--dark2)" }}>
                   {node.label}
                 </p>
-                <p className="font-sans text-[11px] leading-snug" style={{ color: "#6b7280" }}>
+                <p className="font-sans text-[11px] leading-snug text-subtle">
                   {node.sub.join(" ")}
                 </p>
               </div>
@@ -299,7 +299,7 @@ export function KuyashModel() {
             >
               An Integrated<br />Farming System
             </h2>
-            <p className="text-gray-500 font-sans text-sm leading-relaxed mb-8 max-w-[380px]">
+            <p className="text-body font-sans text-sm leading-relaxed mb-8 max-w-[380px]">
               Our operations work together in a sustainable cycle that improves productivity,
               protects resources and creates lasting value. Every arm of the farm feeds into
               the next — reducing waste and maximising output.
@@ -354,9 +354,9 @@ export function KuyashModel() {
                 strokeWidth="1.2"
               />
               <CenterLeaf cx={CX} cy={CY} />
-              <text x={CX} y={CY + 18} textAnchor="middle" fontFamily="'Georgia', serif" fontWeight="700" fontSize="11" fill="var(--brand)" letterSpacing="1.5">KUYASH</text>
-              <text x={CX} y={CY + 31} textAnchor="middle" fontFamily="'Georgia', serif" fontWeight="700" fontSize="11" fill="var(--brand)" letterSpacing="1.5">INTEGRATED</text>
-              <text x={CX} y={CY + 44} textAnchor="middle" fontFamily="'Georgia', serif" fontWeight="700" fontSize="11" fill="var(--brand)" letterSpacing="1.5">FARM</text>
+              <text x={CX} y={CY + 18} textAnchor="middle" fontFamily="'Playfair Display', Georgia, serif" fontWeight="700" fontSize="11" fill="var(--brand)" letterSpacing="1.5">KUYASH</text>
+              <text x={CX} y={CY + 31} textAnchor="middle" fontFamily="'Playfair Display', Georgia, serif" fontWeight="700" fontSize="11" fill="var(--brand)" letterSpacing="1.5">INTEGRATED</text>
+              <text x={CX} y={CY + 44} textAnchor="middle" fontFamily="'Playfair Display', Georgia, serif" fontWeight="700" fontSize="11" fill="var(--brand)" letterSpacing="1.5">FARM</text>
 
               {/* ── nodes ── */}
               {NODES.map((node, i) => {
@@ -392,7 +392,7 @@ export function KuyashModel() {
                     <text
                       x={lx} y={ly}
                       textAnchor={textAnchor}
-                      fontFamily="'Georgia', serif"
+                      fontFamily="'Playfair Display', Georgia, serif"
                       fontWeight="700"
                       fontSize="11.5"
                       fill="var(--dark2)"
@@ -407,9 +407,9 @@ export function KuyashModel() {
                         x={lx}
                         y={ly + 13 + li * 12}
                         textAnchor={textAnchor}
-                        fontFamily="'Arial', sans-serif"
+                        fontFamily="'Inter', system-ui, sans-serif"
                         fontSize="9.5"
-                        fill="#9ca3af"
+                        fill="var(--subtle)"
                       >
                         {line}
                       </text>

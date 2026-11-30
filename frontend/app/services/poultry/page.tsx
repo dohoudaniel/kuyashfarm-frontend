@@ -45,7 +45,7 @@ const PRODUCTS = [
       { label: "System", value: "Deep litter, ventilated" },
       { label: "Availability", value: "Year-round" },
     ],
-    image: "https://images.unsplash.com/photo-1587593810167-a84920ea0781?q=80&w=1400",
+    image: "https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?q=80&w=1400",
     href: "/shop/poultry",
   },
   {
@@ -59,7 +59,7 @@ const PRODUCTS = [
       { label: "Grading", value: "Candled & sorted" },
       { label: "Supply", value: "Wholesale & retail" },
     ],
-    image: "https://images.unsplash.com/photo-1569288052389-dac9b01ac769?q=80&w=1400",
+    image: "https://images.unsplash.com/photo-1587593810167-a84920ea0781?q=80&w=1400",
     href: "/shop/poultry",
   },
   {
@@ -84,14 +84,14 @@ const JOURNEY = [
     stage: "Stage 01",
     title: "Day-Old Chick Sourcing",
     body: "Every flock begins with certified day-old chicks sourced from licensed, high-performance hatcheries. Breeds are selected for growth rate, feed conversion and disease resistance under Nigerian conditions. No compromises at the foundation.",
-    image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?q=80&w=1200",
+    image: "https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?q=80&w=1200",
     alt: "Day-old chicks at Kuyash",
   },
   {
     stage: "Stage 02",
     title: "Biosecure Housing & Nutrition",
     body: "Birds are housed in ventilated, deep-litter pens designed to minimise stress and disease pressure. Feed is formulated on-site at our integrated feed mill — non-GMO grains, balanced protein, no growth promoters. The same standard from day one to dispatch.",
-    image: "https://images.unsplash.com/photo-1516467508483-a7212febe31a?q=80&w=1200",
+    image: "https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?q=80&w=1200",
     alt: "Poultry housing at Kuyash",
   },
   {
@@ -105,7 +105,7 @@ const JOURNEY = [
     stage: "Stage 04",
     title: "Harvest & Cold-Chain Dispatch",
     body: "Birds are harvested humanely, processed under hygienic conditions and chilled within hours of slaughter. Eggs are collected daily, candled, graded and packed. Delivery runs on a cold chain — freshness is not a marketing claim, it is an operational standard.",
-    image: "https://images.unsplash.com/photo-1598103442097-8b74394b95c3?q=80&w=1200",
+    image: "https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?q=80&w=1200",
     alt: "Poultry processing and dispatch",
   },
 ];
@@ -182,7 +182,7 @@ export default function PoultryPage() {
           {/* right-side feature image — tablet and up */}
           <div className="absolute right-0 top-0 bottom-0 w-[46%] hidden md:block overflow-hidden">
             <Image
-              src="https://images.unsplash.com/photo-1611284446314-60a58ac0deb9?q=80&w=1200"
+              src="https://images.unsplash.com/photo-1589923188651-268a9765e432?q=80&w=1200"
               alt="Kuyash poultry farm"
               fill
               className="object-cover object-center"
@@ -348,7 +348,7 @@ export default function PoultryPage() {
               >
                 <div className="relative rounded-3xl overflow-hidden border border-border" style={{ aspectRatio: "4/3" }}>
                   <Image
-                    src="https://images.unsplash.com/photo-1516467508483-a7212febe31a?q=80&w=1200"
+                    src="https://images.unsplash.com/photo-1589923188651-268a9765e432?q=80&w=1200"
                     alt="Kuyash poultry house interior"
                     fill
                     className="object-cover"
@@ -732,7 +732,7 @@ export default function PoultryPage() {
               className="group relative col-span-2 overflow-hidden aspect-[16/9]"
             >
               <Image
-                src="https://images.unsplash.com/photo-1516467508483-a7212febe31a?q=80&w=1600"
+                src="https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?q=80&w=1600"
                 alt="Kuyash poultry house"
                 fill
                 className="object-cover transition-transform duration-700 group-hover:scale-105"
@@ -749,7 +749,7 @@ export default function PoultryPage() {
               style={{ aspectRatio: "9/16" }}
             >
               <Image
-                src="https://images.unsplash.com/photo-1587593810167-a84920ea0781?q=80&w=800"
+                src="https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?q=80&w=800"
                 alt="Kuyash broiler chicken"
                 fill
                 className="object-cover transition-transform duration-700 group-hover:scale-105"
@@ -768,7 +768,7 @@ export default function PoultryPage() {
               className="group relative overflow-hidden aspect-[4/3]"
             >
               <Image
-                src="https://images.unsplash.com/photo-1569288052389-dac9b01ac769?q=80&w=800"
+                src="https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?q=80&w=800"
                 alt="Fresh eggs from Kuyash"
                 fill
                 className="object-cover transition-transform duration-700 group-hover:scale-105"
@@ -784,7 +784,7 @@ export default function PoultryPage() {
               className="group relative overflow-hidden aspect-[4/3]"
             >
               <Image
-                src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?q=80&w=800"
+                src="https://images.unsplash.com/photo-1589923188651-268a9765e432?q=80&w=800"
                 alt="Day-old chicks at Kuyash"
                 fill
                 className="object-cover transition-transform duration-700 group-hover:scale-105"
@@ -897,7 +897,7 @@ export default function PoultryPage() {
         ══════════════════════════════════════ */}
         <section className="relative py-32 overflow-hidden">
           <Image
-            src="https://images.unsplash.com/photo-1516467508483-a7212febe31a?q=80&w=2070"
+            src="https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?q=80&w=2070"
             alt=""
             fill
             className="object-cover object-center"

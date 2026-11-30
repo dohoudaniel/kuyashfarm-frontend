@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { SERVICES } from "@/lib/constants";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Wheat, Beef, Fish, Bird, Droplets, Nut } from "lucide-react";
+import { ArrowUpRight, Wheat, Beef, Fish, Bird, Droplets, Nut, Package } from "lucide-react";
 import { ease as EASE } from "@/lib/tokens";
 import { Container } from "@/components/ui";
 
@@ -39,6 +39,11 @@ const SERVICE_META = [
     icon: Nut,
     tag: "Groundnut Oil",
   },
+  {
+    image: "https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?q=80&w=800",
+    icon: Package,
+    tag: "Paper Crates",
+  },
 ];
 
 export function Services() {
@@ -56,14 +61,14 @@ export function Services() {
               className="font-serif font-bold text-dark leading-[1.08]"
               style={{ fontSize: "clamp(1.8rem, 3vw, 2.8rem)" }}
             >
-              Six businesses.<br />One integrated farm.
+              Seven businesses.<br />One integrated farm.
             </h2>
-            <p className="mt-3 font-sans text-sm text-gray-500 max-w-sm leading-relaxed">
+            <p className="mt-3 font-sans text-sm text-body max-w-sm leading-relaxed">
               Every division supplies another — from feed and fruit to oil and by-products.
             </p>
           </div>
           <Link
-            href="/services/crop-vegetable-production"
+            href="/services"
             className="inline-flex items-center gap-2 border border-brand-border text-brand font-semibold text-sm px-5 py-2.5 rounded-full hover:bg-brand hover:text-white hover:border-brand transition-all duration-200 shrink-0"
           >
             View all services <ArrowUpRight className="w-4 h-4" />
@@ -85,7 +90,7 @@ export function Services() {
               >
                 <Link
                   href={`/services/${service.slug}`}
-                  className="group relative flex flex-col rounded-2xl overflow-hidden h-[320px] sm:h-[340px] lg:h-[380px] transition-all duration-300 hover:shadow-2xl hover:-translate-y-1"
+                  className="group relative flex flex-col rounded-2xl overflow-hidden h-[260px] sm:h-[340px] lg:h-[380px] transition-all duration-300 hover:shadow-2xl hover:-translate-y-1"
                 >
                   {/* Full-bleed image */}
                   <Image
@@ -118,7 +123,7 @@ export function Services() {
                       style={{ fontSize: "clamp(1.2rem, 2vw, 1.5rem)" }}>
                       {service.title}
                     </h3>
-                    <p className="font-sans text-xs text-white/60 leading-relaxed line-clamp-2 max-h-20 lg:max-h-0 overflow-hidden lg:group-hover:max-h-20 transition-all duration-500 ease-in-out">
+                    <p className="font-sans text-xs text-white/60 leading-relaxed line-clamp-2">
                       {service.description}
                     </p>
                   </div>

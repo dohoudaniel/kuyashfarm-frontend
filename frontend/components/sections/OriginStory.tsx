@@ -32,7 +32,7 @@ export function OriginStory() {
                 <BrandLeaf className="inline w-7 h-7" strokeWidth={1.5} />
               </span>
             </h2>
-            <div className="space-y-4 text-gray-500 font-sans text-sm leading-relaxed max-w-md">
+            <div className="space-y-4 text-body font-sans text-sm leading-relaxed max-w-md">
               <p>
                 Kuyash began with a simple belief that agriculture can do more — feed people, create opportunities and strengthen communities.
               </p>

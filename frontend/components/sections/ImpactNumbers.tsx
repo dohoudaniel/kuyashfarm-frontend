@@ -7,16 +7,16 @@ import { ease as EASE } from "@/lib/tokens";
 import { Container } from "@/components/ui";
 
 const STATS = [
-  { value: "56+", label: "Hectares", sub: "Farm Area" },
+  { value: "56", label: "Hectares", sub: "Farm Site" },
+  { value: "25", label: "Hectares", sub: "Currently Operational" },
   { value: "65+", label: "People", sub: "On Our Team" },
-  { value: "1,200+", label: "Farmers", sub: "Trained" },
-  { value: "10+", label: "Communities", sub: "Reached" },
-  { value: "7+", label: "Years of", sub: "Experience" },
+  { value: "13", label: "Screen Houses", sub: "Greenhouse Units" },
+  { value: "6", label: "Divisions", sub: "Integrated Operations" },
 ];
 
 export function ImpactNumbers() {
   return (
-    <section className="bg-white py-16 border-t border-gray-100 overflow-hidden">
+    <section className="bg-cream py-16 overflow-hidden">
       <Container>
 
         {/* header row */}
@@ -34,7 +34,7 @@ export function ImpactNumbers() {
               className="font-serif font-bold text-dark leading-[1.08]"
               style={{ fontSize: "clamp(1.8rem, 3vw, 2.8rem)" }}
             >
-              Our work creates impact<br />beyond the farm.
+              The farm, by the numbers.
             </h2>
           </motion.div>
           <motion.div
@@ -47,7 +47,7 @@ export function ImpactNumbers() {
               href="/about"
               className="inline-flex items-center gap-2 text-brand font-semibold text-sm hover:gap-3 transition-all duration-200 shrink-0"
             >
-              See Full Impact Report <ArrowRight className="w-4 h-4" />
+              Learn About Us <ArrowRight className="w-4 h-4" />
             </Link>
           </motion.div>
         </div>
@@ -72,7 +72,7 @@ export function ImpactNumbers() {
                 {stat.value}
               </p>
               <p className="font-sans font-semibold text-sm text-brand mb-0.5">{stat.label}</p>
-              <p className="font-sans text-xs text-gray-400">{stat.sub}</p>
+              <p className="font-sans text-xs text-subtle">{stat.sub}</p>
             </motion.div>
           ))}
         </div>

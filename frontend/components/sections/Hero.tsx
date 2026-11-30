@@ -20,12 +20,12 @@ const SLIDES = [
   {
     url: "/images/backgrounds/chinesecarbage.jpg",
     position: "center",
-    tagline: "Fresh Produce. Pure Quality.",
+    tagline: "Six Divisions. One Ecosystem.",
   },
   {
     url: "/images/backgrounds/sunset.jpeg",
     position: "top",
-    tagline: "Sustainable. Innovative. Kuyash.",
+    tagline: "Rooted in Nasarawa. Built for Nigeria.",
   },
   {
     url: "/images/backgrounds/dam.jpeg",
@@ -166,6 +166,29 @@ export function Hero() {
             </a>
           </motion.div>
 
+          {/* Mobile stats — visible below 640px only */}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.45 }}
+            className="mt-8 flex sm:hidden items-center gap-6"
+          >
+            {[
+              { value: "56", label: "Hectares" },
+              { value: "6", label: "Divisions" },
+              { value: "Nasarawa", label: "State" },
+            ].map((stat, i) => (
+              <div key={i} className="flex flex-col">
+                <span className="font-serif text-lg font-bold text-white leading-none">
+                  {stat.value}
+                </span>
+                <span className="text-[9px] font-mono uppercase tracking-[0.15em] text-white/40 mt-0.5">
+                  {stat.label}
+                </span>
+              </div>
+            ))}
+          </motion.div>
+
           {/* Slide indicators */}
           <motion.div
             initial={{ opacity: 0 }}
@@ -204,9 +227,9 @@ export function Hero() {
         className="absolute bottom-10 left-6 md:left-16 z-10 hidden sm:flex items-center gap-8 md:gap-10"
       >
         {[
-          { value: "40", label: "Acre Farm" },
-          { value: "6+", label: "Services" },
-          { value: "100%", label: "Organic" },
+          { value: "56", label: "Hectares" },
+          { value: "6", label: "Divisions" },
+          { value: "Nasarawa", label: "State" },
         ].map((stat, i) => (
           <div key={i} className="flex flex-col">
             <span className="font-serif text-2xl font-bold text-white leading-none">

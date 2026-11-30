@@ -52,6 +52,12 @@ export const SERVICES = [
     description: "Cold-pressed groundnut oil — pure, natural and nutritious — for homes and businesses.",
     slug: "groundnut-oil-production",
   },
+  {
+    id: 7,
+    title: "Paper Crate Manufacturing",
+    description: "Quality molded-paper egg crates for poultry farms, distributors and retailers across the egg supply chain.",
+    slug: "paper-crate-manufacturing",
+  },
 ] as const;
 
 export const GOALS = [

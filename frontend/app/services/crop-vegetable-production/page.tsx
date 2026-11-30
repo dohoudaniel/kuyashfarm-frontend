@@ -310,6 +310,138 @@ export default function CropProductionPage() {
           </Container>
         </section>
 
+        {/* ── FARM INTRO ───────────────────────────────────────────────── */}
+        <section className="bg-cream py-24 border-b border-border overflow-hidden">
+          <Container>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+
+              {/* left — narrative */}
+              <motion.div {...fadeUp()}>
+                <SectionLabel>Grown in Nasarawa</SectionLabel>
+                <h2
+                  className="font-serif font-bold text-dark leading-[1.08] mb-6"
+                  style={{ fontSize: "clamp(2rem, 3.5vw, 3rem)" }}
+                >
+                  One farm. Three crop families. Zero middlemen.
+                </h2>
+                <p className="font-sans text-sm text-gray-500 leading-relaxed mb-8 max-w-md">
+                  Every hectare at Kuyash is managed as part of a single closed-loop system — field crops rotate with vegetables, fruit trees shade the perimeter, and livestock manure feeds back into the beds. What leaves the farm is fresher, cheaper and more traceable than anything that passes through a wholesale market.
+                </p>
+
+                {/* three claim bars */}
+                <div className="space-y-3">
+                  {[
+                    {
+                      num: "01",
+                      title: "Sensor-monitored soil",
+                      body: "200+ IoT sensors track moisture and nutrients in real time. Irrigation fires automatically. No guesswork.",
+                      accent: "#2d5f3f",
+                    },
+                    {
+                      num: "02",
+                      title: "Cold-chain within 24 hours",
+                      body: "Produce is harvested, graded and dispatched the same day. Cold-chain vehicles reach Abuja, Kano and Lagos.",
+                      accent: "#4a7a5a",
+                    },
+                    {
+                      num: "03",
+                      title: "Fully integrated loop",
+                      body: "Crop residues feed our livestock. Manure composts back into beds. Nothing leaves the system as waste.",
+                      accent: "#1a3d2b",
+                    },
+                  ].map((item, i) => (
+                    <motion.div
+                      key={item.num}
+                      {...listItem(i * 0.07)}
+                      className="flex gap-4 bg-white border border-border rounded-2xl px-5 py-4 hover:border-brand-border transition-colors duration-200"
+                    >
+                      <div
+                        className="shrink-0 w-1 self-stretch rounded-full"
+                        style={{ backgroundColor: item.accent }}
+                      />
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 mb-1">
+                          <span
+                            className="font-mono text-[9px] uppercase tracking-[0.2em] px-2 py-0.5 rounded-full text-white"
+                            style={{ backgroundColor: item.accent }}
+                          >
+                            {item.title}
+                          </span>
+                          <span className="font-mono text-[9px] text-gray-300 tracking-widest">{item.num}</span>
+                        </div>
+                        <p className="font-sans text-xs text-gray-500 leading-relaxed">{item.body}</p>
+                      </div>
+                    </motion.div>
+                  ))}
+                </div>
+              </motion.div>
+
+              {/* right — photo mosaic */}
+              <motion.div
+                initial={{ opacity: 0, x: 30 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true, margin: "-60px" }}
+                transition={{ duration: 0.8, delay: 0.15, ease: EASE_ARR }}
+                className="relative"
+              >
+                {/* main tall image */}
+                <div className="relative aspect-[4/5] rounded-2xl overflow-hidden border border-border">
+                  <Image
+                    src="https://images.unsplash.com/photo-1625246333195-78d9c38ad449?q=80&w=1200"
+                    alt="Kuyash fields — Nasarawa State"
+                    fill
+                    className="object-cover object-center"
+                    sizes="(max-width:1024px) 100vw, 50vw"
+                  />
+                  <div className="absolute inset-0 bg-linear-to-t from-dark/60 via-transparent to-transparent" />
+                  {/* floating stat badge */}
+                  <div className="absolute bottom-5 left-5 right-5">
+                    <div className="bg-dark/80 backdrop-blur-md border border-white/10 rounded-xl p-4 flex items-center justify-between">
+                      <div>
+                        <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-white/40 mb-1">Total area under cultivation</p>
+                        <p className="font-serif font-bold text-white text-2xl leading-none">56 ha</p>
+                      </div>
+                      <div className="h-10 w-px bg-white/10" />
+                      <div>
+                        <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-white/40 mb-1">Active crop varieties</p>
+                        <p className="font-serif font-bold text-white text-2xl leading-none">10</p>
+                      </div>
+                      <div className="h-10 w-px bg-white/10" />
+                      <div>
+                        <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-white/40 mb-1">Harvest to door</p>
+                        <p className="font-serif font-bold text-white text-2xl leading-none">24h</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* small accent image — offset top-right */}
+                <div className="absolute -top-6 -right-6 w-36 h-36 rounded-2xl overflow-hidden border-2 border-cream shadow-xl hidden lg:block">
+                  <Image
+                    src="https://images.unsplash.com/photo-1464965911861-746a04b4bca6?q=80&w=400"
+                    alt="Kuyash harvest"
+                    fill
+                    className="object-cover"
+                    sizes="144px"
+                  />
+                </div>
+
+                {/* season indicator pill */}
+                <div className="absolute -left-4 top-1/2 -translate-y-1/2 hidden lg:flex flex-col items-center gap-1">
+                  <div className="bg-brand text-white rounded-full px-3 py-1.5 shadow-lg">
+                    <p className="font-mono text-[8px] uppercase tracking-[0.2em] whitespace-nowrap">Year-round</p>
+                  </div>
+                  <div className="w-px h-12 bg-brand/30" />
+                  <div className="bg-white border border-border rounded-full px-3 py-1.5 shadow-sm">
+                    <p className="font-mono text-[8px] uppercase tracking-[0.2em] text-brand whitespace-nowrap">Supply</p>
+                  </div>
+                </div>
+              </motion.div>
+
+            </div>
+          </Container>
+        </section>
+
         {/* ── CROPS SHOWCASE ───────────────────────────────────────────── */}
         <section id="crops" className="bg-white py-24 border-b border-border">
           <Container>
@@ -421,7 +553,7 @@ export default function CropProductionPage() {
           <Container>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
 
-              {/* left: narrative + checklist */}
+              {/* left: narrative + differentiator cards */}
               <motion.div {...fadeUp()}>
                 <SectionLabel>Why Kuyash</SectionLabel>
                 <Heading>What You Get When You Order From the Farm</Heading>
@@ -429,18 +561,45 @@ export default function CropProductionPage() {
                   Most Nigerian produce travels through three to five intermediaries before it reaches a buyer. We cut that chain entirely — farm to your door, same day.
                 </p>
                 <div className="space-y-3">
-                  {CROP_BENEFITS.map((b, i) => (
-                    <motion.div
-                      key={i}
-                      {...listItem(i * 0.05)}
-                      className="flex items-start gap-3 bg-white border border-border rounded-xl px-5 py-4"
-                    >
-                      <CheckCircle2 className="w-4 h-4 shrink-0 text-muted mt-0.5" />
-                      <p className="font-sans text-sm text-gray-600 leading-relaxed">
-                        {b}
-                      </p>
-                    </motion.div>
-                  ))}
+                  {[
+                    {
+                      icon: Droplets,
+                      title: "Drip-irrigated, sensor-guided",
+                      body: "Every vegetable block runs on soil-moisture data. Automated valves deliver water precisely when and where the crop needs it — 60% less water than flood methods.",
+                    },
+                    {
+                      icon: Package,
+                      title: "Harvested to order, 24-hour delivery",
+                      body: "We don't warehouse produce. Your order triggers the harvest. Cold-chain vehicles move from field to door the same day, reaching Abuja and Lagos.",
+                    },
+                    {
+                      icon: Sprout,
+                      title: "Certified seed, traceable batches",
+                      body: "Every batch carries a field block ID, harvest date and variety. Improved certified seed varieties — selected for Nasarawa's climate and buyer quality standards.",
+                    },
+                    {
+                      icon: BarChart3,
+                      title: "Wholesale bulk pricing",
+                      body: "Direct purchase from source means no distributor markup. Institutional buyers and food businesses access consistent supply at farm-gate prices.",
+                    },
+                  ].map((item, i) => {
+                    const Icon = item.icon;
+                    return (
+                      <motion.div
+                        key={item.title}
+                        {...listItem(i * 0.06)}
+                        className="flex gap-4 bg-white border border-border rounded-2xl px-5 py-4 hover:border-brand-border hover:shadow-sm transition-all duration-200"
+                      >
+                        <div className="shrink-0 w-9 h-9 rounded-xl bg-brand-bg border border-brand-border flex items-center justify-center mt-0.5">
+                          <Icon className="w-4 h-4 text-brand" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-serif font-bold text-dark text-sm mb-1">{item.title}</p>
+                          <p className="font-sans text-xs text-gray-500 leading-relaxed">{item.body}</p>
+                        </div>
+                      </motion.div>
+                    );
+                  })}
                 </div>
               </motion.div>
 

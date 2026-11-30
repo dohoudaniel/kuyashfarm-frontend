@@ -50,10 +50,10 @@ export function PeopleSection() {
                 <BrandLeaf className="inline w-6 h-6" strokeWidth={1.5} />
               </span>
             </h2>
-            <p className="text-gray-500 font-sans text-sm leading-relaxed mb-4 max-w-md">
+            <p className="text-body font-sans text-sm leading-relaxed mb-4 max-w-md">
               A farm is only as strong as the people who care for it. Our team works with passion, knowledge and commitment every single day.
             </p>
-            <p className="text-gray-500 font-sans text-sm leading-relaxed mb-8 max-w-md">
+            <p className="text-body font-sans text-sm leading-relaxed mb-8 max-w-md">
               From field managers and agronomists to processors and drivers — 65+ dedicated people show up for the land, and for each other.
             </p>
             <Link

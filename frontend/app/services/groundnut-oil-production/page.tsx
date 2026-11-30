@@ -5,342 +5,375 @@ import Image from "next/image";
 import Link from "next/link";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
-import { ArrowRight, Leaf, Heart, Shield, Star } from "lucide-react";
+import { ArrowRight, FlaskConical, Layers, Thermometer, PackageCheck } from "lucide-react";
 import { ease as EASE, fadeUp as _fadeUp } from "@/lib/tokens";
 import { Button, Container, SectionLabel } from "@/components/ui";
 
 const fadeUp = (delay = 0) => _fadeUp(delay);
 
+/* ─── Data ──────────────────────────────────────────────────────── */
+
 const PROCESS_STEPS = [
   {
     num: "01",
     label: "Sorting & Cleaning",
-    desc: "We start with high-quality groundnuts, carefully sorted and cleaned to remove impurities.",
-    image: "https://images.unsplash.com/photo-1599599810694-b5b37304c041?q=80&w=600",
+    icon: Layers,
+    desc: "Only mature, uniform groundnuts sourced from our farm enter the line. Foreign matter, shrivelled kernels and aflatoxin-risk batches are removed before processing begins.",
   },
   {
     num: "02",
-    label: "Cold Pressing & Extraction",
-    desc: "Using advanced pressing technology, we extract the pure oil naturally.",
-    image: "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?q=80&w=600",
+    label: "Cold-Press Extraction",
+    icon: Thermometer,
+    desc: "Mechanical cold-pressing extracts oil without heat or solvents — preserving natural flavour compounds, vitamin E and polyunsaturated fatty acids that high-heat refining destroys.",
   },
   {
     num: "03",
-    label: "Filtration",
-    desc: "The oil is filtered to ensure clarity, purity and a smooth, clean finish.",
-    image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?q=80&w=600",
+    label: "Natural Filtration",
+    icon: FlaskConical,
+    desc: "Oil is passed through gravity and pressure filters to achieve clarity and remove fine particulates. No bleaching earth, deodorising chemicals or artificial clarifiers are used.",
   },
   {
     num: "04",
-    label: "Packaging",
-    desc: "Finally, we package it under strict hygiene standards to keep its freshness and quality.",
-    image: "https://images.unsplash.com/photo-1624395149826-5af81f40e0f9?q=80&w=600",
+    label: "Lab-Tested Packaging",
+    icon: PackageCheck,
+    desc: "Each batch is tested for free fatty acid content, peroxide value, moisture and colour before sealing in food-grade containers. Batch numbers are printed on every unit.",
   },
 ];
 
-const WHY_CHOOSE = [
-  { icon: Leaf,   title: "100% Pure",             sub: "No additives, no preservatives" },
-  { icon: Heart,  title: "Rich in Nutrients",      sub: "Good source of healthy fats and vitamin E" },
-  { icon: Shield, title: "Strict Quality Control", sub: "From farm to final product" },
-  { icon: Star,   title: "Trusted by Families",    sub: "and Businesses" },
+const SPECS = [
+  { label: "Extraction method", value: "Cold-press mechanical" },
+  { label: "FFA content", value: "< 0.5%" },
+  { label: "Peroxide value", value: "< 2 meq O₂/kg" },
+  { label: "Moisture", value: "< 0.1%" },
+  { label: "Smoke point", value: "~232 °C" },
+  { label: "Shelf life", value: "18 months sealed" },
 ];
+
+/* ─── Page ──────────────────────────────────────────────────────── */
 
 export default function GroundnutOilPage() {
   return (
     <>
       <Navbar />
-      <main className="bg-cream">
+      <main>
 
-        {/* ── SECTION 1: HERO ── */}
-        <section className="overflow-hidden border-b border-border">
-          <Container>
-            <div className="grid grid-cols-1 lg:grid-cols-2 min-h-[520px] items-center gap-12 py-20 lg:py-0">
+        {/* ══ HERO — dark, editorial, product-first ══════════════════ */}
+        <section className="relative min-h-[85vh] flex items-end overflow-hidden bg-dark">
+
+          {/* background image — farm field at golden hour */}
+          <Image
+            src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=2070"
+            alt=""
+            fill
+            className="object-cover object-center opacity-30"
+            priority
+          />
+
+          {/* left-side vertical label */}
+          <div className="absolute left-6 top-1/2 -translate-y-1/2 hidden lg:flex flex-col items-center gap-3">
+            <div className="w-px h-16 bg-white/20" />
+            <p className="font-mono text-[9px] uppercase tracking-[0.3em] text-white/40 [writing-mode:vertical-rl] rotate-180">
+              Kuyash · Nasarawa State
+            </p>
+            <div className="w-px h-16 bg-white/20" />
+          </div>
+
+          <Container className="relative pb-20 pt-32">
+            <div className="max-w-2xl">
+              <motion.div
+                initial={{ opacity: 0, y: 24 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.7, ease: EASE }}
+              >
+                <SectionLabel className="text-white/50 border-white/15">Cold-Press Production</SectionLabel>
+                <h1
+                  className="mt-5 mb-6 font-serif font-bold text-white leading-[1.03]"
+                  style={{ fontSize: "clamp(3rem, 6vw, 5rem)" }}
+                >
+                  Groundnut Oil.<br />
+                  <span className="text-gold">Nothing Else.</span>
+                </h1>
+                <p className="mb-10 font-sans text-sm leading-relaxed max-w-md text-white/60">
+                  Cold-pressed from farm-grown groundnuts. No solvents, no heat treatment, no additives.
+                  Every bottle carries a batch number traceable to the nuts it was pressed from.
+                </p>
+              </motion.div>
 
               <motion.div
-                initial={{ opacity: 0, y: 28 }}
+                initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.65, ease: EASE }}
-                className="lg:py-24"
+                transition={{ duration: 0.6, delay: 0.2, ease: EASE }}
+                className="flex flex-wrap gap-3"
               >
-                <SectionLabel>Our Processing Facilities</SectionLabel>
-                <h1
-                  className="mb-6 font-serif font-bold text-dark leading-[1.04]"
-                  style={{ fontSize: "clamp(2.6rem, 5vw, 4rem)" }}
-                >
-                  Premium<br />Groundnut Oil<br />Production
-                </h1>
-                <p className="mb-8 font-sans text-sm leading-relaxed max-w-sm text-gray-600">
-                  From farm to bottle, we process the finest groundnuts into pure, high-quality oil — naturally rich, nutritious, and trusted by families and businesses alike.
-                </p>
+                <Button href="/contact" variant="gold" size="sm">
+                  Request Wholesale Pricing <ArrowRight className="h-4 w-4" />
+                </Button>
                 <a
                   href="#process"
-                  className="inline-flex items-center gap-2 font-sans text-sm font-semibold text-dark underline underline-offset-4 transition-opacity hover:opacity-70"
+                  className="inline-flex items-center gap-2 font-sans text-sm font-semibold text-white/70 border border-white/20 rounded-full px-5 py-2.5 hover:border-white/40 hover:text-white transition-all duration-200"
                 >
-                  Our Process <ArrowRight className="h-3.5 w-3.5" />
+                  See How It&apos;s Made
                 </a>
               </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0, x: 24 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.7, delay: 0.1, ease: EASE }}
-                className="relative flex items-center justify-end"
-              >
-                <div className="relative w-full max-w-lg aspect-[3/2] sm:aspect-[4/3] lg:aspect-auto lg:h-[520px]">
-                  <Image
-                    src="https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?q=80&w=900"
-                    alt="Premium groundnut oil in glass bottle with nuts"
-                    fill
-                    className="object-cover object-center rounded-2xl lg:rounded-none"
-                    priority
-                  />
-                </div>
-                <div className="absolute right-0 top-1/3 hidden lg:flex flex-col items-center gap-1 pr-2">
-                  <p className="font-mono text-[9px] uppercase tracking-[0.25em] text-gray-400 [writing-mode:vertical-rl] rotate-180">
-                    Pure · Natural · Nutritious
-                  </p>
-                </div>
-              </motion.div>
             </div>
+
+            {/* product spec strip */}
+            <motion.div
+              {...fadeUp(0.35)}
+              className="mt-16 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-px border border-white/10 rounded-2xl overflow-hidden"
+            >
+              {SPECS.map((s) => (
+                <div key={s.label} className="bg-white/5 backdrop-blur-sm px-4 py-4">
+                  <p className="font-mono text-[9px] uppercase tracking-widest text-white/35 mb-1">{s.label}</p>
+                  <p className="font-sans text-sm font-semibold text-white">{s.value}</p>
+                </div>
+              ))}
+            </motion.div>
           </Container>
         </section>
 
-        {/* ── SECTION 2: OUR PROCESS ── */}
-        <section id="process" className="py-24 border-b border-border bg-cream">
+        {/* ══ SECTION 2: PROCESS ════════════════════════════════════ */}
+        <section id="process" className="bg-cream py-28 border-b border-border">
           <Container>
-            <div className="grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-16">
-
+            <div className="mb-16 max-w-xl">
               <motion.div {...fadeUp(0)}>
-                <SectionLabel>Our Process</SectionLabel>
+                <SectionLabel>How It&apos;s Made</SectionLabel>
                 <h2
-                  className="mb-6 font-serif font-bold text-dark leading-[1.06]"
-                  style={{ fontSize: "clamp(1.8rem, 3vw, 2.4rem)" }}
+                  className="mt-4 font-serif font-bold text-dark leading-[1.05]"
+                  style={{ fontSize: "clamp(2rem, 3.5vw, 3rem)" }}
                 >
-                  Carefully Extracted,<br />Naturally Good
+                  Four steps from<br />groundnut to bottle.
                 </h2>
-                <p className="mb-6 font-sans text-sm leading-relaxed text-gray-600">
-                  Our groundnut oil is produced using modern extraction methods that preserve its natural flavour, nutrients and purity. We follow strict quality control at every stage — from sourcing the best groundnuts to final packaging.
-                </p>
-                <a
-                  href="#products"
-                  className="inline-flex items-center gap-2 font-sans text-sm font-semibold text-dark underline underline-offset-4 transition-opacity hover:opacity-70"
-                >
-                  Learn About Our Process <ArrowRight className="h-3.5 w-3.5" />
-                </a>
               </motion.div>
+            </div>
 
-              <div className="grid grid-cols-2 gap-6 sm:grid-cols-4 lg:gap-5">
-                {PROCESS_STEPS.map((step, i) => (
-                  <motion.div key={step.num} {...fadeUp(i * 0.08)}>
-                    <div className="flex items-center gap-2 mb-3">
-                      <span className="font-mono text-xs font-semibold text-muted">{step.num}</span>
-                      <span className="font-sans text-sm font-semibold text-dark">{step.label}</span>
-                      {i < 3 && <ArrowRight className="h-3 w-3 ml-auto shrink-0 text-gray-400" />}
-                    </div>
-                    <div className="relative aspect-square rounded-xl overflow-hidden mb-3">
-                      <Image
-                        src={step.image}
-                        alt={step.label}
-                        fill
-                        className="object-cover object-center"
-                      />
-                    </div>
-                    <p className="font-sans text-xs leading-relaxed text-gray-500">
-                      {step.desc}
-                    </p>
-                  </motion.div>
-                ))}
+            {/* Process steps — horizontal timeline with icon, no photos */}
+            <div className="relative">
+              {/* connector line */}
+              <div className="hidden lg:block absolute top-9 left-9 right-9 h-px bg-border" aria-hidden />
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                {PROCESS_STEPS.map((step, i) => {
+                  const Icon = step.icon;
+                  return (
+                    <motion.div key={step.num} {...fadeUp(i * 0.09)}>
+                      <div className="relative flex items-center justify-center w-[72px] h-[72px] rounded-2xl bg-dark mb-6 border border-dark2 z-10">
+                        <Icon className="w-6 h-6 text-gold" />
+                        <span className="absolute -top-2.5 -right-2.5 font-mono text-[9px] font-bold bg-brand text-white rounded-full w-5 h-5 flex items-center justify-center">
+                          {i + 1}
+                        </span>
+                      </div>
+                      <h3 className="font-serif font-bold text-dark text-base mb-2">{step.label}</h3>
+                      <p className="font-sans text-xs text-gray-500 leading-relaxed">{step.desc}</p>
+                    </motion.div>
+                  );
+                })}
               </div>
             </div>
           </Container>
         </section>
 
-        {/* ── SECTION 3: WHY CHOOSE KUYASH ── */}
-        <section className="border-b border-border overflow-hidden">
+        {/* ══ SECTION 3: PRODUCT SHOT + CLAIMS ═════════════════════ */}
+        <section className="bg-white border-b border-border overflow-hidden">
           <div className="grid grid-cols-1 lg:grid-cols-2">
 
-            <motion.div {...fadeUp(0)} className="relative min-h-[380px] lg:min-h-[500px]">
+            {/* left — product image */}
+            <div className="relative min-h-[480px] lg:min-h-0 bg-dark2">
               <Image
-                src="https://images.unsplash.com/photo-1599599810694-b5b37304c041?q=80&w=900"
-                alt="Sourced from trusted local farmers"
+                src="https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?q=80&w=1200"
+                alt="Cold-pressed groundnut oil — amber, unrefined"
                 fill
                 className="object-cover object-center"
               />
+              {/* overlay badge */}
               <div className="absolute bottom-6 left-6">
-                <p className="font-sans text-sm font-medium leading-snug text-white drop-shadow-md">
-                  Sourced from<br />trusted local farmers<br />and processed with care.
-                </p>
+                <div className="inline-flex items-center gap-2 bg-dark/70 backdrop-blur-md border border-white/10 rounded-xl px-4 py-3">
+                  <div className="w-2 h-2 rounded-full bg-gold shrink-0" />
+                  <p className="font-mono text-[10px] uppercase tracking-widest text-white">
+                    Cold-Pressed · Additive-Free · Batch-Traced
+                  </p>
+                </div>
               </div>
-            </motion.div>
+            </div>
 
-            <div className="flex flex-col justify-center px-8 py-16 md:px-12 lg:px-14 bg-cream">
+            {/* right — narrative */}
+            <div className="flex flex-col justify-center px-8 py-16 md:px-14 lg:px-16 bg-white">
               <motion.div {...fadeUp(0)}>
-                <SectionLabel>Why Choose Kuyash</SectionLabel>
+                <SectionLabel>The Product</SectionLabel>
                 <h2
-                  className="mb-5 font-serif font-bold text-dark leading-[1.04]"
-                  style={{ fontSize: "clamp(2rem, 3.5vw, 3rem)" }}
+                  className="mt-4 mb-5 font-serif font-bold text-dark leading-[1.04]"
+                  style={{ fontSize: "clamp(2rem, 3vw, 2.6rem)" }}
                 >
                   Pure Goodness.<br />Real Value.
                 </h2>
-                <p className="mb-10 font-sans text-sm leading-relaxed max-w-sm text-gray-600">
-                  Our groundnut oil is rich in healthy fats, free from additives, and carefully processed to retain its natural goodness. It&apos;s the perfect choice for cooking, baking, and a healthier lifestyle.
+                <p className="mb-8 font-sans text-sm leading-relaxed text-gray-600 max-w-sm">
+                  Most groundnut oil on the Nigerian market is solvent-extracted and refined with high heat — a process that strips flavour and degrades nutrients to extend shelf life. Ours isn&apos;t.
+                </p>
+                <p className="mb-10 font-sans text-sm leading-relaxed text-gray-600 max-w-sm">
+                  Cold-pressing keeps the natural nutty aroma, vitamin E content and healthy fat profile intact. It costs more to make and it shows in the taste.
                 </p>
 
-                <div className="space-y-6">
-                  {WHY_CHOOSE.map(({ icon: Icon, title, sub }, i) => (
-                    <motion.div key={title} {...fadeUp(i * 0.07)} className="flex items-start gap-4">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-bg">
-                        <Icon className="h-4 w-4 text-brand" />
+                {/* differentiation checklist */}
+                <div className="space-y-3">
+                  {[
+                    "No solvent extraction — purely mechanical",
+                    "No bleaching, deodorising or hydrogenation",
+                    "No preservatives or artificial additives",
+                    "SON-compliant facility, batch-tested output",
+                    "Available in 1L, 5L, 25L and drum quantities",
+                  ].map((item, i) => (
+                    <motion.div key={i} {...fadeUp(0.06 + i * 0.05)} className="flex items-start gap-3">
+                      <div className="mt-0.5 w-4 h-4 shrink-0 rounded-full bg-brand-bg border border-brand-border flex items-center justify-center">
+                        <div className="w-1.5 h-1.5 rounded-full bg-brand" />
                       </div>
-                      <div>
-                        <p className="font-sans text-sm font-semibold text-dark">{title}</p>
-                        <p className="font-sans text-xs text-gray-500">{sub}</p>
-                      </div>
+                      <p className="font-sans text-sm text-dark">{item}</p>
                     </motion.div>
                   ))}
                 </div>
               </motion.div>
             </div>
+
           </div>
         </section>
 
-        {/* ── SECTION 4: QUALITY & CERTIFICATIONS ── */}
-        <section className="bg-white py-24 border-b border-border">
+        {/* ══ SECTION 4: QUALITY STANDARDS ════════════════════════ */}
+        <section className="bg-cream py-24 border-b border-border">
           <Container>
-            <motion.div {...fadeUp()} className="text-center mb-14">
-              <SectionLabel>Quality Standards</SectionLabel>
-              <h2
-                className="font-serif font-bold text-dark leading-[1.06] mt-3"
-                style={{ fontSize: "clamp(1.8rem, 3vw, 2.6rem)" }}
-              >
-                How We Guarantee Purity
-              </h2>
-            </motion.div>
+            <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-16 items-start">
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-14">
-              {[
-                {
-                  badge: "SON Certified",
-                  title: "Standards Organisation of Nigeria",
-                  desc: "Our production process and product specifications comply with SON quality standards for edible vegetable oils in Nigeria.",
-                },
-                {
-                  badge: "Cold-Press Extraction",
-                  title: "No Heat. No Solvents.",
-                  desc: "We use mechanical cold-pressing to extract oil without chemicals or high heat, preserving natural nutrients and flavour.",
-                },
-                {
-                  badge: "Lab Tested",
-                  title: "Every Batch Tested",
-                  desc: "Each production batch is screened for free fatty acid content, peroxide value, moisture and colour before packaging.",
-                },
-                {
-                  badge: "Additive-Free",
-                  title: "Zero Additives",
-                  desc: "No artificial preservatives, colourants or flavour enhancers — just pure groundnut oil from farm to bottle.",
-                },
-                {
-                  badge: "Hygienic Facility",
-                  title: "GMP Compliant",
-                  desc: "Our facility operates under Good Manufacturing Practice (GMP) guidelines for food safety, hygiene and traceability.",
-                },
-                {
-                  badge: "Traceable Sourcing",
-                  title: "Known Origins",
-                  desc: "Every batch of groundnuts is traceable to our farm or verified local partner farms, ensuring consistent quality and safety.",
-                },
-              ].map((item, i) => (
-                <motion.div
-                  key={item.badge}
-                  {...fadeUp(i * 0.07)}
-                  className="rounded-2xl border border-border p-6 bg-cream"
-                >
-                  <span className="inline-block mb-4 rounded-full bg-brand-bg px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-brand">
-                    {item.badge}
-                  </span>
-                  <p className="font-serif font-semibold text-dark text-sm mb-2">{item.title}</p>
-                  <p className="font-sans text-xs text-gray-500 leading-relaxed">{item.desc}</p>
-                </motion.div>
-              ))}
-            </div>
-
-            <motion.div {...fadeUp(0.1)} className="rounded-2xl bg-dark2 p-8 flex flex-col sm:flex-row items-center justify-between gap-6">
               <div>
-                <p className="font-serif font-bold text-white text-base mb-1">Need a Certificate of Analysis?</p>
-                <p className="font-sans text-white/55 text-sm">We provide batch test reports for all commercial orders on request.</p>
+                <motion.div {...fadeUp(0)} className="mb-10">
+                  <SectionLabel>Quality Standards</SectionLabel>
+                  <h2
+                    className="mt-4 font-serif font-bold text-dark leading-[1.05]"
+                    style={{ fontSize: "clamp(1.8rem, 3vw, 2.4rem)" }}
+                  >
+                    How We Guarantee Purity
+                  </h2>
+                </motion.div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  {[
+                    {
+                      badge: "SON Certified",
+                      title: "Standards Organisation of Nigeria",
+                      desc: "Our production process and product specifications comply with SON quality standards for edible vegetable oils.",
+                    },
+                    {
+                      badge: "Cold-Press Only",
+                      title: "No Heat. No Solvents.",
+                      desc: "Mechanical pressing without chemicals or high heat. Natural nutrients and flavour compounds are preserved.",
+                    },
+                    {
+                      badge: "Lab Tested",
+                      title: "Every Batch Tested",
+                      desc: "FFA content, peroxide value, moisture and colour checked before packaging. Certificates available on request.",
+                    },
+                    {
+                      badge: "Zero Additives",
+                      title: "Additive-Free",
+                      desc: "No preservatives, colourants or flavour enhancers. Pure groundnut oil from our farm to your facility.",
+                    },
+                    {
+                      badge: "GMP Compliant",
+                      title: "Hygienic Facility",
+                      desc: "Good Manufacturing Practice guidelines for food safety, hygiene and traceability throughout production.",
+                    },
+                    {
+                      badge: "Known Origins",
+                      title: "Traceable Sourcing",
+                      desc: "Every batch traced to our farm or verified partner farms, with batch numbers printed on every unit.",
+                    },
+                  ].map((item, i) => (
+                    <motion.div
+                      key={item.badge}
+                      {...fadeUp(i * 0.06)}
+                      className="rounded-2xl border border-border p-5 bg-white hover:border-brand-border hover:shadow-sm transition-all duration-200"
+                    >
+                      <span className="inline-block mb-3 rounded-full bg-brand-bg px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-brand">
+                        {item.badge}
+                      </span>
+                      <p className="font-serif font-semibold text-dark text-sm mb-1.5">{item.title}</p>
+                      <p className="font-sans text-xs text-gray-500 leading-relaxed">{item.desc}</p>
+                    </motion.div>
+                  ))}
+                </div>
               </div>
-              <Button
-                href="/contact"
-                variant="gold"
-                size="sm"
-                className="shrink-0"
-              >
-                Request a CoA <ArrowRight className="h-4 w-4" />
-              </Button>
-            </motion.div>
+
+              {/* right — CoA CTA card */}
+              <div className="lg:sticky lg:top-24">
+                <motion.div {...fadeUp(0.1)}>
+                  <div className="rounded-2xl bg-dark2 border border-white/5 p-8 mb-5">
+                    <p className="font-mono text-[9px] uppercase tracking-widest text-white/40 mb-3">For Buyers</p>
+                    <p className="font-serif font-bold text-white text-lg mb-3 leading-snug">
+                      Need a Certificate of Analysis?
+                    </p>
+                    <p className="font-sans text-white/55 text-sm leading-relaxed mb-6">
+                      We provide batch test reports for all commercial orders on request. Contact us with your order reference.
+                    </p>
+                    <Button href="/contact" variant="gold" size="sm" className="w-full justify-center">
+                      Request a CoA <ArrowRight className="h-4 w-4" />
+                    </Button>
+                  </div>
+
+                  <div className="rounded-2xl border border-border p-6 bg-white">
+                    <p className="font-mono text-[9px] uppercase tracking-widest text-muted mb-3">Packaging Options</p>
+                    <div className="space-y-2.5">
+                      {[
+                        { size: "1 L", use: "Retail / household" },
+                        { size: "5 L",   use: "Small commercial kitchen" },
+                        { size: "25 L",  use: "Food service & bakeries" },
+                        { size: "Drum",  use: "Industrial / bulk orders" },
+                      ].map((p) => (
+                        <div key={p.size} className="flex items-center justify-between py-2 border-b border-border last:border-0">
+                          <span className="font-serif font-bold text-dark text-sm">{p.size}</span>
+                          <span className="font-sans text-xs text-gray-500">{p.use}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </motion.div>
+              </div>
+
+            </div>
           </Container>
         </section>
 
-        {/* ── SECTION 5: OUR PRODUCTS + PARTNER ── */}
-        <section id="products" className="overflow-hidden">
-          <div className="grid grid-cols-1 lg:grid-cols-3">
-
-            <div className="flex flex-col justify-center px-8 py-16 md:px-12 lg:px-14 bg-cream">
+        {/* ══ SECTION 5: PARTNER CTA ═══════════════════════════════ */}
+        <section className="relative py-28 overflow-hidden bg-dark">
+          <Image
+            src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=2070"
+            alt=""
+            fill
+            className="object-cover object-center opacity-20"
+          />
+          <Container className="relative">
+            <div className="max-w-2xl">
               <motion.div {...fadeUp(0)}>
-                <SectionLabel>Our Products</SectionLabel>
+                <SectionLabel className="text-white/50 border-white/15">Wholesale & Partnership</SectionLabel>
                 <h2
-                  className="mb-4 font-serif font-bold text-dark leading-[1.06]"
-                  style={{ fontSize: "clamp(1.6rem, 2.5vw, 2.2rem)" }}
+                  className="mt-5 mb-5 font-serif font-bold text-white leading-[1.04]"
+                  style={{ fontSize: "clamp(2.2rem, 4vw, 3.5rem)" }}
                 >
-                  Pure Groundnut Oil<br />for Every Purpose
+                  Looking for a reliable<br />cooking oil supplier?
                 </h2>
-                <p className="mb-6 font-sans text-sm leading-relaxed text-gray-600">
-                  Available in various packaging options to suit your needs — from household use to commercial supply.
+                <p className="mb-8 font-sans text-sm leading-relaxed text-white/60 max-w-md">
+                  We supply cold-pressed groundnut oil to restaurants, food manufacturers, bakeries and distributors across Nigeria. Volume pricing and regular supply contracts available.
                 </p>
-                <Link
-                  href="/contact"
-                  className="inline-flex items-center gap-2 font-sans text-sm font-semibold text-dark underline underline-offset-4 transition-opacity hover:opacity-70"
-                >
-                  View Our Products <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
+                <div className="flex flex-wrap gap-3">
+                  <Button href="/contact" variant="gold" size="sm">
+                    Talk to Our Sales Team <ArrowRight className="h-4 w-4" />
+                  </Button>
+                  <Link
+                    href="/shop"
+                    className="inline-flex items-center gap-2 font-sans text-sm font-semibold text-white/70 border border-white/20 rounded-full px-5 py-2.5 hover:border-white/40 hover:text-white transition-all duration-200"
+                  >
+                    Browse the Shop
+                  </Link>
+                </div>
               </motion.div>
             </div>
-
-            <motion.div
-              {...fadeUp(0.08)}
-              className="relative min-h-[320px] lg:min-h-0 bg-cream"
-            >
-              <Image
-                src="https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?q=80&w=700"
-                alt="Kuyash groundnut oil bottles"
-                fill
-                className="object-cover object-center"
-              />
-            </motion.div>
-
-            <motion.div
-              {...fadeUp(0.12)}
-              className="flex flex-col justify-center px-8 py-16 md:px-12 lg:px-14 bg-brand"
-            >
-              <SectionLabel>Get in Touch</SectionLabel>
-              <h2
-                className="mb-4 font-serif font-bold leading-[1.06] text-white"
-                style={{ fontSize: "clamp(1.6rem, 2.5vw, 2.2rem)" }}
-              >
-                Partner With Us
-              </h2>
-              <p className="mb-8 font-sans text-sm leading-relaxed text-white/70">
-                Looking for bulk supply or want to learn more about our products? We&apos;re here to help.
-              </p>
-              <Link
-                href="/contact"
-                className="inline-flex items-center gap-2 self-start rounded-full border border-white/30 px-6 py-3 font-sans text-sm font-semibold text-white transition-all duration-200 hover:bg-white hover:text-brand"
-              >
-                Contact Us <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </motion.div>
-
-          </div>
+          </Container>
         </section>
 
       </main>

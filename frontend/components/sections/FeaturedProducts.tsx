@@ -14,7 +14,7 @@ const PRODUCTS = [
     unit: "Per dozen",
     price: "₦9,500",
     image: "https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?q=80&w=800",
-    href: "/shop/poultry",
+    href: "/categories",
     badge: "Best Seller",
   },
   {
@@ -23,7 +23,7 @@ const PRODUCTS = [
     unit: "Per litre",
     price: "₦4,200",
     image: "https://images.unsplash.com/photo-1599599810694-b5b37304c041?q=80&w=800",
-    href: "/shop/all",
+    href: "/categories",
     badge: "Pure & Natural",
   },
   {
@@ -32,16 +32,16 @@ const PRODUCTS = [
     unit: "Per kg",
     price: "₦17,000",
     image: "https://images.unsplash.com/photo-1544943910-4c1dc44aab44?q=80&w=800",
-    href: "/shop/fishery",
+    href: "/categories",
     badge: "Farm Raised",
   },
   {
-    name: "Organic Tomatoes",
+    name: "Fresh Tomatoes",
     category: "Crop Production",
     unit: "Per kg",
     price: "₦7,500",
     image: "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?q=80&w=800",
-    href: "/shop/vegetables",
+    href: "/categories",
     badge: "Freshly Harvested",
   },
 ];
@@ -68,7 +68,7 @@ export function FeaturedProducts() {
             >
               Fresh from the farm.<br />Delivered to your door.
             </h2>
-            <p className="mt-3 font-sans text-sm text-gray-500 max-w-sm leading-relaxed">
+            <p className="mt-3 font-sans text-sm text-body max-w-sm leading-relaxed">
               Everything we sell comes directly from our land — no middlemen, no compromise on quality.
             </p>
           </motion.div>
@@ -131,7 +131,7 @@ export function FeaturedProducts() {
                       <p className="font-serif font-bold text-dark text-lg leading-none">
                         {product.price}
                       </p>
-                      <p className="text-[10px] text-gray-400 font-sans mt-0.5">{product.unit}</p>
+                      <p className="text-[10px] text-subtle font-sans mt-0.5">{product.unit}</p>
                     </div>
                     <div className="w-10 h-10 sm:w-9 sm:h-9 rounded-full bg-brand-bg border border-brand-border flex items-center justify-center group-hover:bg-brand group-hover:border-brand transition-all duration-300">
                       <ShoppingBasket className="w-4 h-4 text-brand group-hover:text-white transition-colors duration-300" />

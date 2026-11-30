@@ -13,15 +13,11 @@ export const metadata: Metadata = {
 };
 import { Footer } from "@/components/layout/Footer";
 import { Hero } from "@/components/sections/Hero";
-import { HeroStatsBar } from "@/components/sections/HeroStatsBar";
 import { OriginStory } from "@/components/sections/OriginStory";
 import { Services } from "@/components/sections/Services";
 import { FeaturedProducts } from "@/components/sections/FeaturedProducts";
 import { KuyashModel } from "@/components/sections/KuyashModel";
-import { InfrastructureStrip } from "@/components/sections/InfrastructureStrip";
-import { ProcessStrip } from "@/components/sections/ProcessStrip";
 import { PeopleSection } from "@/components/sections/PeopleSection";
-import { GrowingWithOthers } from "@/components/sections/GrowingWithOthers";
 import { AcademyFeature } from "@/components/sections/AcademyFeature";
 import { ImpactNumbers } from "@/components/sections/ImpactNumbers";
 import { VisitFarm } from "@/components/sections/VisitFarm";
@@ -32,15 +28,11 @@ export default function Home() {
       <Navbar />
       <main>
         <Hero />
-        <HeroStatsBar />
         <OriginStory />
         <Services />
         <FeaturedProducts />
         <KuyashModel />
-        <InfrastructureStrip />
-        <ProcessStrip />
         <PeopleSection />
-        <GrowingWithOthers />
         <AcademyFeature />
         <ImpactNumbers />
         <VisitFarm />
