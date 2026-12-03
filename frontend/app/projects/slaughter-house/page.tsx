@@ -170,12 +170,14 @@ export default function SlaughterHousePage() {
           image="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?q=80&w=1600"
           imageAlt="Meat processing facility"
           eyebrow="Slaughterhouse & Meat Processing"
-          headline={<>From Farm to Market.<br />Quality at Every Stage.</>}
-          body="Kuyash Integrated Farm Ltd is developing a modern slaughterhouse and meat processing facility to ensure safe, hygienic and reliable meat supply — from our farms to your table."
+          headline={<>Modern Processing.<br /><span className="text-gold">Full Traceability.</span></>}
+          body="Kuyash Integrated Farm Ltd is developing a modern slaughterhouse and meat processing facility — hygienic, traceable, and built to deliver consistent supply from our farms to your table."
           ctas={[
             { label: "Enquire About Our Facility", href: "#partnership" },
             { label: "Explore Our Processing Plans", href: "#process", variant: "outline" },
           ]}
+          overlayColor="#1a0a0a"
+          statusBadge="In Development · Design Phase"
         />
 
         {/* ── 2. THE FACILITY ── */}

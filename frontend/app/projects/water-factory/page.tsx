@@ -55,6 +55,8 @@ export default function WaterFactoryPage() {
           eyebrow="Water Refinery"
           headline={<>Pure Water.<br />Healthier Lives.<br />A Stronger Future.</>}
           body="Kuyash Integrated Farm Ltd is developing a modern water refinery to produce high-quality, safe and refreshing drinking water for homes, businesses and communities across Nigeria."
+          overlayColor="#0a1a2d"
+          statusBadge="In Development · Infrastructure Phase"
           ctas={[
             { label: "Enquire About Our Project", href: "#contact" },
             { label: "Explore Our Plan", href: "#process", variant: "outline" },

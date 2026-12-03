@@ -205,8 +205,14 @@ export default function CropProductionPage() {
       <Navbar />
       <main className="min-h-screen bg-cream">
 
-        {/* ── HERO ─────────────────────────────────────────────────────── */}
-        <section className="relative h-[90vh] min-h-[640px] overflow-hidden">
+        {/* ── HERO — landscape-led, daytime, top-anchored ──────────────── */}
+        {/*
+          Composition: wide farmland photography, minimal overlay (30%),
+          headline sits at top-third (not bottom-anchored), reads in daylight.
+          Character: bright, agricultural, grounded in the land.
+          Distinct from every other page — the only hero with a light treatment.
+        */}
+        <section className="relative overflow-hidden min-h-[580px] h-[88vh]">
           <Image
             src="https://images.unsplash.com/photo-1625246333195-78d9c38ad449?q=80&w=2070"
             alt="Kuyash Crop Production — Nasarawa farmland"
@@ -214,12 +220,12 @@ export default function CropProductionPage() {
             className="object-cover object-center"
             priority
           />
-          {/* layered overlays for depth */}
-          <div className="absolute inset-0 bg-dark/50" />
-          <div className="absolute inset-0 bg-linear-to-t from-dark/85 via-dark/15 to-transparent" />
-          <div className="absolute inset-0 bg-linear-to-r from-dark/40 to-transparent" />
+          {/* Very light overlay — the land should read clearly */}
+          <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom, rgba(8,15,10,0.60) 0%, rgba(8,15,10,0.25) 45%, rgba(8,15,10,0.65) 100%)" }} />
+          {/* left fade only */}
+          <div className="absolute inset-0 bg-linear-to-r from-dark/30 to-transparent" />
 
-          {/* back nav — fixed top position, independent of headline */}
+          {/* back nav */}
           <div className="absolute top-24 left-0 right-0 z-20">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <motion.div
@@ -237,49 +243,67 @@ export default function CropProductionPage() {
             </div>
           </div>
 
-          {/* headline + CTAs — bottom anchored */}
-          <div className="absolute inset-x-0 bottom-0 z-10 pb-20 pt-36">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="max-w-2xl">
-                <motion.div
-                  initial={{ opacity: 0, y: 40 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.9, delay: 0.1, ease: EASE_ARR }}
+          {/* TOP-THIRD anchor — different from every other service */}
+          <div className="absolute inset-0 z-10 flex flex-col justify-start pt-40 pb-20">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+              <motion.div
+                initial={{ opacity: 0, y: 32 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.9, delay: 0.1, ease: EASE_ARR }}
+                className="max-w-2xl"
+              >
+                <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-white/70 mb-5">
+                  Crop & Vegetable Production · Nasarawa State, Nigeria
+                </p>
+                <h1
+                  className="font-serif font-bold text-white leading-[1.03] mb-6"
+                  style={{ fontSize: "clamp(2.4rem, 4vw, 3.8rem)" }}
                 >
-                  <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-muted mb-5">
-                    Crop & Vegetable Production · Nasarawa State, Nigeria
-                  </p>
-                  <h1
-                    className="font-serif font-bold text-white leading-[1.03] mb-6"
-                    style={{ fontSize: "clamp(2.4rem, 4vw, 3.8rem)" }}
+                  56 Hectares.<br />
+                  <span className="text-gold">Ten Crops. One System.</span>
+                </h1>
+                <p
+                  className="font-sans text-white/70 leading-[1.9] max-w-lg mb-9"
+                  style={{ fontSize: "clamp(0.9rem, 1.1vw, 1.05rem)" }}
+                >
+                  Grains, vegetables and fruits grown on integrated land in Nasarawa — drip-irrigated, sensor-monitored and dispatched cold-chain within 24 hours of harvest.
+                </p>
+                <div className="flex flex-wrap gap-3">
+                  <Link
+                    href="/shop/vegetables"
+                    className="inline-flex items-center gap-2 bg-brand hover:bg-brand-hover text-white font-semibold text-sm px-6 py-3.5 rounded-full transition-colors duration-200"
                   >
-                    56 Hectares.<br />
-                    <span className="text-white/55">Ten Crops. One System.</span>
-                  </h1>
-                  <p
-                    className="font-sans text-white/60 leading-[1.9] max-w-lg mb-9"
-                    style={{ fontSize: "clamp(0.9rem, 1.1vw, 1.05rem)" }}
+                    Shop Our Produce <ArrowRight className="h-4 w-4" />
+                  </Link>
+                  <a
+                    href="#crops"
+                    className="inline-flex items-center gap-2 border border-white/30 bg-white/8 hover:bg-white/14 text-white font-semibold text-sm px-6 py-3.5 rounded-full backdrop-blur-sm transition-colors duration-200"
                   >
-                    Grains, vegetables and fruits grown on integrated land in Nasarawa — drip-irrigated, sensor-monitored and dispatched cold-chain within 24 hours of harvest.
-                  </p>
-                  <div className="flex flex-wrap gap-3">
-                    <Link
-                      href="/shop/vegetables"
-                      className="inline-flex items-center gap-2 bg-brand hover:bg-brand-hover text-white font-semibold text-sm px-6 py-3.5 rounded-full transition-colors duration-200"
-                    >
-                      Shop Our Produce <ArrowRight className="h-4 w-4" />
-                    </Link>
-                    <a
-                      href="#crops"
-                      className="inline-flex items-center gap-2 border border-white/25 bg-white/5 hover:bg-white/10 text-white font-semibold text-sm px-6 py-3.5 rounded-full backdrop-blur-sm transition-colors duration-200"
-                    >
-                      Explore Crops <ChevronDown className="h-4 w-4" />
-                    </a>
-                  </div>
-                </motion.div>
-              </div>
+                    Explore Crops <ChevronDown className="h-4 w-4" />
+                  </a>
+                </div>
+              </motion.div>
             </div>
           </div>
+
+          {/* Bottom label strip — different compositional anchor point */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.8 }}
+            className="absolute bottom-0 left-0 right-0 z-10 border-t border-white/10 bg-dark/50 backdrop-blur-sm"
+          >
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="flex flex-wrap items-center gap-6 py-4">
+                {CROP_STATS.map((s, i) => (
+                  <div key={i} className="flex items-baseline gap-1.5">
+                    <span className="font-serif font-bold text-white text-sm">{s.value}</span>
+                    <span className="font-mono text-[9px] uppercase tracking-[0.15em] text-white/35">{s.label}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </motion.div>
         </section>
 
         {/* ── STATS STRIP ──────────────────────────────────────────────── */}

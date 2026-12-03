@@ -177,23 +177,25 @@ export default function LivestockPage() {
       <main className="min-h-screen bg-cream">
 
         {/* ══════════════════════════════════════
-            HERO — cinematic full-bleed
-            Earthy, unhurried — different from fish/poultry
+            HERO — operational panorama
+            Earthy warm tones, wide landscape, centre-height anchor.
+            Distinct from: Fish (bottom-anchor + stats panel),
+                           Poultry (split left/right panel),
+                           Palm Oil (amber editorial left-side text)
         ══════════════════════════════════════ */}
-        <section className="relative h-screen min-h-[640px] overflow-hidden bg-dark2">
+        <section className="relative overflow-hidden bg-dark2 min-h-[580px] h-[88vh]">
           <Image
             src={content.heroImage}
-            alt="Kuyash Livestock"
+            alt="Kuyash Livestock — Nasarawa State"
             fill
-            className="object-cover object-center scale-105"
+            className="object-cover object-center"
             priority
           />
-          {/* gradient: heavy at bottom for text, lighter at top */}
-          <div className="absolute inset-0 bg-gradient-to-t from-dark via-dark/60 to-dark/10" />
-          {/* warm side vignette */}
-          <div className="absolute inset-0 bg-gradient-to-r from-dark/40 via-transparent to-transparent" />
+          {/* warm earthy overlay — amber-shifted, not pure dark green */}
+          <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom, rgba(8,15,10,0.15) 0%, rgba(8,15,10,0.45) 55%, rgba(8,15,10,0.88) 100%)" }} />
+          <div className="absolute inset-0" style={{ background: "linear-gradient(to right, rgba(26,28,10,0.55) 0%, transparent 55%)" }} />
 
-          {/* back nav — fixed top position, independent of headline */}
+          {/* back nav */}
           <div className="absolute top-24 left-0 right-0 z-20">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <motion.div
@@ -211,47 +213,62 @@ export default function LivestockPage() {
             </div>
           </div>
 
-          {/* headline + CTAs — bottom anchored */}
-          <div className="absolute inset-x-0 bottom-0 z-10 pb-16 pt-36">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="max-w-2xl">
-                <motion.div
-                  initial={{ opacity: 0, y: 40 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.9, delay: 0.1, ease: EASE }}
+          {/* CENTRE-HEIGHT content — not bottom-anchored */}
+          <div className="absolute inset-0 z-10 flex flex-col justify-center pb-20 pt-32">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+              <motion.div
+                initial={{ opacity: 0, y: 32 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.9, delay: 0.1, ease: EASE }}
+                className="max-w-xl"
+              >
+                <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-muted mb-5">
+                  Livestock & Animal Husbandry · Nasarawa State, Nigeria
+                </p>
+                <h1
+                  className="font-serif font-bold text-white leading-[1.03] mb-6"
+                  style={{ fontSize: "clamp(2.4rem, 4vw, 3.8rem)" }}
                 >
-                  <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-muted mb-5">
-                    Livestock & Animal Husbandry · Nasarawa State, Nigeria
-                  </p>
-                  <h1
-                    className="font-serif font-bold text-white leading-[1.03] mb-6"
-                    style={{ fontSize: "clamp(2.4rem, 4vw, 3.8rem)" }}
+                  Pasture-Raised.<br />
+                  <span className="text-gold">Traceable from Herd to Table.</span>
+                </h1>
+                <p
+                  className="font-sans text-white/60 leading-[1.9] max-w-md mb-9"
+                  style={{ fontSize: "clamp(0.9rem, 1.1vw, 1.05rem)" }}
+                >
+                  Kuyash operates a mixed livestock unit — cattle, sheep and goats — on managed pasture in Nasarawa State. Climate-matched breeds, scheduled veterinary oversight, weight-driven harvest.
+                </p>
+                <div className="flex flex-wrap gap-3">
+                  <Link
+                    href={content.shopHref}
+                    className="inline-flex items-center gap-2 bg-gold hover:bg-gold/90 text-dark font-semibold text-sm px-6 py-3.5 rounded-full transition-colors duration-200"
                   >
-                    Raising Livestock.<br />
-                    <span className="text-white/55">Building Agricultural Value.</span>
-                  </h1>
-                  <p
-                    className="font-sans text-white/60 leading-[1.9] max-w-lg mb-9"
-                    style={{ fontSize: "clamp(0.9rem, 1.1vw, 1.05rem)" }}
+                    Order Livestock Products <ArrowRight className="h-4 w-4" />
+                  </Link>
+                  <Link
+                    href="/contact"
+                    className="inline-flex items-center gap-2 border border-white/25 bg-white/5 hover:bg-white/10 text-white font-semibold text-sm px-6 py-3.5 rounded-full backdrop-blur-sm transition-colors duration-200"
                   >
-                    Kuyash operates a mixed livestock unit — cattle, sheep and goats — on managed pasture in Nasarawa State. Climate-matched breeds, scheduled veterinary oversight, weight-driven harvest.
-                  </p>
-                  <div className="flex flex-wrap gap-3">
-                    <Link
-                      href={content.shopHref}
-                      className="inline-flex items-center gap-2 bg-brand hover:bg-brand-hover text-white font-semibold text-sm px-6 py-3.5 rounded-full transition-colors duration-200"
-                    >
-                      Order Livestock Products <ArrowRight className="h-4 w-4" />
-                    </Link>
-                    <Link
-                      href="/contact"
-                      className="inline-flex items-center gap-2 border border-white/25 bg-white/5 hover:bg-white/10 text-white font-semibold text-sm px-6 py-3.5 rounded-full backdrop-blur-sm transition-colors duration-200"
-                    >
-                      Wholesale Enquiry
-                    </Link>
+                    Wholesale Enquiry
+                  </Link>
+                </div>
+              </motion.div>
+
+              {/* Herd composition strip — inline in hero, horizontal */}
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.7, delay: 0.45, ease: EASE }}
+                className="mt-14 inline-flex flex-wrap gap-px rounded-2xl overflow-hidden border border-white/10"
+              >
+                {HERD.map((h, i) => (
+                  <div key={i} className="bg-white/5 backdrop-blur-sm px-6 py-4 min-w-[120px]">
+                    <p className="font-serif font-bold text-white text-xl leading-none mb-1">{h.value}</p>
+                    <p className="font-mono text-[8px] uppercase tracking-[0.18em] text-gold/70">{h.label}</p>
+                    <p className="font-sans text-[10px] text-white/35 mt-0.5">{h.detail}</p>
                   </div>
-                </motion.div>
-              </div>
+                ))}
+              </motion.div>
             </div>
           </div>
 
@@ -260,9 +277,8 @@ export default function LivestockPage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 1.5 }}
-            className="absolute bottom-5 left-1/2 -translate-x-1/2 z-10 hidden md:flex flex-col items-center gap-1"
+            className="absolute bottom-5 right-10 z-10 hidden md:flex flex-col items-center gap-1"
           >
-            <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-white/25">Scroll</span>
             <motion.div
               animate={{ y: [0, 5, 0] }}
               transition={{ repeat: Infinity, duration: 1.8, ease: "easeInOut" }}

@@ -173,6 +173,8 @@ export default function PalmOilRefineryPage() {
             { label: "Explore the Project", href: "#about" },
             { label: "Discuss a Partnership", href: "/contact", variant: "outline" },
           ]}
+          overlayColor="#2d1a00"
+          statusBadge="In Development · Planning Phase"
         />
 
         {/* ── 2. THREE-PILLAR STRIP ── */}

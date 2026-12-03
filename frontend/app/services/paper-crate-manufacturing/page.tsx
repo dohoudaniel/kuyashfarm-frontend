@@ -112,91 +112,124 @@ export default function PaperCrateManufacturingPage() {
       <main className="min-h-screen bg-cream">
 
         {/* ══════════════════════════════════════
-            HERO — split: text left, image right
+            HERO — industrial product showcase
+            The product is the centrepiece — stacked egg trays visible.
+            Cream background, dark content column right, product photo left.
+            Character: manufacturing precision, eco/natural material warmth.
+            Distinct from: Poultry (dark split), Livestock (panorama),
+                           Palm Oil (amber panel), Fish (bottom-anchor).
         ══════════════════════════════════════ */}
-        <section className="relative bg-dark2 overflow-hidden">
-          {/* right-side factory image */}
-          <div className="absolute right-0 top-0 bottom-0 w-full md:w-[55%] overflow-hidden">
-            <Image
-              src="https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?q=80&w=1600"
-              alt="Egg crate manufacturing facility"
-              fill
-              className="object-cover object-center"
-              priority
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-dark2 via-dark2/70 to-dark2/20 md:via-dark2/30" />
-            {/* Mobile full overlay */}
-            <div className="absolute inset-0 bg-dark2/60 md:hidden" />
-          </div>
+        <section className="relative overflow-hidden bg-cream min-h-[580px]">
+          <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] min-h-[580px]">
 
-          <div className="relative z-10 w-full">
-            <Container>
-              <div className="py-28 md:py-36 max-w-full md:max-w-[52%]">
+            {/* LEFT — product photography (prominent) */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.8, ease: EASE }}
+              className="relative min-h-[360px] lg:min-h-0 overflow-hidden order-2 lg:order-1"
+            >
+              <Image
+                src="https://images.unsplash.com/photo-1587593810167-a84920ea0781?q=80&w=1600"
+                alt="Molded paper egg trays — Kuyash Paper Crate Manufacturing"
+                fill
+                priority
+                className="object-cover object-center"
+                sizes="(max-width:1024px) 100vw, 54vw"
+              />
+              {/* right-edge blend into dark panel */}
+              <div className="absolute inset-0 bg-linear-to-r from-transparent via-transparent to-cream/60 lg:to-cream/40" />
+              {/* subtle bottom fade */}
+              <div className="absolute inset-0 bg-linear-to-t from-dark/20 via-transparent to-transparent" />
+              {/* product spec badge */}
+              <motion.div
+                initial={{ opacity: 0, x: -12 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.5, delay: 0.65, ease: EASE }}
+                className="absolute top-1/2 -translate-y-1/2 left-6 z-10 hidden lg:block"
+              >
+                <div className="bg-dark/85 backdrop-blur-sm border border-white/10 rounded-2xl px-5 py-4">
+                  <p className="font-serif font-bold text-gold text-xl leading-none mb-0.5">30-egg</p>
+                  <p className="font-mono text-[9px] uppercase tracking-[0.15em] text-white/40">Standard Tray</p>
+                </div>
+              </motion.div>
+              {/* recycled label */}
+              <div className="absolute bottom-6 left-6 z-10">
+                <span className="inline-flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.18em] text-white/60 bg-dark/50 backdrop-blur-sm px-3 py-1.5 rounded-full border border-white/10">
+                  <Recycle className="w-3 h-3" /> 100% Recycled Paper
+                </span>
+              </div>
+            </motion.div>
 
-                {/* back nav */}
-                <motion.div
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, ease: EASE }}
-                  className="mb-10"
+            {/* RIGHT — dark editorial text column */}
+            <div
+              className="relative z-10 flex flex-col justify-center px-6 sm:px-10 lg:px-12 py-28 lg:py-20 order-1 lg:order-2"
+              style={{ background: "linear-gradient(160deg, #1a3d2b 0%, #0d1a12 50%, #080f0a 100%)" }}
+            >
+              {/* back nav */}
+              <motion.div
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, ease: EASE }}
+                className="mb-10"
+              >
+                <Link
+                  href="/#services"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-5 py-2.5 font-sans text-sm text-white backdrop-blur-md hover:bg-white/10 transition-colors"
                 >
+                  <ArrowLeft className="h-4 w-4" /> All Services
+                </Link>
+              </motion.div>
+
+              <motion.div
+                initial={{ opacity: 0, y: 32 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.85, delay: 0.1, ease: EASE }}
+              >
+                <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-muted mb-5">
+                  Paper Crate Manufacturing · Kuyash Integrated Farm Ltd
+                </p>
+                <h1
+                  className="font-serif font-bold text-white leading-[1.03] mb-6"
+                  style={{ fontSize: "clamp(2.2rem, 3.8vw, 3.6rem)" }}
+                >
+                  Protecting Every Egg.<br />
+                  <span className="text-gold">Packaging a Better Future.</span>
+                </h1>
+                <p
+                  className="font-sans text-white/60 leading-[1.85] mb-10 max-w-sm"
+                  style={{ fontSize: "clamp(0.875rem, 1.1vw, 1rem)" }}
+                >
+                  We manufacture quality molded-paper egg crates designed to support
+                  poultry farms, egg distributors, and businesses across the egg supply chain.
+                </p>
+                <div className="flex flex-wrap gap-3">
                   <Link
-                    href="/#services"
-                    className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-5 py-2.5 font-sans text-sm text-white backdrop-blur-md hover:bg-white/10 transition-colors"
+                    href="/contact"
+                    className="inline-flex items-center gap-2 bg-brand hover:bg-brand/90 text-white font-semibold text-sm px-6 py-3.5 rounded-full transition-colors duration-200"
                   >
-                    <ArrowLeft className="h-4 w-4" /> All Services
+                    Explore Our Products <ArrowRight className="h-4 w-4" />
                   </Link>
-                </motion.div>
+                  <Link
+                    href="/contact"
+                    className="inline-flex items-center gap-2 border border-white/25 bg-white/5 hover:bg-white/10 text-white font-semibold text-sm px-6 py-3.5 rounded-full backdrop-blur-sm transition-colors duration-200"
+                  >
+                    Request a Bulk Quote
+                  </Link>
+                </div>
 
+                {/* specific trust claims replacing generic badges */}
                 <motion.div
-                  initial={{ opacity: 0, y: 32 }}
+                  initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.85, delay: 0.1, ease: EASE }}
+                  transition={{ duration: 0.6, delay: 0.5, ease: EASE }}
+                  className="mt-10 flex flex-wrap gap-5 border-t border-white/10 pt-8"
                 >
-                  <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-muted mb-5">
-                    Paper Crate Manufacturing · Kuyash Integrated Farm Ltd
-                  </p>
-                  <h1
-                    className="font-serif font-bold text-white leading-[1.03] mb-6"
-                    style={{ fontSize: "clamp(2.4rem, 4.5vw, 4rem)" }}
-                  >
-                    Protecting Every Egg.<br />
-                    <span className="text-gold">Packaging a Better Future.</span>
-                  </h1>
-                  <p
-                    className="font-sans text-white/60 leading-[1.85] mb-10 max-w-md"
-                    style={{ fontSize: "clamp(0.9rem, 1.1vw, 1.05rem)" }}
-                  >
-                    We manufacture quality molded-paper egg crates designed to support
-                    poultry farms, egg distributors, and businesses across the egg supply chain.
-                  </p>
-                  <div className="flex flex-wrap gap-3">
-                    <Link
-                      href="/contact"
-                      className="inline-flex items-center gap-2 bg-brand hover:bg-brand/90 text-white font-semibold text-sm px-6 py-3.5 rounded-full transition-colors duration-200"
-                    >
-                      Explore Our Products <ArrowRight className="h-4 w-4" />
-                    </Link>
-                    <Link
-                      href="/contact"
-                      className="inline-flex items-center gap-2 border border-white/25 bg-white/5 hover:bg-white/10 text-white font-semibold text-sm px-6 py-3.5 rounded-full backdrop-blur-sm transition-colors duration-200"
-                    >
-                      Request a Bulk Quote
-                    </Link>
-                  </div>
-
-                  {/* trust badges */}
-                  <motion.div
-                    initial={{ opacity: 0, y: 16 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6, delay: 0.5, ease: EASE }}
-                    className="mt-10 flex flex-wrap gap-5 border-t border-white/10 pt-8"
-                  >
-                    {[
-                      { icon: Leaf,       label: "Eco-Friendly Packaging" },
-                      { icon: ShieldCheck, label: "Strong & Reliable" },
-                      { icon: Package,     label: "Consistent Supply" },
-                    ].map((badge, i) => {
+                  {[
+                    { icon: Leaf,        label: "Made from 100% Recycled Paper" },
+                    { icon: ShieldCheck, label: "30-egg standard tray fit" },
+                    { icon: Package,     label: "Bulk supply, Nasarawa + nationwide" },
+                  ].map((badge, i) => {
                       const Icon = badge.icon;
                       return (
                         <div key={i} className="flex items-center gap-2">
@@ -207,10 +240,9 @@ export default function PaperCrateManufacturingPage() {
                         </div>
                       );
                     })}
-                  </motion.div>
                 </motion.div>
-              </div>
-            </Container>
+              </motion.div>
+            </div>
           </div>
         </section>
 

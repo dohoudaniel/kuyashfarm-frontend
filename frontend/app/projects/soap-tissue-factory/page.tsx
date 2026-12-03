@@ -116,6 +116,8 @@ export default function SoapTissueFactoryPage() {
             { label: "Explore Our Products", href: "#products" },
             { label: "Watch Our Process", href: "#process", variant: "outline" },
           ]}
+          overlayColor="#1a2d1a"
+          statusBadge="In Development · Est. 2026"
         />
 
         {/* ── 2. HERO PILLARS ── */}

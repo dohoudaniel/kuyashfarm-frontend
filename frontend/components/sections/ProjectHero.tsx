@@ -21,6 +21,10 @@ export interface ProjectHeroProps {
   body: string;
   ctas: ProjectHeroCTA[];
   backHref?: string;
+  /** CSS colour for the directional tint overlay — defaults to dark2 (#1a3d2b) */
+  overlayColor?: string;
+  /** Short status text shown as a badge above the eyebrow — e.g. "In Development · Est. 2026" */
+  statusBadge?: string;
 }
 
 export function ProjectHero({
@@ -31,9 +35,11 @@ export function ProjectHero({
   body,
   ctas,
   backHref = "/#projects",
+  overlayColor = "#1a3d2b",
+  statusBadge,
 }: ProjectHeroProps) {
   return (
-    <section className="relative h-[88vh] min-h-[600px] overflow-hidden">
+    <section className="relative h-[88vh] min-h-[580px] overflow-hidden">
       <Image
         src={image}
         alt={imageAlt}
@@ -42,8 +48,12 @@ export function ProjectHero({
         className="object-cover object-center"
         sizes="100vw"
       />
-      <div className="absolute inset-0 bg-dark/30" />
-      <div className="absolute inset-0 bg-linear-to-t from-dark/85 via-dark/15 to-transparent" />
+      {/* directional tint — per-project colour via overlayColor prop */}
+      <div
+        className="absolute inset-0"
+        style={{ background: `linear-gradient(to right, ${overlayColor}99 0%, ${overlayColor}22 60%, transparent 100%)` }}
+      />
+      <div className="absolute inset-0 bg-linear-to-t from-dark/85 via-dark/20 to-transparent" />
 
       {/* Back link */}
       <div className="absolute top-20 left-0 z-10 w-full">
@@ -71,6 +81,14 @@ export function ProjectHero({
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, ease: EASE }}
           >
+            {statusBadge && (
+              <div className="mb-4">
+                <span className="inline-flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.2em] text-white/50 border border-white/15 bg-white/5 backdrop-blur-sm px-3 py-1.5 rounded-full">
+                  <span className="w-1.5 h-1.5 rounded-full bg-muted animate-pulse" />
+                  {statusBadge}
+                </span>
+              </div>
+            )}
             <p className="text-[10px] font-mono uppercase tracking-[0.28em] mb-4 text-muted">
               {eyebrow}
             </p>

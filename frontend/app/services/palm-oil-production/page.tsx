@@ -211,79 +211,121 @@ export default function PalmOilProductionPage() {
       <main className="min-h-screen bg-cream">
 
         {/* ══════════════════════════════════════
-            01 — HERO
+            01 — HERO — amber editorial split
+            Left: dark panel with process chain summary + headline.
+            Right: warm product photography.
+            Character: industrial precision, amber warmth.
+            Distinct from: Livestock (panorama), Poultry (dark split, left text),
+                           Fish (bottom-anchor + stats), Crop (light overlay landscape).
         ══════════════════════════════════════ */}
-        <section className="relative h-screen min-h-[640px] overflow-hidden bg-dark2">
-          <Image
-            src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=2070"
-            alt="Kuyash Palm Oil Plantation — Nasarawa State"
-            fill
-            className="object-cover object-center scale-105"
-            priority
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-dark via-dark/60 to-dark/15" />
-          <div className="absolute inset-0 bg-gradient-to-r from-dark/50 via-transparent to-transparent" />
+        <section className="relative overflow-hidden min-h-[580px]">
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.2fr] min-h-[580px]">
 
-          {/* back nav */}
-          <div className="absolute top-24 left-0 right-0 z-20">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            {/* LEFT — dark editorial panel with amber warmth */}
+            <div
+              className="relative z-10 flex flex-col justify-center px-6 sm:px-10 lg:px-14 py-28 lg:py-20"
+              style={{ background: "linear-gradient(135deg, #0d1a0a 0%, #1a3d2b 60%, #0a1a0d 100%)" }}
+            >
+              {/* back nav */}
               <motion.div
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, ease: EASE }}
+                className="mb-10"
               >
                 <Link
                   href="/#services"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-5 py-2.5 font-sans text-sm text-white backdrop-blur-md hover:bg-white/10 transition-colors"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-5 py-2.5 font-sans text-sm text-white backdrop-blur-md hover:bg-white/10 transition-colors"
                 >
                   <ArrowLeft className="h-4 w-4" /> All Services
                 </Link>
               </motion.div>
-            </div>
-          </div>
 
-          {/* headline */}
-          <div className="absolute inset-x-0 bottom-0 z-10 pb-20 pt-36">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="max-w-2xl">
-                <motion.div
-                  initial={{ opacity: 0, y: 40 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.9, delay: 0.1, ease: EASE }}
+              <motion.div
+                initial={{ opacity: 0, y: 32 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.85, delay: 0.1, ease: EASE }}
+              >
+                <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-muted mb-5">
+                  Palm Oil Production · Nasarawa State, Nigeria
+                </p>
+                <h1
+                  className="font-serif font-bold text-white leading-[1.03] mb-6"
+                  style={{ fontSize: "clamp(2.2rem, 3.5vw, 3.6rem)" }}
                 >
-                  <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-muted mb-5">
-                    Palm Oil Production · Nasarawa State, Nigeria
-                  </p>
-                  <h1
-                    className="font-serif font-bold text-white leading-[1.03] mb-6"
-                    style={{ fontSize: "clamp(2.4rem, 4vw, 3.8rem)" }}
+                  Plantation to Mill.<br />
+                  <span className="text-gold">Zero Waste. Full Value.</span>
+                </h1>
+                <p
+                  className="font-sans text-white/60 leading-[1.85] max-w-sm mb-10"
+                  style={{ fontSize: "clamp(0.875rem, 1.1vw, 1rem)" }}
+                >
+                  Kuyash cultivates oil palm, sources from outgrower farmers, mills on-site and delivers CPO, palm kernel and PKO to commercial buyers across Nigeria.
+                </p>
+                <div className="flex flex-wrap gap-3">
+                  <a
+                    href="#value-chain"
+                    className="inline-flex items-center gap-2 bg-gold hover:bg-gold/90 text-dark font-semibold text-sm px-6 py-3.5 rounded-full transition-colors duration-200"
                   >
-                    From the Plantation.<br />
-                    <span className="text-white/55">Through the Mill. To Market.</span>
-                  </h1>
-                  <p
-                    className="font-sans text-white/60 leading-[1.9] max-w-lg mb-9"
-                    style={{ fontSize: "clamp(0.9rem, 1.1vw, 1.05rem)" }}
+                    Our Value Chain <ChevronDown className="h-4 w-4" />
+                  </a>
+                  <Link
+                    href="/contact"
+                    className="inline-flex items-center gap-2 border border-white/25 bg-white/5 hover:bg-white/10 text-white font-semibold text-sm px-6 py-3.5 rounded-full backdrop-blur-sm transition-colors duration-200"
                   >
-                    Kuyash cultivates oil palm, sources fresh fruit bunches from outgrower farmers, mills on-site and delivers crude palm oil, palm kernel and PKO to commercial buyers across Nigeria.
-                  </p>
-                  <div className="flex flex-wrap gap-3">
-                    <a
-                      href="#value-chain"
-                      className="inline-flex items-center gap-2 bg-brand hover:bg-brand-hover text-white font-semibold text-sm px-6 py-3.5 rounded-full transition-colors duration-200"
-                    >
-                      Our Value Chain <ChevronDown className="h-4 w-4" />
-                    </a>
-                    <Link
-                      href="/contact"
-                      className="inline-flex items-center gap-2 border border-white/25 bg-white/5 hover:bg-white/10 text-white font-semibold text-sm px-6 py-3.5 rounded-full backdrop-blur-sm transition-colors duration-200"
-                    >
-                      Commercial Enquiry
-                    </Link>
-                  </div>
-                </motion.div>
-              </div>
+                    Commercial Enquiry
+                  </Link>
+                </div>
+              </motion.div>
+
+              {/* Value chain summary strip */}
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.5, ease: EASE }}
+                className="mt-12 pt-8 border-t border-white/10"
+              >
+                <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-white/30 mb-4">Chain</p>
+                <div className="flex flex-wrap items-center gap-2">
+                  {["Plantation", "FFB Sourcing", "On-Site Mill", "CPO / PKO", "Dispatch"].map((step, i, arr) => (
+                    <span key={step} className="flex items-center gap-2">
+                      <span className="font-sans text-[11px] font-medium text-white/55">{step}</span>
+                      {i < arr.length - 1 && <span className="text-gold/40 text-xs">→</span>}
+                    </span>
+                  ))}
+                </div>
+              </motion.div>
             </div>
+
+            {/* RIGHT — warm photography */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.9, ease: EASE }}
+              className="relative min-h-[360px] lg:min-h-0 overflow-hidden"
+            >
+              <Image
+                src="https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?q=80&w=1600"
+                alt="Palm oil production — Kuyash Integrated Farm"
+                fill
+                priority
+                className="object-cover object-center"
+                sizes="(max-width:1024px) 100vw, 55vw"
+              />
+              {/* amber warmth overlay */}
+              <div className="absolute inset-0" style={{ background: "linear-gradient(to right, rgba(26,28,10,0.6) 0%, transparent 40%)" }} />
+              <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(8,15,10,0.5) 0%, transparent 50%)" }} />
+              {/* stat badge bottom-right */}
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.6, ease: EASE }}
+                className="absolute bottom-6 right-6 z-10 bg-dark/80 backdrop-blur-sm border border-gold/20 rounded-2xl px-5 py-4"
+              >
+                <p className="font-serif font-bold text-gold text-2xl leading-none mb-0.5">92%</p>
+                <p className="font-mono text-[9px] uppercase tracking-[0.15em] text-white/40">Extraction Rate</p>
+              </motion.div>
+            </motion.div>
           </div>
         </section>
 

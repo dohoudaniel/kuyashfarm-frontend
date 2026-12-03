@@ -72,67 +72,110 @@ export default function AboutPage() {
       <Navbar />
       <main className="min-h-screen bg-cream">
 
-        {/* ── 1. HERO ──────────────────────────────────────────────────────── */}
-        <section className="relative h-[88vh] min-h-[600px] overflow-hidden">
-          <Image
-            src="https://images.unsplash.com/photo-1560493676-04071c5f467b?q=80&w=2070"
-            alt="Kuyash Integrated Farm"
-            fill
-            priority
-            className="object-cover object-center"
-            sizes="100vw"
-          />
-          <div className="absolute inset-0 bg-dark/30" />
-          <div className="absolute inset-0 bg-linear-to-t from-dark/85 via-dark/15 to-transparent" />
+        {/* ── 1. HERO — bright editorial split ─────────────────────────── */}
+        {/*
+          Composition: cream left panel (text) + full-bleed photo right.
+          Deliberately light & human — not cinematic. Feels like a
+          magazine profile of the company, not a landing-page hero.
+        */}
+        <section className="relative overflow-hidden bg-cream min-h-[580px]">
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] min-h-[580px]">
 
-          {/* bottom-right tagline */}
-          <p className="absolute bottom-8 right-8 md:right-16 font-serif text-xs italic text-white/40 z-10">
-            Healthy Farms. Stronger Communities.
-          </p>
-
-          {/* bottom content */}
-          <div className="absolute inset-x-0 bottom-0 z-10 pb-20">
-            <Container>
+            {/* LEFT — editorial text panel */}
+            <div className="relative z-10 flex flex-col justify-center px-6 sm:px-10 lg:px-16 py-28 lg:py-36">
+              {/* decorative top rule */}
               <motion.div
-                initial={{ opacity: 0, y: 28 }}
+                initial={{ scaleX: 0, opacity: 0 }}
+                animate={{ scaleX: 1, opacity: 1 }}
+                transition={{ duration: 0.6, ease: EASE }}
+                className="w-10 h-0.5 bg-brand mb-6 origin-left"
+              />
+              <motion.div
+                initial={{ opacity: 0, y: 24 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.7, ease: EASE }}
               >
                 <p className="text-[10px] font-mono uppercase tracking-[0.28em] mb-4 text-muted">
                   About Kuyash
                 </p>
-
                 <h1
-                  className="font-serif font-bold text-white leading-[1.04] max-w-2xl mb-6"
-                  style={{ fontSize: "clamp(2rem, 4.5vw, 4rem)" }}
+                  className="font-serif font-bold text-dark leading-[1.04] mb-6"
+                  style={{ fontSize: "clamp(2rem, 3.8vw, 3.6rem)" }}
                 >
-                  Growing a better future<br />
-                  <span className="text-gold">through agriculture.</span>
+                  Built on Nigerian Soil.<br />
+                  <span className="text-brand">Grown with Purpose.</span>
                 </h1>
-
                 <p
-                  className="font-sans text-white/65 leading-relaxed max-w-md mb-10"
-                  style={{ fontSize: "clamp(0.875rem, 1.2vw, 1.05rem)" }}
+                  className="font-sans text-body leading-relaxed max-w-sm mb-10"
+                  style={{ fontSize: "clamp(0.875rem, 1.1vw, 1rem)" }}
                 >
-                  A Nigerian agricultural enterprise growing food, creating value and building opportunities for a stronger, more food-secure future.
+                  A Nigerian agricultural enterprise growing food, creating value and building opportunities for a stronger, more food-secure future — from Nasarawa State to the nation.
                 </p>
-
                 <div className="flex flex-wrap gap-3">
                   <Link
-                    href="/services/crop-vegetable-production"
+                    href="/#services"
                     className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full text-sm font-semibold text-dark bg-gold transition-opacity hover:opacity-90"
                   >
                     Explore Our Work <ArrowRight className="h-4 w-4" />
                   </Link>
                   <Link
-                    href="/#projects"
-                    className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full text-sm font-semibold border border-white/25 text-white hover:bg-white/10 transition-colors duration-200"
+                    href="#story"
+                    className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full text-sm font-semibold border border-brand-border text-brand hover:bg-brand-bg transition-colors duration-200"
                   >
-                    Our Projects
+                    Our Story
                   </Link>
                 </div>
+
+                {/* pull stat row */}
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.6, delay: 0.5, ease: EASE }}
+                  className="mt-12 pt-8 border-t border-brand-border flex flex-wrap gap-8"
+                >
+                  {[
+                    { v: "56 ha", l: "Farm Land" },
+                    { v: "7+", l: "Enterprises" },
+                    { v: "Nasarawa", l: "State, Nigeria" },
+                  ].map((s) => (
+                    <div key={s.l}>
+                      <p className="font-serif font-bold text-dark text-lg leading-none mb-0.5">{s.v}</p>
+                      <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted">{s.l}</p>
+                    </div>
+                  ))}
+                </motion.div>
               </motion.div>
-            </Container>
+
+              {/* bottom tagline */}
+              <p className="mt-10 font-serif text-xs italic text-muted/70">
+                Healthy Farms. Stronger Communities.
+              </p>
+            </div>
+
+            {/* RIGHT — full-bleed photography */}
+            <motion.div
+              initial={{ opacity: 0, x: 24 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.8, delay: 0.15, ease: EASE }}
+              className="relative min-h-[360px] lg:min-h-0 overflow-hidden"
+            >
+              <Image
+                src="https://images.unsplash.com/photo-1560493676-04071c5f467b?q=80&w=1600"
+                alt="Kuyash Integrated Farm — Nasarawa State"
+                fill
+                priority
+                className="object-cover object-center"
+                sizes="(max-width:1024px) 100vw, 55vw"
+              />
+              {/* left-edge blend into cream */}
+              <div className="absolute inset-0 bg-linear-to-r from-cream/60 via-transparent to-transparent lg:from-cream/30" />
+              {/* editorial caption bottom-right */}
+              <div className="absolute bottom-6 right-6 z-10">
+                <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-white/50 bg-dark/40 backdrop-blur-sm px-3 py-1.5 rounded-full">
+                  Uke Karu · Nasarawa State
+                </span>
+              </div>
+            </motion.div>
           </div>
         </section>
 
