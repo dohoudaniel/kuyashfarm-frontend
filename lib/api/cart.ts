@@ -41,6 +41,12 @@ export function getCartSessionId(): string {
   return id;
 }
 
+/** The stored guest basket id, without minting one. */
+function peekCartSessionId(): string {
+  if (typeof window === "undefined") return "";
+  return window.localStorage.getItem(SESSION_STORAGE_KEY) ?? "";
+}
+
 export function clearCartSessionId(): void {
   if (typeof window !== "undefined") window.localStorage.removeItem(SESSION_STORAGE_KEY);
 }
@@ -76,7 +82,9 @@ export function clearCart(): Promise<null> {
 
 /** Fold the anonymous basket into the user's account after signing in. */
 export async function mergeCart(): Promise<Cart | null> {
-  const sessionKey = getCartSessionId();
+  // Peek, not get: merging is also attempted on every restored session, and
+  // minting an id here only to merge an empty basket would be pure waste.
+  const sessionKey = peekCartSessionId();
   if (!sessionKey) return null;
 
   const cart = await apiClient.post<Cart>("/cart/merge/", { session_key: sessionKey });

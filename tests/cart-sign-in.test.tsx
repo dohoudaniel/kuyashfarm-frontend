@@ -49,11 +49,13 @@ const authApi = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/api/auth", () => authApi);
 
+const sessionHint = vi.hoisted(() => ({ present: false }));
+
 vi.mock("@/lib/api/client", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/api/client")>();
   return {
     ...actual,
-    hasSessionHint: () => false,
+    hasSessionHint: () => sessionHint.present,
     apiClient: { ...actual.apiClient, setUnauthenticatedHandler: vi.fn() },
   };
 });
@@ -62,6 +64,7 @@ const { useCartStore } = await import("@/lib/store/useCartStore");
 const { AuthProvider, useAuth } = await import("@/lib/context/AuthContext");
 
 beforeEach(() => {
+  sessionHint.present = false;
   useCartStore.getState().reset();
   for (const fn of [...Object.values(cartApi), ...Object.values(authApi)]) fn.mockReset();
 });
@@ -129,6 +132,51 @@ describe("signing in", () => {
       await signingIn;
     });
 
+    expect(mergedWhenSignedIn).toEqual([true]);
+  });
+});
+
+describe("restoring a session on page load", () => {
+  it("folds a basket filled before the session came back into the account", async () => {
+    // OI-3. After a full page load the access token is gone until the refresh
+    // cookie restores it. A customer who taps Add in that window adds as a
+    // guest, under a fresh X-Cart-Session. Only sign-in used to merge that
+    // basket, so it was orphaned: the badge said 1, checkout said empty.
+    sessionHint.present = true;
+    const user = { id: "u1", email: "c@example.com", full_name: "Chidi Nwosu" } as User;
+    authApi.getCurrentUser.mockResolvedValue(user);
+
+    const merge = deferred<Cart | null>();
+    let merged = false;
+    cartApi.mergeCart.mockImplementation(() =>
+      merge.promise.then((cart) => {
+        merged = true;
+        return cart;
+      }),
+    );
+
+    const mergedWhenSignedIn: boolean[] = [];
+    function Probe() {
+      const auth = useAuth();
+      useEffect(() => {
+        if (auth.isAuthenticated) mergedWhenSignedIn.push(merged);
+      }, [auth.isAuthenticated]);
+      return null;
+    }
+
+    render(
+      <AuthProvider>
+        <Probe />
+      </AuthProvider>,
+    );
+
+    await act(async () => {
+      merge.resolve(cartWith(1));
+      await merge.promise;
+    });
+    await act(async () => {});
+
+    expect(cartApi.mergeCart).toHaveBeenCalledTimes(1);
     expect(mergedWhenSignedIn).toEqual([true]);
   });
 });

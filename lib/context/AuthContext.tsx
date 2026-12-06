@@ -80,6 +80,23 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
+/**
+ * Carry an anonymous basket into the signed-in account.
+ *
+ * Called on sign-in and when a session is restored on page load. Best-effort:
+ * a failed merge must never block signing in. Afterwards the guest session id
+ * has done its job; leaving it in localStorage would let the next guest on
+ * this browser, after a sign-out, inherit this visitor's basket.
+ */
+async function mergeGuestBasket(): Promise<void> {
+  try {
+    await mergeCart();
+    clearCartSessionId();
+  } catch {
+    /* the basket merge is best-effort */
+  }
+}
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -111,7 +128,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     try {
-      setUser(await authApi.getCurrentUser());
+      const restored = await authApi.getCurrentUser();
+      // A basket filled before the session came back (an Add tapped while the
+      // refresh was still in flight) went in as a guest. Fold it in before
+      // announcing the user, exactly as sign-in does (OI-3).
+      await mergeGuestBasket();
+      setUser(restored);
     } catch {
       setUser(null);
     } finally {
@@ -136,20 +158,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     // moment `isAuthenticated` turns true; announcing before the merge let
     // that load fetch the account's pre-merge basket, and nothing fetched
     // again afterwards, so a customer who had just signed in saw an empty
-    // cart. The access token is already on the client, so the merge does not
-    // need React state to be updated first.
-    //
-    // Carry the anonymous basket across. Failure here must not block sign-in.
-    try {
-      await mergeCart();
-      // The guest basket now belongs to the account, so the anonymous session
-      // id has done its job. Leaving it in localStorage means the next guest
-      // on this browser — after a sign-out — inherits the previous visitor's
-      // cart session, and picks up a basket that was never theirs.
-      clearCartSessionId();
-    } catch {
-      /* the basket merge is best-effort */
-    }
+    // cart (OI-1). The access token is already on the client, so the merge
+    // does not need React state to be updated first.
+    await mergeGuestBasket();
     setUser(signedIn);
   }, []);
 
