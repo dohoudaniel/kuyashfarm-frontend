@@ -3510,16 +3510,26 @@ paths:
     post:
       operationId: auth_resend_verification_create
       description: |-
-        Send another verification link to the signed-in user.
+        Send another verification link.
 
-        The response is the same whether or not the address still needs verifying,
-        so it says nothing about the account's state to anyone who has got hold of
-        a session.
+        Works signed out, by address, because unverified accounts cannot sign in
+        (B3). A signed-in caller needs no address. The response is identical
+        whether the address is unknown, verified or not, so it cannot be used to
+        discover accounts or their state.
       summary: Resend the verification email
       tags:
       - auth
-      security:
-      - jwtAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResendVerificationRequestRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ResendVerificationRequestRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ResendVerificationRequestRequest'
       responses:
         '200':
           description: No response body
@@ -14898,6 +14908,13 @@ components:
             format: uuid
       required:
       - stop_ids
+    ResendVerificationRequestRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          minLength: 1
     RestockRequest:
       type: object
       description: A delivery arriving. Quantity plus a note explaining it.

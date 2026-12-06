@@ -731,11 +731,12 @@ export interface paths {
         put?: never;
         /**
          * Resend the verification email
-         * @description Send another verification link to the signed-in user.
+         * @description Send another verification link.
          *
-         *     The response is the same whether or not the address still needs verifying,
-         *     so it says nothing about the account's state to anyone who has got hold of
-         *     a session.
+         *     Works signed out, by address, because unverified accounts cannot sign in
+         *     (B3). A signed-in caller needs no address. The response is identical
+         *     whether the address is unknown, verified or not, so it cannot be used to
+         *     discover accounts or their state.
          */
         post: operations["auth_resend_verification_create"];
         delete?: never;
@@ -4909,6 +4910,10 @@ export interface components {
         ReorderStopsRequest: {
             stop_ids: string[];
         };
+        ResendVerificationRequestRequest: {
+            /** Format: email */
+            email?: string;
+        };
         /** @description A delivery arriving. Quantity plus a note explaining it. */
         RestockRequest: {
             /** @default  */
@@ -7974,7 +7979,13 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ResendVerificationRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ResendVerificationRequestRequest"];
+                "multipart/form-data": components["schemas"]["ResendVerificationRequestRequest"];
+            };
+        };
         responses: {
             /** @description No response body */
             200: {

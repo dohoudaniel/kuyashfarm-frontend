@@ -133,8 +133,12 @@ export async function verifyEmail(uid: string, token: string): Promise<VerifyEma
   return result;
 }
 
-export function resendVerification(): Promise<null> {
-  return apiClient.post<null>("/auth/resend-verification/");
+/**
+ * Ask for another verification link. Signed out, pass the address: an
+ * unverified account cannot sign in, so there is no session to name it.
+ */
+export function resendVerification(email?: string): Promise<null> {
+  return apiClient.post<null>("/auth/resend-verification/", email ? { email } : {});
 }
 
 export function requestPasswordReset(email: string): Promise<null> {

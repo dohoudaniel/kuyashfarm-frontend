@@ -124,12 +124,20 @@ const UNREAD_HEADER = "X-Unread-Notifications";
 export class ApiError extends Error {
   readonly status: number;
   readonly fieldErrors: Record<string, string[]>;
+  /** A stable code the API attaches to some errors, e.g. `email_not_verified`. */
+  readonly code?: string;
 
-  constructor(message: string, status: number, fieldErrors: Record<string, string[]> = {}) {
+  constructor(
+    message: string,
+    status: number,
+    fieldErrors: Record<string, string[]> = {},
+    code?: string,
+  ) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.fieldErrors = fieldErrors;
+    this.code = code;
   }
 
   /** First message for a field, for rendering next to an input. */
@@ -309,6 +317,7 @@ export class ApiClient {
         envelope.message || `Request failed (${response.status}).`,
         response.status,
         collectFieldErrors(envelope),
+        errorCode(envelope),
       );
     }
 
@@ -437,6 +446,14 @@ function collectFieldErrors(envelope: ApiEnvelope<unknown>): Record<string, stri
     }
   }
   return result;
+}
+
+/** The first stable error code in the envelope, if the API sent one. */
+function errorCode(envelope: ApiEnvelope<unknown>): string | undefined {
+  for (const entry of envelope.errors ?? []) {
+    if (typeof entry?.code === "string") return entry.code;
+  }
+  return undefined;
 }
 
 export const apiClient = new ApiClient(API_BASE_URL);
