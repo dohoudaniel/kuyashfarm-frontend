@@ -37,6 +37,7 @@ import {
 import { FormField } from "@/components/ui/FormField";
 import { AvatarUploader } from "@/components/account/AvatarUploader";
 import { TwoFactorSection } from "@/components/account/TwoFactorSection";
+import { YourDataSection } from "@/components/account/YourDataSection";
 import { AddressForm } from "@/components/account/AddressForm";
 import { ApiError } from "@/lib/api/client";
 import {
@@ -305,7 +306,7 @@ export default function ProfileClient() {
     { id: "addresses", label: "Addresses", hint: "Where deliveries go", icon: MapPin },
     { id: "applications", label: "Applications", hint: "Wholesale & distributor", icon: Briefcase },
     { id: "academy", label: "Academy", hint: "Your class bookings", icon: GraduationCap },
-    { id: "settings", label: "Security", hint: "Password & two-factor", icon: Settings },
+    { id: "settings", label: "Security", hint: "Password, two-factor & your data", icon: Settings },
   ];
 
   return (
@@ -790,6 +791,8 @@ export default function ProfileClient() {
                     </div>
                   </form>
                 </Panel>
+
+                <YourDataSection />
               </div>
             )}
           </div>

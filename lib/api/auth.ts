@@ -67,6 +67,27 @@ export async function logout(): Promise<void> {
   }
 }
 
+/**
+ * Everything the shop holds about you, as JSON (F3). Shown to the user as a
+ * file to save; the shape is documented by the API, not relied on here.
+ */
+export function exportMyData(): Promise<Record<string, unknown>> {
+  return apiClient.get<Record<string, unknown>>("/auth/me/export/");
+}
+
+/**
+ * Delete your account (F3). Confirm with the password, or with the account's
+ * email address when it signs in with Google only. The server signs you out
+ * everywhere and clears the refresh cookie; this clears the access token.
+ */
+export async function deleteMyAccount(input: {
+  password?: string;
+  confirm_email?: string;
+}): Promise<void> {
+  await apiClient.post<null>("/auth/me/delete/", input);
+  apiClient.setAccessToken(null);
+}
+
 export function getCurrentUser(): Promise<User> {
   return apiClient.get<User>("/auth/me/");
 }
