@@ -3443,7 +3443,8 @@ paths:
   /api/v1/auth/change-password/:
     post:
       operationId: auth_change_password_create
-      description: Change a password while signed in, proving the current one first.
+      description: Signs out every other session (B1) and returns a fresh access token,
+        with a new refresh cookie, so this device stays signed in.
       summary: Change your password
       tags:
       - auth

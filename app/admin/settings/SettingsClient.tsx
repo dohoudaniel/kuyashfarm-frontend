@@ -46,8 +46,10 @@ import { DataScreen } from "@/components/admin/DataScreen";
 import { FormField } from "@/components/ui/FormField";
 import { FormSelect } from "@/components/ui/FormSelect";
 import { formatPrice } from "@/lib/utils";
+import { useAuth } from "@/lib/context/AuthContext";
 
 export default function SettingsClient() {
+  const { user } = useAuth();
   const [settings, setSettings] = useState<SiteSettings | null>(null);
   const [rules, setRules] = useState<ShippingRule[]>([]);
   const [categories, setCategories] = useState<StaffCategory[]>([]);
@@ -108,6 +110,24 @@ export default function SettingsClient() {
 
   function field(key: keyof SiteSettings, value: string | boolean | number) {
     setSettings((current) => (current ? { ...current, [key]: value } : current));
+  }
+
+  // The menu hides this screen from staff; this covers a typed-in URL. The
+  // API refuses staff writes here regardless (AZ-1).
+  if (user && user.role !== "ADMIN") {
+    return (
+      <DataScreen
+        title="Store settings"
+        description="Prices, tax, shipping and store settings are changed by an administrator."
+        loading={false}
+        error=""
+        message=""
+      >
+        <p className="rounded-2xl bg-white p-6 text-sm text-gray-600 shadow-sm">
+          Only an administrator can change these settings.
+        </p>
+      </DataScreen>
+    );
   }
 
   return (

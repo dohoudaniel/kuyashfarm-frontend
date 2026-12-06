@@ -471,7 +471,7 @@ export interface paths {
         put?: never;
         /**
          * Change your password
-         * @description Change a password while signed in, proving the current one first.
+         * @description Signs out every other session (B1) and returns a fresh access token, with a new refresh cookie, so this device stays signed in.
          */
         post: operations["auth_change_password_create"];
         delete?: never;

@@ -23,6 +23,7 @@ import Image from "next/image";
 import { Loader2, Star, Trash2, Upload } from "lucide-react";
 
 import { ApiError } from "@/lib/api/client";
+import { useAuth } from "@/lib/context/AuthContext";
 import {
   deleteProduct,
   deleteProductImage,
@@ -58,6 +59,9 @@ export default function ProductImagesClient() {
   const [message, setMessage] = useState("");
 
   const fileInput = useRef<HTMLInputElement>(null);
+  // A new product needs a price, and prices are an administrator's (AZ-1).
+  const { user } = useAuth();
+  const canCreate = user?.role === "ADMIN";
 
   const loadProducts = useCallback(async () => {
     setLoading(true);
@@ -175,16 +179,18 @@ export default function ProductImagesClient() {
             image.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            setEditing("new");
-            setSelected(null);
-          }}
-          className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-secondary"
-        >
-          New product
-        </button>
+        {canCreate && (
+          <button
+            type="button"
+            onClick={() => {
+              setEditing("new");
+              setSelected(null);
+            }}
+            className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-secondary"
+          >
+            New product
+          </button>
+        )}
       </header>
 
       {error && (

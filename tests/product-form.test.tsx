@@ -32,6 +32,12 @@ vi.mock("@/lib/api/admin", () => ({
   uploadProductImage: (...a: unknown[]) => admin.uploadProductImage(...a),
 }));
 
+// Prices are an administrator's (AZ-1); these tests create products, so they
+// sign in as one. Staff behaviour is in admin-money-controls.test.tsx.
+vi.mock("@/lib/context/AuthContext", () => ({
+  useAuth: () => ({ isAuthenticated: true, user: { role: "ADMIN" } }),
+}));
+
 const { ProductForm } = await import("@/app/admin/products/ProductForm");
 
 const CATEGORIES = [

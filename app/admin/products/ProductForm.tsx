@@ -21,6 +21,8 @@ import { FormField } from "@/components/ui/FormField";
 import { FormSelect } from "@/components/ui/FormSelect";
 import { FormTextarea } from "@/components/ui/FormTextarea";
 import { ApiError } from "@/lib/api/client";
+import { useAuth } from "@/lib/context/AuthContext";
+import { formatPrice } from "@/lib/utils";
 import {
   createProduct,
   updateProduct,
@@ -84,6 +86,9 @@ interface Props {
  * piece of state.
  */
 export function ProductForm({ product, categories, onSaved, onCancel }: Props) {
+  // Prices are an administrator's (AZ-1); the API refuses anyone else.
+  const { user } = useAuth();
+  const canSetPrice = user?.role === "ADMIN";
   const [form, setForm] = useState<ProductInput>(() =>
     product
       ? {
@@ -111,6 +116,7 @@ export function ProductForm({ product, categories, onSaved, onCancel }: Props) {
     category: (value: string) => (value ? undefined : "Choose a category."),
     unit: (value: string) => (value.trim() ? undefined : "Per kg, per dozen, per litre…"),
     base_price: (value: string) => {
+      if (!canSetPrice) return undefined;
       if (!value.trim()) return "Set a price.";
       // Money is a decimal string end to end; this only checks the shape.
       if (!/^\d+(\.\d{1,2})?$/.test(value.trim())) return "Use a number like 3500.00.";
@@ -143,7 +149,14 @@ export function ProductForm({ product, categories, onSaved, onCancel }: Props) {
     let saved: StaffProduct;
     setStage(product ? "Saving…" : "Creating…");
     try {
-      saved = product ? await updateProduct(product.slug, form) : await createProduct(form);
+      if (product) {
+        // Staff never send a price, so there is nothing for the API to refuse.
+        const payload = { ...form };
+        if (!canSetPrice) delete payload.base_price;
+        saved = await updateProduct(product.slug, payload);
+      } else {
+        saved = await createProduct(form);
+      }
     } catch (caught) {
       if (caught instanceof ApiError) {
         setError(caught.message);
@@ -232,9 +245,21 @@ export function ProductForm({ product, categories, onSaved, onCancel }: Props) {
           onChange={(e) => set("unit", e.target.value)} error={fieldErrors.unit} required
           placeholder="e.g. per kg, per crate, per dozen" />
 
-        <FormField label="Price (₦)" name="base_price" value={form.base_price ?? ""}
-          onChange={(e) => set("base_price", e.target.value)}
-          error={fieldErrors.base_price} required placeholder="e.g. 3500.00" />
+        {canSetPrice ? (
+          <FormField label="Price (₦)" name="base_price" value={form.base_price ?? ""}
+            onChange={(e) => set("base_price", e.target.value)}
+            error={fieldErrors.base_price} required placeholder="e.g. 3500.00" />
+        ) : (
+          <div>
+            <span className="mb-2 block text-sm font-medium text-gray-700">Price</span>
+            <p className="rounded-lg bg-gray-100 px-4 py-2.5 text-sm text-gray-600">
+              {form.base_price ? formatPrice(form.base_price) : "Not set"}
+              <span className="block text-xs text-gray-500">
+                Only an administrator can change prices.
+              </span>
+            </p>
+          </div>
+        )}
 
         {/* Shown, not editable. Stock is the ledger's — Restock and Adjust on
             the inventory screen are the only ways in, so that every unit has a

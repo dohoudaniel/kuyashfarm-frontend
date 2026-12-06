@@ -27,6 +27,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Loader2, Plus, Trash2 } from "lucide-react";
 
 import { ApiError } from "@/lib/api/client";
+import { useAuth } from "@/lib/context/AuthContext";
 import { createTier, deleteTier, listTiers, type BulkTier } from "@/lib/api/admin";
 import { formatPrice } from "@/lib/utils";
 
@@ -50,6 +51,9 @@ export function BulkTiers({ slug, unit }: { slug: string; unit: string }) {
   const [quantity, setQuantity] = useState("");
   const [price, setPrice] = useState("");
   const [audience, setAudience] = useState("BOTH");
+  // Bulk prices are an administrator's (AZ-1). Staff see them, read-only.
+  const { user } = useAuth();
+  const canEdit = user?.role === "ADMIN";
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -145,72 +149,78 @@ export function BulkTiers({ slug, unit }: { slug: string; unit: string }) {
                   {audienceLabel(tier.applies_to)}
                 </span>
               </span>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => void remove(tier)}
-                aria-label={`Remove the ${tier.min_quantity}+ tier`}
-                className="text-gray-500 hover:text-red-600 disabled:opacity-50"
-              >
-                <Trash2 className="h-4 w-4" />
-              </button>
+              {canEdit && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void remove(tier)}
+                  aria-label={`Remove the ${tier.min_quantity}+ tier`}
+                  className="text-gray-500 hover:text-red-600 disabled:opacity-50"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              )}
             </li>
           ))}
         </ul>
       )}
 
-      <form onSubmit={(event) => void add(event)} className="mt-4 flex flex-wrap items-end gap-2">
-        <div>
-          <label htmlFor="tier-quantity" className="mb-1 block text-xs font-medium text-gray-700">
-            From quantity
-          </label>
-          <input
-            id="tier-quantity"
-            value={quantity}
-            onChange={(event) => setQuantity(event.target.value)}
-            inputMode="numeric"
-            placeholder="e.g. 10"
-            className="w-28 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-green-500"
-          />
-        </div>
-        <div>
-          <label htmlFor="tier-price" className="mb-1 block text-xs font-medium text-gray-700">
-            Price each (₦)
-          </label>
-          <input
-            id="tier-price"
-            value={price}
-            onChange={(event) => setPrice(event.target.value)}
-            inputMode="decimal"
-            placeholder="e.g. 3200.00"
-            className="w-32 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-green-500"
-          />
-        </div>
-        <div>
-          <label htmlFor="tier-audience" className="mb-1 block text-xs font-medium text-gray-700">
-            Applies to
-          </label>
-          <select
-            id="tier-audience"
-            value={audience}
-            onChange={(event) => setAudience(event.target.value)}
-            className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm"
+      {canEdit ? (
+        <form onSubmit={(event) => void add(event)} className="mt-4 flex flex-wrap items-end gap-2">
+          <div>
+            <label htmlFor="tier-quantity" className="mb-1 block text-xs font-medium text-gray-700">
+              From quantity
+            </label>
+            <input
+              id="tier-quantity"
+              value={quantity}
+              onChange={(event) => setQuantity(event.target.value)}
+              inputMode="numeric"
+              placeholder="e.g. 10"
+              className="w-28 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-green-500"
+            />
+          </div>
+          <div>
+            <label htmlFor="tier-price" className="mb-1 block text-xs font-medium text-gray-700">
+              Price each (₦)
+            </label>
+            <input
+              id="tier-price"
+              value={price}
+              onChange={(event) => setPrice(event.target.value)}
+              inputMode="decimal"
+              placeholder="e.g. 3200.00"
+              className="w-32 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-green-500"
+            />
+          </div>
+          <div>
+            <label htmlFor="tier-audience" className="mb-1 block text-xs font-medium text-gray-700">
+              Applies to
+            </label>
+            <select
+              id="tier-audience"
+              value={audience}
+              onChange={(event) => setAudience(event.target.value)}
+              className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm"
+            >
+              {AUDIENCES.map((entry) => (
+                <option key={entry.value} value={entry.value}>
+                  {entry.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <button
+            type="submit"
+            disabled={busy}
+            className="flex items-center gap-1.5 rounded-full border border-primary px-4 py-2 text-sm font-semibold text-primary hover:bg-primary/5 disabled:opacity-60"
           >
-            {AUDIENCES.map((entry) => (
-              <option key={entry.value} value={entry.value}>
-                {entry.label}
-              </option>
-            ))}
-          </select>
-        </div>
-        <button
-          type="submit"
-          disabled={busy}
-          className="flex items-center gap-1.5 rounded-full border border-primary px-4 py-2 text-sm font-semibold text-primary hover:bg-primary/5 disabled:opacity-60"
-        >
-          <Plus className="h-4 w-4" /> Add tier
-        </button>
-      </form>
+            <Plus className="h-4 w-4" /> Add tier
+          </button>
+        </form>
+      ) : (
+        <p className="mt-4 text-xs text-gray-500">Only an administrator can change bulk prices.</p>
+      )}
     </section>
   );
 }
