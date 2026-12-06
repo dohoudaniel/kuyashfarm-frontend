@@ -208,6 +208,12 @@ export default function OrderDetailClient({ orderNumber }: { orderNumber: string
               className="rounded-lg bg-primary px-6 py-2.5 font-semibold text-white hover:bg-secondary disabled:opacity-60">
               Order these again
             </button>
+            <Link href={`/orders/${order.order_number}/receipt`}
+              className="rounded-lg border border-primary px-6 py-2.5 font-semibold text-primary hover:bg-primary/5">
+              {["PAID", "PARTIALLY_REFUNDED", "REFUND_PENDING", "REFUNDED"].includes(order.payment_status)
+                ? "Print receipt"
+                : "Print order summary"}
+            </Link>
           </div>
         </div>
       </main>
