@@ -1042,6 +1042,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/contact/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send a message through the contact form
+         * @description Stored, emailed to the support address with Reply-To set to the sender, and shown to the back office. Needs a `form_token` from `GET contact/token/` at least three seconds old. Five an hour per address.
+         */
+        post: operations["contact_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/contact/token/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a contact form token
+         * @description A token the contact form carries, proving it was not posted instantly.
+         */
+        get: operations["contact_token_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/delivery/my-runs/": {
         parameters: {
             query?: never;
@@ -3646,6 +3686,19 @@ export interface components {
             occupation: string;
             phone: string;
         };
+        ContactFormToken: {
+            form_token: string;
+        };
+        ContactRequest: {
+            /** Format: email */
+            email: string;
+            form_token: string;
+            message: string;
+            name: string;
+            topic: components["schemas"]["TopicEnum"];
+            /** @default  */
+            website: string;
+        };
         /** @description Who to invite, and to what. */
         CreateInvitationRequest: {
             /** Format: email */
@@ -5945,6 +5998,17 @@ export interface components {
             min_states: number;
             name: string;
         };
+        /**
+         * @description * `General Enquiry` - General Enquiry
+         *     * `Partnership Opportunity` - Partnership Opportunity
+         *     * `Wholesale / Distribution` - Wholesale / Distribution
+         *     * `Investor Relations` - Investor Relations
+         *     * `Farm Visits` - Farm Visits
+         *     * `Kuyash Academy` - Kuyash Academy
+         *     * `Other` - Other
+         * @enum {string}
+         */
+        TopicEnum: "General Enquiry" | "Partnership Opportunity" | "Wholesale / Distribution" | "Investor Relations" | "Farm Visits" | "Kuyash Academy" | "Other";
         /**
          * @description Second step of sign-in: the short-lived challenge token plus a code.
          *
@@ -8805,6 +8869,77 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["StoreConfig"];
+                        /** @example [] */
+                        errors: unknown[];
+                        /** @example OK */
+                        message: string;
+                        /** @example true */
+                        success: boolean;
+                    };
+                };
+            };
+        };
+    };
+    contact_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContactRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ContactRequest"];
+                "multipart/form-data": components["schemas"]["ContactRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example null */
+                        data: unknown;
+                        /** @example [] */
+                        errors: unknown[];
+                        /** @example OK */
+                        message: string;
+                        /** @example true */
+                        success: boolean;
+                    };
+                };
+            };
+            /** @description Validation failed. `errors` names the offending fields. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    contact_token_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ContactFormToken"];
                         /** @example [] */
                         errors: unknown[];
                         /** @example OK */

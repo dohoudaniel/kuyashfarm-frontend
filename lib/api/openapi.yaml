@@ -668,6 +668,91 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorEnvelope'
+  /api/v1/contact/token/:
+    get:
+      operationId: contact_token_retrieve
+      description: A token the contact form carries, proving it was not posted instantly.
+      summary: Get a contact form token
+      tags:
+      - contact
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: OK
+                  data:
+                    $ref: '#/components/schemas/ContactFormToken'
+                  errors:
+                    type: array
+                    items: {}
+                    example: []
+                required:
+                - success
+                - message
+                - data
+                - errors
+          description: ''
+  /api/v1/contact/:
+    post:
+      operationId: contact_create
+      description: Stored, emailed to the support address with Reply-To set to the
+        sender, and shown to the back office. Needs a `form_token` from `GET contact/token/`
+        at least three seconds old. Five an hour per address.
+      summary: Send a message through the contact form
+      tags:
+      - contact
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ContactRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ContactRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ContactRequest'
+        required: true
+      responses:
+        '202':
+          description: No response body
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: OK
+                  data:
+                    nullable: true
+                    example: null
+                  errors:
+                    type: array
+                    items: {}
+                    example: []
+                required:
+                - success
+                - message
+                - data
+                - errors
+        '400':
+          description: Validation failed. `errors` names the offending fields.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
   /api/v1/newsletter/subscribe/:
     post:
       operationId: newsletter_subscribe_create
@@ -12764,6 +12849,41 @@ components:
       required:
       - full_name
       - phone
+    ContactFormToken:
+      type: object
+      properties:
+        form_token:
+          type: string
+      required:
+      - form_token
+    ContactRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 120
+        email:
+          type: string
+          format: email
+          minLength: 1
+        topic:
+          $ref: '#/components/schemas/TopicEnum'
+        message:
+          type: string
+          minLength: 10
+          maxLength: 5000
+        website:
+          type: string
+          default: ''
+        form_token:
+          type: string
+      required:
+      - email
+      - form_token
+      - message
+      - name
+      - topic
     CreateInvitationRequest:
       type: object
       description: Who to invite, and to what.
@@ -17032,6 +17152,24 @@ components:
       - code
       - min_states
       - name
+    TopicEnum:
+      enum:
+      - General Enquiry
+      - Partnership Opportunity
+      - Wholesale / Distribution
+      - Investor Relations
+      - Farm Visits
+      - Kuyash Academy
+      - Other
+      type: string
+      description: |-
+        * `General Enquiry` - General Enquiry
+        * `Partnership Opportunity` - Partnership Opportunity
+        * `Wholesale / Distribution` - Wholesale / Distribution
+        * `Investor Relations` - Investor Relations
+        * `Farm Visits` - Farm Visits
+        * `Kuyash Academy` - Kuyash Academy
+        * `Other` - Other
     TwoFactorChallengeRequest:
       type: object
       description: |-

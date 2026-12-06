@@ -40,10 +40,18 @@ test.describe("DESIGN's routes", () => {
 
   test("the contact form cannot fake a sent message", async ({ page }) => {
     // DESIGN's form waited 1.5 s and said "sent" without sending anything.
-    // Until the Phase 3 contact endpoint exists, it is disabled and says so.
+    // Since Phase 3 (F2) it posts to the API. A message sent the instant the
+    // page loads is refused by the server's minimum fill time, so the page
+    // must show that refusal, not a success panel.
     await page.goto("/contact");
-    await expect(page.getByRole("note")).toContainText(/not open yet/i);
-    await expect(page.getByRole("button", { name: /send message/i })).toBeDisabled();
+    await page.getByLabel(/full name/i).fill("Ada Obi");
+    await page.getByLabel(/email address/i).fill("ada@example.com");
+    await page.getByLabel(/subject/i).selectOption("Farm Visits");
+    await page.getByLabel(/^message/i).fill("Can a school group visit in March?");
+    await page.getByRole("button", { name: /send message/i }).click();
+
+    await expect(page.getByRole("alert")).toContainText(/quick|reload/i);
+    await expect(page.getByText(/message sent/i)).toHaveCount(0);
   });
 
   test("links DESIGN made to pages that do not exist land somewhere real", async ({ page }) => {

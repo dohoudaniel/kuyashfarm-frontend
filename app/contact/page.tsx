@@ -1,10 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Phone, Mail, MapPin, Clock, ArrowRight, CheckCircle2 } from "lucide-react";
 import { ease as EASE } from "@/lib/tokens";
 import { Container } from "@/components/ui";
+import { ApiError } from "@/lib/api/client";
+import { getContactFormToken, sendContactMessage } from "@/lib/api/contact";
 
 const TOPICS = [
   "General Enquiry",
@@ -36,19 +38,50 @@ const SOCIALS = [
 ];
 
 export default function ContactPage() {
-  const [form, setForm] = useState({ name: "", email: "", subject: "", message: "" });
-  // TODO(Phase 3, features task 2 — contact endpoint): wire this form to the
-  // throttled, spam-protected contact endpoint once the backend has one. Until
-  // then the form is disabled rather than faking success: DESIGN's version
-  // waited 1.5 s and showed "sent" without sending anything.
-  const [status] = useState<"idle" | "sending" | "sent">("idle");
+  const [form, setForm] = useState({ name: "", email: "", subject: "", message: "", website: "" });
+  const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
+  const [error, setError] = useState("");
+  // Fetched on load: the server wants a token at least a few seconds old,
+  // which a person filling the form in always has and a script often not.
+  const [token, setToken] = useState("");
+
+  const loadToken = useCallback(() => {
+    getContactFormToken().then(setToken, () => setToken(""));
+  }, []);
+
+  useEffect(() => {
+    loadToken();
+  }, [loadToken]);
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) {
     setForm(p => ({ ...p, [e.target.name]: e.target.value }));
   }
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    setError("");
+    setStatus("sending");
+    try {
+      await sendContactMessage({
+        name: form.name,
+        email: form.email,
+        topic: form.subject,
+        message: form.message,
+        website: form.website,
+        form_token: token,
+      });
+      setStatus("sent");
+    } catch (caught) {
+      setStatus("idle");
+      if (caught instanceof ApiError) {
+        const fields = Object.values(caught.fieldErrors ?? {}).flat();
+        setError(fields[0] ?? caught.message);
+      } else {
+        setError("Your message could not be sent. Please try again, or email us.");
+      }
+      // A fresh token for the retry: the old one may have been the problem.
+      loadToken();
+    }
   }
 
   return (
@@ -169,7 +202,11 @@ export default function ContactPage() {
                           Thank you for reaching out. We&apos;ll get back to you as soon as possible.
                         </p>
                         <button
-                          onClick={() => setForm({ name: "", email: "", subject: "", message: "" })}
+                          onClick={() => {
+                            setForm({ name: "", email: "", subject: "", message: "", website: "" });
+                            setStatus("idle");
+                            loadToken();
+                          }}
                           className="font-sans text-sm font-semibold text-brand transition-colors hover:opacity-70"
                         >
                           Send another message →
@@ -193,30 +230,38 @@ export default function ContactPage() {
                           Fill out the form below and we&apos;ll get back to you as soon as possible.
                         </p>
 
-                        <p id="contact-form-unavailable" role="note" className="mb-5 rounded-xl border border-brand/20 bg-brand/5 px-4 py-3 font-sans text-sm text-dark">
-                          Online messages are not open yet. Please email{" "}
-                          <a href="mailto:kuyashfarmltd@gmail.com" className="font-semibold text-brand underline">kuyashfarmltd@gmail.com</a>
-                          {" "}and we&apos;ll get back to you.
-                        </p>
-                        <form onSubmit={handleSubmit} aria-describedby="contact-form-unavailable">
-                          <fieldset disabled className="space-y-5 disabled:opacity-60">
+                        {error && (
+                          <p role="alert" className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 font-sans text-sm text-red-800">
+                            {error}
+                          </p>
+                        )}
+                        <form onSubmit={handleSubmit} className="space-y-5">
+                          {/* A honeypot: hidden from people and from screen
+                              readers; a bot that fills every field fills this. */}
+                          <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+                            <label htmlFor="contact-website">Website</label>
+                            <input
+                              id="contact-website" type="text" name="website" value={form.website}
+                              onChange={handleChange} tabIndex={-1} autoComplete="off"
+                            />
+                          </div>
                           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                             <div>
-                              <label className="mb-1.5 block font-sans text-sm font-medium text-dark">
+                              <label htmlFor="contact-name" className="mb-1.5 block font-sans text-sm font-medium text-dark">
                                 Full Name <span className="text-red-500">*</span>
                               </label>
                               <input
-                                type="text" name="name" value={form.name}
+                                id="contact-name" type="text" name="name" value={form.name}
                                 onChange={handleChange} required placeholder="Your name"
                                 className="w-full rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 font-sans text-sm text-gray-900 placeholder:text-gray-400 outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/10"
                               />
                             </div>
                             <div>
-                              <label className="mb-1.5 block font-sans text-sm font-medium text-dark">
+                              <label htmlFor="contact-email" className="mb-1.5 block font-sans text-sm font-medium text-dark">
                                 Email Address <span className="text-red-500">*</span>
                               </label>
                               <input
-                                type="email" name="email" value={form.email}
+                                id="contact-email" type="email" name="email" value={form.email}
                                 onChange={handleChange} required placeholder="you@example.com"
                                 className="w-full rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 font-sans text-sm text-gray-900 placeholder:text-gray-400 outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/10"
                               />
@@ -224,12 +269,12 @@ export default function ContactPage() {
                           </div>
 
                           <div>
-                            <label className="mb-1.5 block font-sans text-sm font-medium text-dark">
+                            <label htmlFor="contact-subject" className="mb-1.5 block font-sans text-sm font-medium text-dark">
                               Subject <span className="text-red-500">*</span>
                             </label>
                             <div className="relative">
                               <select
-                                name="subject" value={form.subject}
+                                id="contact-subject" name="subject" value={form.subject}
                                 onChange={handleChange} required
                                 className="w-full appearance-none rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 font-sans text-sm outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/10"
                                 style={{ color: form.subject ? "#111827" : "#9ca3af" }}
@@ -244,11 +289,11 @@ export default function ContactPage() {
                           </div>
 
                           <div>
-                            <label className="mb-1.5 block font-sans text-sm font-medium text-dark">
+                            <label htmlFor="contact-message" className="mb-1.5 block font-sans text-sm font-medium text-dark">
                               Message <span className="text-red-500">*</span>
                             </label>
                             <textarea
-                              name="message" value={form.message}
+                              id="contact-message" name="message" value={form.message}
                               onChange={handleChange} required rows={6}
                               placeholder="How can we help you?"
                               className="w-full rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 font-sans text-sm text-gray-900 placeholder:text-gray-400 outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/10 resize-none"
@@ -275,7 +320,6 @@ export default function ContactPage() {
                               </>
                             )}
                           </button>
-                          </fieldset>
                         </form>
                       </motion.div>
                     )}
