@@ -53,10 +53,23 @@ export function recallGuestOrder(): GuestOrderRef | null {
   }
 }
 
-/** The email we hold for this order number, if it is the one we remembered. */
-export function guestEmailFor(orderNumber: string): string | undefined {
+/** A payment attempt's reference: the order number plus `-NN` (backend PAY-1). */
+const ATTEMPT_SUFFIX = /^-\d{1,3}$/;
+
+/**
+ * The email we hold for this order, if it is the one we remembered.
+ *
+ * Accepts the order number or a Paystack reference for one of its payment
+ * attempts (`{order_number}-01`), which is all `/checkout/confirm` is given.
+ */
+export function guestEmailFor(orderNumberOrReference: string): string | undefined {
   const held = recallGuestOrder();
-  return held?.order_number === orderNumber ? held.email : undefined;
+  if (!held) return undefined;
+  if (held.order_number === orderNumberOrReference) return held.email;
+  const rest = orderNumberOrReference.startsWith(held.order_number)
+    ? orderNumberOrReference.slice(held.order_number.length)
+    : "";
+  return ATTEMPT_SUFFIX.test(rest) ? held.email : undefined;
 }
 
 export function forgetGuestOrder(): void {

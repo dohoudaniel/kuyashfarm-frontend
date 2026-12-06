@@ -28,6 +28,21 @@ describe("guest order", () => {
     expect(guestEmailFor("KF-2026-0042")).toBe("buyer@example.com");
   });
 
+  it("hands back the email for a payment attempt on that order", () => {
+    // Since backend PAY-1, Paystack's reference is `{order_number}-{attempt}`,
+    // and /checkout/confirm only has the reference. Without this a guest's
+    // own thank-you page gets a 403.
+    rememberGuestOrder("KF-20261206-00042", "buyer@example.com");
+    expect(guestEmailFor("KF-20261206-00042-01")).toBe("buyer@example.com");
+    expect(guestEmailFor("KF-20261206-00042-12")).toBe("buyer@example.com");
+  });
+
+  it("does not match an order number that merely starts the same way", () => {
+    rememberGuestOrder("KF-20261206-00042", "buyer@example.com");
+    expect(guestEmailFor("KF-20261206-000421")).toBeUndefined();
+    expect(guestEmailFor("KF-20261206-00042-x1")).toBeUndefined();
+  });
+
   it("hands back nothing for a different order number", () => {
     rememberGuestOrder("KF-2026-0042", "buyer@example.com");
     expect(guestEmailFor("KF-2026-0043")).toBeUndefined();
