@@ -4700,6 +4700,231 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorEnvelope'
+  /api/v1/staff/users/{id}/deactivate/:
+    post:
+      operationId: staff_users_deactivate_create
+      description: Switch an account off and sign it out everywhere.
+      summary: Deactivate an account (admin)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - staff
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeactivateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DeactivateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DeactivateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: OK
+                  data:
+                    $ref: '#/components/schemas/StaffUserDetail'
+                  errors:
+                    type: array
+                    items: {}
+                    example: []
+                required:
+                - success
+                - message
+                - data
+                - errors
+          description: ''
+        '400':
+          description: Validation failed. `errors` names the offending fields.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: No credentials, or an expired access token. Refresh via `POST
+            /auth/refresh/` and replay the request once.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: Authenticated, but not allowed to do this.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: No such object — or one that exists but is not yours to see.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/v1/staff/users/{id}/reactivate/:
+    post:
+      operationId: staff_users_reactivate_create
+      description: Switch an account back on. They sign in again with their password.
+      summary: Reactivate an account (admin)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - staff
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: OK
+                  data:
+                    $ref: '#/components/schemas/StaffUserDetail'
+                  errors:
+                    type: array
+                    items: {}
+                    example: []
+                required:
+                - success
+                - message
+                - data
+                - errors
+          description: ''
+        '400':
+          description: Validation failed. `errors` names the offending fields.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: No credentials, or an expired access token. Refresh via `POST
+            /auth/refresh/` and replay the request once.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: Authenticated, but not allowed to do this.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: No such object — or one that exists but is not yours to see.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/v1/staff/users/{id}/role/:
+    post:
+      operationId: staff_users_role_create
+      description: |-
+        Move a back-office member between staff, administrator and no access.
+
+        A customer is never made staff here: that is an invitation, which proves
+        the recipient controls the address.
+      summary: Change a back-office member's role (admin)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - staff
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoleRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RoleRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RoleRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: OK
+                  data:
+                    $ref: '#/components/schemas/StaffUserDetail'
+                  errors:
+                    type: array
+                    items: {}
+                    example: []
+                required:
+                - success
+                - message
+                - data
+                - errors
+          description: ''
+        '400':
+          description: Validation failed. `errors` names the offending fields.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: No credentials, or an expired access token. Refresh via `POST
+            /auth/refresh/` and replay the request once.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: Authenticated, but not allowed to do this.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: No such object — or one that exists but is not yours to see.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
   /api/v1/categories/:
     get:
       operationId: categories_list
@@ -12552,6 +12777,13 @@ components:
       required:
       - email
       - role
+    DeactivateRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          default: ''
+          maxLength: 500
     DeliveredRequest:
       type: object
       description: Who signed for it. Recorded because "delivered" is a claim until
@@ -14959,6 +15191,23 @@ components:
         * `CUSTOMER` - Customer
         * `STAFF` - Staff
         * `ADMIN` - Admin
+    RoleRequest:
+      type: object
+      properties:
+        role:
+          $ref: '#/components/schemas/RoleRoleEnum'
+      required:
+      - role
+    RoleRoleEnum:
+      enum:
+      - CUSTOMER
+      - STAFF
+      - ADMIN
+      type: string
+      description: |-
+        * `CUSTOMER` - CUSTOMER
+        * `STAFF` - STAFF
+        * `ADMIN` - ADMIN
     SeatCheck:
       type: object
       properties:

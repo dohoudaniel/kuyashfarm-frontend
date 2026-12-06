@@ -561,6 +561,23 @@ export function getStaffUser(id: string): Promise<StaffUserDetail> {
   return apiClient.get<StaffUserDetail>(`/staff/users/${id}/`);
 }
 
+/**
+ * Administrator actions on an account (F1). Each is audited server-side.
+ * Refused with a plain message for your own account, for making a customer
+ * into staff (that is an invitation), and for the last active administrator.
+ */
+export function deactivateUser(id: string, reason = ""): Promise<StaffUserDetail> {
+  return apiClient.post<StaffUserDetail>(`/staff/users/${id}/deactivate/`, { reason });
+}
+
+export function reactivateUser(id: string): Promise<StaffUserDetail> {
+  return apiClient.post<StaffUserDetail>(`/staff/users/${id}/reactivate/`);
+}
+
+export function changeUserRole(id: string, role: Role): Promise<StaffUserDetail> {
+  return apiClient.post<StaffUserDetail>(`/staff/users/${id}/role/`, { role });
+}
+
 export function getUserSummary(): Promise<UserSummary> {
   return apiClient.get<UserSummary>("/staff/users/summary/");
 }
