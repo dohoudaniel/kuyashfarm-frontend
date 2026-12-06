@@ -132,7 +132,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [bootstrap]);
 
   const afterSignIn = useCallback(async (signedIn: User) => {
-    setUser(signedIn);
+    // Merge first, then announce the sign-in. The Navbar reloads the cart the
+    // moment `isAuthenticated` turns true; announcing before the merge let
+    // that load fetch the account's pre-merge basket, and nothing fetched
+    // again afterwards, so a customer who had just signed in saw an empty
+    // cart. The access token is already on the client, so the merge does not
+    // need React state to be updated first.
+    //
     // Carry the anonymous basket across. Failure here must not block sign-in.
     try {
       await mergeCart();
@@ -144,6 +150,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch {
       /* the basket merge is best-effort */
     }
+    setUser(signedIn);
   }, []);
 
   /**
