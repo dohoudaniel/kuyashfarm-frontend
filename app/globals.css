@@ -266,3 +266,23 @@ h1, h2, h3 {
 .animate-slide-in-right {
   animation: slide-in-right 0.3s ease-out;
 }
+
+/*
+ * Page fade on navigation — DESIGN's, minus the template.
+ *
+ * DESIGN shipped this as `app/template.tsx`: a framer-motion wrapper fading
+ * each page in from 0.4 opacity over 0.2 s. On Next 16.5 that template
+ * intermittently left two copies of the incoming page mounted side by side
+ * (two <main>s, every heading twice) — `e2e/checkout.spec.ts` failed 2 runs
+ * in 5 with it and 10 in 10 passed without it; on 16.3 it was harmless.
+ * Every page renders its own <main>, so animating that on mount gives the
+ * same fade with no extra remount. The reduced-motion rule above shortens it
+ * to nothing for anyone who asked for less motion.
+ */
+@keyframes page-fade-in {
+  from { opacity: 0.4; }
+  to   { opacity: 1; }
+}
+main {
+  animation: page-fade-in 0.2s ease-in-out;
+}
