@@ -27,11 +27,11 @@ npm run api:sync      # copy ../kuyashfarm-backend/openapi.yaml and regenerate l
 npm run api:check     # fail if schema.d.ts is stale (also enforced by tests/api-schema.test.ts)
 ```
 
-End-to-end tests need the API running on `127.0.0.1:8000` with the e2e seed data (backend: `ensure_schema`, `migrate`, `seed_catalogue`, `seed_academy`, `seed_e2e`, then `runserver`; see `.github/workflows/ci.yml`, job "End-to-end"):
+End-to-end tests need the API running on `127.0.0.1:8000` with the e2e seed data (backend: `ensure_schema`, `migrate`, `seed_catalogue`, `seed_academy`, `seed_e2e`, then `runserver`; see `.github/workflows/ci.yml`, job "End-to-end"). Run the API with `EMAIL_BACKEND=django.core.mail.backends.filebased.EmailBackend EMAIL_FILE_PATH=<dir>`: an unverified account cannot sign in, so specs read verification links from `<dir>` (`e2e/verify-email.ts`).
 
 ```bash
 NODE_OPTIONS=--no-experimental-webstorage NEXT_PUBLIC_API_URL=http://127.0.0.1:8000/api/v1 \
-  E2E_API_URL=http://127.0.0.1:8000/api/v1 npx playwright test [e2e/checkout.spec.ts]
+  E2E_API_URL=http://127.0.0.1:8000/api/v1 E2E_MAIL_DIR=<dir> npx playwright test [e2e/checkout.spec.ts]
 ```
 
 ## Things that bite

@@ -50,7 +50,8 @@ test.describe("DESIGN's routes", () => {
     await page.getByLabel(/^message/i).fill("Can a school group visit in March?");
     await page.getByRole("button", { name: /send message/i }).click();
 
-    await expect(page.getByRole("alert")).toContainText(/quick|reload/i);
+    // Filtered: Next's empty route announcer is also role="alert".
+    await expect(page.getByRole("alert").filter({ hasText: /quick|reload/i })).toBeVisible();
     await expect(page.getByText(/message sent/i)).toHaveCount(0);
   });
 

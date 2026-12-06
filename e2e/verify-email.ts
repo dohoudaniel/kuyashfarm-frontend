@@ -1,0 +1,60 @@
+/**
+ * Verify a freshly registered address the way a customer does: by the link in
+ * the verification email.
+ *
+ * Since B3 an unverified account cannot sign in with a password, so a spec
+ * that registers through the API and then signs in must verify first. The API
+ * under test writes its mail to a directory (Django's file backend, enabled by
+ * `EMAIL_BACKEND` and `EMAIL_FILE_PATH` on the API); this reads the newest
+ * link sent to `email` from there and posts it to `auth/verify-email/`.
+ */
+
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
+
+import { expect, type APIRequestContext } from "@playwright/test";
+
+const API = process.env.E2E_API_URL ?? "http://127.0.0.1:8000/api/v1";
+
+/** Undo quoted-printable soft breaks and `=3D`, so the link reads whole. */
+function unfold(raw: string): string {
+  return raw.replace(/=\r?\n/g, "").replace(/=3D/gi, "=");
+}
+
+function findLink(dir: string, email: string): { uid: string; token: string } | null {
+  const files = readdirSync(dir)
+    .map((name) => join(dir, name))
+    .sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs);
+  for (const file of files) {
+    const text = unfold(readFileSync(file, "utf8"));
+    // One file can hold several messages; take the one addressed to `email`.
+    for (const message of text.split(/^-{70,}$/m).reverse()) {
+      if (!new RegExp(`^To: ${email.replace(/[.+]/g, "\\$&")}$`, "mi").test(message)) continue;
+      const match = message.match(/\/verify-email\?uid=([\w-]+)&(?:amp;)?token=([\w-]+)/);
+      if (match) return { uid: match[1]!, token: match[2]! };
+    }
+  }
+  return null;
+}
+
+export async function verifyByEmail(request: APIRequestContext, email: string): Promise<void> {
+  const dir = process.env.E2E_MAIL_DIR;
+  if (!dir) {
+    throw new Error(
+      "E2E_MAIL_DIR is not set. Run the API with EMAIL_BACKEND=" +
+        "django.core.mail.backends.filebased.EmailBackend and EMAIL_FILE_PATH=<dir>, " +
+        "and pass the same <dir> to Playwright as E2E_MAIL_DIR.",
+    );
+  }
+
+  let link: { uid: string; token: string } | null = null;
+  await expect
+    .poll(() => (link = findLink(dir, email)), {
+      message: `a verification email to ${email}`,
+      timeout: 10_000,
+    })
+    .not.toBeNull();
+
+  const verified = await request.post(`${API}/auth/verify-email/`, { data: link! });
+  expect(verified.status()).toBe(200);
+}

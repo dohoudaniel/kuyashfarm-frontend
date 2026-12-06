@@ -156,6 +156,11 @@ jobs:
           # is covered by the backend's tests/test_throttling.py.
           THROTTLE_LOGIN: 200/min
           THROTTLE_ANON: 600/min
+          # Mail goes to files the suite reads verification links from: an
+          # unverified account cannot sign in (B3), so specs verify the way a
+          # customer does. See e2e/verify-email.ts.
+          EMAIL_BACKEND: django.core.mail.backends.filebased.EmailBackend
+          EMAIL_FILE_PATH: ${{ runner.temp }}/e2e-mail
         run: |
           uv sync --locked
           uv run python manage.py ensure_schema
@@ -193,6 +198,7 @@ jobs:
         env:
           NEXT_PUBLIC_API_URL: http://127.0.0.1:8000/api/v1
           E2E_API_URL: http://127.0.0.1:8000/api/v1
+          E2E_MAIL_DIR: ${{ runner.temp }}/e2e-mail
         run: npm run test:e2e
 
       - name: Upload the report on failure

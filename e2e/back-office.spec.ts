@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { verifyByEmail } from "./verify-email";
+
 /**
  * The staff and driver journeys.
  *
@@ -67,6 +69,8 @@ test.describe("the back office", () => {
       },
     });
     expect(created.status()).toBe(202);
+    // An unverified account cannot sign in (B3).
+    await verifyByEmail(request, email);
 
     await signIn(page, email, "/admin");
 

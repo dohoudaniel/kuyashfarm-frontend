@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { verifyByEmail } from "./verify-email";
+
 const API = process.env.E2E_API_URL ?? "http://127.0.0.1:8000/api/v1";
 const PASSWORD = "AnExampleP4ssword!";
 
@@ -28,6 +30,8 @@ async function createVerifiedAccount(
     data: { email, password: PASSWORD, password_confirm: PASSWORD, full_name: "Chidi Nwosu", accept_terms: true },
   });
   expect(response.status()).toBe(202);
+  // An unverified account cannot sign in (B3).
+  await verifyByEmail(request, email);
 }
 
 async function signIn(page: import("@playwright/test").Page, email: string) {
