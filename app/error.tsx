@@ -1,5 +1,6 @@
 "use client";
 
+import * as Sentry from "@sentry/nextjs";
 import { useEffect } from "react";
 import Link from "next/link";
 import { AlertTriangle, RotateCcw } from "lucide-react";
@@ -12,6 +13,8 @@ export default function Error({
   reset: () => void;
 }) {
   useEffect(() => {
+    // Caught by this boundary, so not seen by Sentry's global handlers.
+    Sentry.captureException(error);
     console.error(error);
   }, [error]);
 

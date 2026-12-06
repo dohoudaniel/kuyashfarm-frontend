@@ -2,6 +2,8 @@ import { networkInterfaces } from "node:os";
 
 import type { NextConfig } from "next";
 
+import { sentryConnectOrigin } from "./lib/observability/sentry";
+
 /**
  * Where `next/image` is allowed to load from.
  *
@@ -270,6 +272,7 @@ const nextConfig: NextConfig = {
 function contentSecurityPolicy(): string {
   const dev = process.env.NODE_ENV !== "production";
   const api = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
+  const sentry = sentryConnectOrigin(process.env.NEXT_PUBLIC_SENTRY_DSN);
 
   let apiOrigin = "";
   try {
@@ -312,7 +315,9 @@ function contentSecurityPolicy(): string {
     // `data:` covers the inlined placeholders next/image generates.
     `img-src 'self' data: blob: https://*.supabase.co ${apiOrigin}`,
     "font-src 'self' data:",
-    `connect-src 'self' ${apiOrigin}${dev ? " ws: wss:" : ""}`,
+    // Sentry's ingest host, only when a DSN is configured: error reports
+    // blocked by the CSP would be no error tracking at all, silently.
+    `connect-src 'self' ${apiOrigin}${sentry ? ` ${sentry}` : ""}${dev ? " ws: wss:" : ""}`,
     // Paystack is a full-page redirect, not an embed, so nothing needs to be
     // framed here at all.
     "frame-src 'none'",

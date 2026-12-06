@@ -1,5 +1,6 @@
 "use client";
 
+import * as Sentry from "@sentry/nextjs";
 import { useEffect } from "react";
 import Link from "next/link";
 
@@ -11,6 +12,8 @@ export default function GlobalError({
   reset: () => void;
 }) {
   useEffect(() => {
+    // The root layout itself failed, so nothing else will report it.
+    Sentry.captureException(error);
     console.error(error);
   }, [error]);
 
