@@ -1115,13 +1115,16 @@ export interface paths {
         };
         /**
          * Service health
-         * @description Liveness and readiness probe.
+         * @description Liveness and readiness probe: ok or not ok, and nothing else.
          *
-         *     Reports whether the database is reachable *and* which Postgres schema
-         *     Django is actually writing to. That second check matters: if the `kuyash`
-         *     schema is missing, Postgres silently falls back to `public` — the schema
-         *     Supabase's Data API can expose. Better to see it here than to discover it
-         *     after tables exist in the wrong place.
+         *     Not ok (503) when the database is unreachable **or** Django is writing to
+         *     the wrong Postgres schema: if the `kuyash` schema is missing, Postgres
+         *     silently falls back to `public`, which Supabase's Data API can expose. A
+         *     deploy in that state must not be marked healthy.
+         *
+         *     It says nothing about why (checklist C): the schema name and version were
+         *     information for a stranger, not for a load balancer. Admins read the
+         *     detail at `staff/health/`.
          */
         get: operations["health_retrieve"];
         put?: never;
@@ -2470,6 +2473,32 @@ export interface paths {
          * @description The fleet.
          */
         post: operations["staff_drivers_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/health/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Service health detail (admin)
+         * @description The detail behind the public probe. Admin only.
+         *
+         *     `client_ip` is the address the rate limits key on, computed exactly as the
+         *     throttles compute it (DRF, using NUM_PROXIES). On the real host it must be
+         *     the caller's own public address: if it is the proxy's, every caller shares
+         *     one bucket; if a forged X-Forwarded-For changes it, callers can pick their
+         *     own (B7).
+         */
+        get: operations["staff_health_retrieve"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -13701,6 +13730,53 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No credentials, or an expired access token. Refresh via `POST /auth/refresh/` and replay the request once. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Authenticated, but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    staff_health_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            [key: string]: unknown;
+                        };
+                        /** @example [] */
+                        errors: unknown[];
+                        /** @example OK */
+                        message: string;
+                        /** @example true */
+                        success: boolean;
+                    };
                 };
             };
             /** @description No credentials, or an expired access token. Refresh via `POST /auth/refresh/` and replay the request once. */

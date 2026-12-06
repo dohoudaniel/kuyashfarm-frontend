@@ -567,13 +567,16 @@ paths:
     get:
       operationId: health_retrieve
       description: |-
-        Liveness and readiness probe.
+        Liveness and readiness probe: ok or not ok, and nothing else.
 
-        Reports whether the database is reachable *and* which Postgres schema
-        Django is actually writing to. That second check matters: if the `kuyash`
-        schema is missing, Postgres silently falls back to `public` — the schema
-        Supabase's Data API can expose. Better to see it here than to discover it
-        after tables exist in the wrong place.
+        Not ok (503) when the database is unreachable **or** Django is writing to
+        the wrong Postgres schema: if the `kuyash` schema is missing, Postgres
+        silently falls back to `public`, which Supabase's Data API can expose. A
+        deploy in that state must not be marked healthy.
+
+        It says nothing about why (checklist C): the schema name and version were
+        information for a stranger, not for a load balancer. Admins read the
+        detail at `staff/health/`.
       summary: Service health
       tags:
       - health
@@ -610,6 +613,61 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
+  /api/v1/staff/health/:
+    get:
+      operationId: staff_health_retrieve
+      description: |-
+        The detail behind the public probe. Admin only.
+
+        `client_ip` is the address the rate limits key on, computed exactly as the
+        throttles compute it (DRF, using NUM_PROXIES). On the real host it must be
+        the caller's own public address: if it is the proxy's, every caller shares
+        one bucket; if a forged X-Forwarded-For changes it, callers can pick their
+        own (B7).
+      summary: Service health detail (admin)
+      tags:
+      - staff
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: OK
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  errors:
+                    type: array
+                    items: {}
+                    example: []
+                required:
+                - success
+                - message
+                - data
+                - errors
+          description: ''
+        '401':
+          description: No credentials, or an expired access token. Refresh via `POST
+            /auth/refresh/` and replay the request once.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: Authenticated, but not allowed to do this.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
   /api/v1/newsletter/subscribe/:
     post:
       operationId: newsletter_subscribe_create
