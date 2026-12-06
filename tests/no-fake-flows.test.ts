@@ -31,7 +31,13 @@ function sourceFiles(): string[] {
   return out;
 }
 
-const files = sourceFiles().map((path) => ({ path: relative(ROOT, path), text: readFileSync(path, "utf8") }));
+// The generated API types are skipped: they quote the backend's own docs,
+// which describe the browser storage the frontend must *not* use.
+const GENERATED = new Set(["lib/api/schema.d.ts"]);
+
+const files = sourceFiles()
+  .map((path) => ({ path: relative(ROOT, path), text: readFileSync(path, "utf8") }))
+  .filter(({ path }) => !GENERATED.has(path));
 
 function offenders(pattern: RegExp, allow: string[] = []): string[] {
   return files

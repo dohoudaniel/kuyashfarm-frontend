@@ -11,7 +11,9 @@
     "test:watch": "vitest",
     "check:bundle": "node scripts/check-bundle-secrets.mjs",
     "test:e2e": "playwright test",
-    "test:e2e:ui": "playwright test --ui"
+    "test:e2e:ui": "playwright test --ui",
+    "api:sync": "node scripts/api-schema.mjs",
+    "api:check": "node scripts/api-schema.mjs --check"
   },
   "dependencies": {
     "clsx": "^2.1.1",
@@ -37,6 +39,7 @@
     "eslint": "^9",
     "eslint-config-next": "^16.0.1",
     "jsdom": "^29.1.1",
+    "openapi-typescript": "^7.13.0",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^4.1.10"
