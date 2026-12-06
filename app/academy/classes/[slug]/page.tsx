@@ -34,13 +34,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params;
   const cls = await load(slug);
 
-  if (!cls) return { title: { absolute: "Class not found — Kuyash Farms Academy" } };
+  if (!cls) return { title: { absolute: "Class not found — Kuyash Farm Academy" } };
 
   return {
-    title: { absolute: `${cls.title} — Kuyash Farms Academy` },
+    title: { absolute: `${cls.title} — Kuyash Farm Academy` },
     description: cls.description,
     openGraph: {
-      title: `${cls.title} | Kuyash Farms Academy`,
+      title: `${cls.title} | Kuyash Farm Academy`,
       description: cls.description,
       images: cls.image ? [{ url: cls.image }] : undefined,
     },

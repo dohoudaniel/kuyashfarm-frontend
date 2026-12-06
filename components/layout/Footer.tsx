@@ -112,7 +112,7 @@ export function Footer({ config = null }: { config?: StoreConfig | null }) {
                 { label: "Shop", href: "/categories" },
                 { label: "About", href: "/about" },
                 { label: "Our Services", href: "#services" },
-                { label: "Kuyash Farms Academy", href: "/academy" },
+                { label: "Kuyash Farm Academy", href: "/academy" },
                 { label: "Wholesale Pricing", href: "/become-wholesaler" },
                 { label: "Become a Distributor", href: "/become-distributor" },
                 { label: "My orders", href: "/orders" },

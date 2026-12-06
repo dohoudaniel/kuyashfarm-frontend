@@ -29,10 +29,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   try {
     const category = await fetchCategoryPublic(slug);
     return {
-      title: `${category.name} — Kuyash Farms`,
+      title: `${category.name} — Kuyash Integrated Farm`,
       description: category.description,
       openGraph: {
-        title: `${category.name} — Kuyash Farms`,
+        title: `${category.name} — Kuyash Integrated Farm`,
         description: category.description,
         images: category.image ? [category.image] : undefined,
       },

@@ -34,7 +34,7 @@ export const metadata: Metadata = {
   description:
     "Practical, technology-driven agricultural education. Train on a real 40-acre farm with Nigeria's leading practitioners. NABTEB certified programs in crop production, livestock, aquaculture, agribusiness, precision agriculture, and more.",
   openGraph: {
-    title: "Kuyash Farms Academy",
+    title: "Kuyash Farm Academy",
     description:
       "Building Africa's next generation of agricultural innovators. Hands-on training, smart farming tech, NABTEB certification, and career placement.",
     images: [{ url: "/images/stock/mixed-vegetables.webp" }],

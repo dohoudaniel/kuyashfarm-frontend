@@ -189,7 +189,7 @@ export default function LoginClient() {
       ) : (
         <>
           <AuthHeading title="Sign in">
-            Welcome back to Kuyash Farms.
+            Welcome back to Kuyash Integrated Farm.
           </AuthHeading>
 
           {error && <ErrorNote>{error}</ErrorNote>}
@@ -222,7 +222,7 @@ export default function LoginClient() {
               onChange={handleChange}
               onBlur={() => handleBlur("password")}
               error={fieldErrors.password}
-              placeholder="Your Kuyash Farms password"
+              placeholder="Your Kuyash Integrated Farm password"
               action={
                 <Link
                   href="/forgot-password"

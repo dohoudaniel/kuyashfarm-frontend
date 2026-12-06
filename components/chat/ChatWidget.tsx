@@ -50,7 +50,7 @@ export function ChatWidget() {
   const [messages, setMessages] = useState<Message[]>([
     {
       id: "welcome",
-      text: "Hello! I'm your Kuyash Farms assistant. How can I help you today?",
+      text: "Hello! I'm your Kuyash Integrated Farm assistant. How can I help you today?",
       sender: "bot",
       timestamp: new Date(),
     },
@@ -152,7 +152,7 @@ export function ChatWidget() {
                 <Bot className="w-6 h-6" />
               </div>
               <div>
-                <h3 className="font-semibold">Kuyash Farms Support</h3>
+                <h3 className="font-semibold">Kuyash Integrated Farm Support</h3>
                 <p className="text-xs text-white/80">Online • Typically replies instantly</p>
               </div>
             </div>
@@ -333,7 +333,7 @@ function generateBotResponse(
 
   // Greeting
   if (input.includes("hello") || input.includes("hi") || input.includes("hey")) {
-    return `Hello ${userName}! 👋 Welcome to Kuyash Farms. How can I assist you today? I can help with:\n\n• Product information\n• Order tracking\n• Wholesale applications\n• Shipping & delivery\n• Payment options\n\nWhat would you like to know?`;
+    return `Hello ${userName}! 👋 Welcome to Kuyash Integrated Farm. How can I assist you today? I can help with:\n\n• Product information\n• Order tracking\n• Wholesale applications\n• Shipping & delivery\n• Payment options\n\nWhat would you like to know?`;
   }
 
   // Thank you

@@ -1,5 +1,5 @@
 /**
- * HTTP client for the Kuyash Farms API.
+ * HTTP client for the Kuyash Integrated Farm API.
  *
  * Rewritten because the previous version could never have worked. It called
  * `/auth/login` while the API serves `/auth/login/`, and Django cannot redirect

@@ -503,7 +503,7 @@ export default function ProfileClient() {
                   />
 
                   <p className="rounded-lg bg-mist/50 p-3 text-xs text-gray-600">
-                    Your email address and account type are set by Kuyash Farms and cannot be
+                    Your email address and account type are set by Kuyash Integrated Farm and cannot be
                     changed here. Your account type changes when an application is approved.
                   </p>
 

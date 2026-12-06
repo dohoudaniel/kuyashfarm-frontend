@@ -3,7 +3,7 @@
  */
 
 export const SITE_CONFIG = {
-  name: "Kuyash Farms",
+  name: "Kuyash Integrated Farm",
   tagline: "Farming for a future",
   description:
     "Cultivating a sustainable future through innovative agriculture and empowering rural communities.",
