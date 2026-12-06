@@ -58,7 +58,7 @@ test.describe("guest checkout", () => {
     await page.getByLabel("Email *").fill(GUEST.email);
     await page.getByLabel("Street address *").fill(GUEST.street);
     await page.getByLabel("City *").fill(GUEST.city);
-    await page.getByLabel("State *").fill(GUEST.state);
+    await page.getByLabel("State *").selectOption(GUEST.state);
     await page.getByLabel("Phone *").fill(GUEST.phone);
 
     // The summary is server-computed. The client never adds up a cart, so the

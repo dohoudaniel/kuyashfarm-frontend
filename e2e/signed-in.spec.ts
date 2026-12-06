@@ -100,7 +100,7 @@ test.describe("signed in", () => {
     await page.getByLabel("Recipient name *").fill("Chidi Nwosu");
     await page.getByLabel("Street address *").fill("22 Awolowo Road");
     await page.getByLabel("City *").fill("Lagos");
-    await page.getByLabel("State *").fill("Lagos");
+    await page.getByLabel("State *").selectOption("Lagos");
     await page.getByLabel("Phone *").fill("08039876543");
 
     await page.getByRole("button").filter({ hasText: "Cash on delivery" }).click();

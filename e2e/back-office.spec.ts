@@ -96,7 +96,7 @@ test.describe("the back office", () => {
     // This badge is the reason somebody opens the screen.
     await signIn(page, ADMIN, "/admin/products");
 
-    await expect(page.getByRole("heading", { name: /products & photographs/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^products$/i })).toBeVisible();
     await expect(page.getByPlaceholder(/tomatoes/i)).toBeVisible();
   });
 });

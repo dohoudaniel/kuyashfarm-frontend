@@ -73,7 +73,7 @@ test.describe("account enumeration", () => {
     for (const email of [KNOWN_ACCOUNT, `e2e-absent-${Date.now()}@example.com`]) {
       await page.goto("/login");
       await page.getByLabel(/email/i).fill(email);
-      await page.getByLabel(/password/i).fill("DefinitelyTheWrongPassword1!");
+      await page.getByLabel("Password", { exact: true }).fill("DefinitelyTheWrongPassword1!");
       await page.getByRole("button", { name: /sign in/i }).click();
       messages.push((await page.getByRole("alert").first().innerText()).trim());
     }
