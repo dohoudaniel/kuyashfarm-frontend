@@ -3525,6 +3525,466 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorEnvelope'
+  /api/v1/auth/me/export/:
+    get:
+      operationId: auth_me_export_retrieve
+      description: Account, addresses, business profile, orders, applications, academy
+        bookings, wishlist, restock requests, notifications, newsletter status and
+        contact messages. CAC, tax and bank account numbers by their last four characters
+        only.
+      summary: Download a copy of your data
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: OK
+                  data:
+                    nullable: true
+                    example: null
+                  errors:
+                    type: array
+                    items: {}
+                    example: []
+                required:
+                - success
+                - message
+                - data
+                - errors
+        '401':
+          description: No credentials, or an expired access token. Refresh via `POST
+            /auth/refresh/` and replay the request once.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: Rate limited. `Retry-After` says how long to wait.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/v1/auth/me/delete/:
+    post:
+      operationId: auth_me_delete_create
+      description: Confirm with `password`, or with `confirm_email` for an account
+        that signs in with Google only. Refused for back-office accounts. Signs you
+        out everywhere and clears the refresh cookie.
+      summary: Delete your account
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeleteAccountRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DeleteAccountRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DeleteAccountRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: OK
+                  data:
+                    nullable: true
+                    example: null
+                  errors:
+                    type: array
+                    items: {}
+                    example: []
+                required:
+                - success
+                - message
+                - data
+                - errors
+        '400':
+          description: Validation failed. `errors` names the offending fields.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: No credentials, or an expired access token. Refresh via `POST
+            /auth/refresh/` and replay the request once.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: Rate limited. `Retry-After` says how long to wait.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/v1/auth/me/business/:
+    get:
+      operationId: auth_me_business_retrieve
+      description: '`data` is null until one is saved. CAC and tax numbers by their
+        last four.'
+      summary: Your business profile
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: OK
+                  data:
+                    $ref: '#/components/schemas/BusinessProfile'
+                  errors:
+                    type: array
+                    items: {}
+                    example: []
+                required:
+                - success
+                - message
+                - data
+                - errors
+          description: ''
+        '401':
+          description: No credentials, or an expired access token. Refresh via `POST
+            /auth/refresh/` and replay the request once.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: Rate limited. `Retry-After` says how long to wait.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+    put:
+      operationId: auth_me_business_update
+      description: |-
+        An approved wholesaler's or distributor's business details.
+
+        CAC and tax numbers are write-only: leaving one out of a PATCH keeps it.
+      summary: Save your business profile
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BusinessProfileRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BusinessProfileRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BusinessProfileRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: OK
+                  data:
+                    $ref: '#/components/schemas/BusinessProfile'
+                  errors:
+                    type: array
+                    items: {}
+                    example: []
+                required:
+                - success
+                - message
+                - data
+                - errors
+          description: ''
+        '400':
+          description: Validation failed. `errors` names the offending fields.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: No credentials, or an expired access token. Refresh via `POST
+            /auth/refresh/` and replay the request once.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: Rate limited. `Retry-After` says how long to wait.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+    patch:
+      operationId: auth_me_business_partial_update
+      description: |-
+        An approved wholesaler's or distributor's business details.
+
+        CAC and tax numbers are write-only: leaving one out of a PATCH keeps it.
+      summary: Correct part of your business profile
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedBusinessProfileRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedBusinessProfileRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedBusinessProfileRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: OK
+                  data:
+                    $ref: '#/components/schemas/BusinessProfile'
+                  errors:
+                    type: array
+                    items: {}
+                    example: []
+                required:
+                - success
+                - message
+                - data
+                - errors
+          description: ''
+        '400':
+          description: Validation failed. `errors` names the offending fields.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: No credentials, or an expired access token. Refresh via `POST
+            /auth/refresh/` and replay the request once.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: Rate limited. `Retry-After` says how long to wait.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/v1/auth/me/business/bank-details/:
+    get:
+      operationId: auth_me_business_bank_details_list
+      description: |-
+        Settlement accounts on your business profile: at most three.
+
+        Adding or removing one emails the account owner: a changed payout account
+        is what an attacker would want. A new account starts unverified; staff
+        verify it.
+      summary: Your settlement accounts
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: OK
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/BankDetail'
+                  errors:
+                    type: array
+                    items: {}
+                    example: []
+                required:
+                - success
+                - message
+                - data
+                - errors
+          description: ''
+        '401':
+          description: No credentials, or an expired access token. Refresh via `POST
+            /auth/refresh/` and replay the request once.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: Rate limited. `Retry-After` says how long to wait.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+    post:
+      operationId: auth_me_business_bank_details_create
+      description: |-
+        Settlement accounts on your business profile: at most three.
+
+        Adding or removing one emails the account owner: a changed payout account
+        is what an attacker would want. A new account starts unverified; staff
+        verify it.
+      summary: Add a settlement account
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BankDetailRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BankDetailRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BankDetailRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: OK
+                  data:
+                    $ref: '#/components/schemas/BankDetail'
+                  errors:
+                    type: array
+                    items: {}
+                    example: []
+                required:
+                - success
+                - message
+                - data
+                - errors
+          description: ''
+        '400':
+          description: Validation failed. `errors` names the offending fields.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: No credentials, or an expired access token. Refresh via `POST
+            /auth/refresh/` and replay the request once.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: Rate limited. `Retry-After` says how long to wait.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/v1/auth/me/business/bank-details/{id}/:
+    delete:
+      operationId: auth_me_business_bank_details_destroy
+      description: Remove one of your settlement accounts.
+      summary: Remove a settlement account
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+        '401':
+          description: No credentials, or an expired access token. Refresh via `POST
+            /auth/refresh/` and replay the request once.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: No such object — or one that exists but is not yours to see.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: Rate limited. `Retry-After` says how long to wait.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
   /api/v1/auth/change-password/:
     post:
       operationId: auth_change_password_create
@@ -12362,6 +12822,56 @@ components:
           format: binary
       required:
       - file
+    BankDetail:
+      type: object
+      description: Account number in, never out. Staff see only the last four digits.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        bank_name:
+          type: string
+          title: Bank
+          maxLength: 100
+        account_name:
+          type: string
+          maxLength: 150
+        last_four:
+          type: string
+          readOnly: true
+        is_verified:
+          type: boolean
+          readOnly: true
+          title: Verified
+      required:
+      - account_name
+      - bank_name
+      - id
+      - is_verified
+      - last_four
+    BankDetailRequest:
+      type: object
+      description: Account number in, never out. Staff see only the last four digits.
+      properties:
+        bank_name:
+          type: string
+          minLength: 1
+          title: Bank
+          maxLength: 100
+        account_name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        account_number:
+          type: string
+          writeOnly: true
+          minLength: 10
+          maxLength: 20
+      required:
+      - account_name
+      - account_number
+      - bank_name
     BlogPost:
       type: object
       description: A post as the public blog renders it.
@@ -12432,6 +12942,76 @@ components:
       - read_minutes
       - slug
       - title
+    BusinessProfile:
+      type: object
+      description: |-
+        CAC number and tax ID are write-only.
+
+        They are encrypted at rest and never travel back to a client, so a
+        compromised token cannot be used to harvest them.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        business_name:
+          type: string
+          maxLength: 200
+        business_address:
+          type: string
+        cac_number_last_four:
+          type: string
+          readOnly: true
+        tax_id_last_four:
+          type: string
+          readOnly: true
+        years_in_business:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - business_address
+      - business_name
+      - cac_number_last_four
+      - created_at
+      - id
+      - tax_id_last_four
+    BusinessProfileRequest:
+      type: object
+      description: |-
+        CAC number and tax ID are write-only.
+
+        They are encrypted at rest and never travel back to a client, so a
+        compromised token cannot be used to harvest them.
+      properties:
+        business_name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        business_address:
+          type: string
+          minLength: 1
+        cac_number:
+          type: string
+          writeOnly: true
+          maxLength: 50
+        tax_id:
+          type: string
+          writeOnly: true
+          maxLength: 50
+        years_in_business:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
+      required:
+      - business_address
+      - business_name
     Cart:
       type: object
       description: |-
@@ -12904,6 +13484,15 @@ components:
           type: string
           default: ''
           maxLength: 500
+    DeleteAccountRequest:
+      type: object
+      properties:
+        password:
+          type: string
+          default: ''
+        confirm_email:
+          type: string
+          default: ''
     DeliveredRequest:
       type: object
       description: Who signed for it. Recorded because "delivered" is a claim until
@@ -14181,6 +14770,34 @@ components:
         is_default:
           type: boolean
           title: Default address
+    PatchedBusinessProfileRequest:
+      type: object
+      description: |-
+        CAC number and tax ID are write-only.
+
+        They are encrypted at rest and never travel back to a client, so a
+        compromised token cannot be used to harvest them.
+      properties:
+        business_name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        business_address:
+          type: string
+          minLength: 1
+        cac_number:
+          type: string
+          writeOnly: true
+          maxLength: 50
+        tax_id:
+          type: string
+          writeOnly: true
+          maxLength: 50
+        years_in_business:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
     PatchedShippingRuleRequest:
       type: object
       description: |-
