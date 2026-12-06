@@ -27,10 +27,9 @@ import { AcademyNewsletter } from "./sections/AcademyNewsletter";
 
 export const metadata: Metadata = {
   title: {
-    // `absolute` opts out of the root layout's "%s — Kuyash Farms"
-    // template. Without it this reads "…Innovation Hub — Kuyash Farms", which
-    // says the parent brand twice in one line.
-    absolute: "Kuyash Farms Academy — Africa's Premier Agricultural Innovation Hub",
+    // DESIGN's title. `absolute` opts out of the root layout's
+    // "%s | Kuyash Integrated Farm" template so the brand is not said twice.
+    absolute: "Kuyash Farm Academy",
   },
   description:
     "Practical, technology-driven agricultural education. Train on a real 40-acre farm with Nigeria's leading practitioners. NABTEB certified programs in crop production, livestock, aquaculture, agribusiness, precision agriculture, and more.",

@@ -10,7 +10,8 @@
  */
 import { useState, useRef, useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { Leaf, X, Send, Bot, User as UserIcon } from "lucide-react";
+import { X, Send, Bot, User as UserIcon } from "lucide-react";
+import { BrandLeaf } from "@/components/ui";
 import { useAuth } from "@/lib/context/AuthContext";
 import { getStoreConfig } from "@/lib/api/cart";
 import type { StoreConfig } from "@/lib/api/types";
@@ -128,7 +129,7 @@ export function ChatWidget() {
           className="group fixed bottom-4 right-4 z-50 flex min-h-11 items-center gap-2.5 rounded-full bg-ink py-3 pl-4 pr-5 text-white shadow-xl transition-colors duration-300 hover:bg-primary sm:bottom-6 sm:right-6"
         >
           <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary transition-colors duration-300 group-hover:bg-white/20">
-            <Leaf className="h-3.5 w-3.5 text-white" />
+            <BrandLeaf className="h-3.5 w-3.5 text-white" />
           </span>
           <span className="font-sans text-sm font-semibold">Chat with us</span>
           {/*

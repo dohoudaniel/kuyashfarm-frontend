@@ -11,6 +11,7 @@ import Link from "next/link";
 import { MapPin, Phone, Mail, Clock, Instagram, Facebook, Youtube, MessageCircle } from "lucide-react";
 import { SITE_CONFIG, SOCIAL_LINKS } from "@/lib/constants";
 import type { StoreConfig } from "@/lib/api/types";
+import { BrandLeaf } from "@/components/ui";
 
 /**
  * Contact details, from the back office rather than from this file.
@@ -55,22 +56,12 @@ export function Footer({ config = null }: { config?: StoreConfig | null }) {
           <div className="lg:col-span-1">
             <div className="mb-4 flex items-center gap-2">
               <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  className="h-4 w-4 text-white"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M12 22V12M12 12C12 7 7 3 2 4c0 5 4 9 10 8M12 12c0-5 5-9 10-8-1 5-5 9-10 8" />
-                </svg>
+                <BrandLeaf className="w-3.5 h-3.5 text-white" />
               </div>
-              <span className="font-serif text-lg font-bold tracking-tight text-white">
-                {SITE_CONFIG.name}
-              </span>
+              <div className="flex flex-col leading-none">
+                <span className="font-serif text-base font-bold tracking-tight text-white">Kuyash</span>
+                <span className="font-sans text-[9px] font-semibold uppercase tracking-[0.2em] text-white/60 mt-0.5">Integrated Farm</span>
+              </div>
             </div>
             <p className="mb-6 font-sans text-sm leading-relaxed text-white/50">
               Cultivating a sustainable future through innovative agriculture and empowering rural communities across Africa.
@@ -119,7 +110,7 @@ export function Footer({ config = null }: { config?: StoreConfig | null }) {
                 // own list, which is exactly how a dead link outlives the
                 // thing that killed it. "Shop" was missing here too.
                 { label: "Shop", href: "/categories" },
-                { label: "About", href: "#about" },
+                { label: "About", href: "/about" },
                 { label: "Our Services", href: "#services" },
                 { label: "Kuyash Farms Academy", href: "/academy" },
                 { label: "Wholesale Pricing", href: "/become-wholesaler" },
@@ -146,12 +137,12 @@ export function Footer({ config = null }: { config?: StoreConfig | null }) {
             </h4>
             <ul className="space-y-3">
               {[
-                { label: "Crop & Vegetable Production", href: "/services/crop-vegetable-production" },
-                { label: "Livestock & Poultry", href: "/services/livestock-poultry-farming" },
-                { label: "Fish Farming", href: "/services/fish-farming" },
+                { label: "Crop Production", href: "/services/crop-vegetable-production" },
+                { label: "Fisheries & Aquaculture", href: "/services/fish-farming" },
+                { label: "Livestock", href: "/services/livestock" },
+                { label: "Poultry", href: "/services/poultry" },
                 { label: "Palm Oil Production", href: "/services/palm-oil-production" },
-                { label: "Food Processing", href: "/services/food-processing-packaging" },
-                { label: "Agricultural E-Commerce", href: "/services/agricultural-ecommerce" },
+                { label: "Groundnut Oil Production", href: "/services/groundnut-oil-production" },
               ].map((link) => (
                 <li key={link.label}>
                   <a

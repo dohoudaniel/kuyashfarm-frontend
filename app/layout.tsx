@@ -58,14 +58,14 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://kuyashfarms.com";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Kuyash Farms — Fresh Nigerian produce, delivered",
-    // Page titles become "Shop — Kuyash Farms" without every page
-    // having to repeat the suffix and eventually getting it wrong.
-    template: "%s — Kuyash Farms",
+    // DESIGN's name and wording (ejirocastro/kuyashfarm). Page titles become
+    // "Shop | Kuyash Integrated Farm" without every page repeating the suffix.
+    default: "Kuyash Integrated Farm",
+    template: "%s | Kuyash Integrated Farm",
   },
   description:
-    "Farm-fresh produce from our own 40-acre farm, delivered across Nigeria. Wholesale and distributor pricing available, plus practical agricultural training at Kuyash Farms Academy.",
-  applicationName: "Kuyash Farms",
+    "Kuyash Integrated Farm Ltd — growing crops, raising livestock, processing palm oil and building a sustainable agricultural future in Nasarawa State, Nigeria.",
+  applicationName: "Kuyash Integrated Farm",
   keywords: [
     "Nigerian farm produce",
     "fresh vegetables Lagos",
@@ -73,7 +73,7 @@ export const metadata: Metadata = {
     "agricultural training Nigeria",
     "farm to table Nigeria",
   ],
-  authors: [{ name: "Kuyash Farms" }],
+  authors: [{ name: "Kuyash Integrated Farm" }],
 
   /**
    * The share card.
@@ -87,16 +87,17 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_NG",
     url: SITE_URL,
-    siteName: "Kuyash Farms",
-    title: "Kuyash Farms — Fresh Nigerian produce, delivered",
+    siteName: "Kuyash Integrated Farm",
+    title: "Kuyash Integrated Farm",
     description:
-      "Farm-fresh produce from our own 40-acre farm, delivered across Nigeria. Wholesale pricing and practical agricultural training.",
+      "Sustainable agriculture, food production and rural development from Nasarawa State, Nigeria.",
+    images: [{ url: "/images/stock/maize-seedlings.webp", alt: "Kuyash Integrated Farm" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Kuyash Farms",
+    title: "Kuyash Integrated Farm",
     description:
-      "Farm-fresh produce from our own 40-acre farm, delivered across Nigeria.",
+      "Sustainable agriculture, food production and rural development from Nasarawa State, Nigeria.",
   },
 
   manifest: "/manifest.webmanifest",

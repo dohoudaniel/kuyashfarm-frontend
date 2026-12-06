@@ -14,6 +14,7 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { Calendar, MapPin, ArrowRight } from "lucide-react";
+import { Container } from "@/components/ui";
 
 import type { AcademyClass } from "@/lib/api/academy";
 import { formatPrice } from "@/lib/utils";
@@ -44,7 +45,7 @@ function when(iso: string): string {
 export function UpcomingClasses({ classes }: { classes: AcademyClass[] }) {
   return (
     <section id="classes" className="bg-white py-28 md:py-36">
-      <div className="mx-auto max-w-7xl 2xl:max-w-[1536px] px-6 md:px-12 lg:px-16">
+      <Container>
         {/* Header */}
         <div className="mb-16 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <div>
@@ -180,7 +181,7 @@ export function UpcomingClasses({ classes }: { classes: AcademyClass[] }) {
             ))}
           </div>
         )}
-      </div>
+      </Container>
     </section>
   );
 }

@@ -9,6 +9,7 @@
  * `setTimeout` against no endpoint at all, which was untrue twice over.
  */
 import { useState } from "react";
+import { Container } from "@/components/ui";
 
 import { ApiError } from "@/lib/api/client";
 import { subscribe } from "@/lib/api/newsletter";
@@ -52,7 +53,7 @@ export function AcademyNewsletter() {
 
   return (
     <section className="bg-ink py-28">
-      <div className="max-w-7xl 2xl:max-w-[1536px] mx-auto px-6 md:px-12 lg:px-16">
+      <Container>
         <div className="relative rounded-3xl overflow-hidden border border-white/8 p-12 md:p-16"
           style={{ background: "linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-dark) 60%, var(--primary-dark) 100%)" }}
         >
@@ -141,7 +142,7 @@ export function AcademyNewsletter() {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="flex items-center justify-center gap-2 bg-wheat text-primary-dark font-semibold px-6 py-4 rounded-xl hover:bg-wheat transition-colors duration-200 text-sm shrink-0 disabled:opacity-70"
+                    className="flex items-center justify-center gap-2 bg-wheat text-primary-dark font-semibold px-6 py-4 rounded-xl hover:opacity-90 transition-all duration-200 text-sm shrink-0 disabled:opacity-70"
                   >
                     {loading ? (
                       <span className="w-4 h-4 border-2 border-primary-dark/30 border-t-primary-dark rounded-full animate-spin" />
@@ -163,7 +164,7 @@ export function AcademyNewsletter() {
             </motion.div>
           </div>
         </div>
-      </div>
+      </Container>
     </section>
   );
 }

@@ -3,33 +3,21 @@
 import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Wheat, Flower2, Bird, Fish, Beef } from "lucide-react";
+import { ArrowRight, Wheat, Bird, Fish, Beef, Droplets, Nut } from "lucide-react";
+import { ease as EASE } from "@/lib/tokens";
+import { Container } from "@/components/ui";
 
 const OPERATIONS = [
   {
     label: "Crop Production",
-    description: "Field crops and open-field production managed with best agronomic practices for high yield and quality.",
+    description: "Field crops, vegetables and fruits managed with precision irrigation and data-driven agronomy.",
     icon: Wheat,
     image: "/images/stock/maize-seedlings.webp",
     href: "/services/crop-vegetable-production",
   },
   {
-    label: "Horticulture",
-    description: "Vegetable production, protected cultivation and variety trials across our screen houses.",
-    icon: Flower2,
-    image: "/images/stock/soil-preparation.webp",
-    href: "/services/crop-vegetable-production",
-  },
-  {
-    label: "Poultry",
-    description: "Commercial poultry production with a 50,000 bird layer unit and high management standards.",
-    icon: Bird,
-    image: "/images/stock/free-range-hens.webp",
-    href: "/services/livestock-poultry-farming",
-  },
-  {
-    label: "Aquaculture",
-    description: "Catfish production with 200 tons per year capacity in well-managed ponds and systems.",
+    label: "Fisheries & Aquaculture",
+    description: "Catfish and tilapia production with 200 tons per year capacity in managed ponds.",
     icon: Fish,
     image: "/images/stock/clownfish.webp",
     href: "/services/fish-farming",
@@ -39,17 +27,35 @@ const OPERATIONS = [
     description: "Cattle and sheep rearing as part of our integrated livestock development program.",
     icon: Beef,
     image: "/images/stock/cattle-at-sunset.webp",
-    href: "/services/livestock-poultry-farming",
+    href: "/services/livestock",
+  },
+  {
+    label: "Poultry",
+    description: "Commercial poultry production with a 50,000 bird layer unit and high management standards.",
+    icon: Bird,
+    image: "/images/stock/free-range-hens.webp",
+    href: "/services/poultry",
+  },
+  {
+    label: "Palm Oil Production",
+    description: "Processing fresh palm fruit into high-quality crude palm oil for food and industry.",
+    icon: Droplets,
+    image: "/images/stock/unsplash-1474979266404-7eaacbcd87c5.webp",
+    href: "/services/palm-oil-production",
+  },
+  {
+    label: "Groundnut Oil",
+    description: "Cold-pressed groundnut oil — pure, natural and nutritious — for homes and businesses.",
+    icon: Nut,
+    image: "/images/stock/unsplash-1599599810694-b5b37304c041.webp",
+    href: "/services/groundnut-oil-production",
   },
 ];
 
 export function FiveSides() {
   return (
-    // `id="services"`: what we grow and offer, which is where the nav's
-    // Services link lands.
-    <section id="services" className="bg-cream py-24">
-      <div className="max-w-7xl 2xl:max-w-[1536px] mx-auto px-6 md:px-12 lg:px-16">
-
+    <section className="bg-cream py-20">
+      <Container>
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
@@ -58,17 +64,17 @@ export function FiveSides() {
           transition={{ duration: 0.5 }}
           className="mb-12 text-center"
         >
-          <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-primary mb-3">
+          <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-brand mb-3">
             Our Operations
           </p>
-          <h2 className="font-serif font-bold text-ink leading-tight"
+          <h2 className="font-serif font-bold text-dark leading-tight"
             style={{ fontSize: "clamp(1.8rem, 3vw, 2.8rem)" }}>
-            Five Sides of One Farm
+            Six Sides of One Farm
           </h2>
         </motion.div>
 
         {/* Cards grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
           {OPERATIONS.map((op, i) => {
             const Icon = op.icon;
             return (
@@ -77,11 +83,11 @@ export function FiveSides() {
                 initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.5, delay: i * 0.07, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.5, delay: i * 0.07, ease: EASE }}
               >
                 <Link
                   href={op.href}
-                  className="group flex flex-col bg-white border border-gray-100 hover:border-edge hover:shadow-xl rounded-2xl overflow-hidden transition-all duration-300 h-full"
+                  className="group flex flex-col bg-white border border-gray-100 hover:border-brand-border hover:shadow-xl rounded-2xl overflow-hidden transition-all duration-300 h-full"
                 >
                   {/* image */}
                   <div className="relative h-44 overflow-hidden shrink-0">
@@ -94,20 +100,20 @@ export function FiveSides() {
                     />
                     <div className="absolute inset-0 bg-linear-to-t from-black/50 to-transparent" />
                     {/* icon badge */}
-                    <div className="absolute bottom-3 left-3 w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
+                    <div className="absolute bottom-3 left-3 w-8 h-8 rounded-lg bg-brand flex items-center justify-center">
                       <Icon className="w-4 h-4 text-white" />
                     </div>
                   </div>
 
                   {/* content */}
                   <div className="p-5 flex flex-col flex-1">
-                    <h3 className="font-serif font-bold text-ink text-base mb-2 group-hover:text-primary transition-colors duration-200">
+                    <h3 className="font-serif font-bold text-dark text-base mb-2 group-hover:text-brand transition-colors duration-200">
                       {op.label}
                     </h3>
-                    <p className="text-xs text-gray-500 font-sans leading-relaxed flex-1">
+                    <p className="text-xs text-gray-400 font-sans leading-relaxed flex-1">
                       {op.description}
                     </p>
-                    <div className="flex items-center gap-1 mt-4 text-primary text-xs font-semibold group-hover:gap-2 transition-all duration-200">
+                    <div className="flex items-center gap-1 mt-4 text-brand text-xs font-semibold group-hover:gap-2 transition-all duration-200">
                       Read More <ArrowRight className="w-3 h-3" />
                     </div>
                   </div>
@@ -116,7 +122,7 @@ export function FiveSides() {
             );
           })}
         </div>
-      </div>
+      </Container>
     </section>
   );
 }

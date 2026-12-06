@@ -1,66 +1,70 @@
 /**
  * Landing page.
  *
- * The section order is the frontend redesign's, and the ordering is the point:
- * it tells a story rather than listing features. Who we are, what we stand
- * for, where we started, how we work, what we grow, how it connects, the
- * people, our partners, our impact, what is new, come and visit. The previous
- * arrangement — hero, stats, mission, services, showcase, collaboration,
- * goals — was a list of headings with no argument running through it.
+ * Section order and copy are DESIGN's (ejirocastro/kuyashfarm): who we are,
+ * where we started, what we do, what we sell, how it connects, the people,
+ * the academy, our impact, come and visit.
  *
- * `Navbar` and `Footer` are deliberately absent: they live in the root layout
- * via `SiteChrome`, because a header mounted inside a page remounts on every
- * client-side navigation and re-fetches the cart each time.
+ * Three things are ours and deliberate:
  *
- * `RecentlyViewed` is ours and renders nothing for a first-time visitor. It
- * sits directly under the hero so a returning customer meets what they were
- * last looking at before the marketing narrative starts — for them the story
- * is already told, and the shop is what they came back for.
+ * - `Navbar` and `Footer` are absent: they live in the root layout via
+ *   `SiteChrome`, because a header mounted inside a page remounts on every
+ *   client-side navigation and re-fetches the cart each time.
+ * - `RecentlyViewed` renders nothing for a first-time visitor. It sits under
+ *   the hero so a returning customer meets what they were last looking at
+ *   before the story starts.
+ * - `FeaturedProducts` shows real catalogue products fetched here on the
+ *   server, not a hardcoded list. `fetchProductsPublic` falls back to an empty
+ *   page when the API is unreachable at build time, and the section then
+ *   renders nothing.
  */
 
+import type { Metadata } from "next";
+
 import { Hero } from "@/components/sections/Hero";
-import { HeroStatsBar } from "@/components/sections/HeroStatsBar";
-import { IdentityStrip } from "@/components/sections/IdentityStrip";
 import { OriginStory } from "@/components/sections/OriginStory";
-import { ProcessStrip } from "@/components/sections/ProcessStrip";
-import { FiveSides } from "@/components/sections/FiveSides";
+import { Services } from "@/components/sections/Services";
+import { FeaturedProducts } from "@/components/sections/FeaturedProducts";
 import { KuyashModel } from "@/components/sections/KuyashModel";
 import { PeopleSection } from "@/components/sections/PeopleSection";
-import { GrowingWithOthers } from "@/components/sections/GrowingWithOthers";
+import { AcademyFeature } from "@/components/sections/AcademyFeature";
 import { ImpactNumbers } from "@/components/sections/ImpactNumbers";
-import { ThereIsMoreToGrow } from "@/components/sections/ThereIsMoreToGrow";
 import { VisitFarm } from "@/components/sections/VisitFarm";
 import { RecentlyViewed } from "@/components/shop/RecentlyViewed";
+import { fetchProductsPublic } from "@/lib/api/catalogue";
 
-export default function Home() {
+export const metadata: Metadata = {
+  title: { absolute: "Kuyash Integrated Farm | Growing Food. Building Futures." },
+  description:
+    "Kuyash Integrated Farm Ltd grows crops, raises livestock, farms fish, produces palm oil and trains the next generation of farmers — all from Nasarawa State, Nigeria.",
+  openGraph: {
+    title: "Kuyash Integrated Farm | Growing Food. Building Futures.",
+    description: "Sustainable agriculture, food production and rural development from Nasarawa State, Nigeria.",
+    url: "/",
+    images: [{ url: "/images/stock/maize-seedlings.webp", alt: "Kuyash Integrated Farm" }],
+  },
+};
+
+/** How many products the home page features. */
+const FEATURED_COUNT = 4;
+
+export default async function Home() {
+  const featured = await fetchProductsPublic({ in_stock: true, page_size: FEATURED_COUNT });
+
   return (
     <main>
-      {/* 1. Who we are */}
       <Hero />
-      <HeroStatsBar />
 
       {/* Returning customers first: renders nothing for anybody else. */}
       <RecentlyViewed />
 
-      {/* 2. Instant identity */}
-      <IdentityStrip />
-      {/* 3. Where we started */}
       <OriginStory />
-      {/* 4. How we work */}
-      <ProcessStrip />
-      {/* 5. What we grow */}
-      <FiveSides />
-      {/* 6. How it all connects */}
+      <Services />
+      <FeaturedProducts products={featured.results.slice(0, FEATURED_COUNT)} />
       <KuyashModel />
-      {/* 7. The people */}
       <PeopleSection />
-      {/* 8. Growing with others */}
-      <GrowingWithOthers />
-      {/* 9. Our impact */}
+      <AcademyFeature />
       <ImpactNumbers />
-      {/* 10. Stay current */}
-      <ThereIsMoreToGrow />
-      {/* 11. Come and visit */}
       <VisitFarm />
     </main>
   );
