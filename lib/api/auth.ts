@@ -96,12 +96,17 @@ export function removeAvatar(): Promise<User> {
   return apiClient.delete<User>("/auth/me/avatar/");
 }
 
-export function changePassword(input: {
+export async function changePassword(input: {
   current_password: string;
   new_password: string;
   new_password_confirm: string;
-}): Promise<null> {
-  return apiClient.post<null>("/auth/change-password/", { ...input });
+}): Promise<void> {
+  // The server signs out every other session (B1) and returns a fresh token
+  // for this one, with a new refresh cookie. Adopt it straight away.
+  const result = await apiClient.post<{ access_token: string } | null>("/auth/change-password/", {
+    ...input,
+  });
+  if (result?.access_token) apiClient.setAccessToken(result.access_token);
 }
 
 /**
