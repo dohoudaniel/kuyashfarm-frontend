@@ -4896,6 +4896,7 @@ export interface components {
          *     object, which is why a customer could have paid whatever they liked.
          */
         PlaceOrderRequest: {
+            accept_terms: boolean;
             billing_address?: components["schemas"]["ShippingAddressRequest"];
             /** @default  */
             customer_notes: string;
@@ -5152,6 +5153,7 @@ export interface components {
          *     request can grant itself staff access or a discount.
          */
         RegisterRequest: {
+            accept_terms: boolean;
             /** Format: email */
             email: string;
             /** @default  */

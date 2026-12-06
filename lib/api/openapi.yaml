@@ -15274,7 +15274,10 @@ components:
           type: string
           default: ''
           maxLength: 1000
+        accept_terms:
+          type: boolean
       required:
+      - accept_terms
       - payment_method
       - shipping_address
     PlanRunRequest:
@@ -15750,7 +15753,10 @@ components:
           type: string
           default: ''
           maxLength: 30
+        accept_terms:
+          type: boolean
       required:
+      - accept_terms
       - email
       - password
       - password_confirm

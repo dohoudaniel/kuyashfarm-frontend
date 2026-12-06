@@ -17,6 +17,7 @@ import { useAuth } from "@/lib/context/AuthContext";
 import { Mail, Lock, User, Phone, AlertCircle, ArrowRight, Check } from "lucide-react";
 import { ApiError } from "@/lib/api/client";
 import { AuthField, AuthHeading, AuthShell } from "@/components/auth/AuthShell";
+import { AcceptTermsField } from "@/components/ui/AcceptTermsField";
 import {
   fromApiFieldErrors,
   isValid,
@@ -55,6 +56,7 @@ export default function RegisterPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [acceptTerms, setAcceptTerms] = useState(false);
 
   /**
    * The rules, keyed by input name.
@@ -94,6 +96,13 @@ export default function RegisterPage() {
       return;
     }
 
+    if (!acceptTerms) {
+      setFieldErrors({ accept_terms: "Accept the terms and privacy policy to create an account." });
+      setError("Please correct the highlighted fields.");
+      document.getElementById("accept_terms")?.focus();
+      return;
+    }
+
     setIsLoading(true);
     setFieldErrors({});
 
@@ -107,6 +116,7 @@ export default function RegisterPage() {
         password_confirm: formData.confirmPassword,
         full_name: formData.name,
         phone: formData.phone || undefined,
+        accept_terms: acceptTerms,
       });
       setSubmitted(true);
     } catch (err: unknown) {
@@ -287,6 +297,15 @@ export default function RegisterPage() {
             </li>
           ))}
         </ul>
+
+        <AcceptTermsField
+          checked={acceptTerms}
+          onChange={(checked) => {
+            setAcceptTerms(checked);
+            if (checked) setFieldErrors((current) => ({ ...current, accept_terms: "" }));
+          }}
+          error={fieldErrors.accept_terms}
+        />
 
         <button
           type="submit"

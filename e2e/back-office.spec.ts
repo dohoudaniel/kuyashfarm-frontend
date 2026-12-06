@@ -63,6 +63,7 @@ test.describe("the back office", () => {
         password: PASSWORD,
         password_confirm: PASSWORD,
         full_name: "Chidi Nwosu",
+        accept_terms: true,
       },
     });
     expect(created.status()).toBe(202);
@@ -128,6 +129,7 @@ test.describe("delivery, end to end", () => {
       data: {
         email,
         payment_method: "COD",
+        accept_terms: true,
         shipping_address: {
           recipient_name: "Ada Okoro",
           street: "22 Awolowo Road",

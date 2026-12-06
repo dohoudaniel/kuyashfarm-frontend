@@ -16,6 +16,8 @@ export interface RegisterInput {
   password_confirm: string;
   full_name?: string;
   phone?: string;
+  /** Must be true. The server records the versions in force (F9). */
+  accept_terms: boolean;
 }
 
 /**

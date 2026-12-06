@@ -21,6 +21,7 @@ test.describe("account enumeration", () => {
         password: PASSWORD,
         password_confirm: PASSWORD,
         full_name: "Known Person",
+        accept_terms: true,
       },
       failOnStatusCode: false,
     });
@@ -32,6 +33,7 @@ test.describe("account enumeration", () => {
     await page.locator("#email").fill(email);
     await page.locator("#password").fill(PASSWORD);
     await page.locator("#confirmPassword").fill(PASSWORD);
+    await page.locator("#accept_terms").check();
     await page.getByRole("button", { name: /create account|sign up|register/i }).click();
 
     // Wait for the outcome rather than for the network to go quiet — the

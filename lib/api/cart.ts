@@ -103,6 +103,8 @@ export interface PlaceOrderInput {
   billing_address?: ShippingAddressInput;
   payment_method: PaymentMethod;
   customer_notes?: string;
+  /** Must be true. The order records the versions in force (F9). */
+  accept_terms: boolean;
 }
 
 /**

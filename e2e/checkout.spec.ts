@@ -67,6 +67,7 @@ test.describe("guest checkout", () => {
 
     await page.getByRole("button").filter({ hasText: "Cash on delivery" }).click();
 
+    await page.getByLabel(/I accept the/).check();
     const placeOrder = page.getByRole("button", { name: "Place order" });
     await expect(placeOrder).toBeEnabled({ timeout: 15_000 });
     await placeOrder.click();

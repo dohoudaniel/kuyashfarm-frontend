@@ -25,7 +25,7 @@ async function createVerifiedAccount(
   email: string,
 ) {
   const response = await request.post(`${API}/auth/register/`, {
-    data: { email, password: PASSWORD, password_confirm: PASSWORD, full_name: "Chidi Nwosu" },
+    data: { email, password: PASSWORD, password_confirm: PASSWORD, full_name: "Chidi Nwosu", accept_terms: true },
   });
   expect(response.status()).toBe(202);
 }
@@ -104,6 +104,7 @@ test.describe("signed in", () => {
     await page.getByLabel("Phone *").fill("08039876543");
 
     await page.getByRole("button").filter({ hasText: "Cash on delivery" }).click();
+    await page.getByLabel(/I accept the/).check();
     const placeOrder = page.getByRole("button", { name: "Place order" });
     await expect(placeOrder).toBeEnabled({ timeout: 15_000 });
     await placeOrder.click();

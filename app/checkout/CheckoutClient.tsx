@@ -37,6 +37,7 @@ import { formatPrice } from "@/lib/utils";
 import { randomUUID } from "@/lib/uuid";
 import { listStates, type State } from "@/lib/api/applications";
 import { listAddresses } from "@/lib/api/auth";
+import { AcceptTermsField } from "@/components/ui/AcceptTermsField";
 import type { Address } from "@/lib/api/types";
 import {
   fromApiFieldErrors,
@@ -89,6 +90,7 @@ export default function CheckoutClient() {
   const [email, setEmail] = useState("");
   const [notes, setNotes] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("PAYSTACK");
+  const [acceptTerms, setAcceptTerms] = useState(false);
 
   const [config, setConfig] = useState<StoreConfig | null>(null);
   const [quote, setQuote] = useState<CheckoutQuote | null>(null);
@@ -231,6 +233,9 @@ export default function CheckoutClient() {
     // Check before spending a network round-trip, a reservation and — for
     // Paystack — a redirect away from the site.
     const problems = validateFields(deliveryRules(), { ...address, email });
+    if (!acceptTerms) {
+      problems.accept_terms = "Accept the terms and privacy policy to place an order.";
+    }
     if (!isValid(problems)) {
       setFieldErrors(problems);
       setError("Please correct the highlighted fields.");
@@ -250,6 +255,7 @@ export default function CheckoutClient() {
           shipping_address: address,
           payment_method: paymentMethod,
           customer_notes: notes,
+          accept_terms: acceptTerms,
         },
         idempotencyKey,
       );
@@ -499,6 +505,17 @@ export default function CheckoutClient() {
                     <Loader2 className="h-4 w-4 animate-spin" /> Calculating…
                   </p>
                 )}
+
+                <div className="mb-4">
+                  <AcceptTermsField
+                    checked={acceptTerms}
+                    onChange={(checked) => {
+                      setAcceptTerms(checked);
+                      if (checked) clearFieldError("accept_terms");
+                    }}
+                    error={fieldErrors.accept_terms}
+                  />
+                </div>
 
                 <button type="submit" disabled={submitting || quoting || !quote}
                   className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary py-3 font-semibold text-white hover:bg-secondary disabled:opacity-60">
