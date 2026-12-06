@@ -7536,6 +7536,12 @@ paths:
       description: |-
         Start a payment and hand back a hosted checkout URL. The browser leaves
         from here; no card detail ever touches this server.
+
+        Each attempt has its own reference, `{order_number}-{attempt:02d}`; a
+        second click while an attempt is live returns the same page; an earlier
+        attempt that turns out to have been paid is recorded and nothing new is
+        started (`orders/payments.py`, PAY-1). 409 when the order cannot be paid,
+        including when it has used up its attempts.
       summary: Start a Paystack payment
       parameters:
       - in: path
@@ -7598,10 +7604,12 @@ paths:
       description: |-
         Paystack tells us a payment succeeded.
 
-        **This is the only path that can mark an order paid.** It is
-        signature-verified with HMAC-SHA512 over the raw body; an unsigned or
-        mis-signed request is rejected before anything is read. Marking paid is
-        itself idempotent, so a redelivered webhook cannot deduct stock twice.
+        Signature-verified with HMAC-SHA512 over the raw body; an unsigned or
+        mis-signed request is rejected before anything is read. The charge is
+        recorded by `services.record_successful_charge`, the same function the
+        redirect verify uses (it re-asks Paystack rather than trusting the
+        browser), and that is idempotent: a redelivered webhook cannot deduct
+        stock twice or send a second email.
       summary: Paystack webhook
       tags:
       - payments
@@ -7923,6 +7931,66 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorEnvelope'
+  /api/v1/staff/payments/reconciliation/:
+    get:
+      operationId: staff_payments_reconciliation_list
+      description: Daily Paystack reconciliation reports, newest first. Admin only
+        (section 9).
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      tags:
+      - staff
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: OK
+                  data:
+                    $ref: '#/components/schemas/PaginatedReconciliationReportList'
+                  errors:
+                    type: array
+                    items: {}
+                    example: []
+                required:
+                - success
+                - message
+                - data
+                - errors
+          description: ''
+        '401':
+          description: No credentials, or an expired access token. Refresh via `POST
+            /auth/refresh/` and replay the request once.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: Authenticated, but not allowed to do this.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
   /api/v1/staff/orders/:
     get:
       operationId: staff_orders_list
@@ -8047,7 +8115,7 @@ paths:
                     type: string
                     example: OK
                   data:
-                    $ref: '#/components/schemas/OrderDetail'
+                    $ref: '#/components/schemas/StaffOrderDetail'
                   errors:
                     type: array
                     items: {}
@@ -8119,7 +8187,7 @@ paths:
                     type: string
                     example: OK
                   data:
-                    $ref: '#/components/schemas/OrderDetail'
+                    $ref: '#/components/schemas/StaffOrderDetail'
                   errors:
                     type: array
                     items: {}
@@ -8196,7 +8264,7 @@ paths:
                     type: string
                     example: OK
                   data:
-                    $ref: '#/components/schemas/OrderDetail'
+                    $ref: '#/components/schemas/StaffOrderDetail'
                   errors:
                     type: array
                     items: {}
@@ -8277,7 +8345,7 @@ paths:
                     type: string
                     example: OK
                   data:
-                    $ref: '#/components/schemas/OrderDetail'
+                    $ref: '#/components/schemas/StaffOrderDetail'
                   errors:
                     type: array
                     items: {}
@@ -10153,6 +10221,72 @@ paths:
       operationId: staff_academy_registrations_attended_create
       description: Record that somebody turned up. Staff only.
       summary: Mark an attendee present
+      parameters:
+      - in: path
+        name: reference
+        schema:
+          type: string
+        required: true
+      tags:
+      - staff
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: OK
+                  data:
+                    $ref: '#/components/schemas/Registration'
+                  errors:
+                    type: array
+                    items: {}
+                    example: []
+                required:
+                - success
+                - message
+                - data
+                - errors
+          description: ''
+        '400':
+          description: Validation failed. `errors` names the offending fields.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: No credentials, or an expired access token. Refresh via `POST
+            /auth/refresh/` and replay the request once.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: Authenticated, but not allowed to do this.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: No such object — or one that exists but is not yours to see.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/v1/staff/academy/registrations/{reference}/release/:
+    post:
+      operationId: staff_academy_registrations_release_create
+      description: Give back a seat held by an unpaid booking (ACAD-2). Staff only;
+        409 if paid.
+      summary: Release an unpaid seat hold
       parameters:
       - in: path
         name: reference
@@ -12498,6 +12632,55 @@ components:
         * `PENDING` - Not yet attempted
         * `DELIVERED` - Delivered
         * `FAILED` - Attempted, not delivered
+    Dispute:
+      type: object
+      description: A chargeback on one of the order's charges (P4). Contested in the
+        Paystack dashboard.
+      properties:
+        paystack_id:
+          type: string
+          title: Paystack dispute id
+          maxLength: 40
+        payment_reference:
+          type: string
+          readOnly: true
+        status:
+          type: string
+          maxLength: 40
+        category:
+          type: string
+          maxLength: 40
+        reason:
+          type: string
+        refund_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+          title: Amount disputed
+        currency:
+          type: string
+          maxLength: 3
+        due_at:
+          type: string
+          format: date-time
+          nullable: true
+          title: Respond by
+        resolution:
+          type: string
+          maxLength: 40
+        resolved_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - payment_reference
+      - paystack_id
     DocumentTypeEnum:
       enum:
       - CAC_CERTIFICATE
@@ -13305,6 +13488,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ProductList'
+    PaginatedReconciliationReportList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReconciliationReport'
     PaginatedRegistrationList:
       type: object
       required:
@@ -13960,12 +14166,10 @@ components:
     PaymentMethodEnum:
       enum:
       - PAYSTACK
-      - FLUTTERWAVE
       - COD
       type: string
       description: |-
         * `PAYSTACK` - Paystack
-        * `FLUTTERWAVE` - Flutterwave
         * `COD` - Cash on delivery
     PaymentStart:
       type: object
@@ -13984,6 +14188,7 @@ components:
       - AUTHORIZED
       - PAID
       - PARTIALLY_REFUNDED
+      - REFUND_PENDING
       - REFUNDED
       - FAILED
       type: string
@@ -13992,6 +14197,7 @@ components:
         * `AUTHORIZED` - Authorised
         * `PAID` - Paid
         * `PARTIALLY_REFUNDED` - Partially refunded
+        * `REFUND_PENDING` - Refund pending
         * `REFUNDED` - Refunded
         * `FAILED` - Failed
     PaymentVerification:
@@ -14414,6 +14620,32 @@ components:
           type: string
           default: ''
           maxLength: 100
+    ReconciliationReport:
+      type: object
+      description: One day of Paystack against our records (spec section 9). Admin
+        only.
+      properties:
+        day:
+          type: string
+          format: date
+        findings: {}
+        transactions_checked:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          title: Paystack charges checked
+        refunds_checked:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          title: Paystack refunds checked
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - day
+      - updated_at
     RecoveryCodes:
       type: object
       properties:
@@ -14537,12 +14769,19 @@ components:
           format: date-time
           readOnly: true
           title: Registered
+        hold_expires_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Hold expires
       required:
       - class_slug
       - class_title
       - email
       - farming_experience
       - full_name
+      - hold_expires_at
       - id
       - occupation
       - phone
@@ -15593,6 +15832,150 @@ components:
       - revoked_at
       - role
       - status
+    StaffOrderDetail:
+      type: object
+      description: 'The order as staff see it: everything a customer sees, plus money
+        movements and disputes.'
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        order_number:
+          type: string
+          maxLength: 32
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        status:
+          $ref: '#/components/schemas/OrderStatusEnum'
+        payment_status:
+          $ref: '#/components/schemas/PaymentStatusEnum'
+        subtotal:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        discount_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          title: Discount
+        shipping_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          title: Shipping
+        tax_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          title: Tax
+        grand_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          title: Total
+        currency:
+          type: string
+          maxLength: 3
+        shipping_address: {}
+        billing_address: {}
+        customer_notes:
+          type: string
+        placed_at:
+          type: string
+          format: date-time
+          readOnly: true
+        is_cancellable:
+          type: boolean
+          readOnly: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItem'
+          readOnly: true
+        status_events:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderStatusEvent'
+          readOnly: true
+        shipments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Shipment'
+          readOnly: true
+        payments:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffPayment'
+          readOnly: true
+        disputes:
+          type: array
+          items:
+            $ref: '#/components/schemas/Dispute'
+          readOnly: true
+      required:
+      - disputes
+      - email
+      - grand_total
+      - id
+      - is_cancellable
+      - items
+      - order_number
+      - payments
+      - placed_at
+      - shipments
+      - shipping_address
+      - shipping_total
+      - status_events
+      - subtotal
+      - tax_total
+    StaffPayment:
+      type: object
+      description: A charge, attempt or refund row, as staff need to see it. Refunds
+        are negative.
+      properties:
+        provider:
+          $ref: '#/components/schemas/PaymentMethodEnum'
+        provider_reference:
+          type: string
+          maxLength: 120
+        attempt:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          nullable: true
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        currency:
+          type: string
+          maxLength: 3
+        status:
+          $ref: '#/components/schemas/PaymentStatusEnum'
+        unapplied_reason:
+          type: string
+          title: Not applied because
+          maxLength: 30
+        refund_of_reference:
+          type: string
+          readOnly: true
+        verified_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - amount
+      - created_at
+      - provider
+      - provider_reference
+      - refund_of_reference
     StaffProduct:
       type: object
       description: |-

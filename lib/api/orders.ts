@@ -36,8 +36,15 @@ export interface PaymentStart {
   reference: string;
 }
 
-export function startPayment(orderNumber: string): Promise<PaymentStart> {
-  return apiClient.post<PaymentStart>(`/payments/paystack/${orderNumber}/initialize/`);
+/**
+ * Start (or resume) paying for an order.
+ *
+ * `null` means an earlier attempt turned out to have been paid and has now
+ * been recorded: there is nothing to pay. A 409 means the order cannot be paid
+ * (cancelled, its stock hold lapsed, already paid); its message says what to do.
+ */
+export function startPayment(orderNumber: string): Promise<PaymentStart | null> {
+  return apiClient.post<PaymentStart | null>(`/payments/paystack/${orderNumber}/initialize/`);
 }
 
 /**

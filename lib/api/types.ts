@@ -240,6 +240,8 @@ export type PaymentStatus =
   | "AUTHORIZED"
   | "PAID"
   | "PARTIALLY_REFUNDED"
+  // Paystack accepted a refund and has not confirmed it yet (backend P3).
+  | "REFUND_PENDING"
   | "REFUNDED"
   | "FAILED";
 

@@ -1404,6 +1404,12 @@ export interface paths {
          * Start a Paystack payment
          * @description Start a payment and hand back a hosted checkout URL. The browser leaves
          *     from here; no card detail ever touches this server.
+         *
+         *     Each attempt has its own reference, `{order_number}-{attempt:02d}`; a
+         *     second click while an attempt is live returns the same page; an earlier
+         *     attempt that turns out to have been paid is recorded and nothing new is
+         *     started (`orders/payments.py`, PAY-1). 409 when the order cannot be paid,
+         *     including when it has used up its attempts.
          */
         post: operations["payments_paystack_initialize_create"];
         delete?: never;
@@ -1425,10 +1431,12 @@ export interface paths {
          * Paystack webhook
          * @description Paystack tells us a payment succeeded.
          *
-         *     **This is the only path that can mark an order paid.** It is
-         *     signature-verified with HMAC-SHA512 over the raw body; an unsigned or
-         *     mis-signed request is rejected before anything is read. Marking paid is
-         *     itself idempotent, so a redelivered webhook cannot deduct stock twice.
+         *     Signature-verified with HMAC-SHA512 over the raw body; an unsigned or
+         *     mis-signed request is rejected before anything is read. The charge is
+         *     recorded by `services.record_successful_charge`, the same function the
+         *     redirect verify uses (it re-asks Paystack rather than trusting the
+         *     browser), and that is idempotent: a redelivered webhook cannot deduct
+         *     stock twice or send a second email.
          */
         post: operations["payments_paystack_webhook_create"];
         delete?: never;
@@ -1794,6 +1802,26 @@ export interface paths {
          * @description Record that somebody turned up. Staff only.
          */
         post: operations["staff_academy_registrations_attended_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/academy/registrations/{reference}/release/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Release an unpaid seat hold
+         * @description Give back a seat held by an unpaid booking (ACAD-2). Staff only; 409 if paid.
+         */
+        post: operations["staff_academy_registrations_release_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2729,6 +2757,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/staff/payments/reconciliation/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Daily Paystack reconciliation reports, newest first. Admin only (section 9). */
+        get: operations["staff_payments_reconciliation_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/staff/products/{slug}/images/": {
         parameters: {
             query?: never;
@@ -3582,6 +3627,31 @@ export interface components {
          * @enum {string}
          */
         DeliveryStopStatusEnum: "PENDING" | "DELIVERED" | "FAILED";
+        /** @description A chargeback on one of the order's charges (P4). Contested in the Paystack dashboard. */
+        Dispute: {
+            category?: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            currency?: string;
+            /**
+             * Respond by
+             * Format: date-time
+             */
+            due_at?: string | null;
+            readonly payment_reference: string;
+            /** Paystack dispute id */
+            paystack_id: string;
+            reason?: string;
+            /**
+             * Amount disputed
+             * Format: decimal
+             */
+            refund_amount?: string | null;
+            resolution?: string;
+            /** Format: date-time */
+            resolved_at?: string | null;
+            status?: string;
+        };
         /**
          * @description * `CAC_CERTIFICATE` - CAC certificate
          *     * `TAX_CLEARANCE` - Tax clearance
@@ -4038,6 +4108,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["ProductList"][];
         };
+        PaginatedReconciliationReportList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["ReconciliationReport"][];
+        };
         PaginatedRegistrationList: {
             /** @example 123 */
             count: number;
@@ -4437,11 +4522,10 @@ export interface components {
         };
         /**
          * @description * `PAYSTACK` - Paystack
-         *     * `FLUTTERWAVE` - Flutterwave
          *     * `COD` - Cash on delivery
          * @enum {string}
          */
-        PaymentMethodEnum: "PAYSTACK" | "FLUTTERWAVE" | "COD";
+        PaymentMethodEnum: "PAYSTACK" | "COD";
         PaymentStart: {
             /** Format: uri */
             authorization_url: string;
@@ -4452,11 +4536,12 @@ export interface components {
          *     * `AUTHORIZED` - Authorised
          *     * `PAID` - Paid
          *     * `PARTIALLY_REFUNDED` - Partially refunded
+         *     * `REFUND_PENDING` - Refund pending
          *     * `REFUNDED` - Refunded
          *     * `FAILED` - Failed
          * @enum {string}
          */
-        PaymentStatusEnum: "UNPAID" | "AUTHORIZED" | "PAID" | "PARTIALLY_REFUNDED" | "REFUNDED" | "FAILED";
+        PaymentStatusEnum: "UNPAID" | "AUTHORIZED" | "PAID" | "PARTIALLY_REFUNDED" | "REFUND_PENDING" | "REFUNDED" | "FAILED";
         PaymentVerification: {
             order_number: string;
             payment_status: string;
@@ -4687,6 +4772,18 @@ export interface components {
             /** @default  */
             state: string;
         };
+        /** @description One day of Paystack against our records (spec section 9). Admin only. */
+        ReconciliationReport: {
+            /** Format: date */
+            day: string;
+            findings?: unknown;
+            /** Paystack refunds checked */
+            refunds_checked?: number;
+            /** Paystack charges checked */
+            transactions_checked?: number;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
         RecoveryCodes: {
             recovery_codes: string[];
         };
@@ -4734,6 +4831,11 @@ export interface components {
             readonly email: string;
             readonly farming_experience: string;
             readonly full_name: string;
+            /**
+             * Hold expires
+             * Format: date-time
+             */
+            readonly hold_expires_at: string | null;
             /** Format: uuid */
             readonly id: string;
             readonly occupation: string;
@@ -5306,6 +5408,67 @@ export interface components {
             readonly revoked_at: string | null;
             readonly role: components["schemas"]["RoleEnum"];
             readonly status: string;
+        };
+        /** @description The order as staff see it: everything a customer sees, plus money movements and disputes. */
+        StaffOrderDetail: {
+            billing_address?: unknown;
+            currency?: string;
+            customer_notes?: string;
+            /**
+             * Discount
+             * Format: decimal
+             */
+            discount_total?: string;
+            readonly disputes: components["schemas"]["Dispute"][];
+            /** Format: email */
+            email: string;
+            /**
+             * Total
+             * Format: decimal
+             */
+            grand_total: string;
+            /** Format: uuid */
+            readonly id: string;
+            readonly is_cancellable: boolean;
+            readonly items: components["schemas"]["OrderItem"][];
+            order_number: string;
+            payment_status?: components["schemas"]["PaymentStatusEnum"];
+            readonly payments: components["schemas"]["StaffPayment"][];
+            /** Format: date-time */
+            readonly placed_at: string;
+            readonly shipments: components["schemas"]["Shipment"][];
+            shipping_address: unknown;
+            /**
+             * Shipping
+             * Format: decimal
+             */
+            shipping_total: string;
+            status?: components["schemas"]["OrderStatusEnum"];
+            readonly status_events: components["schemas"]["OrderStatusEvent"][];
+            /** Format: decimal */
+            subtotal: string;
+            /**
+             * Tax
+             * Format: decimal
+             */
+            tax_total: string;
+        };
+        /** @description A charge, attempt or refund row, as staff need to see it. Refunds are negative. */
+        StaffPayment: {
+            /** Format: decimal */
+            amount: string;
+            attempt?: number | null;
+            /** Format: date-time */
+            readonly created_at: string;
+            currency?: string;
+            provider: components["schemas"]["PaymentMethodEnum"];
+            provider_reference: string;
+            readonly refund_of_reference: string;
+            status?: components["schemas"]["PaymentStatusEnum"];
+            /** Not applied because */
+            unapplied_reason?: string;
+            /** Format: date-time */
+            verified_at?: string | null;
         };
         /**
          * @description A product as the back office edits it.
@@ -10838,6 +11001,71 @@ export interface operations {
             };
         };
     };
+    staff_academy_registrations_release_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reference: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Registration"];
+                        /** @example [] */
+                        errors: unknown[];
+                        /** @example OK */
+                        message: string;
+                        /** @example true */
+                        success: boolean;
+                    };
+                };
+            };
+            /** @description Validation failed. `errors` names the offending fields. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No credentials, or an expired access token. Refresh via `POST /auth/refresh/` and replay the request once. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Authenticated, but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No such object — or one that exists but is not yours to see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     staff_analytics_retrieve: {
         parameters: {
             query?: never;
@@ -14091,7 +14319,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["OrderDetail"];
+                        data: components["schemas"]["StaffOrderDetail"];
                         /** @example [] */
                         errors: unknown[];
                         /** @example OK */
@@ -14153,7 +14381,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["OrderDetail"];
+                        data: components["schemas"]["StaffOrderDetail"];
                         /** @example [] */
                         errors: unknown[];
                         /** @example OK */
@@ -14224,7 +14452,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["OrderDetail"];
+                        data: components["schemas"]["StaffOrderDetail"];
                         /** @example [] */
                         errors: unknown[];
                         /** @example OK */
@@ -14295,7 +14523,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["OrderDetail"];
+                        data: components["schemas"]["StaffOrderDetail"];
                         /** @example [] */
                         errors: unknown[];
                         /** @example OK */
@@ -14334,6 +14562,56 @@ export interface operations {
             };
             /** @description No such object — or one that exists but is not yours to see. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    staff_payments_reconciliation_list: {
+        parameters: {
+            query?: {
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PaginatedReconciliationReportList"];
+                        /** @example [] */
+                        errors: unknown[];
+                        /** @example OK */
+                        message: string;
+                        /** @example true */
+                        success: boolean;
+                    };
+                };
+            };
+            /** @description No credentials, or an expired access token. Refresh via `POST /auth/refresh/` and replay the request once. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Authenticated, but not allowed to do this. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

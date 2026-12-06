@@ -269,7 +269,10 @@ export default function CheckoutClient() {
 
       // Hand off to Paystack. We never see the card.
       const payment = await startPayment(order.order_number);
-      window.location.href = payment.authorization_url;
+      // `null`: already paid. Let the confirmation page say so.
+      window.location.href = payment
+        ? payment.authorization_url
+        : `/checkout/confirm?reference=${encodeURIComponent(order.order_number)}`;
     } catch (err) {
       if (err instanceof ApiError) {
         setError(err.message);
