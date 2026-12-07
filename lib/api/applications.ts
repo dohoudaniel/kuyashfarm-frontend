@@ -10,7 +10,7 @@
  * Two things worth knowing about the new shape:
  *
  *  * There are no bank fields here. Bank details are a payout concern, not an
- *    application concern, and they live behind `/auth/bank-details/` with
+ *    application concern, and they live behind `/auth/me/business/bank-details/` with
  *    application-level encryption. Asking for them up front was collecting
  *    sensitive data with no use for it yet.
  *  * Documents upload separately, after the application exists, so a failed

@@ -11,7 +11,7 @@
  * Deliberate differences from what it replaced:
  *
  *  * **No bank fields.** They were collected up front and never used. Payout
- *    details belong behind the encrypted `/auth/bank-details/` endpoint, after
+ *    details belong behind the encrypted `/auth/me/business/bank-details/` endpoint, after
  *    approval, not in a public form.
  *  * **Sign-in required.** An approval sets `account_type` on a user row. An
  *    anonymous application has nobody to approve, which is precisely why the
