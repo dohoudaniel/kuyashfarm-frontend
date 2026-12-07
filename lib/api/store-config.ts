@@ -11,7 +11,7 @@ import type { StoreConfig } from "@/lib/api/types";
  * and the terms page both read it; Next de-duplicates the request.
  *
  * `offlineFallback` keeps the build working when the API is unreachable — CI
- * builds with `NEXT_PRERENDER_OFFLINE=1` and no backend — and an outage in
+ * builds with no backend — and an outage in
  * production degrades the footer to fewer lines rather than taking the page
  * down. Stale contact details would be worse than absent ones: a phone number
  * nobody answers is a promise the business does not keep.

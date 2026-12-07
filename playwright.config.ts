@@ -67,8 +67,9 @@ export default defineConfig({
       timeout: 300_000,
       env: {
         NEXT_PUBLIC_API_URL: API_URL,
-        // Only fetches that supplied an `offlineFallback` render empty; the
-        // rest still fail loudly. Never set this in a real deploy.
+        // Read by nothing any more: fetches that supply an `offlineFallback`
+        // render empty whether or not it is set. Harmless; never set it in a
+        // real deploy.
         NEXT_PRERENDER_OFFLINE: "1",
       },
     },

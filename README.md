@@ -54,9 +54,9 @@ On Node 25 or later, run the unit tests with
 | `npx tsc --noEmit` | Typecheck |
 
 CI (`.github/workflows/ci.yml`) runs on every pull request and on pushes to
-`main`: dependency audit, lint, typecheck, unit tests, build, bundle scan, the
-end-to-end suite against a real API checked out from the backend repository,
-and a gitleaks secret scan.
+`main`, `staging` and `dohoudaniel`: dependency audit, lint, typecheck, unit
+tests, build, bundle scan, the end-to-end suite against a real API checked out
+from the backend repository, and a gitleaks secret scan.
 
 ## How it talks to the API
 
@@ -86,8 +86,9 @@ is entitled to. `unit_price` in a response is already what *that* caller pays.
 
 ### Environment
 
-`.env.example` (development) and `.env.production.example` (deployment) list
-every variable with its reasoning. In short:
+`.env.production.example` (deployment) lists every variable with its
+reasoning; `.env.example` (development) lists the ones a local build needs and
+leaves Sentry out. In short:
 
 | Variable | |
 |---|---|
@@ -316,3 +317,6 @@ ingest host. Both are read at build time.
 - **Completing a Paystack payment is not automated.** The end-to-end suites
   reach Paystack's hosted page; paying on it, and the webhook marking the
   order paid, are checked by hand on staging.
+- **CI is not running at the moment.** GitHub Actions is blocked by the
+  account's billing, so run the checks locally before merging
+  (`DEPLOYMENT-GUIDE.md` §6.1, and `CLAUDE.md` for the end-to-end command).
