@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { hydrated } from "./hydrated";
 import { emailedSubjects, verificationLink } from "./verify-email";
 
 /**
@@ -26,7 +27,7 @@ test.describe.configure({ timeout: 120_000 });
 async function registerAndVerify(page: Page, email: string) {
   await page.goto("/register");
   const form = page.locator("form:visible").filter({ has: page.locator("#confirmPassword") });
-  await form.getByLabel("Full name").fill("Amaka Eze");
+  await (await hydrated(form.getByLabel("Full name"))).fill("Amaka Eze");
   await form.getByLabel("Email address").fill(email);
   await form.getByLabel("Phone number").fill("08031234567");
   await form.getByLabel("Password", { exact: true }).fill(PASSWORD);

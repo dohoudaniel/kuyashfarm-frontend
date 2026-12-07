@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { hydrated } from "./hydrated";
 import { verifyByEmail } from "./verify-email";
 
 /**
@@ -45,7 +46,7 @@ async function signIn(page: Page, email: string, next = "/") {
   const form = page.locator("form:visible").filter({ has: page.locator("#password") });
   await expect(form).toBeVisible();
 
-  await form.locator("#email").fill(email);
+  await (await hydrated(form.locator("#email"))).fill(email);
   await form.locator("#password").fill(PASSWORD);
   await form.getByRole("button", { name: /^sign in$/i }).click();
 
@@ -74,7 +75,8 @@ test.describe("the back office", () => {
 
     await signIn(page, email, "/admin");
 
-    await expect(page.getByText(/this area is for staff/i)).toBeVisible();
+    // As a heading: WebKit's route announcer repeats the page title as text.
+    await expect(page.getByRole("heading", { name: /this area is for staff/i })).toBeVisible();
     // And none of the back-office chrome leaked while deciding.
     await expect(page.getByRole("link", { name: /inventory/i })).toHaveCount(0);
   });
@@ -230,6 +232,7 @@ test.describe("delivery, end to end", () => {
     // phone would have the order queue and the customer list.
     await signIn(page, DRIVER, "/admin/delivery");
 
-    await expect(page.getByText(/this area is for staff/i)).toBeVisible();
+    // As a heading: WebKit's route announcer repeats the page title as text.
+    await expect(page.getByRole("heading", { name: /this area is for staff/i })).toBeVisible();
   });
 });

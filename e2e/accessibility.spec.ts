@@ -28,6 +28,13 @@ async function audit(page: Page, label: string) {
   // text mid-fade reads as low contrast.
   await page.waitForLoadState("networkidle");
   await page.waitForTimeout(1200);
+  // A fixed wait was enough in Chromium, not in WebKit, which started some
+  // entrance fades later; wait for every finite animation to end as well.
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every((a) => a.playState !== "running" || a.effect?.getComputedTiming().iterations === Infinity),
+  );
   const results = await new AxeBuilder({ page }).withTags(WCAG).analyze();
   const blocking = results.violations
     .filter((v) => v.impact === "serious" || v.impact === "critical")

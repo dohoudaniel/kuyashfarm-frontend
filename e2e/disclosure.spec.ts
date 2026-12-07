@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { hydrated } from "./hydrated";
+
 /**
  * What the site refuses to tell a stranger, verified through the browser.
  *
@@ -29,11 +31,11 @@ test.describe("account enumeration", () => {
 
   async function submitRegistration(page: import("@playwright/test").Page, email: string) {
     await page.goto("/register");
-    await page.locator("#name").fill("Someone Testing");
-    await page.locator("#email").fill(email);
-    await page.locator("#password").fill(PASSWORD);
-    await page.locator("#confirmPassword").fill(PASSWORD);
-    await page.locator("#accept_terms").check();
+    await (await hydrated(page.locator("#name"))).fill("Someone Testing");
+    await page.locator("#email:visible").fill(email);
+    await page.locator("#password:visible").fill(PASSWORD);
+    await page.locator("#confirmPassword:visible").fill(PASSWORD);
+    await page.locator("#accept_terms:visible").check();
     await page.getByRole("button", { name: /create account|sign up|register/i }).click();
 
     // Wait for the outcome rather than for the network to go quiet — the
@@ -74,10 +76,18 @@ test.describe("account enumeration", () => {
 
     for (const email of [KNOWN_ACCOUNT, `e2e-absent-${Date.now()}@example.com`]) {
       await page.goto("/login");
-      await page.getByLabel(/email/i).fill(email);
+      await (await hydrated(page.getByLabel(/email/i))).fill(email);
       await page.getByLabel("Password", { exact: true }).fill("DefinitelyTheWrongPassword1!");
       await page.getByRole("button", { name: /sign in/i }).click();
-      messages.push((await page.getByRole("alert").first().innerText()).trim());
+      // The form's own message, once it has arrived. Next's route announcer is
+      // also role="alert", and WebKit fills it with the page title, so "the
+      // first alert" was sometimes the announcer, read before the reply.
+      const message = page
+        .locator('[role="alert"]:not(#__next-route-announcer__)')
+        .filter({ hasText: /\S/ })
+        .first();
+      await expect(message).toBeVisible();
+      messages.push((await message.innerText()).trim());
     }
 
     expect(messages[0]).toBe(messages[1]);
@@ -88,7 +98,7 @@ test.describe("account enumeration", () => {
 
     for (const email of [KNOWN_ACCOUNT, `e2e-absent-${Date.now()}@example.com`]) {
       await page.goto("/forgot-password");
-      await page.getByLabel(/email/i).fill(email);
+      await (await hydrated(page.getByLabel(/email/i))).fill(email);
       await page.getByRole("button", { name: /send reset link/i }).click();
       await expect(page.getByRole("heading", { name: /check your email/i })).toBeVisible();
       responses.push((await page.locator("main").innerText()).replace(email, "<EMAIL>").trim());

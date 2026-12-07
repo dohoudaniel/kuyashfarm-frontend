@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import { hydrated } from "./hydrated";
 import { verifyByEmail } from "./verify-email";
 
 const API = process.env.E2E_API_URL ?? "http://127.0.0.1:8000/api/v1";
@@ -48,7 +49,7 @@ async function signIn(page: import("@playwright/test").Page, email: string) {
   const form = page.locator("form:visible").filter({ has: page.locator("#password") });
   await expect(form).toBeVisible();
 
-  await form.locator("#email").fill(email);
+  await (await hydrated(form.locator("#email"))).fill(email);
   await form.locator("#password").fill(PASSWORD);
   await form.getByRole("button", { name: /sign in/i }).click();
   await expect(page).toHaveURL(/\/$|\/categories/, { timeout: 20_000 });
