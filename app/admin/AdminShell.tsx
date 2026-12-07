@@ -16,6 +16,7 @@ import {
   Activity,
   BarChart3,
   Boxes,
+  Briefcase,
   ClipboardList,
   GraduationCap,
   Image as ImageIcon,
@@ -54,6 +55,7 @@ const NAV: NavItem[] = [
   { href: "/admin/delivery", label: "Delivery", icon: Truck },
   { href: "/admin/applications", label: "Applications", icon: Package },
   { href: "/admin/academy", label: "Academy", icon: GraduationCap },
+  { href: "/admin/showcase", label: "Services & projects", icon: Briefcase },
   { href: "/admin/blog", label: "Blog", icon: PenLine },
   { href: "/admin/subscribers", label: "Newsletter", icon: Mail },
   // Read-only, so staff as well as administrators. It shows nothing the order
