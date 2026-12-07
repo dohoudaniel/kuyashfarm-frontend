@@ -34,19 +34,23 @@ import { VisitFarm } from "@/components/sections/VisitFarm";
 import { RecentlyViewed } from "@/components/shop/RecentlyViewed";
 import { fetchProductsPublic } from "@/lib/api/catalogue";
 import { canonical } from "@/lib/canonical";
+import { sitePhoto } from "@/lib/api/site-photos";
 
-export const metadata: Metadata = {
-  alternates: canonical("/"),
-  title: { absolute: "Kuyash Integrated Farm | Growing Food. Building Futures." },
-  description:
-    "Kuyash Integrated Farm Ltd grows crops, raises livestock, farms fish, produces palm oil and trains the next generation of farmers — all from Nasarawa State, Nigeria.",
-  openGraph: {
-    title: "Kuyash Integrated Farm | Growing Food. Building Futures.",
-    description: "Sustainable agriculture, food production and rural development from Nasarawa State, Nigeria.",
-    url: "/",
-    images: [{ url: "/images/stock/maize-seedlings.webp", alt: "Kuyash Integrated Farm" }],
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const share = await sitePhoto("home.share-card");
+  return {
+    alternates: canonical("/"),
+    title: { absolute: "Kuyash Integrated Farm | Growing Food. Building Futures." },
+    description:
+      "Kuyash Integrated Farm Ltd grows crops, raises livestock, farms fish, produces palm oil and trains the next generation of farmers — all from Nasarawa State, Nigeria.",
+    openGraph: {
+      title: "Kuyash Integrated Farm | Growing Food. Building Futures.",
+      description: "Sustainable agriculture, food production and rural development from Nasarawa State, Nigeria.",
+      url: "/",
+      images: [{ url: share.src, alt: share.alt }],
+    },
+  };
+}
 
 /** How many products the home page features. */
 const FEATURED_COUNT = 4;

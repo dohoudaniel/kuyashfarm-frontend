@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { ArrowRight, Play } from "lucide-react";
-import Image from "next/image";
+import { SitePhoto } from "@/components/site-photos/SitePhoto";
 import Link from "next/link";
 import { ease as EASE } from "@/lib/tokens";
 import { BrandLeaf, Container } from "@/components/ui";
@@ -57,9 +57,8 @@ export function OriginStory() {
             className="relative rounded-2xl overflow-hidden group cursor-pointer"
             style={{ aspectRatio: "4/3" }}
           >
-            <Image
-              src="/images/stock/mixed-vegetables.webp"
-              alt="Kuyash farm aerial view"
+            <SitePhoto
+              place="home.origin-story.video"
               fill
               className="object-cover transition-transform duration-700 group-hover:scale-105"
               sizes="(max-width:1024px) 100vw, 50vw"

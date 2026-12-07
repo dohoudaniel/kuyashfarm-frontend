@@ -55,9 +55,14 @@ function staticRoutes(dir = APP): string[] {
   return routes;
 }
 
+// Share cards read their site photograph (CMS-8): the built-in file, no API.
+vi.stubEnv("SITE_PHOTOS_SOURCE", "builtin");
+
+/** A file's static `metadata`, or what its `generateMetadata()` returns. */
 async function metadataIn(file: string): Promise<Metadata | undefined> {
   if (!existsSync(file)) return undefined;
-  return ((await import(file)) as { metadata?: Metadata }).metadata;
+  const mod = (await import(file)) as { metadata?: Metadata; generateMetadata?: () => Promise<Metadata> };
+  return mod.metadata ?? (await mod.generateMetadata?.());
 }
 
 function noindex(metadata: Metadata | undefined): boolean {

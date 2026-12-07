@@ -5,6 +5,7 @@
 
 import type { PhotoPlace } from "../types";
 import { SITE_PLACES } from "./site";
+import { HOME_PLACES } from "./home";
 import { ABOUT_PLACES } from "./about";
 import { LIVESTOCK_PLACES } from "./livestock";
 import { PALM_OIL_PLACES } from "./palm-oil";
@@ -13,10 +14,13 @@ import { SOAP_TISSUE_PLACES } from "./soap-tissue";
 import { SLAUGHTER_HOUSE_PLACES } from "./slaughter-house";
 import { PALM_OIL_REFINERY_PLACES } from "./palm-oil-refinery";
 import { WATER_FACTORY_PLACES } from "./water-factory";
+import { ACADEMY_PLACES } from "./academy";
+import { BLOG_PLACES } from "./blog";
 import { CONTACT_PLACES } from "./contact";
 
 export const PLACE_GROUPS: PhotoPlace[][] = [
   SITE_PLACES,
+  HOME_PLACES,
   ABOUT_PLACES,
   LIVESTOCK_PLACES,
   PALM_OIL_PLACES,
@@ -25,5 +29,7 @@ export const PLACE_GROUPS: PhotoPlace[][] = [
   SLAUGHTER_HOUSE_PLACES,
   PALM_OIL_REFINERY_PLACES,
   WATER_FACTORY_PLACES,
+  ACADEMY_PLACES,
+  BLOG_PLACES,
   CONTACT_PLACES,
 ];

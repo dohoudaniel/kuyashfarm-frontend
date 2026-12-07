@@ -2,25 +2,22 @@
 
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
-import Image from "next/image";
+import { SitePhoto } from "@/components/site-photos/SitePhoto";
 import Link from "next/link";
 import { ease as EASE } from "@/lib/tokens";
 import { BrandLeaf, Container } from "@/components/ui";
 
 const TEAM_IMAGES = [
   {
-    src: "/images/stock/recycling-bins.webp",
-    alt: "Farm worker tending crops",
+    place: "home.people.1",
     className: "col-span-2 row-span-2",
   },
   {
-    src: "/images/stock/hands-together.webp",
-    alt: "Team members at harvest",
+    place: "home.people.2",
     className: "col-span-1 row-span-1",
   },
   {
-    src: "/images/stock/cattle-at-sunset.webp",
-    alt: "Workers on the farm",
+    place: "home.people.3",
     className: "col-span-1 row-span-1",
   },
 ];
@@ -74,16 +71,15 @@ export function PeopleSection() {
           >
             {TEAM_IMAGES.map((img, i) => (
               <motion.div
-                key={img.alt}
+                key={img.place}
                 initial={{ opacity: 0, scale: 0.95 }}
                 whileInView={{ opacity: 1, scale: 1 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: 0.15 + i * 0.1 }}
                 className={`relative rounded-2xl overflow-hidden ${img.className}`}
               >
-                <Image
-                  src={img.src}
-                  alt={img.alt}
+                <SitePhoto
+                  place={img.place}
                   fill
                   className="object-cover"
                   sizes="(max-width:1024px) 50vw, 25vw"
