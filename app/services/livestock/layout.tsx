@@ -8,7 +8,7 @@ export const metadata: Metadata = {
     description: "Raising healthy cattle, sheep and goats with modern animal husbandry practices.",
     url: "https://kuyashfarm.com/services/livestock",
     siteName: "Kuyash Integrated Farm",
-    images: [{ url: "/images/backgrounds/khalahari.jpg", width: 1200, height: 630, alt: "Livestock" }],
+    images: [{ url: "/images/backgrounds/khalahari.webp", width: 1920, height: 1280, alt: "Livestock" }],
     type: "website",
   },
   twitter: { card: "summary_large_image", title: "Livestock | Kuyash Integrated Farm", description: "Raising healthy cattle, sheep and goats with modern animal husbandry practices." },

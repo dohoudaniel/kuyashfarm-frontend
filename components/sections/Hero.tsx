@@ -19,7 +19,7 @@ const SLIDES = [
     tagline: "From Our Farm to Your Table.",
   },
   {
-    url: "/images/backgrounds/chinesecarbage.jpg",
+    url: "/images/backgrounds/chinesecarbage.webp",
     position: "center",
     tagline: "Six Divisions. One Ecosystem.",
   },

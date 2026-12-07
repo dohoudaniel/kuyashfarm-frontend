@@ -848,7 +848,7 @@ export default function LivestockPage() {
                 { src: "/images/stock/wheat-field-sunset.webp", alt: "Pasture view" },
                 { src: "/images/stock/mixed-vegetables.webp", alt: "Farm landscape" },
                 { src: "/images/stock/soil-preparation.webp", alt: "Livestock feeding" },
-                { src: "/images/backgrounds/khalahari.jpg", alt: "Kuyash savannah grazing" },
+                { src: "/images/backgrounds/khalahari.webp", alt: "Kuyash savannah grazing" },
               ].map((img, i) => (
                 <motion.div
                   key={i}

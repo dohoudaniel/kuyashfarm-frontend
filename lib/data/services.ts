@@ -152,7 +152,7 @@ export const SERVICE_CONTENT: Record<string, ServiceContent> = {
   },
 
   "livestock": {
-    heroImage: "/images/backgrounds/khalahari.jpg",
+    heroImage: "/images/backgrounds/khalahari.webp",
     shopHref: "/shop/all",
     overview:
       "At Kuyash Integrated Farm, we raise healthy, high-quality cattle, sheep, and goats using modern animal husbandry practices. Every animal is cared for in a clean, humane, and stress-free environment — ensuring premium quality meat and dairy products for our customers.",
@@ -231,7 +231,7 @@ export const SERVICE_CONTENT: Record<string, ServiceContent> = {
       "/images/stock/wheat-field-sunset.webp",
       "/images/stock/mixed-vegetables.webp",
       "/images/stock/crop-rows.webp",
-      "/images/backgrounds/khalahari.jpg",
+      "/images/backgrounds/khalahari.webp",
       "/images/stock/harvest-workers.webp",
       "/images/stock/soil-preparation.webp",
     ],
