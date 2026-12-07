@@ -20,7 +20,6 @@ import { UpcomingClasses } from "./sections/UpcomingClasses";
 import { LearningExperience } from "./sections/LearningExperience";
 import { AcademyMethodology } from "./sections/AcademyMethodology";
 import { AcademyInstructors } from "./sections/AcademyInstructors";
-import { AcademyTestimonials } from "./sections/AcademyTestimonials";
 import { AcademyPartners } from "./sections/AcademyPartners";
 import { AcademyFAQ } from "./sections/AcademyFAQ";
 import { AcademyNewsletter } from "./sections/AcademyNewsletter";
@@ -81,7 +80,6 @@ export default async function AcademyPage() {
         <LearningExperience />
         <AcademyMethodology />
         <AcademyInstructors instructors={instructors} />
-        <AcademyTestimonials />
         <AcademyPartners />
         <AcademyFAQ />
         <AcademyNewsletter />
