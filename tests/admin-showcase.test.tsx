@@ -171,13 +171,16 @@ describe("the services and projects screen", () => {
     expect(screen.getByText("Poultry").closest("li")).toHaveTextContent(/draft/i);
   });
 
-  it("warns that publishing one record narrows the menu to published records", async () => {
+  it("says a record is merged into the lists, not a replacement for them", async () => {
     render(<ShowcaseClient />);
-    const notes = await screen.findAllByRole("note");
-    expect(notes[0]).toHaveTextContent(/once one is published, they list only published services/i);
+    const [services, projects] = await screen.findAllByRole("note");
+
+    expect(services).toHaveTextContent(/menu, footer and home page list every one of the services/i);
+    expect(services).toHaveTextContent(/others keep their built-in entries/i);
+    expect(projects).toHaveTextContent(/^the menu lists every one of the projects/i);
   });
 
-  it("starts a draft only for a page that has no record yet", async () => {
+  it("starts a draft, at its built-in position, only for a page that has no record yet", async () => {
     render(<ShowcaseClient />);
     const picker = await screen.findByLabelText(/start a record for/i);
 
@@ -190,6 +193,8 @@ describe("the services and projects screen", () => {
         kind: "SERVICE",
         slug: "livestock",
         title: "Livestock",
+        // Livestock's built-in place, so publishing it moves nothing.
+        sort_order: 2,
       }),
     );
   });

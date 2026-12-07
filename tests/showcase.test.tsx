@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 
 import type { ShowcaseRecord, ShowcaseSummary } from "@/lib/api/showcase";
-import { footerServiceLinks, navLinks } from "@/lib/showcase";
+import { builtInPosition, footerServiceLinks, navLinks } from "@/lib/showcase";
 
 /**
  * Service and project records on the public site (Phase 6, CMS-7).
@@ -10,8 +10,8 @@ import { footerServiceLinks, navLinks } from "@/lib/showcase";
  * Owner's rule, 7 December 2026: a published record replaces the parts of a
  * page that fit its shapes (hero words and picture, stats, steps, items,
  * FAQs); the rest of the page stays built-in, and so does any block the
- * record leaves empty. Menus and lists come from published records, per kind,
- * falling back to the built-in list. Unpublished records never reach the
+ * record leaves empty. Menus and lists are the built-in lists with published
+ * records merged in. Unpublished records never reach the
  * site: the API does not send them, so nothing here can show one.
  */
 
@@ -59,50 +59,83 @@ const RECORD: ShowcaseRecord = {
 };
 
 describe("the menu, footer and home lists", () => {
+  // Owner, 7 December 2026: records are merged into the built-in lists.
+  // Publishing one page renames or moves its entry; it never hides the others.
+  const SEVEN = [
+    "/services/crop-vegetable-production",
+    "/services/fish-farming",
+    "/services/livestock",
+    "/services/poultry",
+    "/services/palm-oil-production",
+    "/services/groundnut-oil-production",
+    "/services/paper-crate-manufacturing",
+  ];
+
   it("are the built-in lists when nothing is published, paper crates included", () => {
     const { services, projects } = navLinks([]);
 
-    expect(services.map((l) => l.href)).toContain("/services/paper-crate-manufacturing");
+    expect(services.map((l) => l.href)).toEqual(SEVEN);
     expect(projects).toHaveLength(4);
     expect(footerServiceLinks([]).map((l) => l.label)).toContain("Paper Crate Manufacturing");
     expect(serviceCards([])).toHaveLength(7);
   });
 
-  it("follow published records in staff order, per kind", () => {
-    const records = [
-      summary({ slug: "fish-farming", title: "Fish", sort_order: 2 }),
-      summary({ slug: "poultry", title: "Poultry", sort_order: 1 }),
-    ];
+  it("keep every built-in page when one record is published, renamed in its own place", () => {
+    const records = [summary({ slug: "poultry", title: "Birds", sort_order: builtInPosition("poultry")! })];
 
     const { services, projects } = navLinks(records);
 
-    expect(services).toEqual([
-      { label: "Poultry", href: "/services/poultry" },
-      { label: "Fish", href: "/services/fish-farming" },
+    expect(services.map((l) => l.href)).toEqual(SEVEN);
+    expect(services[3]).toEqual({ label: "Birds", href: "/services/poultry" });
+    expect(projects).toHaveLength(4);
+    expect(footerServiceLinks(records)).toHaveLength(7);
+    const cards = serviceCards(records);
+    expect(cards.map((c) => c.slug)).toEqual(SEVEN.map((href) => href.split("/").pop()));
+    expect(cards[3]!.title).toBe("Birds");
+  });
+
+  it("move a record to the position staff set; ties keep the built-in order", () => {
+    // Position 0 puts poultry first, level with crops (built-in 0), and the
+    // built-in order breaks the tie.
+    const records = [summary({ slug: "poultry", title: "Poultry", sort_order: 0 })];
+
+    expect(navLinks(records).services.map((l) => l.label).slice(0, 3)).toEqual([
+      "Crop Production",
+      "Poultry",
+      "Fisheries & Aquaculture",
     ]);
-    // No project published: the built-in projects stay.
-    expect(projects.map((l) => l.href)).toContain("/projects/water-factory");
-    expect(serviceCards(records).map((c) => c.slug)).toEqual(["poultry", "fish-farming"]);
+
+    const last = [summary({ slug: "fish-farming", title: "Fish", sort_order: 99 })];
+    expect(navLinks(last).services.at(-1)).toEqual({ label: "Fish", href: "/services/fish-farming" });
   });
 
   it("leave a record out of the menu when it is not marked for it, but not the footer", () => {
-    const records = [
-      summary({ slug: "poultry", title: "Poultry", sort_order: 1 }),
-      summary({ slug: "fish-farming", title: "Fish", sort_order: 2, show_in_nav: false }),
-    ];
+    const records = [summary({ slug: "fish-farming", title: "Fish", sort_order: 1, show_in_nav: false })];
 
-    expect(navLinks(records).services.map((l) => l.label)).toEqual(["Poultry"]);
-    expect(footerServiceLinks(records).map((l) => l.label)).toEqual(["Poultry", "Fish"]);
+    expect(navLinks(records).services.map((l) => l.href)).not.toContain("/services/fish-farming");
+    expect(navLinks(records).services).toHaveLength(6);
+    expect(footerServiceLinks(records).map((l) => l.label)).toContain("Fish");
   });
 
-  it("link projects under /projects", () => {
-    const records = [summary({ kind: "PROJECT", slug: "water-factory", title: "Water" })];
+  it("link projects under /projects, and keep the other projects", () => {
+    const records = [summary({ kind: "PROJECT", slug: "water-factory", title: "Water", sort_order: 1 })];
 
-    expect(navLinks(records).projects).toEqual([{ label: "Water", href: "/projects/water-factory" }]);
+    const { projects } = navLinks(records);
+    expect(projects).toHaveLength(4);
+    expect(projects).toContainEqual({ label: "Water", href: "/projects/water-factory" });
+  });
+
+  it("give a home card without a summary the built-in description", () => {
+    const [crop] = serviceCards([summary({ slug: "crop-vegetable-production", title: "Crops", summary: "" })]);
+
+    expect(crop!.title).toBe("Crops");
+    expect(crop!.description).not.toBe("");
   });
 
   it("give a home card without a hero image the built-in picture for its slug", () => {
-    const [card] = serviceCards([summary({ slug: "fish-farming", title: "Fish" })]);
+    const card = serviceCards([summary({ slug: "fish-farming", title: "Fish" })]).find(
+      (c) => c.slug === "fish-farming",
+    );
 
     expect(card!.image).toBe("/images/stock/clownfish.webp");
   });
