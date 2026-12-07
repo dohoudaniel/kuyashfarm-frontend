@@ -6,10 +6,10 @@
  * Two things the UI has to keep straight, because getting either wrong is a
  * disclosure bug rather than a cosmetic one:
  *
- *  * **`review_notes` are internal; `decision_reason` is what the applicant
- *    reads.** They are separate fields on the rejection form for that reason —
- *    a single "reason" box would eventually put a reviewer's private note in
- *    front of the person it is about.
+ *  * **A rejection reason is not internal.** The API stores it in
+ *    `review_notes`, emails it to the applicant and shows it to them as
+ *    `decision_reason`, so the form asks for it once, says the applicant will
+ *    read it, and labels it as sent. Only an approval note stays internal.
  *
  *  * **The tier is computed by the server** from the states covered. It is
  *    never sent and the applicant never chose it, so it is displayed and not
@@ -117,13 +117,12 @@ export default function ApplicationsClient() {
               <td className="px-4 py-3">
                 <div className="font-medium">{row.business_name}</div>
                 <div className="text-xs text-gray-500">
-                  {new Date(row.created_at).toLocaleDateString("en-NG")}
+                  {new Date(row.submitted_at).toLocaleDateString("en-NG")}
                 </div>
                 {row.review_notes && (
-                  // Internal. Never sent to the applicant — `decision_reason`
-                  // is the field they see, and only on rejection.
                   <div className="mt-1 rounded bg-gray-100 px-2 py-1 text-xs text-gray-600">
-                    Internal: {row.review_notes}
+                    {row.status === "REJECTED" ? "Reason sent to the applicant: " : "Internal: "}
+                    {row.review_notes}
                   </div>
                 )}
               </td>
@@ -178,11 +177,10 @@ export default function ApplicationsClient() {
                   <button
                     type="button"
                     onClick={() => {
-                      const reason = prompt("Reason — the applicant WILL see this:");
-                      if (!reason) return;
-                      const notes = prompt("Internal note (optional, never shown):") ?? "";
+                      const reason = prompt("Reason for rejecting. The applicant will be emailed this and will see it:");
+                      if (!reason?.trim()) return;
                       void run(
-                        () => rejectApplication(row.id, reason, notes),
+                        () => rejectApplication(row.id, reason.trim()),
                         `${row.business_name} rejected.`,
                       );
                     }}

@@ -17,6 +17,7 @@
  */
 
 import { apiClient } from "./client";
+import type { components } from "./schema";
 import type { AccountType, Paginated, Product, Role } from "./types";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -277,19 +278,14 @@ export function refundOrder(
 // Applications
 // ─────────────────────────────────────────────────────────────────────────────
 
-export interface StaffApplication {
-  id: string;
-  application_type: string;
-  status: string;
-  business_name: string;
-  contact_person: string;
-  contact_email: string;
-  contact_phone: string;
-  computed_tier: { code: string; name: string } | null;
-  review_notes: string;
-  reviewed_by_email: string | null;
-  created_at: string;
-}
+/**
+ * The review queue's row, exactly as `StaffApplicationSerializer` sends it.
+ *
+ * Taken from the generated schema rather than written by hand: the hand-written
+ * interface had `created_at` where the API sends `submitted_at`, and the screen
+ * showed "Invalid Date" while every mocked test passed.
+ */
+export type StaffApplication = components["schemas"]["StaffApplication"];
 
 export function listStaffApplications(params?: {
   status?: string;
@@ -315,29 +311,26 @@ export function claimApplication(id: string): Promise<StaffApplication> {
 /**
  * Approve. The tier is computed server-side from the states covered — it is
  * never sent, and the applicant never chose it.
+ *
+ * `notes` are internal: the applicant never sees an approval note.
  */
 export function approveApplication(id: string, notes = ""): Promise<StaffApplication> {
-  return apiClient.post<StaffApplication>(`/staff/applications/${id}/approve/`, {
-    review_notes: notes,
-  });
+  const body: components["schemas"]["ReviewRequest"] = { notes };
+  return apiClient.post<StaffApplication>(`/staff/applications/${id}/approve/`, body);
 }
 
 /**
- * Reject.
+ * Reject, with the reason the applicant is told.
  *
- * `decision_reason` is what the applicant sees; `review_notes` stays internal.
- * Sending the internal note as the reason is a disclosure bug, so they are
- * separate fields here rather than one convenient one.
+ * The API keeps one field for a rejection: `reason`, required. It is stored in
+ * `review_notes`, emailed to the applicant and shown to them as
+ * `decision_reason`, so it is written for them. There is no internal note on a
+ * rejection; an earlier version asked for one and sent fields the API does not
+ * read, so every rejection failed with a 400 (`tests/application-review.test.tsx`).
  */
-export function rejectApplication(
-  id: string,
-  decisionReason: string,
-  notes = "",
-): Promise<StaffApplication> {
-  return apiClient.post<StaffApplication>(`/staff/applications/${id}/reject/`, {
-    decision_reason: decisionReason,
-    review_notes: notes,
-  });
+export function rejectApplication(id: string, reason: string): Promise<StaffApplication> {
+  const body: components["schemas"]["RejectRequest"] = { reason };
+  return apiClient.post<StaffApplication>(`/staff/applications/${id}/reject/`, body);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
