@@ -6,6 +6,8 @@ import Link from "next/link";
 import { ArrowRight, FlaskConical, Layers, Thermometer, PackageCheck } from "lucide-react";
 import { ease as EASE, fadeUp as _fadeUp } from "@/lib/tokens";
 import { Button, Container, SectionLabel } from "@/components/ui";
+import { useShowcaseRecord } from "@/components/showcase/ShowcaseContext";
+import { builtInAt, recordStats, recordSteps } from "@/lib/showcase";
 
 const fadeUp = (delay = 0) => _fadeUp(delay);
 
@@ -50,6 +52,17 @@ const SPECS = [
 /* ─── Page ──────────────────────────────────────────────────────── */
 
 export default function GroundnutOilPage() {
+  // A published record replaces the hero's words and picture, the spec strip
+  // and the process; the rest of the page stays as built (CMS-7).
+  const record = useShowcaseRecord();
+  const specs = recordStats(record, SPECS, (stat) => ({ label: stat.label, value: stat.value }));
+  const processSteps = recordSteps(record, PROCESS_STEPS, (step, i) => ({
+    num: String(i + 1).padStart(2, "0"),
+    label: step.title,
+    icon: builtInAt(PROCESS_STEPS, i)!.icon,
+    desc: step.text,
+  }));
+
   return (
     <>
       <main>
@@ -59,7 +72,7 @@ export default function GroundnutOilPage() {
 
           {/* background image — farm field at golden hour */}
           <Image
-            src="/images/stock/wheat-field-sunset.webp"
+            src={record?.hero_image ?? "/images/stock/wheat-field-sunset.webp"}
             alt=""
             fill
             className="object-cover object-center opacity-30"
@@ -87,12 +100,18 @@ export default function GroundnutOilPage() {
                   className="mt-5 mb-6 font-serif font-bold text-white leading-[1.03]"
                   style={{ fontSize: "clamp(3rem, 6vw, 5rem)" }}
                 >
-                  Groundnut Oil.<br />
-                  <span className="text-gold">Nothing Else.</span>
+                  {record ? (
+                    record.title
+                  ) : (
+                    <>
+                      Groundnut Oil.<br />
+                      <span className="text-gold">Nothing Else.</span>
+                    </>
+                  )}
                 </h1>
                 <p className="mb-10 font-sans text-sm leading-relaxed max-w-md text-white/60">
-                  Cold-pressed from farm-grown groundnuts. No solvents, no heat treatment, no additives.
-                  Every bottle carries a batch number traceable to the nuts it was pressed from.
+                  {record?.summary ||
+                    "Cold-pressed from farm-grown groundnuts. No solvents, no heat treatment, no additives. Every bottle carries a batch number traceable to the nuts it was pressed from."}
                 </p>
               </motion.div>
 
@@ -119,7 +138,7 @@ export default function GroundnutOilPage() {
               {...fadeUp(0.35)}
               className="mt-16 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-px border border-white/10 rounded-2xl overflow-hidden"
             >
-              {SPECS.map((s) => (
+              {specs.map((s) => (
                 <div key={s.label} className="bg-white/5 backdrop-blur-sm px-4 py-4">
                   <p className="font-mono text-[9px] uppercase tracking-widest text-white/70 mb-1">{s.label}</p>
                   <p className="font-sans text-sm font-semibold text-white">{s.value}</p>
@@ -150,7 +169,7 @@ export default function GroundnutOilPage() {
               <div className="hidden lg:block absolute top-9 left-9 right-9 h-px bg-border" aria-hidden />
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-                {PROCESS_STEPS.map((step, i) => {
+                {processSteps.map((step, i) => {
                   const Icon = step.icon;
                   return (
                     <motion.div key={step.num} {...fadeUp(i * 0.09)}>

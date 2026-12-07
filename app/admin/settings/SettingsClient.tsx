@@ -231,6 +231,21 @@ export default function SettingsClient() {
               </label>
             </div>
 
+            {settings.cod_enabled && (
+              // Found in local testing on 7 December 2026: delivered cash
+              // orders stay unpaid and keep their stock reserved, because
+              // recording the cash (COD settlement) does not exist yet.
+              <div
+                role="note"
+                aria-label="Cash on delivery"
+                className="mt-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+              >
+                <strong>Cash collection is not built yet.</strong> A delivered cash order is never
+                marked paid, so its stock stays reserved and cannot be sold again. Leave this off
+                until recording cash payments is in place.
+              </div>
+            )}
+
             <button
               type="button"
               disabled={busy}

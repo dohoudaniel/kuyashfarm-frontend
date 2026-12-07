@@ -20,18 +20,25 @@ export function photoProblem(file: File): string {
 }
 
 /**
- * JSON fields plus one file, as multipart. `null` becomes an empty value,
- * which DRF reads as null for a nullable field; `undefined` is left out.
+ * JSON fields plus one file, as multipart.
+ *
+ * - `null` becomes an empty value, which DRF reads as null for a nullable field.
+ * - `undefined` is left out.
+ * - Keys named in `json` are sent as a JSON string (DRF `JSONField`).
+ * - Other arrays are sent as repeated keys (DRF `ListField`).
  */
 export function withFile(
   fields: Record<string, unknown>,
   name: string,
   file: File,
+  { json = [] }: { json?: string[] } = {},
 ): FormData {
   const form = new FormData();
   for (const [key, value] of Object.entries(fields)) {
     if (value === undefined) continue;
-    form.append(key, value === null ? "" : String(value));
+    if (json.includes(key)) form.append(key, JSON.stringify(value));
+    else if (Array.isArray(value)) for (const item of value) form.append(key, String(item));
+    else form.append(key, value === null ? "" : String(value));
   }
   form.append(name, file);
   return form;

@@ -21,7 +21,7 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
-import { Loader2, Plus, Trash2 } from "lucide-react";
+import { Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 
 import { ApiError } from "@/lib/api/client";
 import {
@@ -34,11 +34,13 @@ import {
   listStaffClasses,
   listStaffPrograms,
   updateClass,
+  updateInstructor,
   type SeatCheck,
   type StaffAcademyClass,
   type StaffInstructor,
   type StaffProgram,
 } from "@/lib/api/admin";
+import { ClassPageEditor, InstructorEditor } from "./ContentEditors";
 import { ManagePrograms } from "./ManagePrograms";
 import { FormField } from "@/components/ui/FormField";
 import { FormSelect } from "@/components/ui/FormSelect";
@@ -62,6 +64,9 @@ export function ManageClasses() {
   const [seatChecks, setSeatChecks] = useState<Record<string, SeatCheck>>({});
   const [form, setForm] = useState(EMPTY);
   const [newInstructor, setNewInstructor] = useState({ name: "", title: "" });
+  /** Which class page or instructor profile is open for editing, if any. */
+  const [editingClass, setEditingClass] = useState<string | null>(null);
+  const [editingPerson, setEditingPerson] = useState<string | null>(null);
 
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -91,20 +96,28 @@ export function ManageClasses() {
     void load();
   }, [load]);
 
-  async function run(action: () => Promise<unknown>, success: string) {
+  async function run(action: () => Promise<unknown>, success: string): Promise<boolean> {
     setBusy(true);
     setMessage("");
+    setError("");
     try {
       await action();
       setMessage(success);
       void load();
+      return true;
     } catch (caught) {
       // The server's refusals name the alternative — "cancel their bookings
       // first", "seats are already booked" — so they are shown verbatim.
       setError(caught instanceof ApiError ? caught.message : "That did not work.");
+      return false;
     } finally {
       setBusy(false);
     }
+  }
+
+  function refuse(problem: string) {
+    setMessage("");
+    setError(problem);
   }
 
   if (loading) {
@@ -235,6 +248,15 @@ export function ManageClasses() {
                 </div>
 
                 <div className="flex gap-2">
+                  <button type="button"
+                    aria-label={`Edit the page for ${entry.title}`}
+                    aria-expanded={editingClass === entry.slug}
+                    onClick={() =>
+                      setEditingClass((open) => (open === entry.slug ? null : entry.slug))
+                    }
+                    className="flex items-center gap-1 rounded-lg border border-gray-300 px-3 py-1.5 text-xs hover:bg-gray-50">
+                    <Pencil className="h-3.5 w-3.5" /> Page
+                  </button>
                   {/* Does the counter match the bookings that hold seats? */}
                   <button type="button" disabled={busy}
                     aria-label={`Check seats for ${entry.title}`}
@@ -270,6 +292,19 @@ export function ManageClasses() {
                 {seatChecks[entry.slug] && (
                   <SeatCheckResult check={seatChecks[entry.slug]!} />
                 )}
+                {editingClass === entry.slug && (
+                  <ClassPageEditor
+                    entry={entry}
+                    busy={busy}
+                    onInvalid={refuse}
+                    onSave={(input, photo) =>
+                      void run(
+                        () => updateClass(entry.slug, input, photo),
+                        `The page for ${entry.title} is saved.`,
+                      ).then((saved) => saved && setEditingClass(null))
+                    }
+                  />
+                )}
               </li>
             ))}
           </ul>
@@ -283,16 +318,40 @@ export function ManageClasses() {
 
         <ul className="mb-4 divide-y divide-gray-100">
           {instructors.map((person) => (
-            <li key={person.id} className="flex items-center justify-between gap-3 py-2 text-sm">
+            <li key={person.id} className="flex flex-wrap items-center justify-between gap-3 py-2 text-sm">
               <span>
                 <strong>{person.name}</strong>{" "}
                 <span className="text-gray-500">{person.title}</span>
+                {!person.is_active && <span className="text-gray-500"> · inactive</span>}
               </span>
-              <button type="button" aria-label={`Delete ${person.name}`}
-                onClick={() => void run(() => deleteInstructor(person.id), "Instructor removed.")}
-                className="text-gray-500 hover:text-red-600">
-                <Trash2 className="h-4 w-4" />
-              </button>
+              <span className="flex items-center gap-2">
+                <button type="button" aria-label={`Edit ${person.name}`}
+                  aria-expanded={editingPerson === person.id}
+                  onClick={() =>
+                    setEditingPerson((open) => (open === person.id ? null : person.id))
+                  }
+                  className="text-gray-500 hover:text-gray-900">
+                  <Pencil className="h-4 w-4" />
+                </button>
+                <button type="button" aria-label={`Delete ${person.name}`}
+                  onClick={() => void run(() => deleteInstructor(person.id), "Instructor removed.")}
+                  className="text-gray-500 hover:text-red-600">
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </span>
+              {editingPerson === person.id && (
+                <InstructorEditor
+                  person={person}
+                  busy={busy}
+                  onInvalid={refuse}
+                  onSave={(input, photo) =>
+                    void run(
+                      () => updateInstructor(person.id, input, photo),
+                      `${input.name ?? person.name}'s profile is saved.`,
+                    ).then((saved) => saved && setEditingPerson(null))
+                  }
+                />
+              )}
             </li>
           ))}
           {instructors.length === 0 && (

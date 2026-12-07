@@ -46,7 +46,7 @@ const EMPTY = {
 interface Props {
   programs: StaffProgram[];
   busy: boolean;
-  run: (action: () => Promise<unknown>, success: string) => Promise<void>;
+  run: (action: () => Promise<unknown>, success: string) => Promise<unknown>;
 }
 
 export function ManagePrograms({ programs, busy, run }: Props) {

@@ -22,6 +22,8 @@ import {
 } from "lucide-react";
 import { ease as EASE } from "@/lib/tokens";
 import { Container } from "@/components/ui";
+import { useShowcaseRecord } from "@/components/showcase/ShowcaseContext";
+import { builtInAt, recordFaqs, recordItems, recordStats, recordSteps } from "@/lib/showcase";
 
 const FADE_UP = {
   initial: { opacity: 0, y: 24 },
@@ -152,8 +154,49 @@ const STATS = [
   { value: "24hr", label: "Cold-Chain Delivery", sub: "Same-day dispatch" },
 ];
 
+/* ── FAQ ── */
+const FAQS = [
+  {
+    q: "Do you sell live birds or dressed birds only?",
+    a: "We supply both — live birds for buyers with their own processing, and dressed birds chilled and ready for retail or food service. Contact us to specify your preferred format when ordering.",
+  },
+  {
+    q: "What is the minimum order quantity for wholesale?",
+    a: "Wholesale pricing applies from 50 birds (broilers) or 10 crates of eggs. For guinea fowl, minimums are 20 birds. Reach out via the enquiry form or call us directly to discuss your volume requirements.",
+  },
+  {
+    q: "Are your birds antibiotic-free?",
+    a: "We do not use antibiotic growth promoters at any stage. Therapeutic antibiotics are administered only under veterinary prescription when medically necessary, and withdrawal periods are strictly observed before dispatch.",
+  },
+  {
+    q: "How do you handle delivery?",
+    a: "Same-day cold-chain delivery for processed birds and eggs. We cover our primary service areas in Nasarawa State and surrounding regions. Contact us to confirm delivery coverage for your location.",
+  },
+];
+
 export default function PoultryPage() {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
+
+  // A published record replaces the hero's words and picture, the products,
+  // stats, journey and FAQs; the rest of the page stays as built (CMS-7).
+  const record = useShowcaseRecord();
+  const products = recordItems(record, PRODUCTS, (item, i) => ({
+    label: item.name,
+    scientific: "",
+    description: item.text,
+    specs: [] as { label: string; value: string }[],
+    image: item.image ?? builtInAt(PRODUCTS, i)!.image,
+    href: "/shop/poultry",
+  }));
+  const stats = recordStats(record, STATS, (stat) => ({ ...stat, sub: "" }));
+  const journey = recordSteps(record, JOURNEY, (step, i) => ({
+    stage: `Stage ${String(i + 1).padStart(2, "0")}`,
+    title: step.title,
+    body: step.text,
+    image: builtInAt(JOURNEY, i)!.image,
+    alt: step.title,
+  }));
+  const faqs = recordFaqs(record, FAQS, (faq) => ({ q: faq.question, a: faq.answer }));
 
   return (
     <>
@@ -179,7 +222,7 @@ export default function PoultryPage() {
           {/* right-side feature image — tablet and up */}
           <div className="absolute right-0 top-0 bottom-0 w-[46%] hidden md:block overflow-hidden">
             <Image
-              src="/images/stock/unsplash-1589923188651-268a9765e432.webp"
+              src={record?.hero_image ?? "/images/stock/unsplash-1589923188651-268a9765e432.webp"}
               alt="Kuyash poultry farm"
               fill
               className="object-cover object-center"
@@ -220,14 +263,21 @@ export default function PoultryPage() {
                     className="font-serif font-bold text-white leading-[1.03] mb-7"
                     style={{ fontSize: "clamp(2.8rem, 5vw, 4.8rem)" }}
                   >
-                    Raised Right.<br />
-                    <span className="text-gold">Delivered Fresh.</span>
+                    {record ? (
+                      record.title
+                    ) : (
+                      <>
+                        Raised Right.<br />
+                        <span className="text-gold">Delivered Fresh.</span>
+                      </>
+                    )}
                   </h1>
                   <p
                     className="font-sans text-white/60 leading-[1.85] mb-10 max-w-md"
                     style={{ fontSize: "clamp(0.9rem, 1.1vw, 1.05rem)" }}
                   >
-                    Kuyash operates a 50,000-bird poultry unit producing broilers, table eggs and guinea fowl — raised in biosecure housing, fed from our own on-site mill and delivered cold-chain the same day.
+                    {record?.summary ||
+                      "Kuyash operates a 50,000-bird poultry unit producing broilers, table eggs and guinea fowl — raised in biosecure housing, fed from our own on-site mill and delivered cold-chain the same day."}
                   </p>
                   <div className="flex flex-wrap gap-3">
                     <Link
@@ -401,7 +451,7 @@ export default function PoultryPage() {
             </motion.div>
 
             <div className="grid sm:grid-cols-3 gap-5">
-              {PRODUCTS.map((p, i) => (
+              {products.map((p, i) => (
                 <motion.div
                   key={i}
                   initial={{ opacity: 0, y: 20 }}
@@ -460,7 +510,7 @@ export default function PoultryPage() {
                 Kuyash Poultry Unit · Nasarawa State
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 sm:gap-10">
-                {STATS.map((s, i) => (
+                {stats.map((s, i) => (
                   <motion.div
                     key={i}
                     initial={{ opacity: 0, y: 8 }}
@@ -494,7 +544,7 @@ export default function PoultryPage() {
             </motion.div>
 
             <div className="space-y-20">
-              {JOURNEY.map((step, i) => {
+              {journey.map((step, i) => {
                 const isEven = i % 2 === 0;
                 return (
                   <motion.div
@@ -829,24 +879,7 @@ export default function PoultryPage() {
               </motion.div>
 
               <div className="space-y-3">
-                {[
-                  {
-                    q: "Do you sell live birds or dressed birds only?",
-                    a: "We supply both — live birds for buyers with their own processing, and dressed birds chilled and ready for retail or food service. Contact us to specify your preferred format when ordering.",
-                  },
-                  {
-                    q: "What is the minimum order quantity for wholesale?",
-                    a: "Wholesale pricing applies from 50 birds (broilers) or 10 crates of eggs. For guinea fowl, minimums are 20 birds. Reach out via the enquiry form or call us directly to discuss your volume requirements.",
-                  },
-                  {
-                    q: "Are your birds antibiotic-free?",
-                    a: "We do not use antibiotic growth promoters at any stage. Therapeutic antibiotics are administered only under veterinary prescription when medically necessary, and withdrawal periods are strictly observed before dispatch.",
-                  },
-                  {
-                    q: "How do you handle delivery?",
-                    a: "Same-day cold-chain delivery for processed birds and eggs. We cover our primary service areas in Nasarawa State and surrounding regions. Contact us to confirm delivery coverage for your location.",
-                  },
-                ].map((item, i) => {
+                {faqs.map((item, i) => {
                   const isOpen = openFaq === i;
                   return (
                     <motion.div

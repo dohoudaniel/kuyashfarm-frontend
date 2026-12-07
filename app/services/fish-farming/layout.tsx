@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+import { ShowcaseLayout } from "@/components/showcase/ShowcaseLayout";
+
 export const metadata: Metadata = {
   title: "Fish Farming",
   description: "Sustainable aquaculture producing fresh tilapia, catfish and more year-round.",
@@ -13,6 +15,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: "Fish Farming | Kuyash Integrated Farm", description: "Sustainable aquaculture producing fresh tilapia, catfish and more year-round." },
 };
 
+// The page's published record, if any, for the client page below (CMS-7).
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+  return <ShowcaseLayout slug="fish-farming">{children}</ShowcaseLayout>;
 }
