@@ -156,6 +156,9 @@ export class NetworkError extends Error {
 
 type Json = Record<string, unknown> | unknown[] | null;
 
+/** How long a JSON request may wait for the server's answer. */
+const REQUEST_TIMEOUT_MS = 60_000;
+
 interface RequestOptions {
   method?: "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
   body?: Json;
@@ -258,6 +261,11 @@ export class ApiClient {
     if (body !== undefined) requestHeaders["Content-Type"] = "application/json";
     if (this.accessToken) requestHeaders["Authorization"] = `Bearer ${this.accessToken}`;
 
+    // A request that never answers used to spin forever (A3 §2). A minute
+    // outlasts a free-tier cold start and still ends. Uploads (`postForm`)
+    // are left without a limit: a large file on a slow line takes time.
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
     let response: Response;
     try {
       response = await fetch(this.buildUrl(path), {
@@ -266,9 +274,14 @@ export class ApiClient {
         body: body === undefined ? undefined : JSON.stringify(body),
         // Sends the HttpOnly refresh cookie. Required for /auth/refresh/.
         credentials: "include",
+        signal: controller.signal,
       });
     } catch {
-      throw new NetworkError();
+      throw controller.signal.aborted
+        ? new NetworkError("The server took too long to answer. Please try again.")
+        : new NetworkError();
+    } finally {
+      clearTimeout(timer);
     }
 
     this.readUnreadCount(response);

@@ -288,3 +288,42 @@ describe("token refresh across tabs", () => {
     expect(tab.getAccessToken()).toBe("fresh-token");
   });
 });
+
+describe("a server that never answers", () => {
+  /**
+   * A3 §2: "No timeout or AbortController. On a sleeping backend the user
+   * gets an endless spinner." Browser requests had no limit at all. Sixty
+   * seconds outlasts a free-tier cold start (Render can take about a minute)
+   * and still ends.
+   */
+  it("gives up after a minute with a message, instead of spinning forever", async () => {
+    vi.useFakeTimers();
+    try {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockImplementation(
+          (_url: string, init: RequestInit) =>
+            new Promise((_resolve, reject) => {
+              init.signal?.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError")));
+            }),
+        ),
+      );
+      const client = new ApiClient("http://api.test/api/v1");
+      const pending = client.get("/products/");
+      const outcome = expect(pending).rejects.toThrow(/took too long/i);
+
+      await vi.advanceTimersByTimeAsync(59_000);
+      await vi.advanceTimersByTimeAsync(2_000);
+      await outcome;
+      await expect(pending).rejects.toBeInstanceOf(NetworkError);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("does not cut off a request that answers in time", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(envelope({ ok: true })));
+    const client = new ApiClient("http://api.test/api/v1");
+    await expect(client.get("/products/")).resolves.toEqual({ ok: true });
+  });
+});
