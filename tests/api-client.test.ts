@@ -108,6 +108,40 @@ describe("response handling", () => {
     });
   });
 
+  // An API from before 7 December 2026 sends the fixed message "Validation
+  // failed" with the real reason in `errors`. Screens that show `message`
+  // then showed nobody anything they could act on.
+  it("uses the first field error when the message is the generic one", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        failure(400, "Validation failed", [
+          { field: "password", messages: ["That password is not right."] },
+        ]),
+      ),
+    );
+
+    await expect(client.post("/auth/2fa/disable/", {})).rejects.toMatchObject({
+      message: "That password is not right.",
+      fieldErrors: { password: ["That password is not right."] },
+    });
+  });
+
+  it("keeps a specific message as the server sent it", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        failure(400, "Enter a real city name.", [
+          { field: "city", messages: ["Enter a real city name."] },
+        ]),
+      ),
+    );
+
+    await expect(client.post("/checkout/orders/", {})).rejects.toMatchObject({
+      message: "Enter a real city name.",
+    });
+  });
+
   it("distinguishes an unreachable server from a rejected request", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("failed to fetch")));
     await expect(client.get("/auth/me/")).rejects.toBeInstanceOf(NetworkError);

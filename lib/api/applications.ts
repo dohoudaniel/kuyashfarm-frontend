@@ -126,7 +126,8 @@ export function myApplications(): Promise<Application[]> {
 }
 
 /**
- * Attach a supporting document.
+ * Attach a supporting document. Resolves to the whole application, documents
+ * included, which is what the API returns (openapi: ApplicationSerializer).
  *
  * Sent as multipart, so the client must not force a JSON content type — the
  * browser needs to set its own multipart boundary.
@@ -135,11 +136,11 @@ export function uploadDocument(
   applicationId: string,
   documentType: DocumentType,
   file: File,
-): Promise<ApplicationDocument> {
+): Promise<Application> {
   const body = new FormData();
   body.append("document_type", documentType);
   body.append("file", file);
-  return apiClient.postForm<ApplicationDocument>(
+  return apiClient.postForm<Application>(
     `/applications/${applicationId}/documents/`,
     body,
   );
