@@ -14,6 +14,8 @@ import { apiReachable } from "@/lib/api/client";
 import { storeConfig } from "@/lib/api/store-config";
 import { StoreConfigProvider } from "@/components/contact/StoreConfigContext";
 import { fetchShowcaseList } from "@/lib/api/showcase";
+import { fetchSitePhotos, sitePhoto } from "@/lib/api/site-photos";
+import { SitePhotosProvider } from "@/components/site-photos/SitePhotosContext";
 import { ClientProviders } from "@/components/providers/ClientProviders";
 import { SITE_URL, robotsMetadata } from "@/lib/site";
 
@@ -57,7 +59,7 @@ const inter = Inter({
  * about this at build time in a line nobody reads.
  */
 
-export const metadata: Metadata = {
+const BASE_METADATA: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
     // DESIGN's name and wording (ejirocastro/kuyashfarm). Page titles become
@@ -93,7 +95,6 @@ export const metadata: Metadata = {
     title: "Kuyash Integrated Farm",
     description:
       "Sustainable agriculture, food production and rural development from Nasarawa State, Nigeria.",
-    images: [{ url: "/images/stock/maize-seedlings.webp", alt: "Kuyash Integrated Farm" }],
   },
   twitter: {
     card: "summary_large_image",
@@ -108,6 +109,15 @@ export const metadata: Metadata = {
   robots: robotsMetadata(),
 };
 
+/** The share card is a place staff can change (CMS-8, `site.share-card`). */
+export async function generateMetadata(): Promise<Metadata> {
+  const card = await sitePhoto("site.share-card");
+  return {
+    ...BASE_METADATA,
+    openGraph: { ...BASE_METADATA.openGraph, images: [{ url: card.src, alt: card.alt }] },
+  };
+}
+
 export default async function RootLayout({
   children,
 }: Readonly<{
@@ -119,10 +129,11 @@ export default async function RootLayout({
   // healthy API returning nothing. Asking /health/ separately keeps "the API
   // is down" distinct from "there is no configuration yet", and only the first
   // deserves a banner.
-  const [config, reachable, showcase] = await Promise.all([
+  const [config, reachable, showcase, photos] = await Promise.all([
     storeConfig(),
     apiReachable(),
     fetchShowcaseList(),
+    fetchSitePhotos(),
   ]);
 
   return (
@@ -141,6 +152,8 @@ export default async function RootLayout({
             service and project pages show the same contact details as the
             footer, from the same request (D-07). */}
         <StoreConfigProvider config={config}>
+          {/* The photographs staff chose for each place (CMS-8), same pattern. */}
+          <SitePhotosProvider photos={photos}>
           <ClientProviders>
             {/* Header and footer live here, not in each page. Mounted inside a
                 page they remount on every navigation, which made the Navbar
@@ -149,6 +162,7 @@ export default async function RootLayout({
               {children}
             </SiteChrome>
           </ClientProviders>
+          </SitePhotosProvider>
         </StoreConfigProvider>
       </body>
     </html>
