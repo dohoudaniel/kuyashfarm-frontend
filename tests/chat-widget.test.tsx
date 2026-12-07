@@ -82,6 +82,18 @@ describe("the support widget", () => {
     expect(screen.getByRole("button", { name: /^chat with us$/i })).toBeInTheDocument();
   });
 
+  it("is a small round button on a phone, keeping its name (A3 §8)", async () => {
+    render(<ChatWidget />);
+    await act(async () => {});
+
+    // A 177px pill over the bottom of a 390px screen covered product names
+    // and prices. On a phone the words are for screen readers only; from the
+    // sm breakpoint up they show again.
+    const words = screen.getByText(/^chat with us$/i);
+    expect(words).toHaveClass("sr-only", "sm:not-sr-only");
+    expect(screen.getByRole("button", { name: /^chat with us$/i })).toHaveClass("h-12", "w-12", "sm:w-auto");
+  });
+
   it("says its answers are automatic, not that someone is online", async () => {
     await open();
 

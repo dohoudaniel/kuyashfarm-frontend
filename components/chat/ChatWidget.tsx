@@ -124,19 +124,24 @@ export function ChatWidget() {
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
-          className="group fixed bottom-4 right-4 z-50 flex min-h-11 items-center gap-2.5 rounded-full bg-ink py-3 pl-4 pr-5 text-white shadow-xl transition-colors duration-300 hover:bg-primary sm:bottom-6 sm:right-6"
+          className="group fixed bottom-4 right-4 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-ink text-white shadow-xl transition-colors duration-300 hover:bg-primary sm:bottom-6 sm:right-6 sm:h-auto sm:min-h-11 sm:w-auto sm:gap-2.5 sm:py-3 sm:pl-4 sm:pr-5"
         >
+          {/*
+            On a phone the pill covered product names and prices at the
+            bottom of the screen (A3 §8), so it is a round button there and
+            the words are for screen readers; they still name the button.
+          */}
           <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary transition-colors duration-300 group-hover:bg-white/20">
             <BrandLeaf className="h-3.5 w-3.5 text-white" />
           </span>
-          <span className="font-sans text-sm font-semibold">Chat with us</span>
+          <span className="sr-only font-sans text-sm font-semibold sm:not-sr-only">Chat with us</span>
           {/*
             A presence dot, not an unread badge. The previous version showed a
             red notification dot on a keyword-matching bot that has never had a
             message waiting — a badge that promises something to read and has
             nothing is a small dishonesty the whole site pays for.
           */}
-          <span className="h-2 w-2 rounded-full bg-accent" />
+          <span className="hidden h-2 w-2 rounded-full bg-accent sm:block" />
         </button>
       )}
 
