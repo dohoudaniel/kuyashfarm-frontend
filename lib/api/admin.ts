@@ -946,11 +946,25 @@ export function createCategory(input: Partial<StaffCategory>): Promise<StaffCate
   return apiClient.post<StaffCategory>("/staff/catalogue/categories/", input);
 }
 
+/**
+ * Change a category. With `image`, the fields and the photograph go as one
+ * multipart PATCH, so a refused photograph saves nothing rather than half the
+ * edit. The server checks the photograph like a product one (type, size).
+ */
 export function updateCategory(
   slug: string,
-  input: Partial<StaffCategory>,
+  input: Partial<Omit<StaffCategory, "image">>,
+  image?: File,
 ): Promise<StaffCategory> {
-  return apiClient.patch<StaffCategory>(`/staff/catalogue/categories/${slug}/`, input);
+  const path = `/staff/catalogue/categories/${slug}/`;
+  if (!image) return apiClient.patch<StaffCategory>(path, input);
+
+  const form = new FormData();
+  for (const [key, value] of Object.entries(input)) {
+    if (value !== undefined && value !== null) form.append(key, String(value));
+  }
+  form.append("image", image);
+  return apiClient.patchForm<StaffCategory>(path, form);
 }
 
 export function deleteCategory(slug: string): Promise<null> {

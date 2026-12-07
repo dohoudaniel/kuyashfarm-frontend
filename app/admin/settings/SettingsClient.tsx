@@ -1,7 +1,10 @@
 "use client";
 
 /**
- * The store's own levers: settings, delivery fees, categories.
+ * The store's own levers: settings, delivery fees, tax.
+ *
+ * Categories moved to their own screen (`/admin/categories`, Phase 6 CMS-2):
+ * they are content, which staff edit, and this screen is administrator-only.
  *
  * Every one of these was a Django Admin form, and Django Admin is off in
  * production — so the free-shipping threshold, the support phone number and
@@ -24,22 +27,17 @@ import { Loader2, Plus, Trash2 } from "lucide-react";
 
 import { ApiError } from "@/lib/api/client";
 import {
-  createCategory,
   createShippingRule,
   createTaxRule,
-  deleteCategory,
   deleteShippingRule,
   getSettings,
   listShippingRules,
-  listStaffCategories,
   listTaxRules,
-  updateCategory,
   updateSettings,
   updateTaxRule,
   type ShippingRule,
   type SiteSettings,
   type TaxRule,
-  type StaffCategory,
 } from "@/lib/api/admin";
 import { listStates, type State } from "@/lib/api/applications";
 import { DataScreen } from "@/components/admin/DataScreen";
@@ -52,7 +50,6 @@ export default function SettingsClient() {
   const { user } = useAuth();
   const [settings, setSettings] = useState<SiteSettings | null>(null);
   const [rules, setRules] = useState<ShippingRule[]>([]);
-  const [categories, setCategories] = useState<StaffCategory[]>([]);
   const [taxRules, setTaxRules] = useState<TaxRule[]>([]);
   const [states, setStates] = useState<State[]>([]);
 
@@ -62,21 +59,18 @@ export default function SettingsClient() {
   const [message, setMessage] = useState("");
 
   const [newRule, setNewRule] = useState({ name: "", state: "", flat_rate: "" });
-  const [newCategory, setNewCategory] = useState("");
   const [newTax, setNewTax] = useState({ name: "", rate: "", effective_from: "" });
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [fetched, fetchedRules, fetchedCategories, fetchedTax] = await Promise.all([
+      const [fetched, fetchedRules, fetchedTax] = await Promise.all([
         getSettings(),
         listShippingRules(),
-        listStaffCategories(),
         listTaxRules(),
       ]);
       setSettings(fetched);
       setRules(fetchedRules);
-      setCategories(fetchedCategories);
       setTaxRules(fetchedTax);
       setError("");
     } catch (caught) {
@@ -101,7 +95,7 @@ export default function SettingsClient() {
       void load();
     } catch (caught) {
       // The server's refusals here are specific and worth showing verbatim —
-      // "we don't recognise that state", "products are still in this category".
+      // such as "we don't recognise that state".
       setError(caught instanceof ApiError ? caught.message : "That did not work.");
     } finally {
       setBusy(false);
@@ -345,86 +339,6 @@ export default function SettingsClient() {
               className="flex items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-secondary disabled:opacity-50"
             >
               <Plus className="h-4 w-4" /> Add rule
-            </button>
-          </div>
-        </section>
-
-        <section className="rounded-2xl bg-white p-6 shadow-sm">
-          <h2 className="mb-1 font-semibold text-gray-900">Categories</h2>
-          <p className="mb-4 text-sm text-gray-600">
-            A category with products in it cannot be deleted — move them first, or deactivate it.
-          </p>
-
-          <ul className="mb-4 divide-y divide-gray-100">
-            {categories.map((category) => (
-              <li
-                key={category.id}
-                className="flex items-center justify-between gap-3 py-2 text-sm"
-              >
-                <span>
-                  <strong>{category.name}</strong>{" "}
-                  <span className="text-gray-500">
-                    {category.product_count} product{category.product_count === 1 ? "" : "s"}
-                    {!category.is_active && " · hidden"}
-                  </span>
-                </span>
-                <span className="flex shrink-0 items-center gap-2">
-                  {/*
-                    The paragraph above has always told staff to "deactivate
-                    it" — and until now there was nothing to click. The
-                    endpoint existed and no screen reached it, so a category
-                    holding products could neither be deleted (correctly
-                    refused) nor hidden (the advice given), which left the only
-                    working answer as moving every product by hand.
-                  */}
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() =>
-                      void run(
-                        () => updateCategory(category.slug, { is_active: !category.is_active }),
-                        category.is_active
-                          ? `${category.name} is hidden from the shop.`
-                          : `${category.name} is back in the shop.`,
-                      )
-                    }
-                    className="rounded-lg px-2 py-1 text-xs font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 disabled:opacity-50"
-                  >
-                    {category.is_active ? "Hide" : "Show"}
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={`Delete ${category.name}`}
-                    onClick={() => void run(() => deleteCategory(category.slug), "Category removed.")}
-                    className="text-gray-500 hover:text-red-600"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </span>
-              </li>
-            ))}
-          </ul>
-
-          <div className="flex flex-wrap items-end gap-3">
-            <FormField
-              label="New category"
-              name="category_name"
-              value={newCategory}
-              onChange={(e) => setNewCategory(e.target.value)}
-              placeholder="e.g. Herbs & spices"
-            />
-            <button
-              type="button"
-              disabled={busy || newCategory.trim().length < 2}
-              onClick={() =>
-                void run(async () => {
-                  await createCategory({ name: newCategory.trim() });
-                  setNewCategory("");
-                }, "Category added.")
-              }
-              className="flex items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-secondary disabled:opacity-50"
-            >
-              <Plus className="h-4 w-4" /> Add
             </button>
           </div>
         </section>
