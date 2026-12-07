@@ -103,6 +103,37 @@ export function listInventory(params?: {
   return apiClient.get<Paginated<InventoryRow>>(`/staff/inventory/${suffix}`);
 }
 
+/** One entry in the append-only stock ledger (`StockMovement`). */
+export interface StockMovement {
+  id: string;
+  product_name: string;
+  movement_type: "RESTOCK" | "SALE" | "RESERVATION" | "RELEASE" | "ADJUSTMENT" | "RETURN";
+  quantity_delta: number;
+  quantity_before: number;
+  quantity_after: number;
+  reference_type: string;
+  performed_by_email: string;
+  notes: string;
+  created_at: string;
+}
+
+/** A product's ledger, newest first (`GET staff/ledger/?product=`). */
+export function listLedger(params: { product: string; page?: number }): Promise<Paginated<StockMovement>> {
+  const query = new URLSearchParams({ product: params.product, page: String(params.page ?? 1) });
+  return apiClient.get<Paginated<StockMovement>>(`/staff/ledger/?${query}`);
+}
+
+export interface LedgerCheck {
+  ledger_total: number;
+  quantity_on_hand: number;
+  reconciles: boolean;
+}
+
+/** Does the sum of the ledger equal the count on hand? */
+export function checkLedger(slug: string): Promise<LedgerCheck> {
+  return apiClient.get<LedgerCheck>(`/staff/inventory/${slug}/ledger-check/`);
+}
+
 /**
  * Add stock, recording why.
  *
