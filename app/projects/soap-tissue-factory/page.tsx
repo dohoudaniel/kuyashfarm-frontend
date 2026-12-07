@@ -12,6 +12,8 @@ import { ease as EASE, fadeUp as _fadeUp } from "@/lib/tokens";
 import { Button, Container } from "@/components/ui";
 import { ProjectHero } from "@/components/sections";
 import { useShowcaseRecord } from "@/components/showcase/ShowcaseContext";
+import { SitePhoto } from "@/components/site-photos/SitePhoto";
+import { useSitePhotos } from "@/components/site-photos/SitePhotosContext";
 import { builtInAt, recordItems, recordStats, recordSteps } from "@/lib/showcase";
 import { useStoreConfig } from "@/components/contact/StoreConfigContext";
 import { enquiryHref } from "@/lib/contact";
@@ -27,29 +29,33 @@ const HERO_PILLARS = [
   { icon: Users,       label: "Trusted by Millions",sub: "Everyday care for homes, businesses and institutions." },
 ];
 
-const PRODUCTS = [
+// `place` is the card's photograph place (CMS-8); a published record's own
+// item picture, when it has one, goes in `image` and wins over it.
+type ProductCard = { label: string; sub: string; place: string; image?: string | null; href: string };
+
+const PRODUCTS: ProductCard[] = [
   {
     label: "Soaps",
     sub: "Gentle on your skin, strong on cleanliness.",
-    image: "/images/stock/unsplash-1556740738-b6a63e27c4df.webp",
+    place: "projects.soap-tissue.products.soaps",
     href: "/shop/all",
   },
   {
     label: "Toilet Tissue",
     sub: "Soft, strong and reliable comfort.",
-    image: "/images/stock/unsplash-1583947215259-38e31be8751f.webp",
+    place: "projects.soap-tissue.products.toilet-tissue",
     href: "/shop/all",
   },
   {
     label: "Facial Tissue",
     sub: "Soft care for every moment.",
-    image: "/images/stock/unsplash-1607619056574-7b8d3ee536b2.webp",
+    place: "projects.soap-tissue.products.facial-tissue",
     href: "/shop/all",
   },
   {
     label: "Kitchen Towels",
     sub: "Durable, absorbent and practical.",
-    image: "/images/stock/unsplash-1600880292203-757bb62b4baf.webp",
+    place: "projects.soap-tissue.products.kitchen-towels",
     href: "/shop/all",
   },
 ];
@@ -108,12 +114,16 @@ export default function SoapTissueFactoryPage() {
   // the process steps and the impact figures; the rest of the page stays as
   // built (CMS-7).
   const record = useShowcaseRecord();
+  // The hero's built-in photograph, or the one staff chose (CMS-8).
+  const photo = useSitePhotos();
+  const heroPhoto = photo("projects.soap-tissue.hero");
   // Contact details from the store settings, never typed here (D-07).
   const config = useStoreConfig();
   const products = recordItems(record, PRODUCTS, (item, i) => ({
     label: item.name,
     sub: item.text,
-    image: item.image ?? builtInAt(PRODUCTS, i)!.image,
+    place: builtInAt(PRODUCTS, i)!.place,
+    image: item.image,
     href: builtInAt(PRODUCTS, i)!.href,
   }));
   const processSteps = recordSteps(record, PROCESS_STEPS, (step, i) => ({
@@ -129,8 +139,8 @@ export default function SoapTissueFactoryPage() {
 
         {/* ── 1. HERO ── */}
         <ProjectHero
-          image={record?.hero_image ?? "/images/stock/unsplash-1556909114-f6e7ad7d3136.webp"}
-          imageAlt="Soap and tissue factory"
+          image={record?.hero_image ?? heroPhoto.src}
+          imageAlt={heroPhoto.alt}
           eyebrow="Soap & Tissue Factory"
           headline={record ? record.title : <>Clean Living<br />for a Healthier<br />Tomorrow.</>}
           body={record?.summary || HERO_BODY}
@@ -188,9 +198,8 @@ export default function SoapTissueFactoryPage() {
 
               <motion.div {...fadeUp(0.15)}>
                 <div className="relative aspect-4/3 rounded-2xl overflow-hidden">
-                  <Image
-                    src="/images/stock/unsplash-1582719508461-905c673771fd.webp"
-                    alt="Mother and child — everyday care"
+                  <SitePhoto
+                    place="projects.soap-tissue.products.intro"
                     fill className="object-cover object-center"
                     sizes="(max-width:1024px) 100vw, 50vw"
                   />
@@ -204,7 +213,8 @@ export default function SoapTissueFactoryPage() {
                   <Link href={prod.href} className="group block">
                     <div className="relative aspect-4/3 rounded-xl overflow-hidden mb-3 border border-border">
                       <Image
-                        src={prod.image} alt={prod.label} fill
+                        src={prod.image ?? photo(prod.place).src}
+                        alt={prod.image ? prod.label : photo(prod.place).alt} fill
                         className="object-cover transition-transform duration-500 group-hover:scale-105"
                         sizes="(max-width:640px) 50vw, 25vw"
                       />
@@ -223,9 +233,8 @@ export default function SoapTissueFactoryPage() {
 
         {/* ── 4. OUR FACTORY ── */}
         <section className="relative py-24 overflow-hidden">
-          <Image
-            src="/images/stock/unsplash-1584308666744-24d5c474f2ae.webp"
-            alt="Factory production line"
+          <SitePhoto
+            place="projects.soap-tissue.factory"
             fill className="object-cover object-center" sizes="100vw"
           />
           <div className="absolute inset-0 bg-dark/70" />
@@ -295,9 +304,8 @@ export default function SoapTissueFactoryPage() {
 
             <motion.div {...fadeUp(0.1)} className="mt-12">
               <div className="relative h-64 rounded-2xl overflow-hidden">
-                <Image
-                  src="/images/stock/grain-close-up.webp"
-                  alt="Natural ingredients — leaves, rice, oil"
+                <SitePhoto
+                  place="projects.soap-tissue.process"
                   fill className="object-cover object-center" sizes="100vw"
                 />
               </div>
@@ -307,9 +315,8 @@ export default function SoapTissueFactoryPage() {
 
         {/* ── 6. SUSTAINABILITY ── */}
         <section className="relative py-24 overflow-hidden">
-          <Image
-            src="/images/stock/unsplash-1504674900247-0877df9cc836.webp"
-            alt="Green sustainable farming"
+          <SitePhoto
+            place="projects.soap-tissue.sustainability"
             fill className="object-cover object-center" sizes="100vw"
           />
           <div className="absolute inset-0 bg-dark2/90" />
@@ -429,9 +436,8 @@ export default function SoapTissueFactoryPage() {
               transition={{ duration: 0.8, ease: EASE }}
               className="relative min-h-[320px] lg:min-h-0"
             >
-              <Image
-                src="/images/stock/unsplash-1541961017774-22349e4a1262.webp"
-                alt="Kuyash soap and tissue product range"
+              <SitePhoto
+                place="projects.soap-tissue.connect"
                 fill className="object-cover object-center"
                 sizes="(max-width:1024px) 100vw, 45vw"
               />

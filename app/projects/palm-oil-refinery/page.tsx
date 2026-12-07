@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight, TrendingUp, Link2, Leaf,
@@ -13,7 +12,9 @@ import { ease as EASE, fadeUp as _fadeUp, springReveal } from "@/lib/tokens";
 import { Button, Container } from "@/components/ui";
 import { ProjectHero } from "@/components/sections";
 import { useShowcaseRecord } from "@/components/showcase/ShowcaseContext";
-import { builtInAt, recordFaqs, recordSteps } from "@/lib/showcase";
+import { SitePhoto } from "@/components/site-photos/SitePhoto";
+import { useSitePhotos } from "@/components/site-photos/SitePhotosContext";
+import { recordFaqs, recordSteps } from "@/lib/showcase";
 
 const fadeUp = (delay = 0) => _fadeUp(delay);
 
@@ -42,37 +43,31 @@ const PROCESS_STEPS = [
     num: "1",
     label: "Fresh Fruit Bunches",
     sub: "FFBs sourced from our farms and verified local growers within 24 hours of harvest to minimise free fatty acid (FFA) build-up.",
-    image: "/images/stock/unsplash-1601050690597-df0568f70950.webp",
   },
   {
     num: "2",
     label: "Crude Palm Oil (CPO)",
     sub: "Fruit is sterilised, stripped and mechanically pressed. Clarified CPO is settled and dried before entering the refinery.",
-    image: "/images/stock/unsplash-1474979266404-7eaacbcd87c5.webp",
   },
   {
     num: "3",
     label: "Degumming",
     sub: "Phosphoric acid is added to hydrate and precipitate phosphatides (gums) from the CPO. Removes impurities that would otherwise darken the final oil.",
-    image: "/images/stock/unsplash-1556909114-f6e7ad7d3136.webp",
   },
   {
     num: "4",
     label: "Bleaching",
     sub: "Degummed oil passes through bleaching earth under vacuum to adsorb carotenoids (colour pigments), residual phosphatides and trace metals — yielding pale yellow oil.",
-    image: "/images/stock/unsplash-1556909114-f6e7ad7d3136.webp",
   },
   {
     num: "5",
     label: "Deodorising",
     sub: "Bleached oil is steam-stripped under high vacuum at 240–260°C to remove free fatty acids, aldehydes and ketones responsible for odour and flavour — producing RBD palm oil.",
-    image: "/images/stock/unsplash-1474979266404-7eaacbcd87c5.webp",
   },
   {
     num: "6",
     label: "Fractionation & Dispatch",
     sub: "RBD oil is crystallised and filtered to yield olein (liquid, for cooking oil) and stearin (solid, for margarine/soap). Both fractions are tested and packed for market.",
-    image: "/images/stock/unsplash-1601050690597-df0568f70950.webp",
   },
 ];
 
@@ -162,11 +157,13 @@ export default function PalmOilRefineryPage() {
   // A published record replaces the hero's words and picture, the process
   // steps and the FAQs; the rest of the page stays as built (CMS-7).
   const record = useShowcaseRecord();
+  // The hero's built-in photograph, or the one staff chose (CMS-8).
+  const photo = useSitePhotos();
+  const heroPhoto = photo("projects.palm-oil-refinery.hero");
   const processSteps = recordSteps(record, PROCESS_STEPS, (step, i) => ({
     num: String(i + 1),
     label: step.title,
     sub: step.text,
-    image: builtInAt(PROCESS_STEPS, i)!.image,
   }));
   const faqs = recordFaqs(record, FAQS, (faq) => ({ q: faq.question, a: faq.answer }));
 
@@ -176,8 +173,8 @@ export default function PalmOilRefineryPage() {
 
         {/* ── 1. HERO ── */}
         <ProjectHero
-          image={record?.hero_image ?? "/images/stock/unsplash-1518709268805-4e9042af9f23.webp"}
-          imageAlt="Palm Oil Refinery"
+          image={record?.hero_image ?? heroPhoto.src}
+          imageAlt={heroPhoto.alt}
           eyebrow="Ongoing Project / Processing & Value Addition"
           headline={record ? record.title : <>From Palm Harvest<br /><span className="text-gold">to Refined Value.</span></>}
           body={record?.summary || HERO_BODY}
@@ -246,9 +243,8 @@ export default function PalmOilRefineryPage() {
 
               <motion.div {...fadeUp(0.15)} className="space-y-3">
                 <div className="relative aspect-4/3 rounded-2xl overflow-hidden">
-                  <Image
-                    src="/images/stock/unsplash-1474979266404-7eaacbcd87c5.webp"
-                    alt="Palm oil processing equipment"
+                  <SitePhoto
+                    place="projects.palm-oil-refinery.about"
                     fill className="object-cover"
                     sizes="(max-width:1024px) 100vw, 50vw"
                   />
@@ -336,9 +332,8 @@ export default function PalmOilRefineryPage() {
 
         {/* ── 6. SUSTAINABILITY ── */}
         <section className="relative py-24 overflow-hidden">
-          <Image
-            src="/images/stock/unsplash-1501854140801-50d01698950b.webp"
-            alt="Sustainable palm plantation"
+          <SitePhoto
+            place="projects.palm-oil-refinery.sustainability"
             fill className="object-cover object-center" sizes="100vw"
           />
           <div className="absolute inset-0 bg-dark/80" />

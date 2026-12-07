@@ -15,6 +15,8 @@ import { ease as EASE, fadeUp as _fadeUp, springReveal } from "@/lib/tokens";
 import { Button, Container } from "@/components/ui";
 import { ProjectHero } from "@/components/sections";
 import { useShowcaseRecord } from "@/components/showcase/ShowcaseContext";
+import { SitePhoto } from "@/components/site-photos/SitePhoto";
+import { useSitePhotos } from "@/components/site-photos/SitePhotosContext";
 import { builtInAt, recordFaqs, recordItems, recordStats, recordSteps } from "@/lib/showcase";
 import { EmailLink, PhoneLink } from "@/components/contact/ContactLink";
 import { useStoreConfig } from "@/components/contact/StoreConfigContext";
@@ -31,23 +33,27 @@ const FACILITY_PILLARS = [
   { icon: Truck,      label: "Reliable Supply Chain" },
 ];
 
-const MEAT_CATEGORIES = [
+// `place` is the card's photograph place (CMS-8); a published record's own
+// item picture, when it has one, goes in `image` and wins over it.
+type MeatCategory = { label: string; sub: string; place: string; image?: string | null; href: string };
+
+const MEAT_CATEGORIES: MeatCategory[] = [
   {
     label: "Cattle & Beef",
     sub: "Premium beef, processed to the highest standards.",
-    image: "/images/stock/free-range-hens.webp",
+    place: "projects.slaughter-house.categories.cattle-beef",
     href: "/shop/all",
   },
   {
     label: "Goats & Sheep",
     sub: "Nutritious, high-quality meat cuts.",
-    image: "/images/stock/unsplash-1615937657715-bc7b4b7962c1.webp",
+    place: "projects.slaughter-house.categories.goats-sheep",
     href: "/shop/all",
   },
   {
     label: "Poultry",
     sub: "Fresh, safe and responsibly processed.",
-    image: "/images/stock/whole-chicken.webp",
+    place: "projects.slaughter-house.categories.poultry",
     href: "/services/poultry",
   },
 ];
@@ -175,12 +181,16 @@ export default function SlaughterHousePage() {
   // categories, the process steps, the cold-chain figures and the FAQs; the
   // rest of the page stays as built (CMS-7).
   const record = useShowcaseRecord();
+  // The hero's built-in photograph, or the one staff chose (CMS-8).
+  const photo = useSitePhotos();
+  const heroPhoto = photo("projects.slaughter-house.hero");
   // Contact details from the store settings, never typed here (D-07).
   const config = useStoreConfig();
   const meatCategories = recordItems(record, MEAT_CATEGORIES, (item, i) => ({
     label: item.name,
     sub: item.text,
-    image: item.image ?? builtInAt(MEAT_CATEGORIES, i)!.image,
+    place: builtInAt(MEAT_CATEGORIES, i)!.place,
+    image: item.image,
     href: builtInAt(MEAT_CATEGORIES, i)!.href,
   }));
   const processSteps = recordSteps(record, PROCESS_STEPS, (step, i) => ({
@@ -197,8 +207,8 @@ export default function SlaughterHousePage() {
 
         {/* ── 1. HERO ── */}
         <ProjectHero
-          image={record?.hero_image ?? "/images/stock/unsplash-1558618666-fcd25c85cd64.webp"}
-          imageAlt="Meat processing facility"
+          image={record?.hero_image ?? heroPhoto.src}
+          imageAlt={heroPhoto.alt}
           eyebrow="Slaughterhouse & Meat Processing"
           headline={record ? record.title : <>Modern Processing.<br /><span className="text-gold">Full Traceability.</span></>}
           body={record?.summary || HERO_BODY}
@@ -246,9 +256,8 @@ export default function SlaughterHousePage() {
 
               <motion.div {...fadeUp(0.15)}>
                 <div className="relative aspect-4/3 rounded-2xl overflow-hidden border border-border">
-                  <Image
-                    src="/images/stock/field-aerial.webp"
-                    alt="Kuyash facility building"
+                  <SitePhoto
+                    place="projects.slaughter-house.facility"
                     fill className="object-cover"
                     sizes="(max-width:1024px) 100vw, 50vw"
                   />
@@ -284,7 +293,8 @@ export default function SlaughterHousePage() {
                     className="group relative flex flex-col justify-end rounded-2xl overflow-hidden h-72 cursor-pointer"
                   >
                     <Image
-                      src={cat.image} alt={cat.label} fill
+                      src={cat.image ?? photo(cat.place).src}
+                      alt={cat.image ? cat.label : photo(cat.place).alt} fill
                       className="object-cover transition-transform duration-500 group-hover:scale-105"
                       sizes="(max-width:640px) 100vw, 33vw"
                     />
@@ -312,9 +322,8 @@ export default function SlaughterHousePage() {
 
               <motion.div {...fadeUp()} className="order-last lg:order-first">
                 <div className="relative aspect-4/3 rounded-2xl overflow-hidden">
-                  <Image
-                    src="/images/stock/unsplash-1582719508461-905c673771fd.webp"
-                    alt="Food safety and hygiene"
+                  <SitePhoto
+                    place="projects.slaughter-house.safety"
                     fill className="object-cover"
                     sizes="(max-width:1024px) 100vw, 50vw"
                   />
@@ -394,9 +403,9 @@ export default function SlaughterHousePage() {
 
               <motion.div {...fadeUp(0.2)}>
                 <div className="relative aspect-4/3 rounded-2xl overflow-hidden">
-                  <Image
-                    src="/images/stock/unsplash-1603048588665-791ca8aea617.webp"
-                    alt="Meat processing" fill className="object-cover"
+                  <SitePhoto
+                    place="projects.slaughter-house.journey"
+                    fill className="object-cover"
                     sizes="(max-width:1024px) 100vw, 380px"
                   />
                 </div>
@@ -446,9 +455,8 @@ export default function SlaughterHousePage() {
 
               <motion.div {...fadeUp(0.15)}>
                 <div className="relative aspect-4/3 rounded-2xl overflow-hidden">
-                  <Image
-                    src="/images/stock/unsplash-1565793298595-6a879b1d9492.webp"
-                    alt="Refrigerated logistics and cold chain"
+                  <SitePhoto
+                    place="projects.slaughter-house.cold-chain"
                     fill className="object-cover"
                     sizes="(max-width:1024px) 100vw, 50vw"
                   />
@@ -473,9 +481,9 @@ export default function SlaughterHousePage() {
 
               <motion.div {...fadeUp()}>
                 <div className="relative h-72 lg:h-80 rounded-2xl overflow-hidden">
-                  <Image
-                    src="/images/stock/unsplash-1577219491135-ce391730fb2c.webp"
-                    alt="Chef plating food" fill className="object-cover" sizes="320px"
+                  <SitePhoto
+                    place="projects.slaughter-house.who-we-serve"
+                    fill className="object-cover" sizes="320px"
                   />
                 </div>
               </motion.div>
@@ -547,9 +555,8 @@ export default function SlaughterHousePage() {
 
               <motion.div {...fadeUp(0.15)}>
                 <div className="relative aspect-4/3 rounded-2xl overflow-hidden">
-                  <Image
-                    src="/images/stock/maize-seedlings.webp"
-                    alt="Kuyash integrated farm aerial view"
+                  <SitePhoto
+                    place="projects.slaughter-house.advantage"
                     fill className="object-cover"
                     sizes="(max-width:1024px) 100vw, 50vw"
                   />
