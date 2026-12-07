@@ -77,13 +77,16 @@ describe("paying again for an unpaid order", () => {
     render(<OrderDetailClient orderNumber="KF-1001" />);
 
     expect(await screen.findByRole("button", { name: /pay online now/i })).toBeInTheDocument();
-    // Cash on delivery looks the same to the API, so the copy says so.
-    expect(screen.getByText(/cash on delivery/i)).toBeInTheDocument();
+    // Only a card payment that did not complete leaves an order pending: the
+    // API confirms a cash-on-delivery order at checkout (CONFIRMED, UNPAID,
+    // below). So the copy is about the card, not about cash.
+    expect(screen.getByText(/card payment did not go through/i)).toBeInTheDocument();
+    expect(screen.queryByText(/cash on delivery/i)).not.toBeInTheDocument();
   });
 
   it.each([
     ["PENDING", "PAID"],
-    ["CONFIRMED", "UNPAID"],
+    ["CONFIRMED", "UNPAID"], // cash on delivery: confirmed at checkout, paid on handover
     ["CANCELLED", "UNPAID"],
   ])("is not offered when the order is %s and %s", async (status, payment) => {
     orders.getOrder.mockResolvedValue(order(status, payment));

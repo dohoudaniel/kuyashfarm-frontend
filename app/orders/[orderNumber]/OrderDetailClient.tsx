@@ -211,17 +211,16 @@ export default function OrderDetailClient({ orderNumber }: { orderNumber: string
             already reading — not in the row of secondary actions below.
           */}
           {/*
-            The order does not record how the customer chose to pay, so a
-            cash-on-delivery order looks the same as a card payment that did
-            not complete, and the API lets either be paid online. The copy
-            says so rather than implying something went wrong.
+            Only a card payment that did not complete leaves an order
+            pending and unpaid: the API confirms a cash-on-delivery order at
+            checkout, and it is paid on handover. Each attempt has its own
+            Paystack reference (PAY-1), so this one can be paid again.
           */}
           {order.status === "PENDING" && order.payment_status === "UNPAID" && (
             <section className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-6">
               <h2 className="mb-1 font-serif text-lg font-bold text-ink">Not paid yet</h2>
               <p className="mb-4 text-sm text-gray-700">
-                If your card payment did not go through, you can pay securely with Paystack now. If
-                you chose cash on delivery, there is nothing to do: you pay when it arrives.
+                Your card payment did not go through. You can pay securely with Paystack now.
               </p>
               {payError && (
                 <p role="alert" className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">
