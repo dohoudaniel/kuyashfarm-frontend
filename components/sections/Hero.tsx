@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Pause, Play } from "lucide-react";
 import { ease as EASE } from "@/lib/tokens";
 
 const SLIDES = [
@@ -35,9 +35,37 @@ const SLIDES = [
   },
 ];
 
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
+
+/**
+ * The visitor's reduced-motion setting, without a hydration mismatch.
+ *
+ * The server cannot know it, so it renders "no preference" and React swaps in
+ * the browser's answer straight after hydrating. Framer Motion's own hook
+ * reads the browser's answer during hydration, which would give the Pause and
+ * Play button a different label from the server's HTML.
+ */
+function usePrefersReducedMotion(): boolean {
+  return useSyncExternalStore(
+    (onChange) => {
+      const query = window.matchMedia?.(REDUCED_MOTION);
+      query?.addEventListener("change", onChange);
+      return () => query?.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia?.(REDUCED_MOTION).matches ?? false,
+    () => false,
+  );
+}
+
 export function Hero() {
   const [current, setCurrent] = useState(0);
   const [progress, setProgress] = useState(0);
+  // WCAG 2.2.2: a slideshow that moves by itself must be able to stop. It
+  // starts still for a visitor whose system asks for reduced motion; their
+  // own Pause or Play choice overrides that.
+  const reducedMotion = usePrefersReducedMotion();
+  const [choice, setChoice] = useState<"play" | "pause" | null>(null);
+  const playing = choice ? choice === "play" : !reducedMotion;
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const progressRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const DURATION = 6000;
@@ -68,17 +96,18 @@ export function Hero() {
   }, []);
 
   useEffect(() => {
+    if (!playing) return;
     startCycle();
     return () => {
       if (intervalRef.current) clearInterval(intervalRef.current);
       if (progressRef.current) clearInterval(progressRef.current);
     };
-  }, [startCycle]);
+  }, [playing, startCycle]);
 
   const goTo = (index: number) => {
     setCurrent(index);
     setProgress(0);
-    startCycle();
+    if (playing) startCycle();
   };
 
   return (
@@ -237,6 +266,7 @@ export function Hero() {
                 className="relative py-2 flex items-center rounded-full focus:outline-none"
                 style={{ width: index === current ? 48 : 20 }}
                 aria-label={`Go to slide ${index + 1}`}
+                aria-current={index === current ? "true" : undefined}
               >
                 <span className="relative h-0.5 w-full rounded-full overflow-hidden block">
                   <div className="absolute inset-0 bg-white/25 rounded-full" />
@@ -249,6 +279,14 @@ export function Hero() {
                 </span>
               </button>
             ))}
+            <button
+              type="button"
+              onClick={() => setChoice(playing ? "pause" : "play")}
+              aria-label={playing ? "Pause slideshow" : "Play slideshow"}
+              className="ml-1 flex h-8 w-8 items-center justify-center rounded-full text-white/70 transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none"
+            >
+              {playing ? <Pause className="h-3.5 w-3.5" aria-hidden /> : <Play className="h-3.5 w-3.5" aria-hidden />}
+            </button>
           </motion.div>
         </div>
       </div>
