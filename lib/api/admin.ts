@@ -1564,3 +1564,63 @@ export function uploadShowcaseImage(
 export function deleteShowcaseImage(slug: string, id: string): Promise<null> {
   return apiClient.delete<null>(`/staff/showcase/${slug}/images/${id}/`);
 }
+
+/* ── Site photographs (Phase 6, CMS-8) ─────────────────────────────────── */
+
+/** A library photograph, with the places that use it. */
+export interface StaffSitePhoto {
+  id: string;
+  image: string | null;
+  url: string | null;
+  alt_text: string;
+  label: string;
+  width: number;
+  height: number;
+  slots: string[];
+  slot_count: number;
+  created_at: string;
+}
+
+/** One place with a chosen photograph. */
+export interface StaffPhotoSlot {
+  key: string;
+  photo: string;
+  image: string | null;
+  alt_text: string;
+}
+
+export function listSitePhotos(): Promise<StaffSitePhoto[]> {
+  return apiClient.get<StaffSitePhoto[]>("/staff/site-photos/");
+}
+
+export function uploadSitePhoto(
+  file: File,
+  input: { alt_text: string; label?: string },
+): Promise<StaffSitePhoto> {
+  return apiClient.postForm<StaffSitePhoto>("/staff/site-photos/", withFile(input, "image", file));
+}
+
+export function updateSitePhoto(
+  id: string,
+  input: { alt_text?: string; label?: string },
+): Promise<StaffSitePhoto> {
+  return apiClient.patch<StaffSitePhoto>(`/staff/site-photos/${id}/`, input);
+}
+
+/** Refused (400) while a place uses the photograph. */
+export function deleteSitePhoto(id: string): Promise<null> {
+  return apiClient.delete<null>(`/staff/site-photos/${id}/`);
+}
+
+export function listPhotoSlots(): Promise<StaffPhotoSlot[]> {
+  return apiClient.get<StaffPhotoSlot[]>("/staff/site-photos/slots/");
+}
+
+export function choosePhotoForPlace(key: string, photo: string): Promise<StaffPhotoSlot> {
+  return apiClient.put<StaffPhotoSlot>(`/staff/site-photos/slots/${key}/`, { photo });
+}
+
+/** The place shows its built-in photograph again. */
+export function clearPlace(key: string): Promise<null> {
+  return apiClient.delete<null>(`/staff/site-photos/slots/${key}/`);
+}

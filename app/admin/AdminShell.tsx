@@ -56,6 +56,7 @@ const NAV: NavItem[] = [
   { href: "/admin/applications", label: "Applications", icon: Package },
   { href: "/admin/academy", label: "Academy", icon: GraduationCap },
   { href: "/admin/showcase", label: "Services & projects", icon: Briefcase },
+  { href: "/admin/photos", label: "Photos", icon: ImageIcon },
   { href: "/admin/blog", label: "Blog", icon: PenLine },
   { href: "/admin/subscribers", label: "Newsletter", icon: Mail },
   // Read-only, so staff as well as administrators. It shows nothing the order
