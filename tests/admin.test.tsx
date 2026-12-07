@@ -273,8 +273,8 @@ describe("applications", () => {
     contact_phone: "08039876543",
     computed_tier: { code: "TIER_2", name: "Tier 2" },
     review_notes: "",
-    reviewed_by_email: null,
-    created_at: new Date().toISOString(),
+    reviewed_by_email: "",
+    submitted_at: new Date().toISOString(),
   };
 
   it("renders the tier as a name, not an object", async () => {
@@ -287,28 +287,22 @@ describe("applications", () => {
     expect(await screen.findByText("Tier 2")).toBeInTheDocument();
   });
 
-  it("keeps the internal note separate from the reason the applicant reads", async () => {
-    // Sending `review_notes` as `decision_reason` is a disclosure bug, not a
-    // cosmetic one — it puts a reviewer's private assessment in front of the
-    // person it is about.
+  it("asks only for the reason the applicant reads, and never for a private note", async () => {
+    // A private note sent with a rejection would reach the person it is about:
+    // the API stores the reason in `review_notes` and emails it to them. It has
+    // no internal field on rejection, so the screen asks for one thing, says
+    // who reads it, and sends only that (tests/application-review.test.tsx
+    // checks the request body itself).
     admin.listStaffApplications.mockResolvedValue({ results: [application], count: 1 });
     admin.rejectApplication.mockResolvedValue(application);
 
-    const prompts = vi
-      .spyOn(window, "prompt")
-      .mockReturnValueOnce("Not enough coverage") // shown to them
-      .mockReturnValueOnce("Chased twice, no reply"); // internal
+    const prompts = vi.spyOn(window, "prompt").mockReturnValueOnce("Not enough coverage");
 
     render(<ApplicationsClient />);
     await userEvent.click(await screen.findByRole("button", { name: /reject/i }));
 
-    await waitFor(() =>
-      expect(admin.rejectApplication).toHaveBeenCalledWith(
-        "a1",
-        "Not enough coverage",
-        "Chased twice, no reply",
-      ),
-    );
+    await waitFor(() => expect(admin.rejectApplication).toHaveBeenCalledWith("a1", "Not enough coverage"));
+    expect(prompts).toHaveBeenCalledTimes(1);
     prompts.mockRestore();
   });
 

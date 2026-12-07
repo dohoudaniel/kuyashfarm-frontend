@@ -15,7 +15,8 @@ export const metadata: Metadata = {
  * `accounts/views.py` (`kuyash_session`, the readable signed-in marker),
  * `lib/recently-viewed.ts` (browser storage), `GoogleSignInButton.tsx`
  * (sessionStorage, the sign-in `state` check),
- * `lib/api/cart.ts` (`kuyash-cart-storage` and the guest session id), and
+ * `lib/api/cart.ts` (the guest basket identifier; the basket itself is kept
+ * only on the server, `lib/store/useCartStore.ts` persists nothing), and
  * `lib/api/guest-registration.ts` / `guest-order.ts` (sessionStorage). There is
  * no analytics or advertising script anywhere in the codebase, so there is no
  * consent banner — because there is nothing to consent to.
@@ -56,11 +57,6 @@ export default function CookiesPage() {
           <li>
             <strong>A basket identifier.</strong> Lets you fill a basket without an account. It
             identifies a basket, not a person, and holds no personal detail.
-          </li>
-          <li>
-            <strong>A copy of your basket.</strong> So the basket paints instantly instead of
-            appearing a moment after the page. The real basket lives on our server; this is a cache
-            of it.
           </li>
           <li>
             <strong>A guest order or booking reference.</strong> Stored only for the current tab,
