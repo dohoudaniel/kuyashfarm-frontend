@@ -21,6 +21,7 @@ import {
   Image as ImageIcon,
   LogOut,
   Mail,
+  Map as MapIcon,
   Package,
   PenLine,
   SlidersHorizontal,
@@ -59,6 +60,7 @@ const NAV: NavItem[] = [
   // screen does not already show about a customer.
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/staff", label: "Staff", icon: UserCog, adminOnly: true },
+  { href: "/admin/distribution", label: "Tiers & states", icon: MapIcon, adminOnly: true },
   { href: "/admin/settings", label: "Settings", icon: SlidersHorizontal, adminOnly: true },
   { href: "/admin/system", label: "System", icon: Activity, adminOnly: true },
 ];

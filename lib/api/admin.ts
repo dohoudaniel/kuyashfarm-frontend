@@ -1327,6 +1327,68 @@ export function deletePost(slug: string): Promise<null> {
   return apiClient.delete<null>(`/staff/blog/${slug}/`);
 }
 
+// ── Distributor tiers and states (Phase 6, CMS-5) ───────────────────────────
+// Staff may read; only an administrator may write. Anything applications use
+// cannot be deleted, only deactivated; a state a shipping rule names cannot be
+// renamed or deleted. The server refuses with a message saying which.
+
+export interface StaffTier {
+  id: string;
+  code: string;
+  name: string;
+  description: string;
+  min_states: number;
+  /** Null means no upper limit. */
+  max_states: number | null;
+  is_active: boolean;
+  application_count: number;
+}
+
+export type TierInput = Partial<Omit<StaffTier, "id" | "application_count">>;
+
+export function listDistributorTiers(): Promise<StaffTier[]> {
+  return apiClient.get<StaffTier[]>("/staff/tiers/");
+}
+
+export function createDistributorTier(input: TierInput): Promise<StaffTier> {
+  return apiClient.post<StaffTier>("/staff/tiers/", input);
+}
+
+export function updateDistributorTier(id: string, input: TierInput): Promise<StaffTier> {
+  return apiClient.patch<StaffTier>(`/staff/tiers/${id}/`, input);
+}
+
+export function deleteDistributorTier(id: string): Promise<null> {
+  return apiClient.delete<null>(`/staff/tiers/${id}/`);
+}
+
+export interface StaffState {
+  id: string;
+  name: string;
+  code: string;
+  zone: string;
+  is_active: boolean;
+  application_count: number;
+}
+
+export type StateInput = Partial<Omit<StaffState, "id" | "application_count">>;
+
+export function listStaffStates(): Promise<StaffState[]> {
+  return apiClient.get<StaffState[]>("/staff/states/");
+}
+
+export function createState(input: StateInput): Promise<StaffState> {
+  return apiClient.post<StaffState>("/staff/states/", input);
+}
+
+export function updateState(id: string, input: StateInput): Promise<StaffState> {
+  return apiClient.patch<StaffState>(`/staff/states/${id}/`, input);
+}
+
+export function deleteState(id: string): Promise<null> {
+  return apiClient.delete<null>(`/staff/states/${id}/`);
+}
+
 // ── System (administrators only) ────────────────────────────────────────────
 
 /** `GET staff/health/`. `client_ip` is the address the rate limits key on. */
