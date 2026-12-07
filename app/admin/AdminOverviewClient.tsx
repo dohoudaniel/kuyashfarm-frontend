@@ -4,9 +4,12 @@
  * The first screen after signing in.
  *
  * Answers "what needs me today?" rather than showing a wall of charts. The
- * three counts here are the ones that represent somebody waiting: an order
- * nobody has picked, an application nobody has reviewed, a product nobody has
- * photographed.
+ * first row is somebody waiting: an unpaid order, an application nobody has
+ * decided, a product nobody can buy, an academy seat not yet paid for. The
+ * second row is the headline business figures; the rest is in Analytics.
+ *
+ * The API groups its figures (`overview`, `alerts`, `academy`). This page once
+ * rendered only top-level numbers and so showed none of them.
  *
  * Analytics figures are cached for sixty seconds server-side and carry
  * `computed_at`, so the age is shown rather than implied. A number with no age
@@ -18,10 +21,12 @@ import Link from "next/link";
 import { AlertTriangle, ArrowRight, Loader2, RefreshCw } from "lucide-react";
 
 import { ApiError } from "@/lib/api/client";
-import { getDashboard, refreshAnalytics } from "@/lib/api/admin";
+import { getDashboard, refreshAnalytics, type Dashboard } from "@/lib/api/admin";
+import { Stat } from "@/components/admin/Stat";
+import { formatPrice } from "@/lib/utils";
 
 export default function AdminOverviewClient() {
-  const [data, setData] = useState<Record<string, unknown> | null>(null);
+  const [data, setData] = useState<Dashboard | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -41,7 +46,7 @@ export default function AdminOverviewClient() {
     void load();
   }, []);
 
-  const computedAt = typeof data?.computed_at === "string" ? data.computed_at : null;
+  const computedAt = data?.computed_at ?? null;
 
   return (
     <div className="space-y-6">
@@ -84,19 +89,61 @@ export default function AdminOverviewClient() {
         </p>
       ) : (
         <>
-          <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {Object.entries(data ?? {})
-              .filter(([, value]) => typeof value === "number" || typeof value === "string")
-              .filter(([key]) => !["computed_at", "cached", "stale_after_seconds"].includes(key))
-              .map(([key, value]) => (
-                <div key={key} className="rounded-2xl bg-white p-5 shadow-sm">
-                  <p className="text-xs uppercase tracking-wide text-gray-500">
-                    {key.replace(/_/g, " ")}
-                  </p>
-                  <p className="mt-1 text-2xl font-bold text-gray-900">{String(value)}</p>
-                </div>
-              ))}
-          </section>
+          {data && (
+            <>
+              {/* Somebody is waiting on each of these. They come first. */}
+              <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <Stat
+                  label="Awaiting payment"
+                  value={data.overview.pending_orders}
+                  hint="Orders placed, not yet paid"
+                />
+                <Stat
+                  label="Applications to review"
+                  value={data.alerts.pending + data.alerts.under_review}
+                  hint={`${data.alerts.under_review} claimed`}
+                  tone={data.alerts.pending + data.alerts.under_review > 0 ? "warn" : "default"}
+                />
+                <Stat
+                  label="Out of stock"
+                  value={data.alerts.out_of_stock}
+                  hint={`${data.alerts.products_needing_reorder} running low`}
+                  tone={data.alerts.out_of_stock > 0 ? "warn" : "default"}
+                />
+                <Stat
+                  label="Academy seats unpaid"
+                  value={data.academy.awaiting_payment}
+                  hint={`${data.academy.upcoming_classes} upcoming classes`}
+                />
+              </section>
+
+              <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <Stat label="Net revenue" value={data.overview.net_revenue} money tone="good" />
+                <Stat
+                  label="Paid orders"
+                  value={data.overview.paid_orders}
+                  hint={`${formatPrice(data.overview.average_order_value)} average`}
+                />
+                <Stat
+                  label="Items sold"
+                  value={data.overview.items_sold}
+                  hint={`${data.overview.distinct_customers} customers`}
+                />
+                <Stat
+                  label="Academy seats taken"
+                  value={`${data.academy.seats_taken} of ${data.academy.seats_offered}`}
+                />
+              </section>
+
+              <p className="text-xs text-gray-500">
+                More in{" "}
+                <Link href="/admin/analytics" className="font-medium text-primary hover:underline">
+                  Analytics
+                </Link>
+                .
+              </p>
+            </>
+          )}
 
           {/* The one thing the dashboard cannot tell you, because it is not a
               sales figure: eighteen real products shipped with no photographs

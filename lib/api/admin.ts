@@ -382,7 +382,42 @@ export interface AnalyticsEnvelope<T> {
   data: T;
 }
 
-export function getDashboard(): Promise<Record<string, unknown>> {
+/**
+ * `GET /staff/analytics/`, as `AnalyticsDashboardView._build` returns it.
+ * Money is a decimal string; counts are numbers.
+ */
+export interface Dashboard {
+  computed_at: string;
+  cached: boolean;
+  stale_after_seconds: number;
+  overview: {
+    net_revenue: string;
+    paid_orders: number;
+    pending_orders: number;
+    average_order_value: string;
+    items_sold: number;
+    distinct_customers: number;
+  };
+  alerts: {
+    products_needing_reorder: number;
+    out_of_stock: number;
+    pending: number;
+    under_review: number;
+    approved: number;
+    rejected: number;
+  };
+  sales: { month: string; revenue: string; orders: number }[];
+  top_products: Record<string, unknown>[];
+  academy: {
+    upcoming_classes: number;
+    seats_offered: number;
+    seats_taken: number;
+    fill_rate: number;
+    awaiting_payment: number;
+  };
+}
+
+export function getDashboard(): Promise<Dashboard> {
   return apiClient.get("/staff/analytics/");
 }
 
