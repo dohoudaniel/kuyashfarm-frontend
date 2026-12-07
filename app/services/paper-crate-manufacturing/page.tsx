@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import { ease as EASE } from "@/lib/tokens";
 import { Container } from "@/components/ui";
+import { useShowcaseRecord } from "@/components/showcase/ShowcaseContext";
+import { builtInAt, recordItems, recordSteps } from "@/lib/showcase";
 
 const FADE_UP = {
   initial: { opacity: 0, y: 24 },
@@ -104,6 +106,21 @@ const WHY_VALUES = [
 ];
 
 export default function PaperCrateManufacturingPage() {
+  // A published record replaces the hero's words and picture, the process
+  // strip (titles only; the strip has no room for a step's text) and the
+  // products; the rest of the page stays as built (CMS-7).
+  const record = useShowcaseRecord();
+  const processSteps = recordSteps(record, PROCESS_STEPS, (step, i) => ({
+    num: String(i + 1),
+    label: step.title,
+    image: builtInAt(PROCESS_STEPS, i)!.image,
+  }));
+  const products = recordItems(record, PRODUCTS, (item, i) => ({
+    label: item.name,
+    sub: "",
+    image: item.image ?? builtInAt(PRODUCTS, i)!.image,
+  }));
+
   return (
     <>
       <main className="min-h-screen bg-cream">
@@ -127,7 +144,7 @@ export default function PaperCrateManufacturingPage() {
               className="relative min-h-[360px] lg:min-h-0 overflow-hidden order-2 lg:order-1"
             >
               <Image
-                src="/images/stock/whole-chicken.webp"
+                src={record?.hero_image ?? "/images/stock/whole-chicken.webp"}
                 alt="Molded paper egg trays — Kuyash Paper Crate Manufacturing"
                 fill
                 priority
@@ -190,15 +207,21 @@ export default function PaperCrateManufacturingPage() {
                   className="font-serif font-bold text-white leading-[1.03] mb-6"
                   style={{ fontSize: "clamp(2.2rem, 3.8vw, 3.6rem)" }}
                 >
-                  Protecting Every Egg.<br />
-                  <span className="text-gold">Packaging a Better Future.</span>
+                  {record ? (
+                    record.title
+                  ) : (
+                    <>
+                      Protecting Every Egg.<br />
+                      <span className="text-gold">Packaging a Better Future.</span>
+                    </>
+                  )}
                 </h1>
                 <p
                   className="font-sans text-white/60 leading-[1.85] mb-10 max-w-sm"
                   style={{ fontSize: "clamp(0.875rem, 1.1vw, 1rem)" }}
                 >
-                  We manufacture quality molded-paper egg crates designed to support
-                  poultry farms, egg distributors, and businesses across the egg supply chain.
+                  {record?.summary ||
+                    "We manufacture quality molded-paper egg crates designed to support poultry farms, egg distributors, and businesses across the egg supply chain."}
                 </p>
                 <div className="flex flex-wrap gap-3">
                   <Link
@@ -355,7 +378,7 @@ export default function PaperCrateManufacturingPage() {
                 transition={{ duration: 0.6, delay: 0.1, ease: EASE }}
                 className="flex items-center gap-2 overflow-x-auto pb-2"
               >
-                {PROCESS_STEPS.map((step, i) => (
+                {processSteps.map((step, i) => (
                   <div key={i} className="flex items-center gap-2 shrink-0">
                     <div className="flex flex-col items-center gap-2">
                       <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border-2 border-brand-border">
@@ -376,7 +399,7 @@ export default function PaperCrateManufacturingPage() {
                       </p>
                     </div>
                     {/* arrow connector */}
-                    {i < PROCESS_STEPS.length - 1 && (
+                    {i < processSteps.length - 1 && (
                       <ArrowRight className="w-4 h-4 text-brand/40 shrink-0 mb-5" />
                     )}
                   </div>
@@ -419,7 +442,7 @@ export default function PaperCrateManufacturingPage() {
 
               {/* Right — 4 product thumbnails */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                {PRODUCTS.map((product, i) => (
+                {products.map((product, i) => (
                   <motion.div
                     key={i}
                     initial={{ opacity: 0, y: 16 }}

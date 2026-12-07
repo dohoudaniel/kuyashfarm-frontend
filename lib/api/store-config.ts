@@ -1,4 +1,5 @@
 import { fetchPublic } from "@/lib/api/client";
+import { TAGS } from "@/lib/api/cache-tags";
 import type { StoreConfig } from "@/lib/api/types";
 
 /**
@@ -20,6 +21,7 @@ export async function storeConfig(): Promise<StoreConfig | null> {
   try {
     return await fetchPublic<StoreConfig>("/config/", {
       revalidate: 300,
+      tags: [TAGS.config],
       offlineFallback: null as unknown as StoreConfig,
     });
   } catch {

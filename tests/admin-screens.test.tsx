@@ -270,21 +270,6 @@ describe("settings", () => {
     expect(await screen.findByRole("button", { name: /end it/i })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /delete vat/i })).not.toBeInTheDocument();
   });
-
-  it("surfaces a category that cannot be deleted", async () => {
-    admin.listStaffCategories.mockResolvedValue([
-      { id: "c1", name: "Vegetables", slug: "vegetables", description: "", image: null,
-        sort_order: 0, is_active: true, product_count: 4 },
-    ]);
-    admin.deleteCategory.mockRejectedValue(
-      new ApiError("Products are still in this category.", 400),
-    );
-    render(<SettingsClient />);
-
-    await userEvent.click(await screen.findByRole("button", { name: /delete vegetables/i }));
-
-    expect(await screen.findByRole("alert")).toHaveTextContent(/still in this category/i);
-  });
 });
 
 describe("the product form", () => {

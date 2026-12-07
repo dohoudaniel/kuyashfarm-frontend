@@ -11,6 +11,7 @@
  */
 
 import { apiClient, fetchPublic } from "./client";
+import { TAGS } from "./cache-tags";
 
 export type RegistrationStatus =
   | "PENDING_PAYMENT"
@@ -110,7 +111,10 @@ export interface RegistrationInput {
 // ── Public reads (safe from Server Components) ───────────────────────────────
 /** Unpaginated by design: `pagination_class = None` server-side. */
 export function fetchProgramsPublic(): Promise<Program[]> {
-  return fetchPublic<Program[]>("/academy/programs/", { offlineFallback: [] });
+  return fetchPublic<Program[]>("/academy/programs/", {
+    tags: [TAGS.academy],
+    offlineFallback: [],
+  });
 }
 
 export function fetchClassesPublic(params?: {
@@ -122,12 +126,15 @@ export function fetchClassesPublic(params?: {
     Object.entries(params ?? {}).filter(([, value]) => Boolean(value)) as [string, string][],
   ).toString();
   return fetchPublic<AcademyClass[]>(`/academy/classes/${query ? `?${query}` : ""}`, {
+    tags: [TAGS.academy],
     offlineFallback: [],
   });
 }
 
 export function fetchClassPublic(slug: string): Promise<AcademyClassDetail> {
-  return fetchPublic<AcademyClassDetail>(`/academy/classes/${slug}/`);
+  return fetchPublic<AcademyClassDetail>(`/academy/classes/${slug}/`, {
+    tags: [TAGS.academy],
+  });
 }
 
 // ── Client-side ──────────────────────────────────────────────────────────────
@@ -215,5 +222,8 @@ export function fetchInstructorsPublic(): Promise<Instructor[]> {
   // `offlineFallback` so an unreachable API at build time renders the section
   // empty rather than failing the whole page — the same treatment the other
   // academy reads get.
-  return fetchPublic<Instructor[]>("/academy/instructors/", { offlineFallback: [] });
+  return fetchPublic<Instructor[]>("/academy/instructors/", {
+    tags: [TAGS.academy],
+    offlineFallback: [],
+  });
 }

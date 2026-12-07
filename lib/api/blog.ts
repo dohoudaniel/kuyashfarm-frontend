@@ -13,6 +13,7 @@
  */
 
 import { fetchPublic } from "@/lib/api/client";
+import { TAGS } from "@/lib/api/cache-tags";
 import type { Paginated } from "@/lib/api/types";
 import { BLOG_POSTS, type FallbackBlogPost } from "@/lib/data/blog";
 
@@ -24,7 +25,8 @@ export interface BlogPost {
   body: string;
   category: string;
   category_label: string;
-  cover_image: string;
+  /** The uploaded cover, else an older post's pasted URL, else null (CMS-3). */
+  cover_image: string | null;
   author_name: string;
   author_role: string;
   read_minutes: number;
@@ -75,7 +77,10 @@ export async function fetchPosts(): Promise<{ posts: BlogPost[]; live: boolean }
      * entirely healthy, and **nothing written in the back office could ever
      * appear on it** — the exact bug the blog was built to eliminate.
      */
-    const page = await fetchPublic<Paginated<BlogPost>>("/blog/", {
+    // `page_size=100`: the page filters by category in the browser, so every
+    // post a sidebar count includes has to be here (CMS-3). The server's cap.
+    const page = await fetchPublic<Paginated<BlogPost>>("/blog/?page_size=100", {
+      tags: [TAGS.blog],
       offlineFallback: { results: [], count: 0, page: 1, pages: 0, next: null, previous: null },
     });
 
@@ -105,7 +110,9 @@ export async function fetchPosts(): Promise<{ posts: BlogPost[]; live: boolean }
  */
 export async function fetchPost(slug: string): Promise<{ post: BlogPost; live: boolean } | null> {
   try {
-    const post = await fetchPublic<BlogPost>(`/blog/${slug}/`);
+    const post = await fetchPublic<BlogPost>(`/blog/${slug}/`, {
+      tags: [TAGS.blog, TAGS.blogPost(slug)],
+    });
     return { post, live: true };
   } catch {
     // A 404 from a healthy API and an unreachable API are indistinguishable
@@ -118,4 +125,32 @@ export async function fetchPost(slug: string): Promise<{ post: BlogPost; live: b
 
   const post = asPost(fallback);
   return { post: { ...post, body: post.body || fallback.excerpt }, live: false };
+}
+
+/** One row of `GET /blog/categories/` (Phase 6, CMS-3). */
+export interface BlogCategory {
+  /** What `post.category` holds, e.g. "POULTRY". */
+  value: string;
+  /** What `post.category_label` holds, e.g. "Poultry farming". */
+  label: string;
+  /** Live posts only: drafts and scheduled posts are not counted. */
+  count: number;
+}
+
+/**
+ * The blog's categories, from the server's own list.
+ *
+ * The sidebar used to hardcode ten with invented counts, and five of the
+ * seven real categories matched none of them. An empty list on failure: the
+ * page then derives categories from the posts it has, never the old list.
+ */
+export async function fetchBlogCategories(): Promise<BlogCategory[]> {
+  try {
+    return await fetchPublic<BlogCategory[]>("/blog/categories/", {
+      tags: [TAGS.blog],
+      offlineFallback: [],
+    });
+  } catch {
+    return [];
+  }
 }

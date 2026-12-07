@@ -23,6 +23,8 @@ import {
 } from "lucide-react";
 import { ease as EASE, fadeUp as _fadeUp, listItem } from "@/lib/tokens";
 import { Container, SectionLabel, Heading } from "@/components/ui";
+import { useShowcaseRecord } from "@/components/showcase/ShowcaseContext";
+import { builtInAt, recordItems, recordStats, recordSteps } from "@/lib/showcase";
 
 const SLUG = "palm-oil-production";
 const fadeUp = (delay = 0) => _fadeUp(delay);
@@ -203,6 +205,27 @@ export default function PalmOilProductionPage() {
   const [openStep, setOpenStep] = useState<number | null>(0);
   const content = SERVICE_CONTENT[SLUG];
 
+  // A published record replaces the hero's words and picture, the stats, the
+  // production process and the products; the rest of the page (the value
+  // chain wheel included) stays as built (CMS-7).
+  const record = useShowcaseRecord();
+  const stats = recordStats(record, STATS, (stat) => ({ ...stat, note: "" }));
+  const processSteps = recordSteps(record, PROCESS, (step, i) => ({
+    phase: String(i + 1).padStart(2, "0"),
+    title: step.title,
+    duration: "",
+    icon: builtInAt(PROCESS, i)!.icon,
+    description: step.text,
+  }));
+  const products = recordItems(record, PRODUCTS, (item, i) => ({
+    name: item.name,
+    tag: "",
+    description: item.text,
+    specs: [] as string[],
+    image: item.image ?? builtInAt(PRODUCTS, i)!.image,
+    href: builtInAt(PRODUCTS, i)!.href,
+  }));
+
   return (
     <>
       <main className="min-h-screen bg-cream">
@@ -250,14 +273,21 @@ export default function PalmOilProductionPage() {
                   className="font-serif font-bold text-white leading-[1.03] mb-6"
                   style={{ fontSize: "clamp(2.2rem, 3.5vw, 3.6rem)" }}
                 >
-                  Plantation to Mill.<br />
-                  <span className="text-gold">Zero Waste. Full Value.</span>
+                  {record ? (
+                    record.title
+                  ) : (
+                    <>
+                      Plantation to Mill.<br />
+                      <span className="text-gold">Zero Waste. Full Value.</span>
+                    </>
+                  )}
                 </h1>
                 <p
                   className="font-sans text-white/60 leading-[1.85] max-w-sm mb-10"
                   style={{ fontSize: "clamp(0.875rem, 1.1vw, 1rem)" }}
                 >
-                  Kuyash cultivates oil palm, sources from outgrower farmers, mills on-site and delivers CPO, palm kernel and PKO to commercial buyers across Nigeria.
+                  {record?.summary ||
+                    "Kuyash cultivates oil palm, sources from outgrower farmers, mills on-site and delivers CPO, palm kernel and PKO to commercial buyers across Nigeria."}
                 </p>
                 <div className="flex flex-wrap gap-3">
                   <a
@@ -302,7 +332,7 @@ export default function PalmOilProductionPage() {
               className="relative min-h-[360px] lg:min-h-0 overflow-hidden"
             >
               <Image
-                src="/images/stock/unsplash-1474979266404-7eaacbcd87c5.webp"
+                src={record?.hero_image ?? "/images/stock/unsplash-1474979266404-7eaacbcd87c5.webp"}
                 alt="Palm oil production — Kuyash Integrated Farm"
                 fill
                 priority
@@ -332,7 +362,7 @@ export default function PalmOilProductionPage() {
         <section className="bg-dark border-b border-dark2">
           <Container>
             <div className="grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 divide-dark2">
-              {STATS.map((s, i) => (
+              {stats.map((s, i) => (
                 <motion.div
                   key={s.label}
                   {...listItem(i * 0.07)}
@@ -686,7 +716,7 @@ export default function PalmOilProductionPage() {
             </motion.div>
 
             <div className="space-y-3">
-              {PROCESS.map((step, i) => {
+              {processSteps.map((step, i) => {
                 const Icon = step.icon;
                 const isOpen = openStep === i;
                 return (
@@ -757,7 +787,7 @@ export default function PalmOilProductionPage() {
             </motion.div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {PRODUCTS.map((product, i) => (
+              {products.map((product, i) => (
                 <motion.div
                   key={product.name}
                   {...listItem(i * 0.08)}
@@ -772,9 +802,12 @@ export default function PalmOilProductionPage() {
                       sizes="(max-width:768px) 100vw, 33vw"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-dark/60 to-transparent" />
+                    {/* a record's product has no tag (CMS-7) */}
+                    {product.tag && (
                     <span className="absolute top-3 left-3 text-[9px] font-mono uppercase tracking-[0.18em] bg-dark/65 backdrop-blur-sm text-white px-2.5 py-1 rounded-full">
                       {product.tag}
                     </span>
+                    )}
                   </div>
                   <div className="p-6">
                     <h3 className="font-serif font-bold text-dark text-base mb-2">{product.name}</h3>

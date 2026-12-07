@@ -139,6 +139,7 @@ bind address no browser can connect to.
 | `NEXT_PUBLIC_SENTRY_ENVIRONMENT` | `production` / `staging` | Defaults to `production`, so **set `staging` in the staging project** or its errors are filed as production's |
 | `NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE` | e.g. `0.1` | Defaults to `0.1` |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Google OAuth client ID | Unset is a working state: the Google button renders nothing at all rather than failing when pressed (`components/auth/GoogleSignInButton.tsx`). Leave it unset on staging |
+| `REVALIDATE_SECRET` | `openssl rand -hex 32`, one per environment | **Server-only, not `NEXT_PUBLIC_`.** Must equal the API's `REVALIDATE_SECRET`; the API's `FRONTEND_REVALIDATE_URL` must be this site's `/api/revalidate`. Then a back-office save shows on the next page load. Unset, `/api/revalidate` answers 503 and edits appear 60 to 300 seconds later |
 
 Sentry is configured in `lib/observability/sentry.ts` and initialised by
 `instrumentation.ts` (server) and `instrumentation-client.ts` (browser). It
@@ -529,6 +530,7 @@ Vercel project
   [ ] NEXT_PUBLIC_API_URL set (with /api/v1, no trailing slash) BEFORE first build
   [ ] NEXT_PUBLIC_SITE_URL set: exactly https://kuyashfarm.com on production
   [ ] NEXT_PUBLIC_SENTRY_ENVIRONMENT=staging on the staging project
+  [ ] REVALIDATE_SECRET set (server-only), same value as the API's
   [ ] No secrets in any NEXT_PUBLIC_* variable
   [ ] NEXT_PRERENDER_OFFLINE not set
   [ ] Domain(s) added and DNS records in place
@@ -537,6 +539,7 @@ Vercel project
 API side
   [ ] FRONTEND_URL, CORS_ALLOWED_ORIGINS, CSRF_TRUSTED_ORIGINS name this site
   [ ] REFRESH_COOKIE_SAMESITE=Lax, REFRESH_COOKIE_SECURE=True
+  [ ] FRONTEND_REVALIDATE_URL=<site>/api/revalidate and REVALIDATE_SECRET match this project
 
 After deploying
   [ ] Console free of CSP violations

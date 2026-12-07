@@ -12,6 +12,8 @@ import {
 import { ease as EASE, fadeUp as _fadeUp, springReveal } from "@/lib/tokens";
 import { Button, Container } from "@/components/ui";
 import { ProjectHero } from "@/components/sections";
+import { useShowcaseRecord } from "@/components/showcase/ShowcaseContext";
+import { builtInAt, recordFaqs, recordSteps } from "@/lib/showcase";
 
 const fadeUp = (delay = 0) => _fadeUp(delay);
 
@@ -154,18 +156,31 @@ function FAQItem({ q, a }: { q: string; a: string }) {
 
 // ─── page ─────────────────────────────────────────────────────────────────────
 
+const HERO_BODY = "Developing local processing capacity to turn palm produce into dependable, value-added products for Nigerian markets.";
+
 export default function PalmOilRefineryPage() {
+  // A published record replaces the hero's words and picture, the process
+  // steps and the FAQs; the rest of the page stays as built (CMS-7).
+  const record = useShowcaseRecord();
+  const processSteps = recordSteps(record, PROCESS_STEPS, (step, i) => ({
+    num: String(i + 1),
+    label: step.title,
+    sub: step.text,
+    image: builtInAt(PROCESS_STEPS, i)!.image,
+  }));
+  const faqs = recordFaqs(record, FAQS, (faq) => ({ q: faq.question, a: faq.answer }));
+
   return (
     <>
       <main className="min-h-screen bg-cream">
 
         {/* ── 1. HERO ── */}
         <ProjectHero
-          image="/images/stock/unsplash-1518709268805-4e9042af9f23.webp"
+          image={record?.hero_image ?? "/images/stock/unsplash-1518709268805-4e9042af9f23.webp"}
           imageAlt="Palm Oil Refinery"
           eyebrow="Ongoing Project / Processing & Value Addition"
-          headline={<>From Palm Harvest<br /><span className="text-gold">to Refined Value.</span></>}
-          body="Developing local processing capacity to turn palm produce into dependable, value-added products for Nigerian markets."
+          headline={record ? record.title : <>From Palm Harvest<br /><span className="text-gold">to Refined Value.</span></>}
+          body={record?.summary || HERO_BODY}
           ctas={[
             { label: "Explore the Project", href: "#about" },
             { label: "Discuss a Partnership", href: "/contact", variant: "outline" },
@@ -271,7 +286,7 @@ export default function PalmOilRefineryPage() {
               </motion.div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {PROCESS_STEPS.map((step, i) => (
+                {processSteps.map((step, i) => (
                   <motion.div key={step.num} {...fadeUp(i * 0.07)} className="rounded-2xl border border-border bg-cream p-5">
                     <p className="font-mono text-xs font-bold text-muted mb-2 tracking-[0.15em]">{step.num}.</p>
                     <p className="font-serif font-semibold text-sm text-dark mb-1.5">{step.label}</p>
@@ -490,7 +505,7 @@ export default function PalmOilRefineryPage() {
               </motion.div>
 
               <motion.div {...fadeUp(0.1)} className="divide-y divide-border">
-                {FAQS.map((faq) => (
+                {faqs.map((faq) => (
                   <FAQItem key={faq.q} q={faq.q} a={faq.a} />
                 ))}
               </motion.div>

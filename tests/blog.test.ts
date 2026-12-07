@@ -23,7 +23,7 @@ vi.mock("@/lib/api/client", () => ({
   fetchPublic: (...args: unknown[]) => fetchPublic(...args),
 }));
 
-const { fetchPosts, fetchPost } = await import("@/lib/api/blog");
+const { fetchPosts, fetchPost, fetchBlogCategories } = await import("@/lib/api/blog");
 
 /** One page of results, shaped exactly as `core.pagination.DefaultPagination`. */
 function page(results: unknown[]) {
@@ -97,5 +97,30 @@ describe("one article", () => {
     fetchPublic.mockRejectedValue(new Error("404"));
 
     expect(await fetchPost("no-such-article-anywhere")).toBeNull();
+  });
+});
+
+describe("the blog's categories (CMS-3)", () => {
+  it("reads them from the API, tagged so a publish refreshes them", async () => {
+    const rows = [{ value: "POULTRY", label: "Poultry farming", count: 2 }];
+    fetchPublic.mockResolvedValue(rows);
+
+    expect(await fetchBlogCategories()).toEqual(rows);
+    expect(fetchPublic.mock.calls[0]![0]).toBe("/blog/categories/");
+    expect(fetchPublic.mock.calls[0]![1].tags).toContain("blog");
+  });
+
+  it("is empty, not an error, when the API cannot be reached", async () => {
+    fetchPublic.mockRejectedValue(new Error("ECONNREFUSED"));
+
+    expect(await fetchBlogCategories()).toEqual([]);
+  });
+
+  it("asks for enough posts that every category filter has its posts", async () => {
+    fetchPublic.mockResolvedValue(page([post]));
+
+    await fetchPosts();
+
+    expect(fetchPublic.mock.calls[0]![0]).toBe("/blog/?page_size=100");
   });
 });

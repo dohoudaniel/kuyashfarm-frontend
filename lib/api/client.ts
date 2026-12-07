@@ -438,7 +438,7 @@ export class ApiClient {
   async sendForm<T>(
     path: string,
     body: FormData,
-    { method = "POST", retrying = false }: { method?: "POST" | "PUT"; retrying?: boolean } = {},
+    { method = "POST", retrying = false }: { method?: "POST" | "PUT" | "PATCH"; retrying?: boolean } = {},
   ): Promise<T> {
     const headers: Record<string, string> = {};
     if (this.accessToken) headers["Authorization"] = `Bearer ${this.accessToken}`;
@@ -469,6 +469,11 @@ export class ApiClient {
   /** The common case. */
   postForm<T>(path: string, body: FormData): Promise<T> {
     return this.sendForm<T>(path, body, { method: "POST" });
+  }
+
+  /** A partial update that carries a file, e.g. a category's photograph. */
+  patchForm<T>(path: string, body: FormData): Promise<T> {
+    return this.sendForm<T>(path, body, { method: "PATCH" });
   }
 }
 
