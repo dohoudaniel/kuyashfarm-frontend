@@ -196,6 +196,25 @@ export interface RefundInput {
   return_stock?: boolean;
 }
 
+export type ShipmentInput = {
+  carrier: string;
+  tracking_number: string;
+  tracking_url: string;
+  /** `YYYY-MM-DD`, or null when the carrier gave no date. */
+  estimated_delivery: string | null;
+};
+
+/**
+ * Record a courier despatch (`POST staff/orders/{n}/shipment/`).
+ *
+ * Does not change the order's status: the API refuses SHIPPED until a
+ * shipment exists, and moving to SHIPPED is a separate call that emails the
+ * customer.
+ */
+export function recordShipment(orderNumber: string, input: ShipmentInput): Promise<Record<string, unknown>> {
+  return apiClient.post(`/staff/orders/${orderNumber}/shipment/`, input);
+}
+
 /**
  * Send money back.
  *
