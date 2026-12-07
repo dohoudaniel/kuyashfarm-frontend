@@ -34,10 +34,20 @@ NODE_OPTIONS=--no-experimental-webstorage NEXT_PUBLIC_API_URL=http://127.0.0.1:8
   E2E_API_URL=http://127.0.0.1:8000/api/v1 E2E_MAIL_DIR=<dir> npx playwright test [e2e/checkout.spec.ts]
 ```
 
+The staging smoke test drives the deployed staging site instead and starts nothing (`playwright.staging.config.ts`, `e2e/staging/`; the default suite ignores that folder). It refuses production hosts and places a real unpaid order per run. `STAGING_URL` and `STAGING_API_URL` default to staging; the customer account is one created and verified by hand, never a `seed_e2e` account.
+
+```bash
+STAGING_CUSTOMER_EMAIL=… STAGING_CUSTOMER_PASSWORD=… npm run test:e2e:staging
+```
+
+Deployment (Vercel; production `kuyashfarm.com`, staging `staging.kuyashfarm.com` as a separate project) is in `DEPLOYMENT-GUIDE.md`.
+
 ## Things that bite
 
 - **Node >= 25 ships a global `localStorage`** that shadows jsdom's and is undefined without `--localstorage-file`; every unit test then fails in `tests/setup.ts`. CI uses Node 22. Locally, pass `NODE_OPTIONS=--no-experimental-webstorage`.
 - **The build refuses to run without `NEXT_PUBLIC_API_URL`** (`lib/api/client.ts`): it is inlined at build time.
+- **Only a build with `NEXT_PUBLIC_SITE_URL` exactly `https://kuyashfarm.com` (or `www.`) is indexable** (`lib/site.ts` `isIndexable`). Every other build, including production with the variable missing, serves a disallow-all `robots.txt`, `X-Robots-Tag: noindex` on every response and noindex metadata. `tests/staging-noindex.test.ts` pins it; tests that describe production must set the variable.
+- **`NEXT_PRERENDER_OFFLINE` is read by nothing now.** `fetchPublic()` falls back on any failure when the caller passes `offlineFallback`, so a build with the API down succeeds and ships empty lists. CI and `playwright.config.ts` still set the flag; it is harmless there and never belongs in a real deploy.
 - **Cart state has had three races** (OI-1, OI-3 in the git log). The guest basket must be merged *before* `isAuthenticated` flips, on sign-in and on session restore, and a landed cart mutation supersedes any `load()` in flight. `tests/cart-sign-in.test.tsx` pins all of it.
 - **`app/template.tsx` is deliberately absent.** On Next 16.5 a template wrapper intermittently mounted the incoming page twice; the page fade is a CSS animation on `<main>` in `globals.css`.
 - **`eslint-plugin-react-hooks` is pinned to 7.0.1** via `overrides` in `package.json`; 7.1.1's stricter rules flag 37 existing call sites. Fix those before unpinning.

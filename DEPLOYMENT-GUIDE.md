@@ -1,204 +1,205 @@
-# Deploying the Kuyash Farms storefront to Vercel
+# Deploying the Kuyash Integrated Farm storefront to Vercel
 
-Everything needed to take this repository from nothing to a live site on
-Vercel's Hobby plan, talking to the Django API on Render.
+How this repository becomes the live site at `https://kuyashfarm.com`, and the
+staging copy at `https://staging.kuyashfarm.com`, both on Vercel.
 
-Written against the code in this repository. Where a claim comes from a file,
-the file is named so you can check it. Where something was tested, it says so.
+Written against the code in this repository as of 2026-12-07. Where a claim
+comes from a file, the file is named so you can check it.
 
-> **Deploy the API first.** The build fetches from it and fails without it —
-> §12 has the exact error. The backend guide is
-> [`../kuyashfarm-backend/DEPLOYMENT-GUIDE.md`](../kuyashfarm-backend/DEPLOYMENT-GUIDE.md).
+> **Deploy the API first.** The build fetches from it, and a site built while
+> the API is down ships with an empty shop (§12). The backend guide is
+> `../kuyashfarm-backend/DEPLOYMENT-GUIDE.md`. For staging, the owner's
+> step-by-step click path, with exact values, is the workspace's
+> `product-docs/06_STAGING_RUNBOOK.md` (outside this repository).
 
 ---
 
 ## Contents
 
-1. [Before you start](#1-before-you-start)
-2. [The two URLs, and the order to deploy in](#2-the-two-urls-and-the-order-to-deploy-in)
-3. [Import the project](#3-import-the-project)
+1. [The two environments](#1-the-two-environments)
+2. [Before you start](#2-before-you-start)
+3. [Create the Vercel project](#3-create-the-vercel-project)
 4. [Environment variables](#4-environment-variables)
 5. [Why these must be *build-time* variables](#5-why-these-must-be-build-time-variables)
 6. [Deploy](#6-deploy)
 7. [Confirm the API is pointed at this frontend](#7-confirm-the-api-is-pointed-at-this-frontend)
-8. [Verify — the checks only a browser can make](#8-verify--the-checks-only-a-browser-can-make)
-9. [A custom domain](#9-a-custom-domain)
+8. [Verify: the checks only a browser can make](#8-verify-the-checks-only-a-browser-can-make)
+9. [Search engines: only production is indexable](#9-search-engines-only-production-is-indexable)
 10. [Preview deployments will not be able to sign in](#10-preview-deployments-will-not-be-able-to-sign-in)
 11. [Images](#11-images)
 12. [Troubleshooting](#12-troubleshooting)
-13. [What to do next](#13-what-to-do-next)
-- [Appendix A: every command, in order](#appendix-a-every-command-in-order)
+13. [Retiring the old MVP project](#13-retiring-the-old-mvp-project)
+- [Appendix A: commands](#appendix-a-commands)
 - [Appendix B: the deployment checklist](#appendix-b-the-deployment-checklist)
 
 ---
 
-## 1. Before you start
+## 1. The two environments
+
+| | Production | Staging |
+|---|---|---|
+| Site | `https://kuyashfarm.com` (and `www.`) | `https://staging.kuyashfarm.com` |
+| API | `https://api.kuyashfarm.com/api/v1` | `https://api.staging.kuyashfarm.com/api/v1` |
+| Site hosting | Vercel project for production, Production Branch `main` | Separate Vercel project `kuyashfarm-staging`, Production Branch `staging` |
+| API hosting | A VPS: the backend's `deploy/compose.yaml` behind Caddy | Render: the backend's `render.yaml`, deploying branch `staging` |
+
+Staging is a **separate Vercel project**, not a preview of the production one.
+Two reasons: production's environment variables cannot leak into a staging
+build or the other way round, and Vercel can put sign-in protection on preview
+URLs, which would block Paystack's redirect back and the staging smoke test.
+
+Work merges to `staging`, both sides deploy it, and once it has been checked
+there it merges to `main`.
+
+Both sites and their APIs share the registrable domain `kuyashfarm.com`, so
+every request between them is **same-site**. That is why the refresh cookie is
+`SameSite=Lax` in both environments (§7). Advice elsewhere about
+`SameSite=None` applies only to a frontend and API on different domains, which
+is not our setup.
+
+---
+
+## 2. Before you start
 
 | You need | Notes |
 |---|---|
-| A Vercel account | Hobby is enough |
-| The API already live | §2 |
-| The API's public URL | e.g. `https://kuyashfarmsmvpapi.onrender.com` |
-| Node 20+ locally | To run the pre-flight checks in §6.1 |
+| A Vercel account with access to `dohoudaniel/kuyashfarm-frontend` | Hobby is enough |
+| The API for that environment already live | `curl -s <API>/health/` returns `{"success": true, ...}` |
+| DNS access for `kuyashfarm.com` | To point the site's domain at Vercel |
+| Node 22 locally | What CI uses (`.github/workflows/ci.yml`); for the pre-flight checks in §6.1 |
 
-This is a stock Next.js 16 App Router application. There is no `vercel.json` and
-none is needed — Vercel detects Next.js and gets the build, output and routing
-right on its own. Adding one would be a file to maintain that overrides
+This is a stock Next.js 16 App Router application. There is no `vercel.json`
+and none is needed: Vercel detects Next.js and gets the build, output and
+routing right on its own. Adding one would be a file to maintain that overrides
 defaults you want.
 
 ---
 
-## 2. The two URLs, and the order to deploy in
+## 3. Create the Vercel project
 
-Each side needs the other's URL:
-
-- The **frontend build** needs `NEXT_PUBLIC_API_URL`, or it cannot fetch, and it
-  bakes the value into the Content-Security-Policy (§5).
-- The **API** needs `CORS_ALLOWED_ORIGINS` and `FRONTEND_URL` set to the Vercel
-  domain, or the browser blocks every request and email links point nowhere.
-
-**Both URLs are already decided for this deployment**, which removes most of the
-problem:
-
-| | |
-|---|---|
-| Frontend | `https://kuyashfarmsmvp.vercel.app` |
-| API | `https://kuyashfarmsmvpapi.onrender.com` |
-
-Render derives the hostname from the service name, and Vercel from the project
-name, so as long as you name them `kuyashfarmsmvpapi` and `kuyashfarmsmvp` both
-are known before either exists. `render.yaml` in the API repo already hardcodes
-the Vercel URL into `FRONTEND_URL`, `CORS_ALLOWED_ORIGINS` and
-`CSRF_TRUSTED_ORIGINS`.
-
-So the order is simply:
-
-```
-1. Deploy the API (its blueprint already knows this frontend's URL).
-2. Confirm https://kuyashfarmsmvpapi.onrender.com/api/v1/health/ returns 200.
-3. Deploy the frontend with NEXT_PUBLIC_API_URL set BEFORE the first build.
-4. Verify in a browser (§8).
-```
-
-If either name is taken and Render or Vercel appends a suffix, the real URL
-differs from the planned one — **check the assigned URL before step 3**, and
-correct `render.yaml` if so.
-
-Step 3 is where this goes wrong. `NEXT_PUBLIC_API_URL` must be present **before
-the first build**, not added afterwards — §5 explains why, and it is the
-difference between a working site and one where every request is blocked by the
-browser before it is sent.
-
-And if you deploy the frontend under a name you did not plan for, the API's
-`CORS_ALLOWED_ORIGINS` will not match it. A CORS rejection happens at the
-browser's preflight, so the request never reaches Django and nothing appears in
-any server log — only the browser console shows it.
-
----
-
-## 3. Import the project
-
-Vercel Dashboard → **Add New** → **Project** → import `kuyashfarm-frontend`.
+Vercel → **Add New** → **Project** → import `dohoudaniel/kuyashfarm-frontend`.
 
 | Setting | Value |
 |---|---|
+| Project name | Staging: `kuyashfarm-staging`. Production: any name; the custom domain is what matters |
 | Framework Preset | Next.js (detected) |
 | Root Directory | `./` |
-| Build Command | default (`next build`) |
-| Output Directory | default |
-| Install Command | default |
-| Node.js Version | 20.x or later |
+| Build / Output / Install Command | defaults (`next build`) |
+| Node.js Version | 22.x, matching CI |
 
-> **Root Directory is `./`, not `frontend/`.** The app used to live in a
-> `frontend/` subdirectory and was flattened to the repository root on
-> 2026-07-28. Any older instruction naming `frontend/` is describing a layout
-> that no longer exists.
+Do **not** click Deploy yet. Set the environment variables first (§4), then:
 
-Do **not** click Deploy yet — set the environment variables first, or the first
-build will fail and bake a broken CSP (§5).
+1. **Settings → Git → Production Branch:** `main` for production, `staging`
+   for the staging project.
+2. **Settings → Domains:** add `kuyashfarm.com` and `www.kuyashfarm.com`
+   (production) or `staging.kuyashfarm.com` (staging), and add the DNS records
+   Vercel shows. Production's canonical address is `https://kuyashfarm.com`,
+   the value of `NEXT_PUBLIC_SITE_URL`, so let `www.` redirect to it.
 
 ---
 
 ## 4. Environment variables
 
-Project → Settings → **Environment Variables**.
+Project → Settings → **Environment Variables**, environment **Production**. In
+the staging project, "Production" means staging: it is the environment its
+`staging` branch builds in.
 
 ### 4.1 Required
 
-| Variable | Value | Environments |
+| Variable | Production project | Staging project |
 |---|---|---|
-| `NEXT_PUBLIC_API_URL` | `https://kuyashfarmsmvpapi.onrender.com/api/v1` | Production, Preview, Development |
-| `NEXT_PUBLIC_SITE_URL` | `https://kuyashfarmsmvp.vercel.app` | Production, Preview, Development |
+| `NEXT_PUBLIC_API_URL` | `https://api.kuyashfarm.com/api/v1` | `https://api.staging.kuyashfarm.com/api/v1` |
+| `NEXT_PUBLIC_SITE_URL` | `https://kuyashfarm.com` | `https://staging.kuyashfarm.com` |
 
 **Both matter in ways that are not obvious:**
 
-`NEXT_PUBLIC_API_URL` — the version prefix `/api/v1` is **included**, and there
+`NEXT_PUBLIC_API_URL`: the version prefix `/api/v1` is **included**, and there
 is **no trailing slash**. Get the prefix wrong and every request 404s. There is
 deliberately no production fallback: `lib/api/client.ts` throws on a production
-build without it rather than silently pointing at `localhost`, because a build
-that quietly targets a machine that is not there is worse than one that refuses.
+build without it ("NEXT_PUBLIC_API_URL is not set") rather than silently
+pointing at `localhost`, and it refuses `0.0.0.0` by name, because that is a
+bind address no browser can connect to.
 
-`NEXT_PUBLIC_SITE_URL` builds absolute Open Graph and Twitter card URLs. Those
-**must** be absolute, because WhatsApp, Facebook and X fetch them from their own
-servers and have no idea what your origin is. Getting it wrong fails silently
-and only off-site: the page renders perfectly and the share card simply does not
-appear — which is invisible in testing and matters a great deal in a market
-where links spread on WhatsApp.
+`NEXT_PUBLIC_SITE_URL` does two jobs:
+
+- It builds absolute Open Graph and Twitter card URLs (`metadataBase` in
+  `app/layout.tsx`, via `lib/site.ts`). Those **must** be absolute, because
+  WhatsApp, Facebook and X fetch them from their own servers. Wrong, it fails
+  silently and only off-site: the share card simply does not appear.
+- **It decides whether search engines may index the build.** Only
+  `https://kuyashfarm.com` or `https://www.kuyashfarm.com`, set explicitly,
+  makes a build indexable. If production is built without it, the real shop
+  tells Google to go away. §9.
 
 ### 4.2 Optional
 
 | Variable | Value | Notes |
 |---|---|---|
-| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Google OAuth client ID | Blank is a working state — the Google button renders nothing at all rather than failing when pressed |
+| `NEXT_PUBLIC_SENTRY_DSN` | The frontend project's DSN | Empty means error tracking is off and nothing is sent anywhere. When set, the CSP's `connect-src` allows its ingest host automatically (`next.config.ts`) |
+| `NEXT_PUBLIC_SENTRY_ENVIRONMENT` | `production` / `staging` | Defaults to `production`, so **set `staging` in the staging project** or its errors are filed as production's |
+| `NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE` | e.g. `0.1` | Defaults to `0.1` |
+| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Google OAuth client ID | Unset is a working state: the Google button renders nothing at all rather than failing when pressed (`components/auth/GoogleSignInButton.tsx`). Leave it unset on staging |
+
+Sentry is configured in `lib/observability/sentry.ts` and initialised by
+`instrumentation.ts` (server) and `instrumentation-client.ts` (browser). It
+sends no personal data (`sendDefaultPii: false`).
+
+`.env.production.example` lists the same variables with their reasoning.
 
 ### 4.3 What must never go here
 
 Everything named `NEXT_PUBLIC_*` is inlined into the JavaScript every visitor
 downloads, **regardless of which component reads it or who that component
-renders for**. There is no such thing as a `NEXT_PUBLIC_` variable that is only
-seen by admins.
+renders for**. There is no such thing as a `NEXT_PUBLIC_` variable that only
+admins see.
 
-So: no service-role key, no `DATABASE_URL`, no Paystack secret key, no SMTP
-credential, no admin path. Those belong in the API's environment.
+So: no service-role key, no `DATABASE_URL`, no Paystack secret key, no Brevo
+key, no SMTP credential, no admin path. Those belong in the API's environment.
 
-`npm run check:bundle` fails the build on secret-shaped values in the client
-bundle. It exists because `NEXT_PUBLIC_ADMIN_URL` once shipped the back-office
-path to every anonymous visitor; the admin path now comes from `/auth/me/` as
-`admin_url` and is `null` for anyone who is not back-office.
+`npm run check:bundle` (run in CI after the build) fails on secret-shaped
+values in the client bundle. It exists because `NEXT_PUBLIC_ADMIN_URL` once
+shipped the back-office path to every anonymous visitor; the admin path now
+comes from `/auth/me/` as `admin_url` and is `null` for anyone who is not
+back-office.
 
 ### 4.4 Never set this one
 
-`NEXT_PRERENDER_OFFLINE` is a CI-only escape hatch that lets prerender fetches
-which supplied an `offlineFallback` render empty instead of failing. In a real
-deployment an unreachable API **should** stop the release — otherwise you ship a
-site with empty category pages and no indication anything went wrong.
+`NEXT_PRERENDER_OFFLINE` is set by CI and by `playwright.config.ts`, which build
+with no API reachable. It never belongs in a real deployment. (Today no code
+reads it: `fetchPublic()` in `lib/api/client.ts` degrades on any failure
+whether or not it is set. Keep it out anyway, so a deployment never depends on
+what the flag might do again.)
 
 ---
 
 ## 5. Why these must be *build-time* variables
 
 `NEXT_PUBLIC_API_URL` is read in `next.config.ts` at build time and used to
-build the Content-Security-Policy — specifically `connect-src` and `img-src`:
+build the Content-Security-Policy, specifically `connect-src` and `img-src`:
 
 ```js
 `connect-src 'self' ${apiOrigin}`
 ```
 
-**If the variable is not present when the build runs, `apiOrigin` falls back to
-`http://localhost:8000` and the deployed site's CSP forbids the browser from
-talking to your API at all.** Every request is blocked before it is sent. The
-page renders perfectly; nothing works; the API log is empty because no request
-was ever made. The only evidence is a CSP violation in the browser console.
+The CSP is baked into the deployment. If the build ran with the wrong value, or
+with an older value than the one now in the dashboard, the deployed site's CSP
+forbids the browser from talking to the API it is meant to use. Every request
+is blocked before it is sent. The page renders; nothing works; the API log is
+empty because no request was ever made. The only evidence is a CSP violation in
+the browser console.
 
-Vercel exposes environment variables to the build by default, so this works if
-you set them before deploying. It breaks if you add them after a first failed
-deploy and do not **rebuild** — a redeploy from cache will not pick them up. Use
-Deployments → ⋯ → **Redeploy**, with "Use existing Build Cache" **unchecked**.
+Vercel exposes environment variables to the build, so this works if you set
+them before deploying. After changing one, **rebuild**: Deployments → ⋯ →
+**Redeploy**, with "Use existing Build Cache" **unchecked**. Changing the value
+in the dashboard alone does nothing to the deployment already serving.
 
 The same build-time read decides `upgrade-insecure-requests`, which is emitted
-only when the API URL is HTTPS. Render gives you HTTPS, so this is correct
-automatically — but it is why pointing a production build at an `http://` API
-turns every request into an upgraded one aimed at a dead port.
+only when the API URL is HTTPS. Both of our APIs are HTTPS, so this is correct
+automatically; it is why pointing a production build at an `http://` API would
+turn every request into an upgraded one aimed at a dead port.
+
+`NEXT_PUBLIC_SITE_URL` is baked in the same way, along with the indexing
+decision (§9) and the Sentry settings.
 
 ---
 
@@ -206,28 +207,29 @@ turns every request into an upgraded one aimed at a dead port.
 
 ### 6.1 Run the checks locally first
 
-Vercel's build runs `next build` and nothing else — no linting, no tests, no
-type-check beyond what the build itself does. Run the full set before pushing:
+Vercel's build runs `next build` and nothing else: no linting, no tests. CI
+(`.github/workflows/ci.yml`) runs the full set on every pull request and on
+pushes to `main`; to run it yourself:
 
 ```bash
 npm ci
 npx tsc --noEmit
-npm run lint          # 0 errors, 0 warnings
-npm test              # vitest
-npm run build         # needs the API reachable — see §12
+npx eslint .
+npm test              # vitest; on Node >= 25 prefix NODE_OPTIONS=--no-experimental-webstorage
+NEXT_PUBLIC_API_URL=https://api.staging.kuyashfarm.com/api/v1 npm run build
 npm run check:bundle  # after a build: no secrets in the client JS
 ```
 
 ### 6.2 Deploy
 
-Push to your production branch, or click Deploy. Watch the build log for
-`Compiled successfully` and the route table.
+Push to the project's Production Branch (`main` or `staging`), or click Deploy.
+Watch the build log for `Compiled successfully` and the route table, and for
+any `[api] … unavailable … rendering without it` warnings (§12).
 
 ### 6.3 What "ƒ" and "○" mean in that table
 
-- `○ (Static)` — prerendered at build time. `/categories` is one of these,
-  which is why the build needs the API.
-- `ƒ (Dynamic)` — rendered per request.
+- `○ (Static)`: prerendered at build time. `/categories` is one of these.
+- `ƒ (Dynamic)`: rendered per request.
 
 If a route you expect to be static shows as dynamic, something in it read a
 request-time value.
@@ -236,171 +238,150 @@ request-time value.
 
 ## 7. Confirm the API is pointed at this frontend
 
-If you deployed the API with [`render.yaml`](../kuyashfarm-backend/render.yaml),
-all five of these are **already set** — the blueprint hardcodes this frontend's
-URL. This section is the check, not the work.
+The API needs to know the site's origin, or the browser blocks every request
+and email links point nowhere. These live on the API side:
 
-Render → `kuyashfarmsmvpapi` → Environment. Confirm:
+| | Production (VPS, `/etc/kuyash/production.env`) | Staging (Render, set by `render.yaml`) |
+|---|---|---|
+| `FRONTEND_URL` | `https://kuyashfarm.com` | `https://staging.kuyashfarm.com` |
+| `CORS_ALLOWED_ORIGINS` | `https://kuyashfarm.com,https://www.kuyashfarm.com` | `https://staging.kuyashfarm.com` |
+| `CSRF_TRUSTED_ORIGINS` | same as CORS | same as CORS |
+| `REFRESH_COOKIE_SAMESITE` | `Lax` | `Lax` |
+| `REFRESH_COOKIE_SECURE` | `True` | `True` |
 
-```
-FRONTEND_URL=https://kuyashfarmsmvp.vercel.app
-CORS_ALLOWED_ORIGINS=https://kuyashfarmsmvp.vercel.app
-CSRF_TRUSTED_ORIGINS=https://kuyashfarmsmvp.vercel.app
-REFRESH_COOKIE_SAMESITE=None
-REFRESH_COOKIE_SECURE=True
-```
+Scheme included, **no trailing slash**. Staging's values are written as
+`value:` in the backend's `render.yaml`, so change them in that file, not in
+the Render dashboard, which a blueprint sync would revert. The backend guide §6
+explains all three mechanisms.
 
-Scheme included, **no trailing slash**.
-
-The last two are the ones that bite. Vercel and Render are on **different
-registrable domains** (`vercel.app` vs `onrender.com`), which makes every
-request between them cross-site, and a `SameSite=Lax` cookie is never sent
-cross-site. Without them, sign-in appears to work and then every session dies on
-the next page load — while CORS looks perfectly correct throughout, because they
-are separate mechanisms answering separate questions. The backend guide §12 has
-the full explanation.
-
-If the frontend ended up on a different URL than planned, edit `render.yaml` in
-the API repo and push — values written as `value:` there are owned by the file,
-so a dashboard edit would be reverted on the next blueprint sync.
-
-Confirm from the command line before moving on:
+A CORS rejection happens at the browser's preflight, so the request never
+reaches Django and nothing appears in any server log; only the browser console
+shows it. Confirm from the command line before moving on:
 
 ```bash
-curl -s -I -X OPTIONS https://kuyashfarmsmvpapi.onrender.com/api/v1/products/ \
-  -H "Origin: https://kuyashfarmsmvp.vercel.app" \
+SITE=https://staging.kuyashfarm.com
+API=https://api.staging.kuyashfarm.com/api/v1
+
+curl -s -I -X OPTIONS $API/products/ \
+  -H "Origin: $SITE" \
   -H "Access-Control-Request-Method: GET" \
   -H "Access-Control-Request-Headers: x-cart-session,idempotency-key"
 ```
 
-You want `Access-Control-Allow-Origin` naming your Vercel URL, and both
-requested headers echoed back in `Access-Control-Allow-Headers`.
+You want `Access-Control-Allow-Origin` naming the site, and both requested
+headers echoed back in `Access-Control-Allow-Headers`.
 
 ---
 
-## 8. Verify — the checks only a browser can make
+## 8. Verify: the checks only a browser can make
 
-Automated checks pass on plenty of broken deployments. These are the ones that
-catch what they miss. **All of them need real DevTools; curl cannot see any of
-them.**
+Automated checks pass on plenty of broken deployments. **These need real
+DevTools; curl cannot see any of them.** On staging, `npm run test:e2e:staging`
+automates most of this list (Appendix A); the runbook's §9 is the full manual
+smoke test, in Chrome and in real Safari.
 
 ### 8.1 The console must be clean
 
 Open the site with DevTools on the **Console** tab.
 
-A CSP violation here is the §5 failure. It is worth knowing what a *partial*
-CSP failure looks like: if `script-src` were wrong, the App Router's inline RSC
-payload would be blocked, React would fail to hydrate with **error #412**, and
-the page would paint correctly while every button on it did nothing. A page that
-looks perfect is not evidence.
+A CSP violation here is the §5 failure. A *partial* CSP failure looks like
+this: if `script-src` were wrong, the App Router's inline RSC payload would be
+blocked, React would fail to hydrate with **error #412**, and the page would
+paint correctly while every button on it did nothing. A page that looks perfect
+is not evidence.
 
-### 8.2 Sign in, then reload
+### 8.2 Sign in, then reload, then open a second tab
 
 The single most important check. If you are signed out by the reload, go back
-to §7 — the refresh cookie is not being sent.
+to §7: the refresh cookie is not being sent.
 
-Then **Application → Cookies** and confirm `refresh_token` is `HttpOnly`,
-`Secure`, `SameSite=None`.
+Then **Application → Cookies** (on the API's domain) and confirm
+`refresh_token` is `HttpOnly`, `Secure`, `SameSite=Lax`.
 
 ### 8.3 Add to basket while signed out
 
 This exercises the `X-Cart-Session` header, which must be in the API's
 `CORS_ALLOW_HEADERS`. If it is missing, the browser's preflight fails and no
-guest can add anything to a basket — and because a preflight failure is a
-*network* error rather than an API error, nothing is logged anywhere. Only the
-console shows it.
+guest can add anything to a basket, and because a preflight failure is a
+*network* error, nothing is logged anywhere.
 
 ### 8.4 Register, and read the email
 
-Confirm it arrives, and that the verification link points at your Vercel domain
-rather than `localhost:3000`. That single check covers `FRONTEND_URL` and — on
-the free tier — whether Celery tasks are actually executing at all.
+Confirm it arrives, and that the verification link points at this site rather
+than `localhost:3000`. That covers `FRONTEND_URL` and whether the API's Celery
+worker is running.
 
 ### 8.5 Check the network tab once
 
-Filter to Fetch/XHR and confirm requests go to your Render domain over HTTPS,
-and that responses carry the `{success, message, data, errors}` envelope.
-
-### 8.6 Confirm the back office is not indexable
-
-```bash
-curl -sI https://kuyashfarmsmvp.vercel.app/admin | grep -i x-robots-tag
-# X-Robots-Tag: noindex, nofollow
-```
+Filter to Fetch/XHR and confirm requests go to the right API over HTTPS, and
+that responses carry the `{success, message, data, errors}` envelope.
 
 ---
 
-## 9. A custom domain
+## 9. Search engines: only production is indexable
 
-Worth doing early — it is the cheapest fix for the cookie problem in §7.
+`lib/site.ts` (`isIndexable`) allows indexing only when the build's
+`NEXT_PUBLIC_SITE_URL` is exactly `https://kuyashfarm.com` or
+`https://www.kuyashfarm.com`. Every other build (staging, previews, local
+builds, the old MVP project, and **a production build missing the variable**)
+serves:
 
-1. Vercel → Settings → Domains → add `kuyashfarms.com`, follow the DNS steps.
-2. Point `api.kuyashfarms.com` at the Render service (Render → Settings →
-   Custom Domains).
-3. Update, on Render:
-   ```
-   DJANGO_ALLOWED_HOSTS=api.kuyashfarms.com
-   FRONTEND_URL=https://kuyashfarms.com
-   CORS_ALLOWED_ORIGINS=https://kuyashfarms.com,https://www.kuyashfarms.com
-   CSRF_TRUSTED_ORIGINS=https://kuyashfarms.com,https://www.kuyashfarms.com
-   REFRESH_COOKIE_SAMESITE=Lax
-   ```
-4. Update, on Vercel, then **rebuild without cache** (§5):
-   ```
-   NEXT_PUBLIC_API_URL=https://api.kuyashfarms.com/api/v1
-   NEXT_PUBLIC_SITE_URL=https://kuyashfarms.com
-   ```
+- a `robots.txt` that disallows everything and names no sitemap (`app/robots.ts`);
+- `X-Robots-Tag: noindex, nofollow` on every response (`next.config.ts`);
+- `noindex, nofollow` page metadata (`app/layout.tsx`).
 
-`SameSite=Lax` becomes correct at step 3 because `kuyashfarms.com` and
-`api.kuyashfarms.com` share a registrable domain — they are same-site. That is
-strictly better than `None`: the cookie stops depending on third-party-cookie
-policy, which browsers keep tightening.
+It fails safe on purpose: a missing variable costs a deploy's search traffic,
+where the opposite default would let a copy of the shop, with a checkout
+pointing at a non-production API, be listed beside the real one.
+`tests/staging-noindex.test.ts` pins it.
 
-Do steps 3 and 4 together. In between, the deployment is inconsistent and
-sign-in will not work.
+Check after every production deploy:
+
+```bash
+curl -s https://kuyashfarm.com/robots.txt          # Allow: /  and a Sitemap: line
+curl -sI https://kuyashfarm.com | grep -i x-robots-tag   # nothing
+curl -sI https://kuyashfarm.com/admin | grep -i x-robots-tag
+# X-Robots-Tag: noindex, nofollow   (the back office is never indexable)
+```
+
+On staging, all three should say noindex or `Disallow: /`.
 
 ---
 
 ## 10. Preview deployments will not be able to sign in
 
-Vercel gives every preview deployment a unique URL
-(`kuyashfarmsmvp-git-somebranch-you.vercel.app`). The API's `CORS_ALLOWED_ORIGINS`
-is an explicit allow-list, so those origins are not on it, and cannot be — you
-cannot list a URL that does not exist yet.
+Vercel gives every preview deployment its own URL. The API's
+`CORS_ALLOWED_ORIGINS` is an explicit allow-list, so those origins are not on
+it, and cannot be: you cannot list a URL that does not exist yet.
 
-So on a preview: anything public renders, and anything needing the API fails.
+So on a preview, anything public that was prerendered renders, and anything
+needing the API from the browser fails.
 
 This is the correct trade. The alternative is a wildcard CORS origin on an API
 that sets `CORS_ALLOW_CREDENTIALS = True`, which would let any subdomain of
-`vercel.app` — including someone else's project — make credentialed requests to
-your API.
-
-If you need a working shared environment, deploy a second Render service as
-staging with its own fixed frontend URL, and put that URL in its
-`CORS_ALLOWED_ORIGINS`. Bear in mind on the free tier that a second service
-roughly doubles your instance-hour usage and adds a second claim on the
-database connection budget.
+`vercel.app`, including someone else's project, make credentialed requests to
+the API. A working shared environment is what the staging project is for.
 
 ---
 
 ## 11. Images
 
-`next.config.ts` allows images from three sources: the API host (derived from
-`NEXT_PUBLIC_API_URL`), `*.supabase.co`, and `images.unsplash.com`.
+`next.config.ts` allows `next/image` to load from two remote sources: the API
+host (derived from `NEXT_PUBLIC_API_URL`) and `*.supabase.co`. Uploaded product
+photographs come back as Supabase Storage URLs or from the API, so both are
+covered.
 
-In production, uploaded photographs come back as absolute Supabase Storage URLs,
-so they are covered by the `*.supabase.co` pattern. Nothing extra is needed.
+Everything else is served from this origin. The marketing photographs are
+stock images stored as WebP in `public/images/stock/`; `MANIFEST.json` beside
+them records each file's Unsplash source, for licensing and for swapping in
+owned photography. `images.unsplash.com` was removed from the config on
+purpose: a hotlink added later would work nowhere, instead of working in
+development and hanging in production.
 
-Two things to know:
-
-- **`dangerouslyAllowLocalIP` is on only outside production.** It is keyed to
-  `NODE_ENV`, which Vercel sets to `production` for you. It exists because Next
-  16 refuses to optimise images on private addresses — correct as an SSRF
-  defence, and wrong for local development where the API is on `localhost`.
-- **The Unsplash images are placeholders of somebody else's farm.** Around
-  thirty of them, hotlinked. Replace them with owned photography before this is
-  a commercial site; the pattern stays in the config until then because removing
-  it first would break every marketing section at once.
+`dangerouslyAllowLocalIP` is on only outside production. It is keyed to
+`NODE_ENV`, which `next build` sets to `production`. It exists because Next 16
+refuses to optimise images on private addresses: correct as an SSRF defence,
+and wrong for local development where the API is on `localhost`.
 
 ---
 
@@ -408,183 +389,163 @@ Two things to know:
 
 | Symptom | Cause |
 |---|---|
-| Build fails with `TypeError: fetch failed` and `ENOTFOUND` on `/categories` | The API is unreachable from the build. See below. |
-| Site loads, every API call blocked, console shows CSP violations | `NEXT_PUBLIC_API_URL` was missing or wrong **at build time**. Fix it, then redeploy **without** the build cache (§5). |
+| Build fails with `NEXT_PUBLIC_API_URL is not set` | The variable is missing for the environment being built. §4.1. |
+| Site loads, every API call blocked, console shows CSP violations | `NEXT_PUBLIC_API_URL` was wrong **at build time**. Fix it, then redeploy **without** the build cache (§5). |
 | Site loads, API calls fail as network errors, API log is empty | CORS. The request never reached Django. §7. |
-| Sign-in works, reload signs you out | `REFRESH_COOKIE_SAMESITE`. §7. |
+| Sign-in works, reload signs you out | The refresh cookie is not sent: check `REFRESH_COOKIE_SAMESITE`/`_SECURE` and that site and API are both on `kuyashfarm.com`. §7. |
 | Guests cannot add to basket | `X-Cart-Session` missing from `CORS_ALLOW_HEADERS`. §8.3. |
 | Page paints but nothing is clickable | React did not hydrate. Check the console for CSP error #412. §8.1. |
+| Production does not appear in Google; `robots.txt` says `Disallow: /` | `NEXT_PUBLIC_SITE_URL` missing or not exactly `https://kuyashfarm.com`. §9. |
 | Share previews show no image | `NEXT_PUBLIC_SITE_URL` wrong or missing. Only reproducible off-site. |
+| Shop or academy empty, with a banner saying live data is unavailable | The API was unreachable at build time or is now. See below. |
 | Images 404 or 400 | Host not in `images.remotePatterns`. §11. |
-| Everything works on production, nothing works on a preview URL | Expected. §10. |
-| Build succeeds locally, fails on Vercel | Usually a case-sensitivity difference — macOS is case-insensitive, Vercel's builders are not. Check your import paths. |
+| Everything works on the site, nothing works on a preview URL | Expected. §10. |
+| Build succeeds locally, fails on Vercel | Usually case sensitivity: macOS is case-insensitive, Vercel's builders are not. Check import paths. |
 
-### The build genuinely does need the API
+### A build with the API down does not fail
 
-This was tested for this guide, with the API stopped:
+Public list fetches (categories, products, academy programmes and classes,
+blog, store settings) go through `fetchPublic()` with an `offlineFallback`. Any
+failure (connection error, timeout after 8 seconds, non-2xx, or a body that is
+not the envelope) renders the fallback instead and logs
+`[api] <url> unavailable (<reason>) — rendering without it.` The root layout
+asks `/health/` separately and shows `ApiStatusBanner` when the API is down.
+The academy class pages' `generateStaticParams` returns `[]` on failure and
+renders those routes on demand.
 
-```
-Error occurred prerendering page "/categories".
-TypeError: fetch failed
-    at async lib/api/client.ts:463:16
-    at async app/categories/page.tsx:24:22
-  [cause]: Error: getaddrinfo ENOTFOUND api.example.invalid
-Export encountered an error on /categories/page: /categories, exiting the build.
-```
-
-`/categories` is prerendered with a 60-second revalidate, and its fetch has no
-offline fallback. So: **start the API before you build.** On the free tier, if
-the API has spun down, the cold start may be slower than the fetch's patience —
-hit `/api/v1/health/` once and wait for a 200 before triggering the build.
-
-Two other routes fetch at build time and are *not* a problem: the root layout's
-`/config/` call supplies an `offlineFallback` and is wrapped in a try/catch, and
-the academy class pages' `generateStaticParams` returns `[]` on failure and
-renders those routes on demand instead.
+So the build succeeds and ships, but `/categories` (revalidated every 300
+seconds) goes out empty until the next revalidation reaches a live API. Check
+the API's `/health/` returns 200 before triggering a deploy, and read the build
+log for those warnings.
 
 ---
 
-## 13. What to do next
+## 13. Retiring the old MVP project
 
-- **Add the custom domain** (§9). It removes the `SameSite=None` dependency.
-- **Turn on Vercel Analytics** if you want traffic figures. Note that the back
-  office already has its own analytics at `/admin/analytics`, computed from the
-  database — those are business figures, not traffic.
-- **Replace the Unsplash placeholders** (§11).
-- **Run the end-to-end suite against staging.** `npm run test:e2e` serves on
-  port 3100, so that origin must be in the API's `CORS_ALLOWED_ORIGINS` and the
-  login throttle raised via `THROTTLE_LOGIN` — otherwise the suite trips the
-  rate limiter mid-run and the failures look like product bugs.
-- **Check `SOCIAL_LINKS`** in `lib/constants.ts`. It is empty, so the footer
-  renders no social icons.
-- **Have someone read the legal pages.** `/privacy`, `/terms` and `/cookies`
-  exist and are generic.
+Before the `kuyashfarm.com` setup, this repository was deployed as a Vercel
+project called `kuyashfarmsmvp` (`kuyashfarmsmvp.vercel.app`) against a Render
+API called `kuyashfarmsmvpapi` (`kuyashfarmsmvpapi.onrender.com`). Neither is
+part of the deployment any more:
+
+- The Render service `kuyashfarmsmvpapi` is suspended.
+- The Vercel project `kuyashfarmsmvp` is still connected to this repository
+  and still builds every push to `main`, against the suspended API, so its
+  shop and sign-in cannot work. Since `2ea4e5d` its builds are noindex (§9),
+  because it does not set `NEXT_PUBLIC_SITE_URL` to production's.
+
+To retire them (owner):
+
+1. Vercel → `kuyashfarmsmvp` → Settings → **Delete Project**. This also stops
+   it recreating the `Preview` and `Production` deployment environments on the
+   GitHub repository; delete those afterwards (GitHub → Settings →
+   Environments).
+2. Render → `kuyashfarmsmvpapi` → Settings → **Delete Web Service**.
+
+Any instruction that names `kuyashfarmsmvp`, `onrender.com` for production,
+`kuyashfarms.com` (with an s) or `REFRESH_COOKIE_SAMESITE=None` describes that
+old setup.
 
 ---
 
-## Appendix A: every command, in order
+## Appendix A: commands
 
-Vercel is mostly a dashboard, but everything can be done from the CLI and the
-local checks are not optional — Vercel's build runs `next build` and nothing
-else. No linting, no tests.
+### The staging smoke test
 
-### Local, before you deploy
+`npm run test:e2e:staging` (`playwright.staging.config.ts`,
+`e2e/staging/smoke.spec.ts`) drives the **deployed** staging site in Chromium
+and WebKit. It starts no server. It checks API health and the CORS preflight
+for the site's real origin, that the build's CSP names the staging API with no
+CSP errors, that search engines are kept out, that a guest basket survives
+signing in and the session survives a reload and a second tab, and that a card
+checkout reaches Paystack.
 
 ```bash
-cd kuyashfarm-frontend
-npm ci
-
-npx tsc --noEmit         # must be silent
-npm run lint             # 0 errors, 0 warnings
-npm test                 # vitest
-
-# The build needs the API reachable. Wake it first if it has spun down —
-# a free Render service takes tens of seconds to come back.
-curl -s https://kuyashfarmsmvpapi.onrender.com/api/v1/health/ | python -m json.tool
-
-NEXT_PUBLIC_API_URL=https://kuyashfarmsmvpapi.onrender.com/api/v1 \
-NEXT_PUBLIC_SITE_URL=https://kuyashfarmsmvp.vercel.app \
-  npm run build
-
-npm run check:bundle     # after a build: no secrets in the client JS
+STAGING_CUSTOMER_EMAIL=… STAGING_CUSTOMER_PASSWORD=… npm run test:e2e:staging
 ```
 
-### Deploy: the dashboard route
+| Variable | Default |
+|---|---|
+| `STAGING_URL` | `https://staging.kuyashfarm.com` |
+| `STAGING_API_URL` | `https://api.staging.kuyashfarm.com/api/v1` |
+| `STAGING_CUSTOMER_EMAIL`, `STAGING_CUSTOMER_PASSWORD` | none: one customer account created and verified by hand on staging |
 
-**Add New → Project → import `kuyashfarm-frontend`.** Set Root Directory to
-`./`, add the two environment variables from §4.1 to **all three** environments
-(Production, Preview, Development) — *before* clicking Deploy — then deploy.
+It **refuses to run against a production host** (`kuyashfarm.com`,
+`www.kuyashfarm.com`, `api.kuyashfarm.com`), because every run places a real,
+unpaid card order. Never use `seed_e2e` accounts on staging: that command's
+admin password is published in the backend repository. Completing the payment
+on Paystack's page stays a manual step (runbook §9). The default
+`npm run test:e2e` ignores `e2e/staging/`.
 
-### Deploy: the CLI route
+### Vercel CLI, if you prefer it to the dashboard
 
 ```bash
 npm i -g vercel
 vercel login
-
-# Link this directory to a Vercel project. Name it `kuyashfarmsmvp` so the
-# domain comes out as kuyashfarmsmvp.vercel.app.
-vercel link
-
-# Environment variables. Add each to every environment it is needed in;
-# `vercel env add` prompts for the value and the target.
-vercel env add NEXT_PUBLIC_API_URL production      # https://kuyashfarmsmvpapi.onrender.com/api/v1
-vercel env add NEXT_PUBLIC_API_URL preview
-vercel env add NEXT_PUBLIC_API_URL development
-vercel env add NEXT_PUBLIC_SITE_URL production     # https://kuyashfarmsmvp.vercel.app
-vercel env add NEXT_PUBLIC_SITE_URL preview
-vercel env add NEXT_PUBLIC_SITE_URL development
-
-vercel env ls                                      # confirm before building
-
-vercel --prod                                      # build and deploy to production
+vercel link                                         # pick the project (production or kuyashfarm-staging)
+vercel env add NEXT_PUBLIC_API_URL production       # prompts for the value
+vercel env add NEXT_PUBLIC_SITE_URL production
+vercel env ls                                       # confirm before building
+vercel --prod --force                               # build and deploy WITHOUT the build cache
+vercel ls                                           # deployments
+vercel logs <deployment-url>                        # build and function logs
+vercel rollback <deployment-url>                    # promote a previous deployment
 ```
-
-### Everyday CLI
-
-```bash
-vercel ls                          # deployments
-vercel logs <deployment-url>       # build and function logs
-vercel env pull .env.local         # bring the configured values down locally
-vercel --prod --force              # redeploy WITHOUT the build cache — see below
-vercel rollback <deployment-url>   # promote a previous deployment
-vercel domains add kuyashfarms.com # custom domain (§9)
-```
-
-> **`--force` matters more here than usual.** `NEXT_PUBLIC_API_URL` is read at
-> *build* time and baked into the Content-Security-Policy. If you add or change
-> it after a build, a cached redeploy keeps the old value and the site's CSP
-> keeps blocking your API. From the dashboard the equivalent is
-> Deployments → ⋯ → Redeploy with **"Use existing Build Cache" unchecked**.
 
 ### Verify the live site
 
 ```bash
-SITE=https://kuyashfarmsmvp.vercel.app
+SITE=https://kuyashfarm.com            # or https://staging.kuyashfarm.com
 
-# The back office must not be indexable
-curl -sI $SITE/admin | grep -i x-robots-tag        # X-Robots-Tag: noindex, nofollow
-
-# The CSP must name the real API, not localhost. If you see localhost here,
-# the build did not have NEXT_PUBLIC_API_URL — rebuild with --force.
+# The CSP must name the real API, not localhost. If it does not, the build
+# had the wrong NEXT_PUBLIC_API_URL: rebuild without cache.
 curl -sI $SITE | grep -i content-security-policy | tr ';' '\n' | grep connect-src
+
+# Indexing: production allows it, everything else refuses (§9).
+curl -s $SITE/robots.txt
+curl -sI $SITE | grep -i x-robots-tag
+
+# The back office is never indexable.
+curl -sI $SITE/admin | grep -i x-robots-tag        # X-Robots-Tag: noindex, nofollow
 ```
 
-Everything else worth checking needs a real browser — §8.
+Everything else worth checking needs a real browser: §8.
 
 ---
 
 ## Appendix B: the deployment checklist
 
 ```
-Before importing
-  [ ] API is live and /api/v1/health/ returns schema_correct: true
-  [ ] npx tsc --noEmit clean
-  [ ] npm run lint clean
-  [ ] npm test passing
-  [ ] npm run build succeeds against the live API
-  [ ] npm run check:bundle clean
+Before the first deploy
+  [ ] API is live: <API>/health/ returns 200
+  [ ] npx tsc --noEmit, npx eslint ., npm test clean (CI green)
+  [ ] npm run build and npm run check:bundle clean
 
-Vercel
-  [ ] Project imported, Root Directory = ./
+Vercel project
+  [ ] Production project for kuyashfarm.com, or kuyashfarm-staging for staging
+  [ ] Root Directory = ./, Node 22.x
+  [ ] Production Branch = main (production) / staging (staging)
   [ ] NEXT_PUBLIC_API_URL set (with /api/v1, no trailing slash) BEFORE first build
-  [ ] NEXT_PUBLIC_SITE_URL set
+  [ ] NEXT_PUBLIC_SITE_URL set: exactly https://kuyashfarm.com on production
+  [ ] NEXT_PUBLIC_SENTRY_ENVIRONMENT=staging on the staging project
   [ ] No secrets in any NEXT_PUBLIC_* variable
   [ ] NEXT_PRERENDER_OFFLINE not set
+  [ ] Domain(s) added and DNS records in place
   [ ] Deployed
 
-Back on Render
-  [ ] FRONTEND_URL = Vercel URL
-  [ ] CORS_ALLOWED_ORIGINS = Vercel URL
-  [ ] CSRF_TRUSTED_ORIGINS = Vercel URL
-  [ ] REFRESH_COOKIE_SAMESITE=None
-  [ ] REFRESH_COOKIE_SECURE=True
-  [ ] Redeployed
+API side
+  [ ] FRONTEND_URL, CORS_ALLOWED_ORIGINS, CSRF_TRUSTED_ORIGINS name this site
+  [ ] REFRESH_COOKIE_SAMESITE=Lax, REFRESH_COOKIE_SECURE=True
 
-In a browser
+After deploying
   [ ] Console free of CSP violations
-  [ ] Signed in, reloaded, still signed in
-  [ ] refresh_token cookie is HttpOnly + Secure + SameSite=None
+  [ ] Signed in, reloaded, opened a second tab: still signed in
+  [ ] refresh_token cookie is HttpOnly + Secure + SameSite=Lax
   [ ] Guest can add to basket
-  [ ] Registration email arrives, link points at the Vercel domain
+  [ ] Registration email arrives, link points at this site
+  [ ] robots.txt / X-Robots-Tag as §9 expects for this environment
   [ ] /admin returns X-Robots-Tag: noindex
+  [ ] Staging only: npm run test:e2e:staging passes
+
+Once
+  [ ] Old kuyashfarmsmvp Vercel project and kuyashfarmsmvpapi Render service deleted (§13)
 ```

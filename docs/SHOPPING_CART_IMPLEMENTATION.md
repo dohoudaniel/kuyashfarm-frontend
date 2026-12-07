@@ -2,124 +2,178 @@
 
 How the basket works, and why almost none of it happens in the browser.
 
-> **Rewritten 2026-07-28.** The previous version described a cart held entirely
-> in `localStorage`, with prices and totals computed client-side. That is gone.
-> The cart now lives on the server; the browser keeps a cache so the badge
-> paints instantly, and nothing else.
+> Checked against the code on 2026-12-07. The design prototype kept the cart
+> and orders in `localStorage` and priced them in the browser. That is gone;
+> `tests/no-fake-flows.test.ts` fails if business data goes back into
+> `localStorage` or a card-number form appears.
 
 ## Why the server holds the cart
 
-A cart that lives in the browser can be edited by whoever owns the browser.
-Prices, quantities and totals computed client-side are suggestions, not facts —
-and the only thing standing between a shopper and a ₦1 order is code they
-control. It also loses the basket when someone switches device.
-
-So: quantities, availability, prices and totals are all decided server-side, and
-the client renders what it is told.
+A cart that lives in the browser can be edited by whoever owns the browser,
+and prices computed there are suggestions, not facts. It also cannot be
+reserved against stock or follow the customer to another device. So
+quantities, availability, prices and totals are all decided by the API, and
+the frontend renders what it is told.
 
 ## The pieces
 
 | File | Role |
 |---|---|
-| `lib/store/useCartStore.ts` | zustand store; a **cache** of the server cart |
-| `lib/api/cart.ts` | every cart and checkout call |
-| `app/checkout/CheckoutClient.tsx` | quote-driven checkout |
-| `app/checkout/confirm/` | where Paystack returns the customer |
+| `lib/api/cart.ts` | every cart and checkout call, and the guest basket handle |
+| `lib/store/useCartStore.ts` | zustand store holding the last cart the API returned; not persisted |
+| `lib/context/AuthContext.tsx` | merges the guest basket into the account on sign-in |
+| `components/layout/Navbar.tsx` | loads the cart, and reloads it when `isAuthenticated` changes |
+| `components/cart/CartDrawer.tsx`, `CartButton.tsx` | the basket UI (there is no `/cart` page) |
+| `app/checkout/CheckoutClient.tsx` | quote-driven checkout at `/checkout` |
+| `app/checkout/confirm/ConfirmClient.tsx` | `/checkout/confirm`, where Paystack sends the customer back |
+| `lib/api/guest-order.ts` | remembers a guest's order across the Paystack round-trip |
 
-`kuyash-cart-storage` in `localStorage` exists only so the item-count badge does
-not flicker on first paint. It is refreshed from the API and is never the source
-of truth. If it disagrees with the server, the server wins.
+The store is a cache in memory only. Every mutation round-trips to the API and
+the response replaces local state.
 
-**The cart is loaded once per session, not once per page.** `Navbar` calls
-`load()` from an effect, and `Navbar` lives in the root layout via
-`SiteChrome` — so it does not remount as the customer browses. It used to be
-imported by twenty-four individual pages, which meant a cart request on *every
-page view*. If you find yourself adding `<Navbar />` to a page, that is the bug
-coming back.
+The cart is loaded by `Navbar`, which is mounted once in the root layout by
+`SiteChrome`. A page that rendered its own `<Navbar />` would add a cart
+request to every page view, which is one reason pages must not.
 
-**Cart lines carry a product image.** The API sends `image` on each line: an
-absolute URL, because the frontend is a different origin and a relative path
-would resolve against the Next server and 404 with nothing in the API log. A
-line without a photograph falls back to a basket glyph. It used to fall back to
-`create-next-app`'s grey document icon — for every line, unconditionally,
-because the API sent no image at all.
+## Guest baskets and sign-in
+
+An anonymous basket is identified by a random UUID kept in `localStorage`
+under `kuyash_cart_session` and sent as the `X-Cart-Session` header. It is an
+opaque handle, not business data; the basket itself lives on the server. The
+API client also sends it on other requests, so the server can rate-limit per
+browser rather than per IP address (many Nigerian mobile users share one
+public IP).
+
+When someone signs in (password, Google, two-factor completion, or email
+verification) and when a session is restored on page load, `AuthContext`
+calls `POST /cart/merge/` with that handle and then deletes it. The server adds
+the guest quantities to the account's basket, capped at what is available,
+and drops lines with nothing left.
+
+Order matters here, and has caused three bugs:
+
+1. The merge must finish **before** `isAuthenticated` turns true. `Navbar`
+   reloads the cart when that flag changes; if it reloaded first, it fetched
+   the pre-merge basket and the customer saw an empty cart.
+2. Only the newest `load()` may write. A counter in `useCartStore` discards
+   older responses.
+3. A cart mutation that lands supersedes any `load()` already in flight, so a
+   slow load cannot paint the pre-add basket over an add.
+
+`reset()` on sign-out also invalidates in-flight loads, so the previous
+person's basket cannot reappear for whoever sits down next. All of this is
+pinned by `tests/cart-sign-in.test.tsx`.
 
 ## Endpoints
 
+Paths are relative to the API base (`/api/v1`). Cart endpoints accept
+anonymous callers; the basket is the signed-in user's, or the one named by
+`X-Cart-Session`.
+
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/cart/` | current cart |
-| POST | `/cart/items/` | add — quantity clamped to real availability |
-| PATCH | `/cart/items/{id}/` | change quantity |
-| DELETE | `/cart/items/{id}/` | remove |
-| POST | `/cart/merge/` | fold a guest cart into an account on sign-in |
-| POST | `/checkout/quote/` | totals: subtotal, shipping, tax, discount, grand total |
-| POST | `/checkout/` | place the order; accepts `Idempotency-Key` |
+| GET | `/cart/` | current basket |
+| DELETE | `/cart/` | empty it |
+| POST | `/cart/items/` | add by `product_slug`; refused with 400 if the total would exceed what is available |
+| PATCH | `/cart/items/{id}/` | change quantity; 0 removes the line; same availability check |
+| DELETE | `/cart/items/{id}/` | remove a line |
+| POST | `/cart/merge/` | signed in only; fold the guest basket into the account |
+| POST | `/checkout/quote/` | totals for the basket and a delivery state |
+| POST | `/checkout/orders/` | place the order; honours `Idempotency-Key` |
+| POST | `/payments/paystack/{order_number}/initialize/` | start a Paystack payment |
+| GET | `/payments/{reference}/verify/` | check a payment after the redirect |
+| GET | `/config/` | store settings, including whether cash on delivery is offered |
 
-An anonymous cart is keyed by a session id; signing in merges it into the
-account rather than discarding it.
+Each cart line carries an `image` URL from the API (a signed URL to the
+product's primary photo), or nothing, in which case the UI shows a placeholder.
 
 ## Stock
 
-Availability is checked when an item is added and **again** at checkout. Stock
-moves through an append-only `StockMovement` ledger with reserve-then-commit, so
-two people racing for the last unit cannot both get it — the loser is told
-before they pay, not after.
+Adding to the basket checks availability but reserves nothing, because
+holding stock for browsing baskets would starve the shop. Placing an order
+reserves every line in one transaction: if any line cannot be met, no order is
+created and nothing is held. Stock is deducted only when payment is confirmed,
+and every change is recorded in an append-only ledger. A Celery Beat task
+releases reservations on orders left unpaid past the store's reservation
+window (`SiteSetting.reservation_minutes`); starting a payment extends the
+hold.
 
-The public product endpoint reports `available_stock` capped at the low-stock
-threshold. That is enough to clamp a quantity field sensibly, and checkout does
-not rely on it, so the cap can never cause an oversell.
+The public product endpoint reports `available_stock` capped at the product's
+low-stock threshold. That is enough for a sensible quantity field; checkout
+does not rely on it, so the cap cannot cause an oversell.
 
 ## Money
 
-Amounts are decimal strings (`"7500.00"`). A float cannot represent ₦0.10, so
-totals are never summed in JavaScript. Render with `formatPrice()`.
+Amounts are decimal strings (`"7500.00"`), never floats, and the frontend does
+no arithmetic on them. Render with `formatPrice()` from `lib/utils.ts`
+(`tests/money.test.ts`).
 
-The client never adds up a cart. `POST /checkout/quote/` returns every line of
-the total, including shipping and tax, computed from the delivery address by
-server-side rules. A client that computed its own subtotal would eventually
-disagree with the invoice.
+`POST /checkout/quote/` returns each line plus `subtotal`, `discount_total`,
+`shipping_total`, `tax_total`, `grand_total` and the distance to free shipping,
+computed by server-side shipping and tax rules for the delivery state. Unit
+prices depend on who is asking: a verified wholesale or distributor account
+gets bulk-tier prices (see `WHOLESALE_UPGRADE_SYSTEM.md`). The checkout page
+shows these numbers as given.
 
 ## Checkout and payment
 
-The checkout form collects an address and a payment method. **It has no card
-fields and never will** — `POST /payments/paystack/{order}/initialize/` returns
-a Paystack URL and the browser leaves. Card details never touch this system.
+The checkout form collects contact details, a delivery address, a payment
+method (Paystack, or cash on delivery when `/config/` says it is enabled), and
+acceptance of the terms (`accept_terms` must be true). Signed-in customers can
+pick a saved address. Guest checkout works unless an admin has turned it off
+in store settings, in which case the API refuses with "Please sign in".
 
-`POST /checkout/` accepts an `Idempotency-Key` header. A retry with the same key
-returns the original order rather than placing a second one, which matters on a
-flaky mobile connection where the customer taps twice.
+**There are no card fields.** For Paystack, the page places the order, calls
+`initialize`, and sends the browser to Paystack's hosted page. Card details
+never touch this system.
+
+`CheckoutClient` generates one `Idempotency-Key` per checkout and reuses it on
+retry. A repeat with the same key and the same basket returns the original
+order instead of placing a second; the same key with a different basket is
+refused. Keys are scoped to the caller.
+
+Cash on delivery skips Paystack: the order is confirmed immediately, stays
+unpaid until the driver collects, and the customer goes to
+`/orders/{number}?placed=1`.
 
 ### Coming back from Paystack
 
-Paystack redirects to `/checkout/confirm?reference=…` **and** calls a webhook,
-independently. The browser usually wins that race, so a first look can honestly
-show "not paid yet".
+Paystack redirects to `/checkout/confirm?reference=…` and, separately, calls
+the backend webhook. The redirect often arrives first, so "not paid yet" on a
+first look is normal.
 
-The page therefore polls the verify endpoint a few times before saying anything
-discouraging, and falls back to "almost there — your bank is still confirming"
-rather than "failed". Telling someone their payment failed when it succeeded is
-the worst outcome available on that screen.
+`ConfirmClient` calls the verify endpoint up to five times, two seconds apart.
+If the payment still is not confirmed, it says the bank is still confirming
+and the order is held, rather than saying it failed. It shows failure only
+when Paystack reports a failed payment or the order is cancelled, or when the
+API refuses with 403 or 404.
 
-**The webhook is the authority.** It is HMAC-SHA512 verified, and it is what
-actually marks an order paid and deducts stock — exactly once, however many
-times Paystack retries. The redirect is a convenience for the customer's screen.
+Both the verify endpoint and the webhook (HMAC-SHA512 verified) ask Paystack
+directly rather than trusting the browser, and both record the charge through
+the same idempotent function, so whichever arrives second changes nothing and
+stock is never deducted twice. The redirect URL itself proves nothing.
 
 ### Guests
 
-A guest returning from Paystack has no session, and the API will not show an
-order to an anonymous caller without the email it was placed with — order
-numbers are guessable. The email is stashed in `sessionStorage`
-(`kuyash_guest_order`) at checkout and used on the way back. `sessionStorage`,
-not `localStorage`: it dies with the tab rather than leaving an address behind
-on a shared machine.
-
-Without this, a customer lands on a 403 for their own receipt, seconds after
-being charged.
+Order numbers are guessable, so the API shows an order to an anonymous caller
+only if they supply the email it was placed with. A guest comes back from
+Paystack with no session, so at checkout the order number and email are saved
+in `sessionStorage` under `kuyash_guest_order` and sent with the verify call.
+`sessionStorage` rather than `localStorage`, so it disappears with the tab and
+leaves no address behind on a shared computer.
 
 ## Tests
 
-`tests/guest-access.test.ts` covers the ownership rules, including that an email
-is **not** returned for a different order reference. `tests/api-client.test.ts`
-covers envelope unwrapping and single-flight refresh. There is no browser
-end-to-end test of checkout yet — that gap is tracked in the PRD.
+- `tests/cart-sign-in.test.tsx`: guest basket merge and the load races.
+- `tests/guest-access.test.ts`: guest order memory, including that it never
+  returns an email for a different order and lives in `sessionStorage`.
+- `tests/payment-start.test.ts`, `tests/retry-payment.test.tsx`: starting and
+  retrying payment, with a guest's email as proof of ownership.
+- `tests/api-client.test.ts`: response envelope and token refresh.
+- `tests/money.test.ts`: price formatting.
+- `e2e/checkout.spec.ts`: a guest browses, adds to the basket and places a
+  cash-on-delivery order against a real API; an empty basket cannot be
+  checked out.
+- `e2e/journey.spec.ts`: a registered customer checks out and sees the order.
+  Its Paystack tests reach Paystack's hosted page only when the API has an
+  `sk_test_` key and `E2E_PAYSTACK=1` is set; otherwise they are skipped.

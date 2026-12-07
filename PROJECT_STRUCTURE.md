@@ -3,32 +3,35 @@
 Where things live in the Next.js app, and the rules that decide where new code
 should go.
 
-> **Rewritten 2026-07-28.** The previous version was branded "Betàni", described
-> a `types/index.ts` that has since moved to `lib/types.ts`, and listed a
-> component tree from before the API integration.
+> **Regenerated 2026-12-07 from `git ls-files`.** The previous version
+> (2026-07-28) predated the Phase 0 merge of DESIGN (`ejirocastro/kuyashfarm`),
+> so it was missing the blog, saved items, the about, contact, project and
+> service pages, Sentry and the staging tooling.
 
 ## Layout
 
 ```
 kuyashfarm-frontend/                  # the app lives at the repo root
 ├── app/                              # App Router. One directory per route.
-│   ├── layout.tsx                    # Root layout: fonts, metadata, providers,
-│   │                                 #   and SiteChrome (header + footer, once)
-│   ├── icon.tsx                      # Browser-tab icon — the brand monogram,
-│   │                                 #   replacing create-next-app's favicon
-│   ├── opengraph-image.tsx           # Share card, generated at build time
-│   ├── apple-icon.tsx                # Home-screen icon, generated
-│   ├── manifest.ts                   # Web app manifest
+│   ├── layout.tsx                    # Root layout: fonts, metadata (incl. robots),
+│   │                                 #   providers, SiteChrome (header + footer, once)
 │   ├── page.tsx                      # Landing page
 │   ├── globals.css                   # Design tokens via @theme inline
-│   ├── error.tsx  loading.tsx  not-found.tsx
+│   ├── error.tsx  global-error.tsx  loading.tsx  not-found.tsx
+│   ├── icon.png  apple-icon.png      # Static on purpose (README)
+│   ├── opengraph-image.tsx           # Share card, generated at build time
+│   ├── manifest.ts                   # Web app manifest
+│   ├── robots.ts  sitemap.ts         # robots.txt disallows all off production
 │   │
+│   ├── about/  contact/              # DESIGN pages; contact posts to the API
 │   ├── categories/                   # Category index
-│   ├── shop/[category]/              # Product listing (Server Component)
+│   ├── shop/[category]/              # Product listing
 │   │   └── [product]/                # Product detail
+│   ├── saved/                        # Saved items (wishlist)
 │   ├── checkout/                     # Quote-driven checkout
 │   │   └── confirm/                  # Where Paystack returns the customer
-│   ├── orders/[orderNumber]/         # History and detail
+│   ├── orders/                       # History
+│   │   └── [orderNumber]/receipt/    # Detail and printable receipt
 │   ├── profile/                      # Profile, addresses, applications, bookings
 │   │
 │   ├── login/  register/             # Auth
@@ -37,66 +40,106 @@ kuyashfarm-frontend/                  # the app lives at the repo root
 │   ├── become-wholesaler/            # Wholesale application
 │   ├── become-distributor/           # Distributor application
 │   │
-│   ├── admin/                        # React back office — staff only.
-│   │                                 #   AdminGuard is NOT the security
-│   │                                 #   boundary; the API is.
-│   ├── driver/                       # Delivery run, built for a phone
-│   ├── accept-invitation/            # Staff invitation
-│   ├── newsletter/confirm|unsubscribe/
-│   ├── privacy/  terms/  cookies/    # Legal — awaiting review, says so
-│   │
 │   ├── academy/
+│   │   ├── programs/                 # Programme catalogue
 │   │   ├── classes/[slug]/           # Class detail and seat booking
 │   │   ├── registrations/[reference]/# Booking receipt
-│   │   ├── programs/
-│   │   └── sections/                 # Landing-page sections for the academy
-│   └── services/[slug]/
+│   │   ├── dashboard/                # A student's classes and registrations
+│   │   └── sections/                 # Sections of the academy landing page
+│   ├── blog/  blog/[slug]/
+│   ├── services/<seven named dirs>/  # crop-vegetable-production, fish-farming, …
+│   ├── projects/<four named dirs>/   # palm-oil-refinery, water-factory, …
+│   │
+│   ├── admin/                        # React back office, staff only.
+│   │   │                             #   AdminGuard is NOT the security
+│   │   │                             #   boundary; the API is.
+│   │   ├── AdminGuard.tsx  AdminShell.tsx  layout.tsx
+│   │   └── academy/ analytics/ applications/ blog/ delivery/ inventory/
+│   │       orders/ products/ settings/ staff/ subscribers/ system/ users/
+│   ├── driver/                       # Delivery run, built for a phone
+│   ├── accept-invitation/            # Staff invitation
+│   ├── newsletter/confirm/  newsletter/unsubscribe/
+│   └── privacy/  terms/  cookies/    # Legal, awaiting review, and says so
 │
 ├── components/
-│   ├── ui/                           # Button, Card, Container, Section, FormField
-│   ├── layout/                       # Navbar, Footer, SiteChrome
-│   ├── admin/                        # DataScreen and back-office pieces
-│   ├── legal/                        # Shell for the three legal pages
-│   ├── notifications/                # Bell — reads a header, never polls
-│   ├── account/                      # AddressForm, TwoFactorSection
-│   ├── auth/                         # GoogleSignInButton
-│   ├── sections/                     # Landing-page sections
-│   ├── shop/                         # ProductGrid and friends
-│   ├── cart/                         # Cart button, drawer
+│   ├── ui/                           # Button, Card, Container, Section, Heading,
+│   │                                 #   FormField/Select/Textarea, StockBadge, …
+│   ├── layout/                       # SiteChrome, Navbar (+ navbar/), Footer,
+│   │                                 #   ApiStatusBanner, RouteProgress, PageTransition
+│   ├── sections/                     # Landing-page and project-page sections
+│   ├── shop/                         # ProductGrid, ProductDetailClient, SaveButton, …
+│   ├── cart/                         # CartButton, CartDrawer
+│   ├── orders/                       # BuyAgainButton
+│   ├── account/                      # AddressForm, Avatar, TwoFactorSection,
+│   │                                 #   BusinessDetailsSection, YourDataSection
+│   ├── auth/                         # AuthShell, GoogleSignInButton
+│   ├── admin/                        # DataScreen, Stat
 │   ├── applications/                 # ApplicationForm (wholesale + distributor)
-│   ├── modals/  chat/
-│   └── providers/                    # ClientProviders — mounted once in layout
+│   ├── notifications/                # NotificationBell
+│   ├── legal/                        # LegalPage, the shell for the legal pages
+│   ├── chat/                         # ChatWidget
+│   ├── providers/                    # ClientProviders, mounted once in layout
+│   └── ErrorBoundary.tsx
 │
 ├── lib/
 │   ├── api/                          # One module per domain. See below.
 │   ├── context/AuthContext.tsx       # useAuth()
-│   ├── store/useCartStore.ts         # zustand cache of the server cart
-│   ├── data/                         # Static marketing copy only
+│   ├── store/                        # zustand: useCartStore (cache of the
+│   │                                 #   server cart), useWishlistStore
+│   ├── data/                         # Static copy only: academy, blog fallback,
+│   │                                 #   catalog, crop-production, services
+│   ├── observability/sentry.ts       # Sentry options; inert without a DSN
+│   ├── site.ts                       # SITE_URL and the indexing rule (isIndexable)
+│   ├── constants.ts                  # SITE_CONFIG, SOCIAL_LINKS
+│   ├── tokens.ts                     # DESIGN's colour/type constants
+│   ├── motion.ts                     # Shared animation timings
+│   ├── recently-viewed.ts            # The recently-viewed strip (localStorage)
+│   ├── registration.ts               # How the company RC number is shown
 │   ├── validation.ts                 # Shared field rules (phone, address, …)
 │   ├── uuid.ts                       # randomUUID with a secure fallback
-│   ├── constants.ts                  # SITE_CONFIG, SOCIAL_LINKS
-│   ├── types.ts                      # Shared types (was types/index.ts)
+│   ├── types.ts                      # Shared types
 │   └── utils.ts                      # cn(), formatPrice()
 │
-├── tests/                            # Vitest specs
+├── tests/                            # Vitest specs (npm test)
 ├── e2e/                              # Playwright specs (real browser, real API)
-├── scripts/                          # check-bundle-secrets.mjs
-├── docs/                             # back office, cart, wholesale guides
-├── next.config.ts                    # Images, and the security headers
-├── .github/workflows/ci.yml          # lint, types, tests, build, bundle scan
-└── public/images/                    # Owned photography (mostly still to come)
+│   └── staging/smoke.spec.ts         # Against the deployed staging site only
+├── scripts/
+│   ├── check-bundle-secrets.mjs      # npm run check:bundle
+│   ├── api-schema.mjs                # npm run api:sync / api:check
+│   └── measure-slow-3g.mjs           # Home page time-to-interactive on slow 3G
+├── docs/                             # Back office, cart, wholesale guides
+├── public/images/                    # stock/ (self-hosted photos + MANIFEST.json),
+│                                     #   backgrounds/, screenshots/
+├── instrumentation.ts                # Sentry, server and edge
+├── instrumentation-client.ts         # Sentry, browser
+├── next.config.ts                    # Images, redirects, security headers
+├── playwright.config.ts              # Local e2e: builds, serves on :3100
+├── playwright.staging.config.ts      # npm run test:e2e:staging
+├── vitest.config.ts  eslint.config.mjs  postcss.config.mjs  tsconfig.json
+├── .env.example  .env.production.example
+└── .github/                          # workflows/ci.yml, dependabot.yml
 ```
 
-Three files carry decisions rather than code, and are worth reading before
+Some files carry decisions rather than code, and are worth reading before
 changing anything near them:
 
 | File | Decision it encodes |
 |---|---|
-| `next.config.ts` | Why the CSP allows inline script, and why `upgrade-insecure-requests` is conditional. Getting either wrong breaks the site silently. |
+| `next.config.ts` | Why the CSP allows inline script, why `upgrade-insecure-requests` is conditional, why there is no Unsplash pattern. Getting the CSP wrong breaks the site silently. |
+| `lib/site.ts` | Only a build for `https://kuyashfarm.com` is indexable; everything else fails safe to noindex |
+| `lib/api/client.ts` | No production fallback for the API URL; `fetchPublic` degrades instead of failing |
 | `components/layout/SiteChrome.tsx` | Why the header lives in the layout and not in pages |
 | `app/admin/AdminGuard.tsx` | Why it is explicitly *not* the security boundary |
 
 ## Rules
+
+### The visual layer follows DESIGN; the data layer follows the API contract
+
+Markup, classes, copy and images come from DESIGN (`git fetch upstream` and
+merge). Anything that talks to the backend follows the generated types in
+`lib/api/schema.d.ts`. DESIGN's data layer (localStorage cart, mock admin under
+`lib/features/`, fake checkout, hardcoded products) is never copied;
+`tests/no-fake-flows.test.ts` enforces it. `CLAUDE.md` has the full list.
 
 ### Server Components by default
 
@@ -107,7 +150,7 @@ interactivity. `app/academy/classes/[slug]/` is the reference example.
 
 ### Keep the route boundaries
 
-Most routes carry sibling `loading.tsx` and `error.tsx`. They are easy to lose
+Many routes carry sibling `loading.tsx` and `error.tsx`. They are easy to lose
 when moving a route around, and losing them turns a slow request into a blank
 screen and a failed one into a crash.
 
@@ -115,21 +158,29 @@ screen and a failed one into a crash.
 
 | Module | Covers |
 |---|---|
-| `client.ts` | `apiClient` singleton, `fetchPublic()`, `ApiError`, `NetworkError` |
+| `client.ts` | `apiClient` singleton, `fetchPublic()`, `apiReachable()`, `ApiError`, `NetworkError` |
+| `index.ts` | Barrel: each module under a namespace (`ordersApi.getOrder(…)`) |
 | `auth.ts` | sign-in, registration, verification, reset, profile, addresses |
 | `catalogue.ts` | categories and products |
-| `cart.ts` | cart, quote, checkout, store config |
+| `cart.ts` | cart, quote, checkout |
 | `orders.ts` | orders, payments |
+| `wishlist.ts` | saved items |
 | `applications.ts` | wholesale and distributor applications |
-| `academy.ts` | programmes, classes, bookings |
+| `business.ts` | business profile and settlement accounts of approved accounts |
+| `academy.ts` | programmes, classes, instructors, bookings |
+| `blog.ts` | posts, with a static fallback when the API is unreachable |
+| `newsletter.ts`, `contact.ts`, `notifications.ts` | the footer sign-up, the contact form, in-app notifications |
+| `store-config.ts` | store settings the footer shows, fetched on the server |
+| `admin.ts` | the back office |
 | `guest-order.ts`, `guest-registration.ts` | tab-scoped guest ownership |
 | `types.ts` | shared response types |
+| `schema.d.ts`, `openapi.yaml` | generated contract and its source; `npm run api:sync`, never edited by hand |
 
 Two rules that are not stylistic:
 
 - **Never import `apiClient` into a Server Component.** It holds the access
   token in module scope, and on the server module scope is shared between
-  concurrent requests — one visitor's session would leak into another
+  concurrent requests: one visitor's session would leak into another
   visitor's page. Use `fetchPublic()`, which sends no credentials.
 - **Never call `fetch` directly from a component.** The client is where trailing
   slashes, the response envelope and single-flight token refresh are handled.
@@ -138,40 +189,31 @@ Two rules that are not stylistic:
 ### `lib/data/` is for copy, not for records
 
 Marketing text, FAQ entries, testimonials and service descriptions belong there.
-Products, classes, programmes, prices and stock do not — those come from the
-API. The prototype's habit of keeping business records in `lib/data` and
-`localStorage` is exactly what the rewrite removed.
+Products, classes, programmes, prices and stock do not: those come from the
+API.
 
 **This rule was already written down and got broken anyway,** which is why it
-now carries its example. `ACADEMY_PROGRAMS` sat in `lib/data/academy.ts` and
-the public academy page rendered *that* instead of `/academy/programs/`. A
-`fetchProgramsPublic()` existed in `lib/api/academy.ts` and was called from
-nowhere. So a staff member could create a programme in the back office, see it
-saved, see it listed in the admin — and no customer would ever see it. Nothing
-reported the gap; it simply did not show up.
+carries its example. `ACADEMY_PROGRAMS` sat in `lib/data/academy.ts` and the
+public academy page rendered *that* instead of `/academy/programs/`. A staff
+member could create a programme in the back office, see it saved, see it
+listed in the admin, and no customer would ever see it.
 
-The test that catches this class of bug is not a unit test. Ask of anything in
-`lib/data/`: **can somebody change this in the back office?** If yes, it is a
-record and it belongs behind the API, including its presentation — a programme
-whose icon and outcomes stayed on the client would render as a broken card
-rather than a new one.
+The test is not a unit test. Ask of anything in `lib/data/`: **can somebody
+change this in the back office?** If yes, it is a record and it belongs behind
+the API.
+
+`lib/data/catalog.ts` is an open exception: `/academy/programs` (from
+DESIGN) still renders programmes, prices and ratings from it rather than from
+`/academy/programs/`.
 
 ### Styling
 
 Tailwind v4 through `@import "tailwindcss"`; there is no `tailwind.config`.
 Design tokens are CSS variables in `app/globals.css` exposed through
-`@theme inline`:
-
-| Token | Value |
-|---|---|
-| primary | `#2d5f3f` |
-| secondary | `#4a7c59` |
-| accent | `#6b9d7a` |
-| earth | `#8b6f47` |
-| cream | `#faf8f5` |
-
-Compose class names with `cn()` so conflicting utilities merge predictably.
-Fonts are Playfair Display (headings, `--font-playfair`) and Inter (body,
+`@theme inline` (`primary`, `primary-dark`, `secondary`, `accent`, `mist`,
+`edge`, `ink`, `cream`, `earth`, `wheat`; values in the README). Compose class
+names with `cn()` so conflicting utilities merge predictably. Fonts are
+Playfair Display (headings, `--font-playfair`) and Inter (body,
 `--font-inter`), wired in the root layout.
 
 ### Money
@@ -181,10 +223,11 @@ summed as floats.
 
 ## Tests
 
-`tests/` holds Vitest specs (`npm test`): the HTTP client, guest-ownership
-storage, money formatting and the class-booking form.
+`tests/` holds Vitest specs (`npm test`).
 
 `e2e/` holds Playwright specs (`npm run test:e2e`), which drive a real browser
-against a real API with nothing mocked. That is deliberate — every expensive
-bug here has been the two sides disagreeing about a contract, and a mock agrees
-with whatever you tell it to.
+(Chromium and WebKit) against a real API with nothing mocked. That is
+deliberate: every expensive bug here has been the two sides disagreeing about
+a contract, and a mock agrees with whatever you tell it to. `e2e/staging/` is
+excluded from that run and is driven by `npm run test:e2e:staging` against the
+deployed staging site.
