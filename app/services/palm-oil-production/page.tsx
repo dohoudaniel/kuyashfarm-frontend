@@ -811,6 +811,7 @@ export default function PalmOilProductionPage() {
                     <SitePhoto
                       place={product.place}
                       override={product.override}
+                      overrideAlt={product.name}
                       fill
                       className="object-cover transition-transform duration-500 group-hover:scale-105"
                       sizes="(max-width:768px) 100vw, 33vw"

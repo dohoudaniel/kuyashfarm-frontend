@@ -44,9 +44,10 @@ describe("the place registry", () => {
     }
   });
 
-  it("groups places by page for the back office", () => {
-    const groups = placesByPage();
-    expect(groups.flatMap((g) => g.places)).toHaveLength(PLACES.length);
+  it("groups places by page for the back office, leaving out places no page shows", () => {
+    const listed = placesByPage().flatMap((g) => g.places);
+    expect(listed).toHaveLength(PLACES.filter((p) => !p.offPage).length);
+    expect(listed.some((p) => p.offPage)).toBe(false);
   });
 });
 

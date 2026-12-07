@@ -151,6 +151,7 @@ export function Services({ records = [] }: { records?: ShowcaseSummary[] }) {
                   <SitePhoto
                     place={meta.place}
                     override={meta.override}
+                    overrideAlt={service.title}
                     fill
                     sizes="(max-width:640px) 100vw,(max-width:1024px) 50vw,33vw"
                     className="object-cover transition-transform duration-500 group-hover:scale-105"

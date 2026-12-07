@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 
 import { ApiError } from "@/lib/api/client";
 import type { StaffPhotoSlot, StaffSitePhoto } from "@/lib/api/admin";
-import { PLACES } from "@/lib/site-photos/registry";
+import { placesByPage } from "@/lib/site-photos/registry";
 
 /**
  * Photos in the back office (CMS-8): upload to the library with alt text,
@@ -33,7 +33,8 @@ vi.mock("@/lib/api/admin", () =>
 
 import PhotosClient from "@/app/admin/photos/PhotosClient";
 
-const PLACE = PLACES[0];
+const LISTED = placesByPage().flatMap((g) => g.places);
+const PLACE = LISTED[0];
 
 const GOATS: StaffSitePhoto = {
   id: "11111111-1111-4111-8111-111111111111",
@@ -129,8 +130,8 @@ describe("places", () => {
   it("lists every place, saying it shows the built-in photograph", async () => {
     render(<PhotosClient />);
 
-    expect(await screen.findByText(new RegExp(`0 of ${PLACES.length} places`))).toBeInTheDocument();
-    expect(screen.getAllByText(/Built-in photograph/)).toHaveLength(PLACES.length);
+    expect(await screen.findByText(new RegExp(`0 of ${LISTED.length} places`))).toBeInTheDocument();
+    expect(screen.getAllByText(/Built-in photograph/)).toHaveLength(LISTED.length);
   });
 
   it("chooses a library photograph for a place", async () => {

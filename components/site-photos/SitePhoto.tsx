@@ -17,15 +17,18 @@ type Props = Omit<ImageProps, "src" | "alt"> & {
   decorative?: boolean;
   /** A record's own image (a showcase hero_image) wins over the place. */
   override?: string | null;
+  /** Alt text for `override`, e.g. the record item's name. Defaults to the place's. */
+  overrideAlt?: string;
 };
 
-export function SitePhoto({ place, decorative = false, override, ...rest }: Props) {
+export function SitePhoto({ place, decorative = false, override, overrideAlt, ...rest }: Props) {
   const photo = useSitePhoto(place);
+  const alt = override && overrideAlt !== undefined ? overrideAlt : photo.alt;
   return (
     <Image
       {...rest}
       src={override || photo.src}
-      alt={decorative ? "" : photo.alt}
+      alt={decorative ? "" : alt}
       data-place={place}
     />
   );

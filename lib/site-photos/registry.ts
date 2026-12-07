@@ -38,10 +38,14 @@ export function resolvePhoto(chosen: ChosenPhotos | null | undefined, key: strin
   return { src: place.src, alt: place.alt, chosen: false };
 }
 
-/** The places grouped by page, in registry order, for the back office. */
+/**
+ * The places grouped by page, in registry order, for the back office. Places
+ * no page shows at present (`offPage`) are left out.
+ */
 export function placesByPage(): { page: string; places: PhotoPlace[] }[] {
   const groups = new Map<string, PhotoPlace[]>();
   for (const place of PLACES) {
+    if (place.offPage) continue;
     const list = groups.get(place.page) ?? [];
     list.push(place);
     groups.set(place.page, list);

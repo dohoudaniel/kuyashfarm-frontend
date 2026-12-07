@@ -20,8 +20,8 @@ export const ACADEMY_PLACES: PhotoPlace[] = [
     src: "/images/stock/unsplash-1523741543316-beb7fc7023d8.webp",
     alt: "Students learning practical agriculture at Kuyash Academy",
   },
-  { key: "academy.sample-classes.soil-health", page: "Academy", label: "Sample class (not on the site at present): Soil Health & Crop Production", src: "/images/stock/maize-seedlings.webp", alt: "Soil Health & Crop Production" },
-  { key: "academy.sample-classes.livestock-poultry", page: "Academy", label: "Sample class (not on the site at present): Livestock & Poultry Management", src: "/images/stock/free-range-hens.webp", alt: "Livestock & Poultry Management" },
-  { key: "academy.sample-classes.fish-farming", page: "Academy", label: "Sample class (not on the site at present): Fish Farming (Aquaculture)", src: "/images/stock/clownfish.webp", alt: "Fish Farming (Aquaculture)" },
-  { key: "academy.sample-classes.agribusiness", page: "Academy", label: "Sample class (not on the site at present): Agribusiness & Farm Finance", src: "/images/stock/crop-rows.webp", alt: "Agribusiness & Farm Finance" },
+  { key: "academy.sample-classes.soil-health", page: "Academy", label: "Sample class (not on the site at present): Soil Health & Crop Production", offPage: true, src: "/images/stock/maize-seedlings.webp", alt: "Soil Health & Crop Production" },
+  { key: "academy.sample-classes.livestock-poultry", page: "Academy", label: "Sample class (not on the site at present): Livestock & Poultry Management", offPage: true, src: "/images/stock/free-range-hens.webp", alt: "Livestock & Poultry Management" },
+  { key: "academy.sample-classes.fish-farming", page: "Academy", label: "Sample class (not on the site at present): Fish Farming (Aquaculture)", offPage: true, src: "/images/stock/clownfish.webp", alt: "Fish Farming (Aquaculture)" },
+  { key: "academy.sample-classes.agribusiness", page: "Academy", label: "Sample class (not on the site at present): Agribusiness & Farm Finance", offPage: true, src: "/images/stock/crop-rows.webp", alt: "Agribusiness & Farm Finance" },
 ];

@@ -19,6 +19,12 @@ export interface PhotoPlace {
   src: string;
   /** Alt text for the built-in file. Empty for a decorative place. */
   alt: string;
+  /**
+   * The component exists but no page shows it at present. Kept so the code
+   * still resolves it; left out of the back office, where choosing a
+   * photograph for it would change nothing anyone can see.
+   */
+  offPage?: boolean;
 }
 
 /** One assigned place, as `GET /site-photos/` sends it. */
