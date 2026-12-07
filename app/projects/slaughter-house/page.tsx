@@ -16,6 +16,9 @@ import { Button, Container } from "@/components/ui";
 import { ProjectHero } from "@/components/sections";
 import { useShowcaseRecord } from "@/components/showcase/ShowcaseContext";
 import { builtInAt, recordFaqs, recordItems, recordStats, recordSteps } from "@/lib/showcase";
+import { EmailLink, PhoneLink } from "@/components/contact/ContactLink";
+import { useStoreConfig } from "@/components/contact/StoreConfigContext";
+import { enquiryHref, mailtoHref, telHref } from "@/lib/contact";
 
 const fadeUp = (delay = 0) => _fadeUp(delay);
 
@@ -126,7 +129,7 @@ const FAQS = [
   },
   {
     q: "How can I partner or place a bulk order?",
-    a: "Fill in the enquiry form on this page or contact us directly at kuyashfarmltd@gmail.com. Our team will get back to you within 1–2 business days to discuss your needs.",
+    a: "Send us an enquiry from this page or through our contact page. Our team will get back to you within 1–2 business days to discuss your needs.",
   },
 ];
 
@@ -172,6 +175,8 @@ export default function SlaughterHousePage() {
   // categories, the process steps, the cold-chain figures and the FAQs; the
   // rest of the page stays as built (CMS-7).
   const record = useShowcaseRecord();
+  // Contact details from the store settings, never typed here (D-07).
+  const config = useStoreConfig();
   const meatCategories = recordItems(record, MEAT_CATEGORIES, (item, i) => ({
     label: item.name,
     sub: item.text,
@@ -594,42 +599,51 @@ export default function SlaughterHousePage() {
                   </div>
 
                   <Button
-                    href="mailto:kuyashfarmltd@gmail.com"
+                    href={enquiryHref(config?.support_email)}
                     variant="gold"
                     className="self-start"
-                    external
+                    external={Boolean(mailtoHref(config?.support_email))}
                   >
                     Send an Enquiry <ArrowRight className="h-4 w-4" />
                   </Button>
 
+                  {/* From the store settings (D-07). This held a placeholder
+                      number ending in 0000; an empty setting now leaves its
+                      line out, and with none set the list is not drawn. */}
+                  {(telHref(config?.support_phone) || config?.address?.trim() || mailtoHref(config?.support_email)) && (
                   <div className="space-y-3 pt-4 border-t border-white/10">
+                    {telHref(config?.support_phone) && (
                     <div className="flex items-center gap-3">
                       <div className="w-7 h-7 rounded-full border border-white/15 flex items-center justify-center shrink-0">
                         <svg viewBox="0 0 24 24" fill="none" className="w-3.5 h-3.5 text-white/60" stroke="currentColor" strokeWidth="2">
                           <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.5 9.82 19.79 19.79 0 01.43 1.18 2 2 0 012.41 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.91a16 16 0 006.18 6.18l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/>
                         </svg>
                       </div>
-                      <p className="font-sans text-sm text-white/60">+234 802 002 0000</p>
+                      <PhoneLink value={config?.support_phone} className="font-sans text-sm text-white/60 hover:text-white transition-colors" />
                     </div>
+                    )}
+                    {config?.address?.trim() && (
                     <div className="flex items-start gap-3">
                       <div className="w-7 h-7 rounded-full border border-white/15 flex items-center justify-center shrink-0 mt-0.5">
                         <svg viewBox="0 0 24 24" fill="none" className="w-3.5 h-3.5 text-white/60" stroke="currentColor" strokeWidth="2">
                           <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/>
                         </svg>
                       </div>
-                      <p className="font-sans text-sm text-white/60 leading-snug">
-                        Jangwe Village, Uke Karu,<br />Nasarawa State, Nigeria
-                      </p>
+                      <p className="font-sans text-sm text-white/60 leading-snug whitespace-pre-line">{config.address}</p>
                     </div>
+                    )}
+                    {mailtoHref(config?.support_email) && (
                     <div className="flex items-center gap-3">
                       <div className="w-7 h-7 rounded-full border border-white/15 flex items-center justify-center shrink-0">
                         <svg viewBox="0 0 24 24" fill="none" className="w-3.5 h-3.5 text-white/60" stroke="currentColor" strokeWidth="2">
                           <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
                         </svg>
                       </div>
-                      <p className="font-sans text-sm text-white/60">kuyashfarmltd@gmail.com</p>
+                      <EmailLink value={config?.support_email} className="font-sans text-sm text-white/60 hover:text-white transition-colors break-all" />
                     </div>
+                    )}
                   </div>
+                  )}
                 </div>
               </motion.div>
             </div>

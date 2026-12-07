@@ -5,9 +5,13 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Plus, Minus } from "lucide-react";
 import { ACADEMY_FAQS } from "@/lib/data/academy";
 import { Container } from "@/components/ui";
+import { useStoreConfig } from "@/components/contact/StoreConfigContext";
+import { enquiryHref } from "@/lib/contact";
 
 export function AcademyFAQ() {
   const [open, setOpen] = useState<number | null>(0);
+  // "Contact Admissions" writes to the store's address, never one typed here (D-07).
+  const config = useStoreConfig();
 
   return (
     <section className="bg-white py-28 md:py-36">
@@ -44,7 +48,7 @@ export function AcademyFAQ() {
               Can&apos;t find what you&apos;re looking for? Reach out to our admissions team directly.
             </motion.p>
             <a
-              href="mailto:kuyashfarmltd@gmail.com"
+              href={enquiryHref(config?.support_email)}
               className="inline-flex items-center gap-2 bg-brand text-white font-semibold px-6 py-3.5 rounded-full hover:bg-brand-hover transition-colors duration-300 text-sm"
             >
               Contact Admissions

@@ -14,6 +14,9 @@ import { Button, Container } from "@/components/ui";
 import { ProjectHero } from "@/components/sections";
 import { useShowcaseRecord } from "@/components/showcase/ShowcaseContext";
 import { builtInAt, recordItems, recordSteps } from "@/lib/showcase";
+import { EmailLink, PhoneLink } from "@/components/contact/ContactLink";
+import { useStoreConfig } from "@/components/contact/StoreConfigContext";
+import { enquiryHref, mailtoHref, telHref } from "@/lib/contact";
 
 const fadeUp = (delay = 0) => _fadeUp(delay);
 
@@ -49,6 +52,8 @@ export default function WaterFactoryPage() {
   // steps (titles only; the strip has no room for text) and the product list
   // (item names); the rest of the page stays as built (CMS-7).
   const record = useShowcaseRecord();
+  // Contact details from the store settings, never typed here (D-07).
+  const config = useStoreConfig();
   const processSteps = recordSteps(record, PROCESS_STEPS, (step, i) => ({
     icon: builtInAt(PROCESS_STEPS, i)!.icon,
     num: String(i + 1),
@@ -323,9 +328,9 @@ export default function WaterFactoryPage() {
                   </p>
                   <div className="flex flex-col sm:flex-row flex-wrap gap-3">
                     <Button
-                      href="mailto:kuyashfarmltd@gmail.com"
+                      href={enquiryHref(config?.support_email)}
                       variant="gold"
-                      external
+                      external={Boolean(mailtoHref(config?.support_email))}
                     >
                       Enquire <ArrowRight className="h-4 w-4" />
                     </Button>
@@ -339,39 +344,43 @@ export default function WaterFactoryPage() {
                 </motion.div>
 
                 <motion.div {...fadeUp(0.15)} className="space-y-6">
-                  <div className="flex items-start gap-4">
-                    <div className="w-10 h-10 rounded-full border border-white/15 flex items-center justify-center shrink-0">
-                      <MapPin className="w-4 h-4 text-gold" />
+                  {/* From the store settings (D-07): an empty setting leaves
+                      its line out rather than showing a stale one. */}
+                  {config?.address?.trim() && (
+                    <div className="flex items-start gap-4">
+                      <div className="w-10 h-10 rounded-full border border-white/15 flex items-center justify-center shrink-0">
+                        <MapPin className="w-4 h-4 text-gold" />
+                      </div>
+                      <div>
+                        <p className="font-sans text-xs font-semibold uppercase tracking-wider mb-1 text-gold">Our Location</p>
+                        <p className="font-sans text-sm text-white/65 leading-snug whitespace-pre-line">{config.address}</p>
+                      </div>
                     </div>
-                    <div>
-                      <p className="font-sans text-xs font-semibold uppercase tracking-wider mb-1 text-gold">Our Location</p>
-                      <p className="font-sans text-sm text-white/65 leading-snug">
-                        No. 10, New Karshi Road,<br />
-                        Opp. Setrocco Yard, Zangye Village,<br />
-                        Uke Karu, Nasarawa State.
-                      </p>
-                    </div>
-                  </div>
+                  )}
 
-                  <div className="flex items-start gap-4">
-                    <div className="w-10 h-10 rounded-full border border-white/15 flex items-center justify-center shrink-0">
-                      <Phone className="w-4 h-4 text-gold" />
+                  {telHref(config?.support_phone) && (
+                    <div className="flex items-start gap-4">
+                      <div className="w-10 h-10 rounded-full border border-white/15 flex items-center justify-center shrink-0">
+                        <Phone className="w-4 h-4 text-gold" />
+                      </div>
+                      <div>
+                        <p className="font-sans text-xs font-semibold uppercase tracking-wider mb-1 text-gold">Call Us</p>
+                        <PhoneLink value={config?.support_phone} className="font-sans text-sm text-white/65 hover:text-white transition-colors" />
+                      </div>
                     </div>
-                    <div>
-                      <p className="font-sans text-xs font-semibold uppercase tracking-wider mb-1 text-gold">Call Us</p>
-                      <p className="font-sans text-sm text-white/65">+234 902 899 1521</p>
-                    </div>
-                  </div>
+                  )}
 
-                  <div className="flex items-start gap-4">
-                    <div className="w-10 h-10 rounded-full border border-white/15 flex items-center justify-center shrink-0">
-                      <Mail className="w-4 h-4 text-gold" />
+                  {mailtoHref(config?.support_email) && (
+                    <div className="flex items-start gap-4">
+                      <div className="w-10 h-10 rounded-full border border-white/15 flex items-center justify-center shrink-0">
+                        <Mail className="w-4 h-4 text-gold" />
+                      </div>
+                      <div>
+                        <p className="font-sans text-xs font-semibold uppercase tracking-wider mb-1 text-gold">Email Us</p>
+                        <EmailLink value={config?.support_email} className="font-sans text-sm text-white/65 hover:text-white transition-colors break-all" />
+                      </div>
                     </div>
-                    <div>
-                      <p className="font-sans text-xs font-semibold uppercase tracking-wider mb-1 text-gold">Email Us</p>
-                      <p className="font-sans text-sm text-white/65">kuyashfarmltd@gmail.com</p>
-                    </div>
-                  </div>
+                  )}
                 </motion.div>
               </div>
             </Container>

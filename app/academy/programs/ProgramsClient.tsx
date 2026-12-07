@@ -20,6 +20,8 @@ import {
   CATALOG_PROGRAMS, LEARNING_PATHWAYS, CAREER_PATHS, CATALOG_STATS,
   type CatalogProgram,
 } from "@/lib/data/catalog";
+import { useStoreConfig } from "@/components/contact/StoreConfigContext";
+import { enquiryHref } from "@/lib/contact";
 
 /* ─── icon map ─── */
 const ICON_MAP: Record<string, LucideIcon> = {
@@ -264,6 +266,8 @@ function SelectFilter({ options, value, onChange }: {
 
 /* ─── main component ─── */
 export function ProgramsClient() {
+  // "Contact Admissions" writes to the store's address, never one typed here (D-07).
+  const config = useStoreConfig();
   const [query, setQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
   const [level, setLevel] = useState("All Levels");
@@ -636,7 +640,7 @@ export function ProgramsClient() {
                 Apply Now <ArrowRight className="w-4 h-4" />
               </Link>
               <a
-                href="mailto:kuyashfarmltd@gmail.com"
+                href={enquiryHref(config?.support_email)}
                 className="inline-flex items-center gap-2 border border-white/20 text-white/80 font-semibold px-7 py-3.5 rounded-full hover:border-white/40 hover:text-white transition-all text-sm"
               >
                 Contact Admissions

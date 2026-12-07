@@ -113,7 +113,7 @@ const FAQS = [
   },
   {
     q: "How can I invest or partner with the project?",
-    a: "We welcome investors, equipment suppliers and off-takers. Fill in the contact form or email us at kuyashfarmltd@gmail.com and our business development team will respond within 2 business days.",
+    a: "We welcome investors, equipment suppliers and off-takers. Fill in the contact form and our business development team will respond within 2 business days.",
   },
   {
     q: "Will the refined oil meet international quality standards?",
