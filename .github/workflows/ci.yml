@@ -151,6 +151,10 @@ jobs:
           # preflight blocks every request and the failures look like bugs.
           CORS_ALLOWED_ORIGINS: http://localhost:3100,http://127.0.0.1:3100
           CELERY_TASK_ALWAYS_EAGER: "True"
+          # The browser suite signs staff in with a password only; the
+          # back office's two-factor requirement is tested in both repos'
+          # unit suites (launch checklist C).
+          STAFF_TWO_FACTOR_REQUIRED: "False"
           # The suite makes more auth calls in a minute than any real person
           # would. A 429 here would look like a product bug; the limiter itself
           # is covered by the backend's tests/test_throttling.py.

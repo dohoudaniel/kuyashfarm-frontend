@@ -21,7 +21,7 @@
  * again" — the UI has to make that obvious before the user navigates away.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import Image from "next/image";
 import { AlertTriangle, Check, Copy, Loader2, ShieldCheck, ShieldOff } from "lucide-react";
 
@@ -37,7 +37,12 @@ import {
   type TwoFactorStatus,
 } from "@/lib/api/auth";
 
-export function TwoFactorSection() {
+export function TwoFactorSection({
+  onStatus,
+}: {
+  /** Told each time the status is (re)loaded: the admin gate waits on it. */
+  onStatus?: (status: TwoFactorStatus) => void;
+} = {}) {
   const [status, setStatus] = useState<TwoFactorStatus | null>(null);
   const [pwVisible, setPwVisible] = useState(false);
   const [enrolment, setEnrolment] = useState<TwoFactorEnrolment | null>(null);
@@ -49,9 +54,18 @@ export function TwoFactorSection() {
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
 
+  // Held in a ref so a parent passing a new function each render does not
+  // reload the status each render.
+  const onStatusRef = useRef(onStatus);
+  useEffect(() => {
+    onStatusRef.current = onStatus;
+  }, [onStatus]);
+
   const load = useCallback(async () => {
     try {
-      setStatus(await getTwoFactorStatus());
+      const next = await getTwoFactorStatus();
+      setStatus(next);
+      onStatusRef.current?.(next);
     } catch {
       /* the section simply does not render its detail */
     }

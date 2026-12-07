@@ -17851,12 +17851,15 @@ components:
           type: integer
         recommended:
           type: boolean
+        required:
+          type: boolean
       required:
       - confirmed_at
       - enabled
       - method
       - recommended
       - recovery_codes_remaining
+      - required
     TypeEnum:
       enum:
       - ORDER

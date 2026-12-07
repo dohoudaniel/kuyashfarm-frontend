@@ -6228,6 +6228,7 @@ export interface components {
             method: string | null;
             recommended: boolean;
             recovery_codes_remaining: number;
+            required: boolean;
         };
         /**
          * @description * `ORDER` - Order

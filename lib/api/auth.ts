@@ -261,6 +261,8 @@ export interface TwoFactorStatus {
   recovery_codes_remaining: number;
   /** True for back-office accounts, which are the ones worth protecting hardest. */
   recommended: boolean;
+  /** True when back-office rights need it and it is not optional (launch checklist C). */
+  required: boolean;
 }
 
 export function getTwoFactorStatus(): Promise<TwoFactorStatus> {
