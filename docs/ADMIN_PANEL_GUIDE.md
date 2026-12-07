@@ -138,10 +138,13 @@ for reviewers:
   the change on their next `/auth/me/` from any device.
 - Approve and reject take a row lock and refuse an application that has
   already been decided, so two reviewers cannot both act on it.
-- A rejection requires a reason. It is emailed to the applicant and shown on
-  their profile with a link to apply again.
-- Notes written on approval are internal. Applicants receive
+- A rejection requires a reason (`{reason}`). It is emailed to the applicant
+  and shown on their profile with a link to apply again. There is no internal
+  note on a rejection: the screen asks once, warns that the applicant will
+  read it, and afterwards labels it "Reason sent to the applicant".
+- An approval note (`{notes}`) is internal. Applicants receive
   `decision_reason`, which is filled only on rejection.
+- Each row shows the date the application was submitted (`submitted_at`).
 
 ## Analytics
 
@@ -164,7 +167,8 @@ Frontend: `tests/admin.test.tsx`, `tests/admin-screens.test.tsx`,
 `tests/staff-user-actions.test.tsx`, `tests/admin-ledger.test.tsx`,
 `tests/admin-shipment.test.tsx`, `tests/admin-system.test.tsx`,
 `tests/admin-analytics.test.tsx`, `tests/admin-academy-ops.test.tsx`,
-`tests/product-form.test.tsx`. Browser: `e2e/back-office.spec.ts` (guard,
+`tests/product-form.test.tsx`, `tests/application-review.test.tsx` (the
+review bodies actually sent). Browser: `e2e/back-office.spec.ts` (guard,
 admin screens, and a delivery from packed to doorstep, including that a driver
 cannot reach dispatch).
 

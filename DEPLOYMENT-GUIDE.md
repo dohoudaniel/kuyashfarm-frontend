@@ -209,7 +209,9 @@ decision (§9) and the Sentry settings.
 
 Vercel's build runs `next build` and nothing else: no linting, no tests. CI
 (`.github/workflows/ci.yml`) runs the full set on every pull request and on
-pushes to `main`; to run it yourself:
+pushes to `main`, `staging` and `dohoudaniel`. CI is currently blocked by
+GitHub billing, so until that is fixed these local checks are the only gate.
+To run them yourself:
 
 ```bash
 npm ci
@@ -517,7 +519,7 @@ Everything else worth checking needs a real browser: §8.
 ```
 Before the first deploy
   [ ] API is live: <API>/health/ returns 200
-  [ ] npx tsc --noEmit, npx eslint ., npm test clean (CI green)
+  [ ] npx tsc --noEmit, npx eslint ., npm test clean (locally while CI is blocked)
   [ ] npm run build and npm run check:bundle clean
 
 Vercel project

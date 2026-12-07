@@ -50,10 +50,11 @@ jobs:
       # localhost default means a misconfigured deploy fails in front of a
       # customer instead of here.
       #
-      # No API is reachable in CI, so the catalogue and academy pages cannot
-      # prerender. NEXT_PRERENDER_OFFLINE lets those pages fall back to an empty
-      # state rather than failing the build; it is never set in a real deploy,
-      # where an unreachable API *should* stop the release.
+      # No API is reachable in CI, so the catalogue and academy pages prerender
+      # empty: fetchPublic() falls back whenever the caller passes an
+      # offlineFallback (lib/api/client.ts). NEXT_PRERENDER_OFFLINE is read by
+      # nothing any more; it is left here, harmless, and never belongs in a
+      # real deploy.
       - name: Build
         env:
           NEXT_PUBLIC_API_URL: https://api.example.invalid/api/v1

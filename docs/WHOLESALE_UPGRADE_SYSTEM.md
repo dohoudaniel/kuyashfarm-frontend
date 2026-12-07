@@ -114,11 +114,18 @@ All endpoints require role `STAFF` or `ADMIN` with two-factor sign-in on
 | `GET /staff/applications/{id}/` | one application |
 | `POST /staff/applications/{id}/claim/` | `PENDING` → `UNDER_REVIEW`, recording the reviewer |
 | `POST /staff/applications/{id}/approve/` | body `{notes}` (optional, internal); sets the applicant's `account_type` to `*_VERIFIED` |
-| `POST /staff/applications/{id}/reject/` | body `{reason}` (required); returns a pending applicant to `RETAIL` |
+| `POST /staff/applications/{id}/reject/` | body `{reason}` (required); returns a pending applicant to `RETAIL`, or to the other type's `*_PENDING` if they still have an application of that type open |
 
 Approve and reject lock the application row and refuse one that has already
 been decided, so two reviewers acting at once cannot both succeed. Both write
 an audit log entry and email the applicant.
+
+The rejection reason is stored in `review_notes`, so it is not internal. The
+screen asks for it once, says the applicant will be emailed it, and shows it
+on the row as "Reason sent to the applicant". Only an approval note is labelled
+"Internal". The request bodies come from the generated schema types
+(`RejectRequest`, `ReviewRequest` in `lib/api/admin.ts`), so `tsc` catches
+drift from the API.
 
 Approval writes to the **applicant's** row, not the reviewer's. Because
 `/auth/me/` reads the database rather than a token claim, the applicant sees
@@ -170,9 +177,11 @@ Backend, `tests/test_applications.py`: reference data and tier thresholds,
 submission parking the account as pending, a pending applicant still paying
 retail, encrypted fields never returned, review access control,
 `TestInternalNotesStayInternal`, `TestApprovalReachesTheApplicant` (including
-no re-login and immediate bulk prices), and rejection returning the account to
-retail.
+no re-login and immediate bulk prices), rejection returning the account to
+retail, and `TestRejectionWithAnotherApplicationOpen`.
 
 Frontend: `tests/admin.test.tsx` ("applications") covers the review screen
-with the API mocked; `tests/business-details.test.tsx` covers the business
-details section.
+with the API mocked; `tests/application-review.test.tsx` mocks the HTTP
+client instead and checks the bodies actually sent (`{notes}` to approve,
+`{reason}` to reject) and the `submitted_at` date;
+`tests/business-details.test.tsx` covers the business details section.

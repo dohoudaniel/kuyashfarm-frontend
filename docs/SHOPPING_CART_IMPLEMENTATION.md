@@ -118,7 +118,8 @@ shows these numbers as given.
 ## Checkout and payment
 
 The checkout form collects contact details, a delivery address, a payment
-method (Paystack, or cash on delivery when `/config/` says it is enabled), and
+method (Paystack, or cash on delivery when `/config/` says it is enabled; it is
+off by default on the API, and `seed_e2e` turns it on for the browser suite), and
 acceptance of the terms (`accept_terms` must be true). Signed-in customers can
 pick a saved address. Guest checkout works unless an admin has turned it off
 in store settings, in which case the API refuses with "Please sign in".
@@ -162,6 +163,15 @@ in `sessionStorage` under `kuyash_guest_order` and sent with the verify call.
 `sessionStorage` rather than `localStorage`, so it disappears with the tab and
 leaves no address behind on a shared computer.
 
+### Cancelling
+
+The order page (`app/orders/[orderNumber]/OrderDetailClient.tsx`) cancels
+through `POST /orders/{order_number}/cancel/`. The API refunds a paid order in
+full when it is cancelled, so the confirmation prompt depends on
+`payment_status`: a paid order (`PAID`, `PARTIALLY_REFUNDED`,
+`REFUND_PENDING`) says the payment will be refunded in full and can take a few
+working days to arrive; any other says the customer has not been charged.
+
 ## Tests
 
 - `tests/cart-sign-in.test.tsx`: guest basket merge and the load races.
@@ -171,6 +181,7 @@ leaves no address behind on a shared computer.
   retrying payment, with a guest's email as proof of ownership.
 - `tests/api-client.test.ts`: response envelope and token refresh.
 - `tests/money.test.ts`: price formatting.
+- `tests/cancel-prompt.test.tsx`: the cancel prompt for paid and unpaid orders.
 - `e2e/checkout.spec.ts`: a guest browses, adds to the basket and places a
   cash-on-delivery order against a real API; an empty basket cannot be
   checked out.
