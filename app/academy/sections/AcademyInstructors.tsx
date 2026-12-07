@@ -13,6 +13,7 @@
  */
 import { motion } from "framer-motion";
 import Image from "next/image";
+import { Container } from "@/components/ui";
 import { BadgeCheck } from "lucide-react";
 
 import type { Instructor } from "@/lib/api/academy";
@@ -32,7 +33,7 @@ export function AcademyInstructors({ instructors }: { instructors: Instructor[] 
 
   return (
     <section className="bg-white py-28 md:py-36">
-      <div className="max-w-7xl 2xl:max-w-[1536px] mx-auto px-6 md:px-12 lg:px-16">
+      <Container>
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-8 mb-16">
           <div className="max-w-xl">
@@ -114,7 +115,7 @@ export function AcademyInstructors({ instructors }: { instructors: Instructor[] 
             </motion.div>
           ))}
         </div>
-      </div>
+      </Container>
     </section>
   );
 }

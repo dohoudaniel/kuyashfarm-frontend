@@ -1,5 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { hydrated } from "./hydrated";
+import { verifyByEmail } from "./verify-email";
+
 /**
  * The staff and driver journeys.
  *
@@ -43,7 +46,7 @@ async function signIn(page: Page, email: string, next = "/") {
   const form = page.locator("form:visible").filter({ has: page.locator("#password") });
   await expect(form).toBeVisible();
 
-  await form.locator("#email").fill(email);
+  await (await hydrated(form.locator("#email"))).fill(email);
   await form.locator("#password").fill(PASSWORD);
   await form.getByRole("button", { name: /^sign in$/i }).click();
 
@@ -63,13 +66,17 @@ test.describe("the back office", () => {
         password: PASSWORD,
         password_confirm: PASSWORD,
         full_name: "Chidi Nwosu",
+        accept_terms: true,
       },
     });
     expect(created.status()).toBe(202);
+    // An unverified account cannot sign in (B3).
+    await verifyByEmail(request, email);
 
     await signIn(page, email, "/admin");
 
-    await expect(page.getByText(/this area is for staff/i)).toBeVisible();
+    // As a heading: WebKit's route announcer repeats the page title as text.
+    await expect(page.getByRole("heading", { name: /this area is for staff/i })).toBeVisible();
     // And none of the back-office chrome leaked while deciding.
     await expect(page.getByRole("link", { name: /inventory/i })).toHaveCount(0);
   });
@@ -96,7 +103,7 @@ test.describe("the back office", () => {
     // This badge is the reason somebody opens the screen.
     await signIn(page, ADMIN, "/admin/products");
 
-    await expect(page.getByRole("heading", { name: /products & photographs/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^products$/i })).toBeVisible();
     await expect(page.getByPlaceholder(/tomatoes/i)).toBeVisible();
   });
 });
@@ -128,6 +135,7 @@ test.describe("delivery, end to end", () => {
       data: {
         email,
         payment_method: "COD",
+        accept_terms: true,
         shipping_address: {
           recipient_name: "Ada Okoro",
           street: "22 Awolowo Road",
@@ -224,6 +232,7 @@ test.describe("delivery, end to end", () => {
     // phone would have the order queue and the customer list.
     await signIn(page, DRIVER, "/admin/delivery");
 
-    await expect(page.getByText(/this area is for staff/i)).toBeVisible();
+    // As a heading: WebKit's route announcer repeats the page title as text.
+    await expect(page.getByRole("heading", { name: /this area is for staff/i })).toBeVisible();
   });
 });

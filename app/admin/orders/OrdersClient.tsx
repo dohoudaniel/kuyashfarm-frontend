@@ -20,6 +20,7 @@ import { DataScreen, ScrollableTable, StatusPill } from "@/components/admin/Data
 import { useAuth } from "@/lib/context/AuthContext";
 import { formatPrice } from "@/lib/utils";
 import { RefundDialog } from "./RefundDialog";
+import { ShipmentDialog } from "./ShipmentDialog";
 
 /**
  * `OrderStatus`, copied from the server.
@@ -63,6 +64,7 @@ export default function OrdersClient() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [refunding, setRefunding] = useState<StaffOrder | null>(null);
+  const [shipping, setShipping] = useState<StaffOrder | null>(null);
 
   /**
    * Refunds are administrator-only.
@@ -202,6 +204,19 @@ export default function OrdersClient() {
                     </option>
                   ))}
                 </select>
+                {/* A packed order goes to a courier through this, or onto a
+                    van through Delivery. The API refuses SHIPPED until a
+                    shipment with a tracking number exists. */}
+                {order.status === "PACKED" && (
+                  <button
+                    type="button"
+                    onClick={() => setShipping(order)}
+                    aria-label={`Ship ${order.order_number} by courier`}
+                    className="ml-2 rounded-lg px-2 py-1 text-xs font-medium text-primary hover:bg-green-50"
+                  >
+                    Ship…
+                  </button>
+                )}
               </td>
               {canRefund && (
                 <td className="px-4 py-3 text-right">
@@ -233,6 +248,18 @@ export default function OrdersClient() {
           ))}
         </tbody>
       </ScrollableTable>
+
+      {shipping && (
+        <ShipmentDialog
+          order={shipping}
+          onCancel={() => setShipping(null)}
+          onDone={(text) => {
+            setShipping(null);
+            setMessage(text);
+            void load();
+          }}
+        />
+      )}
 
       {refunding && (
         <RefundDialog

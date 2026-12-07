@@ -255,7 +255,7 @@ export function PostForm({ post, onSaved, onCancel }: Props) {
         name="cover_image"
         value={form.cover_image}
         onChange={(event) => set("cover_image", event.target.value)}
-        placeholder="e.g. https://kuyashfarms.com/images/broiler-house.jpg"
+        placeholder="e.g. https://kuyashfarm.com/images/broiler-house.jpg"
       />
       <p className="-mt-2 text-xs text-gray-500">
         Leave it empty and the card falls back to a placeholder. Only hosts listed in{" "}

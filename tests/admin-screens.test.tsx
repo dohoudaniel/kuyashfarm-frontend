@@ -71,6 +71,8 @@ const admin = {
   deleteInstructor: vi.fn(),
   listRegistrations: vi.fn(),
   markAttended: vi.fn(),
+  // Programmes (Phase 4): the class screen loads them for its form.
+  listStaffPrograms: vi.fn(),
 };
 
 // Listed explicitly, not proxied: a catch-all `get` also answers the probes
@@ -122,6 +124,10 @@ const SETTINGS = {
   cod_enabled: true,
   guest_checkout_enabled: true,
   reservation_minutes: 30,
+  registration_number: "",
+  reconciliation_report_to: "",
+  address: "",
+  opening_hours: "",
   updated_at: new Date().toISOString(),
 };
 
@@ -138,6 +144,7 @@ beforeEach(() => {
   admin.listDrivers.mockResolvedValue([]);
   admin.listStaffClasses.mockResolvedValue({ results: [], count: 0 });
   admin.listInstructors.mockResolvedValue([]);
+  admin.listStaffPrograms.mockResolvedValue([]);
   admin.myRuns.mockResolvedValue([]);
   admin.listStaffProducts.mockResolvedValue({ results: [], count: 0 });
 });
@@ -157,6 +164,46 @@ describe("settings", () => {
     await waitFor(() =>
       expect(admin.updateSettings).toHaveBeenCalledWith(
         expect.objectContaining({ free_shipping_threshold: "50000" }),
+      ),
+    );
+  });
+
+  it("names the reconciliation reader and the registration number", async () => {
+    // Launch checklist A and G: a named person reads the daily Paystack
+    // report, and the RC number shows in the footer and terms.
+    admin.updateSettings.mockResolvedValue(SETTINGS);
+    render(<SettingsClient />);
+
+    await userEvent.type(await screen.findByLabelText(/registration \(rc\) number/i), "RC 1234567");
+    await userEvent.type(screen.getByLabelText(/reconciliation report to/i), "finance@example.com");
+    await userEvent.click(screen.getByRole("button", { name: /save settings/i }));
+
+    await waitFor(() =>
+      expect(admin.updateSettings).toHaveBeenCalledWith(
+        expect.objectContaining({
+          registration_number: "RC 1234567",
+          reconciliation_report_to: "finance@example.com",
+        }),
+      ),
+    );
+  });
+
+  it("edits the address and opening hours the footer shows", async () => {
+    // The footer reads both from the store settings, and Django Admin is off
+    // in production: without these fields nobody could set them.
+    admin.updateSettings.mockResolvedValue(SETTINGS);
+    render(<SettingsClient />);
+
+    await userEvent.type(await screen.findByLabelText(/^address/i), "Km 5, Keffi Road, Nasarawa");
+    await userEvent.type(screen.getByLabelText(/opening hours/i), "Mon - Fri: 8:00 AM - 6:00 PM");
+    await userEvent.click(screen.getByRole("button", { name: /save settings/i }));
+
+    await waitFor(() =>
+      expect(admin.updateSettings).toHaveBeenCalledWith(
+        expect.objectContaining({
+          address: "Km 5, Keffi Road, Nasarawa",
+          opening_hours: "Mon - Fri: 8:00 AM - 6:00 PM",
+        }),
       ),
     );
   });

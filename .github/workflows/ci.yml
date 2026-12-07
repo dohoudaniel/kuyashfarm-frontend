@@ -151,11 +151,20 @@ jobs:
           # preflight blocks every request and the failures look like bugs.
           CORS_ALLOWED_ORIGINS: http://localhost:3100,http://127.0.0.1:3100
           CELERY_TASK_ALWAYS_EAGER: "True"
+          # The browser suite signs staff in with a password only; the
+          # back office's two-factor requirement is tested in both repos'
+          # unit suites (launch checklist C).
+          STAFF_TWO_FACTOR_REQUIRED: "False"
           # The suite makes more auth calls in a minute than any real person
           # would. A 429 here would look like a product bug; the limiter itself
           # is covered by the backend's tests/test_throttling.py.
           THROTTLE_LOGIN: 200/min
           THROTTLE_ANON: 600/min
+          # Mail goes to files the suite reads verification links from: an
+          # unverified account cannot sign in (B3), so specs verify the way a
+          # customer does. See e2e/verify-email.ts.
+          EMAIL_BACKEND: django.core.mail.backends.filebased.EmailBackend
+          EMAIL_FILE_PATH: ${{ runner.temp }}/e2e-mail
         run: |
           uv sync --locked
           uv run python manage.py ensure_schema
@@ -184,15 +193,18 @@ jobs:
         working-directory: frontend
         run: npm ci
 
+      # Chromium and WebKit (Safari's engine): `playwright.config.ts` runs
+      # every spec in both, one after the other on one worker.
       - name: Install Playwright browsers
         working-directory: frontend
-        run: npx playwright install chromium --with-deps
+        run: npx playwright install chromium webkit --with-deps
 
       - name: Run end-to-end tests
         working-directory: frontend
         env:
           NEXT_PUBLIC_API_URL: http://127.0.0.1:8000/api/v1
           E2E_API_URL: http://127.0.0.1:8000/api/v1
+          E2E_MAIL_DIR: ${{ runner.temp }}/e2e-mail
         run: npm run test:e2e
 
       - name: Upload the report on failure

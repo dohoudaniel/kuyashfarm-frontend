@@ -58,7 +58,7 @@ test.describe("guest checkout", () => {
     await page.getByLabel("Email *").fill(GUEST.email);
     await page.getByLabel("Street address *").fill(GUEST.street);
     await page.getByLabel("City *").fill(GUEST.city);
-    await page.getByLabel("State *").fill(GUEST.state);
+    await page.getByLabel("State *").selectOption(GUEST.state);
     await page.getByLabel("Phone *").fill(GUEST.phone);
 
     // The summary is server-computed. The client never adds up a cart, so the
@@ -67,6 +67,7 @@ test.describe("guest checkout", () => {
 
     await page.getByRole("button").filter({ hasText: "Cash on delivery" }).click();
 
+    await page.getByLabel(/I accept the/).check();
     const placeOrder = page.getByRole("button", { name: "Place order" });
     await expect(placeOrder).toBeEnabled({ timeout: 15_000 });
     await placeOrder.click();

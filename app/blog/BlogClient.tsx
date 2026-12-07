@@ -12,6 +12,9 @@ import {
 } from "lucide-react";
 import { BLOG_CATEGORIES, BLOG_GUIDE_SECTIONS, type FallbackBlogPost } from "@/lib/data/blog";
 import type { BlogPost as ApiBlogPost } from "@/lib/api/blog";
+import { ApiError } from "@/lib/api/client";
+import { subscribe } from "@/lib/api/newsletter";
+import { validateEmail } from "@/lib/validation";
 
 /**
  * The card shape this page renders.
@@ -147,6 +150,8 @@ export function BlogClient({
   const [activeCategory, setActiveCategory] = useState("All");
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
+  const [subscribing, setSubscribing] = useState(false);
+  const [subscribeError, setSubscribeError] = useState("");
 
   const featuredPost = BLOG_POSTS.find((p) => p.featured) ?? BLOG_POSTS[0];
   const popularPosts = BLOG_POSTS.filter(p => p.popular && !p.featured).slice(0, 5);
@@ -171,11 +176,31 @@ export function BlogClient({
     });
   }, [search, activeCategory, latestPosts]);
 
+  // This box used to wait 600ms against no endpoint and say "You're
+  // subscribed!". It now does what the academy's box does: the list is double
+  // opt-in, so success means a confirmation link was sent, not that the
+  // address is on the list.
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim()) return;
-    await new Promise(r => setTimeout(r, 600));
-    setSubscribed(true);
+    const problem = validateEmail(email);
+    if (problem) {
+      setSubscribeError(problem);
+      return;
+    }
+    setSubscribeError("");
+    setSubscribing(true);
+    try {
+      await subscribe(email.trim(), "blog");
+      setSubscribed(true);
+    } catch (caught) {
+      setSubscribeError(
+        caught instanceof ApiError
+          ? caught.message
+          : "We couldn't sign you up just now. Please try again shortly.",
+      );
+    } finally {
+      setSubscribing(false);
+    }
   };
 
   return (
@@ -249,7 +274,7 @@ export function BlogClient({
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
-            className="text-white/55 font-sans leading-relaxed max-w-xl mb-10"
+            className="text-white/70 font-sans leading-relaxed max-w-xl mb-10"
             style={{ fontSize: "clamp(0.95rem, 1.2vw, 1.1rem)" }}
           >
             Research, practical guides and field-tested insights to help you farm better, smarter and sustainably.
@@ -451,29 +476,36 @@ export function BlogClient({
                 <p className="font-serif font-bold text-white text-base leading-snug mb-2">
                   Get the latest agricultural insights.
                 </p>
-                <p className="text-white/45 text-xs font-sans leading-relaxed mb-5">
+                <p className="text-white/70 text-xs font-sans leading-relaxed mb-5">
                   Subscribe to get the latest agricultural insights and practical guides.
                 </p>
                 {subscribed ? (
                   <div className="bg-primary/30 border border-primary/50 rounded-xl px-4 py-3 text-center">
-                    <p className="text-white font-semibold text-sm">You&apos;re subscribed!</p>
-                    <p className="text-white/50 text-xs mt-0.5">Look out for your first email.</p>
+                    <p className="text-white font-semibold text-sm">Check your email</p>
+                    <p className="text-white/70 text-xs mt-0.5">
+                      We&apos;ve sent a link to confirm your subscription. You&apos;re not on the list until you open it.
+                    </p>
                   </div>
                 ) : (
-                  <form onSubmit={handleSubscribe} className="space-y-2.5">
+                  <form onSubmit={handleSubscribe} noValidate className="space-y-2.5">
                     <input
                       type="email"
                       placeholder="Your email address, e.g. adaeze@gmail.com"
                       value={email}
                       onChange={e => setEmail(e.target.value)}
                       required
+                      aria-label="Email address"
+                      aria-invalid={subscribeError ? true : undefined}
                       className="w-full bg-white/10 border border-white/15 text-white placeholder:text-white/60 rounded-xl px-4 py-3 text-sm font-sans outline-none focus:border-accent transition-all"
                     />
-                    <button type="submit"
-                      className="w-full bg-primary hover:bg-secondary text-white font-semibold text-sm py-3 rounded-xl transition-colors duration-200">
-                      Subscribe
+                    {subscribeError && (
+                      <p role="alert" className="text-xs font-sans text-red-300">{subscribeError}</p>
+                    )}
+                    <button type="submit" disabled={subscribing}
+                      className="w-full bg-primary hover:bg-secondary text-white font-semibold text-sm py-3 rounded-xl transition-colors duration-200 disabled:opacity-60">
+                      {subscribing ? "Sending…" : "Subscribe"}
                     </button>
-                    <p className="text-white/25 text-[10px] font-sans text-center">No spam. Unsubscribe anytime.</p>
+                    <p className="text-white/70 text-[10px] font-sans text-center">No spam. Unsubscribe anytime.</p>
                   </form>
                 )}
               </div>
@@ -499,7 +531,7 @@ export function BlogClient({
                       </p>
                       <p className="text-[10px] text-gray-500 font-sans">{post.date}</p>
                     </div>
-                    <ChevronRight className="w-3.5 h-3.5 text-gray-300 group-hover:text-primary shrink-0 mt-1 transition-colors" />
+                    <ChevronRight className="w-3.5 h-3.5 text-gray-500 group-hover:text-primary shrink-0 mt-1 transition-colors" />
                   </Link>
                 ))}
               </div>

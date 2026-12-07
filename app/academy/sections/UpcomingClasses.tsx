@@ -14,6 +14,7 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { Calendar, MapPin, ArrowRight } from "lucide-react";
+import { Container } from "@/components/ui";
 
 import type { AcademyClass } from "@/lib/api/academy";
 import { formatPrice } from "@/lib/utils";
@@ -44,7 +45,7 @@ function when(iso: string): string {
 export function UpcomingClasses({ classes }: { classes: AcademyClass[] }) {
   return (
     <section id="classes" className="bg-white py-28 md:py-36">
-      <div className="mx-auto max-w-7xl 2xl:max-w-[1536px] px-6 md:px-12 lg:px-16">
+      <Container>
         {/* Header */}
         <div className="mb-16 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <div>
@@ -75,7 +76,7 @@ export function UpcomingClasses({ classes }: { classes: AcademyClass[] }) {
             transition={{ delay: 0.2 }}
             className="max-w-xs font-sans text-sm leading-relaxed text-gray-500"
           >
-            All classes are held on our working farm in Lagos. Register early to secure your seat.
+            All classes are held on our working farm. Register early to secure your seat.
           </motion.p>
         </div>
 
@@ -149,7 +150,7 @@ export function UpcomingClasses({ classes }: { classes: AcademyClass[] }) {
                     </div>
                     <div className="flex items-center gap-2">
                       <MapPin className="h-4 w-4 shrink-0 text-primary" />
-                      <span>{cls.location || "Kuyash Farms, Lagos"}</span>
+                      <span>{cls.location || "Kuyash Integrated Farm"}</span>
                     </div>
                   </div>
 
@@ -162,7 +163,7 @@ export function UpcomingClasses({ classes }: { classes: AcademyClass[] }) {
                     </div>
 
                     {!cls.is_open_for_registration ? (
-                      <span className="inline-flex cursor-not-allowed items-center gap-2 rounded-full bg-gray-100 px-6 py-3 text-sm font-semibold text-gray-500">
+                      <span className="inline-flex cursor-not-allowed items-center gap-2 rounded-full bg-gray-100 px-6 py-3 text-sm font-semibold text-gray-600">
                         {cls.is_full ? "Sold out" : "Closed"}
                       </span>
                     ) : (
@@ -180,7 +181,7 @@ export function UpcomingClasses({ classes }: { classes: AcademyClass[] }) {
             ))}
           </div>
         )}
-      </div>
+      </Container>
     </section>
   );
 }

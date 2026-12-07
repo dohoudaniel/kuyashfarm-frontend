@@ -26,6 +26,7 @@ import {
   Clock, GraduationCap, type LucideIcon,
 } from "lucide-react";
 import type { Program } from "@/lib/api/academy";
+import { Container } from "@/components/ui";
 import Link from "next/link";
 
 const ICON_MAP: Record<string, LucideIcon> = {
@@ -118,7 +119,7 @@ export function AcademyPrograms({ programs }: { programs: Program[] }) {
 
   return (
     <section id="programs" className="bg-cream py-28 md:py-36">
-      <div className="max-w-7xl 2xl:max-w-[1536px] mx-auto px-6 md:px-12 lg:px-16">
+      <Container>
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-8 mb-14">
           <div>
@@ -174,7 +175,7 @@ export function AcademyPrograms({ programs }: { programs: Program[] }) {
             ))}
           </AnimatePresence>
         </motion.div>
-      </div>
+      </Container>
     </section>
   );
 }

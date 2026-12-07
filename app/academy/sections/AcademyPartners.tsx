@@ -1,20 +1,18 @@
 "use client";
 
-/**
- * Partner and accreditation logos.
- */
 import { motion } from "framer-motion";
 import { ACADEMY_PARTNERS } from "@/lib/data/academy";
+import { Container } from "@/components/ui";
 
 export function AcademyPartners() {
   return (
     <section className="bg-white py-20 border-t border-b border-gray-100">
-      <div className="max-w-7xl 2xl:max-w-[1536px] mx-auto px-6 md:px-12 lg:px-16">
+      <Container>
         <motion.p
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
-          className="text-center text-xs font-mono uppercase tracking-[0.25em] text-gray-300 mb-12"
+          className="text-center text-xs font-mono uppercase tracking-[0.25em] text-gray-500 mb-12"
         >
           Trusted partners & accreditation bodies
         </motion.p>
@@ -30,16 +28,16 @@ export function AcademyPartners() {
               className="group flex flex-col items-center gap-2 cursor-default"
             >
               {/* Monochrome logo placeholder — elegant typographic representation */}
-              <div className="w-full h-14 rounded-xl bg-gray-50 border border-gray-100 flex items-center justify-center px-3 group-hover:border-primary/20 group-hover:bg-mist transition-all duration-300">
-                <span className="font-sans font-bold text-[10px] text-gray-500 text-center leading-tight uppercase tracking-wider group-hover:text-primary transition-colors duration-300">
+              <div className="w-full h-14 rounded-xl bg-gray-50 border border-gray-100 flex items-center justify-center px-3 group-hover:border-brand/20 group-hover:bg-brand-bg transition-all duration-300">
+                <span className="font-sans font-bold text-[10px] text-gray-500 text-center leading-tight uppercase tracking-wider group-hover:text-brand transition-colors duration-300">
                   {partner.name}
                 </span>
               </div>
-              <span className="text-[9px] font-mono uppercase tracking-widest text-gray-300">{partner.category}</span>
+              <span className="text-[9px] font-mono uppercase tracking-widest text-gray-500">{partner.category}</span>
             </motion.div>
           ))}
         </div>
-      </div>
+      </Container>
     </section>
   );
 }

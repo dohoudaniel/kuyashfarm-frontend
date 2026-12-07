@@ -2,6 +2,8 @@
 
 import { motion } from "framer-motion";
 import { Wheat, GraduationCap, Users } from "lucide-react";
+import { ease as EASE } from "@/lib/tokens";
+import { Container } from "@/components/ui";
 
 const IDENTITIES = [
   {
@@ -16,7 +18,7 @@ const IDENTITIES = [
     tag: "02",
     title: "A Training Ground.",
     description:
-      "We develop farmers, agronomists and agribusiness leaders through hands-on programmes at the Kuyash Farms Academy.",
+      "We develop farmers, agronomists and agribusiness leaders through hands-on programmes at the Kuyash Academy.",
   },
   {
     icon: Users,
@@ -29,9 +31,9 @@ const IDENTITIES = [
 
 export function IdentityStrip() {
   return (
-    <section className="bg-cream border-y border-[#e8ede9]">
-      <div className="max-w-7xl 2xl:max-w-[1536px] mx-auto px-6 md:px-12 lg:px-16">
-        <div className="grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-[#e8ede9]">
+    <section className="bg-cream border-y border-border">
+      <Container>
+        <div className="grid grid-cols-1 lg:grid-cols-3 divide-y lg:divide-y-0 lg:divide-x divide-border">
           {IDENTITIES.map((item, i) => {
             const Icon = item.icon;
             return (
@@ -40,20 +42,20 @@ export function IdentityStrip() {
                 initial={{ opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.5, delay: i * 0.1, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.5, delay: i * 0.1, ease: EASE }}
                 className="flex items-start gap-5 px-0 lg:px-10 py-10 first:lg:pl-0 last:lg:pr-0"
               >
                 {/* icon block */}
-                <div className="shrink-0 w-11 h-11 rounded-xl bg-white border border-edge flex items-center justify-center">
-                  <Icon className="w-5 h-5 text-primary" />
+                <div className="shrink-0 w-11 h-11 rounded-xl bg-white border border-brand-border flex items-center justify-center">
+                  <Icon className="w-5 h-5 text-brand" />
                 </div>
 
                 {/* text */}
                 <div>
-                  <p className="text-[9px] font-mono uppercase tracking-[0.22em] text-primary mb-1.5">
+                  <p className="text-[9px] font-mono uppercase tracking-[0.22em] text-muted mb-1.5">
                     {item.tag}
                   </p>
-                  <h3 className="font-serif font-bold text-ink text-lg leading-snug mb-2">
+                  <h3 className="font-serif font-bold text-dark text-lg leading-snug mb-2">
                     {item.title}
                   </h3>
                   <p className="font-sans text-xs text-gray-500 leading-relaxed max-w-[260px]">
@@ -64,7 +66,7 @@ export function IdentityStrip() {
             );
           })}
         </div>
-      </div>
+      </Container>
     </section>
   );
 }

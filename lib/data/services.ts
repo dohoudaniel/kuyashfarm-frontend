@@ -1,7 +1,3 @@
-/**
- * Service page content. Pure marketing copy with no business records in it.
- */
-
 import {
   Leaf,
   TrendingUp,
@@ -39,6 +35,14 @@ export interface ServiceFeature {
   description: string;
 }
 
+export interface ServiceProduct {
+  label: string;
+  sub: string;
+  tag: string;
+  image: string;
+  href: string;
+}
+
 export interface ServiceContent {
   heroImage: string;
   heroVideo?: string;
@@ -50,6 +54,7 @@ export interface ServiceContent {
   features: ServiceFeature[];
   benefits: string[];
   gallery: string[];
+  products?: ServiceProduct[];
   beforeAfter?: {
     before: string;
     after: string;
@@ -64,7 +69,7 @@ export const SERVICE_CONTENT: Record<string, ServiceContent> = {
     heroVideo: "/videos/farm-hero.mp4",
     shopHref: "/shop/vegetables",
     overview:
-      "At Kuyash Farms, we combine traditional agricultural wisdom with cutting-edge technology to grow premium-quality crops and fresh vegetables. Our commitment to sustainable innovation ensures superior produce while protecting the environment for future generations.",
+      "At Kuyash Integrated Farm, we combine traditional agricultural wisdom with cutting-edge technology to grow premium-quality crops and fresh vegetables. Our commitment to sustainable innovation ensures superior produce while protecting the environment for future generations.",
     stats: [
       { value: "500+", label: "Hectares Under Cultivation", description: "Across 3 climate-controlled zones" },
       { value: "50+", label: "Premium Crop Varieties", description: "Seasonally rotated selection" },
@@ -146,40 +151,70 @@ export const SERVICE_CONTENT: Record<string, ServiceContent> = {
     ],
   },
 
-  "livestock-poultry-farming": {
-    heroImage: "/images/stock/free-range-hens.webp",
-    shopHref: "/shop/poultry",
+  "livestock": {
+    heroImage: "/images/backgrounds/khalahari.webp",
+    shopHref: "/shop/all",
     overview:
-      "At Kuyash Farms, we raise healthy, high-quality livestock and poultry using modern animal husbandry practices. From free-range chickens to well-fed cattle and sheep, every animal is cared for in a clean, humane, and stress-free environment — ensuring premium quality meat, eggs, and dairy for our customers.",
+      "At Kuyash Integrated Farm, we raise healthy, high-quality cattle, sheep, and goats using modern animal husbandry practices. Every animal is cared for in a clean, humane, and stress-free environment — ensuring premium quality meat and dairy products for our customers.",
     stats: [
-      { value: "5,000+", label: "Poultry Birds Raised", description: "Free-range chickens and layers" },
-      { value: "200+", label: "Livestock Units", description: "Cattle, sheep, and goats" },
+      { value: "500+", label: "Cattle Head", description: "Premium beef and dairy breeds" },
+      { value: "800+", label: "Sheep & Goats", description: "Healthy, well-nourished stock" },
       { value: "100%", label: "Antibiotic-Free", description: "Natural rearing practices" },
       { value: "40%", label: "Lower Mortality Rate", description: "Through smart monitoring" },
     ],
+    products: [
+      {
+        label: "Beef",
+        sub: "Premium antibiotic-free beef from well-bred, grass-fed cattle. Tender, flavourful and traceable from farm to table.",
+        tag: "Cattle",
+        image: "/images/stock/unsplash-1546833998-877b37c2e5c6.webp",
+        href: "/shop/all",
+      },
+      {
+        label: "Mutton",
+        sub: "Fresh, lean mutton from healthy, free-range sheep. Rich in protein and naturally raised without hormones.",
+        tag: "Sheep",
+        image: "/images/stock/unsplash-1615937657715-bc7b4b7962c1.webp",
+        href: "/shop/all",
+      },
+      {
+        label: "Goat Meat",
+        sub: "Tender, flavourful goat meat from our well-nourished herd. A staple of Nigerian cuisine, raised with care.",
+        tag: "Goat",
+        image: "/images/stock/unsplash-1504868584819-f8e8b4b6d7e3.webp",
+        href: "/shop/all",
+      },
+      {
+        label: "Dairy",
+        sub: "Fresh milk and dairy products from our healthy dairy cattle herd — pure, natural and locally produced.",
+        tag: "Dairy",
+        image: "/images/stock/unsplash-1563636619-e9143da7973b.webp",
+        href: "/shop/all",
+      },
+    ],
     farmingProcess: [
-      { phase: "01", title: "Animal Selection & Breeding", description: "We source only the best breeds suited for our climate and production goals. Selective breeding programs ensure healthy genetics, disease resistance, and high yield performance.", icon: Users, duration: "Ongoing" },
-      { phase: "02", title: "Housing & Environment Setup", description: "Modern, ventilated pens and coops provide comfort and reduce stress. Proper spacing, bedding, and sanitation systems maintain a clean and safe living environment for all animals.", icon: Sprout, duration: "Permanent" },
+      { phase: "01", title: "Breed Selection", description: "We source only the best breeds suited for our climate and production goals. Selective breeding programs ensure healthy genetics, disease resistance, and high yield performance.", icon: Users, duration: "Ongoing" },
+      { phase: "02", title: "Housing & Environment", description: "Modern, ventilated pens provide comfort and reduce stress. Proper spacing, bedding, and sanitation systems maintain a clean and safe living environment for all animals.", icon: Sprout, duration: "Permanent" },
       { phase: "03", title: "Nutrition & Feed Management", description: "Balanced, nutrient-rich feed rations are formulated by our animal nutrition experts. We incorporate locally sourced grains, supplements, and forage to support optimal growth and health.", icon: Leaf, duration: "Daily" },
       { phase: "04", title: "Veterinary Care & Monitoring", description: "Regular health checks, vaccinations, and disease monitoring by licensed veterinarians. We use IoT-based ear tags and sensors to track animal vitals, weight, and movement in real time.", icon: BarChart3, duration: "Weekly" },
-      { phase: "05", title: "Harvest & Processing", description: "Humane slaughter practices following international standards. Our in-house processing facility ensures rapid, hygienic handling to preserve freshness and quality from farm to table.", icon: Package, duration: "As needed" },
+      { phase: "05", title: "Harvest & Processing", description: "Humane handling practices following international standards. Our in-house processing facility ensures rapid, hygienic handling to preserve freshness and quality from farm to table.", icon: Package, duration: "As needed" },
     ],
     technology: [
       { title: "Smart Livestock Tracking", description: "IoT-enabled ear tags and RFID systems monitor each animal's location, health status, and weight gain in real time, enabling early detection of illness and optimized feeding schedules.", icon: Cpu, metrics: "98% health detection accuracy" },
       { title: "Automated Feeding Systems", description: "Computer-controlled feeders dispense precise rations at scheduled intervals, reducing waste and ensuring every animal receives optimal nutrition throughout the day.", icon: Zap, metrics: "25% feed cost reduction" },
-      { title: "Climate-Controlled Housing", description: "Automated ventilation and temperature control systems maintain ideal living conditions for poultry and livestock, reducing mortality rates and improving production output.", icon: Cloud, metrics: "40% mortality rate reduction" },
+      { title: "Climate-Controlled Housing", description: "Automated ventilation and temperature control systems maintain ideal living conditions for our livestock, reducing mortality rates and improving production output.", icon: Cloud, metrics: "40% mortality rate reduction" },
       { title: "Data-Driven Herd Management", description: "AI-powered analytics process health and growth data across the herd to identify trends, predict yield, and guide management decisions for maximum efficiency.", icon: BarChart3, metrics: "30% productivity increase" },
     ],
     features: [
       { icon: Leaf, title: "Free-Range & Humane", description: "All animals are raised with ample space, natural light, and freedom of movement — meeting the highest standards of animal welfare." },
-      { icon: Award, title: "Certified Quality", description: "Our meat and poultry products meet national food safety and quality certification standards, from farm to your plate." },
+      { icon: Award, title: "Certified Quality", description: "Our meat and dairy products meet national food safety and quality certification standards, from farm to your plate." },
       { icon: TrendingUp, title: "High-Yield Breeds", description: "We select and breed animals for superior growth rates and production performance, ensuring consistent output and profitability." },
       { icon: Users, title: "Expert Animal Care", description: "A dedicated team of veterinarians and animal husbandry specialists ensures every animal receives the best possible care." },
     ],
     benefits: [
-      "Premium quality, antibiotic-free meat, eggs, and dairy",
-      "Humanely raised animals with free-range access",
-      "Consistent supply of fresh poultry and livestock products",
+      "Premium quality, antibiotic-free beef, mutton, and dairy",
+      "Humanely raised animals with free-range grazing access",
+      "Consistent supply of fresh livestock products year-round",
       "Full traceability from farm to processing to table",
       "Certified veterinary oversight and health records",
       "Nutritious feed formulations for superior animal health",
@@ -188,17 +223,17 @@ export const SERVICE_CONTENT: Record<string, ServiceContent> = {
     ],
     beforeAfter: {
       before: "/images/stock/wheat-field-sunset.webp",
-      after: "/images/stock/free-range-hens.webp",
+      after: "/images/stock/mixed-vegetables.webp",
       title: "Modern Animal Husbandry",
       description: "See how our technology-driven approach transformed traditional livestock rearing into a clean, efficient, and high-yield farming operation.",
     },
     gallery: [
-      "/images/stock/free-range-hens.webp",
-      "/images/stock/whole-chicken.webp",
-      "/images/stock/brown-eggs.webp",
-      "/images/stock/piglet-in-straw.webp",
+      "/images/stock/wheat-field-sunset.webp",
       "/images/stock/mixed-vegetables.webp",
       "/images/stock/crop-rows.webp",
+      "/images/backgrounds/khalahari.webp",
+      "/images/stock/harvest-workers.webp",
+      "/images/stock/soil-preparation.webp",
     ],
   },
 
@@ -206,7 +241,7 @@ export const SERVICE_CONTENT: Record<string, ServiceContent> = {
     heroImage: "/images/stock/clownfish.webp",
     shopHref: "/shop/fishery",
     overview:
-      "Kuyash Farms operates a sustainable aquaculture system that produces fresh, high-quality fish year-round. Using recirculating aquaculture systems (RAS) and natural pond farming, we raise tilapia, catfish, and other species in a clean, controlled environment — ensuring premium freshness and flavour for every customer.",
+      "Kuyash Integrated Farm operates a sustainable aquaculture system that produces fresh, high-quality fish year-round. Using recirculating aquaculture systems (RAS) and natural pond farming, we raise tilapia, catfish, and other species in a clean, controlled environment — ensuring premium freshness and flavour for every customer.",
     stats: [
       { value: "10,000+", label: "Fish Produced Per Cycle", description: "Tilapia, catfish, and more" },
       { value: "95%", label: "Water Recycled", description: "Via closed-loop RAS systems" },
@@ -259,10 +294,10 @@ export const SERVICE_CONTENT: Record<string, ServiceContent> = {
   },
 
   "palm-oil-production": {
-    heroImage: "/images/stock/potatoes.webp",
+    heroImage: "/images/stock/unsplash-1601050690597-df0568f70950.webp",
     shopHref: "/shop",
     overview:
-      "Kuyash Farms cultivates oil palm plantations using responsible, high-yield agronomic practices. We produce premium-grade crude palm oil (CPO) and palm kernel oil (PKO) through modern milling and extraction processes — balancing productivity with environmental stewardship and community development.",
+      "Kuyash Integrated Farm cultivates oil palm plantations using responsible, high-yield agronomic practices. We produce premium-grade crude palm oil (CPO) and palm kernel oil (PKO) through modern milling and extraction processes — balancing productivity with environmental stewardship and community development.",
     stats: [
       { value: "1,000+", label: "Hectares Under Cultivation", description: "Mature and developing plantations" },
       { value: "92%", label: "Oil Extraction Rate", description: "Industry-leading mill efficiency" },

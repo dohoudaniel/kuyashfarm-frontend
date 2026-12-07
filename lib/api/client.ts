@@ -1,5 +1,5 @@
 /**
- * HTTP client for the Kuyash Farms API.
+ * HTTP client for the Kuyash Integrated Farm API.
  *
  * Rewritten because the previous version could never have worked. It called
  * `/auth/login` while the API serves `/auth/login/`, and Django cannot redirect
@@ -124,12 +124,20 @@ const UNREAD_HEADER = "X-Unread-Notifications";
 export class ApiError extends Error {
   readonly status: number;
   readonly fieldErrors: Record<string, string[]>;
+  /** A stable code the API attaches to some errors, e.g. `email_not_verified`. */
+  readonly code?: string;
 
-  constructor(message: string, status: number, fieldErrors: Record<string, string[]> = {}) {
+  constructor(
+    message: string,
+    status: number,
+    fieldErrors: Record<string, string[]> = {},
+    code?: string,
+  ) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.fieldErrors = fieldErrors;
+    this.code = code;
   }
 
   /** First message for a field, for rendering next to an input. */
@@ -148,6 +156,9 @@ export class NetworkError extends Error {
 
 type Json = Record<string, unknown> | unknown[] | null;
 
+/** How long a JSON request may wait for the server's answer. */
+const REQUEST_TIMEOUT_MS = 60_000;
+
 interface RequestOptions {
   method?: "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
   body?: Json;
@@ -155,6 +166,22 @@ interface RequestOptions {
   headers?: Record<string, string>;
   /** Skip the 401-refresh-retry. Used by the refresh call itself. */
   skipRefresh?: boolean;
+}
+
+const REFRESH_LOCK = "kuyash-auth-refresh";
+
+/**
+ * Run `work` while holding a lock shared by every tab of this origin.
+ *
+ * Each tab keeps its access token in memory, so each page load refreshes;
+ * two tabs opened together used to refresh at the same moment, and the slower
+ * one presented a token the API had just blacklisted and came up signed out.
+ * Under the lock the second tab waits, then sends the cookie the first one
+ * was given. Browsers without Web Locks (and the test DOM) run it directly.
+ */
+async function acrossTabs<T>(work: () => Promise<T>): Promise<T> {
+  const locks = typeof navigator === "undefined" ? undefined : navigator.locks;
+  return locks?.request ? await locks.request(REFRESH_LOCK, work) : await work();
 }
 
 // Exported so tests can construct an isolated instance; application code
@@ -234,6 +261,11 @@ export class ApiClient {
     if (body !== undefined) requestHeaders["Content-Type"] = "application/json";
     if (this.accessToken) requestHeaders["Authorization"] = `Bearer ${this.accessToken}`;
 
+    // A request that never answers used to spin forever (A3 §2). A minute
+    // outlasts a free-tier cold start and still ends. Uploads (`postForm`)
+    // are left without a limit: a large file on a slow line takes time.
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
     let response: Response;
     try {
       response = await fetch(this.buildUrl(path), {
@@ -242,9 +274,14 @@ export class ApiClient {
         body: body === undefined ? undefined : JSON.stringify(body),
         // Sends the HttpOnly refresh cookie. Required for /auth/refresh/.
         credentials: "include",
+        signal: controller.signal,
       });
     } catch {
-      throw new NetworkError();
+      throw controller.signal.aborted
+        ? new NetworkError("The server took too long to answer. Please try again.")
+        : new NetworkError();
+    } finally {
+      clearTimeout(timer);
     }
 
     this.readUnreadCount(response);
@@ -309,6 +346,7 @@ export class ApiClient {
         envelope.message || `Request failed (${response.status}).`,
         response.status,
         collectFieldErrors(envelope),
+        errorCode(envelope),
       );
     }
 
@@ -320,7 +358,9 @@ export class ApiClient {
    *
    * Single-flight: concurrent callers await the same promise. Rotation
    * blacklists a refresh token on use, so two simultaneous refreshes would
-   * invalidate each other and sign the user out unpredictably.
+   * invalidate each other and sign the user out unpredictably. That holds
+   * across tabs too, so the request itself runs under a lock every tab
+   * shares (see `acrossTabs`).
    */
   private refreshAccessToken(): Promise<boolean> {
     if (this.refreshInFlight) return this.refreshInFlight;
@@ -337,10 +377,12 @@ export class ApiClient {
 
     this.refreshInFlight = (async () => {
       try {
-        const data = await this.request<{ access_token: string }>("/auth/refresh/", {
-          method: "POST",
-          skipRefresh: true,
-        });
+        const data = await acrossTabs(() =>
+          this.request<{ access_token: string }>("/auth/refresh/", {
+            method: "POST",
+            skipRefresh: true,
+          }),
+        );
         this.accessToken = data.access_token;
         return true;
       } catch {
@@ -437,6 +479,14 @@ function collectFieldErrors(envelope: ApiEnvelope<unknown>): Record<string, stri
     }
   }
   return result;
+}
+
+/** The first stable error code in the envelope, if the API sent one. */
+function errorCode(envelope: ApiEnvelope<unknown>): string | undefined {
+  for (const entry of envelope.errors ?? []) {
+    if (typeof entry?.code === "string") return entry.code;
+  }
+  return undefined;
 }
 
 export const apiClient = new ApiClient(API_BASE_URL);

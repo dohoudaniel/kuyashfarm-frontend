@@ -18,6 +18,8 @@ import { Mail, Lock, AlertCircle, ArrowRight, ShieldCheck } from "lucide-react";
 import { isValid, validateEmail, validateFields, type FieldErrors } from "@/lib/validation";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { AuthField, AuthHeading, AuthShell } from "@/components/auth/AuthShell";
+import { ApiError } from "@/lib/api/client";
+import { resendVerification } from "@/lib/api/auth";
 
 export default function LoginClient() {
   const router = useRouter();
@@ -29,6 +31,14 @@ export default function LoginClient() {
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+
+  /**
+   * The password was right but the address is not verified yet (backend B3:
+   * unverified accounts cannot sign in). The API says so only after the
+   * password matched, so offering the resend here reveals nothing new.
+   */
+  const [unverified, setUnverified] = useState(false);
+  const [resendState, setResendState] = useState<"idle" | "sending" | "sent">("idle");
 
   /**
    * Set once the password is accepted and a second factor is needed. Holding
@@ -67,6 +77,8 @@ export default function LoginClient() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    setUnverified(false);
+    setResendState("idle");
 
     const problems = validateFields(rules, formData);
     if (!isValid(problems)) {
@@ -91,10 +103,22 @@ export default function LoginClient() {
 
       router.push(next);
     } catch (err: unknown) {
+      if (err instanceof ApiError && err.code === "email_not_verified") setUnverified(true);
       setError(err instanceof Error ? err.message : "Login failed. Please check your credentials.");
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleResend = async () => {
+    setResendState("sending");
+    try {
+      await resendVerification(formData.email);
+    } catch {
+      // The answer is the same either way; a throttled or failed request is
+      // not worth a second error on a page that already shows one.
+    }
+    setResendState("sent");
   };
 
   const handleTwoFactor = async (e: React.FormEvent) => {
@@ -147,7 +171,7 @@ export default function LoginClient() {
                 Authentication code
               </label>
               <div className="relative">
-                <ShieldCheck className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
+                <ShieldCheck className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-500" />
                 <input
                   id="code"
                   name="code"
@@ -189,10 +213,30 @@ export default function LoginClient() {
       ) : (
         <>
           <AuthHeading title="Sign in">
-            Welcome back to Kuyash Farms.
+            Welcome back to Kuyash Integrated Farm.
           </AuthHeading>
 
           {error && <ErrorNote>{error}</ErrorNote>}
+
+          {unverified && (
+            <div className="mb-5 -mt-2 text-sm text-[var(--subtle)]">
+              {resendState === "sent" ? (
+                <p role="status">
+                  If your address needs verifying, an email is on its way. Use the link in it,
+                  then sign in.
+                </p>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleResend}
+                  disabled={resendState === "sending"}
+                  className="font-semibold text-[var(--brand)] underline underline-offset-2 disabled:opacity-60"
+                >
+                  {resendState === "sending" ? "Sending…" : "Send the link again"}
+                </button>
+              )}
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <AuthField
@@ -222,7 +266,7 @@ export default function LoginClient() {
               onChange={handleChange}
               onBlur={() => handleBlur("password")}
               error={fieldErrors.password}
-              placeholder="Your Kuyash Farms password"
+              placeholder="Your Kuyash Integrated Farm password"
               action={
                 <Link
                   href="/forgot-password"
@@ -240,7 +284,7 @@ export default function LoginClient() {
 
           <div className="my-6 flex items-center gap-3">
             <span className="h-px flex-1 bg-edge" />
-            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-gray-400">
+            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-gray-500">
               or
             </span>
             <span className="h-px flex-1 bg-edge" />

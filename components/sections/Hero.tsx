@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
-import { motion } from "framer-motion";
+import { useState, useEffect, useRef, useCallback, useSyncExternalStore } from "react";
 import Image from "next/image";
+import { motion } from "framer-motion";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Pause, Play } from "lucide-react";
+import { ease as EASE } from "@/lib/tokens";
 
 const SLIDES = [
   {
@@ -18,9 +19,14 @@ const SLIDES = [
     tagline: "From Our Farm to Your Table.",
   },
   {
+    url: "/images/backgrounds/chinesecarbage.webp",
+    position: "center",
+    tagline: "Six Divisions. One Ecosystem.",
+  },
+  {
     url: "/images/backgrounds/sunset.webp",
     position: "top",
-    tagline: "Sustainable. Innovative. Kuyash.",
+    tagline: "Rooted in Nasarawa. Built for Nigeria.",
   },
   {
     url: "/images/backgrounds/dam.webp",
@@ -29,9 +35,59 @@ const SLIDES = [
   },
 ];
 
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
+
+/**
+ * The visitor's reduced-motion setting, without a hydration mismatch.
+ *
+ * The server cannot know it, so it renders "no preference" and React swaps in
+ * the browser's answer straight after hydrating. Framer Motion's own hook
+ * reads the browser's answer during hydration, which would give the Pause and
+ * Play button a different label from the server's HTML.
+ */
+function usePrefersReducedMotion(): boolean {
+  return useSyncExternalStore(
+    (onChange) => {
+      const query = window.matchMedia?.(REDUCED_MOTION);
+      query?.addEventListener("change", onChange);
+      return () => query?.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia?.(REDUCED_MOTION).matches ?? false,
+    () => false,
+  );
+}
+
+/**
+ * Whether the page has finished loading, without a hydration mismatch.
+ *
+ * Slides after the first wait for this. They are full-size layers in view,
+ * only transparent, so lazy loading fetches them at once; on a slow phone
+ * connection that was a third of the first visit, competing with the scripts
+ * the page needs before it answers a tap (launch checklist F, slow 3G).
+ */
+function usePageLoaded(): boolean {
+  return useSyncExternalStore(
+    (onChange) => {
+      window.addEventListener("load", onChange);
+      return () => window.removeEventListener("load", onChange);
+    },
+    () => document.readyState === "complete",
+    () => false,
+  );
+}
+
 export function Hero() {
   const [current, setCurrent] = useState(0);
   const [progress, setProgress] = useState(0);
+  // WCAG 2.2.2: a slideshow that moves by itself must be able to stop. It
+  // starts still for a visitor whose system asks for reduced motion; their
+  // own Pause or Play choice overrides that.
+  const reducedMotion = usePrefersReducedMotion();
+  const [choice, setChoice] = useState<"play" | "pause" | null>(null);
+  const playing = choice ? choice === "play" : !reducedMotion;
+  const pageLoaded = usePageLoaded();
+  // A slide is fetched once the page has loaded, or as soon as it is shown.
+  const [picked, setPicked] = useState<ReadonlySet<number>>(() => new Set([0]));
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const progressRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const DURATION = 6000;
@@ -62,23 +118,26 @@ export function Hero() {
   }, []);
 
   useEffect(() => {
+    // It moves on by itself only once every slide can be fetched.
+    if (!playing || !pageLoaded) return;
     startCycle();
     return () => {
       if (intervalRef.current) clearInterval(intervalRef.current);
       if (progressRef.current) clearInterval(progressRef.current);
     };
-  }, [startCycle]);
+  }, [playing, pageLoaded, startCycle]);
 
   const goTo = (index: number) => {
+    setPicked((seen) => (seen.has(index) ? seen : new Set(seen).add(index)));
     setCurrent(index);
     setProgress(0);
-    startCycle();
+    if (playing && pageLoaded) startCycle();
   };
 
   return (
     <section
       id="home"
-      className="relative flex min-h-screen items-center overflow-hidden bg-ink"
+      className="relative flex min-h-screen items-center overflow-hidden bg-dark"
     >
       {/* ── Background slides ── */}
       <div className="absolute inset-0 z-0">
@@ -102,6 +161,7 @@ export function Hero() {
                 index === current ? "opacity-100" : "opacity-0"
               }`}
             >
+              {(pageLoaded || picked.has(index)) && (
               <Image
                 src={slide.url}
                 alt=""
@@ -116,26 +176,19 @@ export function Hero() {
                 className="object-cover"
                 style={{ objectPosition: slide.position }}
               />
+              )}
             </div>
           ))}
 
         {/* Directional gradient — dark left where text lives, opens right */}
-        <div className="absolute inset-0 bg-linear-to-r from-ink/90 via-ink/55 to-ink/20" />
+        <div className="absolute inset-0 bg-linear-to-r from-dark/90 via-dark/55 to-dark/20" />
         {/* Bottom fade for scroll cue area */}
-        <div className="absolute inset-x-0 bottom-0 h-40 bg-linear-to-t from-ink/60 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-40 bg-linear-to-t from-dark/60 to-transparent" />
       </div>
 
-      {/* subtle grid */}
-      <div
-        className="absolute inset-0 z-0 opacity-[0.03]"
-        style={{
-          backgroundImage: `linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px)`,
-          backgroundSize: "60px 60px",
-        }}
-      />
 
       {/* ── Content — left aligned ── */}
-      <div className="relative z-10 w-full max-w-7xl 2xl:max-w-[1536px] mx-auto px-6 md:px-12 lg:px-16 pt-24 pb-20">
+      <div className="relative z-10 w-full max-w-7xl mx-auto px-6 md:px-12 lg:px-16 pt-24 pb-20">
         <div className="max-w-2xl">
 
           {/* Eyebrow */}
@@ -144,7 +197,7 @@ export function Hero() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="text-[11px] font-mono uppercase tracking-[0.28em] text-primary mb-5"
+            className="text-[11px] font-mono uppercase tracking-[0.28em] text-muted mb-5"
           >
             {SLIDES[current].tagline}
           </motion.p>
@@ -153,17 +206,12 @@ export function Hero() {
           <motion.h1
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.7, ease: EASE }}
             className="font-serif font-bold text-white leading-[1.04]"
             style={{ fontSize: "clamp(3rem, 6.5vw, 6rem)" }}
           >
             The future of{" "}
-            <span
-              className="text-transparent bg-clip-text"
-              style={{
-                backgroundImage: "linear-gradient(135deg, var(--accent-green) 0%, var(--wheat) 100%)",
-              }}
-            >
+            <span className="text-transparent bg-clip-text bg-linear-to-br from-muted to-gold">
               farming
             </span>
             <br />
@@ -191,7 +239,7 @@ export function Hero() {
           >
             <Link
               href="/categories"
-              className="group inline-flex items-center gap-2.5 bg-primary hover:bg-secondary text-white font-semibold px-8 py-4 rounded-full transition-all duration-300"
+              className="group inline-flex items-center gap-2.5 bg-brand hover:bg-brand-hover text-white font-semibold px-8 py-4 rounded-full transition-all duration-300"
               style={{ fontSize: "clamp(0.875rem, 1vw, 1rem)" }}
             >
               Explore Products
@@ -207,6 +255,29 @@ export function Hero() {
             </a>
           </motion.div>
 
+          {/* Mobile stats — visible below 640px only */}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.45 }}
+            className="mt-8 flex sm:hidden items-center gap-6"
+          >
+            {[
+              { value: "56", label: "Hectares" },
+              { value: "6", label: "Divisions" },
+              { value: "Nasarawa", label: "State" },
+            ].map((stat, i) => (
+              <div key={i} className="flex flex-col">
+                <span className="font-serif text-lg font-bold text-white leading-none">
+                  {stat.value}
+                </span>
+                <span className="text-[9px] font-mono uppercase tracking-[0.15em] text-white/70 mt-0.5">
+                  {stat.label}
+                </span>
+              </div>
+            ))}
+          </motion.div>
+
           {/* Slide indicators */}
           <motion.div
             initial={{ opacity: 0 }}
@@ -218,19 +289,30 @@ export function Hero() {
               <button
                 key={index}
                 onClick={() => goTo(index)}
-                className="relative h-0.5 rounded-full overflow-hidden transition-all duration-300 focus:outline-none"
+                className="relative py-2 flex items-center rounded-full focus:outline-none"
                 style={{ width: index === current ? 48 : 20 }}
                 aria-label={`Go to slide ${index + 1}`}
+                aria-current={index === current ? "true" : undefined}
               >
-                <div className="absolute inset-0 bg-white/25 rounded-full" />
-                {index === current && (
-                  <div
-                    className="absolute inset-y-0 left-0 bg-white rounded-full"
-                    style={{ width: `${progress}%` }}
-                  />
-                )}
+                <span className="relative h-0.5 w-full rounded-full overflow-hidden block">
+                  <div className="absolute inset-0 bg-white/25 rounded-full" />
+                  {index === current && (
+                    <div
+                      className="absolute inset-y-0 left-0 bg-white rounded-full"
+                      style={{ width: `${progress}%` }}
+                    />
+                  )}
+                </span>
               </button>
             ))}
+            <button
+              type="button"
+              onClick={() => setChoice(playing ? "pause" : "play")}
+              aria-label={playing ? "Pause slideshow" : "Play slideshow"}
+              className="ml-1 flex h-8 w-8 items-center justify-center rounded-full text-white/70 transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none"
+            >
+              {playing ? <Pause className="h-3.5 w-3.5" aria-hidden /> : <Play className="h-3.5 w-3.5" aria-hidden />}
+            </button>
           </motion.div>
         </div>
       </div>
@@ -240,18 +322,18 @@ export function Hero() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.55 }}
-        className="absolute bottom-10 left-6 md:left-16 z-10 flex items-center gap-8 md:gap-10"
+        className="absolute bottom-10 left-6 md:left-16 z-10 hidden sm:flex items-center gap-8 md:gap-10"
       >
         {[
-          { value: "40", label: "Acre Farm" },
-          { value: "6+", label: "Services" },
-          { value: "100%", label: "Organic" },
+          { value: "56", label: "Hectares" },
+          { value: "6", label: "Divisions" },
+          { value: "Nasarawa", label: "State" },
         ].map((stat, i) => (
           <div key={i} className="flex flex-col">
             <span className="font-serif text-2xl font-bold text-white leading-none">
               {stat.value}
             </span>
-            <span className="text-[10px] font-mono uppercase tracking-[0.15em] text-white/60 mt-1">
+            <span className="text-[10px] font-mono uppercase tracking-[0.15em] text-white/70 mt-1">
               {stat.label}
             </span>
           </div>
@@ -259,9 +341,9 @@ export function Hero() {
       </motion.div>
 
       {/* ── Scroll cue — bottom right ── */}
-      <div className="absolute bottom-10 right-6 md:right-28 z-10 hidden flex-col items-center gap-2 sm:flex">
+      <div className="absolute bottom-10 right-6 md:right-16 z-10 flex flex-col items-center gap-2">
         <div className="w-px h-10 bg-linear-to-b from-transparent to-white/30" />
-        <span className="text-white/60 text-[10px] tracking-[0.2em] uppercase font-mono">
+        <span className="text-white/70 text-[10px] tracking-[0.2em] uppercase font-mono">
           Scroll
         </span>
       </div>

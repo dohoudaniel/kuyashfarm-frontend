@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   try {
     const product = await fetchProductPublic(slug);
     return {
-      title: `${product.name} — Kuyash Farms`,
+      title: `${product.name} — Kuyash Integrated Farm`,
       description: product.description || product.long_description.slice(0, 160),
       openGraph: {
         title: product.name,

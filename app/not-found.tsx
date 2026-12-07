@@ -1,7 +1,3 @@
-/**
- * 404 page.
- */
-
 import Link from "next/link";
 import { Leaf } from "lucide-react";
 
@@ -9,10 +5,10 @@ export default function NotFound() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-cream px-4">
       <div className="max-w-lg text-center">
-        <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
-          <Leaf className="h-7 w-7 text-primary" />
+        <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-brand/10">
+          <Leaf className="h-7 w-7 text-brand" />
         </div>
-        <p className="mb-2 font-sans text-xs font-semibold uppercase tracking-widest text-accent">
+        <p className="mb-2 font-sans text-xs font-semibold uppercase tracking-widest text-muted">
           404 — Page not found
         </p>
         <h1 className="mb-4 font-serif text-4xl font-bold text-gray-900 md:text-5xl">
@@ -25,13 +21,13 @@ export default function NotFound() {
         <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3 font-sans text-sm font-semibold text-white transition-colors hover:bg-secondary"
+            className="inline-flex items-center gap-2 rounded-full bg-brand px-7 py-3 font-sans text-sm font-semibold text-white transition-colors hover:bg-brand-hover"
           >
             Back to Home
           </Link>
           <Link
             href="/#services"
-            className="inline-flex items-center gap-2 rounded-full border border-gray-200 px-7 py-3 font-sans text-sm font-semibold text-gray-700 transition-colors hover:border-primary hover:text-primary"
+            className="inline-flex items-center gap-2 rounded-full border border-gray-200 px-7 py-3 font-sans text-sm font-semibold text-gray-700 transition-colors hover:border-brand hover:text-brand"
           >
             Our Services
           </Link>

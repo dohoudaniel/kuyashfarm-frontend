@@ -1,0 +1,221 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+
+import { ApiError } from "@/lib/api/client";
+
+/**
+ * Academy operations with an API and no screen (Phase 4 task 4; A1 section 8):
+ *
+ *  * programme management — `staff/academy/programs/`. Classes belong to a
+ *    programme, and the public programme list reads this table, so without a
+ *    screen nobody could add one;
+ *  * the seat check — does a class's seat counter match the bookings that
+ *    hold seats;
+ *  * releasing an unpaid hold (Phase 1, ACAD-2) — gives a seat back when a
+ *    booking awaiting payment will not be paid.
+ */
+
+const admin = {
+  listRegistrations: vi.fn(),
+  markAttended: vi.fn(),
+  releaseHold: vi.fn(),
+  listStaffClasses: vi.fn(),
+  listInstructors: vi.fn(),
+  createClass: vi.fn(),
+  updateClass: vi.fn(),
+  deleteClass: vi.fn(),
+  createInstructor: vi.fn(),
+  deleteInstructor: vi.fn(),
+  checkSeats: vi.fn(),
+  listStaffPrograms: vi.fn(),
+  createProgram: vi.fn(),
+  updateProgram: vi.fn(),
+  deleteProgram: vi.fn(),
+};
+vi.mock("@/lib/api/admin", () =>
+  Object.fromEntries(
+    Object.keys(admin).map((name) => [
+      name,
+      (...a: unknown[]) => (admin as Record<string, (...x: unknown[]) => unknown>)[name]!(...a),
+    ]),
+  ),
+);
+
+const AcademyClient = (await import("@/app/admin/academy/AcademyClient")).default;
+const { ManageClasses } = await import("@/app/admin/academy/ManageClasses");
+
+function page(results: unknown[]) {
+  return { results, count: results.length, page: 1, pages: 1, next: null, previous: null };
+}
+
+function registration(status: string) {
+  return {
+    id: `r-${status}`,
+    reference: `KFA-${status}`,
+    full_name: "Ada Obi",
+    email: "ada@example.com",
+    phone: "08030000000",
+    class_title: "Poultry basics",
+    status,
+  };
+}
+
+const cls = {
+  id: "c1",
+  title: "Poultry basics",
+  slug: "poultry-basics",
+  instructor: "i1",
+  program: "p1",
+  scheduled_date: "2027-02-01T09:00:00Z",
+  location: "Kuyash Integrated Farm",
+  price: "25000.00",
+  total_seats: 20,
+  seats_taken: 3,
+  seats_left: 17,
+  is_active: true,
+  description: "",
+};
+
+const program = {
+  id: "p1",
+  title: "Poultry Production",
+  slug: "poultry-production",
+  description: "",
+  duration: "3 months",
+  level: "BEGINNER",
+  price: "100000.00",
+  certification: "",
+  outcomes: [],
+  category: "Livestock",
+  icon: "Bird",
+  sort_order: 0,
+  is_active: true,
+};
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.spyOn(window, "confirm").mockReturnValue(true);
+  admin.listRegistrations.mockResolvedValue(page([registration("PENDING_PAYMENT"), registration("CONFIRMED")]));
+  admin.releaseHold.mockResolvedValue({});
+  admin.listStaffClasses.mockResolvedValue(page([cls]));
+  admin.listInstructors.mockResolvedValue([{ id: "i1", name: "Ejiro", title: "", is_active: true }]);
+  admin.listStaffPrograms.mockResolvedValue([program]);
+  admin.checkSeats.mockResolvedValue({ registrations_holding_seats: 3, seats_taken: 3, reconciles: true });
+  admin.createProgram.mockResolvedValue(program);
+  admin.updateProgram.mockResolvedValue(program);
+  admin.deleteProgram.mockResolvedValue(null);
+  admin.createClass.mockResolvedValue(cls);
+});
+
+describe("releasing an unpaid hold", () => {
+  it("is offered only on a booking awaiting payment", async () => {
+    render(<AcademyClient />);
+
+    expect(await screen.findByRole("button", { name: /release seat held by KFA-PENDING_PAYMENT/i })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /release seat held by KFA-CONFIRMED/i })).not.toBeInTheDocument();
+  });
+
+  it("asks first, then releases and says so", async () => {
+    render(<AcademyClient />);
+    await userEvent.click(await screen.findByRole("button", { name: /release seat held by KFA-PENDING_PAYMENT/i }));
+
+    expect(window.confirm).toHaveBeenCalled();
+    await waitFor(() => expect(admin.releaseHold).toHaveBeenCalledWith("KFA-PENDING_PAYMENT"));
+    expect(await screen.findByText(/seat released/i)).toBeInTheDocument();
+  });
+
+  it("shows the refusal when the booking was paid in the meantime", async () => {
+    admin.releaseHold.mockRejectedValue(new ApiError("This booking is paid; cancel and refund it instead.", 409));
+    render(<AcademyClient />);
+    await userEvent.click(await screen.findByRole("button", { name: /release seat held by KFA-PENDING_PAYMENT/i }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/booking is paid/i);
+  });
+});
+
+describe("the seat check", () => {
+  it("says when the counter matches the bookings", async () => {
+    render(<ManageClasses />);
+    await userEvent.click(await screen.findByRole("button", { name: /check seats for poultry basics/i }));
+
+    await waitFor(() => expect(admin.checkSeats).toHaveBeenCalledWith("poultry-basics"));
+    expect(await screen.findByText(/3 seats taken, matching 3 bookings/i)).toBeInTheDocument();
+  });
+
+  it("warns when it does not", async () => {
+    admin.checkSeats.mockResolvedValue({ registrations_holding_seats: 2, seats_taken: 3, reconciles: false });
+    render(<ManageClasses />);
+    await userEvent.click(await screen.findByRole("button", { name: /check seats for poultry basics/i }));
+
+    const warning = await screen.findByRole("alert");
+    expect(warning).toHaveTextContent(/does not match/i);
+    expect(warning).toHaveTextContent(/3/);
+    expect(warning).toHaveTextContent(/2/);
+  });
+});
+
+describe("programmes", () => {
+  it("lists every programme, active or hidden", async () => {
+    admin.listStaffPrograms.mockResolvedValue([program, { ...program, id: "p2", slug: "old", title: "Old course", is_active: false }]);
+    render(<ManageClasses />);
+
+    const section = await screen.findByRole("region", { name: /programmes/i });
+    expect(within(section).getByText("Poultry Production")).toBeInTheDocument();
+    expect(within(section).getByText("Old course")).toBeInTheDocument();
+    expect(within(section).getByText(/hidden/i)).toBeInTheDocument();
+  });
+
+  it("adds a programme, with one outcome per line", async () => {
+    render(<ManageClasses />);
+    const section = await screen.findByRole("region", { name: /programmes/i });
+
+    await userEvent.type(within(section).getByLabelText(/^programme title/i), "Aquaculture");
+    await userEvent.type(within(section).getByLabelText(/duration/i), "2 months");
+    await userEvent.type(within(section).getByLabelText(/^price/i), "80000");
+    await userEvent.type(within(section).getByLabelText(/outcomes/i), "Build a pond{enter}Breed catfish");
+    await userEvent.click(within(section).getByRole("button", { name: /add programme/i }));
+
+    await waitFor(() =>
+      expect(admin.createProgram).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: "Aquaculture",
+          duration: "2 months",
+          price: "80000",
+          outcomes: ["Build a pond", "Breed catfish"],
+        }),
+      ),
+    );
+  });
+
+  it("hides a programme rather than deleting it", async () => {
+    render(<ManageClasses />);
+    const section = await screen.findByRole("region", { name: /programmes/i });
+
+    await userEvent.click(within(section).getByRole("button", { name: /hide poultry production/i }));
+    await waitFor(() => expect(admin.updateProgram).toHaveBeenCalledWith("poultry-production", { is_active: false }));
+  });
+
+  it("shows the refusal to delete a programme that still has classes", async () => {
+    admin.deleteProgram.mockRejectedValue(new ApiError("Classes still belong to this programme. Deactivate it instead.", 400));
+    render(<ManageClasses />);
+    const section = await screen.findByRole("region", { name: /programmes/i });
+
+    await userEvent.click(within(section).getByRole("button", { name: /delete poultry production/i }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(/deactivate it instead/i);
+  });
+
+  it("lets a new class belong to a programme", async () => {
+    render(<ManageClasses />);
+    const form = await screen.findByRole("region", { name: /schedule a class/i });
+
+    await userEvent.type(within(form).getByLabelText(/^title/i), "Broiler week");
+    await userEvent.selectOptions(within(form).getByLabelText(/^programme/i), "p1");
+    await userEvent.selectOptions(within(form).getByLabelText(/instructor/i), "i1");
+    await userEvent.type(within(form).getByLabelText(/date and time/i), "2027-03-01T09:00");
+    await userEvent.type(within(form).getByLabelText(/price \(₦/i), "0");
+    await userEvent.click(within(form).getByRole("button", { name: /^schedule$/i }));
+
+    await waitFor(() => expect(admin.createClass).toHaveBeenCalledWith(expect.objectContaining({ program: "p1" })));
+  });
+});

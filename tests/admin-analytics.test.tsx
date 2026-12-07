@@ -33,6 +33,12 @@ vi.mock("@/lib/api/admin", () => ({
   getUserSummary: (...a: unknown[]) => admin.getUserSummary(...a),
 }));
 
+// A member of staff: the administrator actions (F1) are tested on their own
+// in staff-user-actions.test.tsx.
+vi.mock("@/lib/context/AuthContext", () => ({
+  useAuth: () => ({ isAuthenticated: true, user: { id: "me", role: "STAFF" } }),
+}));
+
 let searchParams = new URLSearchParams();
 vi.mock("next/navigation", () => ({
   useSearchParams: () => searchParams,

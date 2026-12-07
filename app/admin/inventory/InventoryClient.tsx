@@ -19,11 +19,12 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
-import { PackagePlus, RefreshCw, SlidersHorizontal } from "lucide-react";
+import { History, PackagePlus, RefreshCw, SlidersHorizontal } from "lucide-react";
 
 import { ApiError } from "@/lib/api/client";
 import { adjustStock, listInventory, restock, type InventoryRow } from "@/lib/api/admin";
 import { DataScreen, ScrollableTable, StatusPill } from "@/components/admin/DataScreen";
+import { LedgerPanel } from "./LedgerPanel";
 
 export default function InventoryClient() {
   const [rows, setRows] = useState<InventoryRow[]>([]);
@@ -32,6 +33,7 @@ export default function InventoryClient() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [history, setHistory] = useState<InventoryRow | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -172,12 +174,21 @@ export default function InventoryClient() {
                   >
                     <SlidersHorizontal className="h-3.5 w-3.5" /> Adjust
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => setHistory(row)}
+                    aria-label={`History of ${row.product_name}`}
+                    className="flex items-center gap-1 rounded-lg border border-gray-300 px-2 py-1 text-xs hover:bg-gray-50"
+                  >
+                    <History className="h-3.5 w-3.5" /> History
+                  </button>
                 </div>
               </td>
             </tr>
           ))}
         </tbody>
       </ScrollableTable>
+      {history && <LedgerPanel row={history} onClose={() => setHistory(null)} />}
     </DataScreen>
   );
 }

@@ -84,7 +84,7 @@ export function ArticleClient({ post, live }: { post: BlogPost; live: boolean })
 
           <p className="mt-5 text-base leading-relaxed text-white/70">{post.excerpt}</p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-white/50">
+          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-white/70">
             {post.author_name && (
               <span className="flex items-center gap-1.5">
                 <User className="h-3.5 w-3.5" />

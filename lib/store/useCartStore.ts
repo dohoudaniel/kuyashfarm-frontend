@@ -58,6 +58,19 @@ interface CartState {
  */
 let loadSequence = 0;
 
+/**
+ * A mutation's response is the newest basket there is.
+ *
+ * The counter used to order loads only against other loads, so a `load()`
+ * that started before an add — the one fired when the page learnt who was
+ * signed in, say — could resolve after it and paint the pre-add basket over
+ * the add. The customer clicked Add and the badge stayed empty. Bumping the
+ * sequence when a mutation lands means no load already in flight can write.
+ */
+function supersedeLoads(): void {
+  loadSequence += 1;
+}
+
 export const useCartStore = create<CartState>()((set, get) => ({
   cart: null,
   isLoading: false,
@@ -83,7 +96,9 @@ export const useCartStore = create<CartState>()((set, get) => ({
     try {
       // The server clamps to available stock and re-prices for this user, so
       // the response is authoritative — we replace rather than merge.
-      set({ cart: await cartApi.addToCart(productSlug, quantity), isMutating: false });
+      const cart = await cartApi.addToCart(productSlug, quantity);
+      supersedeLoads();
+      set({ cart, isMutating: false });
       return true;
     } catch (error) {
       set({ isMutating: false, error: messageFor(error) });
@@ -94,7 +109,9 @@ export const useCartStore = create<CartState>()((set, get) => ({
   updateQuantity: async (itemId, quantity) => {
     set({ isMutating: true, error: null });
     try {
-      set({ cart: await cartApi.updateCartItem(itemId, quantity), isMutating: false });
+      const cart = await cartApi.updateCartItem(itemId, quantity);
+      supersedeLoads();
+      set({ cart, isMutating: false });
       return true;
     } catch (error) {
       set({ isMutating: false, error: messageFor(error) });
@@ -105,7 +122,9 @@ export const useCartStore = create<CartState>()((set, get) => ({
   remove: async (itemId) => {
     set({ isMutating: true, error: null });
     try {
-      set({ cart: await cartApi.removeCartItem(itemId), isMutating: false });
+      const cart = await cartApi.removeCartItem(itemId);
+      supersedeLoads();
+      set({ cart, isMutating: false });
       return true;
     } catch (error) {
       set({ isMutating: false, error: messageFor(error) });

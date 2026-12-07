@@ -67,7 +67,7 @@ export default function OrdersClient() {
             <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-red-800">{error}</p>
           ) : orders.length === 0 ? (
             <div className="rounded-2xl bg-white p-10 text-center shadow-sm">
-              <Package className="mx-auto mb-4 h-12 w-12 text-gray-300" />
+              <Package className="mx-auto mb-4 h-12 w-12 text-gray-500" />
               <p className="mb-6 text-gray-600">You haven&apos;t placed an order yet.</p>
               <Link href="/categories" className="rounded-full bg-primary px-6 py-3 font-semibold text-white hover:bg-secondary">
                 Start shopping

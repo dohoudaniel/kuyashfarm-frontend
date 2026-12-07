@@ -70,6 +70,13 @@ let auth = { isLoading: false, isAuthenticated: true, isBackOffice: true, user: 
 vi.mock("@/lib/context/AuthContext", () => ({ useAuth: () => auth }));
 
 const replace = vi.fn();
+// Two-factor is on for this account; the gate itself is tested in
+// admin-two-factor-gate.test.tsx.
+vi.mock("@/lib/api/auth", () => ({
+  getTwoFactorStatus: () =>
+    Promise.resolve({ enabled: true, required: true, recommended: true, method: "TOTP", confirmed_at: null, recovery_codes_remaining: 8 }),
+}));
+
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace, push: vi.fn() }),
   usePathname: () => "/admin",
@@ -134,14 +141,14 @@ describe("AdminGuard", () => {
     expect(screen.queryByText("back office")).not.toBeInTheDocument();
   });
 
-  it("lets staff through", () => {
+  it("lets staff through", async () => {
     render(
       <AdminGuard>
         <p>back office</p>
       </AdminGuard>,
     );
 
-    expect(screen.getByText("back office")).toBeInTheDocument();
+    expect(await screen.findByText("back office")).toBeInTheDocument();
   });
 });
 

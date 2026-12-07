@@ -7,8 +7,11 @@
  * applications and fulfil orders, but "how many verified wholesalers are
  * there" or "which account is this order from" meant a database shell.
  *
- * **Read-only, and the omission is deliberate.** There is no control here to
- * change a role or an account type, because neither belongs to this screen:
+ * **Read-only for staff, and the omission is deliberate.** There is no control
+ * here to grant a role or set an account type, because neither belongs to
+ * this screen. (Administrators get three audited actions on the detail
+ * dialog, F1: deactivate, reactivate, and moving someone *already* in the
+ * back office between staff, administrator and no access.)
  *
  *  * `role` is granted by invitation, and only an administrator can issue one.
  *    That flow exists so back-office privilege has a single audited door with
@@ -30,7 +33,10 @@ import { BadgeCheck, RefreshCw, ShieldAlert, X } from "lucide-react";
 
 import { ApiError } from "@/lib/api/client";
 import {
+  changeUserRole,
+  deactivateUser,
   getStaffUser,
+  reactivateUser,
   getUserSummary,
   listStaffUsers,
   type StaffUser,
@@ -39,6 +45,8 @@ import {
 } from "@/lib/api/admin";
 import { DataScreen, ScrollableTable, StatusPill } from "@/components/admin/DataScreen";
 import { Avatar } from "@/components/account/Avatar";
+import { useAuth } from "@/lib/context/AuthContext";
+import type { Role } from "@/lib/api/types";
 import { cn, formatPrice } from "@/lib/utils";
 
 /**
@@ -265,7 +273,16 @@ export default function UsersClient() {
         {rows.length} of {count} shown.
       </p>
 
-      {selected && <Detail user={selected} onClose={() => setSelected(null)} />}
+      {selected && (
+        <Detail
+          user={selected}
+          onClose={() => setSelected(null)}
+          onChanged={(changed) => {
+            setSelected(changed);
+            void load();
+          }}
+        />
+      )}
     </DataScreen>
   );
 }
@@ -304,7 +321,15 @@ function Count({
  * an order, reviewing an application — and navigating away loses the filters
  * that got you here.
  */
-function Detail({ user, onClose }: { user: StaffUserDetail; onClose: () => void }) {
+function Detail({
+  user,
+  onClose,
+  onChanged,
+}: {
+  user: StaffUserDetail;
+  onClose: () => void;
+  onChanged: (user: StaffUserDetail) => void;
+}) {
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4"
@@ -343,6 +368,11 @@ function Detail({ user, onClose }: { user: StaffUserDetail; onClose: () => void 
           {!user.is_email_verified && (
             <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800">
               Email not verified
+            </span>
+          )}
+          {!user.is_active && (
+            <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-medium text-red-800">
+              Deactivated
             </span>
           )}
         </div>
@@ -409,11 +439,154 @@ function Detail({ user, onClose }: { user: StaffUserDetail; onClose: () => void 
           Roles are granted by <Link href="/admin/staff" className="font-semibold text-primary hover:underline">invitation</Link>,
           and account types are set when an{" "}
           <Link href="/admin/applications" className="font-semibold text-primary hover:underline">application</Link>{" "}
-          is approved — so that each change keeps the evidence behind it. Neither can be
-          changed from here.
+          is approved — so that each change keeps the evidence behind it.{" "}
+          {user.role === "CUSTOMER"
+            ? "Neither can be changed from here."
+            : "An administrator can move a back-office member between roles below; neither can be granted from here."}
         </p>
+
+        <AdminActions user={user} onChanged={onChanged} />
       </div>
     </div>
+  );
+}
+
+/**
+ * Administrator-only actions (F1). The API enforces every rule; this only
+ * avoids offering a control that can only fail (your own account; making a
+ * customer into staff).
+ */
+function AdminActions({
+  user,
+  onChanged,
+}: {
+  user: StaffUserDetail;
+  onChanged: (user: StaffUserDetail) => void;
+}) {
+  const { user: me } = useAuth();
+  const [confirming, setConfirming] = useState(false);
+  const [reason, setReason] = useState("");
+  const [role, setRole] = useState<Role>(user.role as Role);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  if (me?.role !== "ADMIN") return null;
+  if (me.id === user.id) {
+    return (
+      <p className="mt-5 text-xs text-gray-500">
+        This is your own account. Another administrator can change it.
+      </p>
+    );
+  }
+
+  const inBackOffice = user.role === "STAFF" || user.role === "ADMIN";
+
+  async function act(action: () => Promise<StaffUserDetail>) {
+    setBusy(true);
+    setError("");
+    try {
+      onChanged(await action());
+      setConfirming(false);
+      setReason("");
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : "That did not work.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="mt-5 space-y-4 rounded-xl border border-edge p-4" aria-label="Administrator actions">
+      <h3 className="text-sm font-semibold text-ink">Administrator actions</h3>
+
+      {error && (
+        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-800">
+          {error}
+        </p>
+      )}
+
+      {inBackOffice && (
+        <div className="flex flex-wrap items-end gap-2">
+          <div>
+            <label htmlFor="user-role" className="mb-1 block text-xs font-medium text-gray-700">
+              Back-office role
+            </label>
+            <select
+              id="user-role"
+              value={role}
+              onChange={(event) => setRole(event.target.value as Role)}
+              className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm"
+            >
+              <option value="STAFF">Staff</option>
+              <option value="ADMIN">Administrator</option>
+              <option value="CUSTOMER">No back-office access</option>
+            </select>
+          </div>
+          <button
+            type="button"
+            disabled={busy || role === user.role}
+            onClick={() => void act(() => changeUserRole(user.id, role))}
+            className="rounded-full border border-primary px-4 py-2 text-sm font-semibold text-primary hover:bg-primary/5 disabled:opacity-50"
+          >
+            Change role
+          </button>
+        </div>
+      )}
+
+      {user.is_active ? (
+        confirming ? (
+          <div className="space-y-2">
+            <label htmlFor="deactivate-reason" className="block text-xs font-medium text-gray-700">
+              Reason (kept in the audit log)
+            </label>
+            <input
+              id="deactivate-reason"
+              value={reason}
+              onChange={(event) => setReason(event.target.value)}
+              maxLength={500}
+              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+            />
+            <p className="text-xs text-gray-600">
+              They are signed out everywhere and cannot sign in until reactivated.
+            </p>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void act(() => deactivateUser(user.id, reason.trim()))}
+                className="rounded-full bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+              >
+                Confirm deactivation
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirming(false)}
+                className="rounded-full px-4 py-2 text-sm text-gray-600 hover:bg-gray-100"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setConfirming(true)}
+            className="rounded-full border border-red-300 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50"
+          >
+            Deactivate account
+          </button>
+        )
+      ) : (
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => void act(() => reactivateUser(user.id))}
+          className="rounded-full border border-primary px-4 py-2 text-sm font-semibold text-primary hover:bg-primary/5 disabled:opacity-50"
+        >
+          Reactivate account
+        </button>
+      )}
+    </section>
   );
 }
 

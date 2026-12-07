@@ -213,7 +213,7 @@ function ProgramCard({ program, index }: { program: CatalogProgram; index: numbe
                 Apply
               </Link>
             ) : (
-              <span className="text-xs font-semibold text-gray-500 bg-gray-100 px-3 py-2 rounded-lg cursor-not-allowed">
+              <span className="text-xs font-semibold text-gray-600 bg-gray-100 px-3 py-2 rounded-lg cursor-not-allowed">
                 Apply
               </span>
             )}
@@ -593,7 +593,7 @@ export function ProgramsClient() {
           {filtered.length === 0 ? (
             <div className="text-center py-24 bg-white rounded-3xl border border-gray-100">
               <div className="w-16 h-16 rounded-2xl bg-gray-50 flex items-center justify-center mx-auto mb-4">
-                <Search className="w-8 h-8 text-gray-300" />
+                <Search className="w-8 h-8 text-gray-500" />
               </div>
               <h3 className="font-serif text-lg font-bold text-gray-700 mb-2">No programs found</h3>
               <p className="text-gray-500 text-sm font-sans mb-6">Try adjusting your filters or search query.</p>
@@ -624,7 +624,7 @@ export function ProgramsClient() {
                 <br />
                 <span className="text-wheat">career today.</span>
               </h2>
-              <p className="text-white/45 text-sm font-sans max-w-md leading-relaxed">
+              <p className="text-white/70 text-sm font-sans max-w-md leading-relaxed">
                 Applications are reviewed within 48 hours. Our admissions team is ready to help you find the right program for your goals.
               </p>
             </div>
@@ -636,7 +636,7 @@ export function ProgramsClient() {
                 Apply Now <ArrowRight className="w-4 h-4" />
               </Link>
               <a
-                href="mailto:academy@kuyashfarms.com"
+                href="mailto:kuyashfarmltd@gmail.com"
                 className="inline-flex items-center gap-2 border border-white/20 text-white/80 font-semibold px-7 py-3.5 rounded-full hover:border-white/40 hover:text-white transition-all text-sm"
               >
                 Contact Admissions

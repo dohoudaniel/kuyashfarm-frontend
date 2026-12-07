@@ -9,6 +9,7 @@
  * `setTimeout` against no endpoint at all, which was untrue twice over.
  */
 import { useState } from "react";
+import { Container } from "@/components/ui";
 
 import { ApiError } from "@/lib/api/client";
 import { subscribe } from "@/lib/api/newsletter";
@@ -52,7 +53,7 @@ export function AcademyNewsletter() {
 
   return (
     <section className="bg-ink py-28">
-      <div className="max-w-7xl 2xl:max-w-[1536px] mx-auto px-6 md:px-12 lg:px-16">
+      <Container>
         <div className="relative rounded-3xl overflow-hidden border border-white/8 p-12 md:p-16"
           style={{ background: "linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-dark) 60%, var(--primary-dark) 100%)" }}
         >
@@ -93,7 +94,7 @@ export function AcademyNewsletter() {
                 whileInView={{ opacity: 1 }}
                 viewport={{ once: true }}
                 transition={{ delay: 0.2 }}
-                className="text-white/45 font-sans text-sm leading-relaxed"
+                className="text-white/70 font-sans text-sm leading-relaxed"
               >
                 Upcoming programs, scholarship alerts, farming insights, and alumni success stories —
                 sent monthly, never spammy.
@@ -113,7 +114,7 @@ export function AcademyNewsletter() {
                   <CheckCircle className="w-6 h-6 text-accent shrink-0" />
                   <div>
                     <p className="text-white font-semibold text-sm">Check your email</p>
-                    <p className="text-white/50 text-xs mt-0.5 font-sans">
+                    <p className="text-white/70 text-xs mt-0.5 font-sans">
                       We&apos;ve sent a link to confirm your subscription. You&apos;re not on the
                       list until you open it.
                     </p>
@@ -141,7 +142,7 @@ export function AcademyNewsletter() {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="flex items-center justify-center gap-2 bg-wheat text-primary-dark font-semibold px-6 py-4 rounded-xl hover:bg-wheat transition-colors duration-200 text-sm shrink-0 disabled:opacity-70"
+                    className="flex items-center justify-center gap-2 bg-wheat text-primary-dark font-semibold px-6 py-4 rounded-xl hover:opacity-90 transition-all duration-200 text-sm shrink-0 disabled:opacity-70"
                   >
                     {loading ? (
                       <span className="w-4 h-4 border-2 border-primary-dark/30 border-t-primary-dark rounded-full animate-spin" />
@@ -157,13 +158,13 @@ export function AcademyNewsletter() {
                   )}
                 </form>
               )}
-              <p className="mt-3 text-white/25 text-xs font-sans">
+              <p className="mt-3 text-white/70 text-xs font-sans">
                 No spam. Unsubscribe anytime.
               </p>
             </motion.div>
           </div>
         </div>
-      </div>
+      </Container>
     </section>
   );
 }

@@ -16,11 +16,13 @@
  * administrator to the login page on every refresh.
  */
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, ShieldAlert } from "lucide-react";
+import { Loader2, ShieldAlert, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 
+import { TwoFactorSection } from "@/components/account/TwoFactorSection";
+import { getTwoFactorStatus, type TwoFactorStatus } from "@/lib/api/auth";
 import { useAuth } from "@/lib/context/AuthContext";
 
 export function AdminGuard({ children }: { children: React.ReactNode }) {
@@ -75,5 +77,74 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
     );
   }
 
-  return <>{children}</>;
+  return <SecondFactorGate>{children}</SecondFactorGate>;
+}
+
+/**
+ * Two-factor before the back office (launch checklist C).
+ *
+ * The API refuses back-office requests from an account without a confirmed
+ * second factor, so letting one in would show a back office where every
+ * panel failed. It is shown the set-up instead. Once two-factor is on, the
+ * new recovery codes are on screen, so the person continues when ready
+ * rather than being moved on mid-copy.
+ *
+ * If the status cannot be read the back office is shown: the API, not this
+ * screen, is what enforces the rule.
+ */
+function SecondFactorGate({ children }: { children: React.ReactNode }) {
+  const [status, setStatus] = useState<TwoFactorStatus | null | "unknown">(null);
+  const [needed, setNeeded] = useState<boolean | null>(null);
+  const [cleared, setCleared] = useState(false);
+
+  useEffect(() => {
+    getTwoFactorStatus().then(
+      (current) => {
+        setStatus(current);
+        setNeeded(current.required && !current.enabled);
+      },
+      () => setStatus("unknown"),
+    );
+  }, []);
+
+  if (status === null) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-gray-50">
+        <Loader2 className="h-6 w-6 animate-spin text-gray-500" />
+      </div>
+    );
+  }
+
+  if (status === "unknown" || !needed || cleared) return <>{children}</>;
+
+  const enabled = status.enabled;
+  return (
+    <div className="min-h-screen bg-gray-50 px-4 py-16">
+      <div className="mx-auto w-full max-w-xl space-y-6">
+        <div className="rounded-2xl bg-white p-8 shadow-sm">
+          <ShieldCheck className="mb-4 h-10 w-10 text-primary" />
+          <h1 className="mb-2 font-serif text-2xl font-bold text-gray-900">
+            Turn on two-factor sign-in
+          </h1>
+          <p className="text-gray-600">
+            Back-office accounts can see every customer&apos;s name, address and order, so they
+            sign in with a code from an authenticator app as well as a password. Set it up below
+            to use the back office.
+          </p>
+        </div>
+
+        <TwoFactorSection onStatus={setStatus} />
+
+        {enabled && (
+          <button
+            type="button"
+            onClick={() => setCleared(true)}
+            className="w-full rounded-full bg-primary px-6 py-3 font-semibold text-white hover:bg-secondary"
+          >
+            Continue to the back office
+          </button>
+        )}
+      </div>
+    </div>
+  );
 }

@@ -26,6 +26,7 @@ import Link from "next/link";
 import {
   BadgeCheck,
   Briefcase,
+  Building2,
   GraduationCap,
   Loader2,
   MapPin,
@@ -37,6 +38,8 @@ import {
 import { FormField } from "@/components/ui/FormField";
 import { AvatarUploader } from "@/components/account/AvatarUploader";
 import { TwoFactorSection } from "@/components/account/TwoFactorSection";
+import { YourDataSection } from "@/components/account/YourDataSection";
+import { BusinessDetailsSection } from "@/components/account/BusinessDetailsSection";
 import { AddressForm } from "@/components/account/AddressForm";
 import { ApiError } from "@/lib/api/client";
 import {
@@ -55,7 +58,13 @@ import { myApplications, type Application } from "@/lib/api/applications";
 import { myRegistrations, type Registration } from "@/lib/api/academy";
 import { cn, formatPrice } from "@/lib/utils";
 
-type Tab = "profile" | "addresses" | "applications" | "academy" | "settings";
+type Tab = "profile" | "addresses" | "applications" | "business" | "academy" | "settings";
+
+/** Approved accounts only: the API refuses business details to anyone else (F7). */
+const VERIFIED_BUSINESS: ReadonlySet<AccountType> = new Set([
+  "WHOLESALE_VERIFIED",
+  "DISTRIBUTOR_VERIFIED",
+]);
 
 const APPLICATION_TONE: Record<string, string> = {
   PENDING: "bg-amber-100 text-amber-800",
@@ -304,8 +313,18 @@ export default function ProfileClient() {
     { id: "profile", label: "Profile", hint: "Name, phone, photograph", icon: UserIcon },
     { id: "addresses", label: "Addresses", hint: "Where deliveries go", icon: MapPin },
     { id: "applications", label: "Applications", hint: "Wholesale & distributor", icon: Briefcase },
+    ...(VERIFIED_BUSINESS.has(user.account_type)
+      ? [
+          {
+            id: "business" as const,
+            label: "Business",
+            hint: "Business details & bank accounts",
+            icon: Building2,
+          },
+        ]
+      : []),
     { id: "academy", label: "Academy", hint: "Your class bookings", icon: GraduationCap },
-    { id: "settings", label: "Security", hint: "Password & two-factor", icon: Settings },
+    { id: "settings", label: "Security", hint: "Password, two-factor & your data", icon: Settings },
   ];
 
   return (
@@ -503,7 +522,7 @@ export default function ProfileClient() {
                   />
 
                   <p className="rounded-lg bg-mist/50 p-3 text-xs text-gray-600">
-                    Your email address and account type are set by Kuyash Farms and cannot be
+                    Your email address and account type are set by Kuyash Integrated Farm and cannot be
                     changed here. Your account type changes when an application is approved.
                   </p>
 
@@ -674,6 +693,15 @@ export default function ProfileClient() {
               </Panel>
             )}
 
+            {tab === "business" && VERIFIED_BUSINESS.has(user.account_type) && (
+              <Panel
+                title="Business details"
+                description="CAC, tax and bank account numbers are stored encrypted and shown by their last four characters."
+              >
+                <BusinessDetailsSection />
+              </Panel>
+            )}
+
             {tab === "academy" && (
               <Panel
                 title="Your class bookings"
@@ -790,6 +818,8 @@ export default function ProfileClient() {
                     </div>
                   </form>
                 </Panel>
+
+                <YourDataSection />
               </div>
             )}
           </div>

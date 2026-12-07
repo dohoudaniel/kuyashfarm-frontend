@@ -16,6 +16,8 @@ export interface RegisterInput {
   password_confirm: string;
   full_name?: string;
   phone?: string;
+  /** Must be true. The server records the versions in force (F9). */
+  accept_terms: boolean;
 }
 
 /**
@@ -67,6 +69,27 @@ export async function logout(): Promise<void> {
   }
 }
 
+/**
+ * Everything the shop holds about you, as JSON (F3). Shown to the user as a
+ * file to save; the shape is documented by the API, not relied on here.
+ */
+export function exportMyData(): Promise<Record<string, unknown>> {
+  return apiClient.get<Record<string, unknown>>("/auth/me/export/");
+}
+
+/**
+ * Delete your account (F3). Confirm with the password, or with the account's
+ * email address when it signs in with Google only. The server signs you out
+ * everywhere and clears the refresh cookie; this clears the access token.
+ */
+export async function deleteMyAccount(input: {
+  password?: string;
+  confirm_email?: string;
+}): Promise<void> {
+  await apiClient.post<null>("/auth/me/delete/", input);
+  apiClient.setAccessToken(null);
+}
+
 export function getCurrentUser(): Promise<User> {
   return apiClient.get<User>("/auth/me/");
 }
@@ -96,12 +119,17 @@ export function removeAvatar(): Promise<User> {
   return apiClient.delete<User>("/auth/me/avatar/");
 }
 
-export function changePassword(input: {
+export async function changePassword(input: {
   current_password: string;
   new_password: string;
   new_password_confirm: string;
-}): Promise<null> {
-  return apiClient.post<null>("/auth/change-password/", { ...input });
+}): Promise<void> {
+  // The server signs out every other session (B1) and returns a fresh token
+  // for this one, with a new refresh cookie. Adopt it straight away.
+  const result = await apiClient.post<{ access_token: string } | null>("/auth/change-password/", {
+    ...input,
+  });
+  if (result?.access_token) apiClient.setAccessToken(result.access_token);
 }
 
 /**
@@ -133,8 +161,12 @@ export async function verifyEmail(uid: string, token: string): Promise<VerifyEma
   return result;
 }
 
-export function resendVerification(): Promise<null> {
-  return apiClient.post<null>("/auth/resend-verification/");
+/**
+ * Ask for another verification link. Signed out, pass the address: an
+ * unverified account cannot sign in, so there is no session to name it.
+ */
+export function resendVerification(email?: string): Promise<null> {
+  return apiClient.post<null>("/auth/resend-verification/", email ? { email } : {});
 }
 
 export function requestPasswordReset(email: string): Promise<null> {
@@ -229,6 +261,8 @@ export interface TwoFactorStatus {
   recovery_codes_remaining: number;
   /** True for back-office accounts, which are the ones worth protecting hardest. */
   recommended: boolean;
+  /** True when back-office rights need it and it is not optional (launch checklist C). */
+  required: boolean;
 }
 
 export function getTwoFactorStatus(): Promise<TwoFactorStatus> {

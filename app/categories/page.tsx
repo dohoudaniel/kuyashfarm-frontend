@@ -17,7 +17,7 @@ import { fetchCategoriesPublic } from "@/lib/api/catalogue";
 export const metadata: Metadata = {
   title: "Shop by category",
   description:
-    "Fresh vegetables, fruits, poultry, dairy, grains and fish from Kuyash Farms.",
+    "Fresh vegetables, fruits, poultry, dairy, grains and fish from Kuyash Integrated Farm.",
 };
 
 export default async function CategoriesPage() {

@@ -36,7 +36,7 @@ test.describe("security headers", () => {
     const cart = page.getByRole("button", { name: /cart/i }).first();
     await cart.click();
 
-    await expect(page.getByRole("dialog").or(page.getByText(/your (basket|cart)/i))).toBeVisible({
+    await expect(page.getByRole("dialog", { name: /shopping cart|basket/i })).toBeVisible({
       timeout: 5000,
     });
   });

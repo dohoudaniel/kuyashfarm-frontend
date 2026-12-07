@@ -1,8 +1,5 @@
 "use client";
 
-/**
- * Draggable before/after image comparison, used on the services pages.
- */
 import { useState } from "react";
 import Image from "next/image";
 
@@ -25,7 +22,7 @@ export function BeforeAfterSlider({ before, after, title, description }: BeforeA
   return (
     <div className="mx-auto max-w-5xl">
       <div className="mb-8 text-center">
-        <h3 className="mb-4 font-serif text-3xl font-bold text-primary md:text-4xl">{title}</h3>
+        <h3 className="mb-4 font-serif text-3xl font-bold text-brand md:text-4xl">{title}</h3>
         <p className="font-sans text-lg text-gray-600">{description}</p>
       </div>
 
@@ -41,7 +38,7 @@ export function BeforeAfterSlider({ before, after, title, description }: BeforeA
       >
         <div className="absolute inset-0">
           <Image src={after} alt="After" fill sizes="(max-width: 1280px) 100vw, 1280px" className="object-cover" />
-          <div className="absolute bottom-4 right-4 rounded-full bg-white/90 px-4 py-2 font-sans text-sm font-semibold text-primary backdrop-blur-sm">
+          <div className="absolute bottom-4 right-4 rounded-full bg-white/90 px-4 py-2 font-sans text-sm font-semibold text-brand backdrop-blur-sm">
             After
           </div>
         </div>
@@ -54,7 +51,7 @@ export function BeforeAfterSlider({ before, after, title, description }: BeforeA
         </div>
 
         <div className="absolute top-0 bottom-0 w-1 bg-white shadow-lg" style={{ left: `${sliderPosition}%` }}>
-          <div className="absolute top-1/2 left-1/2 h-12 w-12 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-white bg-primary shadow-xl">
+          <div className="absolute top-1/2 left-1/2 h-12 w-12 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-white bg-brand shadow-xl">
             <div className="flex h-full items-center justify-center">
               <div className="h-4 w-4 rounded-full bg-white" />
             </div>

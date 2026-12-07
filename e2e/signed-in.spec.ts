@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
 
+import { hydrated } from "./hydrated";
+import { verifyByEmail } from "./verify-email";
+
 const API = process.env.E2E_API_URL ?? "http://127.0.0.1:8000/api/v1";
 const PASSWORD = "AnExampleP4ssword!";
 
@@ -25,9 +28,11 @@ async function createVerifiedAccount(
   email: string,
 ) {
   const response = await request.post(`${API}/auth/register/`, {
-    data: { email, password: PASSWORD, password_confirm: PASSWORD, full_name: "Chidi Nwosu" },
+    data: { email, password: PASSWORD, password_confirm: PASSWORD, full_name: "Chidi Nwosu", accept_terms: true },
   });
   expect(response.status()).toBe(202);
+  // An unverified account cannot sign in (B3).
+  await verifyByEmail(request, email);
 }
 
 async function signIn(page: import("@playwright/test").Page, email: string) {
@@ -44,7 +49,7 @@ async function signIn(page: import("@playwright/test").Page, email: string) {
   const form = page.locator("form:visible").filter({ has: page.locator("#password") });
   await expect(form).toBeVisible();
 
-  await form.locator("#email").fill(email);
+  await (await hydrated(form.locator("#email"))).fill(email);
   await form.locator("#password").fill(PASSWORD);
   await form.getByRole("button", { name: /sign in/i }).click();
   await expect(page).toHaveURL(/\/$|\/categories/, { timeout: 20_000 });
@@ -100,10 +105,11 @@ test.describe("signed in", () => {
     await page.getByLabel("Recipient name *").fill("Chidi Nwosu");
     await page.getByLabel("Street address *").fill("22 Awolowo Road");
     await page.getByLabel("City *").fill("Lagos");
-    await page.getByLabel("State *").fill("Lagos");
+    await page.getByLabel("State *").selectOption("Lagos");
     await page.getByLabel("Phone *").fill("08039876543");
 
     await page.getByRole("button").filter({ hasText: "Cash on delivery" }).click();
+    await page.getByLabel(/I accept the/).check();
     const placeOrder = page.getByRole("button", { name: "Place order" });
     await expect(placeOrder).toBeEnabled({ timeout: 15_000 });
     await placeOrder.click();
@@ -115,6 +121,26 @@ test.describe("signed in", () => {
     await page.goto("/orders");
     await expect(page.getByRole("heading", { name: /orders/i }).first()).toBeVisible();
     await expect(page.getByText(/KF-|ORD-/).first()).toBeVisible({ timeout: 15_000 });
+  });
+
+  test("two tabs opened together both stay signed in", async ({ page, context, request }) => {
+    // Each tab refreshes its in-memory access token on load, and the API
+    // burns a refresh token on first use. Before the refresh ran under a lock
+    // shared by every tab, the slower of two tabs opened together presented
+    // the burnt token and came up signed out (2 runs in 3).
+    const email = `e2e-tabs-${Date.now()}@example.com`;
+    await createVerifiedAccount(request, email);
+    await signIn(page, email);
+
+    const tabA = await context.newPage();
+    const tabB = await context.newPage();
+    await Promise.all([tabA.goto("/shop/vegetables"), tabB.goto("/shop/fruits")]);
+
+    for (const tab of [tabA, tabB]) {
+      await expect(tab.getByRole("navigation").first().getByRole("link", { name: "Sign In" })).toHaveCount(0, {
+        timeout: 15_000,
+      });
+    }
   });
 
   test("signing out genuinely ends the session", async ({ page, request }) => {

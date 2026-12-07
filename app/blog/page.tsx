@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   description:
     "Research, practical guides and field-tested insights to help you farm better, smarter and sustainably.",
   openGraph: {
-    title: "Kuyash Farms Journal",
+    title: "Kuyash Integrated Farm Journal",
     description: "Practical knowledge for modern Nigerian agriculture.",
     type: "website",
   },

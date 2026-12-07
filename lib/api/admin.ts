@@ -103,6 +103,37 @@ export function listInventory(params?: {
   return apiClient.get<Paginated<InventoryRow>>(`/staff/inventory/${suffix}`);
 }
 
+/** One entry in the append-only stock ledger (`StockMovement`). */
+export interface StockMovement {
+  id: string;
+  product_name: string;
+  movement_type: "RESTOCK" | "SALE" | "RESERVATION" | "RELEASE" | "ADJUSTMENT" | "RETURN";
+  quantity_delta: number;
+  quantity_before: number;
+  quantity_after: number;
+  reference_type: string;
+  performed_by_email: string;
+  notes: string;
+  created_at: string;
+}
+
+/** A product's ledger, newest first (`GET staff/ledger/?product=`). */
+export function listLedger(params: { product: string; page?: number }): Promise<Paginated<StockMovement>> {
+  const query = new URLSearchParams({ product: params.product, page: String(params.page ?? 1) });
+  return apiClient.get<Paginated<StockMovement>>(`/staff/ledger/?${query}`);
+}
+
+export interface LedgerCheck {
+  ledger_total: number;
+  quantity_on_hand: number;
+  reconciles: boolean;
+}
+
+/** Does the sum of the ledger equal the count on hand? */
+export function checkLedger(slug: string): Promise<LedgerCheck> {
+  return apiClient.get<LedgerCheck>(`/staff/inventory/${slug}/ledger-check/`);
+}
+
 /**
  * Add stock, recording why.
  *
@@ -194,6 +225,25 @@ export interface RefundInput {
   reason: string;
   /** Only true when the goods physically came back. */
   return_stock?: boolean;
+}
+
+export type ShipmentInput = {
+  carrier: string;
+  tracking_number: string;
+  tracking_url: string;
+  /** `YYYY-MM-DD`, or null when the carrier gave no date. */
+  estimated_delivery: string | null;
+};
+
+/**
+ * Record a courier despatch (`POST staff/orders/{n}/shipment/`).
+ *
+ * Does not change the order's status: the API refuses SHIPPED until a
+ * shipment exists, and moving to SHIPPED is a separate call that emails the
+ * customer.
+ */
+export function recordShipment(orderNumber: string, input: ShipmentInput): Promise<Record<string, unknown>> {
+  return apiClient.post(`/staff/orders/${orderNumber}/shipment/`, input);
 }
 
 /**
@@ -561,6 +611,23 @@ export function getStaffUser(id: string): Promise<StaffUserDetail> {
   return apiClient.get<StaffUserDetail>(`/staff/users/${id}/`);
 }
 
+/**
+ * Administrator actions on an account (F1). Each is audited server-side.
+ * Refused with a plain message for your own account, for making a customer
+ * into staff (that is an invitation), and for the last active administrator.
+ */
+export function deactivateUser(id: string, reason = ""): Promise<StaffUserDetail> {
+  return apiClient.post<StaffUserDetail>(`/staff/users/${id}/deactivate/`, { reason });
+}
+
+export function reactivateUser(id: string): Promise<StaffUserDetail> {
+  return apiClient.post<StaffUserDetail>(`/staff/users/${id}/reactivate/`);
+}
+
+export function changeUserRole(id: string, role: Role): Promise<StaffUserDetail> {
+  return apiClient.post<StaffUserDetail>(`/staff/users/${id}/role/`, { role });
+}
+
 export function getUserSummary(): Promise<UserSummary> {
   return apiClient.get<UserSummary>("/staff/users/summary/");
 }
@@ -926,9 +993,16 @@ export interface SiteSettings {
   default_currency: string;
   support_email: string;
   support_phone: string;
+  /** Shown in the footer and on the contact page. */
+  address: string;
+  opening_hours: string;
   cod_enabled: boolean;
   guest_checkout_enabled: boolean;
   reservation_minutes: number;
+  /** The company's RC number, shown in the footer and the terms. */
+  registration_number: string;
+  /** Receives the daily Paystack reconciliation report. Empty: nobody. */
+  reconciliation_report_to: string;
   updated_at: string;
 }
 
@@ -1010,6 +1084,62 @@ export function updateClass(
 
 export function deleteClass(slug: string): Promise<null> {
   return apiClient.delete<null>(`/staff/academy/manage/classes/${slug}/`);
+}
+
+export interface SeatCheck {
+  registrations_holding_seats: number;
+  seats_taken: number;
+  reconciles: boolean;
+}
+
+/** Does the class's seat counter match the bookings that hold seats? */
+export function checkSeats(slug: string): Promise<SeatCheck> {
+  return apiClient.get<SeatCheck>(`/staff/academy/classes/${slug}/seat-check/`);
+}
+
+/**
+ * Give back a seat held by an unpaid booking (Phase 1, ACAD-2).
+ * 409 if the booking was paid in the meantime.
+ */
+export function releaseHold(reference: string): Promise<StaffRegistration> {
+  return apiClient.post<StaffRegistration>(`/staff/academy/registrations/${reference}/release/`);
+}
+
+/** A course of study; dated classes belong to one. `StaffProgramSerializer`. */
+export type StaffProgram = {
+  id: string;
+  title: string;
+  slug: string;
+  description: string;
+  duration: string;
+  level: "BEGINNER" | "INTERMEDIATE" | "ADVANCED" | "ALL_LEVELS";
+  price: string;
+  certification: string;
+  outcomes: string[];
+  category: string;
+  icon: string;
+  sort_order: number;
+  is_active: boolean;
+};
+
+export type ProgramInput = Partial<Omit<StaffProgram, "id" | "slug">>;
+
+/** Every programme, active and hidden. Unpaginated. */
+export function listStaffPrograms(): Promise<StaffProgram[]> {
+  return apiClient.get<StaffProgram[]>("/staff/academy/programs/");
+}
+
+export function createProgram(input: ProgramInput): Promise<StaffProgram> {
+  return apiClient.post<StaffProgram>("/staff/academy/programs/", input);
+}
+
+export function updateProgram(slug: string, input: ProgramInput): Promise<StaffProgram> {
+  return apiClient.patch<StaffProgram>(`/staff/academy/programs/${slug}/`, input);
+}
+
+/** Refused (400) while classes belong to it; hide it instead. */
+export function deleteProgram(slug: string): Promise<null> {
+  return apiClient.delete<null>(`/staff/academy/programs/${slug}/`);
 }
 
 export interface StaffInstructor {
@@ -1131,4 +1261,49 @@ export function updatePost(slug: string, input: Partial<PostInput>): Promise<Sta
 
 export function deletePost(slug: string): Promise<null> {
   return apiClient.delete<null>(`/staff/blog/${slug}/`);
+}
+
+// ── System (administrators only) ────────────────────────────────────────────
+
+/** `GET staff/health/`. `client_ip` is the address the rate limits key on. */
+export interface StaffHealth {
+  version: string;
+  database: "up" | "down";
+  schema: { expected: string; actual: string | null; correct: boolean };
+  client_ip: string;
+  num_proxies: number;
+}
+
+export function getStaffHealth(): Promise<StaffHealth> {
+  return apiClient.get<StaffHealth>("/staff/health/");
+}
+
+/**
+ * `staff/diagnostics/email/`: the email configuration as the API process sees
+ * it. Its shape depends on the transport, so it is rendered generically.
+ */
+export type EmailDiagnostics = Record<string, unknown> & {
+  sent?: { ok: boolean; recipient: string; note?: string; error_type?: string; error?: string };
+};
+
+export function getEmailDiagnostics(): Promise<EmailDiagnostics> {
+  return apiClient.get<EmailDiagnostics>("/staff/diagnostics/email/");
+}
+
+/** Sends a test message to the caller's own address. */
+export function sendTestEmail(): Promise<EmailDiagnostics> {
+  return apiClient.post<EmailDiagnostics>("/staff/diagnostics/email/");
+}
+
+/** One day of Paystack's records compared with ours (Phase 1, spec section 9). */
+export interface ReconciliationReport {
+  day: string;
+  findings: { kind: string; reference: string; detail: string }[];
+  transactions_checked: number;
+  refunds_checked: number;
+  updated_at: string;
+}
+
+export function listReconciliationReports(page = 1): Promise<Paginated<ReconciliationReport>> {
+  return apiClient.get<Paginated<ReconciliationReport>>(`/staff/payments/reconciliation/?page=${page}`);
 }

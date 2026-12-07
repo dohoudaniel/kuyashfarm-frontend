@@ -46,8 +46,10 @@ import { DataScreen } from "@/components/admin/DataScreen";
 import { FormField } from "@/components/ui/FormField";
 import { FormSelect } from "@/components/ui/FormSelect";
 import { formatPrice } from "@/lib/utils";
+import { useAuth } from "@/lib/context/AuthContext";
 
 export default function SettingsClient() {
+  const { user } = useAuth();
   const [settings, setSettings] = useState<SiteSettings | null>(null);
   const [rules, setRules] = useState<ShippingRule[]>([]);
   const [categories, setCategories] = useState<StaffCategory[]>([]);
@@ -110,6 +112,24 @@ export default function SettingsClient() {
     setSettings((current) => (current ? { ...current, [key]: value } : current));
   }
 
+  // The menu hides this screen from staff; this covers a typed-in URL. The
+  // API refuses staff writes here regardless (AZ-1).
+  if (user && user.role !== "ADMIN") {
+    return (
+      <DataScreen
+        title="Store settings"
+        description="Prices, tax, shipping and store settings are changed by an administrator."
+        loading={false}
+        error=""
+        message=""
+      >
+        <p className="rounded-2xl bg-white p-6 text-sm text-gray-600 shadow-sm">
+          Only an administrator can change these settings.
+        </p>
+      </DataScreen>
+    );
+  }
+
   return (
     <DataScreen
       title="Store settings"
@@ -150,17 +170,52 @@ export default function SettingsClient() {
                 onChange={(e) => field("support_email", e.target.value)}
               />
               <FormField
+                label="Address"
+                name="address"
+                value={settings.address}
+                onChange={(e) => field("address", e.target.value)}
+                placeholder="Where customers can find the farm"
+              />
+              <FormField
+                label="Opening hours"
+                name="opening_hours"
+                value={settings.opening_hours}
+                onChange={(e) => field("opening_hours", e.target.value)}
+                placeholder="e.g. Mon - Fri: 8:00 AM - 6:00 PM"
+              />
+              <FormField
                 label="Basket holds stock for (minutes)"
                 name="reservation_minutes"
                 type="number"
                 value={String(settings.reservation_minutes)}
                 onChange={(e) => field("reservation_minutes", Number(e.target.value))}
               />
+              <FormField
+                label="Registration (RC) number"
+                name="registration_number"
+                value={settings.registration_number}
+                onChange={(e) => field("registration_number", e.target.value)}
+                placeholder="e.g. RC 1234567"
+              />
+              <FormField
+                label="Reconciliation report to"
+                name="reconciliation_report_to"
+                type="email"
+                value={settings.reconciliation_report_to}
+                onChange={(e) => field("reconciliation_report_to", e.target.value)}
+                placeholder="the person who checks payments"
+              />
             </div>
 
             <p className="mt-2 text-xs text-gray-500">
               Too short and a customer loses their basket while finding their card. Too long and
               abandoned checkouts hold stock nobody else can buy.
+            </p>
+            <p className="mt-2 text-xs text-gray-500">
+              The registration number is shown in the footer and the terms; left empty, nothing is
+              shown. The reconciliation report compares each day&rsquo;s Paystack payments with the
+              shop&rsquo;s records and is emailed to that address every morning, even when nothing
+              is wrong; left empty, nobody receives it.
             </p>
 
             <div className="mt-4 flex flex-wrap gap-4">
@@ -192,9 +247,13 @@ export default function SettingsClient() {
                       free_shipping_threshold: settings.free_shipping_threshold,
                       support_phone: settings.support_phone,
                       support_email: settings.support_email,
+                      address: settings.address,
+                      opening_hours: settings.opening_hours,
                       reservation_minutes: settings.reservation_minutes,
                       cod_enabled: settings.cod_enabled,
                       guest_checkout_enabled: settings.guest_checkout_enabled,
+                      registration_number: settings.registration_number,
+                      reconciliation_report_to: settings.reconciliation_report_to,
                     }),
                   "Saved. This is live everywhere now.",
                 )

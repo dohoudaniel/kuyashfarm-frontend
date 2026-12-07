@@ -37,6 +37,7 @@ import { formatPrice } from "@/lib/utils";
 import { randomUUID } from "@/lib/uuid";
 import { listStates, type State } from "@/lib/api/applications";
 import { listAddresses } from "@/lib/api/auth";
+import { AcceptTermsField } from "@/components/ui/AcceptTermsField";
 import type { Address } from "@/lib/api/types";
 import {
   fromApiFieldErrors,
@@ -89,6 +90,7 @@ export default function CheckoutClient() {
   const [email, setEmail] = useState("");
   const [notes, setNotes] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("PAYSTACK");
+  const [acceptTerms, setAcceptTerms] = useState(false);
 
   const [config, setConfig] = useState<StoreConfig | null>(null);
   const [quote, setQuote] = useState<CheckoutQuote | null>(null);
@@ -231,6 +233,9 @@ export default function CheckoutClient() {
     // Check before spending a network round-trip, a reservation and — for
     // Paystack — a redirect away from the site.
     const problems = validateFields(deliveryRules(), { ...address, email });
+    if (!acceptTerms) {
+      problems.accept_terms = "Accept the terms and privacy policy to place an order.";
+    }
     if (!isValid(problems)) {
       setFieldErrors(problems);
       setError("Please correct the highlighted fields.");
@@ -250,6 +255,7 @@ export default function CheckoutClient() {
           shipping_address: address,
           payment_method: paymentMethod,
           customer_notes: notes,
+          accept_terms: acceptTerms,
         },
         idempotencyKey,
       );
@@ -268,8 +274,13 @@ export default function CheckoutClient() {
       }
 
       // Hand off to Paystack. We never see the card.
-      const payment = await startPayment(order.order_number);
-      window.location.href = payment.authorization_url;
+      // A guest proves the order is theirs with its email, as on every
+      // other guest order call.
+      const payment = await startPayment(order.order_number, isAuthenticated ? undefined : email);
+      // `null`: already paid. Let the confirmation page say so.
+      window.location.href = payment
+        ? payment.authorization_url
+        : `/checkout/confirm?reference=${encodeURIComponent(order.order_number)}`;
     } catch (err) {
       if (err instanceof ApiError) {
         setError(err.message);
@@ -424,7 +435,7 @@ export default function CheckoutClient() {
                   <p className="mt-4 flex items-start gap-2 rounded-lg bg-blue-50 p-4 text-sm text-blue-800">
                     <Lock className="mt-0.5 h-4 w-4 shrink-0" />
                     You will be taken to Paystack to pay. Your card details are entered there and
-                    never reach Kuyash Farms.
+                    never reach Kuyash Integrated Farm.
                   </p>
                 )}
               </section>
@@ -461,21 +472,23 @@ export default function CheckoutClient() {
                         <dt className="text-gray-600">Subtotal</dt>
                         <dd className="font-semibold">{formatPrice(quote.subtotal)}</dd>
                       </div>
-                      <div className="flex justify-between">
+                      <div className="flex flex-wrap justify-between gap-y-3">
                         <dt className="text-gray-600">Delivery</dt>
                         <dd className="font-semibold">
                           {Number(quote.shipping_total) === 0 ? (
-                            <span className="text-green-600">FREE</span>
+                            <span className="text-green-700">FREE</span>
                           ) : (
                             formatPrice(quote.shipping_total)
                           )}
                         </dd>
+                        {/* A <dl> may hold only dt/dd groups, so the hint is a
+                            second description of the delivery line. */}
+                        {Number(quote.amount_to_free_shipping) > 0 && (
+                          <dd className="w-full text-xs text-amber-700">
+                            Add {formatPrice(quote.amount_to_free_shipping)} more for free delivery.
+                          </dd>
+                        )}
                       </div>
-                      {Number(quote.amount_to_free_shipping) > 0 && (
-                        <p className="text-xs text-amber-600">
-                          Add {formatPrice(quote.amount_to_free_shipping)} more for free delivery.
-                        </p>
-                      )}
                       <div className="flex justify-between">
                         <dt className="text-gray-600">
                           VAT ({(Number(quote.tax_rate) * 100).toFixed(1)}%)
@@ -486,7 +499,7 @@ export default function CheckoutClient() {
 
                     <div className="mb-6 flex items-center justify-between pt-4">
                       <span className="text-lg font-bold text-gray-900">Total</span>
-                      <span className="text-2xl font-bold text-green-600">
+                      <span className="text-2xl font-bold text-green-700">
                         {formatPrice(quote.grand_total)}
                       </span>
                     </div>
@@ -497,6 +510,17 @@ export default function CheckoutClient() {
                   </p>
                 )}
 
+                <div className="mb-4">
+                  <AcceptTermsField
+                    checked={acceptTerms}
+                    onChange={(checked) => {
+                      setAcceptTerms(checked);
+                      if (checked) clearFieldError("accept_terms");
+                    }}
+                    error={fieldErrors.accept_terms}
+                  />
+                </div>
+
                 <button type="submit" disabled={submitting || quoting || !quote}
                   className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary py-3 font-semibold text-white hover:bg-secondary disabled:opacity-60">
                   {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
@@ -504,7 +528,7 @@ export default function CheckoutClient() {
                 </button>
 
                 <p className="mt-4 text-center text-xs text-gray-500">
-                  Totals are calculated by Kuyash Farms and confirmed before payment.
+                  Totals are calculated by Kuyash Integrated Farm and confirmed before payment.
                 </p>
               </div>
             </aside>

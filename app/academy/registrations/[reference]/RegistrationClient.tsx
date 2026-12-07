@@ -28,6 +28,7 @@ import { Container } from "@/components/ui/Container";
 import { ApiError } from "@/lib/api/client";
 import {
   cancelRegistration,
+  getClass,
   getRegistration,
   payForRegistration,
   type Registration,
@@ -299,7 +300,7 @@ export default function RegistrationClient({ reference }: { reference: string })
                     })}
                     icon={Clock}
                   />
-                  <Row label="Location" value="Kuyash Farms, Lagos" icon={MapPin} />
+                  <ClassLocation slug={registration.class_slug} />
                 </div>
 
                 <div className="mt-6 flex items-center justify-between border-t border-gray-100 pt-6">
@@ -381,4 +382,28 @@ function Row({
       </span>
     </div>
   );
+}
+
+/**
+ * Where the class is held, as staff entered it on the class.
+ *
+ * This read "Kuyash Integrated Farm, Lagos" for every booking; the farm is in
+ * Nasarawa State (A3 §6). A booking does not carry its class's location, so
+ * it is read from the class. If that fails the row is left out, not guessed.
+ */
+function ClassLocation({ slug }: { slug: string }) {
+  const [location, setLocation] = useState("");
+
+  useEffect(() => {
+    let live = true;
+    getClass(slug).then(
+      (cls) => live && setLocation(cls.location),
+      () => undefined,
+    );
+    return () => {
+      live = false;
+    };
+  }, [slug]);
+
+  return location ? <Row label="Location" value={location} icon={MapPin} /> : null;
 }

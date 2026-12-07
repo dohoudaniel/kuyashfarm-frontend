@@ -79,7 +79,7 @@ export function SavedClient() {
     return (
       <main className="min-h-screen bg-cream pb-24 pt-28">
         <div className="mx-auto max-w-md px-4 text-center">
-          <Heart className="mx-auto mb-4 h-12 w-12 text-gray-300" />
+          <Heart className="mx-auto mb-4 h-12 w-12 text-gray-500" />
           <h1 className="display-sm mb-3 font-serif font-bold text-ink">Sign in to see your saved items</h1>
           <p className="mb-6 text-gray-600">
             Saved products follow your account, so they are there on your phone as well as here.
@@ -108,7 +108,7 @@ export function SavedClient() {
         {visible.length === 0 ? (
           // Not a dead end: names the action that fills this page.
           <div className="rounded-2xl bg-white p-10 text-center shadow-sm">
-            <Heart className="mx-auto mb-4 h-10 w-10 text-gray-300" />
+            <Heart className="mx-auto mb-4 h-10 w-10 text-gray-500" />
             <p className="mb-6 text-gray-600">
               Tap the heart on any product to keep it here for next time.
             </p>

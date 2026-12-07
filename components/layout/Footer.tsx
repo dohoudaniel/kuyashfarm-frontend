@@ -11,6 +11,8 @@ import Link from "next/link";
 import { MapPin, Phone, Mail, Clock, Instagram, Facebook, Youtube, MessageCircle } from "lucide-react";
 import { SITE_CONFIG, SOCIAL_LINKS } from "@/lib/constants";
 import type { StoreConfig } from "@/lib/api/types";
+import { registrationLabel } from "@/lib/registration";
+import { BrandLeaf } from "@/components/ui";
 
 /**
  * Contact details, from the back office rather than from this file.
@@ -44,6 +46,7 @@ function contactLines(config: StoreConfig | null) {
 
 export function Footer({ config = null }: { config?: StoreConfig | null }) {
   const currentYear = new Date().getFullYear();
+  const registration = registrationLabel(config?.registration_number);
 
   return (
     <footer className="bg-ink text-white">
@@ -55,24 +58,14 @@ export function Footer({ config = null }: { config?: StoreConfig | null }) {
           <div className="lg:col-span-1">
             <div className="mb-4 flex items-center gap-2">
               <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  className="h-4 w-4 text-white"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M12 22V12M12 12C12 7 7 3 2 4c0 5 4 9 10 8M12 12c0-5 5-9 10-8-1 5-5 9-10 8" />
-                </svg>
+                <BrandLeaf className="w-3.5 h-3.5 text-white" />
               </div>
-              <span className="font-serif text-lg font-bold tracking-tight text-white">
-                {SITE_CONFIG.name}
-              </span>
+              <div className="flex flex-col leading-none">
+                <span className="font-serif text-base font-bold tracking-tight text-white">Kuyash</span>
+                <span className="font-sans text-[9px] font-semibold uppercase tracking-[0.2em] text-white/60 mt-0.5">Integrated Farm</span>
+              </div>
             </div>
-            <p className="mb-6 font-sans text-sm leading-relaxed text-white/50">
+            <p className="mb-6 font-sans text-sm leading-relaxed text-white/70">
               Cultivating a sustainable future through innovative agriculture and empowering rural communities across Africa.
             </p>
             {/* Social Icons */}
@@ -108,7 +101,7 @@ export function Footer({ config = null }: { config?: StoreConfig | null }) {
 
           {/* Col 2 — Quick Links */}
           <div>
-            <h4 className="mb-5 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-white/35">
+            <h4 className="mb-5 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-white/70">
               Quick Links
             </h4>
             <ul className="space-y-3">
@@ -119,9 +112,9 @@ export function Footer({ config = null }: { config?: StoreConfig | null }) {
                 // own list, which is exactly how a dead link outlives the
                 // thing that killed it. "Shop" was missing here too.
                 { label: "Shop", href: "/categories" },
-                { label: "About", href: "#about" },
+                { label: "About", href: "/about" },
                 { label: "Our Services", href: "#services" },
-                { label: "Kuyash Farms Academy", href: "/academy" },
+                { label: "Kuyash Farm Academy", href: "/academy" },
                 { label: "Wholesale Pricing", href: "/become-wholesaler" },
                 { label: "Become a Distributor", href: "/become-distributor" },
                 { label: "My orders", href: "/orders" },
@@ -129,7 +122,7 @@ export function Footer({ config = null }: { config?: StoreConfig | null }) {
                 <li key={link.label}>
                   <a
                     href={link.href}
-                    className="group inline-flex min-h-11 items-center gap-1.5 py-1.5 font-sans text-sm text-white/50 transition-colors duration-200 hover:text-white"
+                    className="group inline-flex min-h-11 items-center gap-1.5 py-1.5 font-sans text-sm text-white/70 transition-colors duration-200 hover:text-white"
                   >
                     <span className="h-px w-0 bg-accent transition-all duration-200 group-hover:w-3" />
                     {link.label}
@@ -141,22 +134,22 @@ export function Footer({ config = null }: { config?: StoreConfig | null }) {
 
           {/* Col 3 — Services */}
           <div>
-            <h4 className="mb-5 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-white/35">
+            <h4 className="mb-5 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-white/70">
               Our Services
             </h4>
             <ul className="space-y-3">
               {[
-                { label: "Crop & Vegetable Production", href: "/services/crop-vegetable-production" },
-                { label: "Livestock & Poultry", href: "/services/livestock-poultry-farming" },
-                { label: "Fish Farming", href: "/services/fish-farming" },
+                { label: "Crop Production", href: "/services/crop-vegetable-production" },
+                { label: "Fisheries & Aquaculture", href: "/services/fish-farming" },
+                { label: "Livestock", href: "/services/livestock" },
+                { label: "Poultry", href: "/services/poultry" },
                 { label: "Palm Oil Production", href: "/services/palm-oil-production" },
-                { label: "Food Processing", href: "/services/food-processing-packaging" },
-                { label: "Agricultural E-Commerce", href: "/services/agricultural-ecommerce" },
+                { label: "Groundnut Oil Production", href: "/services/groundnut-oil-production" },
               ].map((link) => (
                 <li key={link.label}>
                   <a
                     href={link.href}
-                    className="group inline-flex min-h-11 items-center gap-1.5 py-1.5 font-sans text-sm text-white/50 transition-colors duration-200 hover:text-white"
+                    className="group inline-flex min-h-11 items-center gap-1.5 py-1.5 font-sans text-sm text-white/70 transition-colors duration-200 hover:text-white"
                   >
                     <span className="h-px w-0 bg-accent transition-all duration-200 group-hover:w-3" />
                     {link.label}
@@ -168,14 +161,14 @@ export function Footer({ config = null }: { config?: StoreConfig | null }) {
 
           {/* Col 4 — Contact */}
           <div>
-            <h4 className="mb-5 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-white/35">
+            <h4 className="mb-5 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-white/70">
               Contact
             </h4>
             <ul className="space-y-4">
                 {contactLines(config).map(({ icon: Icon, text }) => (
                 <li key={text} className="flex items-start gap-3">
                   <Icon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
-                  <span className="font-sans text-sm leading-snug text-white/50">{text}</span>
+                  <span className="font-sans text-sm leading-snug text-white/70">{text}</span>
                 </li>
               ))}
             </ul>
@@ -192,7 +185,8 @@ export function Footer({ config = null }: { config?: StoreConfig | null }) {
       <div className="mx-auto max-w-7xl 2xl:max-w-[1536px] px-6 py-6 lg:px-8">
         <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
           <p className="font-sans text-xs text-white/60">
-            © {currentYear} {SITE_CONFIG.name}. All rights reserved.
+            © {currentYear} {SITE_CONFIG.name}.
+            {registration && <> {registration}.</>} All rights reserved.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
             {/* These were `href="#"`. A shop that takes card payments and

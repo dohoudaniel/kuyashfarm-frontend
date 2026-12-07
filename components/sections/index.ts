@@ -17,3 +17,6 @@ export { GrowingWithOthers } from "./GrowingWithOthers";
 export { ImpactNumbers } from "./ImpactNumbers";
 export { ThereIsMoreToGrow } from "./ThereIsMoreToGrow";
 export { VisitFarm } from "./VisitFarm";
+export { Services } from "./Services";
+export { ProjectHero } from "./ProjectHero";
+export type { ProjectHeroProps, ProjectHeroCTA } from "./ProjectHero";

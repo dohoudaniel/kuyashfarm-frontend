@@ -37,7 +37,10 @@ export default defineConfig({
     video: "retain-on-failure",
   },
 
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    { name: "webkit", use: { ...devices["Desktop Safari"] } },
+  ],
 
   // Both servers are started here so the suite is a single command. `reuse`
   // keeps a dev loop fast locally while always starting clean in CI.

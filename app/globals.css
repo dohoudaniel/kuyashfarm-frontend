@@ -37,6 +37,26 @@
   /* Font Variables */
   --font-serif: var(--font-playfair);
   --font-sans: var(--font-inter);
+
+  /*
+   * DESIGN's names (ejirocastro/kuyashfarm). Same palette, different words:
+   * --brand is --primary-green, --dark is --ink, --dark2 is --primary-dark,
+   * --brand-bg is --mist, --brand-border is --edge, --gold is --wheat. Both
+   * vocabularies stay so the merged pages and the API-wired screens render
+   * from one palette; collapsing them is a later rename, not a merge job.
+   */
+  --brand:        #2d5f3f;
+  --brand-hover:  #3d7052;
+  --dark:         #080f0a;
+  --dark2:        #1a3d2b;
+  --border:       #e8ede9;
+  --muted:        #467556;
+  --gold:         #e8d5a3;
+  --gold-hover:   #dfc98a;
+  --brand-bg:     #eef5f1;
+  --brand-border: #c6dece;
+  --body:         #55635a;
+  --subtle:       #5f7268;
 }
 
 @theme inline {
@@ -55,6 +75,29 @@
 
   --font-sans: var(--font-inter);
   --font-serif: var(--font-playfair);
+
+  /* DESIGN's colour utilities: bg-brand, text-dark, border-border, … */
+  --color-brand:        var(--brand);
+  --color-brand-hover:  var(--brand-hover);
+  --color-dark:         var(--dark);
+  --color-dark2:        var(--dark2);
+  --color-border:       var(--border);
+  --color-muted:        var(--muted);
+  --color-gold:         var(--gold);
+  --color-gold-hover:   var(--gold-hover);
+  --color-brand-bg:     var(--brand-bg);
+  --color-brand-border: var(--brand-border);
+  --color-body:         var(--body);
+  --color-subtle:       var(--subtle);
+
+  /* DESIGN's shadows and radii. */
+  --shadow-card:       0 1px 3px rgba(0,0,0,0.08);
+  --shadow-card-hover: 0 20px 40px rgba(0,0,0,0.12);
+  --shadow-dropdown:   0 24px 48px rgba(0,0,0,0.18);
+  --shadow-form:       0 4px 32px rgba(0,0,0,0.08);
+  --radius-card:  1rem;
+  --radius-badge: 9999px;
+  --radius-icon:  0.75rem;
 
   /*
    * Motion, as tokens.
@@ -135,11 +178,22 @@ html {
   }
 }
 
+/* DESIGN's base: cream paper, near-black ink. */
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--cream);
+  color: var(--dark);
   font-family: var(--font-inter), sans-serif;
   overflow-x: hidden;
+}
+
+h1, h2, h3 {
+  line-height: 1.06;
+  text-wrap: balance;
+}
+
+/* Bump prose paragraphs to 15px on mobile so long sections don't feel cramped. */
+@media (max-width: 640px) {
+  p.font-sans { font-size: 0.9375rem; }
 }
 
 /*
@@ -189,12 +243,12 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--primary-green);
+  background: var(--brand);
   border-radius: 5px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--secondary-green);
+  background: var(--brand-hover);
 }
 
 /* Notification toast animations */
@@ -211,4 +265,24 @@ body {
 
 .animate-slide-in-right {
   animation: slide-in-right 0.3s ease-out;
+}
+
+/*
+ * Page fade on navigation — DESIGN's, minus the template.
+ *
+ * DESIGN shipped this as `app/template.tsx`: a framer-motion wrapper fading
+ * each page in from 0.4 opacity over 0.2 s. On Next 16.5 that template
+ * intermittently left two copies of the incoming page mounted side by side
+ * (two <main>s, every heading twice) — `e2e/checkout.spec.ts` failed 2 runs
+ * in 5 with it and 10 in 10 passed without it; on 16.3 it was harmless.
+ * Every page renders its own <main>, so animating that on mount gives the
+ * same fade with no extra remount. The reduced-motion rule above shortens it
+ * to nothing for anyone who asked for less motion.
+ */
+@keyframes page-fade-in {
+  from { opacity: 0.4; }
+  to   { opacity: 1; }
+}
+main {
+  animation: page-fade-in 0.2s ease-in-out;
 }

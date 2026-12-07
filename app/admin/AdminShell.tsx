@@ -13,6 +13,7 @@
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import {
+  Activity,
   BarChart3,
   Boxes,
   ClipboardList,
@@ -57,6 +58,7 @@ const NAV: NavItem[] = [
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/staff", label: "Staff", icon: UserCog, adminOnly: true },
   { href: "/admin/settings", label: "Settings", icon: SlidersHorizontal, adminOnly: true },
+  { href: "/admin/system", label: "System", icon: Activity, adminOnly: true },
 ];
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
@@ -72,7 +74,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       <header className="sticky top-0 z-40 border-b border-gray-200 bg-primary-dark">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 2xl:max-w-[1720px]">
           <Link href="/admin" className="font-serif text-lg font-bold text-white">
-            Kuyash Farms{" "}
+            Kuyash Integrated Farm{" "}
             <span className="font-sans text-xs font-normal text-white/60">back office</span>
           </Link>
 

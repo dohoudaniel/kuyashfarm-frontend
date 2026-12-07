@@ -1,14 +1,7 @@
-/**
- * Streamed while the route's data is being fetched.
- *
- * Keep this alongside the route when moving it — losing it turns a slow
- * request into a blank screen.
- */
-
 export default function ShopLoading() {
   return (
     <div className="min-h-screen bg-cream pt-20">
-      <div className="mx-auto max-w-7xl 2xl:max-w-[1536px] px-6 py-10 lg:px-8">
+      <div className="mx-auto max-w-7xl px-6 py-10 lg:px-8">
         {/* Header */}
         <div className="mb-8 space-y-2">
           <div className="h-3 w-20 animate-pulse rounded-full bg-gray-200" />
