@@ -13,7 +13,7 @@ import Link from "next/link";
 import { CheckCircle2, Loader2, Truck } from "lucide-react";
 
 import { ApiError } from "@/lib/api/client";
-import { cancelOrder, getGuestOrder, getOrder, reorder } from "@/lib/api/orders";
+import { cancelOrder, getGuestOrder, getOrder, reorder, startPayment } from "@/lib/api/orders";
 import { guestEmailFor } from "@/lib/api/guest-order";
 import { useCartStore } from "@/lib/store/useCartStore";
 import type { Order } from "@/lib/api/types";
@@ -25,6 +25,8 @@ export default function OrderDetailClient({ orderNumber }: { orderNumber: string
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [paying, setPaying] = useState(false);
+  const [payError, setPayError] = useState("");
   const loadCart = useCartStore((state) => state.load);
 
   const load = useCallback(async () => {
@@ -50,6 +52,31 @@ export default function OrderDetailClient({ orderNumber }: { orderNumber: string
   useEffect(() => {
     void load();
   }, [load]);
+
+  /**
+   * Pay again (Phase 4 task 5). Since PAY-1 each Paystack attempt has its own
+   * reference, so a declined or abandoned payment no longer locks the order
+   * out of Paystack. The API decides whether the order is still payable; a
+   * 409 (stock hold lapsed, cancelled) says what to do, shown beside the
+   * button so the order stays on screen. `null` means an earlier attempt was
+   * paid after all: reload and let the order say so.
+   */
+  async function handlePay() {
+    setPaying(true);
+    setPayError("");
+    try {
+      const payment = await startPayment(orderNumber, guestEmailFor(orderNumber));
+      if (payment) {
+        window.location.href = payment.authorization_url;
+        return;
+      }
+      await load();
+    } catch (err) {
+      setPayError(err instanceof ApiError ? err.message : "We couldn't start the payment. Please try again.");
+    } finally {
+      setPaying(false);
+    }
+  }
 
   async function handleCancel() {
     if (!confirm("Cancel this order? The items will be released back into stock.")) return;
@@ -183,6 +210,32 @@ export default function OrderDetailClient({ orderNumber }: { orderNumber: string
             under the items, which is where somebody looking at a past order is
             already reading — not in the row of secondary actions below.
           */}
+          {/*
+            The order does not record how the customer chose to pay, so a
+            cash-on-delivery order looks the same as a card payment that did
+            not complete, and the API lets either be paid online. The copy
+            says so rather than implying something went wrong.
+          */}
+          {order.status === "PENDING" && order.payment_status === "UNPAID" && (
+            <section className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-6">
+              <h2 className="mb-1 font-serif text-lg font-bold text-ink">Not paid yet</h2>
+              <p className="mb-4 text-sm text-gray-700">
+                If your card payment did not go through, you can pay securely with Paystack now. If
+                you chose cash on delivery, there is nothing to do: you pay when it arrives.
+              </p>
+              {payError && (
+                <p role="alert" className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">
+                  {payError}
+                </p>
+              )}
+              <button type="button" onClick={() => void handlePay()} disabled={paying}
+                className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-2.5 font-semibold text-white hover:bg-secondary disabled:opacity-60">
+                {paying && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+                Pay online now
+              </button>
+            </section>
+          )}
+
           <section className="mb-6 rounded-2xl bg-mist p-6">
             <h2 className="mb-1 font-serif text-lg font-bold text-ink">Need these again?</h2>
             <p className="mb-4 text-sm text-gray-600">
