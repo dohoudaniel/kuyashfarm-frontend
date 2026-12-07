@@ -21,6 +21,8 @@ import {
 } from "lucide-react";
 import { ease as EASE } from "@/lib/tokens";
 import { Container } from "@/components/ui";
+import { useShowcaseRecord } from "@/components/showcase/ShowcaseContext";
+import { builtInAt, recordItems, recordStats, recordSteps } from "@/lib/showcase";
 
 const SLUG = "livestock";
 
@@ -165,9 +167,81 @@ const BENEFITS = [
   "Wholesale supply available for processors, butcheries and food service",
 ];
 
+/* ── Products — four cards with spec grids ── */
+const PRODUCTS = [
+  {
+    label: "Beef",
+    sub: "Live & dressed weight",
+    description: "From our Bunaji × Sokoto Gudali herd. Full-flavoured, well-finished beef from animals raised on managed pasture and harvested at target weight — not date-driven.",
+    specs: [
+      { label: "Liveweight", value: "180 – 280 kg" },
+      { label: "Breed", value: "Bunaji × Gudali" },
+      { label: "System", value: "Pasture-raised" },
+      { label: "Supply", value: "Wholesale & retail" },
+    ],
+    image: "/images/stock/unsplash-1546833998-877b37c2e5c6.webp",
+  },
+  {
+    label: "Mutton",
+    sub: "Yankasa sheep",
+    description: "Fresh mutton from our Yankasa flock. Lean, well-flavoured and in consistent supply — the most commercially significant sheep breed in northern Nigeria.",
+    specs: [
+      { label: "Market Weight", value: "30 – 50 kg" },
+      { label: "Breed", value: "Yankasa" },
+      { label: "System", value: "Pasture + paddock" },
+      { label: "Supply", value: "Year-round" },
+    ],
+    image: "/images/stock/unsplash-1615937657715-bc7b4b7962c1.webp",
+  },
+  {
+    label: "Goat Meat",
+    sub: "Red Sokoto",
+    description: "Lean, distinctively flavoured goat meat from our Red Sokoto herd. A staple of Nigerian cuisine, raised on browse and pasture, managed for consistent carcass weight.",
+    specs: [
+      { label: "Market Weight", value: "20 – 35 kg" },
+      { label: "Breed", value: "Red Sokoto" },
+      { label: "System", value: "Semi-free browse" },
+      { label: "Supply", value: "Year-round" },
+    ],
+    image: "/images/stock/unsplash-1504868584819-f8e8b4b6d7e3.webp",
+  },
+  {
+    label: "Dairy",
+    sub: "Bunaji cow milk",
+    description: "Fresh milk from our Bunaji dairy cows during lactation. Collected daily, unprocessed and available for local distribution. Contact us for seasonal availability.",
+    specs: [
+      { label: "Source", value: "Bunaji cows" },
+      { label: "Collection", value: "Daily" },
+      { label: "Format", value: "Raw, unprocessed" },
+      { label: "Supply", value: "Seasonal" },
+    ],
+    image: "/images/stock/unsplash-1563636619-e9143da7973b.webp",
+  },
+];
+
 export default function LivestockPage() {
   const [openHusbandry, setOpenHusbandry] = useState<number | null>(0);
   const content = SERVICE_CONTENT[SLUG];
+
+  // A published record replaces the hero's words and picture, the herd
+  // figures, the husbandry steps and the products; the rest of the page
+  // (breeds included) stays as built (CMS-7).
+  const record = useShowcaseRecord();
+  const herd = recordStats(record, HERD, (stat) => ({ ...stat, detail: "" }));
+  const husbandry = recordSteps(record, HUSBANDRY, (step, i) => ({
+    phase: String(i + 1).padStart(2, "0"),
+    title: step.title,
+    week: "",
+    description: step.text,
+    icon: builtInAt(HUSBANDRY, i)!.icon,
+  }));
+  const products = recordItems(record, PRODUCTS, (item, i) => ({
+    label: item.name,
+    sub: "",
+    description: item.text,
+    specs: [] as { label: string; value: string }[],
+    image: item.image ?? builtInAt(PRODUCTS, i)!.image,
+  }));
 
   return (
     <>
@@ -182,7 +256,7 @@ export default function LivestockPage() {
         ══════════════════════════════════════ */}
         <section className="relative overflow-hidden bg-dark2 min-h-[580px] h-[88vh]">
           <Image
-            src={content.heroImage}
+            src={record?.hero_image ?? content.heroImage}
             alt="Kuyash Livestock — Nasarawa State"
             fill
             className="object-cover object-center"
@@ -226,14 +300,21 @@ export default function LivestockPage() {
                   className="font-serif font-bold text-white leading-[1.03] mb-6"
                   style={{ fontSize: "clamp(2.4rem, 4vw, 3.8rem)" }}
                 >
-                  Pasture-Raised.<br />
-                  <span className="text-gold">Traceable from Herd to Table.</span>
+                  {record ? (
+                    record.title
+                  ) : (
+                    <>
+                      Pasture-Raised.<br />
+                      <span className="text-gold">Traceable from Herd to Table.</span>
+                    </>
+                  )}
                 </h1>
                 <p
                   className="font-sans text-white/60 leading-[1.9] max-w-md mb-9"
                   style={{ fontSize: "clamp(0.9rem, 1.1vw, 1.05rem)" }}
                 >
-                  Kuyash operates a mixed livestock unit — cattle, sheep and goats — on managed pasture in Nasarawa State. Climate-matched breeds, scheduled veterinary oversight, weight-driven harvest.
+                  {record?.summary ||
+                    "Kuyash operates a mixed livestock unit — cattle, sheep and goats — on managed pasture in Nasarawa State. Climate-matched breeds, scheduled veterinary oversight, weight-driven harvest."}
                 </p>
                 <div className="flex flex-wrap gap-3">
                   <Link
@@ -258,7 +339,7 @@ export default function LivestockPage() {
                 transition={{ duration: 0.7, delay: 0.45, ease: EASE }}
                 className="mt-14 inline-flex flex-wrap gap-px rounded-2xl overflow-hidden border border-white/10"
               >
-                {HERD.map((h, i) => (
+                {herd.map((h, i) => (
                   <div key={i} className="bg-white/5 backdrop-blur-sm px-6 py-4 min-w-[120px]">
                     <p className="font-serif font-bold text-white text-xl leading-none mb-1">{h.value}</p>
                     <p className="font-mono text-[8px] uppercase tracking-[0.18em] text-gold/70">{h.label}</p>
@@ -302,7 +383,7 @@ export default function LivestockPage() {
                 </p>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 sm:gap-10">
-                {HERD.map((item, i) => (
+                {herd.map((item, i) => (
                   <motion.div
                     key={i}
                     initial={{ opacity: 0, y: 8 }}
@@ -552,7 +633,7 @@ export default function LivestockPage() {
               </motion.div>
 
               <div className="space-y-3">
-                {HUSBANDRY.map((phase, i) => {
+                {husbandry.map((phase, i) => {
                   const Icon = phase.icon;
                   const isOpen = openHusbandry === i;
                   return (
@@ -638,56 +719,7 @@ export default function LivestockPage() {
             </motion.div>
 
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {[
-                {
-                  label: "Beef",
-                  sub: "Live & dressed weight",
-                  description: "From our Bunaji × Sokoto Gudali herd. Full-flavoured, well-finished beef from animals raised on managed pasture and harvested at target weight — not date-driven.",
-                  specs: [
-                    { label: "Liveweight", value: "180 – 280 kg" },
-                    { label: "Breed", value: "Bunaji × Gudali" },
-                    { label: "System", value: "Pasture-raised" },
-                    { label: "Supply", value: "Wholesale & retail" },
-                  ],
-                  image: "/images/stock/unsplash-1546833998-877b37c2e5c6.webp",
-                },
-                {
-                  label: "Mutton",
-                  sub: "Yankasa sheep",
-                  description: "Fresh mutton from our Yankasa flock. Lean, well-flavoured and in consistent supply — the most commercially significant sheep breed in northern Nigeria.",
-                  specs: [
-                    { label: "Market Weight", value: "30 – 50 kg" },
-                    { label: "Breed", value: "Yankasa" },
-                    { label: "System", value: "Pasture + paddock" },
-                    { label: "Supply", value: "Year-round" },
-                  ],
-                  image: "/images/stock/unsplash-1615937657715-bc7b4b7962c1.webp",
-                },
-                {
-                  label: "Goat Meat",
-                  sub: "Red Sokoto",
-                  description: "Lean, distinctively flavoured goat meat from our Red Sokoto herd. A staple of Nigerian cuisine, raised on browse and pasture, managed for consistent carcass weight.",
-                  specs: [
-                    { label: "Market Weight", value: "20 – 35 kg" },
-                    { label: "Breed", value: "Red Sokoto" },
-                    { label: "System", value: "Semi-free browse" },
-                    { label: "Supply", value: "Year-round" },
-                  ],
-                  image: "/images/stock/unsplash-1504868584819-f8e8b4b6d7e3.webp",
-                },
-                {
-                  label: "Dairy",
-                  sub: "Bunaji cow milk",
-                  description: "Fresh milk from our Bunaji dairy cows during lactation. Collected daily, unprocessed and available for local distribution. Contact us for seasonal availability.",
-                  specs: [
-                    { label: "Source", value: "Bunaji cows" },
-                    { label: "Collection", value: "Daily" },
-                    { label: "Format", value: "Raw, unprocessed" },
-                    { label: "Supply", value: "Seasonal" },
-                  ],
-                  image: "/images/stock/unsplash-1563636619-e9143da7973b.webp",
-                },
-              ].map((p, i) => (
+              {products.map((p, i) => (
                 <motion.div
                   key={i}
                   initial={{ opacity: 0, y: 20 }}

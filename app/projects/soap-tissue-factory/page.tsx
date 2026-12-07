@@ -11,6 +11,8 @@ import {
 import { ease as EASE, fadeUp as _fadeUp } from "@/lib/tokens";
 import { Button, Container } from "@/components/ui";
 import { ProjectHero } from "@/components/sections";
+import { useShowcaseRecord } from "@/components/showcase/ShowcaseContext";
+import { builtInAt, recordItems, recordStats, recordSteps } from "@/lib/showcase";
 
 const fadeUp = (delay = 0) => _fadeUp(delay);
 
@@ -97,18 +99,37 @@ const IMPACT_STATS = [
 ];
 
 // ─── page ─────────────────────────────────────────────────────────────────────
+const HERO_BODY = "We produce high-quality soaps and tissue products using modern technology, natural ingredients and sustainable practices — for homes, businesses and communities across Nigeria.";
+
 export default function SoapTissueFactoryPage() {
+  // A published record replaces the hero's words and picture, the products,
+  // the process steps and the impact figures; the rest of the page stays as
+  // built (CMS-7).
+  const record = useShowcaseRecord();
+  const products = recordItems(record, PRODUCTS, (item, i) => ({
+    label: item.name,
+    sub: item.text,
+    image: item.image ?? builtInAt(PRODUCTS, i)!.image,
+    href: builtInAt(PRODUCTS, i)!.href,
+  }));
+  const processSteps = recordSteps(record, PROCESS_STEPS, (step, i) => ({
+    num: String(i + 1).padStart(2, "0"),
+    label: step.title,
+    sub: step.text,
+  }));
+  const impactStats = recordStats(record, IMPACT_STATS, (stat) => ({ value: stat.value, label: stat.label }));
+
   return (
     <>
       <main className="min-h-screen bg-cream">
 
         {/* ── 1. HERO ── */}
         <ProjectHero
-          image="/images/stock/unsplash-1556909114-f6e7ad7d3136.webp"
+          image={record?.hero_image ?? "/images/stock/unsplash-1556909114-f6e7ad7d3136.webp"}
           imageAlt="Soap and tissue factory"
           eyebrow="Soap & Tissue Factory"
-          headline={<>Clean Living<br />for a Healthier<br />Tomorrow.</>}
-          body="We produce high-quality soaps and tissue products using modern technology, natural ingredients and sustainable practices — for homes, businesses and communities across Nigeria."
+          headline={record ? record.title : <>Clean Living<br />for a Healthier<br />Tomorrow.</>}
+          body={record?.summary || HERO_BODY}
           ctas={[
             { label: "Explore Our Products", href: "#products" },
             { label: "Watch Our Process", href: "#process", variant: "outline" },
@@ -174,7 +195,7 @@ export default function SoapTissueFactoryPage() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mt-12">
-              {PRODUCTS.map((prod, i) => (
+              {products.map((prod, i) => (
                 <motion.div key={prod.label} {...fadeUp(i * 0.08)}>
                   <Link href={prod.href} className="group block">
                     <div className="relative aspect-4/3 rounded-xl overflow-hidden mb-3 border border-border">
@@ -254,7 +275,7 @@ export default function SoapTissueFactoryPage() {
               </motion.div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                {PROCESS_STEPS.map((step, i) => (
+                {processSteps.map((step, i) => (
                   <motion.div
                     key={step.label}
                     {...fadeUp(i * 0.07)}
@@ -355,7 +376,7 @@ export default function SoapTissueFactoryPage() {
               </motion.div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-                {IMPACT_STATS.map((stat, i) => (
+                {impactStats.map((stat, i) => (
                   <motion.div key={stat.label} {...fadeUp(i * 0.08)} className="flex flex-col gap-2">
                     <p
                       className="font-serif font-bold text-brand leading-none"
