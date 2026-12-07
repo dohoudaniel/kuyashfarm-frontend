@@ -4,13 +4,14 @@ import { LegalPage, LegalSection } from "@/components/legal/LegalPage";
 
 export const metadata: Metadata = {
   title: "Cookie Policy",
-  description: "The three things this site stores in your browser, and what each one is for.",
+  description: "Everything this site stores in your browser, and what each one is for.",
 };
 
 /**
  * Short, because the honest answer is short.
  *
- * Checked against the code: `lib/api/client.ts` (the refresh cookie),
+ * Checked against the code: `lib/api/client.ts` (the refresh cookie), the
+ * backend's `accounts/devices.py` (the device cookie, set by the API),
  * `lib/api/cart.ts` (`kuyash-cart-storage` and the guest session id), and
  * `lib/api/guest-registration.ts` / `guest-order.ts` (sessionStorage). There is
  * no analytics or advertising script anywhere in the codebase, so there is no
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
  */
 export default function CookiesPage() {
   return (
-    <LegalPage title="Cookie Policy" updated="6 August 2026">
+    <LegalPage title="Cookie Policy" updated="7 December 2026">
       <LegalSection heading="We do not track you">
         <p>
           There is no advertising, no analytics and no third-party tracking script on this site.
@@ -34,6 +35,14 @@ export default function CookiesPage() {
             <strong>A sign-in cookie.</strong> Set when you sign in, so you stay signed in between
             visits. Your browser will not let JavaScript read it, and it is cleared when you sign
             out.
+          </li>
+          <li>
+            <strong>A device cookie.</strong> Set when you sign in, and kept for a year, so we can
+            tell a browser you have used before from a new one and email you when your account is
+            signed in from a new one. It holds a random value, not a detail about you, and your
+            browser will not let JavaScript read it. We keep only a scrambled (hashed) form of it.
+            It stays when you sign out, so that your next sign-in from the same browser is not
+            reported as new.
           </li>
           <li>
             <strong>A basket identifier.</strong> Lets you fill a basket without an account. It
@@ -55,7 +64,8 @@ export default function CookiesPage() {
       <LegalSection heading="Clearing them">
         <p>
           You can clear all of it from your browser&rsquo;s settings at any time. Doing so signs you
-          out and empties your basket; nothing else is lost, because everything else lives on our
+          out and empties your basket, and your next sign-in from that browser is reported to you
+          by email as a new one; nothing else is lost, because everything else lives on our
           server rather than in your browser.
         </p>
       </LegalSection>

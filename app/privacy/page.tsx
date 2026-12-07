@@ -30,7 +30,7 @@ export const metadata: Metadata = {
  */
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy Policy" updated="6 December 2026">
+    <LegalPage title="Privacy Policy" updated="7 December 2026">
       <LegalSection heading="Who we are">
         <p>
           Kuyash Integrated Farm operates this website, sells farm produce through it, and runs
@@ -123,6 +123,13 @@ export default function PrivacyPage() {
           cookie your browser will not let JavaScript read, and it keeps you signed in for up to
           seven days, even after you close the tab, unless you sign out. This is deliberate: it
           means a script injected into a page cannot steal your session.
+        </p>
+        <p>
+          Signing in also sets a device cookie, so that we know which browsers you have signed in
+          from and can email you when your account is signed in from a new one. The cookie holds a
+          random value; we keep only a scrambled (hashed) form of it, linked to your account. The
+          email names the browser and the internet address the sign-in came from; we do not store
+          either. Deleting your account deletes these records.
         </p>
       </LegalSection>
 
