@@ -1066,23 +1066,50 @@ export interface StaffAcademyClass {
   seats_left: number;
   is_active: boolean;
   description: string;
+  /** The class page (Phase 6, CMS-4). */
+  long_description: string;
+  topics: string[];
+  includes: string[];
+  format: "IN_PERSON" | "ONLINE" | "HYBRID";
+  level: "BEGINNER" | "INTERMEDIATE" | "ADVANCED" | "ALL_LEVELS";
+  duration: string;
+  /** Legacy address (seeded classes point into /images/stock/). */
+  image: string;
+  /** The uploaded cover's URL, or null. Sent only as the `photo` argument. */
+  image_photo: string | null;
+  /** What the public page shows: the upload, else `image`. */
+  image_url: string;
 }
+
+/** What a class edit may send; the cover upload is a separate argument. */
+export type ClassInput = Partial<
+  Omit<StaffAcademyClass, "id" | "slug" | "seats_taken" | "seats_left" | "image_photo" | "image_url">
+>;
 
 export function listStaffClasses(): Promise<Paginated<StaffAcademyClass>> {
   return apiClient.get<Paginated<StaffAcademyClass>>("/staff/academy/manage/classes/");
 }
 
-export function createClass(
-  input: Partial<StaffAcademyClass>,
-): Promise<StaffAcademyClass> {
+export function createClass(input: ClassInput): Promise<StaffAcademyClass> {
   return apiClient.post<StaffAcademyClass>("/staff/academy/manage/classes/", input);
 }
 
+/**
+ * With `photo`, the fields and the cover go as one multipart PATCH, so a
+ * refused photograph saves nothing (CMS-4). `topics` and `includes` are JSON
+ * fields, which DRF reads from a JSON string in multipart.
+ */
 export function updateClass(
   slug: string,
-  input: Partial<StaffAcademyClass>,
+  input: ClassInput,
+  photo?: File,
 ): Promise<StaffAcademyClass> {
-  return apiClient.patch<StaffAcademyClass>(`/staff/academy/manage/classes/${slug}/`, input);
+  const path = `/staff/academy/manage/classes/${slug}/`;
+  if (!photo) return apiClient.patch<StaffAcademyClass>(path, input);
+  return apiClient.patchForm<StaffAcademyClass>(
+    path,
+    withFile(input, "image_photo", photo, { json: ["topics", "includes"] }),
+  );
 }
 
 export function deleteClass(slug: string): Promise<null> {
@@ -1163,6 +1190,23 @@ export function createInstructor(
   input: Partial<StaffInstructor>,
 ): Promise<StaffInstructor> {
   return apiClient.post<StaffInstructor>("/staff/academy/instructors/", input);
+}
+
+/**
+ * With `photo`, the profile and the photo go as one multipart PATCH (CMS-4).
+ * `specialties` is a list field, sent as repeated keys. An empty list cannot
+ * be expressed that way, so clearing every specialty is saved without a photo.
+ */
+export function updateInstructor(
+  id: string,
+  input: Partial<Omit<StaffInstructor, "id" | "photo">>,
+  photo?: File,
+): Promise<StaffInstructor> {
+  const path = `/staff/academy/instructors/${id}/`;
+  if (!photo || input.specialties?.length === 0) {
+    return apiClient.patch<StaffInstructor>(path, input);
+  }
+  return apiClient.patchForm<StaffInstructor>(path, withFile(input, "photo", photo));
 }
 
 export function deleteInstructor(id: string): Promise<null> {

@@ -3814,8 +3814,7 @@ export interface components {
             format?: components["schemas"]["FormatEnum"];
             /** Format: uuid */
             readonly id: string;
-            /** Cover image */
-            image?: string;
+            readonly image: string;
             /**
              * What's included
              * @description List of what the fee covers — materials, lunch, certificate.
@@ -3863,8 +3862,7 @@ export interface components {
             format?: components["schemas"]["FormatEnum"];
             /** Format: uuid */
             readonly id: string;
-            /** Cover image */
-            image?: string;
+            readonly image: string;
             readonly instructor_name: string;
             readonly is_full: boolean;
             readonly is_open_for_registration: boolean;
@@ -4732,8 +4730,13 @@ export interface components {
             description?: string;
             duration?: string;
             format?: components["schemas"]["FormatEnum"];
-            /** Cover image */
+            /** Cover image address */
             image?: string;
+            /**
+             * Cover photograph
+             * Format: binary
+             */
+            image_photo?: string;
             /**
              * What's included
              * @description List of what the fee covers — materials, lunch, certificate.
@@ -5519,8 +5522,15 @@ export interface components {
             format?: components["schemas"]["FormatEnum"];
             /** Format: uuid */
             readonly id: string;
-            /** Cover image */
+            /** Cover image address */
             image?: string;
+            /**
+             * Cover photograph
+             * Format: uri
+             */
+            image_photo?: string | null;
+            /** @description What the public page shows: the upload, else the old address. */
+            readonly image_url: string;
             /**
              * What's included
              * @description List of what the fee covers — materials, lunch, certificate.
@@ -5571,8 +5581,13 @@ export interface components {
             description?: string;
             duration?: string;
             format?: components["schemas"]["FormatEnum"];
-            /** Cover image */
+            /** Cover image address */
             image?: string;
+            /**
+             * Cover photograph
+             * Format: binary
+             */
+            image_photo?: string;
             /**
              * What's included
              * @description List of what the fee covers — materials, lunch, certificate.

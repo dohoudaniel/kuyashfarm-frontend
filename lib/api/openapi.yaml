@@ -13372,13 +13372,8 @@ components:
           type: integer
           readOnly: true
         image:
-          title: Cover image
-          oneOf:
-          - type: string
-            format: uri
-            maxLength: 500
-          - type: string
-            maxLength: 0
+          type: string
+          readOnly: true
         is_full:
           type: boolean
           readOnly: true
@@ -13400,6 +13395,7 @@ components:
           description: List of what the fee covers — materials, lunch, certificate.
       required:
       - id
+      - image
       - instructor
       - instructor_name
       - is_full
@@ -13466,13 +13462,8 @@ components:
           type: integer
           readOnly: true
         image:
-          title: Cover image
-          oneOf:
-          - type: string
-            format: uri
-            maxLength: 500
-          - type: string
-            maxLength: 0
+          type: string
+          readOnly: true
         is_full:
           type: boolean
           readOnly: true
@@ -13481,6 +13472,7 @@ components:
           readOnly: true
       required:
       - id
+      - image
       - instructor_name
       - is_full
       - is_open_for_registration
@@ -15059,13 +15051,17 @@ components:
           type: boolean
           title: Active
         image:
-          title: Cover image
+          title: Cover image address
           oneOf:
           - type: string
             format: uri
             maxLength: 500
           - type: string
             maxLength: 0
+        image_photo:
+          type: string
+          format: binary
+          title: Cover photograph
         topics:
           title: Topics covered
           description: List of syllabus points.
@@ -16484,13 +16480,22 @@ components:
           type: boolean
           title: Active
         image:
-          title: Cover image
+          title: Cover image address
           oneOf:
           - type: string
             format: uri
             maxLength: 500
           - type: string
             maxLength: 0
+        image_photo:
+          type: string
+          format: uri
+          nullable: true
+          title: Cover photograph
+        image_url:
+          type: string
+          description: 'What the public page shows: the upload, else the old address.'
+          readOnly: true
         topics:
           title: Topics covered
           description: List of syllabus points.
@@ -16499,6 +16504,7 @@ components:
           description: List of what the fee covers — materials, lunch, certificate.
       required:
       - id
+      - image_url
       - instructor
       - scheduled_date
       - seats_left
@@ -16562,13 +16568,17 @@ components:
           type: boolean
           title: Active
         image:
-          title: Cover image
+          title: Cover image address
           oneOf:
           - type: string
             format: uri
             maxLength: 500
           - type: string
             maxLength: 0
+        image_photo:
+          type: string
+          format: binary
+          title: Cover photograph
         topics:
           title: Topics covered
           description: List of syllabus points.
