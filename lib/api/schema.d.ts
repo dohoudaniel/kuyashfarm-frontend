@@ -1300,6 +1300,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/health/queue/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Background queue health
+         * @description Is background work getting done? Ok or not ok, and nothing else.
+         *
+         *     Not ok (503) when no worker has reported in the last five minutes, or too
+         *     many tasks are waiting (core/queue_health.py). For the outside uptime
+         *     monitor: a dead worker cannot raise its own alert. Kept apart from
+         *     `/health/` so that a stuck worker does not make the web service look
+         *     down to whatever restarts it.
+         */
+        get: operations["health_queue_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/newsletter/confirm/": {
         parameters: {
             query?: never;
@@ -4656,6 +4682,10 @@ export interface components {
             guest_checkout_enabled?: boolean;
             /** @description Shown in the footer, e.g. Mon - Fri: 8:00 AM - 6:00 PM. */
             opening_hours?: string;
+            /** @description Receives the daily Paystack reconciliation report, clean days included. Empty: nobody is emailed. */
+            reconciliation_report_to?: string;
+            /** @description The company's CAC registration (RC) number, shown in the footer and the terms. Empty: nothing is shown. */
+            registration_number?: string;
             /**
              * Reservation window
              * @description Unpaid orders release their stock after this many minutes.
@@ -5386,6 +5416,10 @@ export interface components {
             readonly id: string;
             /** @description Shown in the footer, e.g. Mon - Fri: 8:00 AM - 6:00 PM. */
             opening_hours?: string;
+            /** @description Receives the daily Paystack reconciliation report, clean days included. Empty: nobody is emailed. */
+            reconciliation_report_to?: string;
+            /** @description The company's CAC registration (RC) number, shown in the footer and the terms. Empty: nothing is shown. */
+            registration_number?: string;
             /**
              * Reservation window
              * @description Unpaid orders release their stock after this many minutes.
@@ -5421,6 +5455,10 @@ export interface components {
             guest_checkout_enabled?: boolean;
             /** @description Shown in the footer, e.g. Mon - Fri: 8:00 AM - 6:00 PM. */
             opening_hours?: string;
+            /** @description Receives the daily Paystack reconciliation report, clean days included. Empty: nobody is emailed. */
+            reconciliation_report_to?: string;
+            /** @description The company's CAC registration (RC) number, shown in the footer and the terms. Empty: nothing is shown. */
+            registration_number?: string;
             /**
              * Reservation window
              * @description Unpaid orders release their stock after this many minutes.
@@ -6096,6 +6134,8 @@ export interface components {
             free_shipping_threshold: string;
             guest_checkout_enabled: boolean;
             opening_hours: string;
+            /** @description The company's RC number; empty until the owner sets it. */
+            registration_number: string;
             /** Format: email */
             support_email: string;
             support_phone: string;
@@ -9732,6 +9772,45 @@ export interface operations {
         };
     };
     health_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            [key: string]: unknown;
+                        };
+                        /** @example [] */
+                        errors: unknown[];
+                        /** @example OK */
+                        message: string;
+                        /** @example true */
+                        success: boolean;
+                    };
+                };
+            };
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    health_queue_retrieve: {
         parameters: {
             query?: never;
             header?: never;

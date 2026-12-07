@@ -613,6 +613,53 @@ paths:
                 type: object
                 additionalProperties: {}
           description: ''
+  /api/v1/health/queue/:
+    get:
+      operationId: health_queue_retrieve
+      description: |-
+        Is background work getting done? Ok or not ok, and nothing else.
+
+        Not ok (503) when no worker has reported in the last five minutes, or too
+        many tasks are waiting (core/queue_health.py). For the outside uptime
+        monitor: a dead worker cannot raise its own alert. Kept apart from
+        `/health/` so that a stuck worker does not make the web service look
+        down to whatever restarts it.
+      summary: Background queue health
+      tags:
+      - health
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: OK
+                  data:
+                    type: object
+                    additionalProperties: {}
+                  errors:
+                    type: array
+                    items: {}
+                    example: []
+                required:
+                - success
+                - message
+                - data
+                - errors
+          description: ''
+        '503':
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: ''
   /api/v1/staff/health/:
     get:
       operationId: staff_health_retrieve
@@ -14873,6 +14920,11 @@ components:
           type: string
           description: 'Shown in the footer, e.g. Mon - Fri: 8:00 AM - 6:00 PM.'
           maxLength: 120
+        registration_number:
+          type: string
+          description: 'The company''s CAC registration (RC) number, shown in the
+            footer and the terms. Empty: nothing is shown.'
+          maxLength: 30
         cod_enabled:
           type: boolean
           title: Cash on delivery
@@ -14885,6 +14937,15 @@ components:
           minimum: 0
           title: Reservation window
           description: Unpaid orders release their stock after this many minutes.
+        reconciliation_report_to:
+          description: 'Receives the daily Paystack reconciliation report, clean days
+            included. Empty: nobody is emailed.'
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
     PatchedStaffAcademyClassRequest:
       type: object
       description: |-
@@ -16191,6 +16252,11 @@ components:
           type: string
           description: 'Shown in the footer, e.g. Mon - Fri: 8:00 AM - 6:00 PM.'
           maxLength: 120
+        registration_number:
+          type: string
+          description: 'The company''s CAC registration (RC) number, shown in the
+            footer and the terms. Empty: nothing is shown.'
+          maxLength: 30
         cod_enabled:
           type: boolean
           title: Cash on delivery
@@ -16203,6 +16269,15 @@ components:
           minimum: 0
           title: Reservation window
           description: Unpaid orders release their stock after this many minutes.
+        reconciliation_report_to:
+          description: 'Receives the daily Paystack reconciliation report, clean days
+            included. Empty: nobody is emailed.'
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
         updated_at:
           type: string
           format: date-time
@@ -16247,6 +16322,11 @@ components:
           type: string
           description: 'Shown in the footer, e.g. Mon - Fri: 8:00 AM - 6:00 PM.'
           maxLength: 120
+        registration_number:
+          type: string
+          description: 'The company''s CAC registration (RC) number, shown in the
+            footer and the terms. Empty: nothing is shown.'
+          maxLength: 30
         cod_enabled:
           type: boolean
           title: Cash on delivery
@@ -16259,6 +16339,15 @@ components:
           minimum: 0
           title: Reservation window
           description: Unpaid orders release their stock after this many minutes.
+        reconciliation_report_to:
+          description: 'Receives the daily Paystack reconciliation report, clean days
+            included. Empty: nobody is emailed.'
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
     StaffAcademyClass:
       type: object
       description: |-
@@ -17594,6 +17683,9 @@ components:
           type: string
         opening_hours:
           type: string
+        registration_number:
+          type: string
+          description: The company's RC number; empty until the owner sets it.
       required:
       - address
       - cod_enabled
@@ -17601,6 +17693,7 @@ components:
       - free_shipping_threshold
       - guest_checkout_enabled
       - opening_hours
+      - registration_number
       - support_email
       - support_phone
     SubmitApplicationRequest:
