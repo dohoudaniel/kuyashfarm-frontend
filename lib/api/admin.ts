@@ -1079,6 +1079,62 @@ export function deleteClass(slug: string): Promise<null> {
   return apiClient.delete<null>(`/staff/academy/manage/classes/${slug}/`);
 }
 
+export interface SeatCheck {
+  registrations_holding_seats: number;
+  seats_taken: number;
+  reconciles: boolean;
+}
+
+/** Does the class's seat counter match the bookings that hold seats? */
+export function checkSeats(slug: string): Promise<SeatCheck> {
+  return apiClient.get<SeatCheck>(`/staff/academy/classes/${slug}/seat-check/`);
+}
+
+/**
+ * Give back a seat held by an unpaid booking (Phase 1, ACAD-2).
+ * 409 if the booking was paid in the meantime.
+ */
+export function releaseHold(reference: string): Promise<StaffRegistration> {
+  return apiClient.post<StaffRegistration>(`/staff/academy/registrations/${reference}/release/`);
+}
+
+/** A course of study; dated classes belong to one. `StaffProgramSerializer`. */
+export type StaffProgram = {
+  id: string;
+  title: string;
+  slug: string;
+  description: string;
+  duration: string;
+  level: "BEGINNER" | "INTERMEDIATE" | "ADVANCED" | "ALL_LEVELS";
+  price: string;
+  certification: string;
+  outcomes: string[];
+  category: string;
+  icon: string;
+  sort_order: number;
+  is_active: boolean;
+};
+
+export type ProgramInput = Partial<Omit<StaffProgram, "id" | "slug">>;
+
+/** Every programme, active and hidden. Unpaginated. */
+export function listStaffPrograms(): Promise<StaffProgram[]> {
+  return apiClient.get<StaffProgram[]>("/staff/academy/programs/");
+}
+
+export function createProgram(input: ProgramInput): Promise<StaffProgram> {
+  return apiClient.post<StaffProgram>("/staff/academy/programs/", input);
+}
+
+export function updateProgram(slug: string, input: ProgramInput): Promise<StaffProgram> {
+  return apiClient.patch<StaffProgram>(`/staff/academy/programs/${slug}/`, input);
+}
+
+/** Refused (400) while classes belong to it; hide it instead. */
+export function deleteProgram(slug: string): Promise<null> {
+  return apiClient.delete<null>(`/staff/academy/programs/${slug}/`);
+}
+
 export interface StaffInstructor {
   id: string;
   name: string;

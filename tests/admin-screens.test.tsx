@@ -71,6 +71,8 @@ const admin = {
   deleteInstructor: vi.fn(),
   listRegistrations: vi.fn(),
   markAttended: vi.fn(),
+  // Programmes (Phase 4): the class screen loads them for its form.
+  listStaffPrograms: vi.fn(),
 };
 
 // Listed explicitly, not proxied: a catch-all `get` also answers the probes
@@ -138,6 +140,7 @@ beforeEach(() => {
   admin.listDrivers.mockResolvedValue([]);
   admin.listStaffClasses.mockResolvedValue({ results: [], count: 0 });
   admin.listInstructors.mockResolvedValue([]);
+  admin.listStaffPrograms.mockResolvedValue([]);
   admin.myRuns.mockResolvedValue([]);
   admin.listStaffProducts.mockResolvedValue({ results: [], count: 0 });
 });

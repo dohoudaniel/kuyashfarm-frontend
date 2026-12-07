@@ -25,22 +25,28 @@ import { Loader2, Plus, Trash2 } from "lucide-react";
 
 import { ApiError } from "@/lib/api/client";
 import {
+  checkSeats,
   createClass,
   createInstructor,
   deleteClass,
   deleteInstructor,
   listInstructors,
   listStaffClasses,
+  listStaffPrograms,
   updateClass,
+  type SeatCheck,
   type StaffAcademyClass,
   type StaffInstructor,
+  type StaffProgram,
 } from "@/lib/api/admin";
+import { ManagePrograms } from "./ManagePrograms";
 import { FormField } from "@/components/ui/FormField";
 import { FormSelect } from "@/components/ui/FormSelect";
 import { formatPrice } from "@/lib/utils";
 
 const EMPTY = {
   title: "",
+  program: "",
   instructor: "",
   scheduled_date: "",
   location: "Kuyash Integrated Farm",
@@ -52,6 +58,8 @@ const EMPTY = {
 export function ManageClasses() {
   const [classes, setClasses] = useState<StaffAcademyClass[]>([]);
   const [instructors, setInstructors] = useState<StaffInstructor[]>([]);
+  const [programs, setPrograms] = useState<StaffProgram[]>([]);
+  const [seatChecks, setSeatChecks] = useState<Record<string, SeatCheck>>({});
   const [form, setForm] = useState(EMPTY);
   const [newInstructor, setNewInstructor] = useState({ name: "", title: "" });
 
@@ -63,9 +71,14 @@ export function ManageClasses() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [page, people] = await Promise.all([listStaffClasses(), listInstructors()]);
+      const [page, people, courses] = await Promise.all([
+        listStaffClasses(),
+        listInstructors(),
+        listStaffPrograms(),
+      ]);
       setClasses(page.results);
       setInstructors(people);
+      setPrograms(courses);
       setError("");
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : "Could not load the academy.");
@@ -113,8 +126,8 @@ export function ManageClasses() {
         <p className="rounded-lg bg-green-50 px-4 py-3 text-sm text-green-800">{message}</p>
       )}
 
-      <section className="rounded-2xl bg-white p-6 shadow-sm">
-        <h2 className="mb-4 font-semibold text-gray-900">Schedule a class</h2>
+      <section aria-labelledby="schedule-heading" className="rounded-2xl bg-white p-6 shadow-sm">
+        <h2 id="schedule-heading" className="mb-4 font-semibold text-gray-900">Schedule a class</h2>
 
         {instructors.length === 0 ? (
           <p className="text-sm text-gray-600">Add an instructor first — a class needs one.</p>
@@ -122,6 +135,16 @@ export function ManageClasses() {
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField label="Title" name="title" value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })} required />
+
+            <FormSelect label="Programme" name="program" value={form.program}
+              onChange={(e) => setForm({ ...form, program: e.target.value })}
+              options={[
+                { value: "", label: "None" },
+                ...programs.map((course) => ({
+                  value: course.id,
+                  label: course.is_active ? course.title : `${course.title} (hidden)`,
+                })),
+              ]} />
 
             <FormSelect label="Instructor" name="instructor" value={form.instructor}
               onChange={(e) => setForm({ ...form, instructor: e.target.value })}
@@ -140,7 +163,7 @@ export function ManageClasses() {
 
             <FormField label="Location" name="location" value={form.location}
               onChange={(e) => setForm({ ...form, location: e.target.value })} required
-              placeholder="e.g. Kuyash Integrated Farm, Km 12 Lagos-Ibadan Expressway" />
+              placeholder="e.g. Kuyash Integrated Farm, Uke Karu, Nasarawa State" />
 
             <FormField label="Price (₦, 0 for free)" name="price" value={form.price}
               onChange={(e) => setForm({ ...form, price: e.target.value })}
@@ -163,6 +186,7 @@ export function ManageClasses() {
                 void run(async () => {
                   await createClass({
                     ...form,
+                    program: form.program || null,
                     total_seats: Number(form.total_seats),
                     // The server wants an ISO instant; a datetime-local value
                     // has no zone, so it is read as local time here.
@@ -211,6 +235,18 @@ export function ManageClasses() {
                 </div>
 
                 <div className="flex gap-2">
+                  {/* Does the counter match the bookings that hold seats? */}
+                  <button type="button" disabled={busy}
+                    aria-label={`Check seats for ${entry.title}`}
+                    onClick={() =>
+                      void run(async () => {
+                        const result = await checkSeats(entry.slug);
+                        setSeatChecks((prev) => ({ ...prev, [entry.slug]: result }));
+                      }, "")
+                    }
+                    className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs hover:bg-gray-50">
+                    Check seats
+                  </button>
                   <button type="button" disabled={busy}
                     onClick={() =>
                       void run(
@@ -231,11 +267,16 @@ export function ManageClasses() {
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 </div>
+                {seatChecks[entry.slug] && (
+                  <SeatCheckResult check={seatChecks[entry.slug]!} />
+                )}
               </li>
             ))}
           </ul>
         )}
       </section>
+
+      <ManagePrograms programs={programs} busy={busy} run={run} />
 
       <section className="rounded-2xl bg-white p-6 shadow-sm">
         <h2 className="mb-4 font-semibold text-gray-900">Instructors</h2>
@@ -279,5 +320,23 @@ export function ManageClasses() {
         </div>
       </section>
     </div>
+  );
+}
+
+/** The seat check's answer, under the class it was asked about. */
+function SeatCheckResult({ check }: { check: SeatCheck }) {
+  if (check.reconciles) {
+    return (
+      <p className="w-full text-xs text-green-800">
+        {check.seats_taken} seats taken, matching {check.registrations_holding_seats} bookings.
+      </p>
+    );
+  }
+  return (
+    <p role="alert" className="w-full rounded-lg bg-red-50 px-3 py-2 text-xs text-red-800">
+      The seat count does not match: {check.seats_taken} seats are counted as taken, but{" "}
+      {check.registrations_holding_seats} bookings hold seats. Report this before taking more
+      bookings for this class.
+    </p>
   );
 }

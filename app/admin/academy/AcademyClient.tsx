@@ -13,7 +13,7 @@ import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, RefreshCw } from "lucide-react";
 
 import { ApiError } from "@/lib/api/client";
-import { listRegistrations, markAttended, type StaffRegistration } from "@/lib/api/admin";
+import { listRegistrations, markAttended, releaseHold, type StaffRegistration } from "@/lib/api/admin";
 import { DataScreen, ScrollableTable, StatusPill } from "@/components/admin/DataScreen";
 import { ManageClasses } from "./ManageClasses";
 
@@ -85,6 +85,24 @@ export default function AcademyClient() {
     const timer = setTimeout(() => void load(), 300);
     return () => clearTimeout(timer);
   }, [load]);
+
+  /**
+   * Give a held seat back (Phase 1, ACAD-2). A guest or unverified booking of a
+   * paid class holds its seat for an hour while they pay; when somebody has
+   * said they will not, this frees it now instead. The server refuses (409) if
+   * the booking was paid in the meantime, and its message says what to do.
+   */
+  async function release(row: StaffRegistration) {
+    if (!confirm(`Release the seat held by ${row.full_name} (${row.reference})? Their booking is cancelled.`)) return;
+    setMessage("");
+    try {
+      await releaseHold(row.reference);
+      setMessage(`Seat released: ${row.reference}.`);
+      void load();
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : "Could not release that seat.");
+    }
+  }
 
   async function attend(row: StaffRegistration) {
     setMessage("");
@@ -175,13 +193,25 @@ export default function AcademyClient() {
                 {row.status === "ATTENDED" ? (
                   <span className="text-xs text-gray-500">Attended</span>
                 ) : (
-                  <button
-                    type="button"
-                    onClick={() => void attend(row)}
-                    className="flex items-center gap-1 rounded-lg border border-gray-300 px-2 py-1 text-xs hover:bg-gray-50"
-                  >
-                    <CheckCircle2 className="h-3.5 w-3.5" /> Mark attended
-                  </button>
+                  <div className="flex gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => void attend(row)}
+                      className="flex items-center gap-1 rounded-lg border border-gray-300 px-2 py-1 text-xs hover:bg-gray-50"
+                    >
+                      <CheckCircle2 className="h-3.5 w-3.5" /> Mark attended
+                    </button>
+                    {row.status === "PENDING_PAYMENT" && (
+                      <button
+                        type="button"
+                        onClick={() => void release(row)}
+                        aria-label={`Release seat held by ${row.reference}`}
+                        className="rounded-lg border border-amber-300 px-2 py-1 text-xs text-amber-800 hover:bg-amber-50"
+                      >
+                        Release seat
+                      </button>
+                    )}
+                  </div>
                 )}
               </td>
             </tr>
