@@ -10,7 +10,7 @@ import { render, screen } from "@testing-library/react";
  */
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/shop/vegetables" }));
-vi.mock("@/components/layout/Navbar", () => ({ Navbar: () => <nav><a href="/">Home</a></nav> }));
+vi.mock("@/components/layout/Navbar", () => ({ Navbar: () => <nav><a href="#menu">Menu</a></nav> }));
 vi.mock("@/components/layout/Footer", () => ({ Footer: () => null }));
 vi.mock("@/components/layout/RouteProgress", () => ({ RouteProgress: () => null }));
 vi.mock("@/components/layout/ApiStatusBanner", () => ({ ApiStatusBanner: () => null }));

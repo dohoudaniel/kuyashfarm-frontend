@@ -16,7 +16,7 @@
  * would refuse, and a screen of 403s reads as a broken system.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Loader2, Mail } from "lucide-react";
 
 import { ApiError } from "@/lib/api/client";
@@ -172,17 +172,12 @@ function ReconciliationPanel() {
   const [reports, setReports] = useState<ReconciliationReport[] | null>(null);
   const [error, setError] = useState("");
 
-  const load = useCallback(async () => {
-    try {
-      setReports((await listReconciliationReports()).results);
-    } catch (caught) {
-      setError(failure(caught, "Could not load the reconciliation reports."));
-    }
-  }, []);
-
   useEffect(() => {
-    void load();
-  }, [load]);
+    listReconciliationReports().then(
+      (page) => setReports(page.results),
+      (caught) => setError(failure(caught, "Could not load the reconciliation reports.")),
+    );
+  }, []);
 
   return (
     <Panel id="reconciliation-heading" title="Paystack reconciliation">
