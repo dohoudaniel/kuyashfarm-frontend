@@ -76,3 +76,21 @@ export async function verifyByEmail(request: APIRequestContext, email: string): 
   const verified = await request.post(`${API}/auth/verify-email/`, { data: link! });
   expect(verified.status()).toBe(200);
 }
+
+/** Subjects of every message sent to `email` so far, oldest first. */
+export function emailedSubjects(email: string): string[] {
+  const dir = mailDir();
+  const to = new RegExp(`^To: ${email.replace(/[.+]/g, "\\$&")}$`, "mi");
+  const files = readdirSync(dir)
+    .map((name) => join(dir, name))
+    .sort((a, b) => statSync(a).mtimeMs - statSync(b).mtimeMs);
+  const subjects: string[] = [];
+  for (const file of files) {
+    for (const message of unfold(readFileSync(file, "utf8")).split(/^-{70,}$/m)) {
+      if (!to.test(message)) continue;
+      const subject = message.match(/^Subject: (.*)$/m);
+      if (subject) subjects.push(subject[1]!.trim());
+    }
+  }
+  return subjects;
+}

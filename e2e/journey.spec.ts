@@ -1,10 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { verificationLink } from "./verify-email";
+import { emailedSubjects, verificationLink } from "./verify-email";
 
 /**
  * A new customer's whole journey, through the screens only (Phase 4 exit
- * criterion): register → verify → browse → basket → checkout → pay → order.
+ * criterion): register → verify → browse → basket → checkout → pay → order,
+ * and then change their mind and cancel it (launch checklist B).
  *
  * The other specs create accounts through the API to stay about one thing.
  * This one is the opposite: every step is the page a customer sees, including
@@ -105,9 +106,27 @@ test.describe("a new customer's journey", () => {
     await expect(page.getByText(/cash on delivery/i).first()).toBeVisible();
     await expect(page.getByRole("button", { name: /pay online now/i })).toHaveCount(0);
 
+    const orderPath = new URL(page.url()).pathname;
+    const orderNumber = decodeURIComponent(orderPath.split("/").pop()!);
+
     // And it is on the account.
     await page.goto("/orders");
-    await expect(page.getByText(/KF-|ORD-/).first()).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText(orderNumber).first()).toBeVisible({ timeout: 15_000 });
+
+    // They change their mind. A confirmed order not yet shipped can still be
+    // cancelled from its page; the browser asks first.
+    await page.goto(orderPath);
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.getByRole("button", { name: "Cancel order" }).click();
+
+    await expect(page.getByText(/cancelled · unpaid/i)).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole("button", { name: "Cancel order" })).toHaveCount(0);
+    await expect
+      .poll(() => emailedSubjects(email).some((s) => s.includes(orderNumber) && /cancelled/i.test(s)), {
+        message: "the cancellation email",
+        timeout: 10_000,
+      })
+      .toBe(true);
   });
 
   test("pays by card in Paystack test mode", async ({ page }) => {
