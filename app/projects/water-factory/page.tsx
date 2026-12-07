@@ -1,7 +1,6 @@
 "use client";
 
 import { motion } from "framer-motion";
-import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -13,6 +12,8 @@ import { fadeUp as _fadeUp } from "@/lib/tokens";
 import { Button, Container } from "@/components/ui";
 import { ProjectHero } from "@/components/sections";
 import { useShowcaseRecord } from "@/components/showcase/ShowcaseContext";
+import { SitePhoto } from "@/components/site-photos/SitePhoto";
+import { useSitePhotos } from "@/components/site-photos/SitePhotosContext";
 import { builtInAt, recordItems, recordSteps } from "@/lib/showcase";
 import { EmailLink, PhoneLink } from "@/components/contact/ContactLink";
 import { useStoreConfig } from "@/components/contact/StoreConfigContext";
@@ -52,6 +53,9 @@ export default function WaterFactoryPage() {
   // steps (titles only; the strip has no room for text) and the product list
   // (item names); the rest of the page stays as built (CMS-7).
   const record = useShowcaseRecord();
+  // The hero's built-in photograph, or the one staff chose (CMS-8).
+  const photo = useSitePhotos();
+  const heroPhoto = photo("projects.water-factory.hero");
   // Contact details from the store settings, never typed here (D-07).
   const config = useStoreConfig();
   const processSteps = recordSteps(record, PROCESS_STEPS, (step, i) => ({
@@ -67,8 +71,8 @@ export default function WaterFactoryPage() {
 
         {/* ── 1. HERO ── */}
         <ProjectHero
-          image={record?.hero_image ?? "/images/stock/unsplash-1548839140-29a749e1cf4d.webp"}
-          imageAlt="Water bottling facility"
+          image={record?.hero_image ?? heroPhoto.src}
+          imageAlt={heroPhoto.alt}
           eyebrow="Water Refinery"
           headline={record ? record.title : <>Pure Water.<br />Healthier Lives.<br />A Stronger Future.</>}
           body={record?.summary || HERO_BODY}
@@ -119,9 +123,9 @@ export default function WaterFactoryPage() {
 
               <motion.div {...fadeUp(0.15)}>
                 <div className="relative aspect-4/3 rounded-2xl overflow-hidden border border-border">
-                  <Image
-                    src="/images/stock/unsplash-1519389950473-47ba0277781c.webp"
-                    alt="Kuyash water facility" fill className="object-cover"
+                  <SitePhoto
+                    place="projects.water-factory.about"
+                    fill className="object-cover"
                     sizes="(max-width:1024px) 100vw, 50vw"
                   />
                 </div>
@@ -178,9 +182,9 @@ export default function WaterFactoryPage() {
 
               <motion.div {...fadeUp()}>
                 <div className="relative aspect-4/3 rounded-2xl overflow-hidden">
-                  <Image
-                    src="/images/stock/unsplash-1624454002302-36b824d7bd0a.webp"
-                    alt="Kuyash water bottles" fill className="object-cover"
+                  <SitePhoto
+                    place="projects.water-factory.products"
+                    fill className="object-cover"
                     sizes="(max-width:1024px) 100vw, 50vw"
                   />
                 </div>
@@ -272,9 +276,9 @@ export default function WaterFactoryPage() {
 
               <motion.div {...fadeUp()}>
                 <div className="relative aspect-4/3 rounded-2xl overflow-hidden">
-                  <Image
-                    src="/images/stock/maize-seedlings.webp"
-                    alt="Kuyash integrated farm aerial view" fill className="object-cover"
+                  <SitePhoto
+                    place="projects.water-factory.integrated-farm"
+                    fill className="object-cover"
                     sizes="(max-width:1024px) 100vw, 50vw"
                   />
                 </div>
@@ -305,9 +309,9 @@ export default function WaterFactoryPage() {
 
         {/* ── 7. GET IN TOUCH ── */}
         <section id="contact" className="relative py-24 overflow-hidden">
-          <Image
-            src="/images/stock/unsplash-1473341304170-971dccb5ac1e.webp"
-            alt="Clean water" fill className="object-cover object-center" sizes="100vw"
+          <SitePhoto
+            place="projects.water-factory.contact"
+            fill className="object-cover object-center" sizes="100vw"
           />
           <div className="absolute inset-0 bg-dark2/90" />
 
