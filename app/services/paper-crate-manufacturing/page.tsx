@@ -1,7 +1,8 @@
 "use client";
 
 import { motion } from "framer-motion";
-import Image from "next/image";
+import { SitePhoto } from "@/components/site-photos/SitePhoto";
+import { useSitePhotos } from "@/components/site-photos/SitePhotosContext";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -29,22 +30,22 @@ const PRODUCTS = [
   {
     label: "Standard Egg Trays",
     sub: "30 Eggs",
-    image: "/images/stock/whole-chicken.webp",
+    place: "services.paper-crate.products.standard",
   },
   {
     label: "Large Egg Trays",
     sub: "Tray / Flat",
-    image: "/images/stock/unsplash-1569288063643-5d29ad64df09.webp",
+    place: "services.paper-crate.products.large",
   },
   {
     label: "Stackable Trays",
     sub: "60 Eggs",
-    image: "/images/stock/whole-chicken.webp",
+    place: "services.paper-crate.products.stackable",
   },
   {
     label: "Custom Designs",
     sub: "Available on Request",
-    image: "/images/stock/unsplash-1569288063643-5d29ad64df09.webp",
+    place: "services.paper-crate.products.custom",
   },
 ];
 
@@ -53,27 +54,27 @@ const PROCESS_STEPS = [
   {
     num: "1",
     label: "Recycled Paper",
-    image: "/images/stock/unsplash-1532996122724-e3c354a0b15b.webp",
+    place: "services.paper-crate.process.recycled-paper",
   },
   {
     num: "2",
     label: "Pulping",
-    image: "/images/stock/brown-eggs.webp",
+    place: "services.paper-crate.process.pulping",
   },
   {
     num: "3",
     label: "Moulding",
-    image: "/images/stock/unsplash-1565193566173-7a0ee3dbe261.webp",
+    place: "services.paper-crate.process.moulding",
   },
   {
     num: "4",
     label: "Drying",
-    image: "/images/stock/whole-chicken.webp",
+    place: "services.paper-crate.process.drying",
   },
   {
     num: "5",
     label: "Finished Crates",
-    image: "/images/stock/unsplash-1569288063643-5d29ad64df09.webp",
+    place: "services.paper-crate.process.finished",
   },
 ];
 
@@ -81,19 +82,19 @@ const PROCESS_STEPS = [
 const SERVE_SEGMENTS = [
   {
     label: "Poultry Farms",
-    image: "/images/stock/free-range-hens.webp",
+    place: "services.paper-crate.serve.poultry-farms",
   },
   {
     label: "Egg Distributors",
-    image: "/images/stock/whole-chicken.webp",
+    place: "services.paper-crate.serve.distributors",
   },
   {
     label: "Wholesale Buyers",
-    image: "/images/stock/unsplash-1565193566173-7a0ee3dbe261.webp",
+    place: "services.paper-crate.serve.wholesale",
   },
   {
     label: "Retailers",
-    image: "/images/stock/unsplash-1569288063643-5d29ad64df09.webp",
+    place: "services.paper-crate.serve.retailers",
   },
 ];
 
@@ -110,15 +111,17 @@ export default function PaperCrateManufacturingPage() {
   // strip (titles only; the strip has no room for a step's text) and the
   // products; the rest of the page stays as built (CMS-7).
   const record = useShowcaseRecord();
+  const photo = useSitePhotos();
   const processSteps = recordSteps(record, PROCESS_STEPS, (step, i) => ({
     num: String(i + 1),
     label: step.title,
-    image: builtInAt(PROCESS_STEPS, i)!.image,
+    place: builtInAt(PROCESS_STEPS, i)!.place,
   }));
-  const products = recordItems(record, PRODUCTS, (item, i) => ({
+  const products = recordItems<(typeof PRODUCTS)[number] & { image?: string | null }>(record, PRODUCTS, (item, i) => ({
     label: item.name,
     sub: "",
-    image: item.image ?? builtInAt(PRODUCTS, i)!.image,
+    place: builtInAt(PRODUCTS, i)!.place,
+    image: item.image,
   }));
 
   return (
@@ -143,9 +146,9 @@ export default function PaperCrateManufacturingPage() {
               transition={{ duration: 0.8, ease: EASE }}
               className="relative min-h-[360px] lg:min-h-0 overflow-hidden order-2 lg:order-1"
             >
-              <Image
-                src={record?.hero_image ?? "/images/stock/whole-chicken.webp"}
-                alt="Molded paper egg trays — Kuyash Paper Crate Manufacturing"
+              <SitePhoto
+                place="services.paper-crate.hero"
+                override={record?.hero_image}
                 fill
                 priority
                 className="object-cover object-center"
@@ -281,9 +284,8 @@ export default function PaperCrateManufacturingPage() {
                 transition={{ duration: 0.6, ease: EASE }}
                 className="relative rounded-2xl overflow-hidden min-h-[260px]"
               >
-                <Image
-                  src="/images/stock/brown-eggs.webp"
-                  alt="Egg crate production line"
+                <SitePhoto
+                  place="services.paper-crate.about"
                   fill
                   className="object-cover"
                   sizes="(max-width:768px) 100vw, 25vw"
@@ -382,9 +384,8 @@ export default function PaperCrateManufacturingPage() {
                   <div key={i} className="flex items-center gap-2 shrink-0">
                     <div className="flex flex-col items-center gap-2">
                       <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden border-2 border-brand-border">
-                        <Image
-                          src={step.image}
-                          alt={step.label}
+                        <SitePhoto
+                          place={step.place}
                           fill
                           className="object-cover"
                           sizes="80px"
@@ -452,9 +453,9 @@ export default function PaperCrateManufacturingPage() {
                     className="flex flex-col items-center gap-3"
                   >
                     <div className="relative w-full rounded-xl overflow-hidden border border-border bg-cream" style={{ aspectRatio: "1/1" }}>
-                      <Image
-                        src={product.image}
-                        alt={product.label}
+                      <SitePhoto
+                        place={product.place}
+                        override={product.image}
                         fill
                         className="object-cover"
                         sizes="(max-width:640px) 50vw, 25vw"
@@ -569,9 +570,8 @@ export default function PaperCrateManufacturingPage() {
                     className="relative rounded-xl overflow-hidden group"
                     style={{ aspectRatio: "3/4" }}
                   >
-                    <Image
-                      src={seg.image}
-                      alt={seg.label}
+                    <SitePhoto
+                      place={seg.place}
                       fill
                       className="object-cover transition-transform duration-500 group-hover:scale-105"
                       sizes="(max-width:640px) 50vw, 25vw"
@@ -596,7 +596,7 @@ export default function PaperCrateManufacturingPage() {
           <div
             className="absolute inset-0 opacity-10"
             style={{
-              backgroundImage: `url("/images/stock/wheat-field-sunset.webp")`,
+              backgroundImage: `url("${photo("services.paper-crate.cta").src}")`,
               backgroundSize: "cover",
               backgroundPosition: "center bottom",
             }}

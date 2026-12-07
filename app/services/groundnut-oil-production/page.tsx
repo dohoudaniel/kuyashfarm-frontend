@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import Image from "next/image";
+import { SitePhoto } from "@/components/site-photos/SitePhoto";
 import Link from "next/link";
 import { ArrowRight, FlaskConical, Layers, Thermometer, PackageCheck } from "lucide-react";
 import { ease as EASE, fadeUp as _fadeUp } from "@/lib/tokens";
@@ -71,9 +71,10 @@ export default function GroundnutOilPage() {
         <section className="relative min-h-[85vh] flex items-end overflow-hidden bg-dark">
 
           {/* background image — farm field at golden hour */}
-          <Image
-            src={record?.hero_image ?? "/images/stock/wheat-field-sunset.webp"}
-            alt=""
+          <SitePhoto
+            place="services.groundnut-oil.hero"
+            override={record?.hero_image}
+            decorative
             fill
             className="object-cover object-center opacity-30"
             priority
@@ -195,9 +196,8 @@ export default function GroundnutOilPage() {
 
             {/* left — product image */}
             <div className="relative min-h-[480px] lg:min-h-0 bg-dark2">
-              <Image
-                src="/images/stock/unsplash-1474979266404-7eaacbcd87c5.webp"
-                alt="Cold-pressed groundnut oil — amber, unrefined"
+              <SitePhoto
+                place="services.groundnut-oil.product"
                 fill
                 className="object-cover object-center"
               />
@@ -357,9 +357,9 @@ export default function GroundnutOilPage() {
 
         {/* ══ SECTION 5: PARTNER CTA ═══════════════════════════════ */}
         <section className="relative py-28 overflow-hidden bg-dark">
-          <Image
-            src="/images/stock/wheat-field-sunset.webp"
-            alt=""
+          <SitePhoto
+            place="services.groundnut-oil.cta"
+            decorative
             fill
             className="object-cover object-center opacity-20"
           />

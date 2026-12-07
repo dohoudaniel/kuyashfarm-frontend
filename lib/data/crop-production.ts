@@ -25,7 +25,12 @@ export interface Crop {
   cycleWeeks: number;
   yieldPerHa: string;
   icon: string;           // emoji fallback for quick rendering
-  image: string;
+  /** Photograph place in the crop selector (card and detail panel). */
+  place: string;
+  /** Photograph place in the "Farm in Colour" grid. */
+  galleryPlace: string;
+  /** A published record's own picture, which wins over `place`. */
+  image?: string | null;
   tagline: string;
   description: string;
   growingNotes: string[];
@@ -42,7 +47,8 @@ export const CROPS: Crop[] = [
     cycleWeeks: 14,
     yieldPerHa: "4–6 tonnes",
     icon: "🌽",
-    image: "/images/stock/grain-close-up.webp",
+    place: "services.crop-vegetable.crops.maize",
+    galleryPlace: "services.crop-vegetable.gallery.maize",
     tagline: "Nigeria's most important staple grain, grown at scale.",
     description:
       "Maize is our highest-volume field crop — grown across open hectares of Nasarawa land in two rotational seasons each year. We plant improved hybrid varieties (OBA Super 2, SAMMAZ 15) selected for drought tolerance and high stover yield, supporting both grain production and animal feed for our livestock arm.",
@@ -62,7 +68,8 @@ export const CROPS: Crop[] = [
     cycleWeeks: 52,
     yieldPerHa: "20–35 tonnes fresh tuber",
     icon: "🌿",
-    image: "/images/stock/unsplash-1595855759920-86582396756a.webp",
+    place: "services.crop-vegetable.crops.cassava",
+    galleryPlace: "services.crop-vegetable.gallery.cassava",
     tagline: "Drought-resilient, high-yield root crop for food and processing.",
     description:
       "Cassava thrives in Nasarawa's sandy-loam soils and is a cornerstone of our integrated system. We cultivate TMS improved varieties, harvesting roots for direct fresh sale and supplying our processing unit with starch and garri production feedstock. Cassava peels feed our livestock, closing the production loop.",
@@ -82,7 +89,8 @@ export const CROPS: Crop[] = [
     cycleWeeks: 16,
     yieldPerHa: "1.5–2.5 tonnes dry pod",
     icon: "🥜",
-    image: "/images/stock/unsplash-1606913084603-3e7702b01627.webp",
+    place: "services.crop-vegetable.crops.groundnut",
+    galleryPlace: "services.crop-vegetable.gallery.groundnut",
     tagline: "High-protein legume that enriches soil and diversifies income.",
     description:
       "Groundnut serves a dual purpose on our farm: it fixes atmospheric nitrogen — improving soil for the crops that follow it in rotation — and yields a valuable, protein-rich cash crop. We grow Samnut 24 and local red-skin varieties, targeting the oil and confectionery markets.",
@@ -103,7 +111,8 @@ export const CROPS: Crop[] = [
     cycleWeeks: 14,
     yieldPerHa: "20–35 tonnes",
     icon: "🍅",
-    image: "/images/stock/unsplash-1592924357228-91a4daadcfea.webp",
+    place: "services.crop-vegetable.crops.tomato",
+    galleryPlace: "services.crop-vegetable.gallery.tomato",
     tagline: "Nigeria's most traded vegetable, produced under drip irrigation.",
     description:
       "Tomato is our highest-value vegetable and a year-round market staple. We grow Roma VF and Cobra F1 hybrids under drip irrigation in the dry season — eliminating disease pressure from rain splash — on raised beds with plastic mulch to suppress weeds and conserve soil moisture. Output feeds our fresh market, processing unit, and e-commerce customers.",
@@ -124,7 +133,8 @@ export const CROPS: Crop[] = [
     cycleWeeks: 9,
     yieldPerHa: "25–40 tonnes",
     icon: "🥒",
-    image: "/images/stock/unsplash-1604977042946-1eecc30f269e.webp",
+    place: "services.crop-vegetable.crops.cucumber",
+    galleryPlace: "services.crop-vegetable.gallery.cucumber",
     tagline: "Fast-cycling cash crop with very high market demand.",
     description:
       "Cucumber is one of our fastest-returning vegetables — first harvest arrives just 45–55 days after transplanting, with picking windows every 2–3 days. We grow Poinsett 76 and Thunder F1 on trellised beds to maximise airflow, fruit quality and ease of picking. High water requirement makes it an ideal rotation partner for our drip-irrigated tomato beds.",
@@ -144,7 +154,8 @@ export const CROPS: Crop[] = [
     cycleWeeks: 16,
     yieldPerHa: "15–25 tonnes",
     icon: "🫑",
-    image: "/images/stock/unsplash-1563565375-f3fdfdbefa83.webp",
+    place: "services.crop-vegetable.crops.bell-pepper",
+    galleryPlace: "services.crop-vegetable.gallery.bell-pepper",
     tagline: "Premium colour variety for upscale markets and food processors.",
     description:
       "Bell peppers command a premium price in Nigerian urban markets and hotel supply chains. We produce California Wonder (green) and Yolo Wonder (red/yellow) varieties under drip irrigation and full staking. The crop demands precise calcium and boron nutrition to prevent blossom-end rot — a challenge we manage through regular fertigation monitoring.",
@@ -166,7 +177,8 @@ export const CROPS: Crop[] = [
     cycleWeeks: 312,  // 6 years to full bearing
     yieldPerHa: "15–25 tonnes at maturity",
     icon: "🍊",
-    image: "/images/stock/unsplash-1582979512210-99b6a53386f9.webp",
+    place: "services.crop-vegetable.crops.orange",
+    galleryPlace: "services.crop-vegetable.gallery.orange",
     tagline: "Long-term orchard investment delivering vitamin C and revenue.",
     description:
       "Our orange orchard is a permanent asset on the farm, with Valencia and Washington Navel trees now entering peak production years. We manage the orchard under an integrated nutrient programme — composted manure from our livestock unit feeds the citrus trees in a nutrient cycle that cuts fertiliser costs while improving fruit flavour and peel quality.",
@@ -187,7 +199,8 @@ export const CROPS: Crop[] = [
     cycleWeeks: 52,
     yieldPerHa: "20–40 tonnes",
     icon: "🍌",
-    image: "/images/stock/unsplash-1603833665858-e61d17a86224.webp",
+    place: "services.crop-vegetable.crops.banana",
+    galleryPlace: "services.crop-vegetable.gallery.banana",
     tagline: "High-yielding perennial that produces year-round from ratoon cycles.",
     description:
       "Banana's advantage on an integrated farm is perpetual production — once established, a ratoon cycle means at least one block is always weeks from harvest. We grow Grand Nain (Cavendish) for fresh market and a local Gros Michel-type for the street food segment. Banana leaves are composted; spent pseudostems become mulch for the vegetable beds.",
@@ -208,7 +221,8 @@ export const CROPS: Crop[] = [
     cycleWeeks: 60,
     yieldPerHa: "15–25 tonnes",
     icon: "🍌",
-    image: "/images/stock/unsplash-1571771894821-ce9b6c11b08e.webp",
+    place: "services.crop-vegetable.crops.plantain",
+    galleryPlace: "services.crop-vegetable.gallery.plantain",
     tagline: "A Nigerian dietary staple with strong demand and easy integration.",
     description:
       "Plantain is culturally irreplaceable in Nigerian cuisine — boiled, fried, roasted, or processed into chips. We grow French Clair and False Horn types alongside banana blocks, sharing irrigation infrastructure and inputs. Unripe plantains supply our food processing unit for plantain flour and chips; ripe bunches go directly to wholesale and retail buyers.",
@@ -229,7 +243,8 @@ export const CROPS: Crop[] = [
     cycleWeeks: 10,
     yieldPerHa: "8–12 tonnes",
     icon: "🍇",
-    image: "/images/stock/unsplash-1464965911861-746a04b4bca6.webp",
+    place: "services.crop-vegetable.crops.mulberry",
+    galleryPlace: "services.crop-vegetable.gallery.mulberry",
     tagline: "Antioxidant-rich superfruit supporting our silkworm and processing units.",
     description:
       "Mulberries are among our most versatile crops. Morus alba and Morus nigra trees serve double duty — the fruit supplies our fresh and processing channels, while surplus leaves feed our experimental silkworm unit. Mulberry is also among the first perennials we introduced as part of our agroforestry system, providing shade, windbreak and organic matter contribution alongside food.",
