@@ -11,6 +11,8 @@ import Link from "next/link";
 import { MapPin, Phone, Mail, Clock, Instagram, Facebook, Youtube, MessageCircle } from "lucide-react";
 import { SITE_CONFIG, SOCIAL_LINKS } from "@/lib/constants";
 import type { StoreConfig } from "@/lib/api/types";
+import type { ShowcaseSummary } from "@/lib/api/showcase";
+import { footerServiceLinks } from "@/lib/showcase";
 import { registrationLabel } from "@/lib/registration";
 import { BrandLeaf } from "@/components/ui";
 
@@ -44,7 +46,14 @@ function contactLines(config: StoreConfig | null) {
   ].filter((line) => Boolean(line.text));
 }
 
-export function Footer({ config = null }: { config?: StoreConfig | null }) {
+export function Footer({
+  config = null,
+  showcase = [],
+}: {
+  config?: StoreConfig | null;
+  /** Published service and project records (CMS-7); empty means the built-in list. */
+  showcase?: ShowcaseSummary[];
+}) {
   const currentYear = new Date().getFullYear();
   const registration = registrationLabel(config?.registration_number);
 
@@ -138,14 +147,7 @@ export function Footer({ config = null }: { config?: StoreConfig | null }) {
               Our Services
             </h4>
             <ul className="space-y-3">
-              {[
-                { label: "Crop Production", href: "/services/crop-vegetable-production" },
-                { label: "Fisheries & Aquaculture", href: "/services/fish-farming" },
-                { label: "Livestock", href: "/services/livestock" },
-                { label: "Poultry", href: "/services/poultry" },
-                { label: "Palm Oil Production", href: "/services/palm-oil-production" },
-                { label: "Groundnut Oil Production", href: "/services/groundnut-oil-production" },
-              ].map((link) => (
+              {footerServiceLinks(showcase).map((link) => (
                 <li key={link.label}>
                   <a
                     href={link.href}

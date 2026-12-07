@@ -16,8 +16,10 @@
  * Component for exactly this reason.
  */
 
+import { withFile } from "@/lib/photo-upload";
 import { apiClient } from "./client";
 import type { components } from "./schema";
+import type { ShowcaseKind } from "./showcase";
 import type { AccountType, Paginated, Product, Role } from "./types";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -959,12 +961,7 @@ export function updateCategory(
   const path = `/staff/catalogue/categories/${slug}/`;
   if (!image) return apiClient.patch<StaffCategory>(path, input);
 
-  const form = new FormData();
-  for (const [key, value] of Object.entries(input)) {
-    if (value !== undefined && value !== null) form.append(key, String(value));
-  }
-  form.append("image", image);
-  return apiClient.patchForm<StaffCategory>(path, form);
+  return apiClient.patchForm<StaffCategory>(path, withFile(input, "image", image));
 }
 
 export function deleteCategory(slug: string): Promise<null> {
@@ -1070,23 +1067,50 @@ export interface StaffAcademyClass {
   seats_left: number;
   is_active: boolean;
   description: string;
+  /** The class page (Phase 6, CMS-4). */
+  long_description: string;
+  topics: string[];
+  includes: string[];
+  format: "IN_PERSON" | "ONLINE" | "HYBRID";
+  level: "BEGINNER" | "INTERMEDIATE" | "ADVANCED" | "ALL_LEVELS";
+  duration: string;
+  /** Legacy address (seeded classes point into /images/stock/). */
+  image: string;
+  /** The uploaded cover's URL, or null. Sent only as the `photo` argument. */
+  image_photo: string | null;
+  /** What the public page shows: the upload, else `image`. */
+  image_url: string;
 }
+
+/** What a class edit may send; the cover upload is a separate argument. */
+export type ClassInput = Partial<
+  Omit<StaffAcademyClass, "id" | "slug" | "seats_taken" | "seats_left" | "image_photo" | "image_url">
+>;
 
 export function listStaffClasses(): Promise<Paginated<StaffAcademyClass>> {
   return apiClient.get<Paginated<StaffAcademyClass>>("/staff/academy/manage/classes/");
 }
 
-export function createClass(
-  input: Partial<StaffAcademyClass>,
-): Promise<StaffAcademyClass> {
+export function createClass(input: ClassInput): Promise<StaffAcademyClass> {
   return apiClient.post<StaffAcademyClass>("/staff/academy/manage/classes/", input);
 }
 
+/**
+ * With `photo`, the fields and the cover go as one multipart PATCH, so a
+ * refused photograph saves nothing (CMS-4). `topics` and `includes` are JSON
+ * fields, which DRF reads from a JSON string in multipart.
+ */
 export function updateClass(
   slug: string,
-  input: Partial<StaffAcademyClass>,
+  input: ClassInput,
+  photo?: File,
 ): Promise<StaffAcademyClass> {
-  return apiClient.patch<StaffAcademyClass>(`/staff/academy/manage/classes/${slug}/`, input);
+  const path = `/staff/academy/manage/classes/${slug}/`;
+  if (!photo) return apiClient.patch<StaffAcademyClass>(path, input);
+  return apiClient.patchForm<StaffAcademyClass>(
+    path,
+    withFile(input, "image_photo", photo, { json: ["topics", "includes"] }),
+  );
 }
 
 export function deleteClass(slug: string): Promise<null> {
@@ -1169,6 +1193,23 @@ export function createInstructor(
   return apiClient.post<StaffInstructor>("/staff/academy/instructors/", input);
 }
 
+/**
+ * With `photo`, the profile and the photo go as one multipart PATCH (CMS-4).
+ * `specialties` is a list field, sent as repeated keys. An empty list cannot
+ * be expressed that way, so clearing every specialty is saved without a photo.
+ */
+export function updateInstructor(
+  id: string,
+  input: Partial<Omit<StaffInstructor, "id" | "photo">>,
+  photo?: File,
+): Promise<StaffInstructor> {
+  const path = `/staff/academy/instructors/${id}/`;
+  if (!photo || input.specialties?.length === 0) {
+    return apiClient.patch<StaffInstructor>(path, input);
+  }
+  return apiClient.patchForm<StaffInstructor>(path, withFile(input, "photo", photo));
+}
+
 export function deleteInstructor(id: string): Promise<null> {
   return apiClient.delete<null>(`/staff/academy/instructors/${id}/`);
 }
@@ -1222,7 +1263,12 @@ export interface StaffPost {
   excerpt: string;
   body: string;
   category: string;
+  /** Legacy: an address pasted before uploads existed. Kept for older posts. */
   cover_image: string;
+  /** The uploaded cover's URL, or null (Phase 6, CMS-3). */
+  cover_photo: string | null;
+  /** What the public site shows: the upload, else the pasted address. */
+  cover_url: string | null;
   author_name: string;
   author_role: string;
   read_minutes: number;
@@ -1231,7 +1277,8 @@ export interface StaffPost {
   published_at: string | null;
 }
 
-export type PostInput = Omit<StaffPost, "id" | "slug">;
+/** The upload is a separate argument to createPost/updatePost, never a field here. */
+export type PostInput = Omit<StaffPost, "id" | "slug" | "cover_photo" | "cover_url">;
 
 /**
  * The categories, copied from `core.models.BlogCategory`.
@@ -1258,16 +1305,89 @@ export function listStaffPosts(page?: number): Promise<Paginated<StaffPost>> {
   return apiClient.get<Paginated<StaffPost>>(`/staff/blog/${suffix}`);
 }
 
-export function createPost(input: Partial<PostInput>): Promise<StaffPost> {
+/**
+ * With `cover`, the post and its photograph go as one multipart request, so a
+ * refused photograph saves nothing rather than half the post (CMS-3).
+ */
+export function createPost(input: Partial<PostInput>, cover?: File): Promise<StaffPost> {
+  if (cover) return apiClient.postForm<StaffPost>("/staff/blog/", withFile(input, "cover_photo", cover));
   return apiClient.post<StaffPost>("/staff/blog/", input);
 }
 
-export function updatePost(slug: string, input: Partial<PostInput>): Promise<StaffPost> {
-  return apiClient.patch<StaffPost>(`/staff/blog/${slug}/`, input);
+export function updatePost(
+  slug: string,
+  input: Partial<PostInput>,
+  cover?: File,
+): Promise<StaffPost> {
+  const path = `/staff/blog/${slug}/`;
+  if (cover) return apiClient.patchForm<StaffPost>(path, withFile(input, "cover_photo", cover));
+  return apiClient.patch<StaffPost>(path, input);
 }
 
 export function deletePost(slug: string): Promise<null> {
   return apiClient.delete<null>(`/staff/blog/${slug}/`);
+}
+
+// ── Distributor tiers and states (Phase 6, CMS-5) ───────────────────────────
+// Staff may read; only an administrator may write. Anything applications use
+// cannot be deleted, only deactivated; a state a shipping rule names cannot be
+// renamed or deleted. The server refuses with a message saying which.
+
+export interface StaffTier {
+  id: string;
+  code: string;
+  name: string;
+  description: string;
+  min_states: number;
+  /** Null means no upper limit. */
+  max_states: number | null;
+  is_active: boolean;
+  application_count: number;
+}
+
+export type TierInput = Partial<Omit<StaffTier, "id" | "application_count">>;
+
+export function listDistributorTiers(): Promise<StaffTier[]> {
+  return apiClient.get<StaffTier[]>("/staff/tiers/");
+}
+
+export function createDistributorTier(input: TierInput): Promise<StaffTier> {
+  return apiClient.post<StaffTier>("/staff/tiers/", input);
+}
+
+export function updateDistributorTier(id: string, input: TierInput): Promise<StaffTier> {
+  return apiClient.patch<StaffTier>(`/staff/tiers/${id}/`, input);
+}
+
+export function deleteDistributorTier(id: string): Promise<null> {
+  return apiClient.delete<null>(`/staff/tiers/${id}/`);
+}
+
+export interface StaffState {
+  id: string;
+  name: string;
+  code: string;
+  zone: string;
+  is_active: boolean;
+  application_count: number;
+}
+
+export type StateInput = Partial<Omit<StaffState, "id" | "application_count">>;
+
+export function listStaffStates(): Promise<StaffState[]> {
+  return apiClient.get<StaffState[]>("/staff/states/");
+}
+
+export function createState(input: StateInput): Promise<StaffState> {
+  return apiClient.post<StaffState>("/staff/states/", input);
+}
+
+export function updateState(id: string, input: StateInput): Promise<StaffState> {
+  return apiClient.patch<StaffState>(`/staff/states/${id}/`, input);
+}
+
+export function deleteState(id: string): Promise<null> {
+  return apiClient.delete<null>(`/staff/states/${id}/`);
 }
 
 // ── System (administrators only) ────────────────────────────────────────────
@@ -1313,4 +1433,99 @@ export interface ReconciliationReport {
 
 export function listReconciliationReports(page = 1): Promise<Paginated<ReconciliationReport>> {
   return apiClient.get<Paginated<ReconciliationReport>>(`/staff/payments/reconciliation/?page=${page}`);
+}
+
+// ── Service and project pages (Phase 6, CMS-7) ───────────────────────────────
+
+/** An item as staff edit it: the photograph is named by id, not URL. */
+export interface StaffShowcaseItem {
+  name: string;
+  text?: string;
+  image_id?: string;
+}
+
+export interface StaffShowcase {
+  id: string;
+  kind: ShowcaseKind;
+  slug: string;
+  title: string;
+  summary: string;
+  hero_image: string | null;
+  hero_video_url: string;
+  is_published: boolean;
+  show_in_nav: boolean;
+  sort_order: number;
+  stats: { label: string; value: string }[];
+  steps: { title: string; text: string }[];
+  items: StaffShowcaseItem[];
+  faqs: { question: string; answer: string }[];
+  /** The page's uploaded photographs, for the item picker. */
+  images: { id: string; image: string | null }[];
+  updated_at: string;
+}
+
+export type ShowcaseInput = Partial<
+  Pick<
+    StaffShowcase,
+    | "kind"
+    | "slug"
+    | "title"
+    | "summary"
+    | "hero_video_url"
+    | "is_published"
+    | "show_in_nav"
+    | "sort_order"
+    | "stats"
+    | "steps"
+    | "items"
+    | "faqs"
+  >
+> & { remove_hero_image?: boolean };
+
+const SHOWCASE_BLOCKS = ["stats", "steps", "items", "faqs"];
+
+/** Every record, drafts included. */
+export function listStaffShowcase(): Promise<StaffShowcase[]> {
+  return apiClient.get<StaffShowcase[]>("/staff/showcase/");
+}
+
+/** A new record starts as a draft; slug and kind are fixed once created. */
+export function createShowcase(input: ShowcaseInput): Promise<StaffShowcase> {
+  return apiClient.post<StaffShowcase>("/staff/showcase/", input);
+}
+
+/**
+ * Save a record. With a hero photograph the whole change travels as one
+ * multipart request (blocks as JSON strings), so it lands or fails together.
+ */
+export function updateShowcase(
+  slug: string,
+  input: ShowcaseInput,
+  hero?: File,
+): Promise<StaffShowcase> {
+  const path = `/staff/showcase/${slug}/`;
+  if (!hero) return apiClient.patch<StaffShowcase>(path, input);
+  return apiClient.patchForm<StaffShowcase>(
+    path,
+    withFile(input, "hero_image", hero, { json: SHOWCASE_BLOCKS }),
+  );
+}
+
+/** Deleting a record brings back the page's built-in content. */
+export function deleteShowcase(slug: string): Promise<null> {
+  return apiClient.delete<null>(`/staff/showcase/${slug}/`);
+}
+
+export function uploadShowcaseImage(
+  slug: string,
+  file: File,
+): Promise<{ id: string; image: string | null }> {
+  const form = new FormData();
+  form.append("image", file);
+  return apiClient.postForm(`/staff/showcase/${slug}/images/`, form);
+}
+
+/** Refused while an item uses the photograph. */
+export function deleteShowcaseImage(slug: string, id: string): Promise<null> {
+  return apiClient.delete<null>(`/staff/showcase/${slug}/images/${id}/`);
 }

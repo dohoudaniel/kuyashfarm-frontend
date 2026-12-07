@@ -28,16 +28,7 @@ import {
 import { DataScreen } from "@/components/admin/DataScreen";
 import { FormField } from "@/components/ui/FormField";
 import { FormTextarea } from "@/components/ui/FormTextarea";
-
-/** The same types and limit as product photographs; the server checks again. */
-const ACCEPTED = ["image/jpeg", "image/png", "image/webp", "image/avif"];
-const MAX_BYTES = 10 * 1024 * 1024;
-
-function problemWith(file: File): string {
-  if (!ACCEPTED.includes(file.type)) return "Use a JPEG, PNG, WebP or AVIF photograph.";
-  if (file.size > MAX_BYTES) return "That photograph is over 10 MB. Use a smaller one.";
-  return "";
-}
+import { PHOTO_ACCEPT, photoProblem } from "@/lib/photo-upload";
 
 function describe(caught: unknown, fallback: string): string {
   return caught instanceof ApiError ? caught.message : fallback;
@@ -241,7 +232,7 @@ function CategoryEditor({
       return;
     }
     if (image) {
-      const problem = problemWith(image);
+      const problem = photoProblem(image);
       if (problem) {
         onInvalid(problem);
         return;
@@ -282,7 +273,7 @@ function CategoryEditor({
           <input
             id={`${prefix}-image`}
             type="file"
-            accept={ACCEPTED.join(",")}
+            accept={PHOTO_ACCEPT}
             onChange={(e) => setImage(e.target.files?.[0])}
             className="block text-sm text-gray-700 file:mr-3 file:rounded-full file:border-0 file:bg-white file:px-4 file:py-2 file:text-sm file:font-medium file:text-gray-800 file:shadow-sm"
           />

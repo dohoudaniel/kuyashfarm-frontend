@@ -32,6 +32,7 @@ import { Suspense } from "react";
 
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import type { ShowcaseSummary } from "@/lib/api/showcase";
 import { RouteProgress } from "@/components/layout/RouteProgress";
 import { PageTransition } from "@/components/layout/PageTransition";
 import { ApiStatusBanner } from "@/components/layout/ApiStatusBanner";
@@ -51,6 +52,7 @@ export function SiteChrome({
   children,
   config = null,
   apiDown = false,
+  showcase = [],
 }: {
   children: React.ReactNode;
   /**
@@ -70,6 +72,8 @@ export function SiteChrome({
    * per visitor per page load for something the server already knows.
    */
   apiDown?: boolean;
+  /** Published service and project records for the menu and footer (CMS-7). */
+  showcase?: ShowcaseSummary[];
 }) {
   const pathname = usePathname();
   const bare = BARE.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
@@ -114,13 +118,13 @@ export function SiteChrome({
         Skip to main content
       </a>
       {chrome}
-      <Navbar />
+      <Navbar showcase={showcase} />
       {/* `tabIndex={-1}` so the skip link moves focus here, not only the
           scroll position. No outline: it is a container, not a control. */}
       <div id="main-content" tabIndex={-1} className="outline-none">
         <PageTransition>{children}</PageTransition>
       </div>
-      <Footer config={config} />
+      <Footer config={config} showcase={showcase} />
     </>
   );
 }

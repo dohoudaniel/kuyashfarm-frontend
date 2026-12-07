@@ -24,12 +24,14 @@
  */
 
 import { useState } from "react";
+import Image from "next/image";
 import { Loader2 } from "lucide-react";
 
 import { FormField } from "@/components/ui/FormField";
 import { FormSelect } from "@/components/ui/FormSelect";
 import { FormTextarea } from "@/components/ui/FormTextarea";
 import { ApiError } from "@/lib/api/client";
+import { PHOTO_ACCEPT, photoProblem } from "@/lib/photo-upload";
 import {
   createPost,
   updatePost,
@@ -102,6 +104,7 @@ export function PostForm({ post, onSaved, onCancel }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [cover, setCover] = useState<File | undefined>(undefined);
 
   const rules = {
     title: (value: string) => validateMeaningfulText(value, { minimum: 6, field: "Title" }),
@@ -137,6 +140,14 @@ export function PostForm({ post, onSaved, onCancel }: Props) {
       return;
     }
 
+    if (cover) {
+      const problem = photoProblem(cover);
+      if (problem) {
+        setError(problem);
+        return;
+      }
+    }
+
     // "Publish now" is the same save with the date filled in, not a separate
     // endpoint — one write path means one set of rules about what publishing
     // does, and no way for the two to disagree.
@@ -147,7 +158,9 @@ export function PostForm({ post, onSaved, onCancel }: Props) {
 
     setBusy(true);
     try {
-      const saved = post ? await updatePost(post.slug, payload) : await createPost(payload);
+      const saved = post
+        ? await updatePost(post.slug, payload, cover)
+        : await createPost(payload, cover);
       onSaved(saved);
     } catch (caught) {
       if (caught instanceof ApiError) {
@@ -250,18 +263,49 @@ export function PostForm({ post, onSaved, onCancel }: Props) {
         />
       </div>
 
-      <FormField
-        label="Cover image URL"
-        name="cover_image"
-        value={form.cover_image}
-        onChange={(event) => set("cover_image", event.target.value)}
-        placeholder="e.g. https://kuyashfarm.com/images/broiler-house.jpg"
-      />
-      <p className="-mt-2 text-xs text-gray-500">
-        Leave it empty and the card falls back to a placeholder. Only hosts listed in{" "}
-        <code className="rounded bg-gray-100 px-1 py-0.5">next.config.ts</code> will load — anything
-        else renders blank with the reason only in the server log.
-      </p>
+      <div>
+        <label htmlFor="cover_photo" className="mb-2 block text-sm font-medium text-gray-700">
+          Cover photograph{post?.cover_url ? " (replaces the current one)" : ""}
+        </label>
+        <div className="flex flex-wrap items-center gap-4">
+          {post?.cover_url && (
+            <span className="relative h-16 w-24 shrink-0 overflow-hidden rounded-lg bg-gray-100">
+              <Image src={post.cover_url} alt="" fill sizes="96px" className="object-cover" />
+            </span>
+          )}
+          <input
+            id="cover_photo"
+            type="file"
+            accept={PHOTO_ACCEPT}
+            onChange={(event) => setCover(event.target.files?.[0])}
+            className="block text-sm text-gray-700 file:mr-3 file:rounded-full file:border-0 file:bg-gray-100 file:px-4 file:py-2 file:text-sm file:font-medium file:text-gray-800"
+          />
+        </div>
+        <p className="mt-1 text-xs text-gray-500">
+          JPEG, PNG, WebP or AVIF, up to 10 MB. Without one, the card shows a placeholder.
+        </p>
+      </div>
+
+      {/*
+        Older posts were given a pasted address before uploads existed. It
+        stays editable for them until a photograph replaces it; new posts
+        upload instead, so they are not asked for one.
+      */}
+      {post?.cover_image && !post.cover_photo && (
+        <>
+          <FormField
+            label="Image address (older posts)"
+            name="cover_image"
+            value={form.cover_image}
+            onChange={(event) => set("cover_image", event.target.value)}
+          />
+          <p className="-mt-2 text-xs text-gray-500">
+            Only hosts listed in{" "}
+            <code className="rounded bg-gray-100 px-1 py-0.5">next.config.ts</code> will load.
+            Uploading a photograph above replaces this.
+          </p>
+        </>
+      )}
 
       <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
         <label

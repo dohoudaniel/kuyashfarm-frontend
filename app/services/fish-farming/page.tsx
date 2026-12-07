@@ -22,6 +22,8 @@ import {
 } from "lucide-react";
 import { ease as EASE } from "@/lib/tokens";
 import { Container } from "@/components/ui";
+import { useShowcaseRecord } from "@/components/showcase/ShowcaseContext";
+import { builtInAt, recordSteps } from "@/lib/showcase";
 
 const SLUG = "fish-farming";
 
@@ -105,6 +107,20 @@ export default function FishFarmingPage() {
   const service = SERVICES.find((s) => s.slug === SLUG)!;
   const content = SERVICE_CONTENT[SLUG];
 
+  // A published record replaces the hero's words and picture and the farming
+  // process; the rest of the page stays as built (CMS-7). The operation
+  // counters animate numbers, so a record's text stats have no place there.
+  const record = useShowcaseRecord();
+  const farmingProcess = recordSteps(record, content.farmingProcess, (step, i) => ({
+    phase: String(i + 1).padStart(2, "0"),
+    title: step.title,
+    description: step.text,
+    icon: builtInAt(content.farmingProcess, i)!.icon,
+    duration: "",
+  }));
+  // The built-in timeline belongs to the built-in phases only.
+  const phaseWeeks = farmingProcess === content.farmingProcess ? PHASE_WEEKS : [];
+
   return (
     <>
       <main className="min-h-screen bg-cream">
@@ -123,7 +139,7 @@ export default function FishFarmingPage() {
             ) : (
               <motion.div key="img" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                 transition={{ duration: 0.6 }} className="absolute inset-0">
-                <Image src={content.heroImage} alt="Kuyash Fisheries" fill className="object-cover scale-105" priority />
+                <Image src={record?.hero_image ?? content.heroImage} alt="Kuyash Fisheries" fill className="object-cover scale-105" priority />
               </motion.div>
             )}
           </AnimatePresence>
@@ -156,12 +172,19 @@ export default function FishFarmingPage() {
                   </p>
                   <h1 className="font-serif font-bold text-white leading-[1.03] mb-6"
                     style={{ fontSize: "clamp(2.6rem, 5.5vw, 5rem)" }}>
-                    Raised in Clean Water.<br />
-                    <span className="text-white/60">Delivered Fresh.</span>
+                    {record ? (
+                      record.title
+                    ) : (
+                      <>
+                        Raised in Clean Water.<br />
+                        <span className="text-white/60">Delivered Fresh.</span>
+                      </>
+                    )}
                   </h1>
                   <p className="font-sans text-white/65 leading-relaxed max-w-lg mb-8"
                     style={{ fontSize: "clamp(0.9rem, 1.1vw, 1.05rem)" }}>
-                    Kuyash operates commercial catfish and tilapia production using recirculating aquaculture systems and earthen pond farming — producing 10,000+ fish per cycle, antibiotic-free, year-round.
+                    {record?.summary ||
+                      "Kuyash operates commercial catfish and tilapia production using recirculating aquaculture systems and earthen pond farming — producing 10,000+ fish per cycle, antibiotic-free, year-round."}
                   </p>
                   <div className="flex flex-wrap gap-3">
                     <Link href={content.shopHref}
@@ -485,7 +508,7 @@ export default function FishFarmingPage() {
               </motion.div>
 
               <div className="space-y-3">
-                {content.farmingProcess.map((phase, i) => {
+                {farmingProcess.map((phase, i) => {
                   const Icon = phase.icon;
                   const isOpen = openProcess === i;
                   return (
@@ -513,7 +536,7 @@ export default function FishFarmingPage() {
                         <div className="flex items-center gap-4 shrink-0">
                           <div className="text-right hidden sm:block">
                             <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-muted">Timeline</p>
-                            <p className="font-sans text-sm font-semibold text-dark">{PHASE_WEEKS[i]}</p>
+                            <p className="font-sans text-sm font-semibold text-dark">{phaseWeeks[i]}</p>
                           </div>
                           <ChevronDown className={`w-4 h-4 text-muted transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} />
                         </div>

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+import { ShowcaseLayout } from "@/components/showcase/ShowcaseLayout";
+
 export const metadata: Metadata = {
   title: "Crop Production",
   description: "Kuyash grows a wide range of crops and vegetables using modern, sustainable farming practices in Nasarawa State, Nigeria.",
@@ -13,6 +15,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: "Crop Production | Kuyash Integrated Farm", description: "Sustainably grown crops and vegetables from Kuyash Farm." },
 };
 
+// The page's published record, if any, for the client page below (CMS-7).
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+  return <ShowcaseLayout slug="crop-vegetable-production">{children}</ShowcaseLayout>;
 }
