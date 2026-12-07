@@ -34,22 +34,9 @@ import { BrandLeaf } from "@/components/ui";
 import { NavWorkMenu } from "./navbar/NavWorkMenu";
 import { NavUserMenu } from "./navbar/NavUserMenu";
 import { NavMobileMenu } from "./navbar/NavMobileMenu";
+import type { ShowcaseSummary } from "@/lib/api/showcase";
+import { navLinks } from "@/lib/showcase";
 
-const NAV_SERVICES = [
-  { label: "Crop Production",          href: "/services/crop-vegetable-production" },
-  { label: "Fisheries & Aquaculture",  href: "/services/fish-farming" },
-  { label: "Livestock",                href: "/services/livestock" },
-  { label: "Poultry",                  href: "/services/poultry" },
-  { label: "Palm Oil Production",      href: "/services/palm-oil-production" },
-  { label: "Groundnut Oil Production", href: "/services/groundnut-oil-production" },
-];
-
-const NAV_PROJECTS = [
-  { label: "Palm Oil Refinery",     href: "/projects/palm-oil-refinery" },
-  { label: "Water Factory",         href: "/projects/water-factory" },
-  { label: "Soap & Tissue Factory", href: "/projects/soap-tissue-factory" },
-  { label: "Slaughter House",       href: "/projects/slaughter-house" },
-];
 
 /**
  * Where the header may sit transparent over the top of the page.
@@ -73,7 +60,9 @@ function opensOnDarkHero(pathname: string): boolean {
   );
 }
 
-export function Navbar() {
+export function Navbar({ showcase = [] }: { showcase?: ShowcaseSummary[] } = {}) {
+  // "Our Work": published service and project records, or the built-in lists (CMS-7).
+  const work = navLinks(showcase);
   const { user, isAuthenticated, isBackOffice, logout } = useAuth();
   const loadCart = useCartStore((state) => state.load);
   const pathname = usePathname();
@@ -161,8 +150,8 @@ export function Navbar() {
                     <NavWorkMenu
                       key="our-work"
                       pathname={pathname}
-                      services={NAV_SERVICES}
-                      projects={NAV_PROJECTS}
+                      services={work.services}
+                      projects={work.projects}
                     />
                   );
                 }
@@ -226,8 +215,8 @@ export function Navbar() {
           user={isAuthenticated ? user : null}
           isBackOffice={isBackOffice}
           navLinks={resolvedLinks}
-          services={NAV_SERVICES}
-          projects={NAV_PROJECTS}
+          services={work.services}
+          projects={work.projects}
           onClose={() => setIsMobileMenuOpen(false)}
           onLogout={handleLogout}
         />

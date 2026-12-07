@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+import { ShowcaseLayout } from "@/components/showcase/ShowcaseLayout";
+
 // The page is a client component, so its title and description live here, as
 // on the other service pages. Wording taken from the page's own copy.
 export const metadata: Metadata = {
@@ -20,6 +22,7 @@ export const metadata: Metadata = {
   },
 };
 
+// The page's published record, if any, for the client page below (CMS-7).
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+  return <ShowcaseLayout slug="paper-crate-manufacturing">{children}</ShowcaseLayout>;
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { fetchPosts } from "@/lib/api/blog";
+import { fetchBlogCategories, fetchPosts } from "@/lib/api/blog";
 import { BlogClient } from "./BlogClient";
 
 export const metadata: Metadata = {
@@ -31,7 +31,9 @@ export const metadata: Metadata = {
  * the page can be honest about it rather than passing old content off as new.
  */
 export default async function BlogPage() {
-  const { posts, live } = await fetchPosts();
+  const [{ posts, live }, categories] = await Promise.all([fetchPosts(), fetchBlogCategories()]);
 
-  return <BlogClient posts={posts} live={live} />;
+  // The API's counts describe the API's posts; with the fallback articles on
+  // screen they would count posts nobody can see, so the page derives its own.
+  return <BlogClient posts={posts} categories={live ? categories : undefined} live={live} />;
 }

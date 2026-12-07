@@ -12,6 +12,8 @@ import {
 import { fadeUp as _fadeUp } from "@/lib/tokens";
 import { Button, Container } from "@/components/ui";
 import { ProjectHero } from "@/components/sections";
+import { useShowcaseRecord } from "@/components/showcase/ShowcaseContext";
+import { builtInAt, recordItems, recordSteps } from "@/lib/showcase";
 
 const fadeUp = (delay = 0) => _fadeUp(delay);
 
@@ -40,18 +42,31 @@ const PRODUCTS = [
 ];
 
 // ─── page ─────────────────────────────────────────────────────────────────────
+const HERO_BODY = "Kuyash Integrated Farm Ltd is developing a modern water refinery to produce high-quality, safe and refreshing drinking water for homes, businesses and communities across Nigeria.";
+
 export default function WaterFactoryPage() {
+  // A published record replaces the hero's words and picture, the process
+  // steps (titles only; the strip has no room for text) and the product list
+  // (item names); the rest of the page stays as built (CMS-7).
+  const record = useShowcaseRecord();
+  const processSteps = recordSteps(record, PROCESS_STEPS, (step, i) => ({
+    icon: builtInAt(PROCESS_STEPS, i)!.icon,
+    num: String(i + 1),
+    label: step.title,
+  }));
+  const products = recordItems(record, PRODUCTS, (item) => item.name);
+
   return (
     <>
       <main className="min-h-screen bg-cream">
 
         {/* ── 1. HERO ── */}
         <ProjectHero
-          image="/images/stock/unsplash-1548839140-29a749e1cf4d.webp"
+          image={record?.hero_image ?? "/images/stock/unsplash-1548839140-29a749e1cf4d.webp"}
           imageAlt="Water bottling facility"
           eyebrow="Water Refinery"
-          headline={<>Pure Water.<br />Healthier Lives.<br />A Stronger Future.</>}
-          body="Kuyash Integrated Farm Ltd is developing a modern water refinery to produce high-quality, safe and refreshing drinking water for homes, businesses and communities across Nigeria."
+          headline={record ? record.title : <>Pure Water.<br />Healthier Lives.<br />A Stronger Future.</>}
+          body={record?.summary || HERO_BODY}
           overlayColor="#0a1a2d"
           statusBadge="In Development · Infrastructure Phase"
           ctas={[
@@ -127,7 +142,7 @@ export default function WaterFactoryPage() {
             </motion.div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:flex lg:flex-nowrap gap-5 lg:gap-0">
-              {PROCESS_STEPS.map((step, i) => {
+              {processSteps.map((step, i) => {
                 const Icon = step.icon;
                 return (
                   <div key={step.label} className="flex items-start lg:flex-1">
@@ -139,7 +154,7 @@ export default function WaterFactoryPage() {
                         {step.num}. {step.label}
                       </p>
                     </motion.div>
-                    {i < PROCESS_STEPS.length - 1 && (
+                    {i < processSteps.length - 1 && (
                       <div className="hidden lg:flex items-center pt-5 shrink-0">
                         <ArrowRight className="w-4 h-4 text-muted" />
                       </div>
@@ -178,7 +193,7 @@ export default function WaterFactoryPage() {
                   We will produce a range of bottled water products to meet different needs — from everyday hydration to bulk supply for businesses and institutions.
                 </p>
                 <ul className="space-y-3 mb-9">
-                  {PRODUCTS.map((item) => (
+                  {products.map((item) => (
                     <li key={item} className="flex items-start gap-3">
                       <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0 text-brand" />
                       <span className="font-sans text-sm text-gray-600 leading-relaxed">{item}</span>

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+import { ShowcaseLayout } from "@/components/showcase/ShowcaseLayout";
+
 export const metadata: Metadata = {
   title: "Palm Oil Refinery",
   description: "Kuyash is developing a palm oil refinery to process and add value to palm produce, strengthening local supply chains across Nigeria.",
@@ -14,6 +16,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: "Palm Oil Refinery | Kuyash Projects", description: "Developing local palm oil processing capacity in Nigeria." },
 };
 
+// The page's published record, if any, for the client page below (CMS-7).
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+  return <ShowcaseLayout slug="palm-oil-refinery">{children}</ShowcaseLayout>;
 }

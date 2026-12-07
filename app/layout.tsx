@@ -12,6 +12,7 @@ import "./globals.css";
 import { SiteChrome } from "@/components/layout/SiteChrome";
 import { apiReachable } from "@/lib/api/client";
 import { storeConfig } from "@/lib/api/store-config";
+import { fetchShowcaseList } from "@/lib/api/showcase";
 import { ClientProviders } from "@/components/providers/ClientProviders";
 import { SITE_URL, robotsMetadata } from "@/lib/site";
 
@@ -117,7 +118,11 @@ export default async function RootLayout({
   // healthy API returning nothing. Asking /health/ separately keeps "the API
   // is down" distinct from "there is no configuration yet", and only the first
   // deserves a banner.
-  const [config, reachable] = await Promise.all([storeConfig(), apiReachable()]);
+  const [config, reachable, showcase] = await Promise.all([
+    storeConfig(),
+    apiReachable(),
+    fetchShowcaseList(),
+  ]);
 
   return (
     // `data-scroll-behavior="smooth"` tells the router that the smooth
@@ -135,7 +140,7 @@ export default async function RootLayout({
           {/* Header and footer live here, not in each page. Mounted inside a
               page they remount on every navigation, which made the Navbar
               refetch the cart on every page view. */}
-          <SiteChrome config={config} apiDown={!reachable}>
+          <SiteChrome config={config} apiDown={!reachable} showcase={showcase}>
             {children}
           </SiteChrome>
         </ClientProviders>
