@@ -274,7 +274,9 @@ export default function CheckoutClient() {
       }
 
       // Hand off to Paystack. We never see the card.
-      const payment = await startPayment(order.order_number);
+      // A guest proves the order is theirs with its email, as on every
+      // other guest order call.
+      const payment = await startPayment(order.order_number, isAuthenticated ? undefined : email);
       // `null`: already paid. Let the confirmation page say so.
       window.location.href = payment
         ? payment.authorization_url

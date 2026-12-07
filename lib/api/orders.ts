@@ -42,9 +42,14 @@ export interface PaymentStart {
  * `null` means an earlier attempt turned out to have been paid and has now
  * been recorded: there is nothing to pay. A 409 means the order cannot be paid
  * (cancelled, its stock hold lapsed, already paid); its message says what to do.
+ *
+ * Guests must pass the email the order was placed with, as for
+ * `verifyPayment`: without a session the API checks ownership by email, and
+ * without it a guest who chose card at checkout got a 403 instead of Paystack.
  */
-export function startPayment(orderNumber: string): Promise<PaymentStart | null> {
-  return apiClient.post<PaymentStart | null>(`/payments/paystack/${orderNumber}/initialize/`);
+export function startPayment(orderNumber: string, email?: string): Promise<PaymentStart | null> {
+  const query = email ? `?email=${encodeURIComponent(email)}` : "";
+  return apiClient.post<PaymentStart | null>(`/payments/paystack/${orderNumber}/initialize/${query}`);
 }
 
 /**
