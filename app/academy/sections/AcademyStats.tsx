@@ -43,7 +43,7 @@ export function AcademyStats() {
               <p className="font-serif text-3xl md:text-4xl font-bold text-white">
                 <AnimatedCounter target={stat.value} suffix={stat.suffix} />
               </p>
-              <p className="mt-2 text-white/40 text-xs font-sans tracking-wide">{stat.label}</p>
+              <p className="mt-2 text-white/70 text-xs font-sans tracking-wide">{stat.label}</p>
             </motion.div>
           ))}
         </div>

@@ -147,7 +147,7 @@ export default function PaperCrateManufacturingPage() {
               >
                 <div className="bg-dark/85 backdrop-blur-sm border border-white/10 rounded-2xl px-5 py-4">
                   <p className="font-serif font-bold text-gold text-xl leading-none mb-0.5">30-egg</p>
-                  <p className="font-mono text-[9px] uppercase tracking-[0.15em] text-white/40">Standard Tray</p>
+                  <p className="font-mono text-[9px] uppercase tracking-[0.15em] text-white/70">Standard Tray</p>
                 </div>
               </motion.div>
               {/* recycled label */}
@@ -463,7 +463,7 @@ export default function PaperCrateManufacturingPage() {
                 viewport={{ once: true, margin: "-60px" }}
                 transition={{ duration: 0.6, ease: EASE }}
               >
-                <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted mb-4">
+                <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-brand-border mb-4">
                   Why Choose Kuyash
                 </p>
                 <h2
@@ -472,7 +472,7 @@ export default function PaperCrateManufacturingPage() {
                 >
                   Your Trusted Partner in Paper Packaging
                 </h2>
-                <p className="font-sans text-sm text-white/50 leading-relaxed max-w-xs mb-8">
+                <p className="font-sans text-sm text-white/70 leading-relaxed max-w-xs mb-8">
                   We combine innovation, quality and sustainability to deliver packaging
                   solutions you can rely on.
                 </p>

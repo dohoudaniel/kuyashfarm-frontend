@@ -58,7 +58,7 @@ export function IdentityStrip() {
                   <h3 className="font-serif font-bold text-dark text-lg leading-snug mb-2">
                     {item.title}
                   </h3>
-                  <p className="font-sans text-xs text-gray-400 leading-relaxed max-w-[260px]">
+                  <p className="font-sans text-xs text-gray-500 leading-relaxed max-w-[260px]">
                     {item.description}
                   </p>
                 </div>

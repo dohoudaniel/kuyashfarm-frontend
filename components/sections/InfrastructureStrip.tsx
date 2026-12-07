@@ -66,7 +66,7 @@ export function InfrastructureStrip() {
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: 0.1 }}
-            className="font-sans text-xs text-gray-400 max-w-xs leading-relaxed sm:text-right"
+            className="font-sans text-xs text-gray-500 max-w-xs leading-relaxed sm:text-right"
           >
             Four new facilities currently in development — expanding Kuyash&apos;s processing and manufacturing capacity.
           </motion.p>
@@ -114,7 +114,7 @@ export function InfrastructureStrip() {
                   <h3 className="font-serif font-bold text-white text-base leading-snug mb-1">
                     {project.label}
                   </h3>
-                  <p className="font-sans text-[11px] text-white/55 leading-snug">
+                  <p className="font-sans text-[11px] text-white/70 leading-snug">
                     {project.sub}
                   </p>
                 </div>

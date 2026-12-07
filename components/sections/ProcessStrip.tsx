@@ -103,7 +103,7 @@ export function ProcessStrip() {
                     </h3>
                     <div className="flex flex-wrap gap-x-3 gap-y-0.5">
                       {step.lines.map((line, j) => (
-                        <span key={j} className="text-sm text-gray-400 font-sans">
+                        <span key={j} className="text-sm text-gray-500 font-sans">
                           {line}
                         </span>
                       ))}

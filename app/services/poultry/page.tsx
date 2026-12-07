@@ -259,7 +259,7 @@ export default function PoultryPage() {
                   ].map((s, i) => (
                     <div key={i}>
                       <p className="font-serif font-bold text-white text-xl leading-none mb-0.5">{s.v}</p>
-                      <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-white/40">{s.l}</p>
+                      <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-white/70">{s.l}</p>
                     </div>
                   ))}
                 </motion.div>
@@ -353,7 +353,7 @@ export default function PoultryPage() {
                 </div>
                 {/* operations spec panel — poultry-specific */}
                 <div className="bg-dark2 border border-white/8 rounded-2xl px-6 py-5">
-                  <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-muted mb-4">Operations at a Glance</p>
+                  <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-brand-border mb-4">Operations at a Glance</p>
                   <div className="grid grid-cols-2 gap-x-6 gap-y-3">
                     {[
                       { label: "Bird Capacity", value: "50,000+" },
@@ -364,7 +364,7 @@ export default function PoultryPage() {
                       { label: "GMO Feed", value: "None" },
                     ].map((item, i) => (
                       <div key={i} className="border-b border-white/6 pb-2.5">
-                        <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-white/35 mb-0.5">{item.label}</p>
+                        <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-white/70 mb-0.5">{item.label}</p>
                         <p className="font-sans text-xs font-semibold text-white">{item.value}</p>
                       </div>
                     ))}
@@ -422,7 +422,7 @@ export default function PoultryPage() {
                     <div className="absolute inset-0 bg-gradient-to-t from-dark/50 to-transparent" />
                     <div className="absolute bottom-4 left-4">
                       <p className="font-serif font-bold text-white text-lg leading-tight">{p.label}</p>
-                      <p className="font-mono text-[9px] italic text-white/55 mt-0.5">{p.scientific}</p>
+                      <p className="font-mono text-[9px] italic text-white/70 mt-0.5">{p.scientific}</p>
                     </div>
                   </div>
                   {/* body */}
@@ -456,7 +456,7 @@ export default function PoultryPage() {
         <section className="bg-dark border-b border-white/5 py-9">
           <Container>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-              <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-white/40 shrink-0">
+              <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-white/70 shrink-0">
                 Kuyash Poultry Unit · Nasarawa State
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 sm:gap-10">
@@ -469,7 +469,7 @@ export default function PoultryPage() {
                     transition={{ duration: 0.4, delay: i * 0.08, ease: EASE }}
                   >
                     <p className="font-serif font-bold text-white text-lg leading-none mb-1">{s.value}</p>
-                    <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-white/40">{s.label}</p>
+                    <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-white/70">{s.label}</p>
                   </motion.div>
                 ))}
               </div>
@@ -548,14 +548,14 @@ export default function PoultryPage() {
             <div className="grid lg:grid-cols-[1fr_1.6fr] gap-14 items-center">
 
               <motion.div {...FADE_UP}>
-                <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted mb-5">Flock Health Protocol</p>
+                <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-brand-border mb-5">Flock Health Protocol</p>
                 <h2
                   className="font-serif font-bold text-white leading-[1.05] mb-5"
                   style={{ fontSize: "clamp(1.9rem, 3vw, 2.8rem)" }}
                 >
                   Biosecurity<br />Is a System,<br />Not a Checklist.
                 </h2>
-                <p className="font-sans text-sm text-white/50 leading-relaxed max-w-sm">
+                <p className="font-sans text-sm text-white/70 leading-relaxed max-w-sm">
                   Every housing block runs under a documented biosecurity protocol. These are the parameters we maintain and monitor — not aspirational targets, operational minimums.
                 </p>
               </motion.div>
@@ -613,12 +613,12 @@ export default function PoultryPage() {
                         <div className="w-9 h-9 rounded-xl bg-dark2 border border-white/10 group-hover:bg-brand group-hover:border-brand flex items-center justify-center transition-colors duration-200">
                           <Icon className="w-4 h-4 text-muted group-hover:text-white transition-colors" />
                         </div>
-                        <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-brand border border-brand-border rounded-full px-2.5 py-1">
+                        <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-brand-border border border-brand-border rounded-full px-2.5 py-1">
                           {item.value}
                         </span>
                       </div>
                       <p className="font-sans text-xs font-semibold text-white mb-1">{item.label}</p>
-                      <p className="font-mono text-[10px] text-white/35 leading-relaxed">{item.detail}</p>
+                      <p className="font-mono text-[10px] text-white/70 leading-relaxed">{item.detail}</p>
                     </motion.div>
                   );
                 })}
@@ -914,7 +914,7 @@ export default function PoultryPage() {
                     Fresh Poultry.<br />
                     <span className="text-gold">Direct From Our Farm.</span>
                   </h2>
-                  <p className="font-sans text-white/55 text-sm leading-relaxed mb-10 max-w-lg mx-auto">
+                  <p className="font-sans text-white/70 text-sm leading-relaxed mb-10 max-w-lg mx-auto">
                     Whether you are a household buyer, a restaurant sourcing weekly supply, or a distributor looking for a reliable bulk supplier — we are ready to discuss your requirements. Farm-to-table delivery across our service areas.
                   </p>
                   <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -940,7 +940,7 @@ export default function PoultryPage() {
                       { label: "Location", value: "Nasarawa State, Nigeria" },
                     ].map((c, i) => (
                       <div key={i} className="text-center">
-                        <p className="font-mono text-[9px] uppercase tracking-[0.15em] text-white/45 mb-1">{c.label}</p>
+                        <p className="font-mono text-[9px] uppercase tracking-[0.15em] text-white/70 mb-1">{c.label}</p>
                         <p className="font-sans text-sm font-semibold text-white">{c.value}</p>
                       </div>
                     ))}

@@ -163,7 +163,7 @@ export function UpcomingClasses({ classes }: { classes: AcademyClass[] }) {
                     </div>
 
                     {!cls.is_open_for_registration ? (
-                      <span className="inline-flex cursor-not-allowed items-center gap-2 rounded-full bg-gray-100 px-6 py-3 text-sm font-semibold text-gray-500">
+                      <span className="inline-flex cursor-not-allowed items-center gap-2 rounded-full bg-gray-100 px-6 py-3 text-sm font-semibold text-gray-600">
                         {cls.is_full ? "Sold out" : "Closed"}
                       </span>
                     ) : (

@@ -274,7 +274,7 @@ export function BlogClient({
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
-            className="text-white/55 font-sans leading-relaxed max-w-xl mb-10"
+            className="text-white/70 font-sans leading-relaxed max-w-xl mb-10"
             style={{ fontSize: "clamp(0.95rem, 1.2vw, 1.1rem)" }}
           >
             Research, practical guides and field-tested insights to help you farm better, smarter and sustainably.
@@ -476,13 +476,13 @@ export function BlogClient({
                 <p className="font-serif font-bold text-white text-base leading-snug mb-2">
                   Get the latest agricultural insights.
                 </p>
-                <p className="text-white/45 text-xs font-sans leading-relaxed mb-5">
+                <p className="text-white/70 text-xs font-sans leading-relaxed mb-5">
                   Subscribe to get the latest agricultural insights and practical guides.
                 </p>
                 {subscribed ? (
                   <div className="bg-primary/30 border border-primary/50 rounded-xl px-4 py-3 text-center">
                     <p className="text-white font-semibold text-sm">Check your email</p>
-                    <p className="text-white/50 text-xs mt-0.5">
+                    <p className="text-white/70 text-xs mt-0.5">
                       We&apos;ve sent a link to confirm your subscription. You&apos;re not on the list until you open it.
                     </p>
                   </div>
@@ -505,7 +505,7 @@ export function BlogClient({
                       className="w-full bg-primary hover:bg-secondary text-white font-semibold text-sm py-3 rounded-xl transition-colors duration-200 disabled:opacity-60">
                       {subscribing ? "Sending…" : "Subscribe"}
                     </button>
-                    <p className="text-white/25 text-[10px] font-sans text-center">No spam. Unsubscribe anytime.</p>
+                    <p className="text-white/70 text-[10px] font-sans text-center">No spam. Unsubscribe anytime.</p>
                   </form>
                 )}
               </div>
@@ -531,7 +531,7 @@ export function BlogClient({
                       </p>
                       <p className="text-[10px] text-gray-500 font-sans">{post.date}</p>
                     </div>
-                    <ChevronRight className="w-3.5 h-3.5 text-gray-300 group-hover:text-primary shrink-0 mt-1 transition-colors" />
+                    <ChevronRight className="w-3.5 h-3.5 text-gray-500 group-hover:text-primary shrink-0 mt-1 transition-colors" />
                   </Link>
                 ))}
               </div>

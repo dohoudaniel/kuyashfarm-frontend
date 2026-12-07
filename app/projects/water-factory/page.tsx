@@ -66,7 +66,7 @@ export default function WaterFactoryPage() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
 
               <motion.div {...fadeUp()}>
-                <p className="text-[10px] font-mono uppercase tracking-[0.25em] mb-3 text-gold">About the Project</p>
+                <p className="text-[10px] font-mono uppercase tracking-[0.25em] mb-3 text-muted">About the Project</p>
                 <h2
                   className="font-serif font-bold text-dark leading-[1.06] mb-6"
                   style={{ fontSize: "clamp(1.8rem, 3vw, 2.6rem)" }}
@@ -167,7 +167,7 @@ export default function WaterFactoryPage() {
               </motion.div>
 
               <motion.div {...fadeUp(0.15)}>
-                <p className="text-[10px] font-mono uppercase tracking-[0.25em] mb-3 text-gold">Our Water Products</p>
+                <p className="text-[10px] font-mono uppercase tracking-[0.25em] mb-3 text-muted">Our Water Products</p>
                 <h2
                   className="font-serif font-bold text-dark leading-[1.06] mb-5"
                   style={{ fontSize: "clamp(1.8rem, 3vw, 2.6rem)" }}
@@ -238,7 +238,7 @@ export default function WaterFactoryPage() {
               </table>
             </motion.div>
 
-            <motion.p {...fadeUp(0.15)} className="mt-5 font-sans text-xs text-gray-400 text-center">
+            <motion.p {...fadeUp(0.15)} className="mt-5 font-sans text-xs text-gray-500 text-center">
               Custom labelling and branded packaging available for bulk orders.{" "}
               <Link href="#contact" className="text-brand font-semibold hover:underline">Enquire now →</Link>
             </motion.p>
@@ -261,7 +261,7 @@ export default function WaterFactoryPage() {
               </motion.div>
 
               <motion.div {...fadeUp(0.15)}>
-                <p className="text-[10px] font-mono uppercase tracking-[0.25em] mb-3 text-gold">Part of a Bigger Vision</p>
+                <p className="text-[10px] font-mono uppercase tracking-[0.25em] mb-3 text-muted">Part of a Bigger Vision</p>
                 <h2
                   className="font-serif font-bold leading-[1.06] mb-5"
                   style={{ fontSize: "clamp(1.8rem, 3vw, 2.6rem)" }}

@@ -59,7 +59,7 @@ export function AcademyTestimonials() {
               {/* Outcome stat */}
               <div className="bg-brand-bg rounded-xl px-4 py-3 inline-flex items-center gap-2">
                 <span className="text-brand font-semibold text-sm">{t.stat}</span>
-                <span className="text-gray-400 text-xs">· {t.program}</span>
+                <span className="text-gray-600 text-xs">· {t.program}</span>
               </div>
 
               {/* Author */}
@@ -69,7 +69,7 @@ export function AcademyTestimonials() {
                 </div>
                 <div>
                   <p className="font-sans font-semibold text-sm text-dark">{t.name}</p>
-                  <p className="font-sans text-xs text-gray-400">{t.role}</p>
+                  <p className="font-sans text-xs text-gray-500">{t.role}</p>
                 </div>
               </div>
             </motion.div>
@@ -96,7 +96,7 @@ export function AcademyTestimonials() {
           </div>
           <div>
             <p className="font-sans font-semibold text-dark text-sm">Join 500+ graduates</p>
-            <p className="font-sans text-gray-400 text-xs">who transformed their agricultural careers with Kuyash Academy</p>
+            <p className="font-sans text-gray-500 text-xs">who transformed their agricultural careers with Kuyash Academy</p>
           </div>
         </motion.div>
       </Container>

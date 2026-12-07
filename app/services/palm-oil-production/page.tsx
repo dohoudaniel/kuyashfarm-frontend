@@ -282,11 +282,11 @@ export default function PalmOilProductionPage() {
                 transition={{ duration: 0.6, delay: 0.5, ease: EASE }}
                 className="mt-12 pt-8 border-t border-white/10"
               >
-                <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-white/30 mb-4">Chain</p>
+                <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-white/70 mb-4">Chain</p>
                 <div className="flex flex-wrap items-center gap-2">
                   {["Plantation", "FFB Sourcing", "On-Site Mill", "CPO / PKO", "Dispatch"].map((step, i, arr) => (
                     <span key={step} className="flex items-center gap-2">
-                      <span className="font-sans text-[11px] font-medium text-white/55">{step}</span>
+                      <span className="font-sans text-[11px] font-medium text-white/70">{step}</span>
                       {i < arr.length - 1 && <span className="text-gold/40 text-xs">→</span>}
                     </span>
                   ))}
@@ -320,7 +320,7 @@ export default function PalmOilProductionPage() {
                 className="absolute bottom-6 right-6 z-10 bg-dark/80 backdrop-blur-sm border border-gold/20 rounded-2xl px-5 py-4"
               >
                 <p className="font-serif font-bold text-gold text-2xl leading-none mb-0.5">92%</p>
-                <p className="font-mono text-[9px] uppercase tracking-[0.15em] text-white/40">Extraction Rate</p>
+                <p className="font-mono text-[9px] uppercase tracking-[0.15em] text-white/70">Extraction Rate</p>
               </motion.div>
             </motion.div>
           </div>
@@ -345,7 +345,7 @@ export default function PalmOilProductionPage() {
                     {s.value}
                   </p>
                   <p className="font-sans text-sm font-semibold text-white/70 mb-0.5">{s.label}</p>
-                  <p className="font-sans text-xs text-white/35">{s.note}</p>
+                  <p className="font-sans text-xs text-white/70">{s.note}</p>
                 </motion.div>
               ))}
             </div>
@@ -409,7 +409,7 @@ export default function PalmOilProductionPage() {
                 </div>
                 {/* floating accent card */}
                 <div className="absolute -bottom-6 -left-6 hidden lg:block bg-dark rounded-2xl px-6 py-5 shadow-xl">
-                  <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-muted mb-1">Products</p>
+                  <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-brand-border mb-1">Products</p>
                   <p className="font-serif font-bold text-white text-sm">CPO · PKO · Kernel</p>
                 </div>
               </motion.div>
@@ -484,7 +484,7 @@ export default function PalmOilProductionPage() {
                         >
                           {item.label}
                         </span>
-                        <span className="font-mono text-[9px] text-gray-300 tracking-widest">{item.num}</span>
+                        <span className="font-mono text-[9px] text-gray-500 tracking-widest">{item.num}</span>
                       </div>
                       <h3 className="font-serif font-bold text-dark text-[1.05rem] mb-2 leading-snug">{item.title}</h3>
                       <p className="font-sans text-sm text-gray-500 leading-relaxed">{item.body}</p>
@@ -900,9 +900,9 @@ export default function PalmOilProductionPage() {
                     style={{ fontSize: "clamp(2rem, 4vw, 3.4rem)" }}
                   >
                     Enquire About<br />
-                    <span className="text-white/50">Palm Oil Supply</span>
+                    <span className="text-white/70">Palm Oil Supply</span>
                   </h2>
-                  <p className="font-sans text-white/50 text-sm leading-relaxed max-w-md mb-10">
+                  <p className="font-sans text-white/70 text-sm leading-relaxed max-w-md mb-10">
                     We supply crude palm oil, palm kernel and palm kernel oil in commercial quantities to food processors, industrial manufacturers and commodity buyers across Nigeria. Contact us to discuss product specifications, volumes and pricing.
                   </p>
                   <div className="flex flex-col sm:flex-row items-start gap-3">

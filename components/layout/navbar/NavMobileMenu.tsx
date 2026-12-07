@@ -87,7 +87,7 @@ function MobilePanel({
                   >
                     Our Work
                     <ChevronDown className={cn(
-                      "w-3.5 h-3.5 text-white/40 transition-transform duration-200",
+                      "w-3.5 h-3.5 text-white/70 transition-transform duration-200",
                       isMobileProjectsOpen && "rotate-180"
                     )} />
                   </button>
@@ -118,7 +118,7 @@ function MobilePanel({
                               key={p.label}
                               href={p.href}
                               onClick={() => { onClose(); setIsMobileProjectsOpen(false); }}
-                              className="block px-2 py-1.5 text-sm text-white/40 hover:text-white/70 transition-colors"
+                              className="block px-2 py-1.5 text-sm text-white/70 hover:text-white/70 transition-colors"
                             >
                               {p.label}
                             </Link>

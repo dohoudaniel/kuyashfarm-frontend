@@ -12,7 +12,7 @@ export function AcademyPartners() {
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
-          className="text-center text-xs font-mono uppercase tracking-[0.25em] text-gray-300 mb-12"
+          className="text-center text-xs font-mono uppercase tracking-[0.25em] text-gray-500 mb-12"
         >
           Trusted partners & accreditation bodies
         </motion.p>
@@ -29,11 +29,11 @@ export function AcademyPartners() {
             >
               {/* Monochrome logo placeholder — elegant typographic representation */}
               <div className="w-full h-14 rounded-xl bg-gray-50 border border-gray-100 flex items-center justify-center px-3 group-hover:border-brand/20 group-hover:bg-brand-bg transition-all duration-300">
-                <span className="font-sans font-bold text-[10px] text-gray-400 text-center leading-tight uppercase tracking-wider group-hover:text-brand transition-colors duration-300">
+                <span className="font-sans font-bold text-[10px] text-gray-500 text-center leading-tight uppercase tracking-wider group-hover:text-brand transition-colors duration-300">
                   {partner.name}
                 </span>
               </div>
-              <span className="text-[9px] font-mono uppercase tracking-widest text-gray-300">{partner.category}</span>
+              <span className="text-[9px] font-mono uppercase tracking-widest text-gray-500">{partner.category}</span>
             </motion.div>
           ))}
         </div>

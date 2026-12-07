@@ -102,7 +102,7 @@ export function GrowingWithOthers() {
                     <h3 className="font-serif font-bold text-dark text-base mb-1.5">
                       {prog.title}
                     </h3>
-                    <p className="text-xs text-gray-400 font-sans leading-relaxed">
+                    <p className="text-xs text-gray-500 font-sans leading-relaxed">
                       {prog.description}
                     </p>
                   </div>

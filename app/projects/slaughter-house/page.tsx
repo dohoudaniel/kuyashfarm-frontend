@@ -564,7 +564,7 @@ export default function SlaughterHousePage() {
                     >
                       Discuss a Partnership
                     </h3>
-                    <p className="font-sans text-white/55 text-sm leading-relaxed">
+                    <p className="font-sans text-white/70 text-sm leading-relaxed">
                       We welcome enquiries from buyers, partners and suppliers. Tell us about your needs and we&apos;ll get back to you.
                     </p>
                   </div>

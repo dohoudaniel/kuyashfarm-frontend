@@ -94,7 +94,7 @@ export function AcademyNewsletter() {
                 whileInView={{ opacity: 1 }}
                 viewport={{ once: true }}
                 transition={{ delay: 0.2 }}
-                className="text-white/45 font-sans text-sm leading-relaxed"
+                className="text-white/70 font-sans text-sm leading-relaxed"
               >
                 Upcoming programs, scholarship alerts, farming insights, and alumni success stories —
                 sent monthly, never spammy.
@@ -114,7 +114,7 @@ export function AcademyNewsletter() {
                   <CheckCircle className="w-6 h-6 text-accent shrink-0" />
                   <div>
                     <p className="text-white font-semibold text-sm">Check your email</p>
-                    <p className="text-white/50 text-xs mt-0.5 font-sans">
+                    <p className="text-white/70 text-xs mt-0.5 font-sans">
                       We&apos;ve sent a link to confirm your subscription. You&apos;re not on the
                       list until you open it.
                     </p>
@@ -158,7 +158,7 @@ export function AcademyNewsletter() {
                   )}
                 </form>
               )}
-              <p className="mt-3 text-white/25 text-xs font-sans">
+              <p className="mt-3 text-white/70 text-xs font-sans">
                 No spam. Unsubscribe anytime.
               </p>
             </motion.div>

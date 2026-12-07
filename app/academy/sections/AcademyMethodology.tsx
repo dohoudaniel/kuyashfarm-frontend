@@ -20,7 +20,7 @@ export function AcademyMethodology() {
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-xs font-mono uppercase tracking-[0.2em] text-muted mb-4"
+            className="text-xs font-mono uppercase tracking-[0.2em] text-brand-border mb-4"
           >
             The Journey
           </motion.p>
@@ -40,7 +40,7 @@ export function AcademyMethodology() {
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
             transition={{ delay: 0.2 }}
-            className="mt-5 text-white/40 text-base font-sans leading-relaxed"
+            className="mt-5 text-white/70 text-base font-sans leading-relaxed"
           >
             A clear, structured path from the moment you apply to the day you graduate and beyond.
           </motion.p>
@@ -69,10 +69,10 @@ export function AcademyMethodology() {
                     <div className="w-10 h-10 rounded-xl bg-brand/20 border border-brand/30 flex items-center justify-center group-hover:bg-brand/40 transition-colors duration-400">
                       <Icon className="w-5 h-5 text-muted" />
                     </div>
-                    <span className="font-mono text-xs text-white/20">{step.step}</span>
+                    <span className="font-mono text-xs text-white/70">{step.step}</span>
                   </div>
                   <h3 className="font-serif text-sm font-bold text-white mb-2 leading-tight">{step.title}</h3>
-                  <p className="text-white/35 text-xs leading-relaxed font-sans">{step.description}</p>
+                  <p className="text-white/70 text-xs leading-relaxed font-sans">{step.description}</p>
                 </div>
               </motion.div>
             );
@@ -94,7 +94,7 @@ export function AcademyMethodology() {
             Start Your Application
             <span>→</span>
           </a>
-          <p className="mt-4 text-white/25 text-sm font-sans">Applications reviewed within 48 hours</p>
+          <p className="mt-4 text-white/70 text-sm font-sans">Applications reviewed within 48 hours</p>
         </motion.div>
       </Container>
     </section>

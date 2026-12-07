@@ -238,7 +238,7 @@ export default function PalmOilRefineryPage() {
                     sizes="(max-width:1024px) 100vw, 50vw"
                   />
                 </div>
-                <p className="font-sans text-xs italic pl-1 text-gray-400">
+                <p className="font-sans text-xs italic pl-1 text-gray-500">
                   Modern processing technology for high-quality refined palm oil.
                 </p>
               </motion.div>
@@ -333,14 +333,14 @@ export default function PalmOilRefineryPage() {
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
 
                 <motion.div {...fadeUp()}>
-                  <p className="text-[10px] font-mono uppercase tracking-[0.25em] mb-4 text-white/50">Sustainability</p>
+                  <p className="text-[10px] font-mono uppercase tracking-[0.25em] mb-4 text-white/70">Sustainability</p>
                   <h2
                     className="font-serif font-bold text-white leading-[1.06] mb-6"
                     style={{ fontSize: "clamp(1.8rem, 3.5vw, 3rem)" }}
                   >
                     Responsible Today.<br />Sustainable Tomorrow.
                   </h2>
-                  <p className="font-sans text-white/65 leading-relaxed mb-8 max-w-md text-sm">
+                  <p className="font-sans text-white/80 leading-relaxed mb-8 max-w-md text-sm">
                     We are committed to environmentally responsible practices, ethical sourcing and community development, ensuring our operations create lasting positive impact.
                   </p>
                   <Link
@@ -403,7 +403,7 @@ export default function PalmOilRefineryPage() {
                         <p className="font-sans text-[10px] font-semibold mt-3 text-center max-w-[90px] leading-snug text-dark">
                           {step.label}
                         </p>
-                        <p className={`font-mono text-[9px] uppercase tracking-wide mt-1 ${step.done ? "text-brand" : "text-gray-400"}`}>
+                        <p className={`font-mono text-[9px] uppercase tracking-wide mt-1 ${step.done ? "text-brand" : "text-gray-500"}`}>
                           {step.detail}
                         </p>
                       </div>
@@ -429,7 +429,7 @@ export default function PalmOilRefineryPage() {
                       </div>
                       <div className="pb-6">
                         <p className="font-sans text-sm font-semibold text-dark">{step.label}</p>
-                        <p className={`font-mono text-[10px] uppercase tracking-wide ${step.done ? "text-brand" : "text-gray-400"}`}>
+                        <p className={`font-mono text-[10px] uppercase tracking-wide ${step.done ? "text-brand" : "text-gray-500"}`}>
                           {step.detail}
                         </p>
                       </div>
@@ -449,7 +449,7 @@ export default function PalmOilRefineryPage() {
                   <p className="font-serif font-bold text-white text-base leading-snug mb-2">
                     Interested in Partnership?
                   </p>
-                  <p className="font-sans text-white/65 text-xs leading-relaxed">
+                  <p className="font-sans text-white/80 text-xs leading-relaxed">
                     We welcome investors, suppliers and partners who share our vision for a stronger agricultural future.
                   </p>
                 </div>

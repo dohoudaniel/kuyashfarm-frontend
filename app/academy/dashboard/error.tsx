@@ -27,7 +27,7 @@ export default function DashboardError({
         <h2 className="font-serif text-2xl font-bold text-gray-900 mb-3">
           Something went wrong
         </h2>
-        <p className="text-sm text-gray-400 font-sans leading-relaxed mb-8">
+        <p className="text-sm text-gray-500 font-sans leading-relaxed mb-8">
           We couldn&apos;t load your dashboard. Please try again or contact the academy if the problem persists.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">

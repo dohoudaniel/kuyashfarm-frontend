@@ -63,7 +63,7 @@ export function Footer({ config = null }: { config?: StoreConfig | null }) {
                 <span className="font-sans text-[9px] font-semibold uppercase tracking-[0.2em] text-white/60 mt-0.5">Integrated Farm</span>
               </div>
             </div>
-            <p className="mb-6 font-sans text-sm leading-relaxed text-white/50">
+            <p className="mb-6 font-sans text-sm leading-relaxed text-white/70">
               Cultivating a sustainable future through innovative agriculture and empowering rural communities across Africa.
             </p>
             {/* Social Icons */}
@@ -99,7 +99,7 @@ export function Footer({ config = null }: { config?: StoreConfig | null }) {
 
           {/* Col 2 — Quick Links */}
           <div>
-            <h4 className="mb-5 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-white/35">
+            <h4 className="mb-5 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-white/70">
               Quick Links
             </h4>
             <ul className="space-y-3">
@@ -120,7 +120,7 @@ export function Footer({ config = null }: { config?: StoreConfig | null }) {
                 <li key={link.label}>
                   <a
                     href={link.href}
-                    className="group inline-flex min-h-11 items-center gap-1.5 py-1.5 font-sans text-sm text-white/50 transition-colors duration-200 hover:text-white"
+                    className="group inline-flex min-h-11 items-center gap-1.5 py-1.5 font-sans text-sm text-white/70 transition-colors duration-200 hover:text-white"
                   >
                     <span className="h-px w-0 bg-accent transition-all duration-200 group-hover:w-3" />
                     {link.label}
@@ -132,7 +132,7 @@ export function Footer({ config = null }: { config?: StoreConfig | null }) {
 
           {/* Col 3 — Services */}
           <div>
-            <h4 className="mb-5 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-white/35">
+            <h4 className="mb-5 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-white/70">
               Our Services
             </h4>
             <ul className="space-y-3">
@@ -147,7 +147,7 @@ export function Footer({ config = null }: { config?: StoreConfig | null }) {
                 <li key={link.label}>
                   <a
                     href={link.href}
-                    className="group inline-flex min-h-11 items-center gap-1.5 py-1.5 font-sans text-sm text-white/50 transition-colors duration-200 hover:text-white"
+                    className="group inline-flex min-h-11 items-center gap-1.5 py-1.5 font-sans text-sm text-white/70 transition-colors duration-200 hover:text-white"
                   >
                     <span className="h-px w-0 bg-accent transition-all duration-200 group-hover:w-3" />
                     {link.label}
@@ -159,14 +159,14 @@ export function Footer({ config = null }: { config?: StoreConfig | null }) {
 
           {/* Col 4 — Contact */}
           <div>
-            <h4 className="mb-5 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-white/35">
+            <h4 className="mb-5 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-white/70">
               Contact
             </h4>
             <ul className="space-y-4">
                 {contactLines(config).map(({ icon: Icon, text }) => (
                 <li key={text} className="flex items-start gap-3">
                   <Icon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
-                  <span className="font-sans text-sm leading-snug text-white/50">{text}</span>
+                  <span className="font-sans text-sm leading-snug text-white/70">{text}</span>
                 </li>
               ))}
             </ul>

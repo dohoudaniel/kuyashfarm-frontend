@@ -262,7 +262,7 @@ export default function LivestockPage() {
                   <div key={i} className="bg-white/5 backdrop-blur-sm px-6 py-4 min-w-[120px]">
                     <p className="font-serif font-bold text-white text-xl leading-none mb-1">{h.value}</p>
                     <p className="font-mono text-[8px] uppercase tracking-[0.18em] text-gold/70">{h.label}</p>
-                    <p className="font-sans text-[10px] text-white/35 mt-0.5">{h.detail}</p>
+                    <p className="font-sans text-[10px] text-white/70 mt-0.5">{h.detail}</p>
                   </div>
                 ))}
               </motion.div>
@@ -280,7 +280,7 @@ export default function LivestockPage() {
               animate={{ y: [0, 5, 0] }}
               transition={{ repeat: Infinity, duration: 1.8, ease: "easeInOut" }}
             >
-              <ChevronDown className="w-4 h-4 text-white/25" />
+              <ChevronDown className="w-4 h-4 text-white/70" />
             </motion.div>
           </motion.div>
         </section>
@@ -297,7 +297,7 @@ export default function LivestockPage() {
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-muted opacity-60" />
                   <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-muted" />
                 </span>
-                <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-white/50">
+                <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-white/70">
                   Active Herd · Nasarawa State
                 </p>
               </div>
@@ -311,8 +311,8 @@ export default function LivestockPage() {
                     transition={{ duration: 0.4, delay: i * 0.08, ease: EASE }}
                   >
                     <p className="font-serif font-bold text-white text-lg leading-none mb-0.5">{item.value}</p>
-                    <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-white/40 mb-0.5">{item.label}</p>
-                    <p className="font-sans text-[10px] text-white/25">{item.detail}</p>
+                    <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-white/70 mb-0.5">{item.label}</p>
+                    <p className="font-sans text-[10px] text-white/70">{item.detail}</p>
                   </motion.div>
                 ))}
               </div>
@@ -415,7 +415,7 @@ export default function LivestockPage() {
                     ].map((s, i) => (
                       <div key={i} className={i > 0 ? "pl-4" : ""}>
                         <p className="font-serif font-bold text-white text-lg leading-none mb-0.5">{s.v}</p>
-                        <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-white/40">{s.l}</p>
+                        <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-white/70">{s.l}</p>
                       </div>
                     ))}
                   </div>
@@ -467,7 +467,7 @@ export default function LivestockPage() {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-dark via-dark/40 to-transparent" />
                   <div className="absolute bottom-0 left-0 right-0 p-7">
-                    <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-white/50 border border-white/15 rounded-full px-3 py-1 mb-4 inline-block">
+                    <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-white/70 border border-white/15 rounded-full px-3 py-1 mb-4 inline-block">
                       {BREEDS[0].breed}
                     </span>
                     <h3 className="font-serif font-bold text-white text-2xl mb-3">{BREEDS[0].name}</h3>
@@ -504,11 +504,11 @@ export default function LivestockPage() {
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-dark via-dark/35 to-transparent" />
                       <div className="absolute bottom-0 left-0 right-0 p-5">
-                        <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-white/50 border border-white/15 rounded-full px-3 py-1 mb-3 inline-block">
+                        <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-white/70 border border-white/15 rounded-full px-3 py-1 mb-3 inline-block">
                           {breed.breed}
                         </span>
                         <h3 className="font-serif font-bold text-white text-lg mb-2">{breed.name}</h3>
-                        <p className="font-sans text-xs text-white/55 leading-relaxed mb-3 max-w-xs">{breed.description}</p>
+                        <p className="font-sans text-xs text-white/70 leading-relaxed mb-3 max-w-xs">{breed.description}</p>
                         <div className="flex flex-wrap gap-1.5">
                           {breed.specs.slice(0, 2).map((spec, j) => (
                             <div key={j} className="bg-white/10 border border-white/10 rounded-lg px-2.5 py-1.5">
@@ -707,7 +707,7 @@ export default function LivestockPage() {
                     <div className="absolute inset-0 bg-gradient-to-t from-dark/55 to-transparent" />
                     <div className="absolute bottom-4 left-4">
                       <p className="font-serif font-bold text-white text-lg leading-tight">{p.label}</p>
-                      <p className="font-mono text-[9px] italic text-white/55 mt-0.5">{p.sub}</p>
+                      <p className="font-mono text-[9px] italic text-white/70 mt-0.5">{p.sub}</p>
                     </div>
                   </div>
                   <div className="p-5 flex flex-col flex-1">
@@ -741,7 +741,7 @@ export default function LivestockPage() {
             <div className="grid lg:grid-cols-[1fr_1fr] gap-16">
 
               <motion.div {...FADE_UP}>
-                <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted mb-5">Why Kuyash</p>
+                <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-brand-border mb-5">Why Kuyash</p>
                 <h2
                   className="font-serif font-bold text-white leading-[1.05] mb-10"
                   style={{ fontSize: "clamp(1.9rem, 3vw, 2.8rem)" }}
@@ -766,7 +766,7 @@ export default function LivestockPage() {
                           </div>
                           <div>
                             <p className="font-serif font-bold text-white text-sm mb-1">{d.title}</p>
-                            <p className="font-sans text-xs text-white/50 leading-relaxed">{d.body}</p>
+                            <p className="font-sans text-xs text-white/70 leading-relaxed">{d.body}</p>
                           </div>
                         </div>
                       </motion.div>
@@ -781,7 +781,7 @@ export default function LivestockPage() {
                 viewport={{ once: true }}
                 transition={{ duration: 0.6, delay: 0.1, ease: EASE }}
               >
-                <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted mb-5">What You Receive</p>
+                <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-brand-border mb-5">What You Receive</p>
                 <div className="space-y-2.5">
                   {BENEFITS.map((b, i) => (
                     <motion.div
@@ -899,7 +899,7 @@ export default function LivestockPage() {
                     Premium Livestock.<br />
                     <span className="text-muted">Direct From Nasarawa.</span>
                   </h2>
-                  <p className="font-sans text-white/55 text-sm leading-relaxed mb-10 max-w-lg mx-auto">
+                  <p className="font-sans text-white/70 text-sm leading-relaxed mb-10 max-w-lg mx-auto">
                     Whether you are a household buyer, a butchery sourcing weekly supply, or a food processor looking for consistent bulk volumes — our team is ready to discuss your needs. Farm-to-table delivery across our service areas.
                   </p>
                   <div className="flex flex-col sm:flex-row gap-3 justify-center mb-14">
@@ -925,7 +925,7 @@ export default function LivestockPage() {
                       { label: "Location", value: "Nasarawa State, Nigeria" },
                     ].map((c, i) => (
                       <div key={i} className="text-center">
-                        <p className="font-mono text-[9px] uppercase tracking-[0.15em] text-white/45 mb-1">{c.label}</p>
+                        <p className="font-mono text-[9px] uppercase tracking-[0.15em] text-white/70 mb-1">{c.label}</p>
                         <p className="font-sans text-sm font-semibold text-white">{c.value}</p>
                       </div>
                     ))}

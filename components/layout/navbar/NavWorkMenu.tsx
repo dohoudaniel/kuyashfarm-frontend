@@ -48,7 +48,7 @@ export function NavWorkMenu({ pathname, services, projects }: NavWorkMenuProps) 
         Our Work
         <ChevronDown className={cn(
           "w-3 h-3 transition-transform duration-200",
-          isOpen ? "rotate-180 text-white" : "text-white/50"
+          isOpen ? "rotate-180 text-white" : "text-white/70"
         )} />
         <span className={cn(
           "absolute bottom-1 left-3 right-5 h-px bg-muted transition-transform duration-200 origin-left",
@@ -72,7 +72,7 @@ export function NavWorkMenu({ pathname, services, projects }: NavWorkMenuProps) 
           >
             <div className="px-6 pt-5 pb-4 border-b border-white/[0.07]">
               <p className="font-serif text-sm font-semibold text-white tracking-tight">Our Work</p>
-              <p className="font-sans text-[11px] text-white/40 mt-0.5">What Kuyash grows, raises and builds.</p>
+              <p className="font-sans text-[11px] text-white/70 mt-0.5">What Kuyash grows, raises and builds.</p>
             </div>
 
             <div className="grid grid-cols-2 gap-0 divide-x divide-white/[0.07]">
@@ -106,7 +106,7 @@ export function NavWorkMenu({ pathname, services, projects }: NavWorkMenuProps) 
                         href={p.href}
                         prefetch={false}
                         onClick={() => setIsOpen(false)}
-                        className="block py-1.5 font-sans text-[13px] text-white/50 hover:text-white/80 transition-all duration-150 hover:translate-x-0.5"
+                        className="block py-1.5 font-sans text-[13px] text-white/70 hover:text-white/80 transition-all duration-150 hover:translate-x-0.5"
                       >
                         {p.label}
                       </Link>

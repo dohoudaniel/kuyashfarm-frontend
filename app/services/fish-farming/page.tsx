@@ -192,7 +192,7 @@ export default function FishFarmingPage() {
                         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
                         <span className="relative inline-flex rounded-full h-2 w-2 bg-green-400" />
                       </span>
-                      <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-white/50">
+                      <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-white/70">
                         Current Production Status
                       </p>
                     </div>
@@ -209,7 +209,7 @@ export default function FishFarmingPage() {
                         <div key={i} className="px-5 py-5">
                           <Icon className="w-4 h-4 text-muted mb-2.5" />
                           <p className="font-serif font-bold text-white text-lg leading-none mb-1">{item.value}</p>
-                          <p className="font-mono text-[9px] uppercase tracking-[0.15em] text-white/40">{item.label}</p>
+                          <p className="font-mono text-[9px] uppercase tracking-[0.15em] text-white/70">{item.label}</p>
                         </div>
                       );
                     })}
@@ -223,9 +223,9 @@ export default function FishFarmingPage() {
           {/* scroll cue */}
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.4 }}
             className="absolute bottom-5 left-1/2 -translate-x-1/2 z-10 hidden md:flex flex-col items-center gap-1">
-            <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-white/25">Scroll</span>
+            <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-white/70">Scroll</span>
             <motion.div animate={{ y: [0, 5, 0] }} transition={{ repeat: Infinity, duration: 1.8, ease: "easeInOut" }}>
-              <ChevronDown className="w-4 h-4 text-white/25" />
+              <ChevronDown className="w-4 h-4 text-white/70" />
             </motion.div>
           </motion.div>
         </section>
@@ -242,7 +242,7 @@ export default function FishFarmingPage() {
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-60" />
                   <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-400" />
                 </span>
-                <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-white/50">
+                <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-white/70">
                   Monitored Parameters · RAS Production System
                 </p>
               </div>
@@ -254,7 +254,7 @@ export default function FishFarmingPage() {
                     viewport={{ once: true }}
                     transition={{ duration: 0.4, delay: i * 0.08 }}
                     className="text-center sm:text-left">
-                    <p className="font-mono text-[9px] uppercase tracking-[0.15em] text-white/35 mb-1">{param.label}</p>
+                    <p className="font-mono text-[9px] uppercase tracking-[0.15em] text-white/70 mb-1">{param.label}</p>
                     <p className="font-sans font-semibold text-white text-sm mb-1.5">{param.value}</p>
                     <div className="h-1 bg-white/10 rounded-full overflow-hidden w-20 mx-auto sm:mx-0">
                       <motion.div
@@ -305,7 +305,7 @@ export default function FishFarmingPage() {
                         <p className="font-serif font-bold text-white text-lg leading-none mb-0.5">
                           <Counter to={item.num} suffix={item.suffix} />
                         </p>
-                        <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-white/40">{item.label}</p>
+                        <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-white/70">{item.label}</p>
                       </div>
                     ))}
                   </div>
@@ -452,7 +452,7 @@ export default function FishFarmingPage() {
                     <div className={`absolute inset-0 bg-gradient-to-t ${SPECIES[activeSpecies].accent} to-transparent opacity-60`} />
                     <div className="absolute bottom-6 left-6">
                       <p className="font-serif font-bold text-white text-2xl">{SPECIES[activeSpecies].name}</p>
-                      <p className="font-mono text-[10px] italic text-white/50 mt-0.5">{SPECIES[activeSpecies].scientific}</p>
+                      <p className="font-mono text-[10px] italic text-white/70 mt-0.5">{SPECIES[activeSpecies].scientific}</p>
                     </div>
                   </motion.div>
                 </AnimatePresence>
@@ -544,13 +544,13 @@ export default function FishFarmingPage() {
           <Container>
             <div className="grid lg:grid-cols-2 gap-12 items-end mb-14">
               <motion.div {...FADE_UP}>
-                <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted mb-4">Technology</p>
+                <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-brand-border mb-4">Technology</p>
                 <h2 className="font-serif font-bold text-white leading-tight"
                   style={{ fontSize: "clamp(1.9rem, 3vw, 2.8rem)" }}>
                   Systems That Keep<br />Every Fish Thriving
                 </h2>
               </motion.div>
-              <motion.p {...FADE_UP} className="font-sans text-sm text-white/50 leading-relaxed max-w-md lg:ml-auto">
+              <motion.p {...FADE_UP} className="font-sans text-sm text-white/70 leading-relaxed max-w-md lg:ml-auto">
                 From sensor-driven water management to AI-powered yield forecasting — Kuyash uses precision aquaculture technology to deliver consistent, traceable fish at scale.
               </motion.p>
             </div>
@@ -571,13 +571,13 @@ export default function FishFarmingPage() {
                         <Icon className="w-5 h-5 text-brand group-hover:text-white transition-colors" />
                       </div>
                       {tech.metrics && (
-                        <span className="font-mono text-[9px] uppercase tracking-[0.15em] text-brand border border-brand-border rounded-full px-3 py-1">
+                        <span className="font-mono text-[9px] uppercase tracking-[0.15em] text-brand-border border border-brand-border rounded-full px-3 py-1">
                           {tech.metrics}
                         </span>
                       )}
                     </div>
                     <h3 className="font-serif font-bold text-white text-lg mb-2">{tech.title}</h3>
-                    <p className="font-sans text-sm text-white/50 leading-relaxed">{tech.description}</p>
+                    <p className="font-sans text-sm text-white/70 leading-relaxed">{tech.description}</p>
                   </motion.div>
                 );
               })}
@@ -730,7 +730,7 @@ export default function FishFarmingPage() {
                     Fresh Fish.<br />
                     Direct From Our Farm.
                   </h2>
-                  <p className="font-sans text-white/50 text-sm leading-relaxed max-w-lg mb-10">
+                  <p className="font-sans text-white/70 text-sm leading-relaxed max-w-lg mb-10">
                     Whether you are a household buyer, a restaurant sourcing weekly supply, or a food processor looking for consistent bulk volumes — our team is ready to discuss your needs. Farm-to-table delivery across our service areas.
                   </p>
                   <div className="flex flex-col sm:flex-row gap-3">
@@ -755,19 +755,19 @@ export default function FishFarmingPage() {
                   <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-muted mb-5">Contact</p>
                   <div className="space-y-4">
                     <div>
-                      <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-white/35 mb-0.5">Phone</p>
+                      <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-white/70 mb-0.5">Phone</p>
                       <p className="font-sans text-sm font-semibold text-white">+234 902 899 1521</p>
                     </div>
                     <div>
-                      <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-white/35 mb-0.5">Email</p>
+                      <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-white/70 mb-0.5">Email</p>
                       <p className="font-sans text-sm font-semibold text-white">kuyashfarmltd@gmail.com</p>
                     </div>
                     <div>
-                      <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-white/35 mb-0.5">Location</p>
+                      <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-white/70 mb-0.5">Location</p>
                       <p className="font-sans text-sm font-semibold text-white">Nasarawa State, Nigeria</p>
                     </div>
                     <div>
-                      <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-white/35 mb-0.5">Response</p>
+                      <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-white/70 mb-0.5">Response</p>
                       <p className="font-sans text-sm font-semibold text-white">Within 24 hours</p>
                     </div>
                   </div>

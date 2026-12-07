@@ -54,7 +54,7 @@ export function VisitFarm() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.55, delay: 0.15 }}
-            className="text-white/55 font-sans text-sm leading-relaxed mb-10 max-w-sm"
+            className="text-white/70 font-sans text-sm leading-relaxed mb-10 max-w-sm"
           >
             We would love to welcome you to our farm, share our story and explore how we can grow together.
           </motion.p>

@@ -136,8 +136,8 @@ function UpcomingClassCard({ registration, isNext }: { registration: Registratio
           </div>
           <h3 className="font-serif font-bold text-gray-900 text-sm leading-tight mb-3">{registration.class_title}</h3>
           <div className="grid gap-1.5 text-[11px] text-gray-500 font-sans sm:grid-cols-2">
-            <span className="flex items-center gap-1.5"><CalendarDays className="w-3 h-3 shrink-0 text-gray-400" />{fmtDate(registration.scheduled_date)}</span>
-            <span className="flex items-center gap-1.5"><CreditCard className="w-3 h-3 shrink-0 text-gray-400" />{formatPrice(registration.price)}</span>
+            <span className="flex items-center gap-1.5"><CalendarDays className="w-3 h-3 shrink-0 text-gray-500" />{fmtDate(registration.scheduled_date)}</span>
+            <span className="flex items-center gap-1.5"><CreditCard className="w-3 h-3 shrink-0 text-gray-500" />{formatPrice(registration.price)}</span>
           </div>
         </div>
         <Link
@@ -194,7 +194,7 @@ export function DashboardClient() {
     return (
       <main className="min-h-screen bg-cream pb-24 pt-28">
         <div className="mx-auto max-w-md px-4 text-center">
-          <GraduationCap className="mx-auto mb-4 h-12 w-12 text-gray-300" />
+          <GraduationCap className="mx-auto mb-4 h-12 w-12 text-gray-500" />
           <h1 className="mb-3 font-serif text-2xl font-bold text-dark">Sign in to see your dashboard</h1>
           <p className="mb-6 text-gray-600">
             Your classes, registrations and payments follow your account.
@@ -266,7 +266,7 @@ export function DashboardClient() {
                   <div className="w-9 h-9 rounded-xl bg-brand-bg border border-brand-border flex items-center justify-center">
                     <Icon className="w-4 h-4 text-brand" />
                   </div>
-                  <ChevronRight className="w-4 h-4 text-gray-300 group-hover:text-brand transition-colors" />
+                  <ChevronRight className="w-4 h-4 text-gray-500 group-hover:text-brand transition-colors" />
                 </div>
                 <p className="font-serif text-3xl font-bold text-gray-900">{card.value}</p>
                 <p className="text-xs font-semibold text-gray-600 mt-0.5">{card.label}</p>

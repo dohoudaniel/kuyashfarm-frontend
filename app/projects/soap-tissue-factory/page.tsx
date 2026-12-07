@@ -379,14 +379,14 @@ export default function SoapTissueFactoryPage() {
               {...fadeUp()}
               className="flex flex-col justify-center px-8 md:px-14 lg:px-16 py-16"
             >
-              <p className="text-[9px] font-mono uppercase tracking-[0.28em] mb-4 text-muted">Let&apos;s Connect</p>
+              <p className="text-[9px] font-mono uppercase tracking-[0.28em] mb-4 text-brand-border">Let&apos;s Connect</p>
               <h2
                 className="font-serif font-bold text-white leading-[1.04] mb-5"
                 style={{ fontSize: "clamp(1.8rem, 3.2vw, 2.8rem)" }}
               >
                 Let&apos;s put quality essentials<br />within reach.
               </h2>
-              <p className="font-sans text-white/55 text-sm leading-relaxed mb-9 max-w-sm">
+              <p className="font-sans text-white/70 text-sm leading-relaxed mb-9 max-w-sm">
                 We work with distributors, retailers and institutional buyers to make everyday essentials more accessible across Nigeria.
               </p>
               <a

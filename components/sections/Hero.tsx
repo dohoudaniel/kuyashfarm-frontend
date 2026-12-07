@@ -216,7 +216,7 @@ export function Hero() {
                 <span className="font-serif text-lg font-bold text-white leading-none">
                   {stat.value}
                 </span>
-                <span className="text-[9px] font-mono uppercase tracking-[0.15em] text-white/40 mt-0.5">
+                <span className="text-[9px] font-mono uppercase tracking-[0.15em] text-white/70 mt-0.5">
                   {stat.label}
                 </span>
               </div>
@@ -269,7 +269,7 @@ export function Hero() {
             <span className="font-serif text-2xl font-bold text-white leading-none">
               {stat.value}
             </span>
-            <span className="text-[10px] font-mono uppercase tracking-[0.15em] text-white/40 mt-1">
+            <span className="text-[10px] font-mono uppercase tracking-[0.15em] text-white/70 mt-1">
               {stat.label}
             </span>
           </div>
@@ -279,7 +279,7 @@ export function Hero() {
       {/* ── Scroll cue — bottom right ── */}
       <div className="absolute bottom-10 right-6 md:right-16 z-10 flex flex-col items-center gap-2">
         <div className="w-px h-10 bg-linear-to-b from-transparent to-white/30" />
-        <span className="text-white/30 text-[10px] tracking-[0.2em] uppercase font-mono">
+        <span className="text-white/70 text-[10px] tracking-[0.2em] uppercase font-mono">
           Scroll
         </span>
       </div>

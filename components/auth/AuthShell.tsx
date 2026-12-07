@@ -118,7 +118,7 @@ export function AuthShell({ eyebrow, headline, highlight, points, children }: Au
               </ul>
             </div>
 
-            <p className="relative z-10 text-xs text-white/40">
+            <p className="relative z-10 text-xs text-white/70">
               A working 40-acre farm in Nigeria — produce, wholesale supply and the academy.
             </p>
           </aside>
@@ -190,7 +190,7 @@ export function AuthField({
       </div>
       <div className="relative">
         {Icon && (
-          <Icon className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
+          <Icon className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-500" />
         )}
         <input
           id={id}

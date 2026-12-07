@@ -52,7 +52,7 @@ export function AcademyHero() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2, ease: EASE }}
-            className="mt-6 text-white/55 leading-relaxed font-sans max-w-md"
+            className="mt-6 text-white/70 leading-relaxed font-sans max-w-md"
             style={{ fontSize: "clamp(0.9rem, 1.2vw, 1.1rem)" }}
           >
             Practical agricultural education on a real 40-acre working farm in Nasarawa State — from crop production and agribusiness to fisheries and livestock management.
@@ -95,7 +95,7 @@ export function AcademyHero() {
                   </div>
                   <div>
                     <p className="text-white text-xs font-semibold leading-tight">{card.label}</p>
-                    <p className="text-white/40 text-[10px] mt-0.5">{card.sub}</p>
+                    <p className="text-white/70 text-[10px] mt-0.5">{card.sub}</p>
                   </div>
                 </motion.div>
               );
@@ -130,7 +130,7 @@ export function AcademyHero() {
             className="absolute top-10 right-6 z-10 bg-gold rounded-2xl px-5 py-4 shadow-xl"
           >
             <p className="font-serif text-dark2 text-2xl font-bold leading-none">40 acres</p>
-            <p className="text-dark2/60 text-xs mt-0.5 font-sans">Working farm campus</p>
+            <p className="text-dark2 text-xs mt-0.5 font-sans">Working farm campus</p>
           </motion.div>
 
           {/* Enrollment badge — brand colours only */}
@@ -152,7 +152,7 @@ export function AcademyHero() {
       {/* Scroll cue */}
       <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2">
         <div className="w-px h-10 bg-linear-to-b from-transparent to-white/20" />
-        <span className="text-white/25 text-[10px] tracking-widest uppercase font-mono">Scroll</span>
+        <span className="text-white/70 text-[10px] tracking-widest uppercase font-mono">Scroll</span>
       </div>
     </section>
   );

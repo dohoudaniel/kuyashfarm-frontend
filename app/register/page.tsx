@@ -256,7 +256,7 @@ export default function RegisterPage() {
           onBlur={() => handleBlur("phone")}
           error={fieldErrors.phone}
           placeholder="e.g. 08039876543"
-          action={<span className="text-xs text-gray-400">Optional</span>}
+          action={<span className="text-xs text-gray-500">Optional</span>}
         />
 
         <AuthField

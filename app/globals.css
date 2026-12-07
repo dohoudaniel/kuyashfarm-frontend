@@ -50,13 +50,13 @@
   --dark:         #080f0a;
   --dark2:        #1a3d2b;
   --border:       #e8ede9;
-  --muted:        #4a7a5a;
+  --muted:        #467556;
   --gold:         #e8d5a3;
   --gold-hover:   #dfc98a;
   --brand-bg:     #eef5f1;
   --brand-border: #c6dece;
   --body:         #55635a;
-  --subtle:       #7a8c82;
+  --subtle:       #5f7268;
 }
 
 @theme inline {

@@ -110,7 +110,7 @@ export function FiveSides() {
                     <h3 className="font-serif font-bold text-dark text-base mb-2 group-hover:text-brand transition-colors duration-200">
                       {op.label}
                     </h3>
-                    <p className="text-xs text-gray-400 font-sans leading-relaxed flex-1">
+                    <p className="text-xs text-gray-500 font-sans leading-relaxed flex-1">
                       {op.description}
                     </p>
                     <div className="flex items-center gap-1 mt-4 text-brand text-xs font-semibold group-hover:gap-2 transition-all duration-200">

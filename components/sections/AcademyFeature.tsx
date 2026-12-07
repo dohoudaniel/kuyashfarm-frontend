@@ -38,10 +38,10 @@ export function AcademyFeature() {
               style={{ fontSize: "clamp(1.8rem, 3vw, 2.8rem)" }}
             >
               Learn to farm.<br />
-              <span className="text-muted">Build a business.</span>
+              <span className="text-brand-border">Build a business.</span>
             </h2>
 
-            <p className="font-sans text-sm text-white/50 leading-relaxed mb-8 max-w-md">
+            <p className="font-sans text-sm text-white/70 leading-relaxed mb-8 max-w-md">
               The Kuyash Academy trains the next generation of Nigerian farmers and agribusiness leaders — with hands-on programmes, real land and nationally recognised certification.
             </p>
 
@@ -58,7 +58,7 @@ export function AcademyFeature() {
                     <span className="font-serif font-bold text-white text-sm leading-none">
                       {stat.value}
                     </span>
-                    <span className="text-[10px] font-sans text-white/40 uppercase tracking-[0.12em]">
+                    <span className="text-[10px] font-sans text-white/70 uppercase tracking-[0.12em]">
                       {stat.label}
                     </span>
                   </div>
@@ -113,7 +113,7 @@ export function AcademyFeature() {
               <p className="font-serif font-bold text-white text-sm leading-snug mb-1">
                 Next intake open
               </p>
-              <p className="font-sans text-[11px] text-white/55 leading-relaxed">
+              <p className="font-sans text-[11px] text-white/70 leading-relaxed">
                 Applications reviewed within 48 hours.
               </p>
               <Link

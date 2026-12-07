@@ -86,7 +86,7 @@ function CropCard({
         >
           {crop.name}
         </p>
-        <p className="text-[9px] font-sans text-gray-400 mt-0.5 line-clamp-1 leading-snug">
+        <p className="text-[9px] font-sans text-gray-600 mt-0.5 line-clamp-1 leading-snug">
           {crop.tagline}
         </p>
       </div>
@@ -295,7 +295,7 @@ export default function CropProductionPage() {
                 {CROP_STATS.map((s, i) => (
                   <div key={i} className="flex items-baseline gap-1.5">
                     <span className="font-serif font-bold text-white text-sm">{s.value}</span>
-                    <span className="font-mono text-[9px] uppercase tracking-[0.15em] text-white/35">{s.label}</span>
+                    <span className="font-mono text-[9px] uppercase tracking-[0.15em] text-white/70">{s.label}</span>
                   </div>
                 ))}
               </div>
@@ -322,7 +322,7 @@ export default function CropProductionPage() {
                   <p className="font-sans text-sm font-semibold text-white/70 mb-1">
                     {stat.label}
                   </p>
-                  <p className="font-sans text-xs text-white/35 leading-relaxed">
+                  <p className="font-sans text-xs text-white/70 leading-relaxed">
                     {stat.description}
                   </p>
                 </motion.div>
@@ -388,7 +388,7 @@ export default function CropProductionPage() {
                           >
                             {item.title}
                           </span>
-                          <span className="font-mono text-[9px] text-gray-300 tracking-widest">{item.num}</span>
+                          <span className="font-mono text-[9px] text-gray-500 tracking-widest">{item.num}</span>
                         </div>
                         <p className="font-sans text-xs text-gray-500 leading-relaxed">{item.body}</p>
                       </div>
@@ -419,17 +419,17 @@ export default function CropProductionPage() {
                   <div className="absolute bottom-5 left-5 right-5">
                     <div className="bg-dark/80 backdrop-blur-md border border-white/10 rounded-xl p-4 flex items-center justify-between">
                       <div>
-                        <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-white/40 mb-1">Total area under cultivation</p>
+                        <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-white/70 mb-1">Total area under cultivation</p>
                         <p className="font-serif font-bold text-white text-2xl leading-none">56 ha</p>
                       </div>
                       <div className="h-10 w-px bg-white/10" />
                       <div>
-                        <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-white/40 mb-1">Active crop varieties</p>
+                        <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-white/70 mb-1">Active crop varieties</p>
                         <p className="font-serif font-bold text-white text-2xl leading-none">10</p>
                       </div>
                       <div className="h-10 w-px bg-white/10" />
                       <div>
-                        <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-white/40 mb-1">Harvest to door</p>
+                        <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-white/70 mb-1">Harvest to door</p>
                         <p className="font-serif font-bold text-white text-2xl leading-none">24h</p>
                       </div>
                     </div>
@@ -517,9 +517,9 @@ export default function CropProductionPage() {
         <section className="bg-dark2 py-24 border-b border-dark/40">
           <Container>
             <motion.div className="mb-14" {...fadeUp()}>
-              <SectionLabel className="text-muted">Seed to Harvest</SectionLabel>
+              <SectionLabel className="text-brand-border">Seed to Harvest</SectionLabel>
               <Heading className="text-white">How We Grow</Heading>
-              <p className="font-sans text-sm text-white/50 leading-relaxed mt-4 max-w-xl">
+              <p className="font-sans text-sm text-white/70 leading-relaxed mt-4 max-w-xl">
                 Six repeatable stages underpin every crop we produce — from the soil audit that opens each season to the packhouse dispatch that closes it.
               </p>
             </motion.div>
@@ -540,7 +540,7 @@ export default function CropProductionPage() {
                       <div className="w-10 h-10 rounded-xl bg-brand/20 border border-brand/30 group-hover:bg-brand group-hover:border-brand flex items-center justify-center transition-colors duration-200">
                         <Icon className="w-5 h-5 text-muted group-hover:text-white transition-colors duration-200" />
                       </div>
-                      <span className="text-[9px] font-mono text-white/30 tracking-[0.15em]">
+                      <span className="text-[9px] font-mono text-white/70 tracking-[0.15em]">
                         {step.phase}
                       </span>
                     </div>
@@ -549,13 +549,13 @@ export default function CropProductionPage() {
                       <h3 className="font-serif font-bold text-white text-base mb-1">
                         {step.title}
                       </h3>
-                      <p className="font-sans text-sm text-white/50 leading-relaxed">
+                      <p className="font-sans text-sm text-white/70 leading-relaxed">
                         {step.description}
                       </p>
                     </div>
 
                     <div className="shrink-0 hidden sm:block text-right">
-                      <p className="text-[9px] font-mono uppercase tracking-[0.15em] text-white/30 mb-0.5">
+                      <p className="text-[9px] font-mono uppercase tracking-[0.15em] text-white/70 mb-0.5">
                         Duration
                       </p>
                       <p className="font-sans text-xs font-semibold text-white/70 whitespace-nowrap">
@@ -678,7 +678,7 @@ export default function CropProductionPage() {
                         <p className="font-sans text-xs font-semibold text-dark mb-0.5">
                           {item.label}
                         </p>
-                        <p className="font-sans text-[11px] text-gray-400 leading-snug">
+                        <p className="font-sans text-[11px] text-gray-500 leading-snug">
                           {item.note}
                         </p>
                       </motion.div>
@@ -696,7 +696,7 @@ export default function CropProductionPage() {
                       <p className="font-serif font-bold text-white text-sm mb-2">
                         The Integrated Cycle
                       </p>
-                      <p className="font-sans text-xs text-white/50 leading-relaxed">
+                      <p className="font-sans text-xs text-white/70 leading-relaxed">
                         Crop residues feed our livestock. Livestock manure composts back into vegetable beds. Cassava peels become animal feed. Nothing leaves the system as waste — an integrated loop that cuts input costs and builds soil year on year.
                       </p>
                     </div>
@@ -749,7 +749,7 @@ export default function CropProductionPage() {
                         <p className="font-serif font-bold text-white text-sm leading-tight">
                           {crop.name}
                         </p>
-                        <p className="font-mono text-[9px] text-white/55 uppercase tracking-[0.15em]">
+                        <p className="font-mono text-[9px] text-white/70 uppercase tracking-[0.15em]">
                           {CATEGORY_LABELS[crop.category]}
                         </p>
                       </div>
@@ -782,9 +782,9 @@ export default function CropProductionPage() {
                     style={{ fontSize: "clamp(2rem, 4vw, 3.4rem)" }}
                   >
                     Fresh from the Field<br />
-                    <span className="text-white/50">to Your Door</span>
+                    <span className="text-white/70">to Your Door</span>
                   </h2>
-                  <p className="font-sans text-white/50 text-sm leading-relaxed max-w-md mb-10">
+                  <p className="font-sans text-white/70 text-sm leading-relaxed max-w-md mb-10">
                     Order directly from the farm — grains, vegetables and fruits harvested to order and cold-chain delivered across Nigeria within 24 hours.
                   </p>
                   <div className="flex flex-col sm:flex-row items-start gap-3">

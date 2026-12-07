@@ -264,7 +264,7 @@ export default function ContactPage() {
                               <input
                                 id="contact-name" type="text" name="name" value={form.name}
                                 onChange={handleChange} required placeholder="Your name"
-                                className="w-full rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 font-sans text-sm text-gray-900 placeholder:text-gray-400 outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/10"
+                                className="w-full rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 font-sans text-sm text-gray-900 placeholder:text-gray-500 outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/10"
                               />
                             </div>
                             <div>
@@ -274,7 +274,7 @@ export default function ContactPage() {
                               <input
                                 id="contact-email" type="email" name="email" value={form.email}
                                 onChange={handleChange} required placeholder="you@example.com"
-                                className="w-full rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 font-sans text-sm text-gray-900 placeholder:text-gray-400 outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/10"
+                                className="w-full rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 font-sans text-sm text-gray-900 placeholder:text-gray-500 outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/10"
                               />
                             </div>
                           </div>
@@ -288,12 +288,12 @@ export default function ContactPage() {
                                 id="contact-subject" name="subject" value={form.subject}
                                 onChange={handleChange} required
                                 className="w-full appearance-none rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 font-sans text-sm outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/10"
-                                style={{ color: form.subject ? "#111827" : "#9ca3af" }}
+                                style={{ color: form.subject ? "#111827" : "#4a5565" }}
                               >
                                 <option value="" disabled>Select a topic</option>
                                 {TOPICS.map(t => <option key={t} value={t} style={{ color: "#111827" }}>{t}</option>)}
                               </select>
-                              <svg className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                              <svg className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" />
                               </svg>
                             </div>
@@ -307,7 +307,7 @@ export default function ContactPage() {
                               id="contact-message" name="message" value={form.message}
                               onChange={handleChange} required rows={6}
                               placeholder="How can we help you?"
-                              className="w-full rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 font-sans text-sm text-gray-900 placeholder:text-gray-400 outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/10 resize-none"
+                              className="w-full rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 font-sans text-sm text-gray-900 placeholder:text-gray-500 outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/10 resize-none"
                             />
                           </div>
 

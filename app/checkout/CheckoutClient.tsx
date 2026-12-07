@@ -472,21 +472,23 @@ export default function CheckoutClient() {
                         <dt className="text-gray-600">Subtotal</dt>
                         <dd className="font-semibold">{formatPrice(quote.subtotal)}</dd>
                       </div>
-                      <div className="flex justify-between">
+                      <div className="flex flex-wrap justify-between gap-y-3">
                         <dt className="text-gray-600">Delivery</dt>
                         <dd className="font-semibold">
                           {Number(quote.shipping_total) === 0 ? (
-                            <span className="text-green-600">FREE</span>
+                            <span className="text-green-700">FREE</span>
                           ) : (
                             formatPrice(quote.shipping_total)
                           )}
                         </dd>
+                        {/* A <dl> may hold only dt/dd groups, so the hint is a
+                            second description of the delivery line. */}
+                        {Number(quote.amount_to_free_shipping) > 0 && (
+                          <dd className="w-full text-xs text-amber-700">
+                            Add {formatPrice(quote.amount_to_free_shipping)} more for free delivery.
+                          </dd>
+                        )}
                       </div>
-                      {Number(quote.amount_to_free_shipping) > 0 && (
-                        <p className="text-xs text-amber-600">
-                          Add {formatPrice(quote.amount_to_free_shipping)} more for free delivery.
-                        </p>
-                      )}
                       <div className="flex justify-between">
                         <dt className="text-gray-600">
                           VAT ({(Number(quote.tax_rate) * 100).toFixed(1)}%)
@@ -497,7 +499,7 @@ export default function CheckoutClient() {
 
                     <div className="mb-6 flex items-center justify-between pt-4">
                       <span className="text-lg font-bold text-gray-900">Total</span>
-                      <span className="text-2xl font-bold text-green-600">
+                      <span className="text-2xl font-bold text-green-700">
                         {formatPrice(quote.grand_total)}
                       </span>
                     </div>

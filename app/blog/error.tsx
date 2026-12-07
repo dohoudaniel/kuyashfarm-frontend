@@ -27,7 +27,7 @@ export default function BlogError({
         <h2 className="font-serif text-2xl font-bold text-gray-900 mb-3">
           Couldn&apos;t load the blog
         </h2>
-        <p className="text-sm text-gray-400 font-sans leading-relaxed mb-8">
+        <p className="text-sm text-gray-500 font-sans leading-relaxed mb-8">
           Something went wrong while loading the articles. Please try again.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">

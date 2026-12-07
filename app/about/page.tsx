@@ -144,7 +144,7 @@ export default function AboutPage() {
               </motion.div>
 
               {/* bottom tagline */}
-              <p className="mt-10 font-serif text-xs italic text-muted/70">
+              <p className="mt-10 font-serif text-xs italic text-muted">
                 Healthy Farms. Stronger Communities.
               </p>
             </div>
@@ -168,7 +168,7 @@ export default function AboutPage() {
               <div className="absolute inset-0 bg-linear-to-r from-cream/60 via-transparent to-transparent lg:from-cream/30" />
               {/* editorial caption bottom-right */}
               <div className="absolute bottom-6 right-6 z-10">
-                <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-white/50 bg-dark/40 backdrop-blur-sm px-3 py-1.5 rounded-full">
+                <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-white/70 bg-dark/40 backdrop-blur-sm px-3 py-1.5 rounded-full">
                   Uke Karu · Nasarawa State
                 </span>
               </div>
@@ -457,7 +457,7 @@ export default function AboutPage() {
 
                 {/* left */}
                 <motion.div {...fadeUp()}>
-                  <p className="text-[10px] font-mono uppercase tracking-[0.25em] mb-4 text-white/50">Our Impact</p>
+                  <p className="text-[10px] font-mono uppercase tracking-[0.25em] mb-4 text-white/70">Our Impact</p>
                   <h2
                     className="font-serif font-bold text-white leading-[1.04] mb-5"
                     style={{ fontSize: "clamp(2rem, 4vw, 3.4rem)" }}
@@ -490,7 +490,7 @@ export default function AboutPage() {
                         </div>
                         <div>
                           <p className="font-serif font-semibold text-white text-sm mb-0.5">{item.label}</p>
-                          <p className="font-sans text-white/50 text-xs leading-relaxed">{item.sub}</p>
+                          <p className="font-sans text-white/70 text-xs leading-relaxed">{item.sub}</p>
                         </div>
                       </motion.div>
                     );
@@ -508,7 +508,7 @@ export default function AboutPage() {
 
               {/* left */}
               <motion.div {...fadeUp()}>
-                <p className="text-[10px] font-mono uppercase tracking-[0.25em] mb-4 text-white/40">
+                <p className="text-[10px] font-mono uppercase tracking-[0.25em] mb-4 text-white/70">
                   Let&apos;s Grow Together
                 </p>
                 <h2
@@ -518,7 +518,7 @@ export default function AboutPage() {
                   Partner with us for a<br />
                   <span className="text-gold">stronger food future.</span>
                 </h2>
-                <p className="font-sans text-white/55 text-sm leading-relaxed mb-8 max-w-md">
+                <p className="font-sans text-white/70 text-sm leading-relaxed mb-8 max-w-md">
                   Explore our products, discuss partnership opportunities or learn more about our agricultural training programs.
                 </p>
                 <div className="flex flex-wrap gap-3">
@@ -547,10 +547,10 @@ export default function AboutPage() {
                   </div>
                   <div>
                     <p className="font-serif font-bold text-white text-lg tracking-tight">Kuyash</p>
-                    <p className="font-sans text-white/40 text-[10px] uppercase tracking-[0.15em]">Integrated Farm Ltd</p>
+                    <p className="font-sans text-white/70 text-[10px] uppercase tracking-[0.15em]">Integrated Farm Ltd</p>
                   </div>
                 </div>
-                <p className="font-serif text-sm italic text-white/30">Good Food. Greater Impact.</p>
+                <p className="font-serif text-sm italic text-white/70">Good Food. Greater Impact.</p>
               </motion.div>
             </div>
           </Container>

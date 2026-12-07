@@ -69,7 +69,7 @@ export default function GroundnutOilPage() {
           {/* left-side vertical label */}
           <div className="absolute left-6 top-1/2 -translate-y-1/2 hidden lg:flex flex-col items-center gap-3">
             <div className="w-px h-16 bg-white/20" />
-            <p className="font-mono text-[9px] uppercase tracking-[0.3em] text-white/40 [writing-mode:vertical-rl] rotate-180">
+            <p className="font-mono text-[9px] uppercase tracking-[0.3em] text-white/70 [writing-mode:vertical-rl] rotate-180">
               Kuyash · Nasarawa State
             </p>
             <div className="w-px h-16 bg-white/20" />
@@ -82,7 +82,7 @@ export default function GroundnutOilPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.7, ease: EASE }}
               >
-                <SectionLabel className="text-white/50 border-white/15">Cold-Press Production</SectionLabel>
+                <SectionLabel className="text-white/70 border-white/15">Cold-Press Production</SectionLabel>
                 <h1
                   className="mt-5 mb-6 font-serif font-bold text-white leading-[1.03]"
                   style={{ fontSize: "clamp(3rem, 6vw, 5rem)" }}
@@ -121,7 +121,7 @@ export default function GroundnutOilPage() {
             >
               {SPECS.map((s) => (
                 <div key={s.label} className="bg-white/5 backdrop-blur-sm px-4 py-4">
-                  <p className="font-mono text-[9px] uppercase tracking-widest text-white/35 mb-1">{s.label}</p>
+                  <p className="font-mono text-[9px] uppercase tracking-widest text-white/70 mb-1">{s.label}</p>
                   <p className="font-sans text-sm font-semibold text-white">{s.value}</p>
                 </div>
               ))}
@@ -301,11 +301,11 @@ export default function GroundnutOilPage() {
               <div className="lg:sticky lg:top-24">
                 <motion.div {...fadeUp(0.1)}>
                   <div className="rounded-2xl bg-dark2 border border-white/5 p-8 mb-5">
-                    <p className="font-mono text-[9px] uppercase tracking-widest text-white/40 mb-3">For Buyers</p>
+                    <p className="font-mono text-[9px] uppercase tracking-widest text-white/70 mb-3">For Buyers</p>
                     <p className="font-serif font-bold text-white text-lg mb-3 leading-snug">
                       Need a Certificate of Analysis?
                     </p>
-                    <p className="font-sans text-white/55 text-sm leading-relaxed mb-6">
+                    <p className="font-sans text-white/70 text-sm leading-relaxed mb-6">
                       We provide batch test reports for all commercial orders on request. Contact us with your order reference.
                     </p>
                     <Button href="/contact" variant="gold" size="sm" className="w-full justify-center">
@@ -347,7 +347,7 @@ export default function GroundnutOilPage() {
           <Container className="relative">
             <div className="max-w-2xl">
               <motion.div {...fadeUp(0)}>
-                <SectionLabel className="text-white/50 border-white/15">Wholesale & Partnership</SectionLabel>
+                <SectionLabel className="text-white/70 border-white/15">Wholesale & Partnership</SectionLabel>
                 <h2
                   className="mt-5 mb-5 font-serif font-bold text-white leading-[1.04]"
                   style={{ fontSize: "clamp(2.2rem, 4vw, 3.5rem)" }}

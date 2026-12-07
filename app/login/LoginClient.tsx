@@ -171,7 +171,7 @@ export default function LoginClient() {
                 Authentication code
               </label>
               <div className="relative">
-                <ShieldCheck className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-400" />
+                <ShieldCheck className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-500" />
                 <input
                   id="code"
                   name="code"
@@ -284,7 +284,7 @@ export default function LoginClient() {
 
           <div className="my-6 flex items-center gap-3">
             <span className="h-px flex-1 bg-edge" />
-            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-gray-400">
+            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-gray-500">
               or
             </span>
             <span className="h-px flex-1 bg-edge" />
