@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 
 import { ShowcaseLayout } from "@/components/showcase/ShowcaseLayout";
+import { canonical } from "@/lib/canonical";
 
 export const metadata: Metadata = {
+  alternates: canonical("/services/poultry"),
   title: "Poultry Farming",
   description: "Kuyash raises healthy chickens and poultry using modern, hygienic farming practices to supply fresh, quality poultry products across Nigeria.",
   openGraph: {

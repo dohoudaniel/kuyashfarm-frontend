@@ -1,8 +1,10 @@
 import { Metadata } from "next";
 
 import { ShowcaseLayout } from "@/components/showcase/ShowcaseLayout";
+import { canonical } from "@/lib/canonical";
 
 export const metadata: Metadata = {
+  alternates: canonical("/services/groundnut-oil-production"),
   title: "Groundnut Oil Production",
   description: "From farm to bottle, Kuyash Integrated Farm processes the finest groundnuts into pure, high-quality oil — naturally rich, nutritious, and trusted by families and businesses.",
   openGraph: {

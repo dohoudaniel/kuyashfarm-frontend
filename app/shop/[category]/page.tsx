@@ -18,6 +18,7 @@ import { notFound } from "next/navigation";
 import { ProductGrid } from "@/components/shop/ProductGrid";
 import { fetchCategoryPublic, fetchProductsPublic } from "@/lib/api/catalogue";
 import { ApiError } from "@/lib/api/client";
+import { canonical } from "@/lib/canonical";
 
 interface PageProps {
   params: Promise<{ category: string }>;
@@ -31,6 +32,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return {
       title: `${category.name} — Kuyash Integrated Farm`,
       description: category.description,
+      alternates: canonical(`/shop/${category.slug}`),
       openGraph: {
         title: `${category.name} — Kuyash Integrated Farm`,
         description: category.description,

@@ -9,8 +9,10 @@ import type { Metadata } from "next";
 
 import { Container } from "@/components/ui/Container";
 import { ApplicationForm } from "@/components/applications/ApplicationForm";
+import { canonical } from "@/lib/canonical";
 
 export const metadata: Metadata = {
+  alternates: canonical("/become-wholesaler"),
   title: "Apply for wholesale pricing",
   description:
     "Buy from Kuyash Integrated Farm at wholesale rates. Apply with your business details and start ordering at bulk pricing.",

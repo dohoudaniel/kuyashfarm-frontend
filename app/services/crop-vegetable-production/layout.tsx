@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 
 import { ShowcaseLayout } from "@/components/showcase/ShowcaseLayout";
+import { canonical } from "@/lib/canonical";
 
 export const metadata: Metadata = {
+  alternates: canonical("/services/crop-vegetable-production"),
   title: "Crop Production",
   description: "Kuyash grows a wide range of crops and vegetables using modern, sustainable farming practices in Nasarawa State, Nigeria.",
   openGraph: {

@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 
 import { fetchBlogCategories, fetchPosts } from "@/lib/api/blog";
 import { BlogClient } from "./BlogClient";
+import { canonical } from "@/lib/canonical";
 
 export const metadata: Metadata = {
+  alternates: canonical("/blog"),
   title: "Blog",
   description:
     "Research, practical guides and field-tested insights to help you farm better, smarter and sustainably.",

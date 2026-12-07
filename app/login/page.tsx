@@ -11,8 +11,10 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import LoginClient from "./LoginClient";
+import { canonical } from "@/lib/canonical";
 
 export const metadata: Metadata = {
+  alternates: canonical("/login"),
   title: "Sign in",
 };
 

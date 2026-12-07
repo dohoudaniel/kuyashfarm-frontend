@@ -9,6 +9,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 
 import { fetchClassesPublic, fetchClassPublic } from "@/lib/api/academy";
+import { canonical } from "@/lib/canonical";
 import { ClassDetailClient } from "./ClassDetailClient";
 
 interface PageProps {
@@ -39,6 +40,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title: { absolute: `${cls.title} — Kuyash Farm Academy` },
     description: cls.description,
+    alternates: canonical(`/academy/classes/${cls.slug}`),
     openGraph: {
       title: `${cls.title} | Kuyash Farm Academy`,
       description: cls.description,

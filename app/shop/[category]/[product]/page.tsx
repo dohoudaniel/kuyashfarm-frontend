@@ -12,6 +12,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { ProductDetailClient } from "@/components/shop/ProductDetailClient";
 import { fetchProductPublic } from "@/lib/api/catalogue";
 import { ApiError } from "@/lib/api/client";
+import { canonical } from "@/lib/canonical";
 
 interface PageProps {
   params: Promise<{ category: string; product: string }>;
@@ -24,6 +25,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return {
       title: `${product.name} — Kuyash Integrated Farm`,
       description: product.description || product.long_description.slice(0, 160),
+      // The category the API names, whatever the request said (F5).
+      alternates: canonical(`/shop/${product.category_slug}/${product.slug}`),
       openGraph: {
         title: product.name,
         description: product.description,

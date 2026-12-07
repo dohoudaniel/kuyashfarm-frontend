@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { fetchPost } from "@/lib/api/blog";
+import { canonical } from "@/lib/canonical";
 import { ArticleClient } from "./ArticleClient";
 
 /**
@@ -42,6 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: post.title,
     description: post.excerpt,
+    alternates: canonical(`/blog/${post.slug}`),
     openGraph: {
       title: post.title,
       description: post.excerpt,

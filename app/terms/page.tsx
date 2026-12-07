@@ -4,8 +4,10 @@ import { LegalPage, LegalSection } from "@/components/legal/LegalPage";
 import { storeConfig } from "@/lib/api/store-config";
 import { SITE_CONFIG } from "@/lib/constants";
 import { registrationLabel } from "@/lib/registration";
+import { canonical } from "@/lib/canonical";
 
 export const metadata: Metadata = {
+  alternates: canonical("/terms"),
   title: "Terms & Conditions",
   description:
     "The terms you agree to when ordering from Kuyash Integrated Farm or booking an academy class.",
