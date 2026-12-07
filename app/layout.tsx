@@ -13,6 +13,7 @@ import { SiteChrome } from "@/components/layout/SiteChrome";
 import { apiReachable, fetchPublic } from "@/lib/api/client";
 import type { StoreConfig } from "@/lib/api/types";
 import { ClientProviders } from "@/components/providers/ClientProviders";
+import { SITE_URL } from "@/lib/site";
 
 /**
  * Display face.
@@ -53,7 +54,6 @@ const inter = Inter({
  * fetch it from their own servers with no idea what your origin is. Next warns
  * about this at build time in a line nobody reads.
  */
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://kuyashfarm.com";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
