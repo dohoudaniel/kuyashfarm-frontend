@@ -16,6 +16,7 @@
  * Component for exactly this reason.
  */
 
+import { withFile } from "@/lib/photo-upload";
 import { apiClient } from "./client";
 import type { components } from "./schema";
 import type { AccountType, Paginated, Product, Role } from "./types";
@@ -959,12 +960,7 @@ export function updateCategory(
   const path = `/staff/catalogue/categories/${slug}/`;
   if (!image) return apiClient.patch<StaffCategory>(path, input);
 
-  const form = new FormData();
-  for (const [key, value] of Object.entries(input)) {
-    if (value !== undefined && value !== null) form.append(key, String(value));
-  }
-  form.append("image", image);
-  return apiClient.patchForm<StaffCategory>(path, form);
+  return apiClient.patchForm<StaffCategory>(path, withFile(input, "image", image));
 }
 
 export function deleteCategory(slug: string): Promise<null> {
@@ -1222,7 +1218,12 @@ export interface StaffPost {
   excerpt: string;
   body: string;
   category: string;
+  /** Legacy: an address pasted before uploads existed. Kept for older posts. */
   cover_image: string;
+  /** The uploaded cover's URL, or null (Phase 6, CMS-3). */
+  cover_photo: string | null;
+  /** What the public site shows: the upload, else the pasted address. */
+  cover_url: string | null;
   author_name: string;
   author_role: string;
   read_minutes: number;
@@ -1231,7 +1232,8 @@ export interface StaffPost {
   published_at: string | null;
 }
 
-export type PostInput = Omit<StaffPost, "id" | "slug">;
+/** The upload is a separate argument to createPost/updatePost, never a field here. */
+export type PostInput = Omit<StaffPost, "id" | "slug" | "cover_photo" | "cover_url">;
 
 /**
  * The categories, copied from `core.models.BlogCategory`.
@@ -1258,12 +1260,23 @@ export function listStaffPosts(page?: number): Promise<Paginated<StaffPost>> {
   return apiClient.get<Paginated<StaffPost>>(`/staff/blog/${suffix}`);
 }
 
-export function createPost(input: Partial<PostInput>): Promise<StaffPost> {
+/**
+ * With `cover`, the post and its photograph go as one multipart request, so a
+ * refused photograph saves nothing rather than half the post (CMS-3).
+ */
+export function createPost(input: Partial<PostInput>, cover?: File): Promise<StaffPost> {
+  if (cover) return apiClient.postForm<StaffPost>("/staff/blog/", withFile(input, "cover_photo", cover));
   return apiClient.post<StaffPost>("/staff/blog/", input);
 }
 
-export function updatePost(slug: string, input: Partial<PostInput>): Promise<StaffPost> {
-  return apiClient.patch<StaffPost>(`/staff/blog/${slug}/`, input);
+export function updatePost(
+  slug: string,
+  input: Partial<PostInput>,
+  cover?: File,
+): Promise<StaffPost> {
+  const path = `/staff/blog/${slug}/`;
+  if (cover) return apiClient.patchForm<StaffPost>(path, withFile(input, "cover_photo", cover));
+  return apiClient.patch<StaffPost>(path, input);
 }
 
 export function deletePost(slug: string): Promise<null> {
