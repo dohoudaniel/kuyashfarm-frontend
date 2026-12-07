@@ -138,7 +138,7 @@ export default function ContactPage() {
                 </h1>
 
                 <p className="mb-10 font-sans text-[15px] leading-relaxed text-gray-500 max-w-sm">
-                  Whether you have a question, want to partner with us, or just want to learn more about Kuyash Integrated Farms, we&apos;re here to help.
+                  Whether you have a question, want to partner with us, or just want to learn more about Kuyash Integrated Farm, we&apos;re here to help.
                 </p>
 
                 {/* Contact rows — from /config/, like the footer and the chat

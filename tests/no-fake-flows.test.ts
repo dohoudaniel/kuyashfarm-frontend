@@ -85,6 +85,12 @@ describe("no prototype data layer", () => {
     ).toEqual([]);
   });
 
+  it("calls the business by one name: Kuyash Integrated Farm", () => {
+    // A3 section 6 found three spellings. "Ltd" is the legal entity, so it is
+    // allowed; the plural is not a name the business uses.
+    expect(offenders(/Kuyash Integrated Farms\b/)).toEqual([]);
+  });
+
   it("uses localStorage only for opaque handles, never for business data", () => {
     // The cart session id, recently viewed slugs, and comments explaining why
     // something is *not* in localStorage. A new entry here needs a reason.
