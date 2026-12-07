@@ -7,7 +7,7 @@
  */
 
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 
 import { ProductDetailClient } from "@/components/shop/ProductDetailClient";
 import { fetchProductPublic } from "@/lib/api/catalogue";
@@ -44,6 +44,13 @@ export default async function ProductPage({ params }: PageProps) {
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) notFound();
     throw error;
+  }
+
+  // One address per product (audit F5). The category segment used to be
+  // ignored, so any slug there served an indexable copy of this page. The API
+  // says which category the product is in; anything else redirects there.
+  if (product.category_slug !== category) {
+    permanentRedirect(`/shop/${product.category_slug}/${product.slug}`);
   }
 
   return (
