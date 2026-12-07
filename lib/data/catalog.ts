@@ -16,9 +16,6 @@ export interface CatalogProgram {
   seatsLeft: number;
   totalSeats: number;
   price: number;
-  rating: number;
-  reviewCount: number;
-  enrolledCount: number;
   instructor: { name: string; initials: string; color: string };
   careerOutcomes: string[];
   industryDemand: "High" | "Very High" | "Critical";
@@ -30,7 +27,6 @@ export interface CatalogProgram {
   featured?: boolean;
   careerPaths: string[];
   learningPathway: string;
-  employmentRate: number;
   skills: string[];
 }
 
@@ -53,9 +49,6 @@ export const CATALOG_PROGRAMS: CatalogProgram[] = [
     seatsLeft: 5,
     totalSeats: 20,
     price: 150000,
-    rating: 4.9,
-    reviewCount: 87,
-    enrolledCount: 312,
     instructor: { name: "Alhaji Musa Garba", initials: "MG", color: "#2d5f3f" },
     careerOutcomes: ["Livestock Farm Manager", "Animal Husbandry Entrepreneur", "Veterinary Extension Officer"],
     industryDemand: "Very High",
@@ -67,7 +60,6 @@ export const CATALOG_PROGRAMS: CatalogProgram[] = [
     featured: true,
     careerPaths: ["Livestock Farm Manager", "Agricultural Entrepreneur"],
     learningPathway: "Livestock Mastery",
-    employmentRate: 90,
     skills: ["Feed formulation", "Disease prevention", "Housing design", "Biosecurity protocols"],
   },
   {
@@ -88,9 +80,6 @@ export const CATALOG_PROGRAMS: CatalogProgram[] = [
     seatsLeft: 14,
     totalSeats: 20,
     price: 115000,
-    rating: 4.9,
-    reviewCount: 103,
-    enrolledCount: 427,
     instructor: { name: "Mrs. Ngozi Eze", initials: "NE", color: "#2d5f3f" },
     careerOutcomes: ["Aquaculture Specialist", "Fish Farm Entrepreneur", "Fisheries Officer"],
     industryDemand: "Critical",
@@ -102,7 +91,6 @@ export const CATALOG_PROGRAMS: CatalogProgram[] = [
     featured: true,
     careerPaths: ["Aquaculture Specialist", "Agricultural Entrepreneur"],
     learningPathway: "Aquatic Farming",
-    employmentRate: 94,
     skills: ["Pond construction", "Water quality testing", "Fish nutrition", "Market integration"],
   },
   {
@@ -123,9 +111,6 @@ export const CATALOG_PROGRAMS: CatalogProgram[] = [
     seatsLeft: 8,
     totalSeats: 20,
     price: 100000,
-    rating: 4.7,
-    reviewCount: 91,
-    enrolledCount: 356,
     instructor: { name: "Dr. Chukwuemeka Obi", initials: "CO", color: "#2d5f3f" },
     careerOutcomes: ["Crop Production Manager", "Agricultural Extension Officer", "Farm Entrepreneur"],
     industryDemand: "Very High",
@@ -137,7 +122,6 @@ export const CATALOG_PROGRAMS: CatalogProgram[] = [
     featured: true,
     careerPaths: ["Agricultural Extension Officer", "Farm Operations Manager"],
     learningPathway: "Crop Excellence",
-    employmentRate: 86,
     skills: ["Soil testing", "Crop rotation", "Organic pest control", "Post-harvest handling"],
   },
 ];
@@ -173,12 +157,4 @@ export const CAREER_PATHS = [
   { id: "livestock-manager", title: "Livestock Farm Manager", programs: ["animal-husbandry"] },
   { id: "aquaculture-specialist", title: "Aquaculture Specialist", programs: ["aquaculture"] },
   { id: "extension-officer", title: "Agricultural Extension Officer", programs: ["crop"] },
-];
-
-export const CATALOG_STATS = [
-  { value: 3, suffix: "", label: "Active Programs" },
-  { value: 500, suffix: "+", label: "Graduates Trained" },
-  { value: 8, suffix: "", label: "Industry Partners" },
-  { value: 98, suffix: "%", label: "Certification Rate" },
-  { value: 90, suffix: "%", label: "Employment Rate" },
 ];

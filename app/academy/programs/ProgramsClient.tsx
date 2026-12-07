@@ -3,12 +3,12 @@
 /**
  * Interactive programme browser: filters and comparison.
  */
-import { useState, useMemo, useRef, useEffect } from "react";
+import { useState, useMemo, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
 import {
-  Search, X, ChevronRight, Star, Users, Clock, Award,
+  Search, X, ChevronRight, Clock, Award,
   Filter, TrendingUp, Zap, ArrowRight, BookOpen,
   Bird, Beef, Fish, Wheat, Building2, Cpu, Settings,
   Package, Smartphone, Leaf, Rocket, FlaskConical,
@@ -17,7 +17,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import {
-  CATALOG_PROGRAMS, LEARNING_PATHWAYS, CAREER_PATHS, CATALOG_STATS,
+  CATALOG_PROGRAMS, LEARNING_PATHWAYS, CAREER_PATHS,
   type CatalogProgram,
 } from "@/lib/data/catalog";
 import { useStoreConfig } from "@/components/contact/StoreConfigContext";
@@ -39,28 +39,6 @@ const ALL_STATUS = ["Any Status", "Open", "Closing Soon", "Coming Soon"];
 const ALL_CERT = ["Any Certification", "NABTEB", "NAFDAC", "Industry", "Organic"];
 
 /* brand tokens */
-
-/* ─── animated counter ─── */
-function Counter({ to, suffix }: { to: number; suffix: string }) {
-  const [val, setVal] = useState(0);
-  const ref = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    const obs = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      obs.disconnect();
-      const start = Date.now();
-      const tick = () => {
-        const p = Math.min((Date.now() - start) / 1800, 1);
-        setVal(Math.round((1 - Math.pow(1 - p, 3)) * to));
-        if (p < 1) requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    }, { threshold: 0.3 });
-    if (ref.current) obs.observe(ref.current);
-    return () => obs.disconnect();
-  }, [to]);
-  return <span ref={ref}>{val.toLocaleString()}{suffix}</span>;
-}
 
 /* ─── program card ─── */
 function ProgramCard({ program, index }: { program: CatalogProgram; index: number }) {
@@ -169,20 +147,6 @@ function ProgramCard({ program, index }: { program: CatalogProgram; index: numbe
               transition={{ duration: 0.9, delay: 0.15 }}
               className="h-full rounded-full bg-primary"
             />
-          </div>
-        </div>
-
-        {/* Rating + enrolled */}
-        <div className="flex items-center gap-3 mb-4 text-xs">
-          <div className="flex items-center gap-1">
-            <Star className="w-3.5 h-3.5 fill-wheat text-wheat" />
-            <span className="font-semibold text-ink">{program.rating}</span>
-            <span className="text-gray-500">({program.reviewCount})</span>
-          </div>
-          <span className="text-gray-200">·</span>
-          <div className="flex items-center gap-1 text-gray-500">
-            <Users className="w-3 h-3" />
-            <span>{program.enrolledCount.toLocaleString()} enrolled</span>
           </div>
         </div>
 
@@ -463,15 +427,7 @@ export function ProgramsClient() {
                       </div>
                       <h3 className="font-serif text-lg font-bold text-ink leading-tight mb-2">{program.title}</h3>
                       <p className="text-gray-500 text-xs leading-relaxed mb-4 line-clamp-2">{program.summary}</p>
-                      <div className="flex items-center gap-2 mb-5 text-xs text-gray-500">
-                        <Star className="w-3.5 h-3.5 fill-wheat text-wheat" />
-                        <span className="font-semibold text-ink">{program.rating}</span>
-                        <span>· {program.enrolledCount.toLocaleString()} enrolled</span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-semibold px-2 py-1 rounded-full bg-mist text-primary border border-edge">
-                          {program.employmentRate}% employed
-                        </span>
+                      <div className="flex items-center justify-end">
                         <Link href={href} className="inline-flex items-center gap-1.5 text-xs font-semibold text-white px-4 py-2 rounded-full transition-all duration-200 bg-primary hover:bg-secondary">
                           Apply <ArrowRight className="w-3 h-3" />
                         </Link>
@@ -560,23 +516,6 @@ export function ProgramsClient() {
                   </motion.button>
                 );
               })}
-            </div>
-          </section>
-        )}
-
-        {/* ── Stats strip ── */}
-        {!hasActiveFilters && (
-          <section className="bg-ink rounded-3xl py-10 px-8 md:px-12">
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6 text-center">
-              {CATALOG_STATS.map((s, i) => (
-                <motion.div key={s.label} initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }} transition={{ delay: i * 0.07 }}>
-                  <p className="font-serif text-2xl md:text-3xl font-bold text-white">
-                    <Counter to={s.value} suffix={s.suffix} />
-                  </p>
-                  <p className="text-white/60 text-xs mt-1 font-sans">{s.label}</p>
-                </motion.div>
-              ))}
             </div>
           </section>
         )}

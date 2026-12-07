@@ -54,4 +54,12 @@ describe("no invented proof", () => {
     expect(existsSync(join(ROOT, "app", "academy", "sections", "AcademyPartners.tsx"))).toBe(false);
     expect(offenders(/\bACADEMY_PARTNERS\b|Trusted partners/)).toEqual([]);
   });
+
+  it("shows no programme ratings, reviews, enrolments or employment rates (D-01)", () => {
+    // The API has no ratings or reviews (03_API_CONTRACT.md), and no cohort
+    // has run, so there is nobody to have enrolled or been employed.
+    expect(
+      offenders(/\.rating\b|\breviewCount\b|\benrolledCount\b|\bemploymentRate\b|\bCATALOG_STATS\b|% employed/),
+    ).toEqual([]);
+  });
 });
