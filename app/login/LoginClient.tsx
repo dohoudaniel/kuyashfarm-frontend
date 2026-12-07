@@ -13,6 +13,8 @@
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+
+import { safeNext } from "@/lib/safe-redirect";
 import { useAuth } from "@/lib/context/AuthContext";
 import { Mail, Lock, AlertCircle, ArrowRight, ShieldCheck } from "lucide-react";
 import { isValid, validateEmail, validateFields, type FieldErrors } from "@/lib/validation";
@@ -51,9 +53,10 @@ export default function LoginClient() {
   /**
    * Where to go afterwards. The back-office guard sends people here with
    * `?next=/admin`, and dropping it would land an administrator on the shop
-   * homepage after every sign-in.
+   * homepage after every sign-in. Only a path on this site is followed
+   * (F7): anything else would make this page an open redirect.
    */
-  const next = useSearchParams().get("next") ?? "/";
+  const next = safeNext(useSearchParams().get("next"));
 
   /**
    * Only the shape of what was typed, never anything about the account.
