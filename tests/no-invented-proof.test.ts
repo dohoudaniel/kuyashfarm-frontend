@@ -62,4 +62,13 @@ describe("no invented proof", () => {
       offenders(/\.rating\b|\breviewCount\b|\benrolledCount\b|\bemploymentRate\b|\bCATALOG_STATS\b|% employed/),
     ).toEqual([]);
   });
+
+  it("claims no trained people, graduates or alumni: no cohort has run (F2)", () => {
+    // `lib/data/academy.ts` records it: the database holds zero
+    // registrations. Farm size and staff numbers are the owner's to confirm
+    // and are not tested here.
+    expect(
+      offenders(/1,200\+|\b500\+ (graduates|farmers)|graduates across Nigeria|\d+% employment rate|label: "Trained"/),
+    ).toEqual([]);
+  });
 });

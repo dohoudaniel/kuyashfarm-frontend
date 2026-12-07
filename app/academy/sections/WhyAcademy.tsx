@@ -2,8 +2,8 @@
 
 import { motion } from "framer-motion";
 import {
-  Sprout, Users, Award, Handshake, Lightbulb, TrendingUp,
-  Cpu, Globe, Briefcase, GraduationCap, type LucideIcon,
+  Sprout, Users, Award, Lightbulb, TrendingUp,
+  Cpu, Globe, Briefcase, type LucideIcon,
 } from "lucide-react";
 import { Container } from "@/components/ui";
 
@@ -15,8 +15,6 @@ const BENEFITS: { icon: LucideIcon; title: string; description: string; accent: 
   { icon: Briefcase, title: "Business Incubation", description: "Graduate alumni get access to our agribusiness incubator and investor network.", accent: "#f97316" },
   { icon: Globe, title: "Industry Network", description: "Connections with government agencies, NGOs, and private agri-companies from day one.", accent: "#ec4899" },
   { icon: Lightbulb, title: "Real-World Projects", description: "Every student completes a farm business plan reviewed by industry professionals.", accent: "#e8d5a3" },
-  { icon: Handshake, title: "Alumni Community", description: "500+ graduates across Nigeria and counting. A lifelong peer support ecosystem.", accent: "#6b9d7a" },
-  { icon: GraduationCap, title: "Career Placement", description: "85% employment rate. Our careers team actively connects graduates with opportunities.", accent: "#4a7c59" },
   { icon: TrendingUp, title: "Entrepreneurship", description: "We don't just teach farming — we teach profitable farming and business scaling.", accent: "#2d5f3f" },
 ];
 
@@ -48,7 +46,7 @@ export function WhyAcademy() {
         </div>
 
         {/* Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {BENEFITS.map((item, i) => {
             const Icon = item.icon;
             return (

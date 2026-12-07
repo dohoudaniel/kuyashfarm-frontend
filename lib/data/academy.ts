@@ -429,7 +429,7 @@ export const ACADEMY_FAQS: FAQItem[] = [
   },
   {
     question: "What happens after I complete the program?",
-    answer: "Graduates receive a certificate of completion, access to our alumni network of 500+ farmers, job placement support through our industry partners, and priority access to our business incubation programme for graduates looking to start their own farm businesses.",
+    answer: "Graduates receive a certificate of completion, job placement support through our industry partners, and priority access to our business incubation programme for graduates looking to start their own farm businesses.",
   },
   {
     question: "How practical are the training programs?",
