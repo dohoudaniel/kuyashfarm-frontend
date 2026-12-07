@@ -13,8 +13,8 @@
  * out of five, so the model needs those columns before this can move. Until
  * then a programme created in the back office does not appear on this page.
  *
- * **Genuinely static, deliberately:** FAQs, admission steps, partner logos,
- * headline statistics. Copy with no model behind it. Editing it
+ * **Genuinely static, deliberately:** FAQs, admission steps, headline
+ * statistics. Copy with no model behind it. Editing it
  * is a code change, and a CMS for a handful of FAQs costs more than it saves —
  * none of it changes without somebody writing prose anyway. If any of it
  * starts changing weekly, that is the signal to give it a model.
@@ -408,17 +408,6 @@ export const ACADEMY_INSTRUCTORS: AcademyInstructor[] = [
     initials: "TA",
     color: "#8b5cf6",
   },
-];
-
-export const ACADEMY_PARTNERS = [
-  { name: "Federal Ministry of Agriculture", category: "Government" },
-  { name: "NABTEB", category: "Certification" },
-  { name: "IITA", category: "Research" },
-  { name: "University of Ibadan", category: "Academia" },
-  { name: "FAO Nigeria", category: "International" },
-  { name: "Lagos State ADP", category: "Government" },
-  { name: "Bank of Agriculture", category: "Finance" },
-  { name: "Olam Agri", category: "Industry" },
 ];
 
 export const ACADEMY_FAQS: FAQItem[] = [

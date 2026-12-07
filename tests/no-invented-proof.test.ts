@@ -49,4 +49,9 @@ describe("no invented proof", () => {
     // which claims nothing; her testimonial's byline does.
     expect(offenders(/\bTESTIMONIALS\b|Poultry Farmer, Ogun State|Emeka Nwachukwu|Fatima Bello/)).toEqual([]);
   });
+
+  it("lists no partners or accreditation bodies the farm has no agreement with (F2)", () => {
+    expect(existsSync(join(ROOT, "app", "academy", "sections", "AcademyPartners.tsx"))).toBe(false);
+    expect(offenders(/\bACADEMY_PARTNERS\b|Trusted partners/)).toEqual([]);
+  });
 });
