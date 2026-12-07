@@ -7,6 +7,9 @@ import { ease as EASE } from "@/lib/tokens";
 import { Container } from "@/components/ui";
 import { ApiError } from "@/lib/api/client";
 import { getContactFormToken, sendContactMessage } from "@/lib/api/contact";
+import { getStoreConfig } from "@/lib/api/cart";
+import type { StoreConfig } from "@/lib/api/types";
+import { SOCIAL_LINKS } from "@/lib/constants";
 
 const TOPICS = [
   "General Enquiry",
@@ -18,17 +21,20 @@ const TOPICS = [
   "Other",
 ];
 
-const SOCIALS = [
+const SOCIALS: { label: string; key?: keyof typeof SOCIAL_LINKS; d: string }[] = [
   {
     label: "Facebook",
+    key: "facebook",
     d: "M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z",
   },
   {
     label: "Instagram",
+    key: "instagram",
     d: "M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z",
   },
   {
     label: "YouTube",
+    key: "youtube",
     d: "M23.495 6.205a3.007 3.007 0 0 0-2.088-2.088c-1.87-.501-9.396-.501-9.396-.501s-7.507-.01-9.396.501A3.007 3.007 0 0 0 .527 6.205a31.247 31.247 0 0 0-.522 5.805 31.247 31.247 0 0 0 .522 5.783 3.007 3.007 0 0 0 2.088 2.088c1.868.502 9.396.502 9.396.502s7.506 0 9.396-.502a3.007 3.007 0 0 0 2.088-2.088 31.247 31.247 0 0 0 .5-5.783 31.247 31.247 0 0 0-.5-5.805zM9.609 15.601V8.408l6.264 3.602z",
   },
   {
@@ -37,7 +43,32 @@ const SOCIALS = [
   },
 ];
 
+/** Icons for the accounts that exist; X has no entry in SOCIAL_LINKS yet. */
+const socials = SOCIALS.flatMap(({ label, key, d }) => {
+  const href = key ? SOCIAL_LINKS[key] : undefined;
+  return href ? [{ label, d, href }] : [];
+});
+
+function contactRows(config: StoreConfig | null) {
+  if (!config) return [];
+  return [
+    {
+      icon: Phone,
+      label: "Phone",
+      value: config.support_phone,
+      href: `tel:${config.support_phone.replace(/[^+\d]/g, "")}`,
+    },
+    { icon: Mail, label: "Email", value: config.support_email, href: `mailto:${config.support_email}` },
+    { icon: MapPin, label: "Address", value: config.address, href: undefined },
+    { icon: Clock, label: "Business Hours", value: config.opening_hours, href: undefined },
+  ].filter((row) => Boolean(row.value));
+}
+
 export default function ContactPage() {
+  const [config, setConfig] = useState<StoreConfig | null>(null);
+  useEffect(() => {
+    getStoreConfig().then(setConfig, () => setConfig(null));
+  }, []);
   const [form, setForm] = useState({ name: "", email: "", subject: "", message: "", website: "" });
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState("");
@@ -110,63 +141,42 @@ export default function ContactPage() {
                   Whether you have a question, want to partner with us, or just want to learn more about Kuyash Integrated Farms, we&apos;re here to help.
                 </p>
 
-                {/* Contact rows */}
+                {/* Contact rows — from /config/, like the footer and the chat
+                    widget. This page came from DESIGN with a third copy of
+                    the phone, email, address and hours, and the email was not
+                    the store's support address. An outage shows no row rather
+                    than a stale one. */}
                 <div className="space-y-7">
-
-                  <div className="flex items-start gap-4">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-bg">
-                      <Phone className="h-5 w-5 text-brand" />
+                  {contactRows(config).map(({ icon: Icon, label, value, href }) => (
+                    <div key={label} className="flex items-start gap-4">
+                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-bg">
+                        <Icon className="h-5 w-5 text-brand" />
+                      </div>
+                      <div>
+                        <p className="mb-1 font-sans text-[15px] font-semibold text-dark">{label}</p>
+                        {href ? (
+                          <a href={href} className="block font-sans text-sm text-gray-500 hover:text-brand transition-colors">{value}</a>
+                        ) : (
+                          <p className="font-sans text-sm leading-relaxed text-gray-500">{value}</p>
+                        )}
+                      </div>
                     </div>
-                    <div>
-                      <p className="mb-1 font-sans text-[15px] font-semibold text-dark">Phone</p>
-                      <a href="tel:+2349028991521" className="block font-sans text-sm text-gray-500 hover:text-brand transition-colors">+234 902 899 1521</a>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-4">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-bg">
-                      <Mail className="h-5 w-5 text-brand" />
-                    </div>
-                    <div>
-                      <p className="mb-1 font-sans text-[15px] font-semibold text-dark">Email</p>
-                      <a href="mailto:kuyashfarmltd@gmail.com" className="block font-sans text-sm text-gray-500 hover:text-brand transition-colors">kuyashfarmltd@gmail.com</a>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-4">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-bg">
-                      <MapPin className="h-5 w-5 text-brand" />
-                    </div>
-                    <div>
-                      <p className="mb-1 font-sans text-[15px] font-semibold text-dark">Address</p>
-                      <p className="font-sans text-sm leading-relaxed text-gray-500">
-                        No. 10 New Karshi Road,<br />
-                        Opp. Setraco Yard, Zangye Village,<br />
-                        Uke Karu, Nasarawa State, Nigeria.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-4">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-bg">
-                      <Clock className="h-5 w-5 text-brand" />
-                    </div>
-                    <div>
-                      <p className="mb-1 font-sans text-[15px] font-semibold text-dark">Business Hours</p>
-                      <p className="font-sans text-sm text-gray-500">Mon – Sat: 8:00 AM – 6:00 PM</p>
-                      <p className="font-sans text-sm text-gray-500">Sunday: Closed</p>
-                    </div>
-                  </div>
+                  ))}
                 </div>
 
-                {/* Follow Us */}
+                {/* Follow Us — only accounts that exist. Every icon linked to
+                    `#`; fill in SOCIAL_LINKS and the icon appears, as in the
+                    footer. */}
+                {socials.length > 0 && (
                 <div className="mt-10 pt-8 border-t border-border">
                   <p className="mb-4 font-sans text-[15px] font-semibold text-dark">Follow Us</p>
                   <div className="flex items-center gap-3">
-                    {SOCIALS.map(({ label, d }) => (
+                    {socials.map(({ label, d, href }) => (
                       <a
                         key={label}
-                        href="#"
+                        href={href}
+                        target="_blank"
+                        rel="noopener noreferrer"
                         aria-label={label}
                         className="flex h-10 w-10 items-center justify-center rounded-full bg-dark text-white transition-all duration-200 hover:opacity-70"
                       >
@@ -177,6 +187,7 @@ export default function ContactPage() {
                     ))}
                   </div>
                 </div>
+                )}
               </motion.div>
 
               {/* ── RIGHT: form card ── */}
