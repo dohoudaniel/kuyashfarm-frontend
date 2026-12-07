@@ -19,6 +19,7 @@
 import { withFile } from "@/lib/photo-upload";
 import { apiClient } from "./client";
 import type { components } from "./schema";
+import type { ShowcaseKind } from "./showcase";
 import type { AccountType, Paginated, Product, Role } from "./types";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1327,6 +1328,68 @@ export function deletePost(slug: string): Promise<null> {
   return apiClient.delete<null>(`/staff/blog/${slug}/`);
 }
 
+// ── Distributor tiers and states (Phase 6, CMS-5) ───────────────────────────
+// Staff may read; only an administrator may write. Anything applications use
+// cannot be deleted, only deactivated; a state a shipping rule names cannot be
+// renamed or deleted. The server refuses with a message saying which.
+
+export interface StaffTier {
+  id: string;
+  code: string;
+  name: string;
+  description: string;
+  min_states: number;
+  /** Null means no upper limit. */
+  max_states: number | null;
+  is_active: boolean;
+  application_count: number;
+}
+
+export type TierInput = Partial<Omit<StaffTier, "id" | "application_count">>;
+
+export function listDistributorTiers(): Promise<StaffTier[]> {
+  return apiClient.get<StaffTier[]>("/staff/tiers/");
+}
+
+export function createDistributorTier(input: TierInput): Promise<StaffTier> {
+  return apiClient.post<StaffTier>("/staff/tiers/", input);
+}
+
+export function updateDistributorTier(id: string, input: TierInput): Promise<StaffTier> {
+  return apiClient.patch<StaffTier>(`/staff/tiers/${id}/`, input);
+}
+
+export function deleteDistributorTier(id: string): Promise<null> {
+  return apiClient.delete<null>(`/staff/tiers/${id}/`);
+}
+
+export interface StaffState {
+  id: string;
+  name: string;
+  code: string;
+  zone: string;
+  is_active: boolean;
+  application_count: number;
+}
+
+export type StateInput = Partial<Omit<StaffState, "id" | "application_count">>;
+
+export function listStaffStates(): Promise<StaffState[]> {
+  return apiClient.get<StaffState[]>("/staff/states/");
+}
+
+export function createState(input: StateInput): Promise<StaffState> {
+  return apiClient.post<StaffState>("/staff/states/", input);
+}
+
+export function updateState(id: string, input: StateInput): Promise<StaffState> {
+  return apiClient.patch<StaffState>(`/staff/states/${id}/`, input);
+}
+
+export function deleteState(id: string): Promise<null> {
+  return apiClient.delete<null>(`/staff/states/${id}/`);
+}
+
 // ── System (administrators only) ────────────────────────────────────────────
 
 /** `GET staff/health/`. `client_ip` is the address the rate limits key on. */
@@ -1370,4 +1433,99 @@ export interface ReconciliationReport {
 
 export function listReconciliationReports(page = 1): Promise<Paginated<ReconciliationReport>> {
   return apiClient.get<Paginated<ReconciliationReport>>(`/staff/payments/reconciliation/?page=${page}`);
+}
+
+// ── Service and project pages (Phase 6, CMS-7) ───────────────────────────────
+
+/** An item as staff edit it: the photograph is named by id, not URL. */
+export interface StaffShowcaseItem {
+  name: string;
+  text?: string;
+  image_id?: string;
+}
+
+export interface StaffShowcase {
+  id: string;
+  kind: ShowcaseKind;
+  slug: string;
+  title: string;
+  summary: string;
+  hero_image: string | null;
+  hero_video_url: string;
+  is_published: boolean;
+  show_in_nav: boolean;
+  sort_order: number;
+  stats: { label: string; value: string }[];
+  steps: { title: string; text: string }[];
+  items: StaffShowcaseItem[];
+  faqs: { question: string; answer: string }[];
+  /** The page's uploaded photographs, for the item picker. */
+  images: { id: string; image: string | null }[];
+  updated_at: string;
+}
+
+export type ShowcaseInput = Partial<
+  Pick<
+    StaffShowcase,
+    | "kind"
+    | "slug"
+    | "title"
+    | "summary"
+    | "hero_video_url"
+    | "is_published"
+    | "show_in_nav"
+    | "sort_order"
+    | "stats"
+    | "steps"
+    | "items"
+    | "faqs"
+  >
+> & { remove_hero_image?: boolean };
+
+const SHOWCASE_BLOCKS = ["stats", "steps", "items", "faqs"];
+
+/** Every record, drafts included. */
+export function listStaffShowcase(): Promise<StaffShowcase[]> {
+  return apiClient.get<StaffShowcase[]>("/staff/showcase/");
+}
+
+/** A new record starts as a draft; slug and kind are fixed once created. */
+export function createShowcase(input: ShowcaseInput): Promise<StaffShowcase> {
+  return apiClient.post<StaffShowcase>("/staff/showcase/", input);
+}
+
+/**
+ * Save a record. With a hero photograph the whole change travels as one
+ * multipart request (blocks as JSON strings), so it lands or fails together.
+ */
+export function updateShowcase(
+  slug: string,
+  input: ShowcaseInput,
+  hero?: File,
+): Promise<StaffShowcase> {
+  const path = `/staff/showcase/${slug}/`;
+  if (!hero) return apiClient.patch<StaffShowcase>(path, input);
+  return apiClient.patchForm<StaffShowcase>(
+    path,
+    withFile(input, "hero_image", hero, { json: SHOWCASE_BLOCKS }),
+  );
+}
+
+/** Deleting a record brings back the page's built-in content. */
+export function deleteShowcase(slug: string): Promise<null> {
+  return apiClient.delete<null>(`/staff/showcase/${slug}/`);
+}
+
+export function uploadShowcaseImage(
+  slug: string,
+  file: File,
+): Promise<{ id: string; image: string | null }> {
+  const form = new FormData();
+  form.append("image", file);
+  return apiClient.postForm(`/staff/showcase/${slug}/images/`, form);
+}
+
+/** Refused while an item uses the photograph. */
+export function deleteShowcaseImage(slug: string, id: string): Promise<null> {
+  return apiClient.delete<null>(`/staff/showcase/${slug}/images/${id}/`);
 }

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+import { ShowcaseLayout } from "@/components/showcase/ShowcaseLayout";
+
 export const metadata: Metadata = {
   title: "Water Factory",
   description: "Kuyash is developing a modern water refinery to produce high-quality, safe and refreshing drinking water for homes, businesses and communities across Nigeria.",
@@ -14,6 +16,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: "Water Factory | Kuyash Projects", description: "Pure, safe drinking water produced locally for Nigerian communities." },
 };
 
+// The page's published record, if any, for the client page below (CMS-7).
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+  return <ShowcaseLayout slug="water-factory">{children}</ShowcaseLayout>;
 }

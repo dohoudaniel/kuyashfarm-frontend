@@ -1,0 +1,80 @@
+/**
+ * The eleven service and project pages a record can belong to, and which of
+ * a record's blocks each one shows (Phase 6, CMS-7).
+ *
+ * A record only does something on a page that exists, so new records are
+ * offered for these pages and no others. The block list follows the owner's
+ * rule (7 December 2026): a record replaces the hero and the sections that
+ * fit its shapes; a page without, say, FAQs ignores the record's FAQs, so the
+ * editor does not offer them there.
+ */
+
+import type { ShowcaseKind, ShowcaseRecord } from "@/lib/api/showcase";
+import type { StaffShowcase } from "@/lib/api/admin";
+import { BUILT_IN_PROJECTS, BUILT_IN_SERVICES } from "@/lib/showcase";
+
+export type BlockName = "stats" | "steps" | "items" | "faqs";
+
+export interface ShowcasePageInfo {
+  kind: ShowcaseKind;
+  slug: string;
+  label: string;
+  href: string;
+  blocks: BlockName[];
+}
+
+const BLOCKS: Record<string, BlockName[]> = {
+  poultry: ["stats", "steps", "items", "faqs"],
+  "crop-vegetable-production": ["stats", "steps", "items"],
+  "fish-farming": ["steps"],
+  "groundnut-oil-production": ["stats", "steps"],
+  livestock: ["stats", "steps", "items"],
+  "palm-oil-production": ["stats", "steps", "items"],
+  "paper-crate-manufacturing": ["steps", "items"],
+  "palm-oil-refinery": ["steps", "faqs"],
+  "slaughter-house": ["stats", "steps", "items", "faqs"],
+  "soap-tissue-factory": ["stats", "steps", "items"],
+  "water-factory": ["steps", "items"],
+};
+
+function info(kind: ShowcaseKind, link: { label: string; href: string }): ShowcasePageInfo {
+  const slug = link.href.split("/").pop()!;
+  return { kind, slug, label: link.label, href: link.href, blocks: BLOCKS[slug] ?? [] };
+}
+
+export const SHOWCASE_PAGES: ShowcasePageInfo[] = [
+  ...BUILT_IN_SERVICES.map((link) => info("SERVICE", link)),
+  ...BUILT_IN_PROJECTS.map((link) => info("PROJECT", link)),
+];
+
+export function pageInfo(slug: string): ShowcasePageInfo | undefined {
+  return SHOWCASE_PAGES.find((page) => page.slug === slug);
+}
+
+/**
+ * What the public page would receive if this record were published: the
+ * staff view turned into the public shape, item photographs resolved from
+ * the page's uploads. Used by the preview.
+ */
+export function previewRecord(record: StaffShowcase): ShowcaseRecord {
+  const urls = new Map(record.images.map((image) => [image.id, image.image]));
+  return {
+    kind: record.kind,
+    slug: record.slug,
+    title: record.title,
+    summary: record.summary,
+    hero_image: record.hero_image,
+    show_in_nav: record.show_in_nav,
+    sort_order: record.sort_order,
+    hero_video_url: record.hero_video_url,
+    stats: record.stats,
+    steps: record.steps,
+    items: record.items.map((item) => ({
+      name: item.name,
+      text: item.text ?? "",
+      image: (item.image_id && urls.get(item.image_id)) || null,
+    })),
+    faqs: record.faqs,
+    updated_at: record.updated_at,
+  };
+}

@@ -14,4 +14,7 @@ export const TAGS = {
   blogPost: (slug: string) => `blog:${slug}`,
   academy: "academy",
   config: "config",
+  /** Service and project records (CMS-6/7): menus and lists. */
+  services: "services",
+  service: (slug: string) => `service:${slug}`,
 } as const;

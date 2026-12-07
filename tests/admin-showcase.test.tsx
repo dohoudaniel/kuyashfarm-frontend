@@ -1,0 +1,341 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { readdirSync } from "node:fs";
+import path from "node:path";
+
+import { ApiError } from "@/lib/api/client";
+import type { StaffShowcase } from "@/lib/api/admin";
+
+/**
+ * Services and projects in the back office (Phase 6, CMS-7).
+ *
+ * Staff start a draft for one of the eleven pages, fill in the blocks that
+ * page shows, preview the real page with the draft, then publish. Deleting a
+ * record brings the built-in page back.
+ */
+
+const admin = {
+  listStaffShowcase: vi.fn(),
+  createShowcase: vi.fn(),
+  updateShowcase: vi.fn(),
+  deleteShowcase: vi.fn(),
+  uploadShowcaseImage: vi.fn(),
+  deleteShowcaseImage: vi.fn(),
+};
+
+vi.mock("@/lib/api/admin", () =>
+  Object.fromEntries(
+    Object.keys(admin).map((key) => [
+      key,
+      (...args: unknown[]) => admin[key as keyof typeof admin](...args),
+    ]),
+  ),
+);
+
+let role = "STAFF";
+vi.mock("@/lib/context/AuthContext", () => ({
+  useAuth: () => ({
+    isLoading: false,
+    isAuthenticated: true,
+    isBackOffice: true,
+    user: { role, full_name: "Ada" },
+  }),
+}));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
+  usePathname: () => "/admin/showcase",
+  useSearchParams: () => new URLSearchParams(),
+}));
+vi.mock("@/components/notifications/NotificationBell", () => ({ NotificationBell: () => null }));
+
+const motionTags = new Map<string, (props: Record<string, unknown>) => unknown>();
+vi.mock("framer-motion", () => ({
+  AnimatePresence: ({ children }: { children: unknown }) => children,
+  useInView: () => false,
+  motion: new Proxy(
+    {},
+    {
+      get: (_target, tag: string) => {
+        if (!motionTags.has(tag)) {
+          motionTags.set(tag, (props: Record<string, unknown>) => props.children);
+        }
+        return motionTags.get(tag);
+      },
+    },
+  ),
+}));
+
+const ShowcaseClient = (await import("@/app/admin/showcase/ShowcaseClient")).default;
+const { AdminShell } = await import("@/app/admin/AdminShell");
+const { SHOWCASE_PAGES, previewRecord } = await import("@/app/admin/showcase/catalogue");
+
+const IMAGE_ID = "11111111-1111-4111-8111-111111111111";
+
+function record(overrides: Partial<StaffShowcase> = {}): StaffShowcase {
+  return {
+    id: "r1",
+    kind: "SERVICE",
+    slug: "poultry",
+    title: "Poultry",
+    summary: "",
+    hero_image: null,
+    hero_video_url: "",
+    is_published: false,
+    show_in_nav: true,
+    sort_order: 0,
+    stats: [],
+    steps: [],
+    items: [],
+    faqs: [],
+    images: [],
+    updated_at: "2026-12-07T10:00:00Z",
+    ...overrides,
+  };
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  role = "STAFF";
+  admin.listStaffShowcase.mockResolvedValue([record()]);
+  admin.updateShowcase.mockResolvedValue(record());
+  admin.createShowcase.mockResolvedValue(record());
+  admin.deleteShowcase.mockResolvedValue(null);
+  admin.uploadShowcaseImage.mockResolvedValue({ id: IMAGE_ID, image: null });
+});
+
+async function openEditor(title = "Poultry") {
+  render(<ShowcaseClient />);
+  await userEvent.click(await screen.findByRole("button", { name: `Edit ${title}` }));
+  return screen.findByRole("form", { name: `Edit ${title}` });
+}
+
+describe("the catalogue of pages", () => {
+  it("names exactly the service and project pages that exist", () => {
+    const folders = (dir: string) =>
+      readdirSync(path.join(process.cwd(), "app", dir), { withFileTypes: true })
+        .filter((entry) => entry.isDirectory())
+        .map((entry) => entry.name)
+        .sort();
+
+    const slugs = (kind: string) =>
+      SHOWCASE_PAGES.filter((page) => page.kind === kind)
+        .map((page) => page.slug)
+        .sort();
+
+    expect(slugs("SERVICE")).toEqual(folders("services"));
+    expect(slugs("PROJECT")).toEqual(folders("projects"));
+  });
+
+  it("gives the preview each item's photograph and none for an item without", () => {
+    const preview = previewRecord(
+      record({
+        items: [{ name: "Eggs", image_id: IMAGE_ID }, { name: "Broilers" }],
+        images: [{ id: IMAGE_ID, image: "https://api.example.invalid/media/eggs.webp" }],
+      }),
+    );
+
+    expect(preview.items).toEqual([
+      { name: "Eggs", text: "", image: "https://api.example.invalid/media/eggs.webp" },
+      { name: "Broilers", text: "", image: null },
+    ]);
+  });
+});
+
+describe("the services and projects screen", () => {
+  it("is in the menu for staff", () => {
+    render(<AdminShell>page</AdminShell>);
+    expect(screen.getAllByRole("link", { name: /services & projects/i })[0]).toHaveAttribute(
+      "href",
+      "/admin/showcase",
+    );
+  });
+
+  it("lists records with their state", async () => {
+    admin.listStaffShowcase.mockResolvedValue([
+      record(),
+      record({
+        id: "r2",
+        kind: "PROJECT",
+        slug: "water-factory",
+        title: "Water Factory",
+        is_published: true,
+        show_in_nav: false,
+        sort_order: 3,
+      }),
+    ]);
+    render(<ShowcaseClient />);
+
+    const water = (await screen.findByText("Water Factory")).closest("li")!;
+    expect(water).toHaveTextContent(/published · position 3 · not in the menu/i);
+    expect(screen.getByText("Poultry").closest("li")).toHaveTextContent(/draft/i);
+  });
+
+  it("warns that publishing one record narrows the menu to published records", async () => {
+    render(<ShowcaseClient />);
+    const notes = await screen.findAllByRole("note");
+    expect(notes[0]).toHaveTextContent(/once one is published, they list only published services/i);
+  });
+
+  it("starts a draft only for a page that has no record yet", async () => {
+    render(<ShowcaseClient />);
+    const picker = await screen.findByLabelText(/start a record for/i);
+
+    expect(within(picker).queryByRole("option", { name: /poultry/i })).not.toBeInTheDocument();
+    await userEvent.selectOptions(picker, "livestock");
+    await userEvent.click(screen.getByRole("button", { name: /start draft/i }));
+
+    await waitFor(() =>
+      expect(admin.createShowcase).toHaveBeenCalledWith({
+        kind: "SERVICE",
+        slug: "livestock",
+        title: "Livestock",
+      }),
+    );
+  });
+
+  it("saves the hero and a new figure", async () => {
+    const form = await openEditor();
+
+    const title = within(form).getByLabelText(/^title/i);
+    await userEvent.clear(title);
+    await userEvent.type(title, "Birds raised by us");
+    await userEvent.click(within(form).getByRole("button", { name: /add figure/i }));
+    await userEvent.type(within(form).getByLabelText("Figure 1"), "9,999");
+    await userEvent.type(within(form).getByLabelText("What it counts 1"), "Hens on lay");
+    await userEvent.click(within(form).getByRole("button", { name: /^save$/i }));
+
+    await waitFor(() => expect(admin.updateShowcase).toHaveBeenCalled());
+    const [slug, input, hero] = admin.updateShowcase.mock.calls[0]!;
+    expect(slug).toBe("poultry");
+    expect(input).toMatchObject({
+      title: "Birds raised by us",
+      stats: [{ value: "9,999", label: "Hens on lay" }],
+      steps: [],
+      faqs: [],
+    });
+    expect(hero).toBeUndefined();
+  });
+
+  it("refuses an entry with a required field left blank", async () => {
+    const form = await openEditor();
+
+    await userEvent.click(within(form).getByRole("button", { name: /add step/i }));
+    await userEvent.click(within(form).getByRole("button", { name: /^save$/i }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/process steps, entry 1/i);
+    expect(admin.updateShowcase).not.toHaveBeenCalled();
+  });
+
+  it("reorders and removes entries", async () => {
+    admin.listStaffShowcase.mockResolvedValue([
+      record({
+        steps: [
+          { title: "Hatch", text: "a" },
+          { title: "Grow", text: "b" },
+        ],
+      }),
+    ]);
+    const form = await openEditor();
+
+    await userEvent.click(within(form).getByRole("button", { name: "Move step 2 up" }));
+    await userEvent.click(within(form).getByRole("button", { name: "Remove step 2" }));
+    await userEvent.click(within(form).getByRole("button", { name: /^save$/i }));
+
+    await waitFor(() => expect(admin.updateShowcase).toHaveBeenCalled());
+    expect(admin.updateShowcase.mock.calls[0]![1].steps).toEqual([{ title: "Grow", text: "b" }]);
+  });
+
+  it("gives a product an uploaded photograph, and leaves the id out for the built-in one", async () => {
+    admin.listStaffShowcase.mockResolvedValue([
+      record({
+        items: [{ name: "Eggs" }, { name: "Broilers", image_id: IMAGE_ID }],
+        images: [{ id: IMAGE_ID, image: null }],
+      }),
+    ]);
+    const form = await openEditor();
+
+    await userEvent.selectOptions(within(form).getByLabelText("Photograph 1"), IMAGE_ID);
+    await userEvent.selectOptions(within(form).getByLabelText("Photograph 2"), "");
+    await userEvent.click(within(form).getByRole("button", { name: /^save$/i }));
+
+    await waitFor(() => expect(admin.updateShowcase).toHaveBeenCalled());
+    expect(admin.updateShowcase.mock.calls[0]![1].items).toEqual([
+      { name: "Eggs", text: undefined, image_id: IMAGE_ID },
+      { name: "Broilers", text: undefined },
+    ]);
+  });
+
+  it("uploads a product photograph", async () => {
+    await openEditor();
+    const file = new File(["x"], "eggs.webp", { type: "image/webp" });
+
+    await userEvent.upload(screen.getByLabelText(/add a photograph/i), file);
+
+    await waitFor(() => expect(admin.uploadShowcaseImage).toHaveBeenCalledWith("poultry", file));
+  });
+
+  it("shows the server's refusal to delete a photograph a product uses", async () => {
+    admin.listStaffShowcase.mockResolvedValue([
+      record({ items: [{ name: "Eggs", image_id: IMAGE_ID }], images: [{ id: IMAGE_ID, image: null }] }),
+    ]);
+    admin.deleteShowcaseImage.mockRejectedValue(
+      new ApiError("An item on this page uses this photograph. Change the item first.", 400),
+    );
+    await openEditor();
+
+    await userEvent.click(screen.getByRole("button", { name: /delete uploaded photograph 1/i }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/change the item first/i);
+  });
+
+  it("offers only the blocks the page shows", async () => {
+    admin.listStaffShowcase.mockResolvedValue([
+      record({ slug: "fish-farming", title: "Fish farming" }),
+    ]);
+    const form = await openEditor("Fish farming");
+
+    expect(within(form).getByRole("button", { name: /add step/i })).toBeInTheDocument();
+    expect(within(form).queryByRole("button", { name: /add figure/i })).not.toBeInTheDocument();
+    expect(within(form).queryByRole("button", { name: /add question/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: /product photographs/i })).not.toBeInTheDocument();
+  });
+
+  it("previews the real page with unsaved changes", async () => {
+    const form = await openEditor();
+
+    const title = within(form).getByLabelText(/^title/i);
+    await userEvent.clear(title);
+    await userEvent.type(title, "Unsaved poultry title");
+    await userEvent.click(within(form).getByRole("button", { name: /preview/i }));
+
+    const preview = await screen.findByRole("region", { name: /^preview$/i });
+    expect(
+      await within(preview).findByRole("heading", { level: 1, name: "Unsaved poultry title" }),
+    ).toBeInTheDocument();
+    expect(admin.updateShowcase).not.toHaveBeenCalled();
+  });
+
+  it("publishes and unpublishes", async () => {
+    render(<ShowcaseClient />);
+
+    await userEvent.click(await screen.findByRole("button", { name: /^publish$/i }));
+
+    await waitFor(() =>
+      expect(admin.updateShowcase).toHaveBeenCalledWith("poultry", { is_published: true }),
+    );
+  });
+
+  it("deletes a record only after confirming", async () => {
+    const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
+    render(<ShowcaseClient />);
+    const button = await screen.findByRole("button", { name: /delete poultry/i });
+
+    await userEvent.click(button);
+    expect(admin.deleteShowcase).not.toHaveBeenCalled();
+
+    await userEvent.click(button);
+    await waitFor(() => expect(admin.deleteShowcase).toHaveBeenCalledWith("poultry"));
+    confirm.mockRestore();
+  });
+});

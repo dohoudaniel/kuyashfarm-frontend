@@ -14,6 +14,8 @@ import {
 import { ease as EASE, fadeUp as _fadeUp, springReveal } from "@/lib/tokens";
 import { Button, Container } from "@/components/ui";
 import { ProjectHero } from "@/components/sections";
+import { useShowcaseRecord } from "@/components/showcase/ShowcaseContext";
+import { builtInAt, recordFaqs, recordItems, recordStats, recordSteps } from "@/lib/showcase";
 
 const fadeUp = (delay = 0) => _fadeUp(delay);
 
@@ -87,6 +89,12 @@ const PROCESS_STEPS = [
   },
 ];
 
+const COLD_CHAIN_STATS = [
+  { value: "0–4°C", label: "Storage Temp" },
+  { value: "<45 min", label: "Time to Chill" },
+  { value: "24 hr", label: "Max Delivery Window" },
+];
+
 const WHO_WE_SERVE = [
   { icon: ShoppingBag,     label: "Meat Wholesalers" },
   { icon: Store,           label: "Retailers & Supermarkets" },
@@ -157,18 +165,38 @@ function FAQItem({ q, a }: { q: string; a: string }) {
 }
 
 // ─── page ─────────────────────────────────────────────────────────────────────
+const HERO_BODY = "Kuyash Integrated Farm Ltd is developing a modern slaughterhouse and meat processing facility — hygienic, traceable, and built to deliver consistent supply from our farms to your table.";
+
 export default function SlaughterHousePage() {
+  // A published record replaces the hero's words and picture, the meat
+  // categories, the process steps, the cold-chain figures and the FAQs; the
+  // rest of the page stays as built (CMS-7).
+  const record = useShowcaseRecord();
+  const meatCategories = recordItems(record, MEAT_CATEGORIES, (item, i) => ({
+    label: item.name,
+    sub: item.text,
+    image: item.image ?? builtInAt(MEAT_CATEGORIES, i)!.image,
+    href: builtInAt(MEAT_CATEGORIES, i)!.href,
+  }));
+  const processSteps = recordSteps(record, PROCESS_STEPS, (step, i) => ({
+    icon: builtInAt(PROCESS_STEPS, i)!.icon,
+    label: step.title,
+    detail: step.text,
+  }));
+  const coldChainStats = recordStats(record, COLD_CHAIN_STATS, (stat) => ({ value: stat.value, label: stat.label }));
+  const faqs = recordFaqs(record, FAQS, (faq) => ({ q: faq.question, a: faq.answer }));
+
   return (
     <>
       <main className="min-h-screen bg-cream">
 
         {/* ── 1. HERO ── */}
         <ProjectHero
-          image="/images/stock/unsplash-1558618666-fcd25c85cd64.webp"
+          image={record?.hero_image ?? "/images/stock/unsplash-1558618666-fcd25c85cd64.webp"}
           imageAlt="Meat processing facility"
           eyebrow="Slaughterhouse & Meat Processing"
-          headline={<>Modern Processing.<br /><span className="text-gold">Full Traceability.</span></>}
-          body="Kuyash Integrated Farm Ltd is developing a modern slaughterhouse and meat processing facility — hygienic, traceable, and built to deliver consistent supply from our farms to your table."
+          headline={record ? record.title : <>Modern Processing.<br /><span className="text-gold">Full Traceability.</span></>}
+          body={record?.summary || HERO_BODY}
           ctas={[
             { label: "Enquire About Our Facility", href: "#partnership" },
             { label: "Explore Our Processing Plans", href: "#process", variant: "outline" },
@@ -244,7 +272,7 @@ export default function SlaughterHousePage() {
             </motion.div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-              {MEAT_CATEGORIES.map((cat, i) => (
+              {meatCategories.map((cat, i) => (
                 <motion.div key={cat.label} {...fadeUp(i * 0.1)}>
                   <Link
                     href={cat.href}
@@ -338,7 +366,7 @@ export default function SlaughterHousePage() {
                 </motion.div>
 
                 <div className="flex flex-col divide-y divide-border">
-                  {PROCESS_STEPS.map((step, i) => {
+                  {processSteps.map((step, i) => {
                     const Icon = step.icon;
                     return (
                       <motion.div
@@ -421,11 +449,7 @@ export default function SlaughterHousePage() {
                   />
                 </div>
                 <div className="mt-5 grid grid-cols-3 gap-3">
-                  {[
-                    { value: "0–4°C", label: "Storage Temp" },
-                    { value: "<45 min", label: "Time to Chill" },
-                    { value: "24 hr", label: "Max Delivery Window" },
-                  ].map((s) => (
+                  {coldChainStats.map((s) => (
                     <div key={s.label} className="rounded-xl border border-border bg-white p-4 text-center">
                       <p className="font-serif font-bold text-brand text-lg leading-none mb-1">{s.value}</p>
                       <p className="font-sans text-[10px] text-gray-500 leading-snug">{s.label}</p>
@@ -546,7 +570,7 @@ export default function SlaughterHousePage() {
                   Common Questions
                 </h2>
                 <div className="divide-y divide-border">
-                  {FAQS.map((faq) => (
+                  {faqs.map((faq) => (
                     <FAQItem key={faq.q} q={faq.q} a={faq.a} />
                   ))}
                 </div>
