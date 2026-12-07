@@ -24,6 +24,7 @@ import type { Metadata } from "next";
 import { Hero } from "@/components/sections/Hero";
 import { OriginStory } from "@/components/sections/OriginStory";
 import { Services } from "@/components/sections/Services";
+import { fetchShowcaseList } from "@/lib/api/showcase";
 import { FeaturedProducts } from "@/components/sections/FeaturedProducts";
 import { KuyashModel } from "@/components/sections/KuyashModel";
 import { PeopleSection } from "@/components/sections/PeopleSection";
@@ -49,7 +50,10 @@ export const metadata: Metadata = {
 const FEATURED_COUNT = 4;
 
 export default async function Home() {
-  const featured = await fetchProductsPublic({ in_stock: true, page_size: FEATURED_COUNT });
+  const [featured, showcase] = await Promise.all([
+    fetchProductsPublic({ in_stock: true, page_size: FEATURED_COUNT }),
+    fetchShowcaseList(),
+  ]);
 
   return (
     <main>
@@ -59,7 +63,7 @@ export default async function Home() {
       <RecentlyViewed />
 
       <OriginStory />
-      <Services />
+      <Services records={showcase} />
       <FeaturedProducts products={featured.results.slice(0, FEATURED_COUNT)} />
       <KuyashModel />
       <PeopleSection />

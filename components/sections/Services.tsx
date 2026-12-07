@@ -4,11 +4,13 @@ import { motion } from "framer-motion";
 import { SERVICES } from "@/lib/constants";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, Wheat, Beef, Fish, Bird, Droplets, Nut, Package } from "lucide-react";
+import { ArrowUpRight, Wheat, Beef, Fish, Bird, Droplets, Nut, Package, Leaf, type LucideIcon } from "lucide-react";
+import type { ShowcaseSummary } from "@/lib/api/showcase";
 import { ease as EASE } from "@/lib/tokens";
 import { Container } from "@/components/ui";
 
-const SERVICE_META = [
+/** Built-in pictures and badges, in the order of `SERVICES`. */
+const SERVICE_META: { image: string; icon: LucideIcon; tag: string }[] = [
   {
     image: "/images/stock/maize-seedlings.webp",
     icon: Wheat,
@@ -46,7 +48,54 @@ const SERVICE_META = [
   },
 ];
 
-export function Services() {
+/** Keyed by slug, not paired by position: a reordered list kept the wrong pictures. */
+const META_BY_SLUG = new Map<string, (typeof SERVICE_META)[number]>(
+  SERVICES.map((service, i) => [service.slug, SERVICE_META[i]!]),
+);
+
+interface Card {
+  key: string;
+  slug: string;
+  title: string;
+  description: string;
+  image: string;
+  icon: LucideIcon;
+  tag: string;
+}
+
+/**
+ * Published service records (CMS-7) in staff order, or the built-in seven.
+ * A record without a hero image borrows the built-in picture for its slug.
+ */
+export function serviceCards(records: ShowcaseSummary[]): Card[] {
+  const services = records.filter((r) => r.kind === "SERVICE");
+  if (services.length === 0) {
+    return SERVICES.map((service, i) => ({
+      key: String(service.id),
+      slug: service.slug,
+      title: service.title,
+      description: service.description,
+      ...SERVICE_META[i]!,
+    }));
+  }
+  return [...services]
+    .sort((a, b) => a.sort_order - b.sort_order || a.title.localeCompare(b.title))
+    .map((record) => {
+      const meta = META_BY_SLUG.get(record.slug);
+      return {
+        key: record.slug,
+        slug: record.slug,
+        title: record.title,
+        description: record.summary,
+        image: record.hero_image ?? meta?.image ?? "/images/stock/maize-seedlings.webp",
+        icon: meta?.icon ?? Leaf,
+        tag: meta?.tag ?? record.title,
+      };
+    });
+}
+
+export function Services({ records = [] }: { records?: ShowcaseSummary[] }) {
+  const cards = serviceCards(records);
   return (
     <section id="services" className="bg-cream py-20">
       <Container>
@@ -77,12 +126,12 @@ export function Services() {
 
         {/* Grid — 3 cols, tall image cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {SERVICES.map((service, i) => {
-            const meta = SERVICE_META[i];
+          {cards.map((service, i) => {
+            const meta = service;
             const Icon = meta.icon;
             return (
               <motion.div
-                key={service.id}
+                key={service.key}
                 initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-60px" }}

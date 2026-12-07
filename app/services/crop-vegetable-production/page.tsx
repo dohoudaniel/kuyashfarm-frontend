@@ -25,6 +25,8 @@ import {
 } from "@/lib/data/crop-production";
 import { ease as EASE, fadeUp as _fadeUp, listItem } from "@/lib/tokens";
 import { Container, SectionLabel, Heading } from "@/components/ui";
+import { useShowcaseRecord } from "@/components/showcase/ShowcaseContext";
+import { builtInAt, recordItems, recordStats, recordSteps } from "@/lib/showcase";
 
 const EASE_ARR = EASE;
 const fadeUp = (delay = 0) => _fadeUp(delay);
@@ -130,7 +132,8 @@ function CropDetail({ crop }: { crop: Crop }) {
           </div>
         </div>
 
-        {/* meta row */}
+        {/* meta row — a record's crop has none (CMS-7) */}
+        {crop.season && (
         <div className="grid grid-cols-3 gap-2 mb-5">
           {[
             { label: "Season", value: crop.season },
@@ -156,6 +159,7 @@ function CropDetail({ crop }: { crop: Crop }) {
             </div>
           ))}
         </div>
+        )}
 
         {/* description */}
         <p className="font-sans text-sm text-gray-500 leading-relaxed mb-5">
@@ -163,6 +167,7 @@ function CropDetail({ crop }: { crop: Crop }) {
         </p>
 
         {/* growing notes */}
+        {crop.growingNotes.length > 0 && (
         <div>
           <p className="text-[9px] font-mono uppercase tracking-[0.2em] text-muted mb-3">
             Growing Notes
@@ -178,6 +183,7 @@ function CropDetail({ crop }: { crop: Crop }) {
             ))}
           </ul>
         </div>
+        )}
       </motion.div>
     </AnimatePresence>
   );
@@ -186,17 +192,48 @@ function CropDetail({ crop }: { crop: Crop }) {
 // ─── Main page ────────────────────────────────────────────────────────────────
 
 export default function CropProductionPage() {
-  const [activeCrop, setActiveCrop] = useState<Crop>(CROPS[0]);
+  // A published record replaces the hero's words and picture, the stats, the
+  // growing process and the crop showcase; the rest of the page stays as
+  // built (CMS-7). A record's crop takes its built-in counterpart's category,
+  // so it shows under "All Crops" and one category tab.
+  const record = useShowcaseRecord();
+  const stats = recordStats(record, CROP_STATS, (stat) => ({ ...stat, description: "" }));
+  const processSteps = recordSteps(record, CROP_PROCESS, (step, i) => ({
+    phase: String(i + 1).padStart(2, "0"),
+    title: step.title,
+    description: step.text,
+    icon: builtInAt(CROP_PROCESS, i)!.icon,
+    duration: "",
+  }));
+  const crops = recordItems(record, CROPS, (item, i): Crop => {
+    const builtIn = builtInAt(CROPS, i)!;
+    return {
+      id: `record-${i}`,
+      name: item.name,
+      category: builtIn.category,
+      season: "",
+      cycleWeeks: 0,
+      yieldPerHa: "",
+      icon: "",
+      image: item.image ?? builtIn.image,
+      tagline: "",
+      description: item.text,
+      growingNotes: [],
+      shopHref: builtIn.shopHref,
+    };
+  });
+
+  const [activeCrop, setActiveCrop] = useState<Crop>(crops[0]);
   const [activeCategory, setActiveCategory] = useState<string>("all");
 
   const categories = [
     "all",
-    ...Array.from(new Set(CROPS.map((c) => c.category))),
+    ...Array.from(new Set(crops.map((c) => c.category))),
   ];
   const filteredCrops =
     activeCategory === "all"
-      ? CROPS
-      : CROPS.filter((c) => c.category === activeCategory);
+      ? crops
+      : crops.filter((c) => c.category === activeCategory);
 
   return (
     <>
@@ -211,7 +248,7 @@ export default function CropProductionPage() {
         */}
         <section className="relative overflow-hidden min-h-[580px] h-[88vh]">
           <Image
-            src="/images/stock/maize-seedlings.webp"
+            src={record?.hero_image ?? "/images/stock/maize-seedlings.webp"}
             alt="Kuyash Crop Production — Nasarawa farmland"
             fill
             className="object-cover object-center"
@@ -256,14 +293,21 @@ export default function CropProductionPage() {
                   className="font-serif font-bold text-white leading-[1.03] mb-6"
                   style={{ fontSize: "clamp(2.4rem, 4vw, 3.8rem)" }}
                 >
-                  56 Hectares.<br />
-                  <span className="text-gold">Ten Crops. One System.</span>
+                  {record ? (
+                    record.title
+                  ) : (
+                    <>
+                      56 Hectares.<br />
+                      <span className="text-gold">Ten Crops. One System.</span>
+                    </>
+                  )}
                 </h1>
                 <p
                   className="font-sans text-white/70 leading-[1.9] max-w-lg mb-9"
                   style={{ fontSize: "clamp(0.9rem, 1.1vw, 1.05rem)" }}
                 >
-                  Grains, vegetables and fruits grown on integrated land in Nasarawa — drip-irrigated, sensor-monitored and dispatched cold-chain within 24 hours of harvest.
+                  {record?.summary ||
+                    "Grains, vegetables and fruits grown on integrated land in Nasarawa — drip-irrigated, sensor-monitored and dispatched cold-chain within 24 hours of harvest."}
                 </p>
                 <div className="flex flex-wrap gap-3">
                   <Link
@@ -292,7 +336,7 @@ export default function CropProductionPage() {
           >
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="flex flex-wrap items-center gap-6 py-4">
-                {CROP_STATS.map((s, i) => (
+                {stats.map((s, i) => (
                   <div key={i} className="flex items-baseline gap-1.5">
                     <span className="font-serif font-bold text-white text-sm">{s.value}</span>
                     <span className="font-mono text-[9px] uppercase tracking-[0.15em] text-white/70">{s.label}</span>
@@ -307,7 +351,7 @@ export default function CropProductionPage() {
         <section className="bg-dark border-b border-dark2">
           <Container>
             <div className="grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 divide-dark2">
-              {CROP_STATS.map((stat, i) => (
+              {stats.map((stat, i) => (
                 <motion.div
                   key={stat.label}
                   {...listItem(i * 0.07)}
@@ -525,7 +569,7 @@ export default function CropProductionPage() {
             </motion.div>
 
             <div className="space-y-3">
-              {CROP_PROCESS.map((step, i) => {
+              {processSteps.map((step, i) => {
                 const Icon = step.icon;
                 return (
                   <motion.div

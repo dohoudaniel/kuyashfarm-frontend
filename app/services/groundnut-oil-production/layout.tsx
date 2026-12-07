@@ -1,5 +1,7 @@
 import { Metadata } from "next";
 
+import { ShowcaseLayout } from "@/components/showcase/ShowcaseLayout";
+
 export const metadata: Metadata = {
   title: "Groundnut Oil Production",
   description: "From farm to bottle, Kuyash Integrated Farm processes the finest groundnuts into pure, high-quality oil — naturally rich, nutritious, and trusted by families and businesses.",
@@ -17,6 +19,7 @@ export const metadata: Metadata = {
   },
 };
 
+// The page's published record, if any, for the client page below (CMS-7).
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+  return <ShowcaseLayout slug="groundnut-oil-production">{children}</ShowcaseLayout>;
 }
