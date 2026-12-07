@@ -85,7 +85,12 @@ export default function OrderDetailClient({ orderNumber }: { orderNumber: string
   }
 
   async function handleCancel() {
-    if (!confirm("Cancel this order? The items will be released back into stock.")) return;
+    // A paid order is refunded in full when it is cancelled (API cancel_order).
+    const paid = ["PAID", "PARTIALLY_REFUNDED", "REFUND_PENDING"].includes(order?.payment_status ?? "");
+    const message = paid
+      ? "Cancel this order? Your payment will be refunded in full to the card or account you paid with. Refunds can take a few working days to arrive."
+      : "Cancel this order? You have not been charged for it.";
+    if (!confirm(message)) return;
     setBusy(true);
     try {
       await cancelOrder(orderNumber);
