@@ -15,12 +15,14 @@ import { CheckCircle2, Loader2, Truck } from "lucide-react";
 import { ApiError } from "@/lib/api/client";
 import { cancelOrder, getGuestOrder, getOrder, reorder, startPayment } from "@/lib/api/orders";
 import { guestEmailFor } from "@/lib/api/guest-order";
+import { useAuth } from "@/lib/context/AuthContext";
 import { useCartStore } from "@/lib/store/useCartStore";
 import type { Order } from "@/lib/api/types";
 import { BuyAgainButton } from "@/components/orders/BuyAgainButton";
 import { formatPrice } from "@/lib/utils";
 
 export default function OrderDetailClient({ orderNumber }: { orderNumber: string }) {
+  const { isLoading: authLoading } = useAuth();
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -50,8 +52,12 @@ export default function OrderDetailClient({ orderNumber }: { orderNumber: string
   }, [orderNumber]);
 
   useEffect(() => {
+    // Wait for the session check. A fresh page load is anonymous until the
+    // session is restored, and anonymously the API answers 403 for a
+    // signed-in customer's own order.
+    if (authLoading) return;
     void load();
-  }, [load]);
+  }, [authLoading, load]);
 
   /**
    * Pay again (Phase 4 task 5). Since PAY-1 each Paystack attempt has its own

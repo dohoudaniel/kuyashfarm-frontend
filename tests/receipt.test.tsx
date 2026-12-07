@@ -13,6 +13,8 @@ vi.mock("@/lib/api/orders", () => ({
 }));
 vi.mock("@/lib/api/cart", () => ({ getStoreConfig: () => api.getStoreConfig() }));
 let guestEmail: string | undefined;
+// The session check has finished (this file is about the receipt, not about it).
+vi.mock("@/lib/context/AuthContext", () => ({ useAuth: () => ({ isLoading: false, isAuthenticated: false }) }));
 vi.mock("@/lib/api/guest-order", () => ({ guestEmailFor: () => guestEmail }));
 
 const ReceiptClient = (await import("@/app/orders/[orderNumber]/receipt/ReceiptClient")).default;

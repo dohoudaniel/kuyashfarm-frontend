@@ -21,6 +21,7 @@ import { ApiError } from "@/lib/api/client";
 import { getStoreConfig } from "@/lib/api/cart";
 import { guestEmailFor } from "@/lib/api/guest-order";
 import { getGuestOrder, getOrder } from "@/lib/api/orders";
+import { useAuth } from "@/lib/context/AuthContext";
 import type { Order, ShippingAddressInput, StoreConfig } from "@/lib/api/types";
 import { formatPrice } from "@/lib/utils";
 
@@ -55,8 +56,12 @@ export default function ReceiptClient({ orderNumber }: { orderNumber: string }) 
   const [order, setOrder] = useState<Order | null>(null);
   const [config, setConfig] = useState<StoreConfig | null>(null);
   const [error, setError] = useState("");
+  const { isLoading: authLoading } = useAuth();
 
   useEffect(() => {
+    // Opened in a new tab, so always a fresh load: wait for the session, or
+    // a signed-in customer's own order answers 403.
+    if (authLoading) return;
     const asGuest = guestEmailFor(orderNumber);
     (asGuest ? getGuestOrder(orderNumber, asGuest) : getOrder(orderNumber)).then(
       setOrder,
@@ -68,7 +73,7 @@ export default function ReceiptClient({ orderNumber }: { orderNumber: string }) 
         ),
     );
     getStoreConfig().then(setConfig, () => setConfig(null));
-  }, [orderNumber]);
+  }, [authLoading, orderNumber]);
 
   if (error) {
     return (
