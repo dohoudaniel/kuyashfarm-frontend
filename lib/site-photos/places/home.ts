@@ -1,0 +1,81 @@
+import type { PhotoPlace } from "../types";
+
+/**
+ * Home page places (CMS-8). The operations, projects-strip,
+ * growing-with-others and more-to-grow sections are built but not on the
+ * page at present; their places are listed so the files stay changeable
+ * should a section return.
+ */
+export const HOME_PLACES: PhotoPlace[] = [
+  {
+    key: "home.share-card",
+    page: "Home",
+    label: "Share card (WhatsApp, social links)",
+    src: "/images/stock/maize-seedlings.webp",
+    alt: "Kuyash Integrated Farm",
+  },
+  { key: "home.hero.1", page: "Home", label: "Hero slideshow: slide 1, \"Growing Better. Feeding Tomorrow.\"", src: "/images/backgrounds/hero-kuyash.webp", alt: "" },
+  { key: "home.hero.2", page: "Home", label: "Hero slideshow: slide 2, \"From Our Farm to Your Table.\"", src: "/images/backgrounds/hero-transition.webp", alt: "" },
+  { key: "home.hero.3", page: "Home", label: "Hero slideshow: slide 3, \"Six Divisions. One Ecosystem.\"", src: "/images/backgrounds/chinesecarbage.webp", alt: "" },
+  { key: "home.hero.4", page: "Home", label: "Hero slideshow: slide 4, \"Rooted in Nasarawa. Built for Nigeria.\"", src: "/images/backgrounds/sunset.webp", alt: "" },
+  { key: "home.hero.5", page: "Home", label: "Hero slideshow: slide 5, \"Integrated Farming at Scale.\"", src: "/images/backgrounds/dam.webp", alt: "" },
+  {
+    key: "home.origin-story.video",
+    page: "Home",
+    label: "Our story: photograph behind the play button",
+    src: "/images/stock/mixed-vegetables.webp",
+    alt: "Kuyash farm aerial view",
+  },
+  { key: "home.services.crop-vegetable-production", page: "Home", label: "Our services: Crop Production card", src: "/images/stock/maize-seedlings.webp", alt: "Crop Production" },
+  { key: "home.services.fish-farming", page: "Home", label: "Our services: Fisheries & Aquaculture card", src: "/images/stock/clownfish.webp", alt: "Fisheries & Aquaculture" },
+  { key: "home.services.livestock", page: "Home", label: "Our services: Livestock card", src: "/images/stock/cattle-at-sunset.webp", alt: "Livestock" },
+  { key: "home.services.poultry", page: "Home", label: "Our services: Poultry card", src: "/images/stock/free-range-hens.webp", alt: "Poultry" },
+  { key: "home.services.palm-oil-production", page: "Home", label: "Our services: Palm Oil Production card", src: "/images/stock/unsplash-1474979266404-7eaacbcd87c5.webp", alt: "Palm Oil Production" },
+  { key: "home.services.groundnut-oil-production", page: "Home", label: "Our services: Groundnut Oil Production card", src: "/images/stock/unsplash-1599599810694-b5b37304c041.webp", alt: "Groundnut Oil Production" },
+  { key: "home.services.paper-crate-manufacturing", page: "Home", label: "Our services: Paper Crate Manufacturing card", src: "/images/stock/unsplash-1565193566173-7a0ee3dbe261.webp", alt: "Paper Crate Manufacturing" },
+  {
+    key: "home.services.other",
+    page: "Home",
+    label: "Our services: card for a service added in the back office without its own photograph",
+    src: "/images/stock/maize-seedlings.webp",
+    alt: "A service at Kuyash Integrated Farm",
+  },
+  { key: "home.people.1", page: "Home", label: "Our people: large photograph", src: "/images/stock/recycling-bins.webp", alt: "Farm worker tending crops" },
+  { key: "home.people.2", page: "Home", label: "Our people: small photograph, top", src: "/images/stock/hands-together.webp", alt: "Team members at harvest" },
+  { key: "home.people.3", page: "Home", label: "Our people: small photograph, bottom", src: "/images/stock/cattle-at-sunset.webp", alt: "Workers on the farm" },
+  {
+    key: "home.academy-feature.photo",
+    page: "Home",
+    label: "Academy section: photograph beside the text",
+    src: "/images/stock/children-smiling.webp",
+    alt: "Students training at Kuyash Academy",
+  },
+  {
+    key: "home.visit.background",
+    page: "Home",
+    label: "Visit the farm: background behind the text",
+    src: "/images/stock/wheat-field-sunset.webp",
+    alt: "Kuyash farm landscape",
+  },
+  { key: "home.five-sides.crops", page: "Home", label: "Our operations (not on the page at present): Crop Production card", src: "/images/stock/maize-seedlings.webp", alt: "Crop Production" },
+  { key: "home.five-sides.fish", page: "Home", label: "Our operations (not on the page at present): Fisheries & Aquaculture card", src: "/images/stock/clownfish.webp", alt: "Fisheries & Aquaculture" },
+  { key: "home.five-sides.livestock", page: "Home", label: "Our operations (not on the page at present): Livestock card", src: "/images/stock/cattle-at-sunset.webp", alt: "Livestock" },
+  { key: "home.five-sides.poultry", page: "Home", label: "Our operations (not on the page at present): Poultry card", src: "/images/stock/free-range-hens.webp", alt: "Poultry" },
+  { key: "home.five-sides.palm-oil", page: "Home", label: "Our operations (not on the page at present): Palm Oil Production card", src: "/images/stock/unsplash-1474979266404-7eaacbcd87c5.webp", alt: "Palm Oil Production" },
+  { key: "home.five-sides.groundnut-oil", page: "Home", label: "Our operations (not on the page at present): Groundnut Oil card", src: "/images/stock/unsplash-1599599810694-b5b37304c041.webp", alt: "Groundnut Oil" },
+  { key: "home.projects.palm-oil-refinery", page: "Home", label: "Projects strip (not on the page at present): Palm Oil Refinery card", src: "/images/stock/unsplash-1565793298595-6a879b1d9492.webp", alt: "Palm Oil Refinery" },
+  { key: "home.projects.water-factory", page: "Home", label: "Projects strip (not on the page at present): Water Factory card", src: "/images/stock/unsplash-1548839140-29a749e1cf4d.webp", alt: "Water Factory" },
+  { key: "home.projects.soap-tissue-factory", page: "Home", label: "Projects strip (not on the page at present): Soap & Tissue Factory card", src: "/images/stock/unsplash-1556740738-b6a63e27c4df.webp", alt: "Soap & Tissue Factory" },
+  { key: "home.projects.slaughter-house", page: "Home", label: "Projects strip (not on the page at present): Slaughter House card", src: "/images/stock/cattle-at-sunset.webp", alt: "Slaughter House" },
+  { key: "home.growing-with-others.farmer-training", page: "Home", label: "Growing with others (not on the page at present): Farmer Training card", src: "/images/stock/children-smiling.webp", alt: "Farmer Training" },
+  { key: "home.growing-with-others.out-grower-support", page: "Home", label: "Growing with others (not on the page at present): Out-grower Support card", src: "/images/stock/field-aerial.webp", alt: "Out-grower Support" },
+  { key: "home.growing-with-others.field-demonstrations", page: "Home", label: "Growing with others (not on the page at present): Field Demonstrations card", src: "/images/stock/soil-preparation.webp", alt: "Field Demonstrations" },
+  { key: "home.growing-with-others.community-impact", page: "Home", label: "Growing with others (not on the page at present): Community Impact card", src: "/images/stock/hands-together.webp", alt: "Community Impact" },
+  {
+    key: "home.more-to-grow.landscape",
+    page: "Home",
+    label: "There is more to grow (not on the page at present): wide landscape",
+    src: "/images/stock/wheat-field-sunset.webp",
+    alt: "Kuyash farm at sunset",
+  },
+];

@@ -1,35 +1,35 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback, useSyncExternalStore } from "react";
-import Image from "next/image";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { ArrowRight, Pause, Play } from "lucide-react";
 import { ease as EASE } from "@/lib/tokens";
+import { SitePhoto } from "@/components/site-photos/SitePhoto";
 
 const SLIDES = [
   {
-    url: "/images/backgrounds/hero-kuyash.webp",
+    place: "home.hero.1",
     position: "center",
     tagline: "Growing Better. Feeding Tomorrow.",
   },
   {
-    url: "/images/backgrounds/hero-transition.webp",
+    place: "home.hero.2",
     position: "center",
     tagline: "From Our Farm to Your Table.",
   },
   {
-    url: "/images/backgrounds/chinesecarbage.webp",
+    place: "home.hero.3",
     position: "center",
     tagline: "Six Divisions. One Ecosystem.",
   },
   {
-    url: "/images/backgrounds/sunset.webp",
+    place: "home.hero.4",
     position: "top",
     tagline: "Rooted in Nasarawa. Built for Nigeria.",
   },
   {
-    url: "/images/backgrounds/dam.webp",
+    place: "home.hero.5",
     position: "center",
     tagline: "Integrated Farming at Scale.",
   },
@@ -156,15 +156,15 @@ export function Hero() {
           */}
           {SLIDES.map((slide, index) => (
             <div
-              key={slide.url}
+              key={slide.place}
               className={`absolute inset-0 h-full w-full transition-opacity duration-1000 ease-in-out ${
                 index === current ? "opacity-100" : "opacity-0"
               }`}
             >
               {(pageLoaded || picked.has(index)) && (
-              <Image
-                src={slide.url}
-                alt=""
+              <SitePhoto
+                place={slide.place}
+                decorative
                 fill
                 // Full-bleed, so the browser fetches a viewport-width variant
                 // rather than the largest one available.

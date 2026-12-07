@@ -41,7 +41,8 @@ export interface AcademyClass {
   price: number;
   seats: number;
   seatsLeft: number;
-  image: string;
+  /** The photograph's place (CMS-8), in lib/site-photos/places/academy.ts. */
+  place: string;
   topics: string[];
   level: "Beginner" | "Intermediate" | "All Levels";
   includes: string[];
@@ -104,7 +105,7 @@ export const ACADEMY_CLASSES: AcademyClass[] = [
     price: 25000,
     seats: 20,
     seatsLeft: 8,
-    image: "/images/stock/maize-seedlings.webp",
+    place: "academy.sample-classes.soil-health",
     topics: ["Soil testing", "Composting", "Crop rotation", "Pest management"],
     level: "Beginner",
     includes: [
@@ -135,7 +136,7 @@ export const ACADEMY_CLASSES: AcademyClass[] = [
     price: 30000,
     seats: 15,
     seatsLeft: 5,
-    image: "/images/stock/free-range-hens.webp",
+    place: "academy.sample-classes.livestock-poultry",
     topics: ["Animal nutrition", "Disease prevention", "Housing design", "Profit planning"],
     level: "Intermediate",
     includes: [
@@ -166,7 +167,7 @@ export const ACADEMY_CLASSES: AcademyClass[] = [
     price: 28000,
     seats: 18,
     seatsLeft: 12,
-    image: "/images/stock/clownfish.webp",
+    place: "academy.sample-classes.fish-farming",
     topics: ["Pond construction", "Water quality", "Fish nutrition", "Harvesting & sales"],
     level: "Beginner",
     includes: [
@@ -197,7 +198,7 @@ export const ACADEMY_CLASSES: AcademyClass[] = [
     price: 20000,
     seats: 25,
     seatsLeft: 18,
-    image: "/images/stock/crop-rows.webp",
+    place: "academy.sample-classes.agribusiness",
     topics: ["Farm budgeting", "Record keeping", "Grant access", "Market strategies"],
     level: "All Levels",
     includes: [
