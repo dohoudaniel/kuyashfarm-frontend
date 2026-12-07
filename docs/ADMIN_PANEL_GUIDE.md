@@ -1,148 +1,176 @@
 # Back office
 
-Where staff actually do the work.
+Where staff do the work, who can get in, and what protects it.
 
-> **Rewritten 2026-07-28**, then again when the back office was built. The
-> original version documented a frontend-only admin panel that ran on
-> `localStorage` and opened with a `/wholesale-demo` page offering a **"Create
-> Test Admin User"** button that granted admin rights to anyone who visited it.
-> That page and that panel were deleted, not ported.
+> Checked against the code on 2026-12-07. The design prototype this app grew
+> from had a frontend-only admin panel that ran on `localStorage`, a
+> `SUPER_ADMIN` role, and a page that granted admin rights to anyone who
+> visited it. None of that exists here; `tests/no-fake-flows.test.ts` fails if
+> the mock admin (`lib/features/*`) or `SUPER_ADMIN` comes back.
 
-## The back office is at `/admin` on the frontend
+## Where it lives
 
-**PRD §13 Q4 is answered: a React back office.** Ten screens live under
-`app/admin/`:
+The back office is a set of React screens under `app/admin/`. Every screen
+talks to the Django API through `lib/api/admin.ts`; nothing is computed or
+stored in the browser.
 
-| Screen | What it does |
-|---|---|
-| Overview | Revenue, orders, alerts — every figure computed from Postgres |
-| Orders | Fulfilment and status transitions |
-| Products | Create, edit, and upload photographs |
-| Inventory | Restock, adjust, and check the ledger |
-| Delivery | Dispatch to drivers, track stops |
-| Applications | Review, approve, reject wholesale and distributor requests |
-| Academy | Schedule classes, manage instructors and programmes |
-| Subscribers | Newsletter list |
-| Staff | Invite colleagues, manage roles |
-| Settings | Store configuration, shipping and tax rules |
+Django Admin is off in production (`ENABLE_DJANGO_ADMIN` defaults to `DEBUG`
+in `config/settings/base.py` and to `False` in `prod.py`). So these screens are
+the only place the business can be run from: anything they cannot do, nobody
+can do in production.
 
-**Django Admin is off in production.** `ENABLE_DJANGO_ADMIN` defaults to
-`DEBUG`, so these screens are not a convenience layer over it — they are the
-only way the business is operable. Anything the back office cannot do, nobody
-can do.
+| Route | Screen | Main endpoints | Who |
+|---|---|---|---|
+| `/admin` | Overview | `GET /staff/analytics/`, `POST /staff/analytics/refresh/` | staff |
+| `/admin/analytics` | Analytics | `GET /staff/analytics/platform/` | staff |
+| `/admin/orders` | Orders: status changes, shipments, refunds | `/staff/orders/`, `/{n}/status/`, `/{n}/shipment/`, `/{n}/refund/` | staff; refunds admin only |
+| `/admin/products` | Products, photos, bulk tiers | `/staff/catalogue/products/`, `/staff/products/{slug}/images/`, `/staff/catalogue/products/{slug}/tiers/` | staff; prices and tiers admin only |
+| `/admin/inventory` | Restock, adjust, stock ledger | `/staff/inventory/`, `/{slug}/restock/`, `/{slug}/adjust/`, `/{slug}/ledger-check/`, `/staff/ledger/` | staff |
+| `/admin/delivery` | Drivers and delivery runs | `/staff/drivers/`, `/staff/delivery-runs/` and its `stops/`, `route/`, `start/` | staff |
+| `/admin/applications` | Wholesale and distributor applications | `/staff/applications/`, `/{id}/claim/`, `/approve/`, `/reject/` | staff |
+| `/admin/academy` | Registrations, classes, programmes, instructors | `/staff/academy/registrations/`, `/staff/academy/manage/classes/`, `/staff/academy/programs/`, `/staff/academy/instructors/` | staff |
+| `/admin/blog` | Blog posts | `/staff/blog/` | staff |
+| `/admin/subscribers` | Newsletter list | `GET /staff/newsletter/` | staff |
+| `/admin/users` | Customer and staff accounts | `/staff/users/`, `/summary/`, `/{id}/`; `/{id}/role/`, `/deactivate/`, `/reactivate/` | staff read; changes admin only |
+| `/admin/staff` | Staff invitations | `/staff/invitations/` | admin only |
+| `/admin/settings` | Store settings, categories, shipping and tax rules | `/staff/settings/`, `/staff/shipping-rules/`, `/staff/tax-rules/`, `/staff/catalogue/categories/` | staff read; changes admin only |
+| `/admin/system` | Health, email diagnostics, payment reconciliation | `/staff/health/`, `/staff/diagnostics/email/`, `/staff/payments/reconciliation/` | admin only |
+
+Paths are relative to the API base (`/api/v1`). "Admin only" means the API
+refuses the request with 403 for a `STAFF` account. `AdminShell` hides the
+Staff, Settings and System links from staff for the same reason, and the money
+screens hide edit controls they would be refused (`tests/admin-money-controls.test.tsx`).
+
+The notification bell in the back-office header (`NotificationBell`) is where
+low-stock, new-application and failed-delivery alerts surface.
+
+Drivers do not use the back office. Their screen is `/driver`
+(`app/driver/DriverClient.tsx`), which calls `GET /delivery/my-runs/` and
+`POST /delivery/stops/{id}/delivered/` or `/failed/`. Those endpoints require
+an active driver profile (`core.permissions.IsDriver`) and only return the
+caller's own runs. A driver gets no back-office account because the phone on
+a delivery round can end up in anyone's hands.
+
+## Roles and permissions
+
+Roles come from the API. `GET /auth/me/` returns `role` (`CUSTOMER`, `STAFF`
+or `ADMIN`) and `is_back_office`; `AuthContext` exposes the latter as
+`isBackOffice`.
+
+The server decides every permission, in `core/permissions.py`:
+
+- `IsStaff`: role `STAFF` or `ADMIN`, active, and (see below) a confirmed
+  second factor.
+- `IsAdmin`: role `ADMIN` plus the same checks. Used for refunds,
+  reconciliation, invitations, role changes, account deactivation, health and
+  email diagnostics.
+- `StaffReadsAdminWrites`: staff may read, only an admin may write. Used for
+  store settings, shipping rules, tax rules and bulk price tiers. A product's
+  `base_price` can only be set or changed by an admin. The reason: a phished
+  staff password should not be able to set VAT to zero or a product to ₦1.
+
+Role is read from the user's database row on every request. Nothing in the
+browser, and no email address, grants anything. `account_type` (retail,
+wholesale, distributor) is a separate field about pricing and grants no
+back-office access.
 
 ### `AdminGuard` is not the security boundary
 
-It exists so a customer who wanders to `/admin` sees an explanation instead of a
-page full of 403s, and so the admin chrome does not flash before a redirect.
-Anyone can edit what a client component decides.
+`app/admin/AdminGuard.tsx` wraps every back-office page (`app/admin/layout.tsx`).
+It exists so the page behaves sensibly, not to protect data:
 
-What actually protects the data is that **every `/staff/*` endpoint enforces
-`IsStaff` or `IsAdmin` server-side**. Treating the guard as the boundary is how
-back offices get walked into, and the component says so in its own docstring.
+- while `/auth/me/` is loading it shows a spinner, so a refresh does not
+  bounce a signed-in admin to the login page;
+- a signed-out visitor is sent to `/login?next=/admin`;
+- a signed-in customer is told plainly that the area is for staff, rather than
+  silently redirected;
+- staff go on to the two-factor gate.
+
+Anyone can change what a client component decides. What protects the data is
+that every `/staff/*` endpoint checks the caller server-side.
+`tests/admin.test.tsx` covers the guard; `e2e/back-office.spec.ts` covers the
+same paths against a real API.
+
+### Two-factor sign-in is required
+
+Every `STAFF` and `ADMIN` account must have a confirmed authenticator-app
+second factor. The API enforces it: `IsStaff` and `IsAdmin` refuse a
+back-office account without one, with error code
+`two_factor_enrolment_required`. `STAFF_TWO_FACTOR_REQUIRED` defaults to on,
+and production settings refuse to start if it is turned off. The reason is that
+a back-office account can see every customer's name, address and orders, so a
+phished password alone should not be enough.
+
+On the frontend, `AdminGuard` reads `GET /auth/2fa/`. If two-factor is
+required and not yet on, it shows the set-up (`TwoFactorSection`) instead of
+the back office, and a "Continue" button once it is on, so the recovery codes
+stay on screen until the person has copied them. If the status cannot be read,
+the back office is shown and the API remains the gate. Covered by
+`tests/admin-two-factor-gate.test.tsx`.
 
 ## Getting access
 
-**Staff are invited, not promoted by hand** (PRD §13 Q12). An admin sends an
-invitation from the Staff screen; the recipient sets their own password through
-`/accept-invitation`. That way nobody ever knows a colleague's password, and
-the invitation expires.
+**The first account** is created on the server with
+`python manage.py createsuperuser` (run from the backend's virtualenv). A
+superuser is created with role `ADMIN`.
 
-`createsuperuser` remains the bootstrap for the very first account, before
-there is anybody to send an invitation:
+**Everyone after that is invited.** An admin sends an invitation from
+`/admin/staff` (`POST /staff/invitations/` with an email and a role). The
+recipient follows the emailed link to `/accept-invitation`, which calls
+`POST /auth/invitations/accept/` and sets their own password. Nobody learns a
+colleague's password, the token is never returned by the invitation list
+(only the email carries it), and invitations expire. An admin can revoke an
+unused invitation (`DELETE /staff/invitations/{id}/`).
 
-```bash
-uv run python manage.py createsuperuser
-```
+**Changing a role** is done from `/admin/users` (`POST /staff/users/{id}/role/`,
+admin only). It only moves an existing back-office member between `STAFF`,
+`ADMIN` and `CUSTOMER`; a customer cannot be promoted this way, because
+invitation is what proves the person controls the address. You cannot change
+your own role, and the last administrator cannot be removed. Losing a role
+signs that account out everywhere. Covered by `tests/staff-user-actions.test.tsx`.
 
-Promoting an existing row still works and is the fallback if email is down:
+## Reviewing applications
 
-```python
-user.role = Role.ADMIN     # or Role.STAFF
-user.save()                # is_staff is derived from role on save
-```
+See `WHOLESALE_UPGRADE_SYSTEM.md` for the whole flow. The points that matter
+for reviewers:
 
-Two things this deliberately makes impossible:
+- Approving sets `account_type` on the applicant's own user row, so they see
+  the change on their next `/auth/me/` from any device.
+- Approve and reject take a row lock and refuse an application that has
+  already been decided, so two reviewers cannot both act on it.
+- A rejection requires a reason. It is emailed to the applicant and shown on
+  their profile with a link to apply again.
+- Notes written on approval are internal. Applicants receive
+  `decision_reason`, which is filled only on rejection.
 
-- **No email address grants privilege.** The prototype gave admin rights to
-  anyone registering as `admin@kuyashfarms.com`. Nothing in the current system
-  reads an address to decide permissions.
-- **No client-side flag grants anything.** `role` is read from the database on
-  every request. Setting a value in `localStorage` — or in a JWT claim — changes
-  nothing, because nothing trusts it.
+## Analytics
 
-`account_type` is a separate axis and grants no admin access at all: a verified
-distributor is a customer with a discount.
+Every figure on the Overview comes from `GET /staff/analytics/`, computed from
+orders in Postgres and cached server-side; the response says how old it is,
+and the refresh button calls `POST /staff/analytics/refresh/`. The definitions
+the backend pins in `tests/test_analytics.py`:
 
-## Staff API
+- revenue counts paid orders only, with refunds subtracted;
+- cancelled orders are not counted;
+- items sold counts lines on paid orders only.
 
-What the screens call. All require `role` of `STAFF` or `ADMIN`, enforced
-server-side by `core.permissions.IsStaff`.
+Money arrives as decimal strings and is rendered without arithmetic in the
+browser.
 
-| Area | Endpoints |
-|---|---|
-| Applications | `GET /staff/applications/`, `POST /{id}/claim/`, `/approve/`, `/reject/` |
-| Orders | `GET /staff/orders/`, status transitions |
-| Inventory | `GET /staff/inventory/`, `/{slug}/restock/`, `/adjust/`, `/ledger-check/` |
-| Ledger | `GET /staff/ledger/` — append-only stock movements |
-| Academy | `GET /staff/academy/registrations/`, `/{ref}/attended/`, `/{slug}/seat-check/` |
-| Analytics | `GET /staff/analytics/` and five sub-reports |
-| Catalogue CRUD | `POST /staff/products/`, images, categories, bulk tiers |
-| Academy CRUD | `/staff/academy/classes/`, `/programs/`, `/instructors/` |
-| Delivery | `GET /staff/delivery/runs/`, assign, mark delivered or failed |
-| Staff | `POST /staff/invitations/` — invite by email, never by promoting a row |
-| Newsletter | `GET /staff/newsletter/subscribers/` |
+## Tests
 
-They are documented at `/api/v1/docs/` under the **staff** tag — note the
-`/v1/`, and note that the docs are disabled in production.
-
-## Reviewing an application
-
-`POST /staff/applications/{id}/approve/` sets `account_type` on the
-**applicant's** row. That sentence is the entire point of the rewrite: the
-prototype wrote the upgrade to whoever was signed in, so approvals landed on
-the reviewer's own account and the applicant never saw anything.
-
-Approval and rejection take a row lock and refuse to act on an application that
-has already been decided, so two reviewers clicking at once cannot both win.
-
-Rejection requires a reason, which is emailed to the applicant **and rendered
-to them** on their profile, with a link to start a new application. That second
-half was missing for a while: the API sent `decision_reason` and the frontend
-never displayed it, so a rejected applicant saw a red chip reading "rejected"
-and nothing else — no explanation, no way forward, at the single worst
-retention moment in the product.
-
-### Notes written on approval are private
-
-`review_notes` is internal. Applicants see `decision_reason`, which is populated
-only on rejection. Write candidly in the notes field on approval — it is served
-only to staff, through a separate serializer, and there is a test that fails if
-that ever changes.
-
-## Analytics come from the database
-
-Every figure — revenue, average order value, top products, the six-month trend —
-is computed from orders in Postgres. The prototype's dashboard read
-`kuyash-orders` from *the admin's own browser*, so it reported whatever test
-purchases that particular person had made in that particular browser.
-
-Three definitions do most of the work, and getting them wrong is how a dashboard
-quietly lies:
-
-- **Revenue** counts only paid orders, minus refunds.
-- **Order counts** exclude cancelled orders.
-- **Items sold** counts lines on paid orders only.
-
-They are pinned by `tests/test_analytics.py`, which tests the *definitions*
-rather than the arithmetic.
+Frontend: `tests/admin.test.tsx`, `tests/admin-screens.test.tsx`,
+`tests/admin-two-factor-gate.test.tsx`, `tests/admin-money-controls.test.tsx`,
+`tests/staff-user-actions.test.tsx`, `tests/admin-ledger.test.tsx`,
+`tests/admin-shipment.test.tsx`, `tests/admin-system.test.tsx`,
+`tests/admin-analytics.test.tsx`, `tests/admin-academy-ops.test.tsx`,
+`tests/product-form.test.tsx`. Browser: `e2e/back-office.spec.ts` (guard,
+admin screens, and a delivery from packed to doorstep, including that a driver
+cannot reach dispatch).
 
 ## Operational procedures
 
-Day-to-day runbook material — restarting workers, replaying a webhook,
-reconciling the stock ledger, what to do when Paystack or Redis is down — lives
-in [`kuyashfarm-backend/docs/RUNBOOK.md`](../../kuyashfarm-backend/docs/RUNBOOK.md).
+Day-to-day runbook material lives in the backend:
+[`kuyashfarm-backend/docs/RUNBOOK.md`](../../kuyashfarm-backend/docs/RUNBOOK.md).
 Standing the system up in the first place is
-[`kuyashfarm-backend/RUNBOOK.md`](../../kuyashfarm-backend/RUNBOOK.md); the two
-files have different jobs.
-
+[`kuyashfarm-backend/RUNBOOK.md`](../../kuyashfarm-backend/RUNBOOK.md).
