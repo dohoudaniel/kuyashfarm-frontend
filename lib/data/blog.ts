@@ -30,26 +30,6 @@ export interface FallbackBlogPost {
   popular?: boolean;
 }
 
-export interface BlogCategory {
-  name: string;
-  icon: string;
-  count: number;
-  slug: string;
-}
-
-export const BLOG_CATEGORIES: BlogCategory[] = [
-  { name: "Poultry Farming",         icon: "Bird",       count: 24, slug: "poultry-farming" },
-  { name: "Livestock",               icon: "Beef",       count: 18, slug: "livestock" },
-  { name: "Crop Production",         icon: "Wheat",      count: 22, slug: "crop-production" },
-  { name: "Fisheries & Aquaculture", icon: "Fish",       count: 16, slug: "fisheries-aquaculture" },
-  { name: "Soil & Plant Science",    icon: "Sprout",     count: 15, slug: "soil-plant-science" },
-  { name: "Farm Management",         icon: "LayoutDashboard", count: 20, slug: "farm-management" },
-  { name: "Agribusiness",            icon: "TrendingUp", count: 14, slug: "agribusiness" },
-  { name: "Sustainable Agriculture", icon: "Leaf",       count: 17, slug: "sustainable-agriculture" },
-  { name: "Agricultural Technology", icon: "Cpu",        count: 13, slug: "agricultural-technology" },
-  { name: "Research & Insights",     icon: "FlaskConical", count: 12, slug: "research-insights" },
-];
-
 export const BLOG_POSTS: FallbackBlogPost[] = [
   {
     id: "1",

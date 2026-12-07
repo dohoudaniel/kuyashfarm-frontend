@@ -967,6 +967,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/blog/categories/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Blog categories
+         * @description Every category with its label and how many live posts it holds. Public.
+         */
+        get: operations["blog_categories_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/cart/": {
         parameters: {
             query?: never;
@@ -3632,6 +3652,11 @@ export interface components {
             /** Bank */
             bank_name: string;
         };
+        BlogCategory: {
+            count: number;
+            label: string;
+            value: string;
+        };
         /** @description A post as the public blog renders it. */
         BlogPost: {
             /** Author */
@@ -3640,8 +3665,7 @@ export interface components {
             readonly body: string;
             readonly category: components["schemas"]["CategoryEnum"];
             readonly category_label: string;
-            /** Format: uri */
-            readonly cover_image: string;
+            readonly cover_image: string | null;
             /** @description One or two sentences, shown on the card. */
             readonly excerpt: string;
             /** Format: uuid */
@@ -4744,14 +4768,26 @@ export interface components {
             /** Capacity */
             total_seats?: number;
         };
-        /** @description Writable, for the back office. */
+        /**
+         * @description Writable, for the back office.
+         *
+         *     `cover_photo` takes an upload (multipart), checked like a product
+         *     photograph. `cover_image` is the legacy pasted URL, still writable so an
+         *     older post can be corrected. `cover_url` is what the public site shows.
+         */
         PatchedStaffBlogPostRequest: {
             /** Author */
             author_name?: string;
             author_role?: string;
             body?: string;
             category?: components["schemas"]["CategoryEnum"];
+            /** Cover image URL */
             cover_image?: string;
+            /**
+             * Cover photograph
+             * Format: binary
+             */
+            cover_photo?: string;
             /** @description One or two sentences, shown on the card. */
             excerpt?: string;
             /** Featured */
@@ -5619,14 +5655,27 @@ export interface components {
             readonly warehouse_info: string;
             readonly years_in_business: number | null;
         };
-        /** @description Writable, for the back office. */
+        /**
+         * @description Writable, for the back office.
+         *
+         *     `cover_photo` takes an upload (multipart), checked like a product
+         *     photograph. `cover_image` is the legacy pasted URL, still writable so an
+         *     older post can be corrected. `cover_url` is what the public site shows.
+         */
         StaffBlogPost: {
             /** Author */
             author_name: string;
             author_role?: string;
             body?: string;
             category?: components["schemas"]["CategoryEnum"];
+            /** Cover image URL */
             cover_image?: string;
+            /**
+             * Cover photograph
+             * Format: uri
+             */
+            cover_photo?: string | null;
+            readonly cover_url: string | null;
             /** @description One or two sentences, shown on the card. */
             excerpt: string;
             /** Format: uuid */
@@ -5647,14 +5696,26 @@ export interface components {
             readonly slug: string;
             title: string;
         };
-        /** @description Writable, for the back office. */
+        /**
+         * @description Writable, for the back office.
+         *
+         *     `cover_photo` takes an upload (multipart), checked like a product
+         *     photograph. `cover_image` is the legacy pasted URL, still writable so an
+         *     older post can be corrected. `cover_url` is what the public site shows.
+         */
         StaffBlogPostRequest: {
             /** Author */
             author_name: string;
             author_role?: string;
             body?: string;
             category?: components["schemas"]["CategoryEnum"];
+            /** Cover image URL */
             cover_image?: string;
+            /**
+             * Cover photograph
+             * Format: binary
+             */
+            cover_photo?: string;
             /** @description One or two sentences, shown on the card. */
             excerpt: string;
             /** Featured */
@@ -9034,6 +9095,42 @@ export interface operations {
             };
             /** @description No such object — or one that exists but is not yours to see. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    blog_categories_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["BlogCategory"][];
+                        /** @example [] */
+                        errors: unknown[];
+                        /** @example OK */
+                        message: string;
+                        /** @example true */
+                        success: boolean;
+                    };
+                };
+            };
+            /** @description No credentials, or an expired access token. Refresh via `POST /auth/refresh/` and replay the request once. */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -7,11 +7,11 @@ import Link from "next/link";
 import {
   Search, ArrowRight, Clock, ChevronRight,
   Bird, Beef, Fish, Wheat, Sprout, LayoutDashboard,
-  TrendingUp, Leaf, Cpu, FlaskConical,
+  TrendingUp, Leaf,
   type LucideIcon,
 } from "lucide-react";
-import { BLOG_CATEGORIES, BLOG_GUIDE_SECTIONS, type FallbackBlogPost } from "@/lib/data/blog";
-import type { BlogPost as ApiBlogPost } from "@/lib/api/blog";
+import { BLOG_GUIDE_SECTIONS, type FallbackBlogPost } from "@/lib/data/blog";
+import type { BlogCategory as ApiBlogCategory, BlogPost as ApiBlogPost } from "@/lib/api/blog";
 import { ApiError } from "@/lib/api/client";
 import { subscribe } from "@/lib/api/newsletter";
 import { validateEmail } from "@/lib/validation";
@@ -46,17 +46,55 @@ function fromApi(post: ApiBlogPost): BlogPost {
       .join(""),
     date: post.published_at,
     readTime: `${post.read_minutes} min read`,
-    image: post.cover_image,
+    image: post.cover_image ?? "",
     featured: post.is_featured,
     popular: post.is_featured,
   };
 }
 
-/* ─── icon map ─── */
-const ICON_MAP: Record<string, LucideIcon> = {
-  Bird, Beef, Fish, Wheat, Sprout, LayoutDashboard,
-  TrendingUp, Leaf, Cpu, FlaskConical,
+/** An icon per API category (`core.models.BlogCategory`); Leaf for anything new. */
+const CATEGORY_ICON: Record<string, LucideIcon> = {
+  POULTRY: Bird,
+  LIVESTOCK: Beef,
+  CROPS: Wheat,
+  FISHERIES: Fish,
+  SOIL: Sprout,
+  MANAGEMENT: LayoutDashboard,
+  AGRIBUSINESS: TrendingUp,
 };
+
+/** A sidebar row. `name` is the label posts carry, which is what filtering compares. */
+interface SidebarCategory {
+  key: string;
+  name: string;
+  count: number;
+  Icon: LucideIcon;
+}
+
+/**
+ * The sidebar's categories (Phase 6, CMS-3): the API's, with live counts, and
+ * only those with posts, since a link that filters to nothing reads as broken.
+ * Without the API's list (outage, fallback articles) they come from the posts
+ * on the page.
+ */
+function sidebarCategories(
+  api: ApiBlogCategory[] | undefined,
+  posts: { category: string }[],
+): SidebarCategory[] {
+  if (api && api.length > 0) {
+    return api
+      .filter((row) => row.count > 0)
+      .map((row) => ({
+        key: row.value,
+        name: row.label,
+        count: row.count,
+        Icon: CATEGORY_ICON[row.value] ?? Leaf,
+      }));
+  }
+  const counts = new Map<string, number>();
+  for (const p of posts) counts.set(p.category, (counts.get(p.category) ?? 0) + 1);
+  return [...counts].map(([name, count]) => ({ key: name, name, count, Icon: Leaf }));
+}
 
 /* ─── author avatar ─── */
 function AuthorAvatar({ initials }: { initials: string }) {
@@ -139,9 +177,12 @@ function ArticleCard({ post, index }: { post: BlogPost; index: number }) {
 ══════════════════════════════════════════════ */
 export function BlogClient({
   posts: apiPosts,
+  categories: apiCategories,
   live,
 }: {
   posts: ApiBlogPost[];
+  /** `GET /blog/categories/`. Absent when the API's list is not usable. */
+  categories?: ApiBlogCategory[];
   /** False when the fallback articles were used because the API was down. */
   live: boolean;
 }) {
@@ -157,13 +198,10 @@ export function BlogClient({
   const popularPosts = BLOG_POSTS.filter(p => p.popular && !p.featured).slice(0, 5);
   const latestPosts = BLOG_POSTS.filter(p => !p.featured);
 
-  const categoryCounts = useMemo(() => {
-    const counts: Record<string, number> = { All: BLOG_POSTS.length };
-    BLOG_POSTS.forEach(p => {
-      counts[p.category] = (counts[p.category] ?? 0) + 1;
-    });
-    return counts;
-  }, [BLOG_POSTS]);
+  const categories = useMemo(
+    () => sidebarCategories(apiCategories, BLOG_POSTS),
+    [apiCategories, BLOG_POSTS],
+  );
 
   const filteredPosts = useMemo(() => {
     return latestPosts.filter(p => {
@@ -437,15 +475,15 @@ export function BlogClient({
                     All Articles
                   </span>
                   <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${activeCategory === "All" ? "bg-primary text-white" : "bg-gray-100 text-gray-500"}`}>
-                    {categoryCounts["All"]}
+                    {BLOG_POSTS.length}
                   </span>
                 </button>
-                {BLOG_CATEGORIES.map(cat => {
-                  const Icon = ICON_MAP[cat.icon] ?? Leaf;
+                {categories.map(cat => {
+                  const Icon = cat.Icon;
                   const isActive = activeCategory === cat.name;
                   return (
                     <button
-                      key={cat.slug}
+                      key={cat.key}
                       onClick={() => setActiveCategory(isActive ? "All" : cat.name)}
                       className={`w-full flex items-center justify-between px-5 py-3 text-sm font-sans transition-colors duration-150 ${isActive ? "bg-mist text-primary font-semibold" : "text-gray-600 hover:bg-gray-50"}`}
                     >
@@ -454,7 +492,7 @@ export function BlogClient({
                         {cat.name}
                       </span>
                       <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${isActive ? "bg-primary text-white" : "bg-gray-100 text-gray-500"}`}>
-                        {categoryCounts[cat.name] ?? 0}
+                        {cat.count}
                       </span>
                     </button>
                   );

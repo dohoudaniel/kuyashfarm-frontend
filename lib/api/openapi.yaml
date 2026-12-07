@@ -140,6 +140,50 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorEnvelope'
+  /api/v1/blog/categories/:
+    get:
+      operationId: blog_categories_list
+      description: Every category with its label and how many live posts it holds.
+        Public.
+      summary: Blog categories
+      tags:
+      - blog
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: OK
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/BlogCategory'
+                  errors:
+                    type: array
+                    items: {}
+                    example: []
+                required:
+                - success
+                - message
+                - data
+                - errors
+          description: ''
+        '401':
+          description: No credentials, or an expired access token. Refresh via `POST
+            /auth/refresh/` and replay the request once.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
   /api/v1/blog/{slug}/:
     get:
       operationId: blog_retrieve
@@ -12919,6 +12963,19 @@ components:
       - account_name
       - account_number
       - bank_name
+    BlogCategory:
+      type: object
+      properties:
+        value:
+          type: string
+        label:
+          type: string
+        count:
+          type: integer
+      required:
+      - count
+      - label
+      - value
     BlogPost:
       type: object
       description: A post as the public blog renders it.
@@ -12950,7 +13007,7 @@ components:
           readOnly: true
         cover_image:
           type: string
-          format: uri
+          nullable: true
           readOnly: true
         author_name:
           type: string
@@ -15017,7 +15074,12 @@ components:
           description: List of what the fee covers — materials, lunch, certificate.
     PatchedStaffBlogPostRequest:
       type: object
-      description: Writable, for the back office.
+      description: |-
+        Writable, for the back office.
+
+        `cover_photo` takes an upload (multipart), checked like a product
+        photograph. `cover_image` is the legacy pasted URL, still writable so an
+        older post can be corrected. `cover_url` is what the public site shows.
       properties:
         title:
           type: string
@@ -15033,12 +15095,17 @@ components:
         category:
           $ref: '#/components/schemas/CategoryEnum'
         cover_image:
+          title: Cover image URL
           oneOf:
           - type: string
             format: uri
             maxLength: 500
           - type: string
             maxLength: 0
+        cover_photo:
+          type: string
+          format: binary
+          title: Cover photograph
         author_name:
           type: string
           minLength: 1
@@ -16642,7 +16709,12 @@ components:
       - years_in_business
     StaffBlogPost:
       type: object
-      description: Writable, for the back office.
+      description: |-
+        Writable, for the back office.
+
+        `cover_photo` takes an upload (multipart), checked like a product
+        photograph. `cover_image` is the legacy pasted URL, still writable so an
+        older post can be corrected. `cover_url` is what the public site shows.
       properties:
         id:
           type: string
@@ -16664,12 +16736,22 @@ components:
         category:
           $ref: '#/components/schemas/CategoryEnum'
         cover_image:
+          title: Cover image URL
           oneOf:
           - type: string
             format: uri
             maxLength: 500
           - type: string
             maxLength: 0
+        cover_photo:
+          type: string
+          format: uri
+          nullable: true
+          title: Cover photograph
+        cover_url:
+          type: string
+          nullable: true
+          readOnly: true
         author_name:
           type: string
           title: Author
@@ -16694,13 +16776,19 @@ components:
           description: Empty means draft. A future date publishes itself.
       required:
       - author_name
+      - cover_url
       - excerpt
       - id
       - slug
       - title
     StaffBlogPostRequest:
       type: object
-      description: Writable, for the back office.
+      description: |-
+        Writable, for the back office.
+
+        `cover_photo` takes an upload (multipart), checked like a product
+        photograph. `cover_image` is the legacy pasted URL, still writable so an
+        older post can be corrected. `cover_url` is what the public site shows.
       properties:
         title:
           type: string
@@ -16716,12 +16804,17 @@ components:
         category:
           $ref: '#/components/schemas/CategoryEnum'
         cover_image:
+          title: Cover image URL
           oneOf:
           - type: string
             format: uri
             maxLength: 500
           - type: string
             maxLength: 0
+        cover_photo:
+          type: string
+          format: binary
+          title: Cover photograph
         author_name:
           type: string
           minLength: 1
