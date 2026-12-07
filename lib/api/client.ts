@@ -342,10 +342,11 @@ export class ApiClient {
     }
 
     if (!response.ok || envelope.success === false) {
+      const fieldErrors = collectFieldErrors(envelope);
       throw new ApiError(
-        envelope.message || `Request failed (${response.status}).`,
+        readableMessage(envelope.message, fieldErrors) || `Request failed (${response.status}).`,
         response.status,
-        collectFieldErrors(envelope),
+        fieldErrors,
         errorCode(envelope),
       );
     }
@@ -479,6 +480,23 @@ function collectFieldErrors(envelope: ApiEnvelope<unknown>): Record<string, stri
     }
   }
   return result;
+}
+
+/**
+ * The message a person should read.
+ *
+ * An API from before 7 December 2026 answers every field error with the fixed
+ * message "Validation failed" and the reason in `errors`. Screens that show
+ * `message` then showed nothing anyone could act on, so the first field error
+ * stands in for it. The current API puts the reason in `message` itself.
+ */
+function readableMessage(
+  message: string | undefined,
+  fieldErrors: Record<string, string[]>,
+): string | undefined {
+  if (message && message !== "Validation failed") return message;
+  const first = Object.values(fieldErrors).find((messages) => messages.length > 0)?.[0];
+  return first ?? message;
 }
 
 /** The first stable error code in the envelope, if the API sent one. */
