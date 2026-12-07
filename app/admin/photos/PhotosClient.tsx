@@ -57,6 +57,9 @@ export default function PhotosClient() {
   const [altText, setAltText] = useState("");
   const [label, setLabel] = useState("");
   const [fileKey, setFileKey] = useState(0);
+  // A page's places render only while its section is open: there are
+  // nearly two hundred, each with a picker listing the whole library.
+  const [openPages, setOpenPages] = useState<Set<string>>(new Set());
 
   const load = useCallback(async () => {
     try {
@@ -192,13 +195,26 @@ export default function PhotosClient() {
         </p>
 
         {groups.map(({ page, places }) => (
-          <details key={page} className="border-t border-gray-100 py-2">
+          <details
+            key={page}
+            className="border-t border-gray-100 py-2"
+            onToggle={(event) => {
+              const open = event.currentTarget.open;
+              setOpenPages((current) => {
+                const next = new Set(current);
+                if (open) next.add(page);
+                else next.delete(page);
+                return next;
+              });
+            }}
+          >
             <summary className="cursor-pointer py-2 text-sm font-semibold text-gray-900">
               {page}{" "}
               <span className="font-normal text-gray-500">
                 ({places.filter((p) => chosenByKey.has(p.key)).length} of {places.length} chosen)
               </span>
             </summary>
+            {openPages.has(page) && (
             <ul className="divide-y divide-gray-100">
               {places.map((place) => {
                 const chosen = chosenByKey.get(place.key);
@@ -257,6 +273,7 @@ export default function PhotosClient() {
                 );
               })}
             </ul>
+            )}
           </details>
         ))}
       </section>

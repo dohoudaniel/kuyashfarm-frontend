@@ -456,6 +456,7 @@ export default function PaperCrateManufacturingPage() {
                       <SitePhoto
                         place={product.place}
                         override={product.image}
+                        overrideAlt={product.label}
                         fill
                         className="object-cover"
                         sizes="(max-width:640px) 50vw, 25vw"

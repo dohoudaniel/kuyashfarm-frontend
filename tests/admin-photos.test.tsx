@@ -49,6 +49,12 @@ const GOATS: StaffSitePhoto = {
   created_at: "2026-12-08T00:00:00Z",
 };
 
+/** Open a page's section of the Places list, as staff would. */
+async function openPage(page: string) {
+  const summary = (await screen.findAllByText(page, { selector: "summary, summary *" }))[0].closest("summary")!;
+  await userEvent.setup().click(summary);
+}
+
 function photoFile(): File {
   return new File([new Uint8Array([1, 2, 3])], "hens.webp", { type: "image/webp" });
 }
@@ -127,16 +133,22 @@ describe("the library", () => {
 });
 
 describe("places", () => {
-  it("lists every place, saying it shows the built-in photograph", async () => {
+  it("lists every page, and a page's places say they show the built-in photograph", async () => {
     render(<PhotosClient />);
 
     expect(await screen.findByText(new RegExp(`0 of ${LISTED.length} places`))).toBeInTheDocument();
-    expect(screen.getAllByText(/Built-in photograph/)).toHaveLength(LISTED.length);
+    expect(screen.queryByText(/Built-in photograph/)).not.toBeInTheDocument();
+
+    await openPage(PLACE.page);
+
+    const onPage = LISTED.filter((p) => p.page === PLACE.page);
+    expect(await screen.findAllByText(/Built-in photograph/)).toHaveLength(onPage.length);
   });
 
   it("chooses a library photograph for a place", async () => {
     admin.choosePhotoForPlace.mockResolvedValue({});
     render(<PhotosClient />);
+    await openPage(PLACE.page);
 
     const select = await screen.findByLabelText(`Photograph for ${PLACE.page}: ${PLACE.label}`);
     await userEvent.setup().selectOptions(select, GOATS.id);
@@ -150,6 +162,7 @@ describe("places", () => {
     ]);
     admin.clearPlace.mockResolvedValue(null);
     render(<PhotosClient />);
+    await openPage(PLACE.page);
 
     const row = (await screen.findByText(new RegExp(`Library: ${GOATS.alt_text}`))).closest("li")!;
     await userEvent.setup().click(within(row).getByRole("button", { name: "Use the built-in photograph" }));

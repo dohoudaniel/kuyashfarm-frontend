@@ -61,6 +61,7 @@ function CropCard({
         <SitePhoto
           place={crop.place}
           override={crop.image}
+          overrideAlt={crop.name}
           fill
           className="object-cover transition-transform duration-500 group-hover:scale-105"
           sizes="(max-width:640px) 50vw, (max-width:1024px) 33vw, 20vw"
@@ -113,6 +114,7 @@ function CropDetail({ crop }: { crop: Crop }) {
           <SitePhoto
             place={crop.place}
             override={crop.image}
+            overrideAlt={crop.name}
             fill
             className="object-cover"
             sizes="(max-width:1024px) 100vw, 460px"

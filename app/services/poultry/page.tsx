@@ -465,6 +465,7 @@ export default function PoultryPage() {
                     <SitePhoto
                       place={p.place}
                       override={p.image}
+                      overrideAlt={p.label}
                       fill
                       className="object-cover transition-transform duration-700 group-hover:scale-105"
                       sizes="(max-width:640px) 100vw, 33vw"
