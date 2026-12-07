@@ -124,7 +124,6 @@ export function ChatWidget() {
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
-          aria-label="Open chat"
           className="group fixed bottom-4 right-4 z-50 flex min-h-11 items-center gap-2.5 rounded-full bg-ink py-3 pl-4 pr-5 text-white shadow-xl transition-colors duration-300 hover:bg-primary sm:bottom-6 sm:right-6"
         >
           <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary transition-colors duration-300 group-hover:bg-white/20">

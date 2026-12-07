@@ -39,7 +39,7 @@ const config = {
 async function open() {
   render(<ChatWidget />);
   await act(async () => {}); // let the config promise settle
-  fireEvent.click(screen.getByRole("button", { name: /open chat/i }));
+  fireEvent.click(screen.getByRole("button", { name: /chat with us/i }));
 }
 
 /**
@@ -73,6 +73,15 @@ beforeEach(() => {
 });
 
 describe("the support widget", () => {
+  it("names its button by the words it shows (WCAG 2.5.3)", async () => {
+    render(<ChatWidget />);
+    await act(async () => {});
+
+    // The label was "Open chat" over the visible "Chat with us", so a
+    // voice-control user saying what they see could not press it.
+    expect(screen.getByRole("button", { name: /^chat with us$/i })).toBeInTheDocument();
+  });
+
   it("says its answers are automatic, not that someone is online", async () => {
     await open();
 
