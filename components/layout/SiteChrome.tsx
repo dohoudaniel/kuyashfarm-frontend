@@ -104,9 +104,22 @@ export function SiteChrome({
 
   return (
     <>
+      {/* WCAG 2.4.1: the first focusable element, so keyboard and switch
+          users can pass the header instead of tabbing through every link
+          in it on every page. Visible only when focused. */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-primary"
+      >
+        Skip to main content
+      </a>
       {chrome}
       <Navbar />
-      <PageTransition>{children}</PageTransition>
+      {/* `tabIndex={-1}` so the skip link moves focus here, not only the
+          scroll position. No outline: it is a container, not a control. */}
+      <div id="main-content" tabIndex={-1} className="outline-none">
+        <PageTransition>{children}</PageTransition>
+      </div>
       <Footer config={config} />
     </>
   );
