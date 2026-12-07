@@ -10,8 +10,8 @@ import type { Metadata } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { SiteChrome } from "@/components/layout/SiteChrome";
-import { apiReachable, fetchPublic } from "@/lib/api/client";
-import type { StoreConfig } from "@/lib/api/types";
+import { apiReachable } from "@/lib/api/client";
+import { storeConfig } from "@/lib/api/store-config";
 import { ClientProviders } from "@/components/providers/ClientProviders";
 import { SITE_URL } from "@/lib/site";
 
@@ -108,31 +108,6 @@ export const metadata: Metadata = {
     googleBot: { index: true, follow: true, "max-image-preview": "large" },
   },
 };
-
-/**
- * Store settings, fetched once per revalidation window on the server.
- *
- * The footer's contact details come from here rather than from literals in the
- * component. Doing it in the layout means one cached server fetch for the whole
- * site instead of a request from every visitor's browser, and the values are in
- * the HTML on first paint rather than appearing a moment later.
- *
- * `offlineFallback` keeps the build working when the API is unreachable — CI
- * builds with `NEXT_PRERENDER_OFFLINE=1` and no backend — and an outage in
- * production degrades the footer to fewer lines rather than taking the page
- * down. Stale contact details would be worse than absent ones: a phone number
- * nobody answers is a promise the business does not keep.
- */
-async function storeConfig(): Promise<StoreConfig | null> {
-  try {
-    return await fetchPublic<StoreConfig>("/config/", {
-      revalidate: 300,
-      offlineFallback: null as unknown as StoreConfig,
-    });
-  } catch {
-    return null;
-  }
-}
 
 export default async function RootLayout({
   children,

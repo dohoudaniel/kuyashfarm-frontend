@@ -322,4 +322,6 @@ export interface StoreConfig {
   /** Footer contact details. Editable in the back office, never in a component. */
   address: string;
   opening_hours: string;
+  /** The company's RC number; empty until the owner sets it, and then not shown. */
+  registration_number: string;
 }

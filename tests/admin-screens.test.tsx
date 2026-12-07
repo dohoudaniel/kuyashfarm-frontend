@@ -124,6 +124,8 @@ const SETTINGS = {
   cod_enabled: true,
   guest_checkout_enabled: true,
   reservation_minutes: 30,
+  registration_number: "",
+  reconciliation_report_to: "",
   updated_at: new Date().toISOString(),
 };
 
@@ -160,6 +162,26 @@ describe("settings", () => {
     await waitFor(() =>
       expect(admin.updateSettings).toHaveBeenCalledWith(
         expect.objectContaining({ free_shipping_threshold: "50000" }),
+      ),
+    );
+  });
+
+  it("names the reconciliation reader and the registration number", async () => {
+    // Launch checklist A and G: a named person reads the daily Paystack
+    // report, and the RC number shows in the footer and terms.
+    admin.updateSettings.mockResolvedValue(SETTINGS);
+    render(<SettingsClient />);
+
+    await userEvent.type(await screen.findByLabelText(/registration \(rc\) number/i), "RC 1234567");
+    await userEvent.type(screen.getByLabelText(/reconciliation report to/i), "finance@example.com");
+    await userEvent.click(screen.getByRole("button", { name: /save settings/i }));
+
+    await waitFor(() =>
+      expect(admin.updateSettings).toHaveBeenCalledWith(
+        expect.objectContaining({
+          registration_number: "RC 1234567",
+          reconciliation_report_to: "finance@example.com",
+        }),
       ),
     );
   });

@@ -996,6 +996,10 @@ export interface SiteSettings {
   cod_enabled: boolean;
   guest_checkout_enabled: boolean;
   reservation_minutes: number;
+  /** The company's RC number, shown in the footer and the terms. */
+  registration_number: string;
+  /** Receives the daily Paystack reconciliation report. Empty: nobody. */
+  reconciliation_report_to: string;
   updated_at: string;
 }
 

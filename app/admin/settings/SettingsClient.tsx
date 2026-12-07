@@ -176,11 +176,32 @@ export default function SettingsClient() {
                 value={String(settings.reservation_minutes)}
                 onChange={(e) => field("reservation_minutes", Number(e.target.value))}
               />
+              <FormField
+                label="Registration (RC) number"
+                name="registration_number"
+                value={settings.registration_number}
+                onChange={(e) => field("registration_number", e.target.value)}
+                placeholder="e.g. RC 1234567"
+              />
+              <FormField
+                label="Reconciliation report to"
+                name="reconciliation_report_to"
+                type="email"
+                value={settings.reconciliation_report_to}
+                onChange={(e) => field("reconciliation_report_to", e.target.value)}
+                placeholder="the person who checks payments"
+              />
             </div>
 
             <p className="mt-2 text-xs text-gray-500">
               Too short and a customer loses their basket while finding their card. Too long and
               abandoned checkouts hold stock nobody else can buy.
+            </p>
+            <p className="mt-2 text-xs text-gray-500">
+              The registration number is shown in the footer and the terms; left empty, nothing is
+              shown. The reconciliation report compares each day&rsquo;s Paystack payments with the
+              shop&rsquo;s records and is emailed to that address every morning, even when nothing
+              is wrong; left empty, nobody receives it.
             </p>
 
             <div className="mt-4 flex flex-wrap gap-4">
@@ -215,6 +236,8 @@ export default function SettingsClient() {
                       reservation_minutes: settings.reservation_minutes,
                       cod_enabled: settings.cod_enabled,
                       guest_checkout_enabled: settings.guest_checkout_enabled,
+                      registration_number: settings.registration_number,
+                      reconciliation_report_to: settings.reconciliation_report_to,
                     }),
                   "Saved. This is live everywhere now.",
                 )

@@ -11,6 +11,7 @@ import Link from "next/link";
 import { MapPin, Phone, Mail, Clock, Instagram, Facebook, Youtube, MessageCircle } from "lucide-react";
 import { SITE_CONFIG, SOCIAL_LINKS } from "@/lib/constants";
 import type { StoreConfig } from "@/lib/api/types";
+import { registrationLabel } from "@/lib/registration";
 import { BrandLeaf } from "@/components/ui";
 
 /**
@@ -45,6 +46,7 @@ function contactLines(config: StoreConfig | null) {
 
 export function Footer({ config = null }: { config?: StoreConfig | null }) {
   const currentYear = new Date().getFullYear();
+  const registration = registrationLabel(config?.registration_number);
 
   return (
     <footer className="bg-ink text-white">
@@ -183,7 +185,8 @@ export function Footer({ config = null }: { config?: StoreConfig | null }) {
       <div className="mx-auto max-w-7xl 2xl:max-w-[1536px] px-6 py-6 lg:px-8">
         <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
           <p className="font-sans text-xs text-white/60">
-            © {currentYear} {SITE_CONFIG.name}. All rights reserved.
+            © {currentYear} {SITE_CONFIG.name}.
+            {registration && <> {registration}.</>} All rights reserved.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
             {/* These were `href="#"`. A shop that takes card payments and

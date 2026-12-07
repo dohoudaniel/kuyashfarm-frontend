@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 
 import { LegalPage, LegalSection } from "@/components/legal/LegalPage";
+import { storeConfig } from "@/lib/api/store-config";
+import { SITE_CONFIG } from "@/lib/constants";
+import { registrationLabel } from "@/lib/registration";
 
 export const metadata: Metadata = {
   title: "Terms & Conditions",
@@ -18,10 +21,23 @@ export const metadata: Metadata = {
  *  * stock reservation is the `StockMovement` reserve-then-commit ledger
  *  * trade pricing on approval only is `applications.services.approve`
  *  * seats held without payment is `RegistrationStatus.PENDING_PAYMENT`
+ *
+ * The registration number comes from the store settings and the section
+ * naming it appears only once the owner has entered it. It states the fact;
+ * how the terms name the contracting party is for the owner's lawyer.
  */
-export default function TermsPage() {
+export default async function TermsPage() {
+  const registration = registrationLabel((await storeConfig())?.registration_number);
   return (
     <LegalPage title="Terms &amp; Conditions" updated="6 August 2026">
+      {registration && (
+        <LegalSection heading="Who we are">
+          <p>
+            {SITE_CONFIG.name}, registration number {registration}.
+          </p>
+        </LegalSection>
+      )}
+
       <LegalSection heading="Ordering">
         <p>
           Placing an order is an offer to buy. The order is not accepted until we confirm it, which
