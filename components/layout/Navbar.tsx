@@ -113,7 +113,8 @@ export function Navbar() {
   return (
     <>
       <nav className={cn(
-        "fixed top-0 left-0 right-0 z-40 transition-all duration-500",
+        // Below the API-down banner when it is shown; see ApiStatusBanner.
+        "fixed top-[var(--api-banner-h,0px)] left-0 right-0 z-40 transition-all duration-500",
         navDark
           ? "bg-dark/95 backdrop-blur-md shadow-[0_1px_0_rgba(255,255,255,0.06)]"
           : "bg-transparent"

@@ -58,6 +58,29 @@ export function ApiStatusBanner({ initiallyDown }: { initiallyDown: boolean }) {
    */
   const recovered = useRef(false);
 
+  /*
+   * The navbar is `fixed top-0`; this banner is `sticky top-0` on a higher
+   * layer, so without this it covered the top of the navbar — logo, links,
+   * the phone menu button — exactly when the visitor most needs to go
+   * somewhere else (A1 section 8). While shown, it publishes its height as
+   * `--api-banner-h` and the navbar sits that far down. Observed, not
+   * measured once: the banner wraps to two or three lines on a phone.
+   */
+  const bannerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = bannerRef.current;
+    if (!down || !el) return;
+    const root = document.documentElement;
+    const publish = () => root.style.setProperty("--api-banner-h", `${el.getBoundingClientRect().height}px`);
+    publish();
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(publish);
+    observer?.observe(el);
+    return () => {
+      observer?.disconnect();
+      root.style.removeProperty("--api-banner-h");
+    };
+  }, [down]);
+
   const probe = useCallback(async () => {
     if (recovered.current) return;
     setChecking(true);
@@ -112,6 +135,7 @@ export function ApiStatusBanner({ initiallyDown }: { initiallyDown: boolean }) {
 
   return (
     <div
+      ref={bannerRef}
       role="status"
       aria-live="polite"
       className="sticky top-0 z-[60] flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-amber-50 px-4 py-2 text-center text-xs text-amber-900"
