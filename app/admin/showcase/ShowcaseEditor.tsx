@@ -18,7 +18,7 @@ import type { ShowcaseInput, StaffShowcase } from "@/lib/api/admin";
 import { FormField } from "@/components/ui/FormField";
 import { FormTextarea } from "@/components/ui/FormTextarea";
 import { PHOTO_ACCEPT, photoProblem } from "@/lib/photo-upload";
-import { pageInfo, previewRecord, type BlockName } from "./catalogue";
+import { SHOWCASE_PAGES, pageInfo, previewRecord, type BlockName } from "./catalogue";
 import { ShowcasePreview } from "./ShowcasePreview";
 
 type Row = Record<string, string | undefined>;
@@ -83,6 +83,13 @@ const BLOCK_SPECS: Record<BlockName, BlockSpec> = {
 };
 
 type Blocks = Pick<StaffShowcase, BlockName>;
+
+/** "0 Crop Production, 1 Fisheries…": where each built-in page sits in the lists. */
+function builtInOrder(kind: StaffShowcase["kind"]): string {
+  return SHOWCASE_PAGES.filter((page) => page.kind === kind)
+    .map((page, i) => `${i} ${page.label}`)
+    .join(", ");
+}
 
 /** The first required field left blank, as a sentence, or "". */
 function blockProblem(name: BlockName, rows: Row[]): string {
@@ -232,13 +239,18 @@ export function ShowcaseEditor({
             <p className="mt-1 text-xs text-gray-500">JPEG, PNG, WebP or AVIF, up to 10 MB.</p>
           </div>
           <div className="flex flex-wrap items-end gap-4">
-            <FormField
-              label="Position (lower shows first)"
-              name={`${prefix}-position`}
-              type="number"
-              value={position}
-              onChange={(e) => setPosition(e.target.value)}
-            />
+            <div>
+              <FormField
+                label="Position (lower shows first)"
+                name={`${prefix}-position`}
+                type="number"
+                value={position}
+                onChange={(e) => setPosition(e.target.value)}
+              />
+              <p className="mt-1 text-xs text-gray-500">
+                Built-in order: {builtInOrder(record.kind)}.
+              </p>
+            </div>
             <label className="flex min-h-11 items-center gap-2 text-sm text-gray-700">
               <input type="checkbox" checked={inNav} onChange={(e) => setInNav(e.target.checked)} />
               In the header menu

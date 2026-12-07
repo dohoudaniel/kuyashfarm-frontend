@@ -24,6 +24,7 @@ import {
   type StaffShowcase,
 } from "@/lib/api/admin";
 import { DataScreen } from "@/components/admin/DataScreen";
+import { builtInPosition } from "@/lib/showcase";
 import { SHOWCASE_PAGES, pageInfo } from "./catalogue";
 import { ShowcaseEditor } from "./ShowcaseEditor";
 
@@ -32,8 +33,8 @@ function describe(caught: unknown, fallback: string): string {
 }
 
 const KINDS = [
-  { kind: "SERVICE", heading: "Services", plural: "services" },
-  { kind: "PROJECT", heading: "Projects", plural: "projects" },
+  { kind: "SERVICE", heading: "Services", plural: "services", where: "The menu, footer and home page list" },
+  { kind: "PROJECT", heading: "Projects", plural: "projects", where: "The menu lists" },
 ] as const;
 
 export default function ShowcaseClient() {
@@ -88,16 +89,15 @@ export default function ShowcaseClient() {
       error={error}
       message={message}
     >
-      {KINDS.map(({ kind, heading, plural }) => {
+      {KINDS.map(({ kind, heading, plural, where }) => {
         const ofKind = records.filter((record) => record.kind === kind);
-        const anyPublished = ofKind.some((record) => record.is_published);
         return (
           <section key={kind} className="rounded-2xl bg-white p-6 shadow-sm">
             <h2 className="mb-2 text-lg font-semibold text-gray-900">{heading}</h2>
             <p className="mb-4 text-sm text-gray-600" role="note">
-              {anyPublished
-                ? `The menu, footer and home page list only published ${plural}, in position order. A ${kind === "SERVICE" ? "service" : "project"} without a published record is left out of them.`
-                : `Nothing published yet, so the menu, footer and home page show the built-in list. Once one is published, they list only published ${plural}.`}
+              {where} every one of the {plural}. A published record renames its page there
+              and can move it (position) or take it out of the menu; the others keep their
+              built-in entries.
             </p>
             {ofKind.length === 0 ? (
               <p className="text-sm text-gray-500">No records yet.</p>
@@ -248,7 +248,13 @@ export default function ShowcaseClient() {
                 const page = pageInfo(newSlug);
                 if (!page) return;
                 void run(async () => {
-                  await createShowcase({ kind: page.kind, slug: page.slug, title: page.label });
+                  await createShowcase({
+                    kind: page.kind,
+                    slug: page.slug,
+                    title: page.label,
+                    // Its built-in place, so publishing it moves nothing.
+                    sort_order: builtInPosition(page.slug) ?? 0,
+                  });
                   setNewSlug("");
                   setEditing(page.slug);
                 }, `A draft for ${page.label} is ready. Nothing changes on the site until you publish it.`);

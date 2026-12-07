@@ -8,9 +8,11 @@
  * stays built-in. A block the record leaves empty keeps the built-in section,
  * so staff can fill a page in one section at a time.
  *
- * Lists (the header's "Our Work" menu, the footer, the home page) come from
- * published records, per kind, and fall back to the built-in list for a kind
- * with none published.
+ * Lists (the header's "Our Work" menu, the footer, the home page) are the
+ * built-in lists with published records merged in (owner, 7 December 2026,
+ * replacing "records replace the list"): a record renames its page's entry
+ * and can move it or take it out of the menu; a page without a record keeps
+ * its built-in entry. Publishing one page never hides the others.
  */
 
 import type {
@@ -50,21 +52,73 @@ export const BUILT_IN_PROJECTS: ShowcaseLink[] = [
   { label: "Slaughter House", href: "/projects/slaughter-house" },
 ];
 
+/**
+ * A page's built-in position in its list (0, 1, 2…), or null for a page that
+ * is not built in. A new record starts here, so publishing it moves nothing.
+ */
+export function builtInPosition(slug: string): number | null {
+  for (const list of [BUILT_IN_SERVICES, BUILT_IN_PROJECTS]) {
+    const index = list.findIndex((link) => link.href.endsWith(`/${slug}`));
+    if (index >= 0) return index;
+  }
+  return null;
+}
+
+function slugOf(href: string): string {
+  return href.slice(href.lastIndexOf("/") + 1);
+}
+
+/**
+ * The built-in entries with published records merged in, by slug.
+ *
+ * - A built-in entry keeps its place (its index) unless a record gives it
+ *   another `sort_order`; ties keep the built-in order.
+ * - `toEntry(record, builtIn)` builds the record's entry, or returns null to
+ *   leave the page out (the menu's "not in the menu").
+ * - A record for a page that is not built in is added at its `sort_order`.
+ */
+export function mergeRecords<E>(
+  builtIn: { slug: string; entry: E }[],
+  records: ShowcaseSummary[],
+  kind: ShowcaseKind,
+  toEntry: (record: ShowcaseSummary, builtIn: E | undefined) => E | null,
+): E[] {
+  const bySlug = new Map(records.filter((r) => r.kind === kind).map((r) => [r.slug, r]));
+  const rows: { position: number; tie: number; entry: E }[] = [];
+
+  builtIn.forEach(({ slug, entry }, index) => {
+    const record = bySlug.get(slug);
+    bySlug.delete(slug);
+    if (!record) return rows.push({ position: index, tie: index, entry });
+    const merged = toEntry(record, entry);
+    if (merged !== null) rows.push({ position: record.sort_order, tie: index, entry: merged });
+  });
+  for (const record of bySlug.values()) {
+    const merged = toEntry(record, undefined);
+    if (merged !== null) rows.push({ position: record.sort_order, tie: builtIn.length, entry: merged });
+  }
+
+  return rows.sort((a, b) => a.position - b.position || a.tie - b.tie).map((row) => row.entry);
+}
+
 function linksFor(
   records: ShowcaseSummary[],
   kind: ShowcaseKind,
   builtIn: ShowcaseLink[],
   { navOnly }: { navOnly: boolean },
 ): ShowcaseLink[] {
-  const ofKind = records.filter((r) => r.kind === kind);
-  if (ofKind.length === 0) return builtIn;
-  return [...ofKind]
-    .filter((r) => !navOnly || r.show_in_nav)
-    .sort((a, b) => a.sort_order - b.sort_order || a.title.localeCompare(b.title))
-    .map((r) => ({ label: r.title, href: showcaseHref(r.kind, r.slug) }));
+  return mergeRecords(
+    builtIn.map((link) => ({ slug: slugOf(link.href), entry: link })),
+    records,
+    kind,
+    (record) =>
+      navOnly && !record.show_in_nav
+        ? null
+        : { label: record.title, href: showcaseHref(record.kind, record.slug) },
+  );
 }
 
-/** The header's menu: records marked "in the menu", or the built-in lists. */
+/** The header's menu: the built-in lists with records merged in; "not in the menu" leaves a page out. */
 export function navLinks(records: ShowcaseSummary[]) {
   return {
     services: linksFor(records, "SERVICE", BUILT_IN_SERVICES, { navOnly: true }),
@@ -72,7 +126,7 @@ export function navLinks(records: ShowcaseSummary[]) {
   };
 }
 
-/** The footer's services column: every published service, or the built-in list. */
+/** The footer's services column: every service, records merged in. */
 export function footerServiceLinks(records: ShowcaseSummary[]): ShowcaseLink[] {
   return linksFor(records, "SERVICE", BUILT_IN_SERVICES, { navOnly: false });
 }
