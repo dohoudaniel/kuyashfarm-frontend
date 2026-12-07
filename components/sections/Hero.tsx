@@ -57,6 +57,25 @@ function usePrefersReducedMotion(): boolean {
   );
 }
 
+/**
+ * Whether the page has finished loading, without a hydration mismatch.
+ *
+ * Slides after the first wait for this. They are full-size layers in view,
+ * only transparent, so lazy loading fetches them at once; on a slow phone
+ * connection that was a third of the first visit, competing with the scripts
+ * the page needs before it answers a tap (launch checklist F, slow 3G).
+ */
+function usePageLoaded(): boolean {
+  return useSyncExternalStore(
+    (onChange) => {
+      window.addEventListener("load", onChange);
+      return () => window.removeEventListener("load", onChange);
+    },
+    () => document.readyState === "complete",
+    () => false,
+  );
+}
+
 export function Hero() {
   const [current, setCurrent] = useState(0);
   const [progress, setProgress] = useState(0);
@@ -66,6 +85,9 @@ export function Hero() {
   const reducedMotion = usePrefersReducedMotion();
   const [choice, setChoice] = useState<"play" | "pause" | null>(null);
   const playing = choice ? choice === "play" : !reducedMotion;
+  const pageLoaded = usePageLoaded();
+  // A slide is fetched once the page has loaded, or as soon as it is shown.
+  const [picked, setPicked] = useState<ReadonlySet<number>>(() => new Set([0]));
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const progressRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const DURATION = 6000;
@@ -96,18 +118,20 @@ export function Hero() {
   }, []);
 
   useEffect(() => {
-    if (!playing) return;
+    // It moves on by itself only once every slide can be fetched.
+    if (!playing || !pageLoaded) return;
     startCycle();
     return () => {
       if (intervalRef.current) clearInterval(intervalRef.current);
       if (progressRef.current) clearInterval(progressRef.current);
     };
-  }, [playing, startCycle]);
+  }, [playing, pageLoaded, startCycle]);
 
   const goTo = (index: number) => {
+    setPicked((seen) => (seen.has(index) ? seen : new Set(seen).add(index)));
     setCurrent(index);
     setProgress(0);
-    if (playing) startCycle();
+    if (playing && pageLoaded) startCycle();
   };
 
   return (
@@ -137,6 +161,7 @@ export function Hero() {
                 index === current ? "opacity-100" : "opacity-0"
               }`}
             >
+              {(pageLoaded || picked.has(index)) && (
               <Image
                 src={slide.url}
                 alt=""
@@ -151,6 +176,7 @@ export function Hero() {
                 className="object-cover"
                 style={{ objectPosition: slide.position }}
               />
+              )}
             </div>
           ))}
 
