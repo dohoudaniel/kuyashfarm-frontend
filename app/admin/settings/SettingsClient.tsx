@@ -170,6 +170,20 @@ export default function SettingsClient() {
                 onChange={(e) => field("support_email", e.target.value)}
               />
               <FormField
+                label="Address"
+                name="address"
+                value={settings.address}
+                onChange={(e) => field("address", e.target.value)}
+                placeholder="Where customers can find the farm"
+              />
+              <FormField
+                label="Opening hours"
+                name="opening_hours"
+                value={settings.opening_hours}
+                onChange={(e) => field("opening_hours", e.target.value)}
+                placeholder="e.g. Mon - Fri: 8:00 AM - 6:00 PM"
+              />
+              <FormField
                 label="Basket holds stock for (minutes)"
                 name="reservation_minutes"
                 type="number"
@@ -233,6 +247,8 @@ export default function SettingsClient() {
                       free_shipping_threshold: settings.free_shipping_threshold,
                       support_phone: settings.support_phone,
                       support_email: settings.support_email,
+                      address: settings.address,
+                      opening_hours: settings.opening_hours,
                       reservation_minutes: settings.reservation_minutes,
                       cod_enabled: settings.cod_enabled,
                       guest_checkout_enabled: settings.guest_checkout_enabled,

@@ -993,6 +993,9 @@ export interface SiteSettings {
   default_currency: string;
   support_email: string;
   support_phone: string;
+  /** Shown in the footer and on the contact page. */
+  address: string;
+  opening_hours: string;
   cod_enabled: boolean;
   guest_checkout_enabled: boolean;
   reservation_minutes: number;

@@ -126,6 +126,8 @@ const SETTINGS = {
   reservation_minutes: 30,
   registration_number: "",
   reconciliation_report_to: "",
+  address: "",
+  opening_hours: "",
   updated_at: new Date().toISOString(),
 };
 
@@ -181,6 +183,26 @@ describe("settings", () => {
         expect.objectContaining({
           registration_number: "RC 1234567",
           reconciliation_report_to: "finance@example.com",
+        }),
+      ),
+    );
+  });
+
+  it("edits the address and opening hours the footer shows", async () => {
+    // The footer reads both from the store settings, and Django Admin is off
+    // in production: without these fields nobody could set them.
+    admin.updateSettings.mockResolvedValue(SETTINGS);
+    render(<SettingsClient />);
+
+    await userEvent.type(await screen.findByLabelText(/^address/i), "Km 5, Keffi Road, Nasarawa");
+    await userEvent.type(screen.getByLabelText(/opening hours/i), "Mon - Fri: 8:00 AM - 6:00 PM");
+    await userEvent.click(screen.getByRole("button", { name: /save settings/i }));
+
+    await waitFor(() =>
+      expect(admin.updateSettings).toHaveBeenCalledWith(
+        expect.objectContaining({
+          address: "Km 5, Keffi Road, Nasarawa",
+          opening_hours: "Mon - Fri: 8:00 AM - 6:00 PM",
         }),
       ),
     );
