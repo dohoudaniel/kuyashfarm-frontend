@@ -7,8 +7,17 @@
  * threshold, accepted payment methods — come from `/config/`, because this
  * once quoted a ₦200,000 threshold against a configured ₦80,000 and offered
  * PayPal, which was never a payment method here.
+ *
+ * It also pretended to be a person: "Online • Typically replies instantly",
+ * and a typing indicator held for a random one to two seconds before each
+ * answer. The owner chose to keep the answers and make the widget honest
+ * (Phase 4, 2026-12-07), so it now says its answers are automatic, answers at
+ * once, and always shows how to reach a person. Answers state only what the
+ * store has said: no product list, delivery times, review times or discount
+ * thresholds of its own.
  */
 import { useState, useRef, useEffect } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { X, Send, Bot, User as UserIcon } from "lucide-react";
 import { BrandLeaf } from "@/components/ui";
@@ -50,13 +59,12 @@ export function ChatWidget() {
   const [messages, setMessages] = useState<Message[]>([
     {
       id: "welcome",
-      text: "Hello! I'm your Kuyash Integrated Farm assistant. How can I help you today?",
+      text: "Hello! These are automatic answers to common questions. For anything else, contact a person using the links below.",
       sender: "bot",
       timestamp: new Date(),
     },
   ]);
   const [inputMessage, setInputMessage] = useState("");
-  const [isTyping, setIsTyping] = useState(false);
   const { user } = useAuth();
 
   // The widget used to quote a ₦200,000 free-shipping threshold, PayPal as a
@@ -74,7 +82,7 @@ export function ChatWidget() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  const handleSendMessage = async () => {
+  const handleSendMessage = () => {
     if (!inputMessage.trim()) return;
 
     const userName = user?.full_name?.split(" ")[0] || "Customer";
@@ -87,25 +95,16 @@ export function ChatWidget() {
       timestamp: new Date(),
     };
 
-    setMessages((prev) => [...prev, userMessage]);
-    setInputMessage("");
-    setIsTyping(true);
-
-    // Simulate AI response delay
-    await new Promise((resolve) => setTimeout(resolve, 1000 + Math.random() * 1000));
-
-    // Generate bot response based on user input
-    const botResponse = generateBotResponse(inputMessage, userName, config);
-
+    // Answered at once: nobody is typing, so nothing pretends to.
     const botMessage: Message = {
       id: `bot_${Date.now()}`,
-      text: botResponse,
+      text: generateBotResponse(inputMessage, userName, config),
       sender: "bot",
       timestamp: new Date(),
     };
 
-    setMessages((prev) => [...prev, botMessage]);
-    setIsTyping(false);
+    setMessages((prev) => [...prev, userMessage, botMessage]);
+    setInputMessage("");
   };
 
   const handleKeyPress = (e: React.KeyboardEvent) => {
@@ -153,7 +152,7 @@ export function ChatWidget() {
               </div>
               <div>
                 <h3 className="font-semibold">Kuyash Integrated Farm Support</h3>
-                <p className="text-xs text-white/80">Online • Typically replies instantly</p>
+                <p className="text-xs text-white/80">Automatic answers · not a person</p>
               </div>
             </div>
             <button
@@ -170,6 +169,7 @@ export function ChatWidget() {
             {messages.map((message) => (
               <div
                 key={message.id}
+                data-testid={message.sender === "bot" ? "bot-message" : undefined}
                 className={`flex gap-2 ${
                   message.sender === "user" ? "justify-end" : "justify-start"
                 }`}
@@ -206,23 +206,21 @@ export function ChatWidget() {
               </div>
             ))}
 
-            {/* Typing Indicator */}
-            {isTyping && (
-              <div className="flex gap-2 justify-start">
-                <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center flex-shrink-0">
-                  <Bot className="w-5 h-5 text-white" />
-                </div>
-                <div className="bg-white text-gray-800 rounded-2xl rounded-bl-sm shadow-sm px-4 py-3">
-                  <div className="flex gap-1">
-                    <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
-                    <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
-                    <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
-                  </div>
-                </div>
-              </div>
-            )}
-
             <div ref={messagesEndRef} />
+          </div>
+
+          {/* A person, always one tap away. */}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-gray-200 bg-white px-4 py-2 text-xs text-gray-600">
+            <span>Need a person?</span>
+            <Link href="/contact" className="font-semibold text-primary underline underline-offset-2">
+              Contact us
+            </Link>
+            {config?.support_phone && (
+              <a href={`tel:${config.support_phone.replace(/[^+\d]/g, "")}`}
+                className="font-semibold text-primary underline underline-offset-2">
+                {config.support_phone}
+              </a>
+            )}
           </div>
 
           {/* Quick Actions */}
@@ -289,17 +287,19 @@ function generateBotResponse(
 
   // Order status queries
   if (input.includes("order") && (input.includes("status") || input.includes("track"))) {
-    return `Hi ${userName}! To check your order status, please visit your Orders page in the navigation menu. You can track all your orders there with real-time updates. If you need specific help with an order, please share your order number.`;
+    return `Hi ${userName}! Signed-in customers can see each order's status on the Orders page. Guest orders have their status page linked from the confirmation email. For help with a specific order, contact us with your order number.`;
   }
 
   // Product queries
   if (input.includes("product") || input.includes("vegetable") || input.includes("fruit") || input.includes("dairy")) {
-    return `We offer a wide range of fresh farm products including:\n\n🥬 Vegetables - Tomatoes, Carrots, Lettuce, Bell Peppers\n🍎 Fruits - Strawberries, Apples, Bananas, Oranges\n🐔 Poultry - Free-range Chicken, Fresh Eggs\n🥛 Dairy - Fresh Milk, Organic Cheese\n🌾 Grains - Brown Rice, Organic Wheat\n🐟 Fishery - Fresh Tilapia, Catfish\n\nAll products are grown using sustainable farming practices. Browse our shop to see full details!`;
+    // No list of our own: it named strawberries, apples and organic cheese,
+    // none of which the farm sells. The shop is the list.
+    return `Everything we have for sale, with today's prices and stock, is in the shop. Browse it by category from the Shop menu.`;
   }
 
   // Wholesale queries
   if (input.includes("wholesale") || input.includes("bulk")) {
-    return `We offer wholesale pricing to approved business customers:\n\n✅ Bulk price breaks that apply automatically\n✅ Distributor tiers for multi-state coverage\n✅ Priority support\n\nTo apply, head to /become-wholesaler (or /become-distributor if you supply retailers). You'll need an account, since approval upgrades your account's pricing. We usually review within two business days.`;
+    return `We offer wholesale pricing to approved business customers. Bulk price breaks apply automatically once your account is approved.\n\nTo apply, head to /become-wholesaler (or /become-distributor if you supply retailers). You'll need an account, since approval upgrades your account's pricing. We'll email you when your application has been reviewed.`;
   }
 
   // Shipping queries
@@ -310,25 +310,25 @@ function generateBotResponse(
         : null;
       return `Our shipping details:\n\n${
         threshold ? `📦 Free delivery on orders over ${threshold}\n` : ""
-      }🚚 Delivery is calculated at checkout from your address\n⏱️ Delivery time: 2-5 business days\n🌍 We deliver across Nigeria\n\nYou'll see the exact delivery cost before you pay, and you can follow your order from the Orders page.`;
+      }🚚 Delivery is calculated at checkout from your address\n\nYou'll see the exact delivery cost before you pay. For delivery times to your area, contact us.`;
     }
   }
 
   // Payment queries
   if (input.includes("payment") || input.includes("pay")) {
     return `We accept:\n\n💳 Cards, bank transfer and USSD — securely through Paystack${
-      config && !config.cod_enabled ? "" : "\\n💵 Cash on delivery"
+      config && !config.cod_enabled ? "" : "\n💵 Cash on delivery"
     }\n\nWe never see or store your card details — Paystack handles that side entirely. Choose your method at checkout.`;
   }
 
   // Price queries
   if (input.includes("price") || input.includes("cost") || input.includes("expensive")) {
-    return `Our prices vary by product and quantity. Retail customers see standard pricing, while verified wholesale customers automatically get bulk discounts when ordering 10+ units.\n\nVisit our shop to see current prices for all products. All prices are in Nigerian Naira (₦).`;
+    return `Prices are on each product in the shop, in Nigerian Naira (₦). Approved wholesale customers get bulk price breaks, shown on the product.`;
   }
 
   // Account queries
   if (input.includes("account") || input.includes("profile") || input.includes("login")) {
-    return `You can manage your account from the user menu (top-right corner):\n\n👤 View/Edit Profile\n📍 Manage Shipping Addresses\n📦 View Order History\n🔄 Reorder Previous Orders\n\nIf you're having trouble logging in, please make sure you're using the correct email address.`;
+    return `You can manage your profile and see your orders from the account menu (top-right corner). Forgot your password? Use "Forgot password?" on the sign-in page.`;
   }
 
   // Greeting
@@ -338,7 +338,7 @@ function generateBotResponse(
 
   // Thank you
   if (input.includes("thank")) {
-    return `You're very welcome, ${userName}! 😊 If you have any other questions, I'm here to help. Have a great day!`;
+    return `You're welcome, ${userName}! Have a great day.`;
   }
 
   // Contact
@@ -360,12 +360,14 @@ function generateBotResponse(
     // An outage must not make the bot invent details. Saying it cannot reach
     // them is honest; quoting a number nobody answers is not.
     if (lines.length === 0) {
-      return `I can't reach our contact details right now, ${userName} — but keep chatting with me here and I'll help however I can.`;
+      return `I can't load our contact details right now, ${userName}. The contact page has them.`;
     }
 
-    return `You can reach us through:\n\n${lines.join("\n")}\n\nOr continue chatting with me here - I'm available 24/7!`;
+    return `You can reach us through:\n\n${lines.join("\n")}`;
   }
 
-  // Default response
-  return `Thanks for your message, ${userName}! I'm here to help with any questions about:\n\n• Our products and pricing\n• Order status and tracking\n• Wholesale applications\n• Shipping and delivery\n• Payment methods\n\nCould you please provide more details about what you need help with? Or try one of the quick action buttons below!`;
+  // Anything the script does not recognise goes to a person. A refund
+  // complaint used to get a generic menu.
+  const phone = config?.support_phone ? ` or call ${config.support_phone}` : "";
+  return `Sorry, ${userName}, I only have automatic answers about products, orders, wholesale, delivery and payment. For anything else, please use the contact page${phone} and a person will get back to you.`;
 }

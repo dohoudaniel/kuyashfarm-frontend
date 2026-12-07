@@ -75,6 +75,16 @@ describe("no prototype data layer", () => {
     expect(offenders(/images\.unsplash\.com/)).toEqual([]);
   });
 
+  it("never waits on a timer to imitate a request or someone typing", () => {
+    // DESIGN's forms awaited a 600–1500ms `setTimeout` and then reported
+    // success; the chat widget held a typing indicator for a random second or
+    // two. The one allowed wait is the payment confirmation page, which polls
+    // the API between real requests.
+    expect(
+      offenders(/new Promise\(\s*\(?\w*\)?\s*=>\s*setTimeout/, ["app/checkout/confirm/ConfirmClient.tsx"]),
+    ).toEqual([]);
+  });
+
   it("uses localStorage only for opaque handles, never for business data", () => {
     // The cart session id, recently viewed slugs, and comments explaining why
     // something is *not* in localStorage. A new entry here needs a reason.
