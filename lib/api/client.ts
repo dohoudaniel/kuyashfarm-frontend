@@ -165,6 +165,22 @@ interface RequestOptions {
   skipRefresh?: boolean;
 }
 
+const REFRESH_LOCK = "kuyash-auth-refresh";
+
+/**
+ * Run `work` while holding a lock shared by every tab of this origin.
+ *
+ * Each tab keeps its access token in memory, so each page load refreshes;
+ * two tabs opened together used to refresh at the same moment, and the slower
+ * one presented a token the API had just blacklisted and came up signed out.
+ * Under the lock the second tab waits, then sends the cookie the first one
+ * was given. Browsers without Web Locks (and the test DOM) run it directly.
+ */
+async function acrossTabs<T>(work: () => Promise<T>): Promise<T> {
+  const locks = typeof navigator === "undefined" ? undefined : navigator.locks;
+  return locks?.request ? await locks.request(REFRESH_LOCK, work) : await work();
+}
+
 // Exported so tests can construct an isolated instance; application code
 // should use the `apiClient` singleton below, never a second client.
 export class ApiClient {
@@ -329,7 +345,9 @@ export class ApiClient {
    *
    * Single-flight: concurrent callers await the same promise. Rotation
    * blacklists a refresh token on use, so two simultaneous refreshes would
-   * invalidate each other and sign the user out unpredictably.
+   * invalidate each other and sign the user out unpredictably. That holds
+   * across tabs too, so the request itself runs under a lock every tab
+   * shares (see `acrossTabs`).
    */
   private refreshAccessToken(): Promise<boolean> {
     if (this.refreshInFlight) return this.refreshInFlight;
@@ -346,10 +364,12 @@ export class ApiClient {
 
     this.refreshInFlight = (async () => {
       try {
-        const data = await this.request<{ access_token: string }>("/auth/refresh/", {
-          method: "POST",
-          skipRefresh: true,
-        });
+        const data = await acrossTabs(() =>
+          this.request<{ access_token: string }>("/auth/refresh/", {
+            method: "POST",
+            skipRefresh: true,
+          }),
+        );
         this.accessToken = data.access_token;
         return true;
       } catch {

@@ -218,3 +218,73 @@ describe("token refresh", () => {
     expect(refreshCalls).toBe(1);
   });
 });
+
+describe("token refresh across tabs", () => {
+  /**
+   * Single-flight inside one tab is not enough. The access token lives in
+   * memory, so every page load refreshes, and two tabs opened together (two
+   * products middle-clicked) refresh at the same moment. The API blacklists a
+   * refresh token on first use, so the slower tab presented a burnt token and
+   * came up signed out. Reproduced in the browser while writing the Phase 4
+   * journey test: one of two tabs signed out in 2 runs of 3.
+   *
+   * The fix is a lock shared by every tab of the origin (the Web Locks API).
+   * The waiting tab then sends the cookie the first tab was just given.
+   */
+  beforeEach(() => {
+    document.cookie = "kuyash_session=1";
+  });
+
+  /** A minimal Web Locks stand-in: one holder per name, the rest queue. */
+  function sharedLocks() {
+    const tails = new Map<string, Promise<unknown>>();
+    return {
+      request<T>(name: string, callback: () => Promise<T>): Promise<T> {
+        const previous = tails.get(name) ?? Promise.resolve();
+        const run = previous.then(() => callback(), () => callback());
+        tails.set(name, run.catch(() => undefined));
+        return run;
+      },
+    };
+  }
+
+  it("never has two tabs' refreshes in flight at once", async () => {
+    vi.stubGlobal("navigator", { ...navigator, locks: sharedLocks() });
+
+    let inFlight = 0;
+    let overlapped = false;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockImplementation(async (url: string) => {
+        if (!url.endsWith("/auth/refresh/")) return failure(401, "Token expired");
+        inFlight += 1;
+        if (inFlight > 1) overlapped = true;
+        await new Promise((resolve) => setTimeout(resolve, 10));
+        inFlight -= 1;
+        return envelope({ access_token: "fresh-token" });
+      }),
+    );
+
+    const tabA = new ApiClient("http://api.test/api/v1");
+    const tabB = new ApiClient("http://api.test/api/v1");
+    await Promise.all([tabA.get("/auth/me/").catch(() => null), tabB.get("/auth/me/").catch(() => null)]);
+
+    expect(overlapped).toBe(false);
+    expect(tabA.getAccessToken()).toBe("fresh-token");
+    expect(tabB.getAccessToken()).toBe("fresh-token");
+  });
+
+  it("still refreshes where the browser has no Web Locks", async () => {
+    vi.stubGlobal("navigator", { ...navigator, locks: undefined });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockImplementation(async (url: string) =>
+        url.endsWith("/auth/refresh/") ? envelope({ access_token: "fresh-token" }) : failure(401, "Token expired"),
+      ),
+    );
+
+    const tab = new ApiClient("http://api.test/api/v1");
+    await tab.get("/auth/me/").catch(() => null);
+    expect(tab.getAccessToken()).toBe("fresh-token");
+  });
+});

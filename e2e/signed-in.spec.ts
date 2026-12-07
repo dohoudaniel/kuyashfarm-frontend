@@ -122,6 +122,26 @@ test.describe("signed in", () => {
     await expect(page.getByText(/KF-|ORD-/).first()).toBeVisible({ timeout: 15_000 });
   });
 
+  test("two tabs opened together both stay signed in", async ({ page, context, request }) => {
+    // Each tab refreshes its in-memory access token on load, and the API
+    // burns a refresh token on first use. Before the refresh ran under a lock
+    // shared by every tab, the slower of two tabs opened together presented
+    // the burnt token and came up signed out (2 runs in 3).
+    const email = `e2e-tabs-${Date.now()}@example.com`;
+    await createVerifiedAccount(request, email);
+    await signIn(page, email);
+
+    const tabA = await context.newPage();
+    const tabB = await context.newPage();
+    await Promise.all([tabA.goto("/shop/vegetables"), tabB.goto("/shop/fruits")]);
+
+    for (const tab of [tabA, tabB]) {
+      await expect(tab.getByRole("navigation").first().getByRole("link", { name: "Sign In" })).toHaveCount(0, {
+        timeout: 15_000,
+      });
+    }
+  });
+
   test("signing out genuinely ends the session", async ({ page, request }) => {
     const email = `e2e-signout-${Date.now()}@example.com`;
     await createVerifiedAccount(request, email);
