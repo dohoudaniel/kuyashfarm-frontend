@@ -76,7 +76,7 @@ export function UpcomingClasses({ classes }: { classes: AcademyClass[] }) {
             transition={{ delay: 0.2 }}
             className="max-w-xs font-sans text-sm leading-relaxed text-gray-500"
           >
-            All classes are held on our working farm in Lagos. Register early to secure your seat.
+            All classes are held on our working farm. Register early to secure your seat.
           </motion.p>
         </div>
 
@@ -150,7 +150,7 @@ export function UpcomingClasses({ classes }: { classes: AcademyClass[] }) {
                     </div>
                     <div className="flex items-center gap-2">
                       <MapPin className="h-4 w-4 shrink-0 text-primary" />
-                      <span>{cls.location || "Kuyash Integrated Farm, Lagos"}</span>
+                      <span>{cls.location || "Kuyash Integrated Farm"}</span>
                     </div>
                   </div>
 
