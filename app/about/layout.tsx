@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { canonical } from "@/lib/canonical";
 
 export const metadata: Metadata = {
+  alternates: canonical("/about"),
   title: "About Us",
   description: "Learn about Kuyash Integrated Farm Ltd — our story, mission, vision and commitment to sustainable agriculture in Nasarawa State, Nigeria.",
   openGraph: {

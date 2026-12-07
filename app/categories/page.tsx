@@ -13,8 +13,10 @@ import Link from "next/link";
 import { ArrowRight, Sparkles } from "lucide-react";
 
 import { fetchCategoriesPublic } from "@/lib/api/catalogue";
+import { canonical } from "@/lib/canonical";
 
 export const metadata: Metadata = {
+  alternates: canonical("/categories"),
   title: "Shop by category",
   description:
     "Fresh vegetables, fruits, poultry, dairy, grains and fish from Kuyash Integrated Farm.",

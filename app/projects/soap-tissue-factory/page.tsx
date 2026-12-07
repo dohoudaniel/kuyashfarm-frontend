@@ -13,6 +13,8 @@ import { Button, Container } from "@/components/ui";
 import { ProjectHero } from "@/components/sections";
 import { useShowcaseRecord } from "@/components/showcase/ShowcaseContext";
 import { builtInAt, recordItems, recordStats, recordSteps } from "@/lib/showcase";
+import { useStoreConfig } from "@/components/contact/StoreConfigContext";
+import { enquiryHref } from "@/lib/contact";
 
 const fadeUp = (delay = 0) => _fadeUp(delay);
 
@@ -106,6 +108,8 @@ export default function SoapTissueFactoryPage() {
   // the process steps and the impact figures; the rest of the page stays as
   // built (CMS-7).
   const record = useShowcaseRecord();
+  // Contact details from the store settings, never typed here (D-07).
+  const config = useStoreConfig();
   const products = recordItems(record, PRODUCTS, (item, i) => ({
     label: item.name,
     sub: item.text,
@@ -411,7 +415,7 @@ export default function SoapTissueFactoryPage() {
                 We work with distributors, retailers and institutional buyers to make everyday essentials more accessible across Nigeria.
               </p>
               <a
-                href="mailto:kuyashfarmltd@gmail.com"
+                href={enquiryHref(config?.support_email)}
                 className="self-start inline-flex items-center gap-2 px-7 py-3.5 rounded-full text-sm font-semibold border border-white/30 text-white hover:bg-white/10 transition-colors duration-200"
               >
                 Start a conversation <ArrowRight className="h-4 w-4" />

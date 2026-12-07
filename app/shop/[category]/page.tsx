@@ -18,6 +18,7 @@ import { notFound } from "next/navigation";
 import { ProductGrid } from "@/components/shop/ProductGrid";
 import { fetchCategoryPublic, fetchProductsPublic } from "@/lib/api/catalogue";
 import { ApiError } from "@/lib/api/client";
+import { canonical } from "@/lib/canonical";
 
 interface PageProps {
   params: Promise<{ category: string }>;
@@ -31,6 +32,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return {
       title: `${category.name} — Kuyash Integrated Farm`,
       description: category.description,
+      alternates: canonical(`/shop/${category.slug}`),
       openGraph: {
         title: `${category.name} — Kuyash Integrated Farm`,
         description: category.description,
@@ -40,6 +42,20 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   } catch {
     return { title: "Shop" };
   }
+}
+
+/**
+ * Every path is rendered on demand, as an ISR page (audit F4).
+ *
+ * Not for prebuilding: an empty list means no path is built ahead and the
+ * build needs no API. It is here because it makes the route static, and a
+ * static render completes before anything is sent. Rendered dynamically, the
+ * page awaited its data inside `app/loading.tsx`'s Suspense boundary, the
+ * skeleton streamed first and committed the response to 200, and `notFound()`
+ * could only add a noindex tag: a soft 404. `tests/not-found-status.test.ts`.
+ */
+export async function generateStaticParams(): Promise<{ category: string }[]> {
+  return [];
 }
 
 export default async function ShopPage({ params }: PageProps) {

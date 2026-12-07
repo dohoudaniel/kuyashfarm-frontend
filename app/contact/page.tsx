@@ -10,6 +10,7 @@ import { getContactFormToken, sendContactMessage } from "@/lib/api/contact";
 import { getStoreConfig } from "@/lib/api/cart";
 import type { StoreConfig } from "@/lib/api/types";
 import { SOCIAL_LINKS } from "@/lib/constants";
+import { mailtoHref, telHref } from "@/lib/contact";
 
 const TOPICS = [
   "General Enquiry",
@@ -56,9 +57,9 @@ function contactRows(config: StoreConfig | null) {
       icon: Phone,
       label: "Phone",
       value: config.support_phone,
-      href: `tel:${config.support_phone.replace(/[^+\d]/g, "")}`,
+      href: telHref(config.support_phone) ?? undefined,
     },
-    { icon: Mail, label: "Email", value: config.support_email, href: `mailto:${config.support_email}` },
+    { icon: Mail, label: "Email", value: config.support_email, href: mailtoHref(config.support_email) ?? undefined },
     { icon: MapPin, label: "Address", value: config.address, href: undefined },
     { icon: Clock, label: "Business Hours", value: config.opening_hours, href: undefined },
   ].filter((row) => Boolean(row.value));

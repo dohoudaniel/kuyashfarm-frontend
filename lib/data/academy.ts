@@ -13,15 +13,15 @@
  * out of five, so the model needs those columns before this can move. Until
  * then a programme created in the back office does not appear on this page.
  *
- * **Genuinely static, deliberately:** FAQs, admission steps, partner logos,
- * testimonials, headline statistics. Copy with no model behind it. Editing it
- * is a code change, and a CMS for six testimonials costs more than it saves —
+ * **Genuinely static, deliberately:** FAQs, admission steps, headline
+ * statistics. Copy with no model behind it. Editing it
+ * is a code change, and a CMS for a handful of FAQs costs more than it saves —
  * none of it changes without somebody writing prose anyway. If any of it
  * starts changing weekly, that is the signal to give it a model.
  */
 
 /**
- * Static academy marketing copy — FAQ, testimonials, methodology.
+ * Static academy marketing copy — FAQ, methodology.
  *
  * Classes, seats and prices are **not** here: those come from the API. This
  * file once held the whole schedule as hardcoded arrays, which is why a
@@ -410,17 +410,6 @@ export const ACADEMY_INSTRUCTORS: AcademyInstructor[] = [
   },
 ];
 
-export const ACADEMY_PARTNERS = [
-  { name: "Federal Ministry of Agriculture", category: "Government" },
-  { name: "NABTEB", category: "Certification" },
-  { name: "IITA", category: "Research" },
-  { name: "University of Ibadan", category: "Academia" },
-  { name: "FAO Nigeria", category: "International" },
-  { name: "Lagos State ADP", category: "Government" },
-  { name: "Bank of Agriculture", category: "Finance" },
-  { name: "Olam Agri", category: "Industry" },
-];
-
 export const ACADEMY_FAQS: FAQItem[] = [
   {
     question: "Who can enrol in Kuyash Farm Academy?",
@@ -440,7 +429,7 @@ export const ACADEMY_FAQS: FAQItem[] = [
   },
   {
     question: "What happens after I complete the program?",
-    answer: "Graduates receive a certificate of completion, access to our alumni network of 500+ farmers, job placement support through our industry partners, and priority access to our business incubation programme for graduates looking to start their own farm businesses.",
+    answer: "Graduates receive a certificate of completion, job placement support through our industry partners, and priority access to our business incubation programme for graduates looking to start their own farm businesses.",
   },
   {
     question: "How practical are the training programs?",
@@ -466,33 +455,6 @@ export const WHY_JOIN = [
   { icon: "Handshake", title: "Farmer Network", description: "Connect with other farmers and entrepreneurs. Our alumni community is a lifelong resource." },
   { icon: "Lightbulb", title: "Practical Knowledge", description: "No fluff. Every session covers real-world challenges you will face on your farm." },
   { icon: "TrendingUp", title: "Business Focus", description: "We don't just teach farming — we teach profitable farming. Learn how to grow your income." },
-];
-
-export const TESTIMONIALS = [
-  {
-    name: "Adaeze Okonkwo",
-    role: "Poultry Farmer, Ogun State",
-    quote: "After attending the poultry class, I restructured my feeding system and cut costs by 30%. The instructors were incredibly practical.",
-    image: "/images/stock/portrait-woman-studio.webp",
-    stat: "30% cost reduction",
-    program: "Poultry Production",
-  },
-  {
-    name: "Emeka Nwachukwu",
-    role: "Crop Farmer, Anambra",
-    quote: "The soil health class changed how I see farming entirely. My tomato yield doubled in the next season.",
-    image: "/images/stock/portrait-man-outdoors.webp",
-    stat: "2× yield increase",
-    program: "Crop Production",
-  },
-  {
-    name: "Fatima Bello",
-    role: "Fish Farmer, Abuja",
-    quote: "I came with zero aquaculture knowledge and left confident enough to start my own pond farm. Highly recommended.",
-    image: "/images/stock/portrait-woman-outdoors.webp",
-    stat: "₦4.2M first harvest",
-    program: "Aquaculture",
-  },
 ];
 
 export const CURRICULUM_ITEMS = [

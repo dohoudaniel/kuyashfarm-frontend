@@ -25,6 +25,7 @@ import { useAuth } from "@/lib/context/AuthContext";
 import { getStoreConfig } from "@/lib/api/cart";
 import type { StoreConfig } from "@/lib/api/types";
 import { formatPrice } from "@/lib/utils";
+import { telHref } from "@/lib/contact";
 
 interface Message {
   id: string;
@@ -220,7 +221,7 @@ export function ChatWidget() {
               Contact us
             </Link>
             {config?.support_phone && (
-              <a href={`tel:${config.support_phone.replace(/[^+\d]/g, "")}`}
+              <a href={telHref(config.support_phone) ?? undefined}
                 className="font-semibold text-primary underline underline-offset-2">
                 {config.support_phone}
               </a>

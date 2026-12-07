@@ -14,6 +14,7 @@ import type { StoreConfig } from "@/lib/api/types";
 import type { ShowcaseSummary } from "@/lib/api/showcase";
 import { footerServiceLinks } from "@/lib/showcase";
 import { registrationLabel } from "@/lib/registration";
+import { mailtoHref, telHref } from "@/lib/contact";
 import { BrandLeaf } from "@/components/ui";
 
 /**
@@ -38,10 +39,11 @@ function contactLines(config: StoreConfig | null) {
   if (!config) return [];
 
   return [
-    { icon: MapPin, text: config.address },
-    { icon: Phone, text: config.support_phone },
-    { icon: Mail, text: config.support_email },
-    { icon: Clock, text: config.opening_hours },
+    { icon: MapPin, text: config.address, href: null },
+    // Tappable through the shared helper, like every phone and email (D-07).
+    { icon: Phone, text: config.support_phone, href: telHref(config.support_phone) },
+    { icon: Mail, text: config.support_email, href: mailtoHref(config.support_email) },
+    { icon: Clock, text: config.opening_hours, href: null },
     // An empty setting renders nothing rather than an icon beside a blank.
   ].filter((line) => Boolean(line.text));
 }
@@ -167,10 +169,16 @@ export function Footer({
               Contact
             </h4>
             <ul className="space-y-4">
-                {contactLines(config).map(({ icon: Icon, text }) => (
+                {contactLines(config).map(({ icon: Icon, text, href }) => (
                 <li key={text} className="flex items-start gap-3">
                   <Icon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
-                  <span className="font-sans text-sm leading-snug text-white/70">{text}</span>
+                  {href ? (
+                    <a href={href} className="font-sans text-sm leading-snug text-white/70 transition-colors hover:text-accent">
+                      {text}
+                    </a>
+                  ) : (
+                    <span className="font-sans text-sm leading-snug text-white/70">{text}</span>
+                  )}
                 </li>
               ))}
             </ul>

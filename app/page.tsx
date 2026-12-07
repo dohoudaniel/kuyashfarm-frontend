@@ -33,8 +33,10 @@ import { ImpactNumbers } from "@/components/sections/ImpactNumbers";
 import { VisitFarm } from "@/components/sections/VisitFarm";
 import { RecentlyViewed } from "@/components/shop/RecentlyViewed";
 import { fetchProductsPublic } from "@/lib/api/catalogue";
+import { canonical } from "@/lib/canonical";
 
 export const metadata: Metadata = {
+  alternates: canonical("/"),
   title: { absolute: "Kuyash Integrated Farm | Growing Food. Building Futures." },
   description:
     "Kuyash Integrated Farm Ltd grows crops, raises livestock, farms fish, produces palm oil and trains the next generation of farmers — all from Nasarawa State, Nigeria.",

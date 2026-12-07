@@ -12,6 +12,7 @@ import "./globals.css";
 import { SiteChrome } from "@/components/layout/SiteChrome";
 import { apiReachable } from "@/lib/api/client";
 import { storeConfig } from "@/lib/api/store-config";
+import { StoreConfigProvider } from "@/components/contact/StoreConfigContext";
 import { fetchShowcaseList } from "@/lib/api/showcase";
 import { ClientProviders } from "@/components/providers/ClientProviders";
 import { SITE_URL, robotsMetadata } from "@/lib/site";
@@ -136,14 +137,19 @@ export default async function RootLayout({
       <body
         className={`${playfair.variable} ${inter.variable} antialiased`}
       >
-        <ClientProviders>
-          {/* Header and footer live here, not in each page. Mounted inside a
-              page they remount on every navigation, which made the Navbar
-              refetch the cart on every page view. */}
-          <SiteChrome config={config} apiDown={!reachable} showcase={showcase}>
-            {children}
-          </SiteChrome>
-        </ClientProviders>
+        {/* The store settings for every Client Component below, so the
+            service and project pages show the same contact details as the
+            footer, from the same request (D-07). */}
+        <StoreConfigProvider config={config}>
+          <ClientProviders>
+            {/* Header and footer live here, not in each page. Mounted inside a
+                page they remount on every navigation, which made the Navbar
+                refetch the cart on every page view. */}
+            <SiteChrome config={config} apiDown={!reachable} showcase={showcase}>
+              {children}
+            </SiteChrome>
+          </ClientProviders>
+        </StoreConfigProvider>
       </body>
     </html>
   );

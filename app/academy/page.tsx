@@ -20,12 +20,12 @@ import { UpcomingClasses } from "./sections/UpcomingClasses";
 import { LearningExperience } from "./sections/LearningExperience";
 import { AcademyMethodology } from "./sections/AcademyMethodology";
 import { AcademyInstructors } from "./sections/AcademyInstructors";
-import { AcademyTestimonials } from "./sections/AcademyTestimonials";
-import { AcademyPartners } from "./sections/AcademyPartners";
 import { AcademyFAQ } from "./sections/AcademyFAQ";
 import { AcademyNewsletter } from "./sections/AcademyNewsletter";
+import { canonical } from "@/lib/canonical";
 
 export const metadata: Metadata = {
+  alternates: canonical("/academy"),
   title: {
     // DESIGN's title. `absolute` opts out of the root layout's
     // "%s | Kuyash Integrated Farm" template so the brand is not said twice.
@@ -79,8 +79,6 @@ export default async function AcademyPage() {
         <LearningExperience />
         <AcademyMethodology />
         <AcademyInstructors instructors={instructors} />
-        <AcademyTestimonials />
-        <AcademyPartners />
         <AcademyFAQ />
         <AcademyNewsletter />
       </main>

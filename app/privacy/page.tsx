@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 
 import { LegalPage, LegalSection } from "@/components/legal/LegalPage";
+import { canonical } from "@/lib/canonical";
 
 export const metadata: Metadata = {
+  alternates: canonical("/privacy"),
   title: "Privacy Policy",
   description:
     "What information Kuyash Integrated Farm collects, why, who else sees it, and how to have it removed.",

@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 
 import { ShowcaseLayout } from "@/components/showcase/ShowcaseLayout";
+import { canonical } from "@/lib/canonical";
 
 export const metadata: Metadata = {
+  alternates: canonical("/projects/soap-tissue-factory"),
   title: "Soap & Tissue Factory",
   description: "Kuyash produces high-quality soaps and tissue products using modern technology, natural ingredients and sustainable practices for homes and businesses across Nigeria.",
   openGraph: {

@@ -1,25 +1,36 @@
 "use client";
 
 /**
- * Interactive programme browser: filters and comparison.
+ * Interactive programme browser: search and filters.
+ *
+ * **The programmes come from the API** (`fetchProgramsPublic()`, read by
+ * `page.tsx`). This page used to render its own hardcoded catalogue from
+ * `lib/data/catalog.ts`, with ratings, enrolment counts, employment rates,
+ * "Most Popular" and "Very High demand" badges, instructors and prices that
+ * staff could not change, while the API held a different set (audit F3). A
+ * programme created in the back office never appeared here.
+ *
+ * So the page shows only fields the API sends. The featured row, learning
+ * pathways and career explorer are gone: each was keyed to the hardcoded
+ * entries and has nothing behind it in the API. Filter options are built from
+ * the data, so a programme in a new category or level is reachable.
  */
-import { useState, useMemo, useRef, useEffect } from "react";
+import { useState, useMemo, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
-import Image from "next/image";
 import {
-  Search, X, ChevronRight, Star, Users, Clock, Award,
-  Filter, TrendingUp, Zap, ArrowRight, BookOpen,
+  Search, X, ChevronRight, Clock, Award,
+  Filter, TrendingUp, ArrowRight,
   Bird, Beef, Fish, Wheat, Building2, Cpu, Settings,
   Package, Smartphone, Leaf, Rocket, FlaskConical,
   Mountain, Droplets, LayoutDashboard, BarChart2,
-  Wind, Banknote, CheckCircle, ChevronDown,
+  Wind, Banknote, ChevronDown,
   type LucideIcon,
 } from "lucide-react";
-import {
-  CATALOG_PROGRAMS, LEARNING_PATHWAYS, CAREER_PATHS, CATALOG_STATS,
-  type CatalogProgram,
-} from "@/lib/data/catalog";
+import type { Program } from "@/lib/api/academy";
+import { formatPrice } from "@/lib/utils";
+import { useStoreConfig } from "@/components/contact/StoreConfigContext";
+import { enquiryHref } from "@/lib/contact";
 
 /* ─── icon map ─── */
 const ICON_MAP: Record<string, LucideIcon> = {
@@ -28,50 +39,18 @@ const ICON_MAP: Record<string, LucideIcon> = {
   LayoutDashboard, BarChart2, Wind, Banknote, TrendingUp,
 };
 
-/* ─── constants ─── */
-const ALL_CATEGORIES = ["All", ...Array.from(new Set(CATALOG_PROGRAMS.map((p) => p.category)))];
-const ALL_LEVELS = ["All Levels", "Beginner", "Intermediate", "Advanced"];
-const ALL_DURATIONS = ["Any Duration", "2 Months", "3 Months", "4 Months"];
-const ALL_FORMATS = ["Any Format", "Full-Time", "Part-Time", "Weekend"];
-const ALL_STATUS = ["Any Status", "Open", "Closing Soon", "Coming Soon"];
-const ALL_CERT = ["Any Certification", "NABTEB", "NAFDAC", "Industry", "Organic"];
+const ANY_LEVEL = "All Levels";
+const ANY_DURATION = "Any Duration";
 
-/* brand tokens */
-
-/* ─── animated counter ─── */
-function Counter({ to, suffix }: { to: number; suffix: string }) {
-  const [val, setVal] = useState(0);
-  const ref = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    const obs = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting) return;
-      obs.disconnect();
-      const start = Date.now();
-      const tick = () => {
-        const p = Math.min((Date.now() - start) / 1800, 1);
-        setVal(Math.round((1 - Math.pow(1 - p, 3)) * to));
-        if (p < 1) requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    }, { threshold: 0.3 });
-    if (ref.current) obs.observe(ref.current);
-    return () => obs.disconnect();
-  }, [to]);
-  return <span ref={ref}>{val.toLocaleString()}{suffix}</span>;
+/** The distinct, non-empty values of one field, in a stable order. */
+function distinct(programs: Program[], pick: (p: Program) => string): string[] {
+  return Array.from(new Set(programs.map(pick).filter(Boolean))).sort();
 }
 
 /* ─── program card ─── */
-function ProgramCard({ program, index }: { program: CatalogProgram; index: number }) {
+function ProgramCard({ program, index }: { program: Program; index: number }) {
   const Icon = ICON_MAP[program.icon] ?? Leaf;
   const href = "/academy#classes";
-  const isAvailable = program.enrollmentStatus === "Open" || program.enrollmentStatus === "Closing Soon";
-
-  const statusStyle: Record<string, string> = {
-    "Open":          "bg-mist text-primary border-edge",
-    "Closing Soon":  "bg-mist text-primary border-edge",
-    "Sold Out":      "bg-gray-50 text-gray-500 border-gray-200",
-    "Coming Soon":   "bg-gray-50 text-gray-500 border-gray-200",
-  };
 
   return (
     <motion.div
@@ -82,142 +61,78 @@ function ProgramCard({ program, index }: { program: CatalogProgram; index: numbe
       transition={{ duration: 0.35, delay: index * 0.04 }}
       className="group bg-white rounded-2xl border border-gray-100 hover:border-edge hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col"
     >
-      {/* Image */}
-      <div className="relative h-44 overflow-hidden shrink-0">
-        <Image
-          src={program.image} alt={program.title} fill
-          sizes="(max-width:640px) 100vw,(max-width:1024px) 50vw,33vw"
-          className="object-cover transition-transform duration-500 group-hover:scale-105"
-        />
-        <div className="absolute inset-0 bg-linear-to-t from-black/55 via-black/10 to-transparent" />
-
-        {/* Status badge — top left */}
-        <div className="absolute top-3 left-3">
-          <span className={`text-[10px] font-semibold px-2.5 py-1 rounded-full border backdrop-blur-sm ${statusStyle[program.enrollmentStatus]}`}>
-            {program.enrollmentStatus}
-          </span>
-        </div>
-
-        {/* Trending badge — top right, brand-toned */}
-        {program.trending && (
-          <div className="absolute top-3 right-3">
-            <span className="text-[10px] font-semibold px-2.5 py-1 rounded-full border bg-ink/60 text-wheat border-wheat/30 backdrop-blur-sm">
-              {program.trending}
-            </span>
-          </div>
-        )}
-
-        {/* Icon — bottom left, brand-toned */}
-        <div className="absolute bottom-3 left-3 w-8 h-8 rounded-xl flex items-center justify-center bg-white/15 border border-white/25 backdrop-blur-sm">
-          <Icon className="w-4 h-4 text-white" />
-        </div>
-
-        {/* Demand — bottom right */}
-        <div className="absolute bottom-3 right-3">
-          <span className="text-[10px] font-medium text-white/80 bg-black/30 backdrop-blur-sm px-2 py-0.5 rounded-full">
-            {program.industryDemand} demand
-          </span>
+      {/* Header panel. The API has no programme photograph, so the icon
+          stands where the image was. */}
+      <div className="relative h-44 overflow-hidden shrink-0 bg-mist/60 flex items-center justify-center">
+        <div className="w-16 h-16 rounded-2xl flex items-center justify-center bg-mist border border-edge transition-transform duration-500 group-hover:scale-105">
+          <Icon className="w-8 h-8 text-primary" />
         </div>
       </div>
 
       {/* Body */}
       <div className="p-5 flex flex-col flex-1">
 
-        {/* Department + level pill in one row */}
+        {/* Category + level pill in one row */}
         <div className="flex items-center justify-between gap-2 mb-3">
           <span className="text-[10px] font-mono uppercase tracking-wider text-gray-500 truncate">
-            {program.department}
+            {program.category}
           </span>
-          <span className="shrink-0 text-[10px] font-semibold px-2.5 py-1 rounded-full border bg-mist text-primary border-edge">
-            {program.level}
-          </span>
+          {program.level && (
+            <span className="shrink-0 text-[10px] font-semibold px-2.5 py-1 rounded-full border bg-mist text-primary border-edge">
+              {program.level}
+            </span>
+          )}
         </div>
 
         <h3 className="font-serif text-base font-bold text-ink leading-tight mb-1.5">
           {program.title}
         </h3>
         <p className="text-gray-500 text-xs leading-relaxed font-sans mb-4 line-clamp-2">
-          {program.summary}
+          {program.description}
         </p>
 
         {/* Duration + cert */}
         <div className="flex items-center gap-3 text-xs text-gray-500 mb-4">
-          <span className="flex items-center gap-1.5">
-            <Clock className="w-3 h-3 text-accent" />
-            {program.duration}
-          </span>
-          <span className="text-gray-200">·</span>
-          <span className="flex items-center gap-1.5">
-            <Award className="w-3 h-3 text-accent" />
-            {program.certification}
-          </span>
+          {program.duration && (
+            <span className="flex items-center gap-1.5">
+              <Clock className="w-3 h-3 text-accent" />
+              {program.duration}
+            </span>
+          )}
+          {program.duration && program.certification && <span className="text-gray-200">·</span>}
+          {program.certification && (
+            <span className="flex items-center gap-1.5">
+              <Award className="w-3 h-3 text-accent" />
+              {program.certification}
+            </span>
+          )}
         </div>
 
-        {/* Practical training bar — unified brand color */}
-        <div className="mb-4">
-          <div className="flex justify-between text-[10px] mb-1.5">
-            <span className="text-gray-500">Practical training</span>
-            <span className="font-semibold text-primary">{program.practicalPercent}%</span>
-          </div>
-          <div className="h-1 bg-gray-100 rounded-full overflow-hidden">
-            <motion.div
-              initial={{ width: 0 }}
-              whileInView={{ width: `${program.practicalPercent}%` }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.9, delay: 0.15 }}
-              className="h-full rounded-full bg-primary"
-            />
-          </div>
-        </div>
+        {program.outcomes.length > 0 && (
+          <ul className="space-y-1.5 mb-5">
+            {program.outcomes.map((o) => (
+              <li key={o} className="flex items-start gap-2 text-xs text-gray-600 font-sans">
+                <span className="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0 bg-primary" />
+                {o}
+              </li>
+            ))}
+          </ul>
+        )}
 
-        {/* Rating + enrolled */}
-        <div className="flex items-center gap-3 mb-4 text-xs">
-          <div className="flex items-center gap-1">
-            <Star className="w-3.5 h-3.5 fill-wheat text-wheat" />
-            <span className="font-semibold text-ink">{program.rating}</span>
-            <span className="text-gray-500">({program.reviewCount})</span>
-          </div>
-          <span className="text-gray-200">·</span>
-          <div className="flex items-center gap-1 text-gray-500">
-            <Users className="w-3 h-3" />
-            <span>{program.enrolledCount.toLocaleString()} enrolled</span>
-          </div>
-        </div>
-
-        {/* Instructor — brand-toned avatar */}
-        <div className="flex items-center gap-2 mb-5">
-          <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center text-white text-[9px] font-bold shrink-0">
-            {program.instructor.initials}
-          </div>
-          <span className="text-xs text-gray-500 font-sans">{program.instructor.name}</span>
-        </div>
-
-        {/* Price + CTAs */}
+        {/* Price + CTA */}
         <div className="mt-auto flex items-center justify-between pt-4 border-t border-gray-50">
           <div>
-            <p className="font-serif text-lg font-bold text-ink">₦{program.price.toLocaleString()}</p>
+            <p className="font-serif text-lg font-bold text-ink">
+              {Number(program.price) === 0 ? "Free" : formatPrice(program.price)}
+            </p>
             <p className="text-[10px] text-gray-500">per person</p>
           </div>
-          <div className="flex gap-2">
-            <Link
-              href={href}
-              className="text-xs font-semibold text-primary border border-primary/25 px-3 py-2 rounded-lg hover:bg-mist transition-colors duration-200"
-            >
-              Learn More
-            </Link>
-            {isAvailable ? (
-              <Link
-                href={href}
-                className="text-xs font-semibold text-white bg-primary px-3 py-2 rounded-lg hover:bg-secondary transition-colors duration-200"
-              >
-                Apply
-              </Link>
-            ) : (
-              <span className="text-xs font-semibold text-gray-600 bg-gray-100 px-3 py-2 rounded-lg cursor-not-allowed">
-                Apply
-              </span>
-            )}
-          </div>
+          <Link
+            href={href}
+            className="text-xs font-semibold text-white bg-primary px-3 py-2 rounded-lg hover:bg-secondary transition-colors duration-200"
+          >
+            See upcoming dates
+          </Link>
         </div>
       </div>
     </motion.div>
@@ -245,12 +160,13 @@ function FilterPill({ label, active, onClick }: {
 }
 
 /* ─── select filter ─── */
-function SelectFilter({ options, value, onChange }: {
+function SelectFilter({ label, options, value, onChange }: {
   label: string; options: string[]; value: string; onChange: (v: string) => void;
 }) {
   return (
     <div className="relative">
       <select
+        aria-label={label}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className="appearance-none text-xs font-medium border border-gray-200 text-gray-700 bg-white pl-3 pr-8 py-2 rounded-lg focus:outline-none focus:border-primary hover:border-gray-300 transition-colors cursor-pointer"
@@ -263,61 +179,47 @@ function SelectFilter({ options, value, onChange }: {
 }
 
 /* ─── main component ─── */
-export function ProgramsClient() {
+export function ProgramsClient({ programs }: { programs: Program[] }) {
+  // "Contact Admissions" writes to the store's address, never one typed here (D-07).
+  const config = useStoreConfig();
   const [query, setQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
-  const [level, setLevel] = useState("All Levels");
-  const [duration, setDuration] = useState("Any Duration");
-  const [format, setFormat] = useState("Any Format");
-  const [status, setStatus] = useState("Any Status");
-  const [cert, setCert] = useState("Any Certification");
+  const [level, setLevel] = useState(ANY_LEVEL);
+  const [duration, setDuration] = useState(ANY_DURATION);
   const [showFilters, setShowFilters] = useState(false);
-  const [activeCareer, setActiveCareer] = useState<string | null>(null);
-  const [activePathway, setActivePathway] = useState<string | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
+
+  const categories = useMemo(() => ["All", ...distinct(programs, (p) => p.category)], [programs]);
+  const levels = useMemo(() => [ANY_LEVEL, ...distinct(programs, (p) => p.level)], [programs]);
+  const durations = useMemo(() => [ANY_DURATION, ...distinct(programs, (p) => p.duration)], [programs]);
 
   /* ── filtering ── */
   const filtered = useMemo(() => {
-    let list = CATALOG_PROGRAMS;
+    let list = programs;
 
-    if (activeCareer) {
-      const cp = CAREER_PATHS.find((c) => c.id === activeCareer);
-      if (cp) list = list.filter((p) => cp.programs.includes(p.id));
-    }
-    if (activePathway) {
-      const pw = LEARNING_PATHWAYS.find((p) => p.id === activePathway);
-      if (pw) list = list.filter((p) => pw.programs.includes(p.id));
-    }
     if (activeCategory !== "All") list = list.filter((p) => p.category === activeCategory);
-    if (level !== "All Levels") list = list.filter((p) => p.level === level);
-    if (duration !== "Any Duration") list = list.filter((p) => p.duration === duration);
-    if (format !== "Any Format") list = list.filter((p) => p.format === format);
-    if (status !== "Any Status") list = list.filter((p) => p.enrollmentStatus === status);
-    if (cert !== "Any Certification") list = list.filter((p) => p.certType === cert);
+    if (level !== ANY_LEVEL) list = list.filter((p) => p.level === level);
+    if (duration !== ANY_DURATION) list = list.filter((p) => p.duration === duration);
     if (query.trim()) {
       const q = query.toLowerCase();
       list = list.filter((p) =>
         p.title.toLowerCase().includes(q) ||
         p.category.toLowerCase().includes(q) ||
-        p.summary.toLowerCase().includes(q) ||
-        p.skills.some((s) => s.toLowerCase().includes(q)) ||
-        p.tags.some((t) => t.toLowerCase().includes(q)) ||
-        p.instructor.name.toLowerCase().includes(q)
+        p.description.toLowerCase().includes(q) ||
+        p.outcomes.some((o) => o.toLowerCase().includes(q))
       );
     }
     return list;
-  }, [query, activeCategory, level, duration, format, status, cert, activeCareer, activePathway]);
+  }, [programs, query, activeCategory, level, duration]);
 
-  const featured = CATALOG_PROGRAMS.filter((p) => p.featured);
-  const hasActiveFilters = activeCategory !== "All" || level !== "All Levels" || duration !== "Any Duration"
-    || format !== "Any Format" || status !== "Any Status" || cert !== "Any Certification"
-    || query.trim() !== "" || activeCareer !== null || activePathway !== null;
+  const hasActiveFilters = activeCategory !== "All" || level !== ANY_LEVEL || duration !== ANY_DURATION
+    || query.trim() !== "";
 
   const clearAll = () => {
-    setQuery(""); setActiveCategory("All"); setLevel("All Levels");
-    setDuration("Any Duration"); setFormat("Any Format"); setStatus("Any Status");
-    setCert("Any Certification"); setActiveCareer(null); setActivePathway(null);
+    setQuery(""); setActiveCategory("All"); setLevel(ANY_LEVEL); setDuration(ANY_DURATION);
   };
+
+  const categoryCount = categories.length - 1;
 
   return (
     <main className="bg-cream min-h-screen">
@@ -339,272 +241,128 @@ export function ProgramsClient() {
               <h1 className="font-serif text-3xl md:text-4xl font-bold text-ink leading-tight">
                 Course Catalog
               </h1>
-              <p className="mt-1.5 text-gray-500 text-sm font-sans">
-                {CATALOG_PROGRAMS.length} programs across {new Set(CATALOG_PROGRAMS.map((p) => p.department)).size} departments
-              </p>
-            </div>
-            <div className="flex items-center gap-3 text-xs text-gray-500 font-sans">
-              <div className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
-                <span>{CATALOG_PROGRAMS.filter((p) => p.enrollmentStatus === "Open" || p.enrollmentStatus === "Closing Soon").length} programs open for enrollment</span>
-              </div>
-            </div>
-          </div>
-
-          {/* ── Search ── */}
-          <div className="mt-6 relative">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none" />
-            <input
-              ref={searchRef}
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search programmes, e.g. poultry, drip irrigation, Dr. Obi"
-              className="w-full bg-cream border border-gray-200 rounded-xl pl-11 pr-12 py-3.5 text-sm font-sans text-ink placeholder:text-gray-500 focus:outline-none focus:border-primary focus:bg-white transition-all duration-200"
-            />
-            {query && (
-              <button onClick={() => setQuery("")} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-600">
-                <X className="w-4 h-4" />
-              </button>
-            )}
-          </div>
-
-          {/* ── Category chips ── */}
-          <div className="mt-5 flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
-            {ALL_CATEGORIES.map((cat) => (
-              <FilterPill key={cat} label={cat} active={activeCategory === cat} onClick={() => setActiveCategory(cat)} />
-            ))}
-          </div>
-
-          {/* ── Advanced filters row ── */}
-          <div className="mt-4 flex items-center gap-3 flex-wrap">
-            <button
-              onClick={() => setShowFilters(!showFilters)}
-              className={`inline-flex items-center gap-2 text-xs font-semibold px-3.5 py-2 rounded-lg border transition-all duration-200 ${showFilters ? "bg-primary text-white border-primary" : "border-gray-200 text-gray-600 bg-white hover:border-gray-300"}`}
-            >
-              <Filter className="w-3.5 h-3.5" />
-              Filters
-            </button>
-
-            <AnimatePresence>
-              {showFilters && (
-                <motion.div
-                  initial={{ opacity: 0, width: 0 }}
-                  animate={{ opacity: 1, width: "auto" }}
-                  exit={{ opacity: 0, width: 0 }}
-                  className="flex items-center gap-2 overflow-hidden"
-                >
-                  <SelectFilter label="Level" options={ALL_LEVELS} value={level} onChange={setLevel} />
-                  <SelectFilter label="Duration" options={ALL_DURATIONS} value={duration} onChange={setDuration} />
-                  <SelectFilter label="Format" options={ALL_FORMATS} value={format} onChange={setFormat} />
-                  <SelectFilter label="Status" options={ALL_STATUS} value={status} onChange={setStatus} />
-                  <SelectFilter label="Certification" options={ALL_CERT} value={cert} onChange={setCert} />
-                </motion.div>
+              {programs.length > 0 && (
+                <p className="mt-1.5 text-gray-500 text-sm font-sans">
+                  {programs.length} {programs.length === 1 ? "programme" : "programmes"}
+                  {categoryCount > 0 && ` across ${categoryCount} ${categoryCount === 1 ? "category" : "categories"}`}
+                </p>
               )}
-            </AnimatePresence>
-
-            {hasActiveFilters && (
-              <motion.button
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                onClick={clearAll}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-red-500 hover:text-red-700 transition-colors ml-1"
-              >
-                <X className="w-3 h-3" /> Clear all
-              </motion.button>
-            )}
-
-            <span className="ml-auto text-xs text-gray-500 font-sans">
-              {filtered.length} program{filtered.length !== 1 ? "s" : ""} found
-            </span>
+            </div>
           </div>
+
+          {programs.length > 0 && (
+            <>
+              {/* ── Search ── */}
+              <div className="mt-6 relative">
+                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none" />
+                <input
+                  ref={searchRef}
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search programmes, e.g. poultry, fish, soil"
+                  aria-label="Search programmes"
+                  className="w-full bg-cream border border-gray-200 rounded-xl pl-11 pr-12 py-3.5 text-sm font-sans text-ink placeholder:text-gray-500 focus:outline-none focus:border-primary focus:bg-white transition-all duration-200"
+                />
+                {query && (
+                  <button onClick={() => setQuery("")} aria-label="Clear search" className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-600">
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
+
+              {/* ── Category chips ── */}
+              <div className="mt-5 flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
+                {categories.map((cat) => (
+                  <FilterPill key={cat} label={cat} active={activeCategory === cat} onClick={() => setActiveCategory(cat)} />
+                ))}
+              </div>
+
+              {/* ── Advanced filters row ── */}
+              <div className="mt-4 flex items-center gap-3 flex-wrap">
+                <button
+                  onClick={() => setShowFilters(!showFilters)}
+                  className={`inline-flex items-center gap-2 text-xs font-semibold px-3.5 py-2 rounded-lg border transition-all duration-200 ${showFilters ? "bg-primary text-white border-primary" : "border-gray-200 text-gray-600 bg-white hover:border-gray-300"}`}
+                >
+                  <Filter className="w-3.5 h-3.5" />
+                  Filters
+                </button>
+
+                <AnimatePresence>
+                  {showFilters && (
+                    <motion.div
+                      initial={{ opacity: 0, width: 0 }}
+                      animate={{ opacity: 1, width: "auto" }}
+                      exit={{ opacity: 0, width: 0 }}
+                      className="flex items-center gap-2 overflow-hidden"
+                    >
+                      <SelectFilter label="Level" options={levels} value={level} onChange={setLevel} />
+                      <SelectFilter label="Duration" options={durations} value={duration} onChange={setDuration} />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
+                {hasActiveFilters && (
+                  <motion.button
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    onClick={clearAll}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-red-500 hover:text-red-700 transition-colors ml-1"
+                  >
+                    <X className="w-3 h-3" /> Clear all
+                  </motion.button>
+                )}
+
+                <span className="ml-auto text-xs text-gray-500 font-sans">
+                  {filtered.length} program{filtered.length !== 1 ? "s" : ""} found
+                </span>
+              </div>
+            </>
+          )}
         </div>
       </div>
 
       <div className="max-w-7xl 2xl:max-w-[1536px] mx-auto px-6 md:px-12 lg:px-16 py-12 space-y-20">
 
-        {/* ── Featured Programs ── */}
-        {!hasActiveFilters && (
-          <section>
-            <div className="flex items-center gap-3 mb-8">
-              <div className="w-6 h-6 rounded-lg bg-wheat flex items-center justify-center">
-                <Zap className="w-3.5 h-3.5 text-primary-dark" />
-              </div>
-              <h2 className="font-serif text-xl font-bold text-ink">Featured Programs</h2>
-              <span className="text-xs text-gray-500 font-sans ml-1">— Our flagship training pathways</span>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-              {featured.map((program, i) => {
-                const Icon = ICON_MAP[program.icon] ?? Leaf;
-                const href = "/academy#classes";
-                return (
-                  <motion.div
-                    key={program.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.08 }}
-                    className="group relative rounded-3xl overflow-hidden border border-edge/40 hover:border-edge hover:shadow-xl transition-all duration-300 bg-white"
-                  >
-                    <div className="absolute top-0 left-0 right-0 h-1 rounded-t-3xl bg-primary" />
-                    <div className="p-6">
-                      <div className="flex items-start justify-between mb-5">
-                        <div className="w-12 h-12 rounded-2xl flex items-center justify-center shadow-sm transition-transform duration-300 group-hover:scale-110 bg-mist border border-edge">
-                          <Icon className="w-6 h-6 text-primary" />
-                        </div>
-                        <div className="text-right">
-                          <p className="font-serif text-xl font-bold text-ink">₦{(program.price / 1000).toFixed(0)}k</p>
-                          <p className="text-[10px] text-gray-500">{program.duration}</p>
-                        </div>
-                      </div>
-                      <h3 className="font-serif text-lg font-bold text-ink leading-tight mb-2">{program.title}</h3>
-                      <p className="text-gray-500 text-xs leading-relaxed mb-4 line-clamp-2">{program.summary}</p>
-                      <div className="flex items-center gap-2 mb-5 text-xs text-gray-500">
-                        <Star className="w-3.5 h-3.5 fill-wheat text-wheat" />
-                        <span className="font-semibold text-ink">{program.rating}</span>
-                        <span>· {program.enrolledCount.toLocaleString()} enrolled</span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-semibold px-2 py-1 rounded-full bg-mist text-primary border border-edge">
-                          {program.employmentRate}% employed
-                        </span>
-                        <Link href={href} className="inline-flex items-center gap-1.5 text-xs font-semibold text-white px-4 py-2 rounded-full transition-all duration-200 bg-primary hover:bg-secondary">
-                          Apply <ArrowRight className="w-3 h-3" />
-                        </Link>
-                      </div>
-                    </div>
-                  </motion.div>
-                );
-              })}
-            </div>
-          </section>
-        )}
-
-        {/* ── Learning Pathways ── */}
-        {!hasActiveFilters && (
-          <section>
-            <div className="flex items-center gap-3 mb-8">
-              <div className="w-6 h-6 rounded-lg bg-mist flex items-center justify-center">
-                <BookOpen className="w-3.5 h-3.5 text-primary" />
-              </div>
-              <h2 className="font-serif text-xl font-bold text-ink">Learning Pathways</h2>
-              <span className="text-xs text-gray-500 font-sans ml-1">— Recommended course journeys</span>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-              {LEARNING_PATHWAYS.map((pw, i) => {
-                const Icon = ICON_MAP[pw.icon] ?? Leaf;
-                const isActive = activePathway === pw.id;
-                return (
-                  <motion.button
-                    key={pw.id}
-                    initial={{ opacity: 0, y: 16 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.07 }}
-                    onClick={() => setActivePathway(isActive ? null : pw.id)}
-                    className={`text-left p-5 rounded-2xl border transition-all duration-300 ${isActive
-                      ? "border-primary bg-mist shadow-lg"
-                      : "border-gray-100 bg-white hover:border-edge hover:shadow-md"}`}
-                  >
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-3 transition-transform duration-300 border ${isActive ? "bg-primary border-primary" : "bg-mist border-edge"}`}>
-                      <Icon className={`w-5 h-5 ${isActive ? "text-white" : "text-primary"}`} />
-                    </div>
-                    <h3 className="font-serif text-sm font-bold text-ink leading-tight mb-1.5">{pw.title}</h3>
-                    <p className="text-gray-500 text-xs leading-relaxed mb-3">{pw.description}</p>
-                    <span className="text-[10px] font-semibold text-primary">
-                      {pw.programs.length} programs →
-                    </span>
-                  </motion.button>
-                );
-              })}
-            </div>
-          </section>
-        )}
-
-        {/* ── Career Explorer ── */}
-        {!hasActiveFilters && (
-          <section>
-            <div className="flex items-center gap-3 mb-8">
-              <div className="w-6 h-6 rounded-lg bg-mist flex items-center justify-center">
-                <TrendingUp className="w-3.5 h-3.5 text-primary" />
-              </div>
-              <h2 className="font-serif text-xl font-bold text-ink">Career Explorer</h2>
-              <span className="text-xs text-gray-500 font-sans ml-1">— Browse by the career you want</span>
-            </div>
-
-            <div className="flex flex-wrap gap-2.5">
-              {CAREER_PATHS.map((cp, i) => {
-                const isActive = activeCareer === cp.id;
-                return (
-                  <motion.button
-                    key={cp.id}
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: i * 0.04 }}
-                    onClick={() => setActiveCareer(isActive ? null : cp.id)}
-                    className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full border text-sm font-medium transition-all duration-200 ${
-                      isActive
-                        ? "bg-primary text-white border-primary shadow-lg"
-                        : "bg-white text-gray-700 border-gray-200 hover:border-primary hover:text-primary"
-                    }`}
-                  >
-                    {isActive && <CheckCircle className="w-3.5 h-3.5" />}
-                    {cp.title}
-                    <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${isActive ? "bg-white/20 text-white" : "bg-gray-100 text-gray-500"}`}>
-                      {cp.programs.length}
-                    </span>
-                  </motion.button>
-                );
-              })}
-            </div>
-          </section>
-        )}
-
-        {/* ── Stats strip ── */}
-        {!hasActiveFilters && (
-          <section className="bg-ink rounded-3xl py-10 px-8 md:px-12">
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6 text-center">
-              {CATALOG_STATS.map((s, i) => (
-                <motion.div key={s.label} initial={{ opacity: 0, y: 12 }} whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }} transition={{ delay: i * 0.07 }}>
-                  <p className="font-serif text-2xl md:text-3xl font-bold text-white">
-                    <Counter to={s.value} suffix={s.suffix} />
-                  </p>
-                  <p className="text-white/60 text-xs mt-1 font-sans">{s.label}</p>
-                </motion.div>
-              ))}
-            </div>
-          </section>
-        )}
-
         {/* ── All Programs grid ── */}
         <section>
-          <div className="flex items-center justify-between mb-8">
-            <div className="flex items-center gap-3">
-              <h2 className="font-serif text-xl font-bold text-ink">
-                {hasActiveFilters ? "Matching Programs" : "All Programs"}
-              </h2>
-              <span className="bg-mist text-primary text-xs font-bold px-2.5 py-1 rounded-full">
-                {filtered.length}
-              </span>
-            </div>
-          </div>
-
-          {filtered.length === 0 ? (
+          {programs.length === 0 ? (
+            // No programme from the API, whether none is published or the API
+            // could not be reached. Nothing is invented to fill the space.
             <div className="text-center py-24 bg-white rounded-3xl border border-gray-100">
-              <div className="w-16 h-16 rounded-2xl bg-gray-50 flex items-center justify-center mx-auto mb-4">
-                <Search className="w-8 h-8 text-gray-500" />
-              </div>
-              <h3 className="font-serif text-lg font-bold text-gray-700 mb-2">No programs found</h3>
-              <p className="text-gray-500 text-sm font-sans mb-6">Try adjusting your filters or search query.</p>
-              <button onClick={clearAll} className="text-sm font-semibold text-primary hover:underline">Clear all filters</button>
+              <h2 className="font-serif text-lg font-bold text-gray-700 mb-2">No programmes are listed right now.</h2>
+              <Link href="/academy" className="text-sm font-semibold text-primary hover:underline">Back to the academy</Link>
             </div>
           ) : (
-            <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-5">
-              <AnimatePresence mode="popLayout">
-                {filtered.map((p, i) => <ProgramCard key={p.id} program={p} index={i} />)}
-              </AnimatePresence>
-            </motion.div>
+            <>
+              <div className="flex items-center justify-between mb-8">
+                <div className="flex items-center gap-3">
+                  <h2 className="font-serif text-xl font-bold text-ink">
+                    {hasActiveFilters ? "Matching Programs" : "All Programs"}
+                  </h2>
+                  <span className="bg-mist text-primary text-xs font-bold px-2.5 py-1 rounded-full">
+                    {filtered.length}
+                  </span>
+                </div>
+              </div>
+
+              {filtered.length === 0 ? (
+                <div className="text-center py-24 bg-white rounded-3xl border border-gray-100">
+                  <div className="w-16 h-16 rounded-2xl bg-gray-50 flex items-center justify-center mx-auto mb-4">
+                    <Search className="w-8 h-8 text-gray-500" />
+                  </div>
+                  <h3 className="font-serif text-lg font-bold text-gray-700 mb-2">No programs found</h3>
+                  <p className="text-gray-500 text-sm font-sans mb-6">Try adjusting your filters or search query.</p>
+                  <button onClick={clearAll} className="text-sm font-semibold text-primary hover:underline">Clear all filters</button>
+                </div>
+              ) : (
+                <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-5">
+                  <AnimatePresence mode="popLayout">
+                    {filtered.map((p, i) => <ProgramCard key={p.id} program={p} index={i} />)}
+                  </AnimatePresence>
+                </motion.div>
+              )}
+            </>
           )}
         </section>
 
@@ -636,7 +394,7 @@ export function ProgramsClient() {
                 Apply Now <ArrowRight className="w-4 h-4" />
               </Link>
               <a
-                href="mailto:kuyashfarmltd@gmail.com"
+                href={enquiryHref(config?.support_email)}
                 className="inline-flex items-center gap-2 border border-white/20 text-white/80 font-semibold px-7 py-3.5 rounded-full hover:border-white/40 hover:text-white transition-all text-sm"
               >
                 Contact Admissions

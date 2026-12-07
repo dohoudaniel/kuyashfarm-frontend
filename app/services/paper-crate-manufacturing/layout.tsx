@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 
 import { ShowcaseLayout } from "@/components/showcase/ShowcaseLayout";
+import { canonical } from "@/lib/canonical";
 
 // The page is a client component, so its title and description live here, as
 // on the other service pages. Wording taken from the page's own copy.
 export const metadata: Metadata = {
+  alternates: canonical("/services/paper-crate-manufacturing"),
   title: "Paper Crate Manufacturing",
   description:
     "Kuyash Paper Crate Manufacturing turns waste paper into paper crates that keep eggs safe, fresh and well-presented.",

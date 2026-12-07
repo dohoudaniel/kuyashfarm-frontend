@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { fetchPost } from "@/lib/api/blog";
+import { canonical } from "@/lib/canonical";
 import { ArticleClient } from "./ArticleClient";
 
 /**
@@ -42,6 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: post.title,
     description: post.excerpt,
+    alternates: canonical(`/blog/${post.slug}`),
     openGraph: {
       title: post.title,
       description: post.excerpt,
@@ -52,6 +54,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       images: post.cover_image ? [{ url: post.cover_image }] : undefined,
     },
   };
+}
+
+/**
+ * Every path is rendered on demand, as an ISR page (audit F4).
+ *
+ * Not for prebuilding: an empty list means no path is built ahead and the
+ * build needs no API. It is here because it makes the route static, and a
+ * static render completes before anything is sent. Rendered dynamically, the
+ * page awaited its data inside `app/loading.tsx`'s Suspense boundary, the
+ * skeleton streamed first and committed the response to 200, and `notFound()`
+ * could only add a noindex tag: a soft 404. `tests/not-found-status.test.ts`.
+ */
+export async function generateStaticParams(): Promise<{ slug: string }[]> {
+  return [];
 }
 
 export default async function ArticlePage({ params }: Props) {

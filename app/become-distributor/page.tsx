@@ -10,8 +10,10 @@ import type { Metadata } from "next";
 
 import { Container } from "@/components/ui/Container";
 import { ApplicationForm } from "@/components/applications/ApplicationForm";
+import { canonical } from "@/lib/canonical";
 
 export const metadata: Metadata = {
+  alternates: canonical("/become-distributor"),
   title: "Become a distributor",
   description:
     "Apply to distribute Kuyash Integrated Farm produce across Nigeria. Tiered pricing, territory allocation and direct farm supply.",

@@ -23,6 +23,9 @@ import { ease as EASE } from "@/lib/tokens";
 import { Container } from "@/components/ui";
 import { useShowcaseRecord } from "@/components/showcase/ShowcaseContext";
 import { builtInAt, recordItems, recordStats, recordSteps } from "@/lib/showcase";
+import { EmailLink, PhoneLink } from "@/components/contact/ContactLink";
+import { useStoreConfig } from "@/components/contact/StoreConfigContext";
+import { mailtoHref, telHref } from "@/lib/contact";
 
 const SLUG = "livestock";
 
@@ -227,6 +230,8 @@ export default function LivestockPage() {
   // figures, the husbandry steps and the products; the rest of the page
   // (breeds included) stays as built (CMS-7).
   const record = useShowcaseRecord();
+  // Contact details from the store settings, never typed here (D-07).
+  const config = useStoreConfig();
   const herd = recordStats(record, HERD, (stat) => ({ ...stat, detail: "" }));
   const husbandry = recordSteps(record, HUSBANDRY, (step, i) => ({
     phase: String(i + 1).padStart(2, "0"),
@@ -951,12 +956,14 @@ export default function LivestockPage() {
 
                   {/* contact strip */}
                   <div className="inline-flex flex-wrap justify-center gap-6 border border-white/15 bg-white/5 backdrop-blur-sm rounded-2xl px-8 py-5">
+                    {/* Phone and email from the store settings (D-07); a line
+                        the owner has not filled in is left out. */}
                     {[
-                      { label: "Phone", value: "+234 902 899 1521" },
-                      { label: "Email", value: "kuyashfarmltd@gmail.com" },
-                      { label: "Location", value: "Nasarawa State, Nigeria" },
-                    ].map((c, i) => (
-                      <div key={i} className="text-center">
+                      { label: "Phone", value: <PhoneLink value={config?.support_phone} />, shown: Boolean(telHref(config?.support_phone)) },
+                      { label: "Email", value: <EmailLink value={config?.support_email} />, shown: Boolean(mailtoHref(config?.support_email)) },
+                      { label: "Location", value: "Nasarawa State, Nigeria", shown: true },
+                    ].filter((c) => c.shown).map((c) => (
+                      <div key={c.label} className="text-center">
                         <p className="font-mono text-[9px] uppercase tracking-[0.15em] text-white/70 mb-1">{c.label}</p>
                         <p className="font-sans text-sm font-semibold text-white">{c.value}</p>
                       </div>

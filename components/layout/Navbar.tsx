@@ -35,7 +35,7 @@ import { NavWorkMenu } from "./navbar/NavWorkMenu";
 import { NavUserMenu } from "./navbar/NavUserMenu";
 import { NavMobileMenu } from "./navbar/NavMobileMenu";
 import type { ShowcaseSummary } from "@/lib/api/showcase";
-import { navLinks } from "@/lib/showcase";
+import { BUILT_IN_PROJECTS, BUILT_IN_SERVICES, navLinks } from "@/lib/showcase";
 
 
 /**
@@ -46,18 +46,25 @@ import { navLinks } from "@/lib/showcase";
  * checkout, account, admin, driver screens — opens on white, where a
  * transparent header with white text is invisible, so it starts solid there.
  */
-const LIGHT_TOP_PAGES = ["/contact", "/become-distributor", "/services/groundnut-oil-production"];
+// Exact addresses, never prefixes (D-03, design audit 7 December 2026). A
+// prefix such as "/services/" also matched every address that does not exist,
+// so a mistyped link rendered the cream 404 page under white header text
+// (1.04:1, the menu button invisible on a phone). /about is not here: it opens
+// on a cream hero. The groundnut-oil page opens light too.
+const LIGHT_TOP_PAGES = ["/services/groundnut-oil-production"];
+const DARK_HERO_PAGES = new Set([
+  "/",
+  "/academy",
+  "/blog",
+  ...[...BUILT_IN_SERVICES, ...BUILT_IN_PROJECTS]
+    .map((link) => link.href)
+    .filter((href) => !LIGHT_TOP_PAGES.includes(href)),
+]);
 
-function opensOnDarkHero(pathname: string): boolean {
-  if (LIGHT_TOP_PAGES.includes(pathname)) return false;
-  return (
-    pathname === "/" ||
-    pathname === "/about" ||
-    pathname === "/academy" ||
-    pathname === "/blog" ||
-    pathname.startsWith("/projects/") ||
-    pathname.startsWith("/services/")
-  );
+/** True only for a page known to open on a dark full-bleed photo. */
+export function opensOnDarkHero(pathname: string): boolean {
+  const path = pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  return DARK_HERO_PAGES.has(path);
 }
 
 export function Navbar({ showcase = [] }: { showcase?: ShowcaseSummary[] } = {}) {

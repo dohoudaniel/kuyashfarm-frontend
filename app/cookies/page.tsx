@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 
 import { LegalPage, LegalSection } from "@/components/legal/LegalPage";
+import { canonical } from "@/lib/canonical";
 
 export const metadata: Metadata = {
+  alternates: canonical("/cookies"),
   title: "Cookie Policy",
   description: "Everything this site stores in your browser, and what each one is for.",
 };

@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 
 import { ShowcaseLayout } from "@/components/showcase/ShowcaseLayout";
+import { canonical } from "@/lib/canonical";
 
 export const metadata: Metadata = {
+  alternates: canonical("/services/palm-oil-production"),
   title: "Palm Oil Production",
   description: "Processing fresh palm fruit into high-quality crude palm oil for food and industry.",
   openGraph: {

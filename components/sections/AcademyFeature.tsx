@@ -3,13 +3,12 @@
 import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, GraduationCap, Users, Award } from "lucide-react";
+import { ArrowRight, GraduationCap, Award } from "lucide-react";
 import { ease as EASE } from "@/lib/tokens";
 import { Container } from "@/components/ui";
 
 const STATS = [
   { icon: GraduationCap, value: "12+", label: "Programmes" },
-  { icon: Users,         value: "1,200+", label: "Trained" },
   { icon: Award,         value: "NABTEB", label: "Certified" },
 ];
 

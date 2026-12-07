@@ -24,6 +24,9 @@ import { ease as EASE } from "@/lib/tokens";
 import { Container } from "@/components/ui";
 import { useShowcaseRecord } from "@/components/showcase/ShowcaseContext";
 import { builtInAt, recordSteps } from "@/lib/showcase";
+import { EmailLink, PhoneLink } from "@/components/contact/ContactLink";
+import { useStoreConfig } from "@/components/contact/StoreConfigContext";
+import { mailtoHref, telHref } from "@/lib/contact";
 
 const SLUG = "fish-farming";
 
@@ -111,6 +114,8 @@ export default function FishFarmingPage() {
   // process; the rest of the page stays as built (CMS-7). The operation
   // counters animate numbers, so a record's text stats have no place there.
   const record = useShowcaseRecord();
+  // Contact details from the store settings, never typed here (D-07).
+  const config = useStoreConfig();
   const farmingProcess = recordSteps(record, content.farmingProcess, (step, i) => ({
     phase: String(i + 1).padStart(2, "0"),
     title: step.title,
@@ -777,14 +782,18 @@ export default function FishFarmingPage() {
                   className="bg-white/5 border border-white/10 rounded-2xl p-6 min-w-[220px] hidden lg:block">
                   <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-muted mb-5">Contact</p>
                   <div className="space-y-4">
-                    <div>
-                      <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-white/70 mb-0.5">Phone</p>
-                      <p className="font-sans text-sm font-semibold text-white">+234 902 899 1521</p>
-                    </div>
-                    <div>
-                      <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-white/70 mb-0.5">Email</p>
-                      <p className="font-sans text-sm font-semibold text-white">kuyashfarmltd@gmail.com</p>
-                    </div>
+                    {telHref(config?.support_phone) && (
+                      <div>
+                        <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-white/70 mb-0.5">Phone</p>
+                        <PhoneLink value={config?.support_phone} className="font-sans text-sm font-semibold text-white hover:text-gold transition-colors" />
+                      </div>
+                    )}
+                    {mailtoHref(config?.support_email) && (
+                      <div>
+                        <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-white/70 mb-0.5">Email</p>
+                        <EmailLink value={config?.support_email} className="font-sans text-sm font-semibold text-white hover:text-gold transition-colors break-all" />
+                      </div>
+                    )}
                     <div>
                       <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-white/70 mb-0.5">Location</p>
                       <p className="font-sans text-sm font-semibold text-white">Nasarawa State, Nigeria</p>
