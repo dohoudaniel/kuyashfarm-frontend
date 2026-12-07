@@ -3,6 +3,7 @@ import { networkInterfaces } from "node:os";
 import type { NextConfig } from "next";
 
 import { sentryConnectOrigin } from "./lib/observability/sentry";
+import { indexable } from "./lib/site";
 
 /**
  * Where `next/image` is allowed to load from.
@@ -238,6 +239,10 @@ const nextConfig: NextConfig = {
             key: "Strict-Transport-Security",
             value: "max-age=63072000; includeSubDomains; preload",
           },
+          // Off production, every response refuses indexing at the HTTP
+          // level too: robots.txt only stops crawlers that read it, and a
+          // link to staging from anywhere is enough to get it listed.
+          ...(indexable() ? [] : [{ key: "X-Robots-Tag", value: "noindex, nofollow" }]),
         ],
       },
       {

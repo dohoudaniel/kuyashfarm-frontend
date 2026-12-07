@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
  * robots.txt and sitemap.xml (A1 section 8, A3 section 10).
@@ -44,6 +44,11 @@ beforeEach(() => {
 });
 
 describe("robots.txt", () => {
+  // Production's robots.txt. Every other build shuts crawlers out entirely
+  // (tests/staging-noindex.test.ts).
+  beforeAll(() => vi.stubEnv("NEXT_PUBLIC_SITE_URL", SITE));
+  afterAll(() => vi.unstubAllEnvs());
+
   it("lets crawlers in and points them at the sitemap", () => {
     const r = robots();
     const rules = Array.isArray(r.rules) ? r.rules : [r.rules];

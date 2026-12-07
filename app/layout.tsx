@@ -13,7 +13,7 @@ import { SiteChrome } from "@/components/layout/SiteChrome";
 import { apiReachable } from "@/lib/api/client";
 import { storeConfig } from "@/lib/api/store-config";
 import { ClientProviders } from "@/components/providers/ClientProviders";
-import { SITE_URL } from "@/lib/site";
+import { SITE_URL, robotsMetadata } from "@/lib/site";
 
 /**
  * Display face.
@@ -102,11 +102,8 @@ export const metadata: Metadata = {
 
   manifest: "/manifest.webmanifest",
 
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: { index: true, follow: true, "max-image-preview": "large" },
-  },
+  // Indexable on production only; staging and every other build say noindex.
+  robots: robotsMetadata(),
 };
 
 export default async function RootLayout({

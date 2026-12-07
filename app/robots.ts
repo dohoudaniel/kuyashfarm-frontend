@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-import { SITE_URL } from "@/lib/site";
+import { SITE_URL, indexable } from "@/lib/site";
 
 /**
  * robots.txt (A1 section 8; it was a 404).
@@ -12,8 +12,14 @@ import { SITE_URL } from "@/lib/site";
  * already, and naming them in a public file would advertise the paths that
  * `e2e/disclosure.spec.ts` keeps out of every script an anonymous visitor
  * loads.
+ *
+ * Anywhere but production (staging, the old MVP project, previews) it shuts
+ * every crawler out and names no sitemap (`lib/site.ts` `isIndexable`).
  */
 export default function robots(): MetadataRoute.Robots {
+  if (!indexable()) {
+    return { rules: [{ userAgent: "*", disallow: "/" }] };
+  }
   return {
     rules: [
       {
