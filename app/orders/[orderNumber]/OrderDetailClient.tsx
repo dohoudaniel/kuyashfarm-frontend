@@ -14,7 +14,7 @@ import { CheckCircle2, Loader2, Truck } from "lucide-react";
 
 import { ApiError } from "@/lib/api/client";
 import { cancelOrder, getGuestOrder, getOrder, reorder, startPayment } from "@/lib/api/orders";
-import { guestEmailFor } from "@/lib/api/guest-order";
+import { guestEmailFor, rememberGuestOrder } from "@/lib/api/guest-order";
 import { useAuth } from "@/lib/context/AuthContext";
 import { useCartStore } from "@/lib/store/useCartStore";
 import type { Order } from "@/lib/api/types";
@@ -22,10 +22,17 @@ import { BuyAgainButton } from "@/components/orders/BuyAgainButton";
 import { formatPrice } from "@/lib/utils";
 
 export default function OrderDetailClient({ orderNumber }: { orderNumber: string }) {
-  const { isLoading: authLoading } = useAuth();
+  const { isLoading: authLoading, isAuthenticated } = useAuth();
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  // A guest who opens the link from their email in a new tab: no session and
+  // no remembered email. They are asked for the email instead of being told to
+  // sign in to an account they do not have.
+  const [needsEmail, setNeedsEmail] = useState(false);
+  const [lookupEmail, setLookupEmail] = useState("");
+  const [lookupError, setLookupError] = useState("");
+  const [lookingUp, setLookingUp] = useState(false);
   const [busy, setBusy] = useState(false);
   const [paying, setPaying] = useState(false);
   const [payError, setPayError] = useState("");
@@ -40,16 +47,45 @@ export default function OrderDetailClient({ orderNumber }: { orderNumber: string
       const asGuest = guestEmailFor(orderNumber);
       setOrder(asGuest ? await getGuestOrder(orderNumber, asGuest) : await getOrder(orderNumber));
       setError(null);
+      setNeedsEmail(false);
     } catch (err) {
-      setError(
-        err instanceof ApiError && err.status === 403
-          ? "This order belongs to another account. Sign in with the email it was placed under."
-          : "We couldn't load that order.",
-      );
+      const forbidden = err instanceof ApiError && err.status === 403;
+      if (forbidden && !isAuthenticated) {
+        setNeedsEmail(true);
+        setError(null);
+      } else {
+        setError(
+          forbidden
+            ? "This order belongs to another account. Sign in with the email it was placed under."
+            : "We couldn't load that order.",
+        );
+      }
     } finally {
       setLoading(false);
     }
-  }, [orderNumber]);
+  }, [orderNumber, isAuthenticated]);
+
+  async function handleLookup(event: React.FormEvent) {
+    event.preventDefault();
+    const email = lookupEmail.trim().toLowerCase();
+    if (!email) return;
+    setLookingUp(true);
+    setLookupError("");
+    try {
+      setOrder(await getGuestOrder(orderNumber, email));
+      // For this tab, so "Pay online now" works from here too.
+      rememberGuestOrder(orderNumber, email);
+      setNeedsEmail(false);
+    } catch (err) {
+      setLookupError(
+        err instanceof ApiError && (err.status === 403 || err.status === 404)
+          ? `There is no order ${orderNumber} placed with that email. Check the address the confirmation was sent to.`
+          : "We couldn't look that order up. Please try again.",
+      );
+    } finally {
+      setLookingUp(false);
+    }
+  }
 
   useEffect(() => {
     // Wait for the session check. A fresh page load is anonymous until the
@@ -119,6 +155,52 @@ export default function OrderDetailClient({ orderNumber }: { orderNumber: string
           <Loader2 className="h-6 w-6 animate-spin text-gray-500" />
         </main>
       </>
+    );
+  }
+
+  if (needsEmail && !order) {
+    return (
+      <main className="min-h-screen bg-gray-50 pt-24 pb-16">
+        <div className="mx-auto max-w-md px-4">
+          <h1 className="mb-2 text-2xl font-bold text-gray-900">Order {orderNumber}</h1>
+          <p className="mb-6 text-sm text-gray-600">
+            To see this order, enter the email address you ordered with. Have an account?{" "}
+            <Link href={`/login?next=/orders/${orderNumber}`} className="font-medium text-primary hover:underline">
+              Sign in
+            </Link>{" "}
+            instead.
+          </p>
+          <form onSubmit={(event) => void handleLookup(event)} className="space-y-4">
+            <div>
+              <label htmlFor="order-email" className="mb-1 block text-sm font-medium text-gray-700">
+                The email you ordered with
+              </label>
+              <input
+                id="order-email"
+                type="email"
+                required
+                autoComplete="email"
+                value={lookupEmail}
+                onChange={(event) => setLookupEmail(event.target.value)}
+                className="w-full rounded-lg border border-gray-300 px-4 py-2.5"
+              />
+            </div>
+            {lookupError && (
+              <p role="alert" className="text-sm text-red-700">
+                {lookupError}
+              </p>
+            )}
+            <button
+              type="submit"
+              disabled={lookingUp}
+              className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-semibold text-white disabled:opacity-60"
+            >
+              {lookingUp && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+              Show my order
+            </button>
+          </form>
+        </div>
+      </main>
     );
   }
 
@@ -261,16 +343,20 @@ export default function OrderDetailClient({ orderNumber }: { orderNumber: string
           </section>
 
           <div className="flex flex-wrap gap-4">
-            {order.is_cancellable && (
+            {/* Cancelling and reordering need an account (the API answers a
+                guest 401). A guest can still refill the basket above. */}
+            {isAuthenticated && order.is_cancellable && (
               <button type="button" onClick={handleCancel} disabled={busy}
                 className="rounded-lg border border-red-300 px-6 py-2.5 font-semibold text-red-700 hover:bg-red-50 disabled:opacity-60">
                 Cancel order
               </button>
             )}
-            <button type="button" onClick={handleReorder} disabled={busy}
-              className="rounded-lg bg-primary px-6 py-2.5 font-semibold text-white hover:bg-secondary disabled:opacity-60">
-              Order these again
-            </button>
+            {isAuthenticated && (
+              <button type="button" onClick={handleReorder} disabled={busy}
+                className="rounded-lg bg-primary px-6 py-2.5 font-semibold text-white hover:bg-secondary disabled:opacity-60">
+                Order these again
+              </button>
+            )}
             <Link href={`/orders/${order.order_number}/receipt`}
               className="rounded-lg border border-primary px-6 py-2.5 font-semibold text-primary hover:bg-primary/5">
               {["PAID", "PARTIALLY_REFUNDED", "REFUND_PENDING", "REFUNDED"].includes(order.payment_status)

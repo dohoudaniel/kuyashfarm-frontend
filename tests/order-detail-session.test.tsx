@@ -84,7 +84,10 @@ describe("a fresh load of an order page while signed in", () => {
     orders.getOrder.mockResolvedValue(ORDER);
     render(<OrderDetailClient orderNumber="KF-1001" />);
 
-    expect(await screen.findByRole("button", { name: "Cancel order" })).toBeInTheDocument();
+    // The order is fetched and shown. (A signed-out viewer is not offered
+    // "Cancel order", which needs an account: order-detail-guest.test.tsx.)
+    expect(await screen.findByRole("heading", { name: "KF-1001" })).toBeInTheDocument();
+    expect(orders.getOrder).toHaveBeenCalledTimes(1);
   });
 });
 

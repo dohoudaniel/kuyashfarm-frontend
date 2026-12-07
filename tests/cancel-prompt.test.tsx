@@ -24,8 +24,9 @@ vi.mock("@/lib/api/orders", () =>
 
 let guestEmail: string | undefined;
 vi.mock("@/lib/api/guest-order", () => ({ guestEmailFor: () => guestEmail }));
-// The session check has finished (this file is about paying, not about it).
-vi.mock("@/lib/context/AuthContext", () => ({ useAuth: () => ({ isLoading: false, isAuthenticated: false }) }));
+// The session check has finished and the owner is signed in: only an account
+// can cancel (a guest is not offered the button; order-detail-guest.test.tsx).
+vi.mock("@/lib/context/AuthContext", () => ({ useAuth: () => ({ isLoading: false, isAuthenticated: true }) }));
 vi.mock("@/lib/store/useCartStore", () => ({ useCartStore: () => vi.fn() }));
 vi.mock("@/components/orders/BuyAgainButton", () => ({ BuyAgainButton: () => null }));
 
