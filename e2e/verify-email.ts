@@ -37,7 +37,20 @@ function findLink(dir: string, email: string): { uid: string; token: string } | 
   return null;
 }
 
-export async function verifyByEmail(request: APIRequestContext, email: string): Promise<void> {
+/** The newest verification link sent to `email`, as the path a customer opens. */
+export async function verificationLink(email: string): Promise<string> {
+  const dir = mailDir();
+  let link: { uid: string; token: string } | null = null;
+  await expect
+    .poll(() => (link = findLink(dir, email)), {
+      message: `a verification email to ${email}`,
+      timeout: 10_000,
+    })
+    .not.toBeNull();
+  return `/verify-email?uid=${link!.uid}&token=${link!.token}`;
+}
+
+function mailDir(): string {
   const dir = process.env.E2E_MAIL_DIR;
   if (!dir) {
     throw new Error(
@@ -46,6 +59,11 @@ export async function verifyByEmail(request: APIRequestContext, email: string): 
         "and pass the same <dir> to Playwright as E2E_MAIL_DIR.",
     );
   }
+  return dir;
+}
+
+export async function verifyByEmail(request: APIRequestContext, email: string): Promise<void> {
+  const dir = mailDir();
 
   let link: { uid: string; token: string } | null = null;
   await expect
