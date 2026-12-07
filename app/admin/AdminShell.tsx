@@ -13,6 +13,7 @@
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import {
+  Activity,
   BarChart3,
   Boxes,
   ClipboardList,
@@ -57,6 +58,7 @@ const NAV: NavItem[] = [
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/staff", label: "Staff", icon: UserCog, adminOnly: true },
   { href: "/admin/settings", label: "Settings", icon: SlidersHorizontal, adminOnly: true },
+  { href: "/admin/system", label: "System", icon: Activity, adminOnly: true },
 ];
 
 export function AdminShell({ children }: { children: React.ReactNode }) {

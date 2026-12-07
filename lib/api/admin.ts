@@ -1255,3 +1255,48 @@ export function updatePost(slug: string, input: Partial<PostInput>): Promise<Sta
 export function deletePost(slug: string): Promise<null> {
   return apiClient.delete<null>(`/staff/blog/${slug}/`);
 }
+
+// ── System (administrators only) ────────────────────────────────────────────
+
+/** `GET staff/health/`. `client_ip` is the address the rate limits key on. */
+export interface StaffHealth {
+  version: string;
+  database: "up" | "down";
+  schema: { expected: string; actual: string | null; correct: boolean };
+  client_ip: string;
+  num_proxies: number;
+}
+
+export function getStaffHealth(): Promise<StaffHealth> {
+  return apiClient.get<StaffHealth>("/staff/health/");
+}
+
+/**
+ * `staff/diagnostics/email/`: the email configuration as the API process sees
+ * it. Its shape depends on the transport, so it is rendered generically.
+ */
+export type EmailDiagnostics = Record<string, unknown> & {
+  sent?: { ok: boolean; recipient: string; note?: string; error_type?: string; error?: string };
+};
+
+export function getEmailDiagnostics(): Promise<EmailDiagnostics> {
+  return apiClient.get<EmailDiagnostics>("/staff/diagnostics/email/");
+}
+
+/** Sends a test message to the caller's own address. */
+export function sendTestEmail(): Promise<EmailDiagnostics> {
+  return apiClient.post<EmailDiagnostics>("/staff/diagnostics/email/");
+}
+
+/** One day of Paystack's records compared with ours (Phase 1, spec section 9). */
+export interface ReconciliationReport {
+  day: string;
+  findings: { kind: string; reference: string; detail: string }[];
+  transactions_checked: number;
+  refunds_checked: number;
+  updated_at: string;
+}
+
+export function listReconciliationReports(page = 1): Promise<Paginated<ReconciliationReport>> {
+  return apiClient.get<Paginated<ReconciliationReport>>(`/staff/payments/reconciliation/?page=${page}`);
+}
