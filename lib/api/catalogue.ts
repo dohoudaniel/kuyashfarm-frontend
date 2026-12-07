@@ -8,6 +8,7 @@
  */
 
 import { apiClient, fetchPublic } from "./client";
+import { TAGS } from "./cache-tags";
 import type { Category, Paginated, PriceQuote, Product, ProductDetail } from "./types";
 
 export interface ProductFilters {
@@ -64,25 +65,25 @@ export function fetchProductsPublic(filters: ProductFilters = {}): Promise<Pagin
   return fetchPublic<Paginated<Product>>(`/products/${toQuery(filters)}`, {
     offlineFallback: { results: [], count: 0, page: 1, pages: 0, next: null, previous: null },
     revalidate: 60,
-    tags: ["products"],
+    tags: [TAGS.products],
   });
 }
 
 export function fetchProductPublic(slug: string): Promise<ProductDetail> {
   return fetchPublic<ProductDetail>(`/products/${slug}/`, {
     revalidate: 60,
-    tags: ["products", `product:${slug}`],
+    tags: [TAGS.products, TAGS.product(slug)],
   });
 }
 
 export function fetchCategoriesPublic(): Promise<Category[]> {
   return fetchPublic<Category[]>("/categories/", {
     revalidate: 300,
-    tags: ["categories"],
+    tags: [TAGS.categories],
     offlineFallback: [],
   });
 }
 
 export function fetchCategoryPublic(slug: string): Promise<Category> {
-  return fetchPublic<Category>(`/categories/${slug}/`, { revalidate: 300, tags: ["categories"] });
+  return fetchPublic<Category>(`/categories/${slug}/`, { revalidate: 300, tags: [TAGS.categories] });
 }

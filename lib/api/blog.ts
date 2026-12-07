@@ -13,6 +13,7 @@
  */
 
 import { fetchPublic } from "@/lib/api/client";
+import { TAGS } from "@/lib/api/cache-tags";
 import type { Paginated } from "@/lib/api/types";
 import { BLOG_POSTS, type FallbackBlogPost } from "@/lib/data/blog";
 
@@ -76,6 +77,7 @@ export async function fetchPosts(): Promise<{ posts: BlogPost[]; live: boolean }
      * appear on it** — the exact bug the blog was built to eliminate.
      */
     const page = await fetchPublic<Paginated<BlogPost>>("/blog/", {
+      tags: [TAGS.blog],
       offlineFallback: { results: [], count: 0, page: 1, pages: 0, next: null, previous: null },
     });
 
@@ -105,7 +107,9 @@ export async function fetchPosts(): Promise<{ posts: BlogPost[]; live: boolean }
  */
 export async function fetchPost(slug: string): Promise<{ post: BlogPost; live: boolean } | null> {
   try {
-    const post = await fetchPublic<BlogPost>(`/blog/${slug}/`);
+    const post = await fetchPublic<BlogPost>(`/blog/${slug}/`, {
+      tags: [TAGS.blog, TAGS.blogPost(slug)],
+    });
     return { post, live: true };
   } catch {
     // A 404 from a healthy API and an unreachable API are indistinguishable

@@ -1,0 +1,17 @@
+/**
+ * Cache tags for public API reads (Phase 6, CMS-1).
+ *
+ * The backend names these same tags when it asks `/api/revalidate` to expire
+ * them after a back-office save (kuyashfarm-backend `core/revalidation.py`).
+ * A tag spelled differently on the two sides fails silently: the edit only
+ * appears when the time-based window runs out. Change both or neither.
+ */
+export const TAGS = {
+  products: "products",
+  product: (slug: string) => `product:${slug}`,
+  categories: "categories",
+  blog: "blog",
+  blogPost: (slug: string) => `blog:${slug}`,
+  academy: "academy",
+  config: "config",
+} as const;
