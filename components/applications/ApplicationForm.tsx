@@ -689,7 +689,7 @@ export function ApplicationForm({ applicationType, title, intro }: Props) {
 }
 
 /** Post-submission: confirmation plus optional document upload. */
-function SubmittedPanel({
+export function SubmittedPanel({
   application,
   onDone,
 }: {
@@ -705,8 +705,10 @@ function SubmittedPanel({
     setUploading(type);
     setUploadError("");
     try {
-      const uploaded = await uploadDocument(application.id, type, file);
-      setDocuments((previous) => [...previous, uploaded]);
+      // The API answers with the whole application, so its document list is
+      // the truth after the upload.
+      const updated = await uploadDocument(application.id, type, file);
+      setDocuments(updated.documents);
     } catch (caught) {
       setUploadError(
         caught instanceof ApiError ? caught.message : "That upload didn't go through.",
