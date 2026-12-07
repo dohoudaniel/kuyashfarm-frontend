@@ -35,16 +35,7 @@ export interface ServiceFeature {
   description: string;
 }
 
-export interface ServiceProduct {
-  label: string;
-  sub: string;
-  tag: string;
-  image: string;
-  href: string;
-}
-
 export interface ServiceContent {
-  heroImage: string;
   heroVideo?: string;
   shopHref: string;
   overview: string;
@@ -53,19 +44,12 @@ export interface ServiceContent {
   technology: ServiceTechnology[];
   features: ServiceFeature[];
   benefits: string[];
-  gallery: string[];
-  products?: ServiceProduct[];
-  beforeAfter?: {
-    before: string;
-    after: string;
-    title: string;
-    description: string;
-  };
+  /** Gallery photographs, as site photo place keys (CMS-8). */
+  gallery?: string[];
 }
 
 export const SERVICE_CONTENT: Record<string, ServiceContent> = {
   "crop-vegetable-production": {
-    heroImage: "/images/stock/maize-seedlings.webp",
     heroVideo: "/videos/farm-hero.mp4",
     shopHref: "/shop/vegetables",
     overview:
@@ -135,24 +119,9 @@ export const SERVICE_CONTENT: Record<string, ServiceContent> = {
       "Premium freshness with farm-to-table in 24 hours",
       "Support for innovation in sustainable agriculture",
     ],
-    beforeAfter: {
-      before: "/images/stock/wheat-field-sunset.webp",
-      after: "/images/stock/maize-seedlings.webp",
-      title: "Sustainable Transformation",
-      description: "See how our innovative farming practices transformed conventional farmland into a thriving organic ecosystem in just 18 months.",
-    },
-    gallery: [
-      "/images/stock/maize-seedlings.webp",
-      "/images/stock/field-aerial.webp",
-      "/images/stock/mixed-vegetables.webp",
-      "/images/stock/seedling-trays.webp",
-      "/images/stock/soil-preparation.webp",
-      "/images/stock/harvest-workers.webp",
-    ],
   },
 
   "livestock": {
-    heroImage: "/images/backgrounds/khalahari.webp",
     shopHref: "/shop/all",
     overview:
       "At Kuyash Integrated Farm, we raise healthy, high-quality cattle, sheep, and goats using modern animal husbandry practices. Every animal is cared for in a clean, humane, and stress-free environment — ensuring premium quality meat and dairy products for our customers.",
@@ -161,36 +130,6 @@ export const SERVICE_CONTENT: Record<string, ServiceContent> = {
       { value: "800+", label: "Sheep & Goats", description: "Healthy, well-nourished stock" },
       { value: "100%", label: "Antibiotic-Free", description: "Natural rearing practices" },
       { value: "40%", label: "Lower Mortality Rate", description: "Through smart monitoring" },
-    ],
-    products: [
-      {
-        label: "Beef",
-        sub: "Premium antibiotic-free beef from well-bred, grass-fed cattle. Tender, flavourful and traceable from farm to table.",
-        tag: "Cattle",
-        image: "/images/stock/unsplash-1546833998-877b37c2e5c6.webp",
-        href: "/shop/all",
-      },
-      {
-        label: "Mutton",
-        sub: "Fresh, lean mutton from healthy, free-range sheep. Rich in protein and naturally raised without hormones.",
-        tag: "Sheep",
-        image: "/images/stock/unsplash-1615937657715-bc7b4b7962c1.webp",
-        href: "/shop/all",
-      },
-      {
-        label: "Goat Meat",
-        sub: "Tender, flavourful goat meat from our well-nourished herd. A staple of Nigerian cuisine, raised with care.",
-        tag: "Goat",
-        image: "/images/stock/unsplash-1504868584819-f8e8b4b6d7e3.webp",
-        href: "/shop/all",
-      },
-      {
-        label: "Dairy",
-        sub: "Fresh milk and dairy products from our healthy dairy cattle herd — pure, natural and locally produced.",
-        tag: "Dairy",
-        image: "/images/stock/unsplash-1563636619-e9143da7973b.webp",
-        href: "/shop/all",
-      },
     ],
     farmingProcess: [
       { phase: "01", title: "Breed Selection", description: "We source only the best breeds suited for our climate and production goals. Selective breeding programs ensure healthy genetics, disease resistance, and high yield performance.", icon: Users, duration: "Ongoing" },
@@ -221,24 +160,9 @@ export const SERVICE_CONTENT: Record<string, ServiceContent> = {
       "Sustainable waste management and manure composting",
       "Support for local farming communities and livelihoods",
     ],
-    beforeAfter: {
-      before: "/images/stock/wheat-field-sunset.webp",
-      after: "/images/stock/mixed-vegetables.webp",
-      title: "Modern Animal Husbandry",
-      description: "See how our technology-driven approach transformed traditional livestock rearing into a clean, efficient, and high-yield farming operation.",
-    },
-    gallery: [
-      "/images/stock/wheat-field-sunset.webp",
-      "/images/stock/mixed-vegetables.webp",
-      "/images/stock/crop-rows.webp",
-      "/images/backgrounds/khalahari.webp",
-      "/images/stock/harvest-workers.webp",
-      "/images/stock/soil-preparation.webp",
-    ],
   },
 
   "fish-farming": {
-    heroImage: "/images/stock/clownfish.webp",
     shopHref: "/shop/fishery",
     overview:
       "Kuyash Integrated Farm operates a sustainable aquaculture system that produces fresh, high-quality fish year-round. Using recirculating aquaculture systems (RAS) and natural pond farming, we raise tilapia, catfish, and other species in a clean, controlled environment — ensuring premium freshness and flavour for every customer.",
@@ -277,24 +201,17 @@ export const SERVICE_CONTENT: Record<string, ServiceContent> = {
       "Cold-chain delivery preserving maximum freshness",
       "Support for sustainable aquaculture and food security",
     ],
-    beforeAfter: {
-      before: "/images/stock/wheat-field-sunset.webp",
-      after: "/images/stock/clownfish.webp",
-      title: "From Traditional Ponds to Smart Aquaculture",
-      description: "See how we transformed conventional open-pond fish farming into a high-yield, technology-driven aquaculture operation with superior water efficiency and output.",
-    },
     gallery: [
-      "/images/stock/clownfish.webp",
-      "/images/stock/betta-fish.webp",
-      "/images/stock/still-water-horizon.webp",
-      "/images/stock/mountains-above-cloud.webp",
-      "/images/stock/mixed-vegetables.webp",
-      "/images/stock/red-apples.webp",
+      "services.fish-farming.gallery.1",
+      "services.fish-farming.gallery.2",
+      "services.fish-farming.gallery.3",
+      "services.fish-farming.gallery.4",
+      "services.fish-farming.gallery.5",
+      "services.fish-farming.gallery.6",
     ],
   },
 
   "palm-oil-production": {
-    heroImage: "/images/stock/unsplash-1601050690597-df0568f70950.webp",
     shopHref: "/shop",
     overview:
       "Kuyash Integrated Farm cultivates oil palm plantations using responsible, high-yield agronomic practices. We produce premium-grade crude palm oil (CPO) and palm kernel oil (PKO) through modern milling and extraction processes — balancing productivity with environmental stewardship and community development.",
@@ -332,20 +249,6 @@ export const SERVICE_CONTENT: Record<string, ServiceContent> = {
       "Competitive bulk pricing for industrial and commercial buyers",
       "RSPO-aligned practices protecting biodiversity and communities",
       "Outgrower support empowering local smallholder farmers",
-    ],
-    beforeAfter: {
-      before: "/images/stock/wheat-field-sunset.webp",
-      after: "/images/stock/potatoes.webp",
-      title: "Responsible Palm Oil Farming",
-      description: "See how our precision agronomy and responsible land management transformed underutilised land into a thriving, high-yield palm oil plantation.",
-    },
-    gallery: [
-      "/images/stock/potatoes.webp",
-      "/images/stock/mixed-vegetables.webp",
-      "/images/stock/seedling-trays.webp",
-      "/images/stock/maize-seedlings.webp",
-      "/images/stock/soil-preparation.webp",
-      "/images/stock/red-apples.webp",
     ],
   },
 };

@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { SERVICE_CONTENT } from "@/lib/data/services";
-import Image from "next/image";
+import { SitePhoto } from "@/components/site-photos/SitePhoto";
+import { useSitePhotos } from "@/components/site-photos/SitePhotosContext";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -90,14 +91,25 @@ const CHAIN = [
 
 // ─── Products ─────────────────────────────────────────────────────────────────
 
-const PRODUCTS = [
+// `override`: a published record's own picture, which wins over the place.
+type Product = {
+  name: string;
+  tag: string;
+  description: string;
+  specs: string[];
+  place: string;
+  href: string;
+  override?: string | null;
+};
+
+const PRODUCTS: Product[] = [
   {
     name: "Crude Palm Oil (CPO)",
     tag: "Primary Product",
     description:
       "Extracted directly from the mesocarp of fresh palm fruit. Low free fatty acid content. Used in food processing, industrial manufacturing and as a feedstock for refined palm oil production.",
     specs: ["Low FFA content", "Food & industrial grade", "Bulk supply available"],
-    image: "/images/stock/unsplash-1474979266404-7eaacbcd87c5.webp",
+    place: "services.palm-oil.products.cpo",
     href: "/shop",
   },
   {
@@ -106,7 +118,7 @@ const PRODUCTS = [
     description:
       "The inner seed of the palm fruit, recovered during milling. Sold whole to kernel crushers or processed on-site into palm kernel oil and cake. High commercial value.",
     specs: ["Moisture-controlled storage", "Sold whole or processed", "Year-round availability"],
-    image: "/images/stock/unsplash-1515543904379-3d757afe72e4.webp",
+    place: "services.palm-oil.products.palm-kernel",
     href: "/shop",
   },
   {
@@ -115,7 +127,7 @@ const PRODUCTS = [
     description:
       "Extracted from cracked palm kernels. Lighter in colour than CPO with a distinctive flavour profile. Used in personal care, food manufacturing and specialty applications.",
     specs: ["Light colour profile", "Specialty grade", "Commercial quantities"],
-    image: "/images/stock/unsplash-1474979266404-7eaacbcd87c5.webp",
+    place: "services.palm-oil.products.pko",
     href: "/shop",
   },
 ];
@@ -209,6 +221,8 @@ export default function PalmOilProductionPage() {
   // production process and the products; the rest of the page (the value
   // chain wheel included) stays as built (CMS-7).
   const record = useShowcaseRecord();
+  // The value chain wheel paints photographs into SVG patterns (CMS-8).
+  const photo = useSitePhotos();
   const stats = recordStats(record, STATS, (stat) => ({ ...stat, note: "" }));
   const processSteps = recordSteps(record, PROCESS, (step, i) => ({
     phase: String(i + 1).padStart(2, "0"),
@@ -222,7 +236,8 @@ export default function PalmOilProductionPage() {
     tag: "",
     description: item.text,
     specs: [] as string[],
-    image: item.image ?? builtInAt(PRODUCTS, i)!.image,
+    place: builtInAt(PRODUCTS, i)!.place,
+    override: item.image,
     href: builtInAt(PRODUCTS, i)!.href,
   }));
 
@@ -331,9 +346,9 @@ export default function PalmOilProductionPage() {
               transition={{ duration: 0.9, ease: EASE }}
               className="relative min-h-[360px] lg:min-h-0 overflow-hidden"
             >
-              <Image
-                src={record?.hero_image ?? "/images/stock/unsplash-1474979266404-7eaacbcd87c5.webp"}
-                alt="Palm oil production — Kuyash Integrated Farm"
+              <SitePhoto
+                place="services.palm-oil.hero"
+                override={record?.hero_image}
                 fill
                 priority
                 className="object-cover object-center"
@@ -420,9 +435,8 @@ export default function PalmOilProductionPage() {
                 className="relative"
               >
                 <div className="relative aspect-[4/3] rounded-2xl overflow-hidden border border-border">
-                  <Image
-                    src="/images/stock/wheat-field-sunset.webp"
-                    alt="Kuyash palm oil plantation"
+                  <SitePhoto
+                    place="services.palm-oil.intro"
                     fill
                     className="object-cover"
                     sizes="(max-width:1024px) 100vw, 50vw"
@@ -563,7 +577,7 @@ export default function PalmOilProductionPage() {
                       {/* Upstream: green plantation / field at sunrise — warm green */}
                       <pattern id="vc-img-up" patternUnits="userSpaceOnUse" x="38" y="38" width="464" height="464">
                         <image
-                          href="/images/stock/wheat-field-sunset.webp"
+                          href={photo("services.palm-oil.value-chain.upstream").src}
                           x="0" y="0" width="464" height="464"
                           preserveAspectRatio="xMidYMid slice"
                         />
@@ -571,7 +585,7 @@ export default function PalmOilProductionPage() {
                       {/* Processing: dark seed/grain texture — deep warm brown */}
                       <pattern id="vc-img-pr" patternUnits="userSpaceOnUse" x="38" y="38" width="464" height="464">
                         <image
-                          href="/images/stock/unsplash-1515543904379-3d757afe72e4.webp"
+                          href={photo("services.palm-oil.value-chain.processing").src}
                           x="0" y="0" width="464" height="464"
                           preserveAspectRatio="xMidYMid slice"
                         />
@@ -579,7 +593,7 @@ export default function PalmOilProductionPage() {
                       {/* Downstream: golden oil / amber bottle — warm honey tones */}
                       <pattern id="vc-img-dn" patternUnits="userSpaceOnUse" x="38" y="38" width="464" height="464">
                         <image
-                          href="/images/stock/unsplash-1474979266404-7eaacbcd87c5.webp"
+                          href={photo("services.palm-oil.value-chain.downstream").src}
                           x="0" y="0" width="464" height="464"
                           preserveAspectRatio="xMidYMid slice"
                         />
@@ -794,9 +808,9 @@ export default function PalmOilProductionPage() {
                   className="group bg-cream border border-border hover:border-brand-border rounded-2xl overflow-hidden transition-all duration-200"
                 >
                   <div className="relative h-48 overflow-hidden">
-                    <Image
-                      src={product.image}
-                      alt={product.name}
+                    <SitePhoto
+                      place={product.place}
+                      override={product.override}
                       fill
                       className="object-cover transition-transform duration-500 group-hover:scale-105"
                       sizes="(max-width:768px) 100vw, 33vw"
@@ -877,9 +891,8 @@ export default function PalmOilProductionPage() {
                 className="lg:pt-14 space-y-4"
               >
                 <div className="relative aspect-[16/9] rounded-2xl overflow-hidden border border-border">
-                  <Image
-                    src="/images/stock/wheat-field-sunset.webp"
-                    alt="Palm oil plantation management"
+                  <SitePhoto
+                    place="services.palm-oil.why.wide"
                     fill
                     className="object-cover"
                     sizes="(max-width:1024px) 100vw, 50vw"
@@ -887,18 +900,16 @@ export default function PalmOilProductionPage() {
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="relative aspect-square rounded-2xl overflow-hidden border border-border">
-                    <Image
-                      src="/images/stock/unsplash-1515543904379-3d757afe72e4.webp"
-                      alt="Palm kernels"
+                    <SitePhoto
+                      place="services.palm-oil.why.left"
                       fill
                       className="object-cover"
                       sizes="25vw"
                     />
                   </div>
                   <div className="relative aspect-square rounded-2xl overflow-hidden border border-border">
-                    <Image
-                      src="/images/stock/unsplash-1474979266404-7eaacbcd87c5.webp"
-                      alt="Palm oil products"
+                    <SitePhoto
+                      place="services.palm-oil.why.right"
                       fill
                       className="object-cover"
                       sizes="25vw"
@@ -915,9 +926,9 @@ export default function PalmOilProductionPage() {
             08 — CTA
         ══════════════════════════════════════ */}
         <section className="relative py-28 overflow-hidden bg-dark">
-          <Image
-            src="/images/stock/maize-seedlings.webp"
-            alt=""
+          <SitePhoto
+            place="services.palm-oil.cta"
+            decorative
             fill
             className="object-cover object-center opacity-20"
           />

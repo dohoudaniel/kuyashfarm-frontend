@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { SERVICE_CONTENT } from "@/lib/data/services";
-import Image from "next/image";
+import { SitePhoto } from "@/components/site-photos/SitePhoto";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -57,7 +57,7 @@ const BREEDS = [
       { label: "Rearing Period", value: "12 – 18 months" },
       { label: "System", value: "Pasture + paddock" },
     ],
-    image: "/images/stock/wheat-field-sunset.webp",
+    place: "services.livestock.breeds.cattle",
     wide: true,
   },
   {
@@ -71,7 +71,7 @@ const BREEDS = [
       { label: "Rearing Period", value: "8 – 12 months" },
       { label: "Litter Size", value: "1 – 2 lambs" },
     ],
-    image: "/images/stock/cattle-at-sunset.webp",
+    place: "services.livestock.breeds.sheep",
     wide: false,
   },
   {
@@ -85,7 +85,7 @@ const BREEDS = [
       { label: "Rearing Period", value: "8 – 10 months" },
       { label: "System", value: "Semi-free browse" },
     ],
-    image: "/images/stock/cattle-at-sunset.webp",
+    place: "services.livestock.breeds.goats",
     wide: false,
   },
 ];
@@ -171,7 +171,17 @@ const BENEFITS = [
 ];
 
 /* ── Products — four cards with spec grids ── */
-const PRODUCTS = [
+// `override`: a published record's own picture, which wins over the place.
+type Product = {
+  label: string;
+  sub: string;
+  description: string;
+  specs: { label: string; value: string }[];
+  place: string;
+  override?: string | null;
+};
+
+const PRODUCTS: Product[] = [
   {
     label: "Beef",
     sub: "Live & dressed weight",
@@ -182,7 +192,7 @@ const PRODUCTS = [
       { label: "System", value: "Pasture-raised" },
       { label: "Supply", value: "Wholesale & retail" },
     ],
-    image: "/images/stock/unsplash-1546833998-877b37c2e5c6.webp",
+    place: "services.livestock.products.beef",
   },
   {
     label: "Mutton",
@@ -194,7 +204,7 @@ const PRODUCTS = [
       { label: "System", value: "Pasture + paddock" },
       { label: "Supply", value: "Year-round" },
     ],
-    image: "/images/stock/unsplash-1615937657715-bc7b4b7962c1.webp",
+    place: "services.livestock.products.mutton",
   },
   {
     label: "Goat Meat",
@@ -206,7 +216,7 @@ const PRODUCTS = [
       { label: "System", value: "Semi-free browse" },
       { label: "Supply", value: "Year-round" },
     ],
-    image: "/images/stock/unsplash-1504868584819-f8e8b4b6d7e3.webp",
+    place: "services.livestock.products.goat-meat",
   },
   {
     label: "Dairy",
@@ -218,7 +228,7 @@ const PRODUCTS = [
       { label: "Format", value: "Raw, unprocessed" },
       { label: "Supply", value: "Seasonal" },
     ],
-    image: "/images/stock/unsplash-1563636619-e9143da7973b.webp",
+    place: "services.livestock.products.dairy",
   },
 ];
 
@@ -245,7 +255,8 @@ export default function LivestockPage() {
     sub: "",
     description: item.text,
     specs: [] as { label: string; value: string }[],
-    image: item.image ?? builtInAt(PRODUCTS, i)!.image,
+    place: builtInAt(PRODUCTS, i)!.place,
+    override: item.image,
   }));
 
   return (
@@ -260,9 +271,9 @@ export default function LivestockPage() {
                            Palm Oil (amber editorial left-side text)
         ══════════════════════════════════════ */}
         <section className="relative overflow-hidden bg-dark2 min-h-[580px] h-[88vh]">
-          <Image
-            src={record?.hero_image ?? content.heroImage}
-            alt="Kuyash Livestock — Nasarawa State"
+          <SitePhoto
+            place="services.livestock.hero"
+            override={record?.hero_image}
             fill
             className="object-cover object-center"
             priority
@@ -479,9 +490,8 @@ export default function LivestockPage() {
                 className="relative"
               >
                 <div className="relative rounded-3xl overflow-hidden border border-border" style={{ aspectRatio: "4/5" }}>
-                  <Image
-                    src="/images/stock/crop-rows.webp"
-                    alt="Kuyash livestock herd"
+                  <SitePhoto
+                    place="services.livestock.overview"
                     fill
                     className="object-cover"
                     sizes="45vw"
@@ -544,9 +554,8 @@ export default function LivestockPage() {
                   className="group relative rounded-3xl overflow-hidden border border-white/10"
                   style={{ aspectRatio: "4/5" }}
                 >
-                  <Image
-                    src={BREEDS[0].image}
-                    alt="Kuyash cattle herd"
+                  <SitePhoto
+                    place={BREEDS[0].place}
                     fill
                     className="object-cover transition-transform duration-700 group-hover:scale-105"
                     sizes="55vw"
@@ -581,9 +590,8 @@ export default function LivestockPage() {
                       className="group relative rounded-3xl overflow-hidden border border-white/10 flex-1"
                       style={{ minHeight: "240px" }}
                     >
-                      <Image
-                        src={breed.image}
-                        alt={`Kuyash ${breed.name}`}
+                      <SitePhoto
+                        place={breed.place}
                         fill
                         className="object-cover transition-transform duration-700 group-hover:scale-105"
                         sizes="40vw"
@@ -734,9 +742,9 @@ export default function LivestockPage() {
                   className="group bg-cream border border-border hover:border-brand-border rounded-3xl overflow-hidden transition-all duration-300 flex flex-col"
                 >
                   <div className="relative overflow-hidden" style={{ aspectRatio: "4/3" }}>
-                    <Image
-                      src={p.image}
-                      alt={p.label}
+                    <SitePhoto
+                      place={p.place}
+                      override={p.override}
                       fill
                       className="object-cover transition-transform duration-700 group-hover:scale-105"
                       sizes="(max-width:640px) 100vw, (max-width:1024px) 50vw, 25vw"
@@ -870,9 +878,8 @@ export default function LivestockPage() {
                 className="group relative rounded-2xl overflow-hidden border border-border row-span-2"
                 style={{ aspectRatio: "3/5", minHeight: "400px" }}
               >
-                <Image
-                  src="/images/stock/harvest-workers.webp"
-                  alt="Kuyash cattle"
+                <SitePhoto
+                  place="services.livestock.gallery.1"
                   fill
                   className="object-cover transition-transform duration-700 group-hover:scale-105"
                   sizes="33vw"
@@ -882,11 +889,11 @@ export default function LivestockPage() {
 
               {/* top right two: 4/3 tiles */}
               {[
-                { src: "/images/stock/wheat-field-sunset.webp", alt: "Pasture view" },
-                { src: "/images/stock/mixed-vegetables.webp", alt: "Farm landscape" },
-                { src: "/images/stock/soil-preparation.webp", alt: "Livestock feeding" },
-                { src: "/images/backgrounds/khalahari.webp", alt: "Kuyash savannah grazing" },
-              ].map((img, i) => (
+                "services.livestock.gallery.2",
+                "services.livestock.gallery.3",
+                "services.livestock.gallery.4",
+                "services.livestock.gallery.5",
+              ].map((place, i) => (
                 <motion.div
                   key={i}
                   initial={{ opacity: 0, scale: 0.97 }}
@@ -896,9 +903,8 @@ export default function LivestockPage() {
                   className="group relative rounded-2xl overflow-hidden border border-border"
                   style={{ aspectRatio: "4/3" }}
                 >
-                  <Image
-                    src={img.src}
-                    alt={img.alt}
+                  <SitePhoto
+                    place={place}
                     fill
                     className="object-cover transition-transform duration-700 group-hover:scale-105"
                     sizes="(max-width:768px) 50vw, 33vw"
@@ -915,9 +921,9 @@ export default function LivestockPage() {
             Different from fish's two-column split
         ══════════════════════════════════════ */}
         <section className="relative py-32 overflow-hidden">
-          <Image
-            src="/images/stock/crop-rows.webp"
-            alt=""
+          <SitePhoto
+            place="services.livestock.cta"
+            decorative
             fill
             className="object-cover object-center"
           />
