@@ -11,7 +11,10 @@ export const metadata: Metadata = {
  * Short, because the honest answer is short.
  *
  * Checked against the code: `lib/api/client.ts` (the refresh cookie), the
- * backend's `accounts/devices.py` (the device cookie, set by the API),
+ * backend's `accounts/devices.py` (the device cookie, set by the API) and
+ * `accounts/views.py` (`kuyash_session`, the readable signed-in marker),
+ * `lib/recently-viewed.ts` (browser storage), `GoogleSignInButton.tsx`
+ * (sessionStorage, the sign-in `state` check),
  * `lib/api/cart.ts` (`kuyash-cart-storage` and the guest session id), and
  * `lib/api/guest-registration.ts` / `guest-order.ts` (sessionStorage). There is
  * no analytics or advertising script anywhere in the codebase, so there is no
@@ -37,6 +40,12 @@ export default function CookiesPage() {
             out.
           </li>
           <li>
+            <strong>A signed-in marker.</strong> A second cookie, set and cleared with the sign-in
+            cookie, that holds only the value &ldquo;1&rdquo;. The page can read it, so that it
+            knows whether to restore your session; it holds no detail about you and could not sign
+            anyone in.
+          </li>
+          <li>
             <strong>A device cookie.</strong> Set when you sign in, and kept for a year, so we can
             tell a browser you have used before from a new one and email you when your account is
             signed in from a new one. It holds a random value, not a detail about you, and your
@@ -57,6 +66,16 @@ export default function CookiesPage() {
             <strong>A guest order or booking reference.</strong> Stored only for the current tab,
             and only if you checked out or booked without an account, so that returning from the
             payment page can show you your own order. It is gone when you close the tab.
+          </li>
+          <li>
+            <strong>Products you looked at recently.</strong> The name, link and picture of the
+            last four products you viewed, so the home page can show them again. It is kept only in
+            your browser and never sent to us.
+          </li>
+          <li>
+            <strong>A Google sign-in check.</strong> A random value, stored for the current tab
+            while you sign in with Google and removed as soon as you return, so the site can tell
+            that the reply from Google answers a sign-in it started.
           </li>
         </ul>
       </LegalSection>

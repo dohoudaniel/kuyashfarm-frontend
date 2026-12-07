@@ -15,6 +15,17 @@ import { describe, expect, it } from "vitest";
 const CookiesPage = (await import("@/app/cookies/page")).default;
 const PrivacyPage = (await import("@/app/privacy/page")).default;
 
+describe("everything else the site stores", () => {
+  // Found while checking the launch checklist: the page said everything was
+  // listed, but these three were not.
+  it("lists the signed-in marker, recently viewed products and the Google sign-in check", () => {
+    render(<CookiesPage />);
+    expect(screen.getByText(/a signed-in marker/i)).toBeInTheDocument();
+    expect(screen.getByText(/products you looked at recently/i)).toBeInTheDocument();
+    expect(screen.getByText(/a google sign-in check/i)).toBeInTheDocument();
+  });
+});
+
 describe("the device cookie", () => {
   it("is listed on the cookie policy", () => {
     render(<CookiesPage />);
