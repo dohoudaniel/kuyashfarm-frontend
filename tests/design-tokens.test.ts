@@ -153,3 +153,19 @@ describe("one source for colour", () => {
     expect(source).not.toMatch(/#[0-9a-f]{3,8}\b/i);
   });
 });
+
+describe("the eyebrow label (DS-3)", () => {
+  const body = CSS.match(/@utility eyebrow\s*\{([^}]*)\}/)?.[1] ?? "";
+
+  it("is Inter at the 12 px floor, semibold, small caps, tracked 0.08em", () => {
+    expect(body).toMatch(/font-family:\s*var\(--font-sans\)/);
+    expect(body).toMatch(/font-size:\s*var\(--text-caption\)/);
+    expect(body).toMatch(/font-weight:\s*600/);
+    expect(body).toMatch(/text-transform:\s*uppercase/);
+    expect(body).toMatch(/letter-spacing:\s*0\.08em/);
+  });
+
+  it("leaves colour to text-label or text-on-dark-label", () => {
+    expect(body).not.toMatch(/(^|;|\s)color:/);
+  });
+});

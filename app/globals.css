@@ -382,3 +382,17 @@ h1, h2, h3 {
 main {
   animation: page-fade-in 0.2s ease-in-out;
 }
+
+/*
+ * The small label above a heading (DS-3). Typography only: pair it with
+ * `text-label` on light surfaces or `text-on-dark-label` on ink and dark2,
+ * so it never fights a colour class. Replaces the monospace eyebrows.
+ */
+@utility eyebrow {
+  font-family: var(--font-sans);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
