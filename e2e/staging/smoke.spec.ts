@@ -41,7 +41,7 @@ function signedIn(page: Page) {
 
 async function addFirstVegetable(page: Page) {
   await visit(page, "/shop/vegetables");
-  const add = page.getByRole("button", { name: "Add", exact: true });
+  const add = page.getByRole("button", { name: /^Add .+ to cart$/ });
   await (await hydrated(add.first())).click();
   await expect(page.getByRole("button", { name: /^Cart, [1-9]/ })).toBeVisible();
 }

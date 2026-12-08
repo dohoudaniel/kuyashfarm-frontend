@@ -180,7 +180,7 @@ describe("this week's produce", () => {
     expect(fetchProductsPublic).toHaveBeenCalledWith({ in_stock: true, page_size: 8 });
     const produce = section("This week's produce");
     expect(within(produce).getAllByRole("article")).toHaveLength(8);
-    expect(within(produce).getAllByRole("button", { name: "Add" })).toHaveLength(8);
+    expect(within(produce).getAllByRole("button", { name: /^Add .+ to cart$/ })).toHaveLength(8);
     expect(within(produce).getByRole("link", { name: "See the whole shop" })).toHaveAttribute("href", "/categories");
   });
 

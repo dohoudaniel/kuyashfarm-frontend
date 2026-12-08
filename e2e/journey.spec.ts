@@ -63,7 +63,7 @@ async function browseAndAdd(page: Page): Promise<string> {
   await page.goto("/categories", { waitUntil: "networkidle" });
   await page.goto("/shop/vegetables");
 
-  const addButtons = page.getByRole("button", { name: "Add", exact: true });
+  const addButtons = page.getByRole("button", { name: /^Add .+ to cart$/ });
   await expect(addButtons.first()).toBeVisible();
   const card = page.locator("article").filter({ has: addButtons.first() }).first();
   const name = (await card.getByRole("heading").first().innerText()).trim();

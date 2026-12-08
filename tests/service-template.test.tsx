@@ -147,7 +147,7 @@ describe("the service template", () => {
     const block = screen.getByRole("region", { name: "What we produce" });
     const names = within(block).getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
     expect(names).toEqual(["Product 1", "Product 3", "Product 4", "Product 5"]);
-    expect(within(block).getAllByRole("button", { name: "Add" })).toHaveLength(4);
+    expect(within(block).getAllByRole("button", { name: /^Add .+ to cart$/ })).toHaveLength(4);
     expect(within(block).getByRole("link", { name: "Shop poultry" })).toHaveAttribute("href", "/shop/poultry");
   });
 
@@ -157,7 +157,7 @@ describe("the service template", () => {
     const block = screen.getByRole("region", { name: "What we produce" });
     expect(within(block).getByText(/nothing from poultry is in stock/i)).toBeInTheDocument();
     expect(within(block).getByRole("link", { name: "Shop poultry" })).toHaveAttribute("href", "/shop/poultry");
-    expect(within(block).queryByRole("button", { name: "Add" })).not.toBeInTheDocument();
+    expect(within(block).queryByRole("button", { name: /^Add .+ to cart$/ })).not.toBeInTheDocument();
   });
 
   it("with no category, lists the items and offers an enquiry, in the hero and the closing band", () => {

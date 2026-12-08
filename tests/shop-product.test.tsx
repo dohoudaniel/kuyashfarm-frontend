@@ -214,7 +214,7 @@ describe("related items", () => {
     render(<RelatedProductsList products={[card("croaker", 2)]} categoryName="Fish" soldOut />);
     expect(screen.getByRole("heading", { level: 2, name: /similar items in stock/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Croaker" })).toHaveAttribute("href", "/shop/fish/croaker");
-    expect(screen.getByRole("button", { name: "Add" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add Croaker to cart" })).toBeInTheDocument();
   });
 
   it("renders nothing when there is nothing to suggest", () => {

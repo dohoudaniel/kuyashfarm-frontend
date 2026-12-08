@@ -32,7 +32,7 @@ test.describe("guest checkout", () => {
     // ── Browse ────────────────────────────────────────────────────────────
     await page.goto("/shop/vegetables");
 
-    const addButtons = page.getByRole("button", { name: "Add", exact: true });
+    const addButtons = page.getByRole("button", { name: /^Add .+ to cart$/ });
     await expect(addButtons.first()).toBeVisible();
 
     // The listing must actually render products. An empty grid here was the
