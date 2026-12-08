@@ -1,9 +1,8 @@
-import { render, screen } from "@testing-library/react";
+import { render } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { StoreConfig } from "@/lib/api/types";
-import { farmFacts } from "@/lib/facts";
 
 /**
  * The pages that used to type the farm's size or division count read the
@@ -38,7 +37,6 @@ vi.mock("next/og", () => ({
 
 const { StoreConfigProvider } = await import("@/components/contact/StoreConfigContext");
 const { AuthShell } = await import("@/components/auth/AuthShell");
-const { AcademyStats } = await import("@/app/academy/sections/AcademyStats");
 const { AcademyHero } = await import("@/app/academy/sections/AcademyHero");
 const { AboutClient } = await import("@/app/about/AboutClient");
 const { default: OpengraphImage } = await import("@/app/opengraph-image");
@@ -97,18 +95,6 @@ describe("the sign-in and register panel", () => {
 });
 
 describe("the academy", () => {
-  it("shows the farm facts and the programme count it is given", () => {
-    render(<AcademyStats facts={farmFacts(WITH)} programmeCount={8} />);
-    for (const value of ["56", "13", "65", "8"]) expect(screen.getByText(value)).toBeInTheDocument();
-    expect(screen.getByText("Programmes")).toBeInTheDocument();
-    expect(screen.queryByText(/acres/i)).toBeNull();
-  });
-
-  it("leaves out a stat whose number is not known", () => {
-    const { container } = render(<AcademyStats facts={farmFacts(WITHOUT)} programmeCount={0} />);
-    expect(container.textContent).not.toMatch(/hectares|screen houses|programmes|people/i);
-  });
-
   it("describes the campus with or without its size", () => {
     const withSize = render(
       <StoreConfigProvider config={WITH}>
@@ -116,7 +102,6 @@ describe("the academy", () => {
       </StoreConfigProvider>,
     ).container.textContent;
     expect(withSize).toContain("on our 56-hectare working farm in Uke Karu, Nasarawa State");
-    expect(withSize).toContain("56 hectares");
     expect(withSize).not.toMatch(/acre/);
 
     const without = render(
@@ -130,17 +115,20 @@ describe("the academy", () => {
 });
 
 describe("/about", () => {
-  it("shows the farm's size and the division count it is given", () => {
-    const { container } = render(<AboutClient facts={farmFacts(WITH)} divisions={7} />);
-    expect(container.textContent).toContain("56 hectares");
-    expect(container.textContent).toContain("Farm land");
-    expect(container.textContent).toContain("Divisions");
-    expect(container.textContent).not.toMatch(/7\+|enterprises/i);
+  // AB-7: the pull-stat row ("Farm land", "Divisions") is gone; the story
+  // names the farm's size from the facts instead.
+  const contact = { address: "", opening_hours: "", support_phone: "", support_email: "", whatsapp_number: "", map_url: "" };
+
+  it("names the farm's size from the facts", () => {
+    const { container } = render(<AboutClient config={{ ...WITH, ...contact } as StoreConfig} />);
+    expect(container.textContent).toContain("our 56-hectare working farm");
+    expect(container.textContent).not.toMatch(/divisions|enterprises/i);
   });
 
-  it("leaves out the stats it has no number for", () => {
-    const { container } = render(<AboutClient facts={farmFacts(WITHOUT)} divisions={0} />);
-    expect(container.textContent).not.toMatch(/hectares|farm land|divisions|enterprises/i);
+  it("reads well without it", () => {
+    const { container } = render(<AboutClient config={{ ...WITHOUT, ...contact } as StoreConfig} />);
+    expect(container.textContent).toContain("our working farm");
+    expect(container.textContent).not.toMatch(/hectare|acre|farm land|divisions|enterprises/i);
     expect(container.textContent).toContain("Nasarawa");
   });
 });

@@ -1,485 +1,81 @@
 /**
- * Academy marketing copy, and one thing that is not.
+ * The academy's own words: its claims, its questions and how joining works.
  *
- * **Wired to the API:** instructors and the class schedule. Both used to be
- * hardcoded here, which meant somebody added in the back office appeared
- * nowhere on the site. `ACADEMY_INSTRUCTORS` below is now unused; the page
- * calls `fetchInstructorsPublic()`.
+ * Programmes, classes and instructors are **not** here: they come from the
+ * API, so whatever staff enter in the back office is what the site shows.
+ * This file once held all three as hardcoded arrays, plus testimonials,
+ * ratings and graduate counts nobody had collected (audit D-01).
  *
- * **Still hardcoded, and this one is a real gap:** `ACADEMY_PROGRAMS`. There
- * *is* a `Program` model and a public endpoint, but the section renders
- * `category`, `certification`, `outcomes` and an `icon` — none of which the
- * model has. Pointing the component at the API today would blank four fields
- * out of five, so the model needs those columns before this can move. Until
- * then a programme created in the back office does not appear on this page.
- *
- * **Genuinely static, deliberately:** FAQs, admission steps, headline
- * statistics. Copy with no model behind it. Editing it
- * is a code change, and a CMS for a handful of FAQs costs more than it saves —
- * none of it changes without somebody writing prose anyway. If any of it
- * starts changing weekly, that is the signal to give it a model.
+ * **The claims (AB-1, `product-docs/13_ACADEMY_BUSINESS_SPEC.md`).** The
+ * owner confirmed these six on 8 December 2026. They live only here: the
+ * "What you get" block and the FAQ read them, so a claim that stops being
+ * true is changed in one place. `tests/academy-claims.test.ts` pins it.
  */
 
-/**
- * Static academy marketing copy — FAQ, methodology.
- *
- * Classes, seats and prices are **not** here: those come from the API. This
- * file once held the whole schedule as hardcoded arrays, which is why a
- * class added in the admin never appeared and "8 seats left" never moved.
- */
-
-export interface AcademyClass {
-  id: number;
+export interface AcademyClaim {
   title: string;
-  description: string;
-  fullDescription: string;
-  date: string;
-  time: string;
-  duration: string;
-  location: string;
-  address: string;
-  price: number;
-  seats: number;
-  seatsLeft: number;
-  /** The photograph's place (CMS-8), in lib/site-photos/places/academy.ts. */
-  place: string;
-  topics: string[];
-  level: "Beginner" | "Intermediate" | "All Levels";
-  includes: string[];
-  instructor: {
-    name: string;
-    role: string;
-    experience: string;
-  };
+  /** One sentence. */
+  text: string;
 }
 
-export interface AcademyProgram {
-  id: string;
-  classId?: number;
-  title: string;
-  description: string;
-  duration: string;
-  level: string;
-  certification: string;
-  outcomes: string[];
-  icon: string;
-  color: string;
-  category: string;
-}
+const NABTEB = "Our core programmes are certified under NABTEB, so certificates are recognised across Nigeria.";
+const RESEARCH = "Students join research projects run in partnership with IITA and the University of Ibadan.";
+const SCHOLARSHIPS = "We run scholarships with the Bank of Agriculture for young farmers aged 18 to 35.";
+const PLACEMENT = "Graduates get job placement support through our industry partners.";
+const INSTRUCTORS = "You learn from PhD agronomists, certified veterinarians and industry specialists.";
+const FIELDWORK = "60% of every programme is supervised fieldwork on our working farm.";
 
-export interface AcademyInstructor {
-  id: number;
-  name: string;
-  role: string;
-  specialty: string;
-  experience: string;
-  credentials: string[];
-  initials: string;
-  color: string;
-}
+export const ACADEMY_CLAIMS: AcademyClaim[] = [
+  { title: "NABTEB certified", text: NABTEB },
+  { title: "Research with IITA and the University of Ibadan", text: RESEARCH },
+  { title: "Scholarships with the Bank of Agriculture", text: SCHOLARSHIPS },
+  { title: "Job placement support", text: PLACEMENT },
+  { title: "Qualified instructors", text: INSTRUCTORS },
+  { title: "60% fieldwork", text: FIELDWORK },
+];
 
 export interface FAQItem {
   question: string;
   answer: string;
 }
 
-export const LEVEL_COLORS: Record<AcademyClass["level"], string> = {
-  Beginner: "bg-green-100 text-green-800",
-  Intermediate: "bg-amber-100 text-amber-800",
-  "All Levels": "bg-blue-100 text-blue-800",
-};
-
-export const ACADEMY_CLASSES: AcademyClass[] = [
-  {
-    id: 1,
-    title: "Soil Health & Crop Production",
-    description:
-      "Master the fundamentals of soil science, composting, and growing high-yield vegetables using organic methods.",
-    fullDescription:
-      "This intensive one-day class takes you through everything you need to know about soil health and crop production. You will get your hands dirty — literally — as our expert instructors walk you through soil testing, composting techniques, crop rotation strategies, and integrated pest management. By the end of the day, you will be able to assess your own soil and create an action plan for your farm.",
-    date: "April 19, 2026",
-    time: "9:00 AM – 3:00 PM",
-    duration: "1 Day",
-    location: "Kuyash Integrated Farm, Lagos",
-    address: "Kuyash Integrated Farm, Ikorodu Road, Lagos State",
-    price: 25000,
-    seats: 20,
-    seatsLeft: 8,
-    place: "academy.sample-classes.soil-health",
-    topics: ["Soil testing", "Composting", "Crop rotation", "Pest management"],
-    level: "Beginner",
-    includes: [
-      "Practical farm session",
-      "Training materials",
-      "Certificate of completion",
-      "Lunch & refreshments",
-      "Q&A with instructors",
-    ],
-    instructor: {
-      name: "Dr. Chukwuemeka Obi",
-      role: "Soil Scientist & Agronomist",
-      experience: "15 years",
-    },
-  },
-  {
-    id: 2,
-    title: "Livestock & Poultry Management",
-    description:
-      "Learn animal husbandry practices, feeding schedules, disease prevention, and profitable poultry farming.",
-    fullDescription:
-      "From day-old chick to table, this class covers the complete lifecycle of poultry farming alongside cattle and sheep husbandry. You will visit our live poultry units, observe feeding routines, learn disease identification, and understand how to set up a housing system that maximises yield while keeping costs low.",
-    date: "May 3, 2026",
-    time: "8:00 AM – 4:00 PM",
-    duration: "1 Day",
-    location: "Kuyash Integrated Farm, Lagos",
-    address: "Kuyash Integrated Farm, Ikorodu Road, Lagos State",
-    price: 30000,
-    seats: 15,
-    seatsLeft: 5,
-    place: "academy.sample-classes.livestock-poultry",
-    topics: ["Animal nutrition", "Disease prevention", "Housing design", "Profit planning"],
-    level: "Intermediate",
-    includes: [
-      "Live farm tour",
-      "Training materials",
-      "Certificate of completion",
-      "Lunch & refreshments",
-      "Q&A with instructors",
-    ],
-    instructor: {
-      name: "Alhaji Musa Garba",
-      role: "Livestock & Poultry Specialist",
-      experience: "20 years",
-    },
-  },
-  {
-    id: 3,
-    title: "Fish Farming (Aquaculture)",
-    description:
-      "From pond setup to harvest — learn catfish and tilapia farming using modern aquaculture techniques.",
-    fullDescription:
-      "Nigeria's aquaculture sector is booming, and this class gives you a solid foundation to get started. You will tour our catfish and tilapia ponds, learn how to test water quality, understand feeding regimes, and plan your harvest and sales strategy. Suitable for complete beginners with no prior aquaculture experience.",
-    date: "May 17, 2026",
-    time: "9:00 AM – 3:00 PM",
-    duration: "1 Day",
-    location: "Kuyash Integrated Farm, Lagos",
-    address: "Kuyash Integrated Farm, Ikorodu Road, Lagos State",
-    price: 28000,
-    seats: 18,
-    seatsLeft: 12,
-    place: "academy.sample-classes.fish-farming",
-    topics: ["Pond construction", "Water quality", "Fish nutrition", "Harvesting & sales"],
-    level: "Beginner",
-    includes: [
-      "Pond tour & practical session",
-      "Training materials",
-      "Certificate of completion",
-      "Lunch & refreshments",
-      "Q&A with instructors",
-    ],
-    instructor: {
-      name: "Mrs. Ngozi Eze",
-      role: "Aquaculture & Fisheries Expert",
-      experience: "12 years",
-    },
-  },
-  {
-    id: 4,
-    title: "Agribusiness & Farm Finance",
-    description:
-      "Turn your farm into a profitable business. Learn bookkeeping, grant applications, market access, and pricing.",
-    fullDescription:
-      "Many farmers produce great food but struggle to turn a profit. This class bridges that gap. You will learn how to keep proper farm records, price your products correctly, access grants and loans available to Nigerian farmers, and find your ideal market channel — whether that's direct retail, wholesale, or processing.",
-    date: "June 7, 2026",
-    time: "10:00 AM – 2:00 PM",
-    duration: "1 Day",
-    location: "Kuyash Integrated Farm, Lagos",
-    address: "Kuyash Integrated Farm, Ikorodu Road, Lagos State",
-    price: 20000,
-    seats: 25,
-    seatsLeft: 18,
-    place: "academy.sample-classes.agribusiness",
-    topics: ["Farm budgeting", "Record keeping", "Grant access", "Market strategies"],
-    level: "All Levels",
-    includes: [
-      "Workshop materials & templates",
-      "Certificate of completion",
-      "Refreshments",
-      "Resource contacts & directory",
-      "Q&A with instructors",
-    ],
-    instructor: {
-      name: "Mr. Tunde Adeyemi",
-      role: "Agribusiness Consultant",
-      experience: "10 years",
-    },
-  },
-];
-
-export const ACADEMY_PROGRAMS: AcademyProgram[] = [
-  {
-    id: "poultry",
-    classId: 2,
-    title: "Poultry Production",
-    description: "Master broiler and layer systems, biosecurity, feed management, and profitable market integration.",
-    duration: "3 months",
-    level: "Beginner",
-    certification: "NABTEB Certified",
-    outcomes: ["Set up profitable poultry farm", "Disease management protocols", "Feed conversion optimisation"],
-    icon: "Bird",
-    color: "#f59e0b",
-    category: "Livestock",
-  },
-  {
-    id: "livestock",
-    classId: 2,
-    title: "Livestock Management",
-    description: "Comprehensive cattle, sheep, and goat husbandry with modern veterinary and nutrition practices.",
-    duration: "4 months",
-    level: "Intermediate",
-    certification: "NABTEB Certified",
-    outcomes: ["Animal health management", "Breeding programmes", "Pasture management"],
-    icon: "Beef",
-    color: "#ef4444",
-    category: "Livestock",
-  },
-  {
-    id: "aquaculture",
-    classId: 3,
-    title: "Fisheries & Aquaculture",
-    description: "Catfish and tilapia production with recirculating systems, water quality management, and value chain.",
-    duration: "3 months",
-    level: "Beginner",
-    certification: "NABTEB Certified",
-    outcomes: ["Pond construction & management", "Fish nutrition science", "Market integration"],
-    icon: "Fish",
-    color: "#3b82f6",
-    category: "Aquaculture",
-  },
-  {
-    id: "crop",
-    classId: 1,
-    title: "Crop Production",
-    description: "Soil science, precision planting, integrated pest management, and harvest post-handling.",
-    duration: "4 months",
-    level: "Beginner",
-    certification: "NABTEB Certified",
-    outcomes: ["Soil fertility management", "Crop rotation systems", "Organic pest control"],
-    icon: "Wheat",
-    color: "#84cc16",
-    category: "Crops",
-  },
-  {
-    id: "agribusiness",
-    classId: 4,
-    title: "Agribusiness Management",
-    description: "Business planning, financial modelling, grant access, market strategy, and entrepreneurship.",
-    duration: "2 months",
-    level: "All Levels",
-    certification: "NABTEB Certified",
-    outcomes: ["Business plan development", "Access to grants & loans", "Market channel strategy"],
-    icon: "TrendingUp",
-    color: "#8b5cf6",
-    category: "Business",
-  },
-  {
-    id: "greenhouse",
-    title: "Greenhouse Farming",
-    description: "Climate-controlled crop production, hydroponics, vertical farming, and high-value horticulture.",
-    duration: "3 months",
-    level: "Intermediate",
-    certification: "NABTEB Certified",
-    outcomes: ["Greenhouse setup & maintenance", "Hydroponic systems", "Year-round production"],
-    icon: "Building2",
-    color: "#10b981",
-    category: "Technology",
-  },
-  {
-    id: "precision",
-    title: "Precision Agriculture",
-    description: "Drone technology, GPS mapping, IoT sensors, data analytics, and AI-driven farm decision making.",
-    duration: "3 months",
-    level: "Intermediate",
-    certification: "NABTEB Certified",
-    outcomes: ["Drone operation & imagery", "IoT sensor deployment", "Data-driven farm management"],
-    icon: "Cpu",
-    color: "#06b6d4",
-    category: "Technology",
-  },
-  {
-    id: "mechanization",
-    title: "Farm Mechanisation",
-    description: "Tractor operation, mechanised planting systems, irrigation engineering, and equipment maintenance.",
-    duration: "4 months",
-    level: "Intermediate",
-    certification: "NABTEB Certified",
-    outcomes: ["Equipment operation & repair", "Irrigation system design", "Mechanised harvest"],
-    icon: "Settings",
-    color: "#f97316",
-    category: "Technology",
-  },
-  {
-    id: "food-processing",
-    title: "Food Processing",
-    description: "Post-harvest value addition, packaging, food safety standards, and product commercialisation.",
-    duration: "3 months",
-    level: "All Levels",
-    certification: "NAFDAC Compliant",
-    outcomes: ["Value-added product development", "Food safety & HACCP", "Packaging & branding"],
-    icon: "Package",
-    color: "#ec4899",
-    category: "Processing",
-  },
-  {
-    id: "agri-tech",
-    title: "Agricultural Technology",
-    description: "Agri-fintech, digital marketplaces, supply chain technology, and farm management software.",
-    duration: "2 months",
-    level: "Intermediate",
-    certification: "Industry Certified",
-    outcomes: ["Digital farm management", "Agri-fintech integration", "Supply chain optimisation"],
-    icon: "Smartphone",
-    color: "#6366f1",
-    category: "Technology",
-  },
-  {
-    id: "sustainable",
-    title: "Sustainable Farming",
-    description: "Regenerative agriculture, carbon sequestration, organic certification, and climate-smart practices.",
-    duration: "3 months",
-    level: "All Levels",
-    certification: "Organic Certified",
-    outcomes: ["Regenerative soil practices", "Carbon credit programmes", "Organic certification pathway"],
-    icon: "Leaf",
-    color: "#22c55e",
-    category: "Sustainability",
-  },
-  {
-    id: "entrepreneurship",
-    title: "Farm Entrepreneurship",
-    description: "Startup incubation, investor pitching, cooperative development, and scaling farm businesses.",
-    duration: "2 months",
-    level: "All Levels",
-    certification: "Industry Certified",
-    outcomes: ["Investor-ready business plan", "Cooperative structuring", "Funding access & pitching"],
-    icon: "Rocket",
-    color: "#f43f5e",
-    category: "Business",
-  },
-];
-
-export const ACADEMY_INSTRUCTORS: AcademyInstructor[] = [
-  {
-    id: 1,
-    name: "Dr. Chukwuemeka Obi",
-    role: "Head of Crop Science",
-    specialty: "Soil Science & Agronomy",
-    experience: "15 years",
-    credentials: ["PhD Agronomy, University of Ibadan", "FAO Certified Agronomist", "IITA Research Fellow"],
-    initials: "CO",
-    color: "var(--primary-green)",
-  },
-  {
-    id: 2,
-    name: "Alhaji Musa Garba",
-    role: "Livestock Programme Lead",
-    specialty: "Animal Husbandry & Veterinary Science",
-    experience: "20 years",
-    credentials: ["BVM&S, ABU Zaria", "MRCVS Registered", "National Livestock Development Board"],
-    initials: "MG",
-    color: "var(--secondary-green)",
-  },
-  {
-    id: 3,
-    name: "Mrs. Ngozi Eze",
-    role: "Aquaculture Programme Lead",
-    specialty: "Fisheries & Aquaculture Systems",
-    experience: "12 years",
-    credentials: ["MSc Fisheries, UNIPORT", "FAO Aquaculture Specialist", "NIFR Research Associate"],
-    initials: "NE",
-    color: "#3b82f6",
-  },
-  {
-    id: 4,
-    name: "Mr. Tunde Adeyemi",
-    role: "Agribusiness & Finance Lead",
-    specialty: "Agricultural Economics & Business",
-    experience: "10 years",
-    credentials: ["MBA Agribusiness, LBS", "Certified Agribusiness Consultant", "CBN AgriFinance Expert"],
-    initials: "TA",
-    color: "#8b5cf6",
-  },
-];
-
 export const ACADEMY_FAQS: FAQItem[] = [
   {
-    question: "Who can enrol in Kuyash Farm Academy?",
-    answer: "Anyone with a passion for agriculture can enrol. Our programs are designed for school leavers, university graduates, working professionals transitioning to farming, and existing farmers looking to upgrade their skills. No prior farming experience is required for beginner-level programs.",
+    question: "Who can enrol in the academy?",
+    answer:
+      "Anyone with an interest in farming: school leavers, graduates, people changing careers and farmers who want to learn more. Beginner programmes need no farming experience.",
   },
   {
-    question: "Are your certifications recognised nationally?",
-    answer: "Yes. Our core programs are certified under NABTEB (National Business and Technical Examinations Board), which is nationally recognised across Nigeria. Graduates receive certificates that are valid for employment, business registration, and further academic progression.",
+    question: "Are your certificates recognised nationally?",
+    answer: `${NABTEB} They count for employment, business registration and further study.`,
   },
   {
-    question: "Is accommodation available for out-of-state students?",
-    answer: "Yes. We provide comfortable on-campus accommodation for students travelling from outside Lagos. Accommodation is available for both short courses and full programs. Contact our admissions office for availability and rates.",
+    question: "Is accommodation available for students from other states?",
+    answer:
+      "Yes, for short courses and full programmes. Contact us for availability and rates.",
   },
   {
     question: "Do you offer payment plans or scholarships?",
-    answer: "We offer flexible instalment payment plans for full programs. We also run scholarship programmes in partnership with the Bank of Agriculture and Lagos State Government, targeted at young farmers aged 18–35. Check our admissions page for current openings.",
+    answer: `We offer instalment plans for full programmes. ${SCHOLARSHIPS}`,
   },
   {
-    question: "What happens after I complete the program?",
-    answer: "Graduates receive a certificate of completion, job placement support through our industry partners, and priority access to our business incubation programme for graduates looking to start their own farm businesses.",
+    question: "What happens after I finish a programme?",
+    answer: `You receive a certificate of completion. ${PLACEMENT}`,
   },
   {
-    question: "How practical are the training programs?",
-    answer: "Extremely practical. A minimum of 60% of every program is hands-on field training conducted on our working farm. Students work directly with livestock, crops, fish ponds, and modern equipment. Theory is only taught in context — to explain what you are already doing.",
+    question: "How practical is the training?",
+    answer: `${FIELDWORK} You work with livestock, crops, fish ponds and equipment, and theory is taught to explain what you are doing.`,
   },
 ];
 
+/** How joining works, step by step (AB-2's "How joining works"). */
 export const ADMISSION_STEPS = [
-  { step: "01", title: "Apply Online", description: "Fill out our application form with your details and preferred programme.", icon: "ClipboardList" },
-  { step: "02", title: "Application Review", description: "Our admissions team reviews your application within 48 hours.", icon: "Search" },
-  { step: "03", title: "Interview", description: "A short virtual or in-person interview to understand your goals.", icon: "MessageSquare" },
-  { step: "04", title: "Admission & Payment", description: "Receive your admission letter and confirm your enrolment.", icon: "CheckCircle" },
-  { step: "05", title: "Orientation", description: "A two-day orientation introducing campus, instructors, and peers.", icon: "Users" },
-  { step: "06", title: "Practical Training", description: "Immersive hands-on learning on our working farm in Uke Karu.", icon: "Sprout" },
-  { step: "07", title: "Assessment", description: "Practical assessments, projects, and industry evaluations.", icon: "BarChart2" },
-  { step: "08", title: "Certification", description: "Graduate with a NABTEB-certified qualification and portfolio.", icon: "Award" },
+  { step: "01", title: "Apply online", description: "Fill in the application form with your details and the programme you want.", icon: "ClipboardList" },
+  { step: "02", title: "Application review", description: "Our admissions team reviews your application within 48 hours.", icon: "Search" },
+  { step: "03", title: "Interview", description: "A short interview, online or in person, to understand your goals.", icon: "MessageSquare" },
+  { step: "04", title: "Admission and payment", description: "You receive your admission letter and confirm your place.", icon: "CheckCircle" },
+  { step: "05", title: "Orientation", description: "Two days to meet the farm, the instructors and the other students.", icon: "Users" },
+  { step: "06", title: "Practical training", description: "Hands-on learning on our working farm in Uke Karu.", icon: "Sprout" },
+  { step: "07", title: "Assessment", description: "Practical assessments and a project.", icon: "BarChart2" },
+  { step: "08", title: "Certification", description: "You graduate with a certificate and a portfolio of your work.", icon: "Award" },
 ];
-
-export const WHY_JOIN = [
-  { icon: "Sprout", title: "Hands-On Training", description: "All classes are conducted on our working farm. You learn by doing, not just listening." },
-  { icon: "Users", title: "Expert Instructors", description: "Learn directly from experienced farmers and agricultural specialists with 10+ years in the field." },
-  { icon: "Award", title: "Certificate of Completion", description: "Receive a recognised certificate after every class to boost your credibility and career." },
-  { icon: "Handshake", title: "Farmer Network", description: "Connect with other farmers and entrepreneurs. Our alumni community is a lifelong resource." },
-  { icon: "Lightbulb", title: "Practical Knowledge", description: "No fluff. Every session covers real-world challenges you will face on your farm." },
-  { icon: "TrendingUp", title: "Business Focus", description: "We don't just teach farming — we teach profitable farming. Learn how to grow your income." },
-];
-
-export const CURRICULUM_ITEMS = [
-  "Soil preparation & fertility",
-  "Irrigation & water management",
-  "Organic pest control",
-  "Animal health & nutrition",
-  "Post-harvest handling",
-  "Farm record keeping",
-  "Agro-processing basics",
-  "Market access & pricing",
-];
-
-/**
- * Facts, not claims.
- *
- * This once read "500+ Graduates Trained", "98% Satisfaction Rate" and
- * "89% Employment Rate". The academy had run no cohorts, so those
- * contradicted the system by three orders of magnitude.
- *
- * The academy's stats are now the farm facts staff fill in (`lib/facts.ts`)
- * and the number of programmes the API returns (HN-5); they were typed here
- * beside each other in acres and in hectares (audit D-02). Only how the
- * teaching works stays here. When cohorts start, graduate counts come from
- * the API, never from a constant.
- */
-export const ACADEMY_TEACHING_STAT = { value: "100%", label: "Hands-on teaching" };

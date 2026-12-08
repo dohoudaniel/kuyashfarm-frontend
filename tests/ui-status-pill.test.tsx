@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 
 import { STATUS_TONES, StatusPill, statusLabel } from "@/components/ui";
+import type { RegistrationStatus } from "@/lib/api/academy";
 import type { ApplicationStatus } from "@/lib/api/applications";
 import type { ProjectStatus } from "@/lib/api/showcase";
 import type { OrderStatus, PaymentStatus } from "@/lib/api/types";
@@ -18,6 +19,7 @@ const PAYMENT = ["UNPAID", "AUTHORIZED", "PAID", "PARTIALLY_REFUNDED", "REFUND_P
 const APPLICATION = ["PENDING", "UNDER_REVIEW", "APPROVED", "REJECTED", "WITHDRAWN"] as const satisfies readonly ApplicationStatus[];
 
 const PROJECT = ["PLANNING", "DESIGN", "BUILDING", "OPEN"] as const satisfies readonly ProjectStatus[];
+const REGISTRATION = ["PENDING_PAYMENT", "CONFIRMED", "CANCELLED", "ATTENDED", "NO_SHOW"] as const satisfies readonly RegistrationStatus[];
 
 const TONES = ["neutral", "info", "success", "warning", "danger"];
 
@@ -27,6 +29,7 @@ describe("STATUS_TONES", () => {
     ["payment", PAYMENT],
     ["application", APPLICATION],
     ["project", PROJECT],
+    ["registration", REGISTRATION],
   ] as const)("maps every %s status to a tone", (kind, statuses) => {
     const map = STATUS_TONES[kind] as Record<string, string>;
     expect(Object.keys(map).sort()).toEqual([...statuses].sort());
@@ -44,6 +47,37 @@ describe("STATUS_TONES", () => {
 
   it("gives a project's stages their own tones, and only an open one success (SP-8)", () => {
     expect(STATUS_TONES.project).toEqual({ PLANNING: "neutral", DESIGN: "info", BUILDING: "warning", OPEN: "success" });
+  });
+
+  it("gives an academy booking its tones (AB-5)", () => {
+    expect(STATUS_TONES.registration).toEqual({
+      PENDING_PAYMENT: "warning",
+      CONFIRMED: "success",
+      CANCELLED: "danger",
+      ATTENDED: "neutral",
+      NO_SHOW: "neutral",
+    });
+  });
+
+  it("words an academy booking's status for people, not as the API spells it", () => {
+    const { container } = render(
+      <>
+        {REGISTRATION.map((status) => (
+          <StatusPill key={status} kind="registration" status={status} />
+        ))}
+      </>,
+    );
+    expect(Array.from(container.querySelectorAll("span")).map((pill) => pill.textContent)).toEqual([
+      "Awaiting payment",
+      "Confirmed",
+      "Cancelled",
+      "Attended",
+      "Missed",
+    ]);
+    expect(screen.getByText("Awaiting payment")).toHaveClass("text-tone-warning");
+    expect(screen.getByText("Confirmed")).toHaveClass("text-tone-success");
+    expect(screen.getByText("Cancelled")).toHaveClass("text-tone-danger");
+    expect(screen.getByText("Attended")).toHaveClass("text-tone-neutral");
   });
 
   it("labels a project status for people", () => {

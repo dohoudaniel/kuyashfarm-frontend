@@ -22,11 +22,7 @@ const BANNED = /\b(premium|world-class|ecosystems?|thriving|cutting-edge|ai-powe
  * (the last test fails on an entry that no longer matches anything).
  */
 const ALLOWED: { file: string; why: string }[] = [
-  // academy/about: step 5
-  { file: "app/about/AboutClient.tsx", why: "academy/about: step 5" },
-  { file: "app/academy/sections/LearningExperience.tsx", why: "academy/about: step 5" },
-  { file: "app/academy/sections/WhyAcademy.tsx", why: "academy/about: step 5" },
-  { file: "lib/data/academy.ts", why: "academy/about: step 5" },
+  // Empty since Phase 7 step 5 (AB-8): the guard covers every file.
 ];
 
 function sourceFiles(): { path: string; text: string }[] {
@@ -97,6 +93,10 @@ describe("the house vocabulary", () => {
     for (const line of ["const premiumTier = 1;", "<p>An idiot and a patriot, biotic and chaotic</p>"]) {
       expect(visible(line).some((piece) => BANNED.test(piece)), line).toBe(false);
     }
+  });
+
+  it("has no allowlist: the guard covers every file (AB-8)", () => {
+    expect(ALLOWED).toEqual([]);
   });
 
   it("every allowlist entry still has a banned word, so stale entries are removed", () => {

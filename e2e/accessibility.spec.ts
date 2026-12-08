@@ -135,6 +135,38 @@ for (const viewport of WIDTHS) {
         await audit(page, "404");
       });
 
+      // The academy's booking page (Phase 7 step 5, AB-5): a guest books a
+      // seat on the first open class and lands on their booking.
+      test("a booking page has none", async ({ page, request }) => {
+        const classes = (await (await request.get(`${API}/academy/classes/`)).json()).data as {
+          slug: string;
+          is_open_for_registration: boolean;
+        }[];
+        const open = classes.find((cls) => cls.is_open_for_registration);
+        test.skip(!open, "no bookable class seeded");
+        await page.goto(`/academy/classes/${open!.slug}`);
+        await expect(page.getByRole("heading", { name: /Register for this class/ })).toBeVisible();
+        await (await hydrated(page.getByLabel(/full name/i))).fill("Adaeze Okonkwo");
+        await page.getByLabel(/email address/i).fill(`e2e-axe-booking-${viewport.width}-${Date.now()}@example.com`);
+        await page.getByLabel(/phone number/i).fill("08031234567");
+        await page.getByRole("button", { name: /confirm registration/i }).click();
+        await page.waitForURL(/\/academy\/registrations\/[^/]+/, { timeout: 25_000 });
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 15_000 });
+        await audit(page, "booking page");
+      });
+
+      // Signed in (AB-9): the academy dashboard and both business pages,
+      // which show the application form in place of the sign-in prompt.
+      test("the academy dashboard and the business pages have none, signed in", async ({ page, request }) => {
+        test.setTimeout(150_000);
+        await signedInCustomer(page, request, `ab-${viewport.width}`);
+        for (const path of ["/academy/dashboard", "/become-distributor", "/become-wholesaler"]) {
+          await page.goto(path);
+          await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 15_000 });
+          await audit(page, `${path}, signed in`);
+        }
+      });
+
       // The account pages of the shop redesign (Phase 7 step 2), signed in,
       // with one order placed so the history and the order page have content.
       test("order history, an order, the account and saved items have none, signed in", async ({ page, request }) => {

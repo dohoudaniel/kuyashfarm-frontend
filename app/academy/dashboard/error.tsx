@@ -22,7 +22,7 @@ export default function DashboardError({
           <Leaf className="w-6 h-6 text-brand" />
         </div>
         <p className="eyebrow text-label mb-2">
-          Dashboard Error
+          Dashboard error
         </p>
         <h2 className="font-serif text-2xl font-bold text-gray-900 mb-3">
           Something went wrong

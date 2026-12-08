@@ -1,4 +1,5 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -31,14 +32,14 @@ vi.stubGlobal(
 
 const ProgramsPage = (await import("@/app/academy/programs/page")).default;
 
-function program(id: string, title: string, category: string) {
+function program(id: string, title: string, category: string, level = "BEGINNER") {
   return {
     id,
     title,
     slug: id,
     description: `${title}, from the back office.`,
     duration: "3 months",
-    level: "Beginner",
+    level,
     price: "120000.00",
     certification: "Certificate of completion",
     outcomes: ["An outcome staff wrote"],
@@ -77,7 +78,7 @@ describe("the programme catalogue", () => {
     render(await ProgramsPage());
 
     expect(screen.queryAllByRole("heading", { level: 3 })).toHaveLength(0);
-    expect(screen.getByText(/no programs are listed/i)).toBeInTheDocument();
+    expect(screen.getByText(/no programmes are listed/i)).toBeInTheDocument();
   });
 
   it("degrades to the same empty state when the API cannot be reached", async () => {
@@ -85,7 +86,79 @@ describe("the programme catalogue", () => {
 
     render(await ProgramsPage());
 
-    expect(screen.getByText(/no programs are listed/i)).toBeInTheDocument();
+    expect(screen.getByText(/no programmes are listed/i)).toBeInTheDocument();
+  });
+
+  it("has one main, one h1 and a breadcrumb back to the academy", async () => {
+    fetchProgramsPublic.mockResolvedValue([program("p1", "Catfish grow-out", "Aquaculture")]);
+
+    const { container } = render(await ProgramsPage());
+
+    expect(container.querySelectorAll("main")).toHaveLength(1);
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    expect(screen.getByRole("heading", { level: 1, name: "Programmes" })).toBeInTheDocument();
+    const crumbs = screen.getByRole("navigation", { name: "Breadcrumb" });
+    expect(within(crumbs).getByRole("link", { name: "Academy" })).toHaveAttribute("href", "/academy");
+    expect(within(crumbs).getByText("Programmes")).toHaveAttribute("aria-current", "page");
+  });
+
+  it("makes each card one link to the schedule", async () => {
+    fetchProgramsPublic.mockResolvedValue([program("p1", "Catfish grow-out", "Aquaculture")]);
+
+    render(await ProgramsPage());
+
+    const card = screen.getByRole("heading", { level: 3, name: "Catfish grow-out" }).closest("a")!;
+    expect(card).toHaveAttribute("href", "/academy#classes");
+    expect(card).toHaveTextContent("Beginner");
+    expect(card).toHaveTextContent("3 months");
+  });
+
+  it("filters by category and by level, from the values the data holds", async () => {
+    fetchProgramsPublic.mockResolvedValue([
+      program("p1", "Catfish grow-out", "Aquaculture", "BEGINNER"),
+      program("p2", "Layer management", "Poultry", "ADVANCED"),
+      program("p3", "Broiler basics", "Poultry", "BEGINNER"),
+    ]);
+    const user = userEvent.setup();
+    render(await ProgramsPage());
+
+    const category = screen.getByRole("combobox", { name: "Category" });
+    expect(within(category).getAllByRole("option").map((o) => o.textContent)).toEqual([
+      "All categories",
+      "Aquaculture",
+      "Poultry",
+    ]);
+    await user.selectOptions(category, "Poultry");
+    expect(screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual([
+      "Layer management",
+      "Broiler basics",
+    ]);
+
+    const level = screen.getByRole("combobox", { name: "Level" });
+    expect(within(level).getAllByRole("option").map((o) => o.textContent)).toEqual([
+      "All levels",
+      "Advanced",
+      "Beginner",
+    ]);
+    await user.selectOptions(level, "BEGINNER");
+    expect(screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(["Broiler basics"]);
+  });
+
+  it("says when nothing matches, and clears the filters", async () => {
+    fetchProgramsPublic.mockResolvedValue([
+      program("p1", "Catfish grow-out", "Aquaculture", "BEGINNER"),
+      program("p2", "Layer management", "Poultry", "ADVANCED"),
+    ]);
+    const user = userEvent.setup();
+    render(await ProgramsPage());
+
+    await user.selectOptions(screen.getByRole("combobox", { name: "Category" }), "Aquaculture");
+    await user.selectOptions(screen.getByRole("combobox", { name: "Level" }), "ADVANCED");
+    expect(screen.queryAllByRole("heading", { level: 3 })).toHaveLength(0);
+    expect(screen.getByText("No programmes match these filters.")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Clear filters" }));
+    expect(screen.getAllByRole("heading", { level: 3 })).toHaveLength(2);
   });
 
   it("has no hardcoded catalogue left to fall back on", () => {

@@ -14,21 +14,21 @@ export const ABOUT_PLACES: PhotoPlace[] = [
     page: "About us",
     label: "Hero: photograph beside the title",
     src: "/images/stock/crop-rows.webp",
-    alt: "Kuyash Integrated Farm — Nasarawa State",
+    alt: "Rows of green crops across a wide field at sunset",
   },
   {
     key: "about.story",
     page: "About us",
     label: "Our story: photograph beside the text",
     src: "/images/stock/unsplash-1523741543316-beb7fc7023d8.webp",
-    alt: "Kuyash farmer on the farm",
+    alt: "Rows of young plants on trellises, with green hills behind",
   },
   {
     key: "about.what-we-do",
     page: "About us",
     label: "What we do: tall photograph beside the text",
     src: "/images/stock/mixed-vegetables.webp",
-    alt: "Kuyash farm operations",
+    alt: "Carrots, cucumbers, chillies and bitter gourds in bowls at a market",
   },
   {
     key: "about.what-we-do.farm-production",
@@ -36,6 +36,7 @@ export const ABOUT_PLACES: PhotoPlace[] = [
     label: "What we do: Farm production card",
     src: "/images/stock/maize-seedlings.webp",
     alt: "Farm Production",
+    offPage: true,
   },
   {
     key: "about.what-we-do.processing",
@@ -43,6 +44,7 @@ export const ABOUT_PLACES: PhotoPlace[] = [
     label: "What we do: Processing and value addition card",
     src: "/images/stock/unsplash-1474979266404-7eaacbcd87c5.webp",
     alt: "Processing & Value Addition",
+    offPage: true,
   },
   {
     key: "about.what-we-do.distribution",
@@ -50,6 +52,7 @@ export const ABOUT_PLACES: PhotoPlace[] = [
     label: "What we do: Products and distribution card",
     src: "/images/stock/unsplash-1542838132-92c53300491e.webp",
     alt: "Products & Distribution",
+    offPage: true,
   },
   {
     key: "about.what-we-do.education",
@@ -57,6 +60,7 @@ export const ABOUT_PLACES: PhotoPlace[] = [
     label: "What we do: Agricultural education card",
     src: "/images/stock/harvest-workers.webp",
     alt: "Agricultural Education",
+    offPage: true,
   },
   {
     key: "about.purpose",
@@ -64,6 +68,7 @@ export const ABOUT_PLACES: PhotoPlace[] = [
     label: "Our purpose: photograph beside mission and vision",
     src: "/images/stock/unsplash-1601050690597-df0568f70950.webp",
     alt: "Kuyash farm worker",
+    offPage: true,
   },
   {
     key: "about.approach",
@@ -71,6 +76,7 @@ export const ABOUT_PLACES: PhotoPlace[] = [
     label: "Our approach: photograph beside the steps",
     src: "/images/stock/crop-rows.webp",
     alt: "Fresh farm produce",
+    offPage: true,
   },
   {
     key: "about.impact",
@@ -78,5 +84,6 @@ export const ABOUT_PLACES: PhotoPlace[] = [
     label: "Impact: background behind the section",
     src: "/images/stock/maize-seedlings.webp",
     alt: "Kuyash farm impact",
+    offPage: true,
   },
 ];

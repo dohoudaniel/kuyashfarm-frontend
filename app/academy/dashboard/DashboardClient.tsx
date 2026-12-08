@@ -3,35 +3,27 @@
 /**
  * Academy student dashboard.
  *
- * The visual language is DESIGN's dashboard (ejirocastro/kuyashfarm): summary
- * cards, status badges, the upcoming-class card with its countdown, empty
- * states that name the next action. The data is the API's and nothing else:
- * `GET /academy/registrations/mine/`.
- *
- * DESIGN's version ran on `lib/data/student.ts` — a mock student with course
- * progress percentages, certificates and grades, card/USSD payment records and
+ * The data is the API's and nothing else: `GET /academy/registrations/mine/`.
+ * DESIGN's version ran on `lib/data/student.ts`, a mock student with course
+ * progress percentages, certificates, grades, card/USSD payment records and
  * typed notifications. The API has none of those, and the contract forbids
  * displaying data the backend does not provide, so those panels are not here.
- * They come back when their endpoints do. What remains is what a registration
- * actually carries: the class, its date, its price and its status.
+ * What remains is what a registration carries: the class, its date, its
+ * price and its status.
  *
- * Rendered inside the site layout (header and footer from `SiteChrome`), not
- * DESIGN's full-screen app shell, whose fixed sidebar would sit under the
- * site header.
+ * Built from the design-system components (AB-5): StatusPill with the shared
+ * `registration` tones, Price, EmptyState, Button, and sentence case
+ * throughout. Rendered inside the site layout (header and footer from
+ * `SiteChrome`).
  */
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import {
-  ArrowRight, CalendarDays, CheckCircle2, ChevronRight, Clock, CreditCard,
-  GraduationCap, History, Loader2,
-} from "lucide-react";
+import { CalendarDays, CheckCircle2, CreditCard, GraduationCap, History, Loader2 } from "lucide-react";
 
-import { Container } from "@/components/ui";
+import { Button, EmptyState, Price, StatusPill } from "@/components/ui";
 import { useAuth } from "@/lib/context/AuthContext";
-import { myRegistrations, type Registration, type RegistrationStatus } from "@/lib/api/academy";
-import { formatPrice } from "@/lib/utils";
+import { myRegistrations, type Registration } from "@/lib/api/academy";
 
 /* ─── helpers ─── */
 
@@ -48,22 +40,6 @@ function fmtDate(iso: string) {
   return new Date(iso).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" });
 }
 
-const STATUS_LABEL: Record<RegistrationStatus, string> = {
-  PENDING_PAYMENT: "Awaiting payment",
-  CONFIRMED: "Confirmed",
-  ATTENDED: "Attended",
-  CANCELLED: "Cancelled",
-  NO_SHOW: "Missed",
-};
-
-const STATUS_STYLE: Record<RegistrationStatus, string> = {
-  PENDING_PAYMENT: "bg-gold/30 text-dark2 border-gold/50",
-  CONFIRMED: "bg-brand-bg text-brand border-brand-border",
-  ATTENDED: "bg-gray-100 text-gray-600 border-gray-200",
-  CANCELLED: "bg-red-50 text-red-600 border-red-100",
-  NO_SHOW: "bg-gray-100 text-gray-600 border-gray-200",
-};
-
 /** Split registrations into the groups the dashboard shows. Pure, for testing. */
 export function groupRegistrations(registrations: Registration[], now: Date = new Date()) {
   const live = registrations.filter((r) => r.status === "CONFIRMED" || r.status === "PENDING_PAYMENT");
@@ -76,81 +52,57 @@ export function groupRegistrations(registrations: Registration[], now: Date = ne
   return { upcoming, awaitingPayment, attended, history };
 }
 
-/* ─── pieces (DESIGN's) ─── */
+/* ─── pieces ─── */
 
-function StatusBadge({ status }: { status: RegistrationStatus }) {
+function Section({ id, title, lead, children }: { id: string; title: string; lead?: string; children: React.ReactNode }) {
   return (
-    <span className={`inline-flex items-center text-caption font-semibold px-2 py-0.5 rounded-full border ${STATUS_STYLE[status]}`}>
-      {STATUS_LABEL[status]}
-    </span>
-  );
-}
-
-function EmptyState({ icon: Icon, title, body, action }: {
-  icon: React.ElementType; title: string; body: string;
-  action?: { label: string; href: string };
-}) {
-  return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-gray-100 bg-white py-14 px-6 text-center">
-      <div className="w-14 h-14 rounded-2xl bg-brand-bg border border-brand-border flex items-center justify-center mb-4">
-        <Icon className="w-6 h-6 text-brand" />
-      </div>
-      <p className="font-serif text-base font-bold text-gray-900 mb-1">{title}</p>
-      <p className="text-sm text-gray-500 font-sans max-w-xs leading-relaxed">{body}</p>
-      {action && (
-        <Link href={action.href}
-          className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand border border-brand-border px-4 rounded-full hover:bg-brand-bg transition-colors">
-          {action.label} <ArrowRight className="w-3.5 h-3.5" />
-        </Link>
-      )}
-    </div>
-  );
-}
-
-function Section({ id, title, subtitle, children }: {
-  id: string; title: string; subtitle?: string; children: React.ReactNode;
-}) {
-  return (
-    <section id={id} className="mb-10 scroll-mt-24">
-      <div className="mb-5">
-        <h2 className="font-serif text-lg font-bold text-gray-900">{title}</h2>
-        {subtitle && <p className="text-xs text-gray-500 font-sans mt-0.5">{subtitle}</p>}
-      </div>
-      {children}
+    <section id={id} aria-labelledby={`${id}-heading`} className="mt-12 scroll-mt-24">
+      <h2 id={`${id}-heading`} className="font-serif text-h3 font-bold text-ink">
+        {title}
+      </h2>
+      {lead && <p className="mt-1 text-small text-body">{lead}</p>}
+      <div className="mt-5">{children}</div>
     </section>
   );
 }
 
+function bookingHref(r: Registration) {
+  return `/academy/registrations/${r.reference}`;
+}
+
 function UpcomingClassCard({ registration, isNext }: { registration: Registration; isNext: boolean }) {
   const days = daysUntil(registration.scheduled_date);
-  const countdownText = days === 0 ? "Today" : days === 1 ? "Tomorrow" : `In ${days} days`;
-  const countdownColor = days <= 1 ? "text-brand font-bold" : days <= 7 ? "text-dark2" : "text-gray-500";
+  const countdown = days === 0 ? "Today" : days === 1 ? "Tomorrow" : `In ${days} days`;
 
   return (
-    <div className={`bg-white rounded-2xl border transition-all duration-200 ${isNext ? "border-brand/30 shadow-md shadow-brand/5" : "border-gray-100 hover:border-gray-200"} p-5`}>
-      <div className="flex items-start justify-between gap-4">
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-2">
-            <StatusBadge status={registration.status} />
-            <span className={`text-caption font-sans font-medium ${countdownColor}`}>{countdownText}</span>
+    <li className={`rounded-card border bg-white p-5 ${isNext ? "border-brand-border shadow-card" : "border-border"}`}>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0 flex-1">
+          <div className="mb-2 flex flex-wrap items-center gap-2">
+            <StatusPill kind="registration" status={registration.status} />
+            <span className={`text-small ${days <= 1 ? "font-semibold text-label" : "text-body"}`}>{countdown}</span>
           </div>
-          <h3 className="font-serif font-bold text-gray-900 text-sm leading-tight mb-3">{registration.class_title}</h3>
-          <div className="grid gap-1.5 text-caption text-gray-500 font-sans sm:grid-cols-2">
-            <span className="flex items-center gap-1.5"><CalendarDays className="w-3 h-3 shrink-0 text-gray-500" />{fmtDate(registration.scheduled_date)}</span>
-            <span className="flex items-center gap-1.5"><CreditCard className="w-3 h-3 shrink-0 text-gray-500" />{formatPrice(registration.price)}</span>
-          </div>
+          <h3 className="text-h4 font-semibold text-ink">{registration.class_title}</h3>
+          <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-small text-body">
+            <span className="inline-flex items-center gap-1.5">
+              <CalendarDays className="h-4 w-4 shrink-0 text-label" aria-hidden />
+              {fmtDate(registration.scheduled_date)}
+            </span>
+            <Price amount={registration.price} size="sm" />
+          </p>
+          <p className="mt-3 text-caption text-body">
+            Reference <span className="font-code">{registration.reference}</span>
+          </p>
         </div>
-        <Link
-          href={`/academy/registrations/${registration.reference}`}
-          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 text-xs font-semibold text-white bg-brand px-3 rounded-lg hover:bg-brand-hover transition-colors"
+        <Button
+          href={bookingHref(registration)}
+          size="sm"
+          variant={registration.status === "PENDING_PAYMENT" ? "primary" : "secondary"}
         >
           {registration.status === "PENDING_PAYMENT" ? "Pay now" : "View"}
-        </Link>
+        </Button>
       </div>
-      <div className="mt-4 pt-4 border-t border-gray-50">
-        <span className="text-caption font-code text-gray-500">Ref: {registration.reference}</span>
-      </div>
-    </div>
+    </li>
   );
 }
 
@@ -185,26 +137,23 @@ export function DashboardClient() {
   if (authLoading || (isAuthenticated && registrations === null)) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-cream">
-        <Loader2 className="h-6 w-6 animate-spin text-gray-500" aria-label="Loading your dashboard" />
+        <Loader2 className="h-6 w-6 animate-spin text-body" aria-label="Loading your dashboard" />
       </main>
     );
   }
 
   if (!isAuthenticated) {
     return (
-      <main className="min-h-screen bg-cream pb-24 pt-28">
-        <div className="mx-auto max-w-md px-4 text-center">
-          <GraduationCap className="mx-auto mb-4 h-12 w-12 text-gray-500" />
-          <h1 className="mb-3 font-serif text-2xl font-bold text-dark">Sign in to see your dashboard</h1>
-          <p className="mb-6 text-gray-600">
-            Your classes, registrations and payments follow your account.
-          </p>
-          <Link
-            href="/login?next=/academy/dashboard"
-            className="inline-flex min-h-11 items-center rounded-full bg-brand px-6 font-semibold text-white transition-colors hover:bg-brand-hover"
-          >
-            Sign in
-          </Link>
+      <main className="min-h-screen bg-cream pb-section pt-28">
+        <div className="content-container">
+          <div className="mx-auto max-w-md rounded-card border border-border bg-white p-8 text-center">
+            <GraduationCap className="mx-auto mb-4 h-12 w-12 text-label" aria-hidden />
+            <h1 className="font-serif text-h3 font-bold text-ink">Sign in to see your dashboard</h1>
+            <p className="mt-3 text-base text-body">Your classes, registrations and payments follow your account.</p>
+            <Button href="/login?next=/academy/dashboard" className="mt-6">
+              Sign in
+            </Button>
+          </div>
         </div>
       </main>
     );
@@ -213,116 +162,122 @@ export function DashboardClient() {
   const { upcoming, awaitingPayment, attended, history } = groupRegistrations(registrations ?? []);
   const next = upcoming[0];
 
-  const summaryCards = [
+  const summary = [
     {
-      icon: CalendarDays, label: "Upcoming Classes", value: upcoming.length,
-      sub: next ? `Next: ${fmtDate(next.scheduled_date)}` : "Nothing booked yet", href: "#upcoming",
+      icon: CalendarDays,
+      label: "Upcoming classes",
+      value: upcoming.length,
+      sub: next ? `Next: ${fmtDate(next.scheduled_date)}` : "Nothing booked yet",
+      href: "#upcoming",
     },
     {
-      icon: CreditCard, label: "Awaiting Payment", value: awaitingPayment.length,
-      sub: awaitingPayment.length ? "Seats are held until paid" : "All paid up", href: "#payments",
+      icon: CreditCard,
+      label: "Awaiting payment",
+      value: awaitingPayment.length,
+      sub: awaitingPayment.length ? "Seats are held until paid" : "All paid up",
+      href: "#payments",
     },
     {
-      icon: CheckCircle2, label: "Classes Attended", value: attended.length,
-      sub: "Marked by the academy", href: "#history",
+      icon: CheckCircle2,
+      label: "Classes attended",
+      value: attended.length,
+      sub: "Marked by the academy",
+      href: "#history",
     },
   ];
 
   return (
-    <main className="min-h-screen bg-cream pb-24 pt-28">
-      <Container>
-        <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+    <main className="min-h-screen bg-cream pb-section pt-28">
+      <div className="content-container">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="eyebrow text-label mb-2">Kuyash Academy</p>
-            <h1 className="font-serif text-3xl font-bold text-dark">
+            <p className="eyebrow mb-2 text-label">Kuyash Academy</p>
+            <h1 className="font-serif text-h2 font-bold text-ink">
               {user?.full_name ? `Welcome back, ${user.full_name.split(" ")[0]}` : "Your dashboard"}
             </h1>
           </div>
-          <Link href="/academy#classes" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand hover:underline underline-offset-2">
-            Browse classes <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
+          <Button href="/academy#classes" variant="secondary">
+            Browse classes
+          </Button>
         </div>
 
         {failed && (
-          <p role="alert" className="mb-6 rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <p role="alert" className="mt-6 rounded-input border border-error-border bg-tone-danger-bg px-4 py-3 text-small text-tone-danger">
             We couldn&apos;t load your registrations just now. Please refresh to try again.
           </p>
         )}
 
-        {/* Summary cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-10">
-          {summaryCards.map((card, i) => {
-            const Icon = card.icon;
-            return (
-              <motion.a
-                key={card.label}
-                href={card.href}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.25, delay: i * 0.05 }}
-                className="group text-left bg-white border border-gray-100 hover:border-brand-border rounded-2xl p-5 transition-all duration-200 hover:shadow-md"
+        {/* Counts of this account's own registrations, nothing more. */}
+        <ul className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {summary.map(({ icon: Icon, label, value, sub, href }) => (
+            <li key={label}>
+              <a
+                href={href}
+                className="block h-full rounded-card border border-border bg-white p-5 transition-all duration-200 hover:border-brand-border hover:shadow-card-hover"
               >
-                <div className="flex items-start justify-between mb-4">
-                  <div className="w-9 h-9 rounded-xl bg-brand-bg border border-brand-border flex items-center justify-center">
-                    <Icon className="w-4 h-4 text-brand" />
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-gray-500 group-hover:text-brand transition-colors" />
-                </div>
-                <p className="font-serif text-3xl font-bold text-gray-900">{card.value}</p>
-                <p className="text-xs font-semibold text-gray-600 mt-0.5">{card.label}</p>
-                <p className="text-caption text-gray-500 mt-1 font-sans">{card.sub}</p>
-              </motion.a>
-            );
-          })}
-        </div>
+                <Icon className="h-5 w-5 text-label" aria-hidden />
+                <p className="mt-3 font-serif text-h3 font-bold text-ink">{value}</p>
+                <p className="text-small font-semibold text-ink">{label}</p>
+                <p className="mt-1 text-caption text-body">{sub}</p>
+              </a>
+            </li>
+          ))}
+        </ul>
 
-        <Section id="upcoming" title="Upcoming Classes" subtitle="Your next scheduled sessions">
+        <Section id="upcoming" title="Upcoming classes" lead="Your next scheduled sessions.">
           {upcoming.length === 0 ? (
-            <EmptyState icon={CalendarDays} title="No upcoming classes"
-              body="When you book a class it appears here with a countdown."
-              action={{ label: "Browse classes", href: "/academy#classes" }} />
+            <EmptyState
+              icon={CalendarDays}
+              title="No upcoming classes."
+              description="When you book a class it appears here with a countdown."
+              action={{ label: "Browse classes", href: "/academy#classes" }}
+            />
           ) : (
-            <div className="space-y-3">
-              {upcoming.map((r, i) => <UpcomingClassCard key={r.id} registration={r} isNext={i === 0} />)}
-            </div>
+            <ul className="space-y-3">
+              {upcoming.map((r, i) => (
+                <UpcomingClassCard key={r.id} registration={r} isNext={i === 0} />
+              ))}
+            </ul>
           )}
         </Section>
 
-        <Section id="payments" title="Awaiting Payment" subtitle="Registrations held until they are paid">
+        <Section id="payments" title="Awaiting payment" lead="Registrations held until they are paid.">
           {awaitingPayment.length === 0 ? (
-            <EmptyState icon={CreditCard} title="Nothing to pay" body="Every class you have booked is paid for." />
+            <EmptyState icon={CreditCard} title="Nothing to pay." description="Every class you have booked is paid for." />
           ) : (
-            <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white divide-y divide-gray-50">
+            <ul className="divide-y divide-border overflow-hidden rounded-card border border-border bg-white">
               {awaitingPayment.map((r) => (
-                <div key={r.id} className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
+                <li key={r.id} className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0">
-                    <p className="font-serif text-sm font-bold text-gray-900">{r.class_title}</p>
-                    <p className="mt-0.5 flex items-center gap-1.5 text-caption text-gray-500">
-                      <Clock className="w-3 h-3" /> {fmtDate(r.scheduled_date)} · Ref {r.reference}
+                    <p className="text-base font-semibold text-ink">{r.class_title}</p>
+                    <p className="mt-0.5 text-small text-body">
+                      {fmtDate(r.scheduled_date)} · Reference <span className="font-code">{r.reference}</span>
                     </p>
                   </div>
                   <div className="flex items-center gap-4">
-                    <span className="font-serif text-base font-bold text-dark">{formatPrice(r.price)}</span>
-                    <Link href={`/academy/registrations/${r.reference}`}
-                      className="inline-flex min-h-11 items-center rounded-lg bg-brand px-4 text-xs font-semibold text-white hover:bg-brand-hover transition-colors">
+                    <Price amount={r.price} />
+                    <Button href={bookingHref(r)} size="sm">
                       Pay now
-                    </Link>
+                    </Button>
                   </div>
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
           )}
         </Section>
 
-        <Section id="history" title="Registration History" subtitle="Every class you have registered for">
+        <Section id="history" title="Registration history" lead="Every class you have registered for.">
           {history.length === 0 ? (
-            <EmptyState icon={History} title="No registrations yet"
-              body="Classes you register for are listed here, newest first."
-              action={{ label: "Browse classes", href: "/academy#classes" }} />
+            <EmptyState
+              icon={History}
+              title="No registrations yet."
+              description="Classes you register for are listed here, newest first."
+              action={{ label: "Browse classes", href: "/academy#classes" }}
+            />
           ) : (
-            <div className="overflow-x-auto rounded-2xl border border-gray-100 bg-white">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b border-gray-100 text-caption uppercase tracking-wide text-gray-500">
+            <div className="overflow-x-auto rounded-card border border-border bg-white">
+              <table className="w-full text-left text-small">
+                <thead className="border-b border-border text-body">
                   <tr>
                     <th scope="col" className="px-5 py-3 font-semibold">Class</th>
                     <th scope="col" className="px-5 py-3 font-semibold">Date</th>
@@ -331,15 +286,19 @@ export function DashboardClient() {
                     <th scope="col" className="px-5 py-3 font-semibold"><span className="sr-only">Details</span></th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-50">
+                <tbody className="divide-y divide-border">
                   {history.map((r) => (
                     <tr key={r.id}>
-                      <td className="px-5 py-3 font-medium text-gray-900">{r.class_title}</td>
-                      <td className="px-5 py-3 text-gray-600">{fmtDate(r.scheduled_date)}</td>
-                      <td className="px-5 py-3 text-gray-600">{formatPrice(r.price)}</td>
-                      <td className="px-5 py-3"><StatusBadge status={r.status} /></td>
+                      <td className="px-5 py-3 font-medium text-ink">{r.class_title}</td>
+                      <td className="px-5 py-3 text-body">{fmtDate(r.scheduled_date)}</td>
+                      <td className="px-5 py-3"><Price amount={r.price} size="sm" /></td>
+                      <td className="px-5 py-3"><StatusPill kind="registration" status={r.status} /></td>
                       <td className="px-5 py-3 text-right">
-                        <Link href={`/academy/registrations/${r.reference}`} className="text-xs font-semibold text-brand hover:underline">
+                        <Link
+                          href={bookingHref(r)}
+                          className="inline-flex min-h-11 items-center font-semibold text-label underline-offset-4 hover:underline"
+                          aria-label={`View ${r.class_title}, ${fmtDate(r.scheduled_date)}`}
+                        >
                           View
                         </Link>
                       </td>
@@ -350,7 +309,7 @@ export function DashboardClient() {
             </div>
           )}
         </Section>
-      </Container>
+      </div>
     </main>
   );
 }

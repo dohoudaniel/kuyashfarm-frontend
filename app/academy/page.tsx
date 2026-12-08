@@ -1,8 +1,11 @@
 /**
- * Academy landing page.
+ * Academy landing page (AB-2, `product-docs/13_ACADEMY_BUSINESS_SPEC.md`).
  *
- * The class schedule is fetched here and passed down, so the sections stay
- * presentational and the page keeps a single source for it.
+ * Eight blocks, in order: hero, programmes (API), what you get (the six
+ * claims), next classes (API), how joining works, instructors (API, only
+ * when there are any), questions, newsletter. Programmes, classes and
+ * instructors are fetched here and passed down, so the sections stay
+ * presentational and the page keeps a single source for each.
  */
 
 import type { Metadata } from "next";
@@ -13,12 +16,10 @@ import {
   fetchProgramsPublic,
 } from "@/lib/api/academy";
 import { AcademyHero } from "./sections/AcademyHero";
-import { AcademyStats } from "./sections/AcademyStats";
-import { WhyAcademy } from "./sections/WhyAcademy";
 import { AcademyPrograms } from "./sections/AcademyPrograms";
+import { WhatYouGet } from "./sections/WhatYouGet";
 import { UpcomingClasses } from "./sections/UpcomingClasses";
-import { LearningExperience } from "./sections/LearningExperience";
-import { AcademyMethodology } from "./sections/AcademyMethodology";
+import { HowJoiningWorks } from "./sections/HowJoiningWorks";
 import { AcademyInstructors } from "./sections/AcademyInstructors";
 import { AcademyFAQ } from "./sections/AcademyFAQ";
 import { AcademyNewsletter } from "./sections/AcademyNewsletter";
@@ -36,11 +37,11 @@ export async function generateMetadata(): Promise<Metadata> {
     // The root template makes this "Kuyash Farm Academy | Kuyash Integrated
     // Farm", as DESIGN has it and as every other page reads (owner, 8 December).
     title: "Kuyash Farm Academy",
-    description: `Practical, technology-driven agricultural education. Train on our ${farm} in Uke Karu, Nasarawa State, with Nigeria's leading practitioners. NABTEB certified programs in crop production, livestock, aquaculture, agribusiness, precision agriculture, and more.`,
+    description: `Practical farming courses on our ${farm} in Uke Karu, Nasarawa State. NABTEB-certified programmes in crop production, livestock, fish farming and agribusiness.`,
     openGraph: {
       title: "Kuyash Farm Academy",
       description:
-        "Building Africa's next generation of agricultural innovators. Hands-on training, smart farming tech, NABTEB certification, and career placement.",
+        "Practical farming courses on a working farm in Nasarawa State, with NABTEB certification and job placement support.",
       images: [{ url: share.src, ...(share.alt ? { alt: share.alt } : {}) }],
     },
   };
@@ -53,7 +54,7 @@ export default async function AcademyPage() {
   // hid until now.
   // Both in parallel: two sequential round-trips would double the time to
   // first byte for a page that is mostly static marketing either side of them.
-  const [classes, instructors, programs, config] = await Promise.all([
+  const [classes, instructors, programs] = await Promise.all([
     fetchClassesPublic().then(
       (list) => list,
       () => [],
@@ -71,24 +72,18 @@ export default async function AcademyPage() {
       (list) => list,
       () => [],
     ),
-    // The farm facts for the stats (HN-5); null when the API is unreachable.
-    storeConfig(),
   ]);
 
   return (
-    <>
-      <main>
-        <AcademyHero />
-        <AcademyStats facts={farmFacts(config)} programmeCount={programs.length} />
-        <WhyAcademy />
-        <AcademyPrograms programs={programs} />
-        <UpcomingClasses classes={classes} />
-        <LearningExperience />
-        <AcademyMethodology />
-        <AcademyInstructors instructors={instructors} />
-        <AcademyFAQ />
-        <AcademyNewsletter />
-      </main>
-    </>
+    <main>
+      <AcademyHero />
+      <AcademyPrograms programs={programs} />
+      <WhatYouGet />
+      <UpcomingClasses classes={classes} />
+      <HowJoiningWorks />
+      <AcademyInstructors instructors={instructors} />
+      <AcademyFAQ />
+      <AcademyNewsletter />
+    </main>
   );
 }
