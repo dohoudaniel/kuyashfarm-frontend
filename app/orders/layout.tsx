@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "My Orders",
+  title: "Order history",
   description: "View and track your Kuyash orders.",
   robots: { index: false, follow: false },
 };
