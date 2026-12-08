@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { FarmFacts, StoreConfig } from "@/lib/api/types";
 import type { ShowcaseSummary } from "@/lib/api/showcase";
-import { divisionCount, divisionsPhrase, farmFacts, programmesPhrase } from "@/lib/facts";
+import { divisionCount, divisionsPhrase, farmFacts, programmesPhrase, sizedFarm } from "@/lib/facts";
 
 /**
  * The farm's numbers come from one place (HN-5, audit D-02).
@@ -110,6 +110,12 @@ describe("farmFacts", () => {
   it("shows the area in use on its own when the size is not set", () => {
     const facts = farmFacts(config({ ...NONE, area_in_use_hectares: "25.50" }));
     expect(facts.areaInUse?.phrase).toBe("25.5 hectares in use");
+  });
+
+  it("names the farm with its size, or without it", () => {
+    expect(sizedFarm(farmFacts(config(ALL)), "working farm")).toBe("56-hectare working farm");
+    expect(sizedFarm(farmFacts(config(NONE)), "working farm")).toBe("working farm");
+    expect(sizedFarm(farmFacts(null))).toBe("farm");
   });
 
   it("accepts the facts record itself", () => {

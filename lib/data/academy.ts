@@ -444,7 +444,7 @@ export const ADMISSION_STEPS = [
   { step: "03", title: "Interview", description: "A short virtual or in-person interview to understand your goals.", icon: "MessageSquare" },
   { step: "04", title: "Admission & Payment", description: "Receive your admission letter and confirm your enrolment.", icon: "CheckCircle" },
   { step: "05", title: "Orientation", description: "A two-day orientation introducing campus, instructors, and peers.", icon: "Users" },
-  { step: "06", title: "Practical Training", description: "Immersive hands-on learning on our 40-acre working farm.", icon: "Sprout" },
+  { step: "06", title: "Practical Training", description: "Immersive hands-on learning on our working farm in Uke Karu.", icon: "Sprout" },
   { step: "07", title: "Assessment", description: "Practical assessments, projects, and industry evaluations.", icon: "BarChart2" },
   { step: "08", title: "Certification", description: "Graduate with a NABTEB-certified qualification and portfolio.", icon: "Award" },
 ];
@@ -472,27 +472,14 @@ export const CURRICULUM_ITEMS = [
 /**
  * Facts, not claims.
  *
- * This previously read "500+ Graduates Trained", "98% Satisfaction Rate" and
- * "89% Employment Rate". The academy has run no cohorts — the database holds
- * zero registrations — so those were not unverified figures, they contradicted
- * the system by three orders of magnitude. Anyone who asked a single question
- * about them would have found that out, and the people most likely to ask are
- * investors and prospective students.
+ * This once read "500+ Graduates Trained", "98% Satisfaction Rate" and
+ * "89% Employment Rate". The academy had run no cohorts, so those
+ * contradicted the system by three orders of magnitude.
  *
- * What replaces them is only what is checkable: the size of the farm the
- * campus sits on, the number of screen houses, and how the teaching works.
- * Nothing here is an outcome, because there are no outcomes yet.
- *
- * **When cohorts start, these should come from the API, not from this file.**
- * A graduate count typed into a constant is the same failure as the
- * free-shipping threshold that read N80,000 on checkout and N200,000 in the
- * chatbot: two copies of one number, drifting.
+ * The academy's stats are now the farm facts staff fill in (`lib/facts.ts`)
+ * and the number of programmes the API returns (HN-5); they were typed here
+ * beside each other in acres and in hectares (audit D-02). Only how the
+ * teaching works stays here. When cohorts start, graduate counts come from
+ * the API, never from a constant.
  */
-export const ACADEMY_STATS = [
-  { value: 40, suffix: " acres", label: "Working Farm Campus" },
-  { value: 56, suffix: " ha", label: "Total Farm Site" },
-  { value: 13, suffix: "", label: "Screen Houses" },
-  { value: 8, suffix: "", label: "Programmes Offered" },
-  { value: 100, suffix: "%", label: "Hands-on Teaching" },
-  { value: 65, suffix: "+", label: "Farm Staff On Site" },
-];
+export const ACADEMY_TEACHING_STAT = { value: "100%", label: "Hands-on teaching" };

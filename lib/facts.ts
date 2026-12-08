@@ -80,6 +80,14 @@ export function farmFacts(source: StoreConfig | FarmFacts | null | undefined): F
   };
 }
 
+/**
+ * "56-hectare working farm", or just "working farm" without a size, so a
+ * sentence reads the same either way: `on our ${sizedFarm(facts, "working farm")}`.
+ */
+export function sizedFarm(facts: FarmFactPhrases, noun = "farm"): string {
+  return facts.farmSizeAdjective ? `${facts.farmSizeAdjective} ${noun}` : noun;
+}
+
 /** How many divisions the navigation's "What we grow" list shows. */
 export function divisionCount(records: ShowcaseSummary[]): number {
   return navLinks(records).services.length;
