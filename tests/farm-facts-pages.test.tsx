@@ -3,7 +3,6 @@ import type { ReactElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { StoreConfig } from "@/lib/api/types";
-import { farmFacts } from "@/lib/facts";
 
 /**
  * The pages that used to type the farm's size or division count read the

@@ -29,7 +29,7 @@ test.describe("academy", () => {
     const cls = await firstOpenClass(request);
 
     await page.goto("/academy");
-    await page.getByRole("heading", { name: /Book your spot/i }).scrollIntoViewIfNeeded();
+    await page.getByRole("heading", { name: /Next classes/i }).scrollIntoViewIfNeeded();
 
     // A card exists for the class the API is advertising. The prototype
     // rendered a hardcoded array, so a class added in the admin never appeared.
