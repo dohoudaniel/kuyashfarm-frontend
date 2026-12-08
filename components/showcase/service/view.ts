@@ -46,7 +46,7 @@ export interface ServiceView {
 /** The first sentence of a text, for the line under the hero's h1. */
 export function firstSentence(text: string): string {
   const trimmed = text.trim();
-  const match = /^.*?[.!?](?=\s|$)/s.exec(trimmed);
+  const match = /^[\s\S]*?[.!?](?=\s|$)/.exec(trimmed);
   return (match ? match[0] : trimmed).trim();
 }
 

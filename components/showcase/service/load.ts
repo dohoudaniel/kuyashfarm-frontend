@@ -63,11 +63,10 @@ export async function loadService(slug: string): Promise<LoadedService | null> {
 
   const category = await resolveCategory(record, builtIn);
   const products = category
-    ? (
-        await settle(fetchProductsPublic({ category: category.slug, in_stock: true, page_size: PRODUCE_SHOWN * 3 }), {
-          results: [] as Product[],
-        })
-      ).results
+    ? await settle(
+        fetchProductsPublic({ category: category.slug, in_stock: true, page_size: PRODUCE_SHOWN * 3 }).then((page) => page.results),
+        [] as Product[],
+      )
     : [];
 
   return { builtIn, record, view: serviceView(slug, record, builtIn, category), products };
