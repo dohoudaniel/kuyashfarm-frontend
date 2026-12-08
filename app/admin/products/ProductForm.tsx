@@ -15,8 +15,8 @@
  */
 
 import { useState } from "react";
-import { Loader2 } from "lucide-react";
 
+import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import { FormSelect } from "@/components/ui/FormSelect";
 import { FormTextarea } from "@/components/ui/FormTextarea";
@@ -222,13 +222,13 @@ export function ProductForm({ product, categories, onSaved, onCancel }: Props) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4 rounded-2xl bg-white p-6 shadow-sm">
-      <h2 className="text-lg font-bold text-gray-900">
+    <form onSubmit={onSubmit} className="space-y-4">
+      <h2 className="text-lead font-semibold text-ink">
         {product ? `Edit ${product.name}` : "New product"}
       </h2>
 
       {error && (
-        <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">
+        <p role="alert" className="rounded-input bg-tone-danger-bg px-4 py-3 text-small text-tone-danger">
           {error}
         </p>
       )}
@@ -259,10 +259,10 @@ export function ProductForm({ product, categories, onSaved, onCancel }: Props) {
             error={fieldErrors.base_price} required placeholder="e.g. 3500.00" />
         ) : (
           <div>
-            <span className="mb-2 block text-sm font-medium text-gray-700">Price</span>
-            <p className="rounded-lg bg-gray-100 px-4 py-2.5 text-sm text-gray-600">
+            <span className="mb-2 block text-small font-medium text-ink">Price</span>
+            <p className="rounded-input bg-canvas px-4 py-2.5 text-small text-ink">
               {form.base_price ? formatPrice(form.base_price) : "Not set"}
-              <span className="block text-xs text-gray-500">
+              <span className="block text-caption text-body">
                 Only an administrator can change prices.
               </span>
             </p>
@@ -274,8 +274,8 @@ export function ProductForm({ product, categories, onSaved, onCancel }: Props) {
             movement explaining it. */}
         {product && (
           <div>
-            <span className="mb-2 block text-sm font-medium text-gray-700">In stock</span>
-            <p className="rounded-lg bg-gray-100 px-4 py-2.5 text-sm text-gray-600">
+            <span className="mb-2 block text-small font-medium text-ink">In stock</span>
+            <p className="rounded-input bg-canvas px-4 py-2.5 text-small text-ink">
               {product.quantity_on_hand} — change this from Inventory
             </p>
           </div>
@@ -292,8 +292,8 @@ export function ProductForm({ product, categories, onSaved, onCancel }: Props) {
 
       {/* Buyer facts (SH-1). All optional: the product page shows only the
           ones filled in, so leave a field empty rather than guess. */}
-      <fieldset className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <legend className="mb-2 text-sm font-medium text-gray-700">
+      <fieldset className="grid min-w-0 grid-cols-1 gap-4 border-t border-border pt-4 md:grid-cols-2">
+        <legend className="float-left mb-2 w-full text-base font-semibold text-ink md:col-span-2">
           What a buyer should know (optional)
         </legend>
         <FormField label="Where it comes from" name="origin" value={form.origin ?? ""}
@@ -319,30 +319,27 @@ export function ProductForm({ product, categories, onSaved, onCancel }: Props) {
         <PhotoPicker photos={photos} onChange={setPhotos} disabled={busy} />
       )}
 
-      <label className="flex items-center gap-2 text-sm text-gray-700">
-        <input type="checkbox" checked={form.is_active ?? true}
+      <label className="flex min-h-11 items-center gap-2 text-small text-ink">
+        <input type="checkbox" className="h-4 w-4 accent-action" checked={form.is_active ?? true}
           onChange={(e) => set("is_active", e.target.checked)} />
         Listed in the shop
       </label>
 
       <div className="flex gap-2">
-        <button type="submit" disabled={busy}
-          className="flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-secondary disabled:opacity-60">
-          {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+        <Button type="submit" size="sm" loading={busy}>
           {/* The stage, not just a spinner. Creating a product with four
               photographs on a slow connection is a genuinely long wait, and a
               button that says only "Create product" for twenty seconds is one
               somebody presses again. */}
           {busy && stage ? stage : product ? "Save changes" : "Create product"}
-        </button>
-        <button type="button" onClick={onCancel}
-          className="rounded-full px-5 py-2.5 text-sm font-medium text-gray-600 hover:text-gray-900">
+        </Button>
+        <Button variant="quiet" size="sm" onClick={onCancel}>
           Cancel
-        </button>
+        </Button>
       </div>
 
       {!product && (
-        <p className="text-xs text-gray-500">
+        <p className="text-caption text-body">
           The product starts with no stock. Add some from Inventory once it has arrived — that
           way every unit has a ledger entry explaining where it came from.
         </p>

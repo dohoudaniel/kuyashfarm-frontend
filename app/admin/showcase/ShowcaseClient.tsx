@@ -24,9 +24,17 @@ import {
   type StaffShowcase,
 } from "@/lib/api/admin";
 import { DataScreen } from "@/components/admin/DataScreen";
+import { Button } from "@/components/ui/Button";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { Field, Select } from "@/components/ui/Field";
+import { StatusPill } from "@/components/ui/StatusPill";
+import { publishedStatus } from "@/components/ui/status";
 import { builtInPosition } from "@/lib/showcase";
 import { SHOWCASE_PAGES, pageInfo } from "./catalogue";
 import { ShowcaseEditor } from "./ShowcaseEditor";
+
+const ICON_BUTTON =
+  "inline-flex min-h-11 min-w-11 items-center justify-center rounded-input text-body hover:bg-canvas hover:text-ink disabled:opacity-50";
 
 function describe(caught: unknown, fallback: string): string {
   return caught instanceof ApiError ? caught.message : fallback;
@@ -45,6 +53,8 @@ export default function ShowcaseClient() {
   const [message, setMessage] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
   const [newSlug, setNewSlug] = useState("");
+  // The record waiting on the delete dialog.
+  const [deleting, setDeleting] = useState<StaffShowcase | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -92,41 +102,41 @@ export default function ShowcaseClient() {
       {KINDS.map(({ kind, heading, plural, where }) => {
         const ofKind = records.filter((record) => record.kind === kind);
         return (
-          <section key={kind} className="rounded-2xl bg-white p-6 shadow-sm">
-            <h2 className="mb-2 text-lg font-semibold text-gray-900">{heading}</h2>
-            <p className="mb-4 text-sm text-gray-600" role="note">
+          <section key={kind} className="rounded-card bg-white p-5 shadow-card">
+            <h2 className="mb-2 text-lead font-semibold text-ink">{heading}</h2>
+            <p className="mb-4 text-small text-body" role="note">
               {where} every one of the {plural}. A published record renames its page there
               and can move it (position) or take it out of the menu; the others keep their
               built-in entries.
             </p>
             {ofKind.length === 0 ? (
-              <p className="text-sm text-gray-500">No records yet.</p>
+              <p className="text-small text-body">No records yet.</p>
             ) : (
-              <ul className="divide-y divide-gray-100">
+              <ul className="divide-y divide-border">
                 {ofKind.map((record) => {
                   const page = pageInfo(record.slug);
                   return (
-                    <li key={record.id} className="py-3 text-sm">
+                    <li key={record.id} className="py-2 text-small text-ink">
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <span className="min-w-0">
-                          <strong>{record.title}</strong>{" "}
-                          <span className="text-gray-500">
-                            {record.is_published ? "Published" : "Draft"}
-                            {" · position "}
+                          <strong className="font-semibold">{record.title}</strong>{" "}
+                          <StatusPill kind="published" status={publishedStatus(record.is_published)} />{" "}
+                          <span className="text-body">
+                            {"position "}
                             {record.sort_order}
                             {!record.show_in_nav && " · not in the menu"}
                           </span>
                         </span>
-                        <span className="flex shrink-0 items-center gap-2">
+                        <span className="flex shrink-0 items-center gap-1">
                           {page && (
                             <a
                               href={page.href}
                               target="_blank"
                               rel="noopener noreferrer"
                               aria-label={`Open the ${record.title} page`}
-                              className="rounded-lg p-1 text-gray-500 hover:bg-gray-100 hover:text-gray-900"
+                              className={ICON_BUTTON}
                             >
-                              <ExternalLink className="h-4 w-4" />
+                              <ExternalLink aria-hidden className="h-4 w-4" />
                             </a>
                           )}
                           <button
@@ -138,13 +148,15 @@ export default function ShowcaseClient() {
                                 current === record.slug ? null : record.slug,
                               )
                             }
-                            className="rounded-lg p-1 text-gray-500 hover:bg-gray-100 hover:text-gray-900"
+                            className={ICON_BUTTON}
                           >
-                            <Pencil className="h-4 w-4" />
+                            <Pencil aria-hidden className="h-4 w-4" />
                           </button>
-                          <button
-                            type="button"
+                          <Button
+                            variant="quiet"
+                            size="sm"
                             disabled={busy}
+                            className="px-3"
                             onClick={() =>
                               void run(
                                 () =>
@@ -156,29 +168,17 @@ export default function ShowcaseClient() {
                                   : `${record.title} is published.`,
                               )
                             }
-                            className="rounded-lg px-2 py-1 text-xs font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 disabled:opacity-50"
                           >
                             {record.is_published ? "Unpublish" : "Publish"}
-                          </button>
+                          </Button>
                           <button
                             type="button"
                             disabled={busy}
                             aria-label={`Delete ${record.title}`}
-                            onClick={() => {
-                              if (
-                                !window.confirm(
-                                  `Delete the record for ${record.title}? Its words and photographs are lost and the page goes back to its built-in content.`,
-                                )
-                              )
-                                return;
-                              void run(async () => {
-                                await deleteShowcase(record.slug);
-                                if (editing === record.slug) setEditing(null);
-                              }, `${record.title} deleted. The page shows its built-in content.`);
-                            }}
-                            className="text-gray-500 hover:text-red-600 disabled:opacity-50"
+                            onClick={() => setDeleting(record)}
+                            className={`${ICON_BUTTON} hover:text-tone-danger`}
                           >
-                            <Trash2 className="h-4 w-4" />
+                            <Trash2 aria-hidden className="h-4 w-4" />
                           </button>
                         </span>
                       </div>
@@ -221,28 +221,20 @@ export default function ShowcaseClient() {
       })}
 
       {available.length > 0 && (
-        <section className="rounded-2xl bg-white p-6 shadow-sm">
+        <section className="rounded-card bg-white p-5 shadow-card">
           <div className="flex flex-wrap items-end gap-3">
-            <div>
-              <label htmlFor="showcase-new" className="mb-2 block text-sm font-medium text-gray-700">
-                Start a record for
-              </label>
-              <select
-                id="showcase-new"
-                value={newSlug}
-                onChange={(e) => setNewSlug(e.target.value)}
-                className="rounded-lg border border-control px-3 py-2.5 text-sm"
-              >
+            <Field label="Start a record for" id="showcase-new">
+              <Select value={newSlug} onChange={(e) => setNewSlug(e.target.value)}>
                 <option value="">Choose a page…</option>
                 {available.map((page) => (
                   <option key={page.slug} value={page.slug}>
                     {page.label} ({page.kind === "SERVICE" ? "service" : "project"})
                   </option>
                 ))}
-              </select>
-            </div>
-            <button
-              type="button"
+              </Select>
+            </Field>
+            <Button
+              size="sm"
               disabled={busy || !newSlug}
               onClick={() => {
                 const page = pageInfo(newSlug);
@@ -259,13 +251,34 @@ export default function ShowcaseClient() {
                   setEditing(page.slug);
                 }, `A draft for ${page.label} is ready. Nothing changes on the site until you publish it.`);
               }}
-              className="flex items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-secondary disabled:opacity-50"
             >
-              <Plus className="h-4 w-4" /> Start draft
-            </button>
+              <Plus aria-hidden className="h-4 w-4" /> Start draft
+            </Button>
           </div>
         </section>
       )}
+
+      <ConfirmDialog
+        open={deleting !== null}
+        title="Delete record"
+        description={
+          deleting
+            ? `Delete the record for ${deleting.title}? Its words and photographs are lost and the page goes back to its built-in content.`
+            : undefined
+        }
+        confirmLabel="Delete record"
+        destructive
+        busy={busy}
+        onCancel={() => setDeleting(null)}
+        onConfirm={() => {
+          if (!deleting) return;
+          const record = deleting;
+          void run(async () => {
+            await deleteShowcase(record.slug);
+            if (editing === record.slug) setEditing(null);
+          }, `${record.title} deleted. The page shows its built-in content.`).then(() => setDeleting(null));
+        }}
+      />
     </DataScreen>
   );
 }

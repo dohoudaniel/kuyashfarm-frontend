@@ -486,14 +486,90 @@ describe("inventory", () => {
 
   it("refuses a non-numeric restock without calling the API", async () => {
     admin.listInventory.mockResolvedValue({ results: [row], count: 1 });
-    const prompts = vi.spyOn(window, "prompt").mockReturnValue("lots");
     render(<InventoryClient />);
 
     await userEvent.click(await screen.findByRole("button", { name: /restock/i }));
+    await userEvent.type(screen.getByLabelText("How many Tomatoes arrived?"), "lots");
+    await userEvent.click(screen.getByRole("button", { name: "Record delivery" }));
 
     expect(admin.restock).not.toHaveBeenCalled();
-    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Enter a whole number greater than zero.");
+  });
+
+  // The browser's prompt() is gone (BO-4): an inline form opens instead, and
+  // sends exactly the call the prompt's answer used to.
+  it("restocks from an inline form that takes focus", async () => {
+    admin.listInventory.mockResolvedValue({ results: [row], count: 1 });
+    admin.restock.mockResolvedValue({});
+    const prompts = vi.spyOn(window, "prompt");
+    render(<InventoryClient />);
+
+    await userEvent.click(await screen.findByRole("button", { name: /restock/i }));
+    const field = screen.getByLabelText("How many Tomatoes arrived?");
+    expect(field).toHaveFocus();
+    await userEvent.type(field, "40");
+    await userEvent.click(screen.getByRole("button", { name: "Record delivery" }));
+
+    await waitFor(() => expect(admin.restock).toHaveBeenCalledWith("tomatoes", 40, "Restocked from the back office"));
+    expect(prompts).not.toHaveBeenCalled();
     prompts.mockRestore();
+  });
+
+  it("sends nothing when a restock is left empty, cancelled or escaped, and gives focus back", async () => {
+    admin.listInventory.mockResolvedValue({ results: [row], count: 1 });
+    render(<InventoryClient />);
+    const opener = await screen.findByRole("button", { name: /restock/i });
+
+    await userEvent.click(opener);
+    await userEvent.click(screen.getByRole("button", { name: "Record delivery" }));
+    expect(admin.restock).not.toHaveBeenCalled();
+
+    await userEvent.type(screen.getByLabelText("How many Tomatoes arrived?"), "12");
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByLabelText("How many Tomatoes arrived?")).not.toBeInTheDocument();
+    expect(opener).toHaveFocus();
+
+    await userEvent.click(opener);
+    await userEvent.type(screen.getByLabelText("How many Tomatoes arrived?"), "12{Escape}");
+    expect(screen.queryByLabelText("How many Tomatoes arrived?")).not.toBeInTheDocument();
+    expect(opener).toHaveFocus();
+    expect(admin.restock).not.toHaveBeenCalled();
+  });
+
+  it("adjusts to an absolute count from an inline form, starting at the count on hand", async () => {
+    admin.listInventory.mockResolvedValue({ results: [row], count: 1 });
+    admin.adjustStock.mockResolvedValue({});
+    render(<InventoryClient />);
+
+    await userEvent.click(await screen.findByRole("button", { name: /adjust/i }));
+    const form = screen.getByRole("form", { name: /adjust stock/i });
+    const field = within(form).getByLabelText("Counted how many Tomatoes?");
+    expect(field).toHaveFocus();
+    expect(field).toHaveValue("40");
+    expect(form).toHaveTextContent("This sets the figure absolutely, it does not add.");
+
+    await userEvent.clear(field);
+    await userEvent.type(field, "-1");
+    await userEvent.click(within(form).getByRole("button", { name: "Adjust stock" }));
+    expect(admin.adjustStock).not.toHaveBeenCalled();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Enter a whole number of zero or more.");
+
+    await userEvent.clear(field);
+    await userEvent.type(field, "37");
+    await userEvent.click(within(form).getByRole("button", { name: "Adjust stock" }));
+    await waitFor(() => expect(admin.adjustStock).toHaveBeenCalledWith("tomatoes", 37, "Stocktake correction"));
+  });
+
+  it("sends nothing when an adjustment is cancelled", async () => {
+    admin.listInventory.mockResolvedValue({ results: [row], count: 1 });
+    render(<InventoryClient />);
+    const opener = await screen.findByRole("button", { name: /adjust/i });
+
+    await userEvent.click(opener);
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+
+    expect(admin.adjustStock).not.toHaveBeenCalled();
+    expect(opener).toHaveFocus();
   });
 
   it("shows reserved separately from available", async () => {

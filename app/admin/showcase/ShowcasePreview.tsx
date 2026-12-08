@@ -14,7 +14,7 @@ import dynamic from "next/dynamic";
 import { projectView } from "@/components/projects/content";
 import type { ShowcaseRecord } from "@/lib/api/showcase";
 
-const loading = () => <p className="p-6 text-sm text-gray-500">Loading the page…</p>;
+const loading = () => <p className="p-6 text-small text-body">Loading the page…</p>;
 
 // Every project, built in or not, is the one template (SP-6).
 const ProjectTemplate = dynamic(
@@ -31,7 +31,7 @@ const ServicePreview = dynamic(
 export function ShowcasePreview({ record }: { record: ShowcaseRecord }) {
   const view = record.kind === "PROJECT" ? projectView(record.slug, record) : null;
   return (
-    <div role="region" aria-label="Preview" className="overflow-hidden rounded-2xl border border-gray-200 bg-white">
+    <div role="region" aria-label="Preview" className="overflow-hidden rounded-card border border-border bg-white">
       {record.kind === "PROJECT" ? view && <ProjectTemplate view={view} /> : <ServicePreview record={record} />}
     </div>
   );

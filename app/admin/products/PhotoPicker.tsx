@@ -135,17 +135,17 @@ export function PhotoPicker({
 
   return (
     <div>
-      <span className="mb-2 block text-sm font-medium text-gray-700">Photographs</span>
+      <span className="mb-2 block text-small font-medium text-ink">Photographs</span>
 
-      <div className="rounded-xl border border-dashed border-gray-300 bg-gray-50 p-4">
+      <div className="rounded-card border border-dashed border-control bg-canvas p-4">
         {photos.length > 0 && (
           <ul className="mb-4 grid grid-cols-3 gap-3 sm:grid-cols-4">
             {photos.map((photo, index) => (
               <li
                 key={photo.id}
                 className={cn(
-                  "group relative overflow-hidden rounded-lg border bg-white",
-                  index === 0 ? "border-green-500 ring-1 ring-green-500" : "border-gray-200",
+                  "group relative overflow-hidden rounded-input border bg-white",
+                  index === 0 ? "border-action ring-1 ring-action" : "border-border",
                 )}
               >
                 <div className="relative aspect-square">
@@ -169,21 +169,23 @@ export function PhotoPicker({
                   disabled={disabled}
                   onClick={() => remove(photo.id)}
                   aria-label={`Remove ${photo.file.name}`}
-                  className="absolute right-1 top-1 rounded-full bg-white/90 p-1 text-gray-600 shadow-sm transition-colors hover:bg-red-50 hover:text-red-700"
+                  className="absolute right-0 top-0 inline-flex min-h-11 min-w-11 items-center justify-center"
                 >
-                  <X className="h-3.5 w-3.5" />
+                  <span className="rounded-pill bg-white/90 p-1 text-body shadow-card transition-colors hover:bg-tone-danger-bg hover:text-tone-danger">
+                    <X aria-hidden className="h-4 w-4" />
+                  </span>
                 </button>
 
                 {index === 0 ? (
-                  <p className="flex items-center justify-center gap-1 bg-green-50 py-1 text-caption font-semibold text-green-700">
-                    <Star className="h-3 w-3 fill-current" /> Card image
+                  <p className="flex min-h-11 items-center justify-center gap-1 bg-tone-success-bg text-caption font-semibold text-action">
+                    <Star aria-hidden className="h-3 w-3 fill-current" /> Card image
                   </p>
                 ) : (
                   <button
                     type="button"
                     disabled={disabled}
                     onClick={() => makeCard(photo.id)}
-                    className="w-full bg-white py-1 text-caption font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900"
+                    className="min-h-11 w-full bg-white text-caption font-medium text-body transition-colors hover:bg-canvas hover:text-ink"
                   >
                     Make card image
                   </button>
@@ -196,11 +198,11 @@ export function PhotoPicker({
         <label
           htmlFor="new-product-photos"
           className={cn(
-            "flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 focus-within:ring-2 focus-within:ring-green-500",
+            "flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-input border border-control bg-white px-4 py-3 text-small font-medium text-ink transition-colors hover:bg-canvas focus-within:ring-2 focus-within:ring-action",
             disabled && "cursor-not-allowed opacity-60",
           )}
         >
-          <ImagePlus className="h-4 w-4" />
+          <ImagePlus aria-hidden className="h-4 w-4" />
           {photos.length === 0 ? "Choose photographs" : "Add more"}
         </label>
         <input
@@ -214,14 +216,14 @@ export function PhotoPicker({
           className="sr-only"
         />
 
-        <p className="mt-2 text-xs text-gray-500">
+        <p className="mt-2 text-caption text-body">
           {photos.length === 0
             ? "Optional — you can add them later. JPEG, PNG, WebP or AVIF, up to 10 MB each."
             : "The first photograph becomes the product card image. They upload once the product is created."}
         </p>
 
         {problem && (
-          <p role="alert" className="mt-2 text-xs text-red-700">
+          <p role="alert" className="mt-2 text-small text-error">
             {problem}.
           </p>
         )}
