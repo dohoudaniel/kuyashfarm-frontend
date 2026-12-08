@@ -85,8 +85,10 @@ describe("no browser pop-ups (BO-7)", () => {
 });
 
 describe("only tokens for colour in the back office (BO-7)", () => {
-  it("in app/admin, app/driver and components/admin", () => {
-    const found = files(["app/admin", "app/driver", "components/admin"]).flatMap((path) =>
+  // The notification panel opens over the back office and the shop alike
+  // (step 7, VR-6).
+  it("in app/admin, app/driver, components/admin and components/notifications", () => {
+    const found = files(["app/admin", "app/driver", "components/admin", "components/notifications"]).flatMap((path) =>
       rawColours(readFileSync(path, "utf8")).map((utility) => `${relative(ROOT, path)}: ${utility}`),
     );
     expect(found).toEqual([]);
