@@ -155,8 +155,7 @@ export function fromRecord<B>(
 }
 
 // Typed wrappers, so each page's mapping is checked against the block shape.
-export const recordStats = <B,>(r: ShowcaseRecord | null, b: B[], m: (s: ShowcaseStat, i: number) => B) =>
-  fromRecord(r, "stats", b, m as (e: never, i: number) => B);
+// No `recordStats`: stats come only from the record, never built in (SP-4).
 export const recordSteps = <B,>(r: ShowcaseRecord | null, b: B[], m: (s: ShowcaseStep, i: number) => B) =>
   fromRecord(r, "steps", b, m as (e: never, i: number) => B);
 export const recordItems = <B,>(r: ShowcaseRecord | null, b: B[], m: (s: ShowcaseItem, i: number) => B) =>

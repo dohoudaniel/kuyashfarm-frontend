@@ -44,7 +44,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description: builtIn.meta.description,
       openGraph: {
-        title: `${title} | Kuyash Projects`,
+        title: `${title} | Kuyash Integrated Farm`,
         description: builtIn.meta.ogDescription,
         url: `${SITE_URL}${path}`,
         siteName: "Kuyash Integrated Farm",
@@ -53,7 +53,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       },
       twitter: {
         card: "summary_large_image",
-        title: `${title} | Kuyash Projects`,
+        title: `${title} | Kuyash Integrated Farm`,
         description: builtIn.meta.twitterDescription,
       },
     };
@@ -67,7 +67,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: view.title,
     description,
     openGraph: {
-      title: `${view.title} | Kuyash Projects`,
+      title: `${view.title} | Kuyash Integrated Farm`,
       description,
       url: `${SITE_URL}${path}`,
       siteName: "Kuyash Integrated Farm",

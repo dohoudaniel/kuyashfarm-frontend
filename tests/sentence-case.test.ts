@@ -14,7 +14,11 @@ import { describe, expect, it } from "vitest";
  */
 
 const ROOT = process.cwd();
-const FILES = ["app/page.tsx", "app/not-found.tsx", "components/sections/Hero.tsx", "components/home", "components/layout"];
+const FILES = [
+  "app/page.tsx", "app/not-found.tsx", "components/sections/Hero.tsx", "components/home", "components/layout",
+  // Phase 7 step 4 (SP-9): the service and project templates and /projects.
+  "app/services", "app/projects", "components/showcase", "components/projects",
+];
 
 /** Always capitalised: places, the company, products and brands. */
 const PROPER = new Set([

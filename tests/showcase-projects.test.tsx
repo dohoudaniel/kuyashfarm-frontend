@@ -160,7 +160,7 @@ describe("project metadata", () => {
     expect(meta.description).toBeTruthy();
     expect(meta.alternates?.canonical).toBe(`${SITE_URL}/projects/${slug}`);
     const og = meta.openGraph as { title: string; url: string; images: { url: string; width: number; height: number; alt: string }[] };
-    expect(og.title).toBe(`${title} | Kuyash Projects`);
+    expect(og.title).toBe(`${title} | Kuyash Integrated Farm`);
     expect(og.url).toBe(`${SITE_URL}/projects/${slug}`);
     expect(og.images[0]).toMatchObject({ width: 1200, height: 630 });
     expect(og.images[0]!.url).toMatch(/^\/images\/stock\//);
