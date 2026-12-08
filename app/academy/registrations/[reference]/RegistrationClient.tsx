@@ -230,7 +230,7 @@ export default function RegistrationClient({ reference }: { reference: string })
                     aria-invalid={!!emailError}
                     aria-describedby={emailError ? "booking-email-error" : undefined}
                     className={`w-full rounded-lg border px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/30 ${
-                      emailError ? "border-red-400" : "border-gray-200"
+                      emailError ? "border-red-400" : "border-control"
                     }`}
                   />
                   {emailError && (

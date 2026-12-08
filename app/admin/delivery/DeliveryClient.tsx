@@ -152,7 +152,7 @@ export default function DeliveryClient() {
                   id="run-driver"
                   value={newRun.driver}
                   onChange={(event) => setNewRun({ ...newRun, driver: event.target.value })}
-                  className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm"
+                  className="rounded-lg border border-control bg-white px-3 py-2 text-sm"
                 >
                   <option value="">Choose a driver</option>
                   {drivers
@@ -176,7 +176,7 @@ export default function DeliveryClient() {
                   onChange={(event) =>
                     setNewRun({ ...newRun, scheduled_for: event.target.value })
                   }
-                  className="rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                  className="rounded-lg border border-control px-3 py-2 text-sm"
                 />
               </div>
               <button

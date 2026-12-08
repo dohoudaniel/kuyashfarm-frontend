@@ -606,7 +606,7 @@ export default function LivestockPage() {
                         <div className="flex flex-wrap gap-1.5">
                           {breed.specs.slice(0, 2).map((spec, j) => (
                             <div key={j} className="bg-white/10 border border-white/10 rounded-lg px-2.5 py-1.5">
-                              <p className="text-caption text-muted">{spec.label}: <span className="text-white font-semibold">{spec.value}</span></p>
+                              <p className="text-caption text-on-dark-label">{spec.label}: <span className="text-white font-semibold">{spec.value}</span></p>
                             </div>
                           ))}
                         </div>
@@ -941,7 +941,7 @@ export default function LivestockPage() {
                     style={{ fontSize: "clamp(2.4rem, 4.5vw, 3.8rem)" }}
                   >
                     Premium Livestock.<br />
-                    <span className="text-muted">Direct From Nasarawa.</span>
+                    <span className="text-on-dark-label">Direct From Nasarawa.</span>
                   </h2>
                   <p className="font-sans text-white/70 text-sm leading-relaxed mb-10 max-w-lg mx-auto">
                     Whether you are a household buyer, a butchery sourcing weekly supply, or a food processor looking for consistent bulk volumes — our team is ready to discuss your needs. Farm-to-table delivery across our service areas.

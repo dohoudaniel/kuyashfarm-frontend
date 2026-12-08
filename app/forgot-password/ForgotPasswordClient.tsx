@@ -108,7 +108,7 @@ export default function ForgotPasswordClient() {
                     className={`w-full rounded-lg border px-4 py-3 focus:ring-1 ${
                       emailError
                         ? "border-red-500 focus:border-red-500 focus:ring-red-500"
-                        : "border-gray-300 focus:border-primary focus:ring-primary"
+                        : "border-control focus:border-primary focus:ring-primary"
                     }`}
                   />
                   {emailError && (

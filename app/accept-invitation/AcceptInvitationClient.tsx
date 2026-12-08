@@ -180,7 +180,7 @@ export default function AcceptInvitationClient() {
                     className={`w-full rounded-lg border px-4 py-3 focus:ring-1 ${
                       fieldErrors.full_name
                         ? "border-red-500 focus:border-red-500 focus:ring-red-500"
-                        : "border-gray-300 focus:border-primary focus:ring-primary"
+                        : "border-control focus:border-primary focus:ring-primary"
                     }`}
                   />
                   {fieldErrors.full_name && (
@@ -217,7 +217,7 @@ export default function AcceptInvitationClient() {
                       className={`w-full rounded-lg border py-3 pl-4 pr-11 focus:ring-1 ${
                         fieldErrors.password
                           ? "border-red-500 focus:border-red-500 focus:ring-red-500"
-                          : "border-gray-300 focus:border-primary focus:ring-primary"
+                          : "border-control focus:border-primary focus:ring-primary"
                       }`}
                     />
                     <PasswordToggle
@@ -261,7 +261,7 @@ export default function AcceptInvitationClient() {
                       className={`w-full rounded-lg border py-3 pl-4 pr-11 focus:ring-1 ${
                         fieldErrors.confirm
                           ? "border-red-500 focus:border-red-500 focus:ring-red-500"
-                          : "border-gray-300 focus:border-primary focus:ring-primary"
+                          : "border-control focus:border-primary focus:ring-primary"
                       }`}
                     />
                     <PasswordToggle

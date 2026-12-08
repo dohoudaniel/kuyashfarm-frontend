@@ -235,7 +235,7 @@ export function TwoFactorSection({
               inputMode="numeric"
               autoComplete="one-time-code"
               placeholder="123456"
-              className="w-full max-w-[12rem] rounded-lg border border-gray-300 px-4 py-2.5 text-center tracking-[0.3em] focus:border-transparent focus:ring-2 focus:ring-green-500"
+              className="w-full max-w-[12rem] rounded-lg border border-control px-4 py-2.5 text-center tracking-[0.3em] focus:border-transparent focus:ring-2 focus:ring-green-500"
             />
             <div className="flex gap-2">
               <button
@@ -279,7 +279,7 @@ export function TwoFactorSection({
                   onChange={(event) => setPassword(event.target.value)}
                   required
                   autoComplete="current-password"
-                  className="w-full rounded-lg border border-gray-300 py-2.5 pl-4 pr-11 focus:border-transparent focus:ring-2 focus:ring-green-500"
+                  className="w-full rounded-lg border border-control py-2.5 pl-4 pr-11 focus:border-transparent focus:ring-2 focus:ring-green-500"
                 />
                 <PasswordToggle
                   visible={pwVisible}

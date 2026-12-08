@@ -184,7 +184,7 @@ export function ProductDetailClient({ initialProduct, categorySlug }: Props) {
                       ),
                     )
                   }
-                  className="w-28 rounded-lg border border-gray-300 px-3 py-2 focus:border-green-600 focus:outline-none"
+                  className="w-28 rounded-lg border border-control px-3 py-2 focus:border-green-600 focus:outline-none"
                 />
               </label>
 

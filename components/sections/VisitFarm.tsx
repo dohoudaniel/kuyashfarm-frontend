@@ -43,7 +43,7 @@ export function VisitFarm() {
             style={{ fontSize: "clamp(2rem, 4vw, 3.5rem)" }}
           >
             Come See What<br />We Are Growing.
-            <span className="inline-block ml-2 text-muted">
+            <span className="inline-block ml-2 text-on-dark-label">
               <BrandLeaf className="inline w-7 h-7" strokeWidth={1.5} />
             </span>
           </motion.h2>

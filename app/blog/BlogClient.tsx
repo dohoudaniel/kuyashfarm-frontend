@@ -326,7 +326,7 @@ export function BlogClient({
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder="Search articles, e.g. tomato blight, dry season, poultry feed"
-              className="w-full pl-11 pr-4 py-4 bg-white/10 border border-white/15 backdrop-blur-md text-white placeholder:text-white/35 rounded-xl text-sm font-sans outline-none focus:border-accent focus:bg-white/15 transition-all duration-200"
+              className="w-full pl-11 pr-4 py-4 bg-white/10 border border-control-on-dark backdrop-blur-md text-white placeholder:text-white/35 rounded-xl text-sm font-sans outline-none focus:border-accent focus:bg-white/15 transition-all duration-200"
             />
           </motion.div>
         </div>
@@ -530,7 +530,7 @@ export function BlogClient({
                       required
                       aria-label="Email address"
                       aria-invalid={subscribeError ? true : undefined}
-                      className="w-full bg-white/10 border border-white/15 text-white placeholder:text-white/60 rounded-xl px-4 py-3 text-sm font-sans outline-none focus:border-accent transition-all"
+                      className="w-full bg-white/10 border border-control-on-dark text-white placeholder:text-white/60 rounded-xl px-4 py-3 text-sm font-sans outline-none focus:border-accent transition-all"
                     />
                     {subscribeError && (
                       <p role="alert" className="text-xs font-sans text-red-300">{subscribeError}</p>

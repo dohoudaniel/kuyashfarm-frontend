@@ -81,7 +81,7 @@ export default function ApplicationsClient() {
             value={status}
             onChange={(event) => setStatus(event.target.value)}
             aria-label="Filter by status"
-            className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm"
+            className="rounded-lg border border-control bg-white px-3 py-2 text-sm"
           >
             <option value="">All statuses</option>
             {STATUSES.map((value) => (

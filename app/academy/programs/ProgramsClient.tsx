@@ -169,7 +169,7 @@ function SelectFilter({ label, options, value, onChange }: {
         aria-label={label}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="appearance-none text-xs font-medium border border-gray-200 text-gray-700 bg-white pl-3 pr-8 py-2 rounded-lg focus:outline-none focus:border-primary hover:border-gray-300 transition-colors cursor-pointer"
+        className="appearance-none text-xs font-medium border border-control text-gray-700 bg-white pl-3 pr-8 py-2 rounded-lg focus:outline-none focus:border-primary hover:border-primary transition-colors cursor-pointer"
       >
         {options.map((o) => <option key={o} value={o}>{o}</option>)}
       </select>
@@ -267,7 +267,7 @@ export function ProgramsClient({ programs: apiPrograms }: { programs: Program[] 
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search programs, e.g. poultry, fish, soil"
                   aria-label="Search programs"
-                  className="w-full bg-cream border border-gray-200 rounded-xl pl-11 pr-12 py-3.5 text-sm font-sans text-ink placeholder:text-gray-500 focus:outline-none focus:border-primary focus:bg-white transition-all duration-200"
+                  className="w-full bg-cream border border-control rounded-xl pl-11 pr-12 py-3.5 text-sm font-sans text-ink placeholder:text-gray-500 focus:outline-none focus:border-primary focus:bg-white transition-all duration-200"
                 />
                 {query && (
                   <button onClick={() => setQuery("")} aria-label="Clear search" className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-600">

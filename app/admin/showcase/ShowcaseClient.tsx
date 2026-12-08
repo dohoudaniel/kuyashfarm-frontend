@@ -231,7 +231,7 @@ export default function ShowcaseClient() {
                 id="showcase-new"
                 value={newSlug}
                 onChange={(e) => setNewSlug(e.target.value)}
-                className="rounded-lg border border-gray-300 px-3 py-2.5 text-sm"
+                className="rounded-lg border border-control px-3 py-2.5 text-sm"
               >
                 <option value="">Choose a page…</option>
                 {available.map((page) => (

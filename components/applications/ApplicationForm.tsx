@@ -318,7 +318,7 @@ export function ApplicationForm({ applicationType, title, intro }: Props) {
 
   const fieldClass = (name: string) =>
     `w-full rounded-lg border px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/30 ${
-      errors[name] ? "border-red-400" : "border-gray-200"
+      errors[name] ? "border-red-400" : "border-control"
     }`;
 
   const FieldErrors = ({ name }: { name: string }) => (

@@ -136,7 +136,7 @@ export function AcademyNewsletter() {
                     aria-invalid={!!error}
                     aria-describedby={error ? "newsletter-error" : undefined}
                     className={`flex-1 bg-white/[0.06] border text-white placeholder:text-white/60 rounded-xl px-5 py-4 text-sm font-sans outline-none focus:bg-white/[0.09] transition-all duration-200 ${
-                      error ? "border-red-400/70" : "border-white/15 focus:border-primary"
+                      error ? "border-red-400/70" : "border-control-on-dark focus:border-primary"
                     }`}
                   />
                   <button

@@ -118,7 +118,7 @@ export default function StaffClient() {
                 onChange={(event) => setEmail(event.target.value)}
                 required
                 placeholder="e.g. adaeze@kuyashfarm.com"
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-green-500"
+                className="w-full rounded-lg border border-control px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-green-500"
               />
             </div>
             <div>
@@ -129,7 +129,7 @@ export default function StaffClient() {
                 id="invite-role"
                 value={role}
                 onChange={(event) => setRole(event.target.value as "STAFF" | "ADMIN")}
-                className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm"
+                className="rounded-lg border border-control bg-white px-3 py-2 text-sm"
               >
                 <option value="STAFF">Staff</option>
                 <option value="ADMIN">Administrator</option>

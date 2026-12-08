@@ -446,7 +446,7 @@ export default function FishFarmingPage() {
                     <motion.div key={activeSpecies}
                       initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
                       transition={{ duration: 0.35, ease: EASE }}>
-                      <p className="text-caption italic text-muted mb-3 tracking-wide">
+                      <p className="text-caption italic text-on-dark-label mb-3 tracking-wide">
                         {SPECIES[activeSpecies].scientific}
                       </p>
                       <p className="font-sans text-sm text-white/65 leading-[1.9] mb-8 max-w-lg">

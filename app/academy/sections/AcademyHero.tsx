@@ -141,7 +141,7 @@ export function AcademyHero() {
           >
             <div className="flex items-center gap-2 mb-1">
               <span className="w-2 h-2 rounded-full bg-muted animate-pulse" />
-              <span className="text-muted text-xs font-medium">Open enrolment</span>
+              <span className="text-on-dark-label text-xs font-medium">Open enrolment</span>
             </div>
             <p className="text-white font-semibold text-sm">Next cohort: 2026</p>
           </motion.div>

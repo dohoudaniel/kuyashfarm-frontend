@@ -24,7 +24,7 @@ function MobileLink({
       onClick={onClick}
       className={cn(
         "flex items-center gap-2.5 px-2 py-2.5 text-sm font-medium transition-colors",
-        accent ? "text-muted" : "text-white/75 hover:text-white"
+        accent ? "text-on-dark-label" : "text-white/75 hover:text-white"
       )}
     >
       <Icon className="w-4 h-4 shrink-0" />

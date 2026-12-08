@@ -217,7 +217,7 @@ export default function ProductImagesClient() {
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search: Tomatoes or DRY-013"
-            className="mb-3 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-green-500"
+            className="mb-3 w-full rounded-lg border border-control px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-green-500"
           />
 
           {loading ? (

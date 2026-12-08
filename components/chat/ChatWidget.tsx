@@ -252,7 +252,7 @@ export function ChatWidget() {
                 onChange={(e) => setInputMessage(e.target.value)}
                 onKeyPress={handleKeyPress}
                 placeholder="Ask us anything, e.g. Do you deliver to Enugu?"
-                className="flex-1 px-4 py-2 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-sm"
+                className="flex-1 px-4 py-2 border border-control rounded-full focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-sm"
               />
               <button
                 onClick={handleSendMessage}

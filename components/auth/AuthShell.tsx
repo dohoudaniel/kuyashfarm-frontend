@@ -206,7 +206,7 @@ export function AuthField({
           } ${isPassword ? "pr-11" : "pr-4"} ${
             error
               ? "border-red-400 focus:ring-red-500"
-              : "border-edge hover:border-accent focus:ring-primary"
+              : "border-control hover:border-accent focus:ring-primary"
           }`}
         />
         {isPassword && (

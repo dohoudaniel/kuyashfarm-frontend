@@ -430,7 +430,7 @@ export default function AnalyticsClient() {
               {top_products.map((row, index) => (
                 <li key={row.sku} className="flex items-baseline justify-between gap-3 text-sm">
                   <span className="truncate text-gray-700">
-                    <span className="mr-2 text-xs text-gray-400">{index + 1}</span>
+                    <span className="mr-2 text-xs text-body">{index + 1}</span>
                     {row.name}
                   </span>
                   <span className="shrink-0 font-medium text-ink">

@@ -106,7 +106,7 @@ export function RefundDialog({ order, onDone, onCancel }: Props) {
             onChange={(event) => setAmount(event.target.value)}
             placeholder="e.g. 12500.00 — leave blank to refund everything still owed"
             inputMode="decimal"
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-green-500"
+            className="w-full rounded-lg border border-control px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-green-500"
           />
         </div>
 
@@ -122,7 +122,7 @@ export function RefundDialog({ order, onDone, onCancel }: Props) {
             maxLength={500}
             required
             placeholder="e.g. Two crates arrived damaged — customer sent photos."
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-green-500"
+            className="w-full rounded-lg border border-control px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-green-500"
           />
         </div>
 

@@ -177,7 +177,7 @@ export function BusinessDetailsSection() {
             onChange={(e) => setAddress(e.target.value)}
             required
             rows={3}
-            className="w-full rounded-xl border border-edge bg-white px-4 py-3 text-sm focus:border-primary focus:outline-none"
+            className="w-full rounded-xl border border-control bg-white px-4 py-3 text-sm focus:border-primary focus:outline-none"
           />
         </div>
         <FormField

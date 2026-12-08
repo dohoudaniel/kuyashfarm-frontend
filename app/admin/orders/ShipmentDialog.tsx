@@ -28,7 +28,7 @@ interface Props {
 }
 
 const FIELD =
-  "w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-green-500";
+  "w-full rounded-lg border border-control px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-green-500";
 
 export function ShipmentDialog({ order, onDone, onCancel }: Props) {
   const [carrier, setCarrier] = useState("");
