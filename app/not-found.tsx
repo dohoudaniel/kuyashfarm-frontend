@@ -1,9 +1,13 @@
 import Link from "next/link";
 import { Leaf } from "lucide-react";
 
+import { NotFoundSignal } from "@/components/layout/NotFoundSignal";
+
 export default function NotFound() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-cream px-4">
+      {/* The header marks no section on a 404 and stays solid (D-28). */}
+      <NotFoundSignal />
       <div className="max-w-lg text-center">
         <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-brand/10">
           <Leaf className="h-7 w-7 text-brand" />

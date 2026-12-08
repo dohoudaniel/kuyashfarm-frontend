@@ -137,7 +137,7 @@ test.describe("signed in", () => {
     await Promise.all([tabA.goto("/shop/vegetables"), tabB.goto("/shop/fruits")]);
 
     for (const tab of [tabA, tabB]) {
-      await expect(tab.getByRole("navigation").first().getByRole("link", { name: "Sign In" })).toHaveCount(0, {
+      await expect(tab.getByRole("navigation").first().getByRole("link", { name: "Sign in" })).toHaveCount(0, {
         timeout: 15_000,
       });
     }
