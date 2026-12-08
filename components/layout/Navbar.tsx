@@ -156,7 +156,9 @@ export function Navbar({ showcase = [] }: { showcase?: ShowcaseSummary[] } = {})
           "fixed top-[var(--api-banner-h,0px)] left-0 right-0 z-40 transition-all duration-500",
           navDark
             ? "bg-dark/95 backdrop-blur-md shadow-[0_1px_0_rgba(255,255,255,0.06)]"
-            : "bg-transparent"
+            : // Transparent over a dark hero, with a scrim of its own so white
+              // text never sits on a pale patch of photo (D-03).
+              "bg-linear-to-b from-dark/60 to-transparent"
         )}
       >
         {/* brand accent line */}

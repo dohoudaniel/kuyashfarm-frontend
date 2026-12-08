@@ -32,7 +32,7 @@ export const SERVICES = [
   {
     id: 1,
     title: "Crop Production",
-    description: "Growing premium-quality crops and fresh vegetables using sustainable farming methods.",
+    description: "Growing crops and fresh vegetables using sustainable farming methods.",
     slug: "crop-vegetable-production",
   },
   {

@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react";
 
 import { STATUS_TONES, StatusPill, statusLabel } from "@/components/ui";
 import type { ApplicationStatus } from "@/lib/api/applications";
+import type { ProjectStatus } from "@/lib/api/showcase";
 import type { OrderStatus, PaymentStatus } from "@/lib/api/types";
 
 /**
@@ -16,6 +17,8 @@ const ORDER = ["PENDING", "CONFIRMED", "PROCESSING", "PACKED", "SHIPPED", "DELIV
 const PAYMENT = ["UNPAID", "AUTHORIZED", "PAID", "PARTIALLY_REFUNDED", "REFUND_PENDING", "REFUNDED", "FAILED"] as const satisfies readonly PaymentStatus[];
 const APPLICATION = ["PENDING", "UNDER_REVIEW", "APPROVED", "REJECTED", "WITHDRAWN"] as const satisfies readonly ApplicationStatus[];
 
+const PROJECT = ["PLANNING", "DESIGN", "BUILDING", "OPEN"] as const satisfies readonly ProjectStatus[];
+
 const TONES = ["neutral", "info", "success", "warning", "danger"];
 
 describe("STATUS_TONES", () => {
@@ -23,6 +26,7 @@ describe("STATUS_TONES", () => {
     ["order", ORDER],
     ["payment", PAYMENT],
     ["application", APPLICATION],
+    ["project", PROJECT],
   ] as const)("maps every %s status to a tone", (kind, statuses) => {
     const map = STATUS_TONES[kind] as Record<string, string>;
     expect(Object.keys(map).sort()).toEqual([...statuses].sort());
@@ -36,6 +40,15 @@ describe("STATUS_TONES", () => {
     expect(STATUS_TONES.payment.FAILED).toBe("danger");
     expect(STATUS_TONES.application.APPROVED).toBe("success");
     expect(STATUS_TONES.application.REJECTED).toBe("danger");
+  });
+
+  it("gives a project's stages their own tones, and only an open one success (SP-8)", () => {
+    expect(STATUS_TONES.project).toEqual({ PLANNING: "neutral", DESIGN: "info", BUILDING: "warning", OPEN: "success" });
+  });
+
+  it("labels a project status for people", () => {
+    render(<StatusPill kind="project" status="BUILDING" />);
+    expect(screen.getByText("Building")).toHaveClass("text-tone-warning");
   });
 });
 

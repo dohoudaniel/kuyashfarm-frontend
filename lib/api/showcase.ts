@@ -13,6 +13,9 @@ import { TAGS } from "@/lib/api/cache-tags";
 export type ShowcaseKind = "SERVICE" | "PROJECT";
 
 /** A row of `GET /showcase/`: enough for menus and lists, no blocks. */
+/** Where a project stands (SP-2). Only OPEN may sell or make customer claims. */
+export type ProjectStatus = "PLANNING" | "DESIGN" | "BUILDING" | "OPEN";
+
 export interface ShowcaseSummary {
   kind: ShowcaseKind;
   slug: string;
@@ -21,6 +24,10 @@ export interface ShowcaseSummary {
   hero_image: string | null;
   show_in_nav: boolean;
   sort_order: number;
+  /** Projects only; "" when unset (and always on a service). */
+  project_status: ProjectStatus | "";
+  /** Projects only, free text such as "Late 2027"; "" when unset. */
+  project_target: string;
 }
 
 export interface ShowcaseStat {
@@ -43,6 +50,8 @@ export interface ShowcaseFaq {
 
 /** `GET /showcase/<slug>/`. */
 export interface ShowcaseRecord extends ShowcaseSummary {
+  /** Services only (SP-1): its in-stock products fill "What we produce". Null when unset or hidden. */
+  shop_category: { slug: string; name: string } | null;
   hero_video_url: string;
   stats: ShowcaseStat[];
   steps: ShowcaseStep[];

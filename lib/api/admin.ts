@@ -19,7 +19,7 @@
 import { withFile } from "@/lib/photo-upload";
 import { apiClient } from "./client";
 import type { components } from "./schema";
-import type { ShowcaseKind } from "./showcase";
+import type { ProjectStatus, ShowcaseKind } from "./showcase";
 import type { AccountType, Paginated, Product, Role } from "./types";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1516,6 +1516,11 @@ export interface StaffShowcase {
   steps: { title: string; text: string }[];
   items: StaffShowcaseItem[];
   faqs: { question: string; answer: string }[];
+  /** Services only (SP-1): a shop category slug, or null. */
+  shop_category: string | null;
+  /** Projects only (SP-2): "" when unset. */
+  project_status: ProjectStatus | "";
+  project_target: string;
   /** The page's uploaded photographs, for the item picker. */
   images: { id: string; image: string | null }[];
   updated_at: string;
@@ -1536,6 +1541,9 @@ export type ShowcaseInput = Partial<
     | "steps"
     | "items"
     | "faqs"
+    | "shop_category"
+    | "project_status"
+    | "project_target"
   >
 > & { remove_hero_image?: boolean };
 

@@ -192,6 +192,8 @@ for (const viewport of WIDTHS) {
         "/services/palm-oil-production",
         "/services/groundnut-oil-production",
         "/services/paper-crate-manufacturing",
+        // "What we are building" (Phase 7 step 4, SP-6).
+        "/projects",
         "/projects/water-factory",
         "/projects/palm-oil-refinery",
         "/projects/slaughter-house",
@@ -203,6 +205,47 @@ for (const viewport of WIDTHS) {
           await audit(page, path);
         });
       }
+
+      // A mistyped division address lands on the 404, with its hint (SP-10).
+      test("a 404 under /services/ has none", async ({ page }) => {
+        await page.goto("/services/no-such-division");
+        await expect(page.getByText(/listed under what we grow/i)).toBeVisible();
+        await audit(page, "404 under /services/");
+      });
+
+      // A page drawn from a record staff publish under a new address (SP-3):
+      // created through the staff API, audited, then deleted.
+      test("a service page from a record with a new address has none", async ({ page, request }) => {
+        const signedIn = await request.post(`${API}/auth/login/`, {
+          data: { email: "e2e-admin@kuyashfarms.test", password: "AnE2eP4ssword!" },
+        });
+        expect(signedIn.status(), await signedIn.text()).toBe(200);
+        const asAdmin = { Authorization: `Bearer ${(await signedIn.json()).data.access_token}` };
+        const slug = `e2e-axe-${viewport.width}-${Date.now()}`;
+        const created = await request.post(`${API}/staff/showcase/`, {
+          headers: asAdmin,
+          data: {
+            kind: "SERVICE",
+            slug,
+            title: "Honey",
+            summary: "Honey from our own hives, collected by hand.",
+            is_published: true,
+            steps: [{ title: "Keep the hives", text: "We keep the hives at the edge of the farm." }],
+            faqs: [{ question: "Is it raw?", answer: "Yes, it is not heated." }],
+          },
+        });
+        expect(created.status(), await created.text()).toBe(201);
+        try {
+          await page.goto(`/services/${slug}`);
+          await expect(page.getByRole("heading", { level: 1, name: "Honey" })).toBeVisible();
+          await audit(page, "service from a new record");
+        } finally {
+          // Node's fetch: Playwright's client fails to parse the dev server's
+          // empty 204 reply, though the delete succeeds.
+          const removed = await fetch(`${API}/staff/showcase/${slug}/`, { method: "DELETE", headers: asAdmin });
+          expect(removed.status).toBe(204);
+        }
+      });
 
       test("a class page has none", async ({ page }) => {
         const slug = await first("/academy/classes/", (d) => (d as { slug: string }[])[0]?.slug);

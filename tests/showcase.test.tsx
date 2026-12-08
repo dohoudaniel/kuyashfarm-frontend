@@ -32,8 +32,14 @@ vi.mock("framer-motion", () => ({
   ),
 }));
 
-const { ShowcaseProvider } = await import("@/components/showcase/ShowcaseContext");
-const PoultryPage = (await import("@/app/services/poultry/page")).default;
+const { ServiceTemplate } = await import("@/components/showcase/service/ServiceTemplate");
+const { serviceView } = await import("@/components/showcase/service/view");
+const { builtInService } = await import("@/lib/data/services-builtin");
+
+/** The poultry page as the service template draws it (SP-4), with no shop category to list. */
+function PoultryPage({ record }: { record: ShowcaseRecord | null }) {
+  return <ServiceTemplate view={serviceView("poultry", record, builtInService("poultry"), null)} products={[]} />;
+}
 const { serviceCards } = await import("@/components/home/WhatWeGrow");
 
 function summary(overrides: Partial<ShowcaseSummary>): ShowcaseSummary {
@@ -45,12 +51,15 @@ function summary(overrides: Partial<ShowcaseSummary>): ShowcaseSummary {
     hero_image: null,
     show_in_nav: true,
     sort_order: 0,
+    project_status: "",
+    project_target: "",
     ...overrides,
   };
 }
 
 const RECORD: ShowcaseRecord = {
   ...summary({ title: "Birds raised by us", summary: "A record summary." }),
+  shop_category: null,
   hero_video_url: "",
   stats: [{ label: "Hens on lay", value: "9,999" }],
   steps: [{ title: "Record step one", text: "Step text." }],
@@ -146,24 +155,18 @@ describe("the menu, footer and home lists", () => {
 });
 
 describe("a service page", () => {
+  // Rewritten for the one service template (SP-4); it checks what the
+  // poultry page's own test did.
   it("shows its built-in content with no record", () => {
-    render(
-      <ShowcaseProvider record={null}>
-        <PoultryPage />
-      </ShowcaseProvider>,
-    );
+    render(<PoultryPage record={null} />);
 
-    expect(screen.getByText(/raised right/i)).toBeInTheDocument();
-    expect(screen.getByText("Day-Old Chick Sourcing")).toBeInTheDocument();
-    expect(screen.getByText("Broiler Chicken")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Poultry");
+    expect(screen.getByText("Start with healthy chicks")).toBeInTheDocument();
+    expect(screen.getByText("Broiler chicken")).toBeInTheDocument();
   });
 
   it("shows the record's hero, stats, steps, items and FAQs when one is published", () => {
-    render(
-      <ShowcaseProvider record={RECORD}>
-        <PoultryPage />
-      </ShowcaseProvider>,
-    );
+    render(<PoultryPage record={RECORD} />);
 
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Birds raised by us");
     expect(screen.getByText("A record summary.")).toBeInTheDocument();
@@ -171,17 +174,13 @@ describe("a service page", () => {
     expect(screen.getByText("Record step one")).toBeInTheDocument();
     expect(screen.getByText("Record eggs")).toBeInTheDocument();
     expect(screen.getByText("A record question?")).toBeInTheDocument();
-    expect(screen.queryByText("Day-Old Chick Sourcing")).not.toBeInTheDocument();
-    expect(screen.queryByText("Broiler Chicken")).not.toBeInTheDocument();
+    expect(screen.queryByText("Start with healthy chicks")).not.toBeInTheDocument();
+    expect(screen.queryByText("Broiler chicken")).not.toBeInTheDocument();
   });
 
   it("keeps a built-in section the record leaves empty", () => {
-    render(
-      <ShowcaseProvider record={{ ...RECORD, steps: [] }}>
-        <PoultryPage />
-      </ShowcaseProvider>,
-    );
+    render(<PoultryPage record={{ ...RECORD, steps: [] }} />);
 
-    expect(screen.getByText("Day-Old Chick Sourcing")).toBeInTheDocument();
+    expect(screen.getByText("Start with healthy chicks")).toBeInTheDocument();
   });
 });

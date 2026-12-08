@@ -7,6 +7,7 @@
  */
 
 import type { ApplicationStatus } from "@/lib/api/applications";
+import type { ProjectStatus } from "@/lib/api/showcase";
 import type { OrderStatus, PaymentStatus } from "@/lib/api/types";
 
 import type { Tone } from "./tones";
@@ -38,6 +39,14 @@ export const STATUS_TONES = {
     REJECTED: "danger",
     WITHDRAWN: "neutral",
   } satisfies Record<ApplicationStatus, Tone>,
+  // Where a project stands (SP-8). Only an open one is a success; building is
+  // the stage most likely to slip, so it reads as a caution.
+  project: {
+    PLANNING: "neutral",
+    DESIGN: "info",
+    BUILDING: "warning",
+    OPEN: "success",
+  } satisfies Record<ProjectStatus, Tone>,
 } as const;
 
 export type StatusKind = keyof typeof STATUS_TONES;
@@ -46,6 +55,7 @@ export interface StatusByKind {
   order: OrderStatus;
   payment: PaymentStatus;
   application: ApplicationStatus;
+  project: ProjectStatus;
 }
 
 /** The tone for a status; neutral for one the map does not know yet. */

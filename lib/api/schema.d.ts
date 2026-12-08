@@ -3978,6 +3978,8 @@ export interface components {
             /** Bank */
             bank_name: string;
         };
+        /** @enum {unknown} */
+        BlankEnum: "";
         BlogCategory: {
             count: number;
             label: string;
@@ -5327,7 +5329,20 @@ export interface components {
             is_published?: boolean;
             items?: unknown;
             kind?: components["schemas"]["KindEnum"];
+            /**
+             * @description Projects only: planning, design, building or open.
+             *
+             *     * `PLANNING` - Planning
+             *     * `DESIGN` - Design
+             *     * `BUILDING` - Building
+             *     * `OPEN` - Open
+             */
+            project_status?: components["schemas"]["ProjectStatusEnum"] | components["schemas"]["BlankEnum"];
+            /** @description Projects only, free text, e.g. "Late 2027". Empty: no target shown. */
+            project_target?: string;
             remove_hero_image?: boolean;
+            /** @description Services only: the category whose in-stock products the page shows. */
+            shop_category?: string | null;
             /** In the menu */
             show_in_nav?: boolean;
             /** @description The page's address, e.g. poultry for /services/poultry. Fixed once created. */
@@ -5651,6 +5666,14 @@ export interface components {
             slug: string;
             title: string;
         };
+        /**
+         * @description * `PLANNING` - Planning
+         *     * `DESIGN` - Design
+         *     * `BUILDING` - Building
+         *     * `OPEN` - Open
+         * @enum {string}
+         */
+        ProjectStatusEnum: "PLANNING" | "DESIGN" | "BUILDING" | "OPEN";
         /** @description A whole page. Items carry an `image` URL, never the internal id. */
         PublicShowcase: {
             faqs?: unknown;
@@ -5661,6 +5684,18 @@ export interface components {
                 [key: string]: unknown;
             }[];
             kind: components["schemas"]["KindEnum"];
+            /**
+             * @description Projects only: planning, design, building or open.
+             *
+             *     * `PLANNING` - Planning
+             *     * `DESIGN` - Design
+             *     * `BUILDING` - Building
+             *     * `OPEN` - Open
+             */
+            project_status?: components["schemas"]["ProjectStatusEnum"] | components["schemas"]["BlankEnum"];
+            /** @description Projects only, free text, e.g. "Late 2027". Empty: no target shown. */
+            project_target?: string;
+            readonly shop_category: components["schemas"]["ShowcaseShopCategory"] | null;
             /** In the menu */
             show_in_nav?: boolean;
             /** @description The page's address, e.g. poultry for /services/poultry. Fixed once created. */
@@ -5677,6 +5712,17 @@ export interface components {
         PublicShowcaseList: {
             readonly hero_image: string | null;
             kind: components["schemas"]["KindEnum"];
+            /**
+             * @description Projects only: planning, design, building or open.
+             *
+             *     * `PLANNING` - Planning
+             *     * `DESIGN` - Design
+             *     * `BUILDING` - Building
+             *     * `OPEN` - Open
+             */
+            project_status?: components["schemas"]["ProjectStatusEnum"] | components["schemas"]["BlankEnum"];
+            /** @description Projects only, free text, e.g. "Late 2027". Empty: no target shown. */
+            project_target?: string;
             /** In the menu */
             show_in_nav?: boolean;
             /** @description The page's address, e.g. poultry for /services/poultry. Fixed once created. */
@@ -5967,6 +6013,10 @@ export interface components {
         ShowcaseImageRequest: {
             /** Format: binary */
             image: string;
+        };
+        ShowcaseShopCategory: {
+            name: string;
+            slug: string;
         };
         /** @description The library, for staff: where each photograph is used, so a delete is predictable. */
         SitePhoto: {
@@ -6714,6 +6764,19 @@ export interface components {
             is_published?: boolean;
             items?: unknown;
             kind: components["schemas"]["KindEnum"];
+            /**
+             * @description Projects only: planning, design, building or open.
+             *
+             *     * `PLANNING` - Planning
+             *     * `DESIGN` - Design
+             *     * `BUILDING` - Building
+             *     * `OPEN` - Open
+             */
+            project_status?: components["schemas"]["ProjectStatusEnum"] | components["schemas"]["BlankEnum"];
+            /** @description Projects only, free text, e.g. "Late 2027". Empty: no target shown. */
+            project_target?: string;
+            /** @description Services only: the category whose in-stock products the page shows. */
+            shop_category?: string | null;
             /** In the menu */
             show_in_nav?: boolean;
             /** @description The page's address, e.g. poultry for /services/poultry. Fixed once created. */
@@ -6743,7 +6806,20 @@ export interface components {
             is_published?: boolean;
             items?: unknown;
             kind: components["schemas"]["KindEnum"];
+            /**
+             * @description Projects only: planning, design, building or open.
+             *
+             *     * `PLANNING` - Planning
+             *     * `DESIGN` - Design
+             *     * `BUILDING` - Building
+             *     * `OPEN` - Open
+             */
+            project_status?: components["schemas"]["ProjectStatusEnum"] | components["schemas"]["BlankEnum"];
+            /** @description Projects only, free text, e.g. "Late 2027". Empty: no target shown. */
+            project_target?: string;
             remove_hero_image?: boolean;
+            /** @description Services only: the category whose in-stock products the page shows. */
+            shop_category?: string | null;
             /** In the menu */
             show_in_nav?: boolean;
             /** @description The page's address, e.g. poultry for /services/poultry. Fixed once created. */

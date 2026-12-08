@@ -3,6 +3,8 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { BUILT_IN_SERVICES } from "@/lib/showcase";
+
 /**
  * Every service and project page has its own title and description (launch
  * checklist E: "page titles and descriptions set").
@@ -17,7 +19,11 @@ const ROOT = join(__dirname, "..", "app");
 
 function routes(section: string): string[] {
   return readdirSync(join(ROOT, section), { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && existsSync(join(ROOT, section, entry.name, "page.tsx")))
+    // A dynamic route ([slug]) builds its metadata per slug; its titles and
+    // descriptions are pinned per slug in tests/showcase-projects.test.tsx and
+    // tests/service-route.test.tsx.
+    .filter((entry) => entry.isDirectory() && !entry.name.startsWith("["))
+    .filter((entry) => existsSync(join(ROOT, section, entry.name, "page.tsx")))
     .map((entry) => `${section}/${entry.name}`);
 }
 
@@ -41,6 +47,20 @@ async function metadataOf(route: string) {
   }
   return undefined;
 }
+
+/** The service pages are one route since Phase 7 step 4 (SP-3): each built-in slug, by its params. */
+async function serviceMetadata(slug: string): Promise<Meta> {
+  const { generateMetadata } = await import("@/app/services/[slug]/page");
+  return generateMetadata({ params: Promise.resolve({ slug }) });
+}
+
+describe.each(BUILT_IN_SERVICES.map((s) => s.href.slice(1)))("/%s", (route) => {
+  it("sets its own title and description", async () => {
+    const metadata = await serviceMetadata(route.split("/").pop()!);
+    expect(metadata?.title, `${route} title`).toBeTruthy();
+    expect(metadata?.description, `${route} description`).toBeTruthy();
+  });
+});
 
 describe.each([...routes("services"), ...routes("projects")])("/%s", (route) => {
   it("sets its own title and description", async () => {

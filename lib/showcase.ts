@@ -3,10 +3,10 @@
  *
  * The owner's rule (7 December 2026): a published record replaces the parts
  * of a page that fit its shapes (the hero's title, summary and image, and
- * whichever of stats, steps, items and FAQs the page has). Everything else on
- * the page (galleries, contact cards, tables, the palm-oil wheel, icon strips)
- * stays built-in. A block the record leaves empty keeps the built-in section,
- * so staff can fill a page in one section at a time.
+ * whichever of stats, steps, items and FAQs the page has). A block the record
+ * leaves empty keeps the built-in section, so staff can fill a page in one
+ * section at a time. Service pages are one template since Phase 7 step 4
+ * (`components/showcase/service/`), which shows only a record's stats.
  *
  * Lists (the header's "Our Work" menu, the footer, the home page) are the
  * built-in lists with published records merged in (owner, 7 December 2026,
@@ -20,7 +20,6 @@ import type {
   ShowcaseItem,
   ShowcaseKind,
   ShowcaseRecord,
-  ShowcaseStat,
   ShowcaseStep,
   ShowcaseSummary,
 } from "@/lib/api/showcase";
@@ -132,6 +131,14 @@ export function footerServiceLinks(records: ShowcaseSummary[]): ShowcaseLink[] {
 }
 
 /**
+ * Every service page's address (SP-3, the sitemap): the built-in pages plus
+ * each published service record, a new slug included, once each.
+ */
+export function serviceHrefs(records: ShowcaseSummary[]): string[] {
+  return footerServiceLinks(records).map((link) => link.href);
+}
+
+/**
  * A block from the record when it has entries, else the built-in section.
  * `map` turns a record entry into the shape the page's markup already uses.
  */
@@ -147,8 +154,7 @@ export function fromRecord<B>(
 }
 
 // Typed wrappers, so each page's mapping is checked against the block shape.
-export const recordStats = <B,>(r: ShowcaseRecord | null, b: B[], m: (s: ShowcaseStat, i: number) => B) =>
-  fromRecord(r, "stats", b, m as (e: never, i: number) => B);
+// No `recordStats`: stats come only from the record, never built in (SP-4).
 export const recordSteps = <B,>(r: ShowcaseRecord | null, b: B[], m: (s: ShowcaseStep, i: number) => B) =>
   fromRecord(r, "steps", b, m as (e: never, i: number) => B);
 export const recordItems = <B,>(r: ShowcaseRecord | null, b: B[], m: (s: ShowcaseItem, i: number) => B) =>
