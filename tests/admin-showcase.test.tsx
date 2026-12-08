@@ -5,6 +5,7 @@ import { readdirSync } from "node:fs";
 import path from "node:path";
 
 import { ApiError } from "@/lib/api/client";
+import { BUILT_IN_SERVICE_PAGES } from "@/lib/data/services-builtin";
 import type { StaffShowcase } from "@/lib/api/admin";
 
 /**
@@ -126,7 +127,9 @@ describe("the catalogue of pages", () => {
         .map((page) => page.slug)
         .sort();
 
-    expect(slugs("SERVICE")).toEqual(folders("services"));
+    // Services are one route since Phase 7 step 4 (SP-3): its built-in pages.
+    expect(folders("services")).toEqual(["[slug]"]);
+    expect(slugs("SERVICE")).toEqual(BUILT_IN_SERVICE_PAGES.map((page) => page.slug).sort());
     expect(slugs("PROJECT")).toEqual(folders("projects"));
   });
 

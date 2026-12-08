@@ -97,7 +97,7 @@ describe("static pages", () => {
   const routes = staticRoutes();
 
   it("finds the pages", () => {
-    expect(routes).toEqual(expect.arrayContaining(["/", "/about", "/blog", "/services/poultry"]));
+    expect(routes).toEqual(expect.arrayContaining(["/", "/about", "/blog", "/contact"]));
   });
 
   it.each(routes)("%s declares its canonical, unless noindex", { timeout: 60_000 }, async (route) => {
@@ -109,6 +109,13 @@ describe("static pages", () => {
 
 describe("dynamic pages", () => {
   beforeEach(() => vi.clearAllMocks());
+
+  // The seven service pages are one route since Phase 7 step 4 (SP-3).
+  it.each(["poultry", "livestock", "groundnut-oil-production"])("/services/%s", async (slug) => {
+    const { generateMetadata } = await import("@/app/services/[slug]/page");
+    const metadata = await generateMetadata({ params: Promise.resolve({ slug }) });
+    expect(metadata.alternates?.canonical).toBe(`${SITE}/services/${slug}`);
+  });
 
   it("/shop/[category]", async () => {
     fetchCategoryPublic.mockResolvedValue({ slug: "fruits", name: "Fruits", description: "", image: null });

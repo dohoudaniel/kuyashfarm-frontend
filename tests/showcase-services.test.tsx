@@ -1,34 +1,20 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
-import type { ComponentType } from "react";
 
+import { ServiceTemplate } from "@/components/showcase/service/ServiceTemplate";
+import { serviceView } from "@/components/showcase/service/view";
 import type { ShowcaseRecord } from "@/lib/api/showcase";
+import { BUILT_IN_SERVICE_PAGES } from "@/lib/data/services-builtin";
 
 /**
- * The six other service pages read their published record (Phase 6, CMS-7),
- * as poultry does (tests/showcase.test.tsx): the record replaces the hero's
- * words and picture and whichever of stats, steps and items the page has;
- * the rest stays built-in, and so does the whole page with no record.
+ * Every service page reads its published record (Phase 6, CMS-7), now
+ * through the one template (Phase 7 step 4, SP-3/SP-4). Rewritten from the
+ * seven per-page tests when the page files went; it still checks what they
+ * did, for each of the seven divisions: with no record the built-in content
+ * shows, and a record replaces the hero's words and the steps and items it
+ * fills, field by field. Stats are the record's only (spec 12), so the
+ * built-in stat each page used to show is gone rather than replaced.
  */
-
-const motionTags = new Map<string, (props: Record<string, unknown>) => unknown>();
-vi.mock("framer-motion", () => ({
-  AnimatePresence: ({ children }: { children: unknown }) => children,
-  useInView: () => false,
-  motion: new Proxy(
-    {},
-    {
-      get: (_target, tag: string) => {
-        if (!motionTags.has(tag)) {
-          motionTags.set(tag, (props: Record<string, unknown>) => props.children);
-        }
-        return motionTags.get(tag);
-      },
-    },
-  ),
-}));
-
-const { ShowcaseProvider } = await import("@/components/showcase/ShowcaseContext");
 
 const RECORD: ShowcaseRecord = {
   kind: "SERVICE",
@@ -49,103 +35,42 @@ const RECORD: ShowcaseRecord = {
   updated_at: "2026-12-07T10:00:00Z",
 };
 
-interface PageCase {
-  name: string;
-  load: () => Promise<{ default: ComponentType }>;
-  /** Built-in text a record does not touch, shown with no record. */
-  builtIn: string;
-  /** Record blocks this page maps; texts each replaces. */
-  stats?: string[];
-  steps?: string[];
-  items?: string[];
-  /** Record text the page shows for its items (the item's name, at least). */
-  itemTexts?: string[];
+function renderService(slug: string, record: ShowcaseRecord | null) {
+  const builtIn = BUILT_IN_SERVICE_PAGES.find((p) => p.slug === slug)!;
+  // No category, so the items list shows: it is the block a record replaces.
+  return render(<ServiceTemplate view={serviceView(slug, record && { ...record, slug }, builtIn, null)} products={[]} />);
 }
 
-const PAGES: PageCase[] = [
-  {
-    name: "crop and vegetable production",
-    load: () => import("@/app/services/crop-vegetable-production/page"),
-    builtIn: "Soil Health & Land Preparation",
-    stats: ["Hectares Under Cultivation"],
-    steps: ["Soil Health & Land Preparation"],
-    items: ["Fast-cycling cash crop with very high market demand."],
-    itemTexts: ["Record item text."],
-  },
-  {
-    name: "fish farming",
-    load: () => import("@/app/services/fish-farming/page"),
-    builtIn: "Pond & Tank Preparation",
-    steps: ["Pond & Tank Preparation"],
-  },
-  {
-    name: "groundnut oil production",
-    load: () => import("@/app/services/groundnut-oil-production/page"),
-    builtIn: "Cold-Press Extraction",
-    stats: ["Cold-press mechanical"],
-    steps: ["Cold-Press Extraction"],
-  },
-  {
-    name: "livestock",
-    load: () => import("@/app/services/livestock/page"),
-    builtIn: "Breed Selection & Sourcing",
-    stats: ["Meat & browser stock"],
-    steps: ["Breed Selection & Sourcing"],
-    items: ["Yankasa sheep"],
-    itemTexts: ["Record item text."],
-  },
-  {
-    name: "palm oil production",
-    load: () => import("@/app/services/palm-oil-production/page"),
-    builtIn: "Land Preparation & Nursery",
-    stats: ["Oil Extraction Rate"],
-    steps: ["Land Preparation & Nursery"],
-    items: ["Crude Palm Oil (CPO)"],
-    itemTexts: ["Record item text."],
-  },
-  {
-    name: "paper crate manufacturing",
-    load: () => import("@/app/services/paper-crate-manufacturing/page"),
-    builtIn: "Pulping",
-    steps: ["Pulping"],
-    items: ["Stackable Trays"],
-  },
-];
+describe.each(BUILT_IN_SERVICE_PAGES)("the $slug page", (page) => {
+  it("shows its built-in content with no record", () => {
+    renderService(page.slug, null);
 
-describe.each(PAGES)("the $name page", (page) => {
-  it("shows its built-in content with no record", async () => {
-    const Page = (await page.load()).default;
-    render(
-      <ShowcaseProvider record={null}>
-        <Page />
-      </ShowcaseProvider>,
-    );
-
-    expect(screen.getAllByText(page.builtIn).length).toBeGreaterThan(0);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(page.title);
+    expect(screen.getByText(page.steps[0]!.title)).toBeInTheDocument();
+    expect(screen.getByText(page.items[0]!.name)).toBeInTheDocument();
+    expect(screen.getByText(page.faqs[0]!.question)).toBeInTheDocument();
     expect(screen.queryByText("A record title")).not.toBeInTheDocument();
   });
 
-  it("shows the record's hero and blocks in place of the built-in ones", async () => {
-    const Page = (await page.load()).default;
-    render(
-      <ShowcaseProvider record={RECORD}>
-        <Page />
-      </ShowcaseProvider>,
-    );
+  it("shows the record's hero and blocks in place of the built-in ones", () => {
+    renderService(page.slug, RECORD);
 
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("A record title");
     expect(screen.getByText("A record summary.")).toBeInTheDocument();
-    if (page.stats) {
-      expect(screen.getAllByText("9,999").length).toBeGreaterThan(0);
-      expect(screen.getAllByText("Record stat").length).toBeGreaterThan(0);
-    }
-    if (page.steps) expect(screen.getAllByText("Record step one").length).toBeGreaterThan(0);
-    if (page.items) expect(screen.getAllByText("Record item").length).toBeGreaterThan(0);
-    for (const text of page.itemTexts ?? []) {
-      expect(screen.getAllByText(text).length).toBeGreaterThan(0);
-    }
-    for (const replaced of [...(page.stats ?? []), ...(page.steps ?? []), ...(page.items ?? [])]) {
-      expect(screen.queryByText(replaced)).not.toBeInTheDocument();
-    }
+    expect(screen.getByText("9,999")).toBeInTheDocument();
+    expect(screen.getByText("Record stat")).toBeInTheDocument();
+    expect(screen.getByText("Record step one")).toBeInTheDocument();
+    expect(screen.getByText("Record item")).toBeInTheDocument();
+    expect(screen.getByText("Record item text.")).toBeInTheDocument();
+    expect(screen.queryByText(page.steps[0]!.title)).not.toBeInTheDocument();
+    expect(screen.queryByText(page.items[0]!.name)).not.toBeInTheDocument();
+    // The record has no FAQs: the built-in ones stay.
+    expect(screen.getByText(page.faqs[0]!.question)).toBeInTheDocument();
+  });
+
+  it("keeps a built-in section the record leaves empty", () => {
+    renderService(page.slug, { ...RECORD, steps: [] });
+
+    expect(screen.getByText(page.steps[0]!.title)).toBeInTheDocument();
   });
 });
