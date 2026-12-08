@@ -74,22 +74,58 @@ export const SERVICES = [
 ] as const;
 
 
+/** One destination in the header or footer. */
+export interface NavLink {
+  label: string;
+  href: string;
+  /**
+   * A path whose sub-pages also belong to this link's section, e.g. every
+   * `/shop/...` page belongs to Shop. Only marks the section, never "page".
+   */
+  section?: string;
+}
+
 /**
- * Primary navigation — DESIGN's set (ejirocastro/kuyashfarm).
+ * A top-level header entry: a link, or a menu of links.
  *
- * "Our Work" renders as the services/projects mega-menu on desktop and an
- * accordion on mobile, so its href is only a fallback. DESIGN pointed it at
- * `#our-work`, which no section carries; `#services` is the homepage section
- * with the same content, and `tests/navigation.test.tsx` requires every anchor
- * to have a target. There is no Shop entry: the hero's primary call to action
- * leads to the catalogue, which the same test guards.
+ * Two menu items are filled in from the showcase records at render time:
+ * `"divisions"`, the services ("What we grow"), and `"projects"`, the projects
+ * under the heading `NAV_PROJECTS_HEADING`. Both fall back to the built-in
+ * lists when nothing is published (`navLinks` in `lib/showcase.ts`).
  */
-export const NAV_LINKS = [
-  { label: "Our Work", href: "#services" },
-  { label: "About Us", href: "/about" },
-  { label: "Blog", href: "/blog" },
-  { label: "Academy", href: "/academy" },
-] as const;
+export type NavEntry =
+  | NavLink
+  | { label: string; items: readonly (NavLink | "divisions" | "projects")[] };
+
+/**
+ * Primary navigation (Phase 7 step 3, HN-3; owner decision 8 December 2026):
+ * Shop · What we grow · Academy · For businesses · About. The cart and the
+ * account sit on the right, outside this list.
+ */
+export const NAV_LINKS: readonly NavEntry[] = [
+  { label: "Shop", href: "/categories", section: "/shop" },
+  { label: "What we grow", items: ["divisions"] },
+  { label: "Academy", href: "/academy", section: "/academy" },
+  {
+    label: "For businesses",
+    items: [
+      { label: "Buy wholesale", href: "/become-wholesaler" },
+      { label: "Become a distributor", href: "/become-distributor" },
+    ],
+  },
+  {
+    label: "About",
+    items: [
+      { label: "Our story", href: "/about" },
+      "projects",
+      { label: "Blog", href: "/blog", section: "/blog" },
+      { label: "Contact", href: "/contact" },
+    ],
+  },
+];
+
+/** The heading over the project links in the About menu and the footer. */
+export const NAV_PROJECTS_HEADING = "What we are building";
 
 // FARM_CATEGORIES and PRODUCTS lived here. Both are gone: the catalogue is now
 // served from the database via /api/v1/categories/ and /api/v1/products/.

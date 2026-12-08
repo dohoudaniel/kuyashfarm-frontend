@@ -1,5 +1,8 @@
 import { ImageResponse } from "next/og";
 
+import { storeConfig } from "@/lib/api/store-config";
+import { farmFacts, sizedFarm } from "@/lib/facts";
+
 /**
  * The share card, generated rather than hand-drawn.
  *
@@ -33,6 +36,9 @@ const EDGE = "#c6dece";
 const ACCENT = "#6b9d7a";
 
 export default async function OpengraphImage() {
+  // The farm's size from the facts staff fill in (HN-5). The card renders
+  // without it, or with the API unreachable: "our own farm in Uke Karu".
+  const farm = sizedFarm(farmFacts(await storeConfig()));
   return new ImageResponse(
     (
       <div
@@ -88,7 +94,7 @@ export default async function OpengraphImage() {
             delivered.
           </div>
           <div style={{ display: "flex", fontSize: 30, color: EDGE }}>
-            From our own 40-acre farm. Retail, wholesale and distributor pricing.
+            {`From our own ${farm} in Uke Karu. Retail, wholesale and distributor pricing.`}
           </div>
         </div>
 

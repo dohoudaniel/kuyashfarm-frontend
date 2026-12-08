@@ -46,6 +46,12 @@ import { FormSelect } from "@/components/ui/FormSelect";
 import { formatPrice } from "@/lib/utils";
 import { useAuth } from "@/lib/context/AuthContext";
 
+/** A whole number from a text box, or null when the box is empty. */
+function wholeOrNull(text: string): number | null {
+  const trimmed = text.trim();
+  return trimmed === "" ? null : Number(trimmed);
+}
+
 export default function SettingsClient() {
   const { user } = useAuth();
   const [settings, setSettings] = useState<SiteSettings | null>(null);
@@ -102,7 +108,7 @@ export default function SettingsClient() {
     }
   }
 
-  function field(key: keyof SiteSettings, value: string | boolean | number) {
+  function field(key: keyof SiteSettings, value: string | boolean | number | null) {
     setSettings((current) => (current ? { ...current, [key]: value } : current));
   }
 
@@ -178,6 +184,28 @@ export default function SettingsClient() {
                 placeholder="e.g. Mon - Fri: 8:00 AM - 6:00 PM"
               />
               <FormField
+                label="Delivery days"
+                name="delivery_days"
+                value={settings.delivery_days}
+                onChange={(e) => field("delivery_days", e.target.value)}
+                placeholder="e.g. Tuesdays and Fridays, 9am to 5pm"
+              />
+              <FormField
+                label="WhatsApp number"
+                name="whatsapp_number"
+                type="tel"
+                value={settings.whatsapp_number}
+                onChange={(e) => field("whatsapp_number", e.target.value)}
+                placeholder="e.g. +2349028991521"
+              />
+              <FormField
+                label="Map link"
+                name="map_url"
+                value={settings.map_url}
+                onChange={(e) => field("map_url", e.target.value)}
+                placeholder="https://maps.google.com/…"
+              />
+              <FormField
                 label="Cart holds stock for (minutes)"
                 name="reservation_minutes"
                 type="number"
@@ -200,6 +228,42 @@ export default function SettingsClient() {
                 placeholder="the person who checks payments"
               />
             </div>
+
+            {/* Farm facts (HN-1): every page reads these, and a fact left
+                empty is shown nowhere, so a blank box saves as "not set". */}
+            <fieldset className="mt-6">
+              <legend className="mb-1 font-semibold text-gray-900">Farm facts</legend>
+              <p className="mb-4 text-sm text-gray-600">
+                Shown on the home page, About, the sign-in page and the academy. Leave a box empty
+                and that number is not shown anywhere.
+              </p>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <FormField
+                  label="Farm size (hectares)"
+                  name="farm_size_hectares"
+                  value={settings.farm_size_hectares ?? ""}
+                  onChange={(e) => field("farm_size_hectares", e.target.value.trim() || null)}
+                />
+                <FormField
+                  label="Area in use (hectares)"
+                  name="area_in_use_hectares"
+                  value={settings.area_in_use_hectares ?? ""}
+                  onChange={(e) => field("area_in_use_hectares", e.target.value.trim() || null)}
+                />
+                <FormField
+                  label="Team size"
+                  name="team_size"
+                  value={settings.team_size === null ? "" : String(settings.team_size)}
+                  onChange={(e) => field("team_size", wholeOrNull(e.target.value))}
+                />
+                <FormField
+                  label="Screen houses"
+                  name="screen_houses"
+                  value={settings.screen_houses === null ? "" : String(settings.screen_houses)}
+                  onChange={(e) => field("screen_houses", wholeOrNull(e.target.value))}
+                />
+              </div>
+            </fieldset>
 
             <p className="mt-2 text-xs text-gray-500">
               Too short and a customer loses their cart while finding their card. Too long and
@@ -258,6 +322,13 @@ export default function SettingsClient() {
                       support_email: settings.support_email,
                       address: settings.address,
                       opening_hours: settings.opening_hours,
+                      delivery_days: settings.delivery_days,
+                      whatsapp_number: settings.whatsapp_number,
+                      map_url: settings.map_url,
+                      farm_size_hectares: settings.farm_size_hectares,
+                      area_in_use_hectares: settings.area_in_use_hectares,
+                      team_size: settings.team_size,
+                      screen_houses: settings.screen_houses,
                       reservation_minutes: settings.reservation_minutes,
                       cod_enabled: settings.cod_enabled,
                       guest_checkout_enabled: settings.guest_checkout_enabled,

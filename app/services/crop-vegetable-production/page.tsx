@@ -27,6 +27,8 @@ import { ease as EASE, fadeUp as _fadeUp, listItem } from "@/lib/tokens";
 import { Container, SectionLabel, Heading } from "@/components/ui";
 import { useShowcaseRecord } from "@/components/showcase/ShowcaseContext";
 import { builtInAt, recordItems, recordStats, recordSteps } from "@/lib/showcase";
+import { useStoreConfig } from "@/components/contact/StoreConfigContext";
+import { farmFacts } from "@/lib/facts";
 
 const EASE_ARR = EASE;
 const fadeUp = (delay = 0) => _fadeUp(delay);
@@ -199,7 +201,18 @@ export default function CropProductionPage() {
   // built (CMS-7). A record's crop takes its built-in counterpart's category,
   // so it shows under "All Crops" and one category tab.
   const record = useShowcaseRecord();
-  const stats = recordStats(record, CROP_STATS, (stat) => ({ ...stat, description: "" }));
+  // Farm-wide figures come from the facts staff fill in (HN-5): the size in
+  // the heading, the area in use in the badge and the stats. Each is left out
+  // when it is not set. The crop figures stay until step 4's template.
+  const { farmSize, areaInUse } = farmFacts(useStoreConfig());
+  const builtInStats = areaInUse
+    ? [
+        CROP_STATS[0]!,
+        { value: areaInUse.value, label: "Hectares in use", description: "Across the whole farm" },
+        ...CROP_STATS.slice(1),
+      ]
+    : CROP_STATS;
+  const stats = recordStats(record, builtInStats, (stat) => ({ ...stat, description: "" }));
   const processSteps = recordSteps(record, CROP_PROCESS, (step, i) => ({
     phase: String(i + 1).padStart(2, "0"),
     title: step.title,
@@ -301,7 +314,11 @@ export default function CropProductionPage() {
                     record.title
                   ) : (
                     <>
-                      56 Hectares.<br />
+                      {farmSize && (
+                        <>
+                          {farmSize.amount}.<br />
+                        </>
+                      )}
                       <span className="text-gold">Ten Crops. One System.</span>
                     </>
                   )}
@@ -465,11 +482,15 @@ export default function CropProductionPage() {
                   {/* floating stat badge */}
                   <div className="absolute bottom-5 left-5 right-5">
                     <div className="bg-dark/80 backdrop-blur-md border border-white/10 rounded-xl p-4 flex items-center justify-between">
-                      <div>
-                        <p className="eyebrow text-on-dark-label mb-1">Total area under cultivation</p>
-                        <p className="font-serif font-bold text-white text-2xl leading-none">56 ha</p>
-                      </div>
-                      <div className="h-10 w-px bg-white/10" />
+                      {areaInUse && (
+                        <>
+                          <div>
+                            <p className="eyebrow text-on-dark-label mb-1">Area in use</p>
+                            <p className="font-serif font-bold text-white text-2xl leading-none">{areaInUse.amount}</p>
+                          </div>
+                          <div className="h-10 w-px bg-white/10" />
+                        </>
+                      )}
                       <div>
                         <p className="eyebrow text-on-dark-label mb-1">Active crop varieties</p>
                         <p className="font-serif font-bold text-white text-2xl leading-none">10</p>

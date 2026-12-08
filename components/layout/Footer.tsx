@@ -1,21 +1,24 @@
 "use client";
 
+import { useId } from "react";
 import Link from "next/link";
 
 /**
- * Site footer: navigation, contact details and social links.
- *
- * The wholesale and distributor links live here rather than in the main nav,
- * because they are for a minority of visitors who go looking.
+ * Site footer (HN-4): it mirrors the header's groups (Shop, What we grow, For
+ * businesses, About), then the contact details from the store settings and
+ * the social links that exist. The groups come from the same `NAV_LINKS` and
+ * showcase lists as the header, so the two cannot drift apart.
  */
-import { MapPin, Phone, Mail, Clock, Instagram, Facebook, Youtube, MessageCircle } from "lucide-react";
-import { SITE_CONFIG, SOCIAL_LINKS } from "@/lib/constants";
+import { MapPin, Phone, Mail, Clock, Navigation, Instagram, Facebook, Youtube, MessageCircle } from "lucide-react";
+import { SITE_CONFIG, SOCIAL_LINKS, type NavLink } from "@/lib/constants";
 import type { StoreConfig } from "@/lib/api/types";
 import type { ShowcaseSummary } from "@/lib/api/showcase";
-import { footerServiceLinks } from "@/lib/showcase";
+import { footerServiceLinks, navLinks } from "@/lib/showcase";
 import { registrationLabel } from "@/lib/registration";
-import { mailtoHref, telHref } from "@/lib/contact";
+import { mailtoHref, mapHref, telHref, whatsappHref } from "@/lib/contact";
+import { useCartDrawer } from "@/lib/store/useCartDrawer";
 import { BrandLeaf } from "@/components/ui";
+import { buildNav, type NavSection } from "@/components/layout/navbar/model";
 
 /**
  * Contact details, from the back office rather than from this file.
@@ -39,13 +42,85 @@ function contactLines(config: StoreConfig | null) {
   if (!config) return [];
 
   return [
-    { icon: MapPin, text: config.address, href: null },
-    // Tappable through the shared helper, like every phone and email (D-07).
-    { icon: Phone, text: config.support_phone, href: telHref(config.support_phone) },
-    { icon: Mail, text: config.support_email, href: mailtoHref(config.support_email) },
-    { icon: Clock, text: config.opening_hours, href: null },
+    { key: "address", icon: MapPin, text: config.address, href: null },
+    { key: "hours", icon: Clock, text: config.opening_hours, href: null },
+    // Tappable through the shared helpers, like every phone and email (D-07).
+    { key: "phone", icon: Phone, text: config.support_phone, href: telHref(config.support_phone) },
+    // HN-2: wa.me with the international number in digits.
+    {
+      key: "whatsapp",
+      icon: MessageCircle,
+      text: config.whatsapp_number,
+      href: whatsappHref(config.whatsapp_number),
+      prefix: "WhatsApp ",
+    },
+    { key: "email", icon: Mail, text: config.support_email, href: mailtoHref(config.support_email) },
+    // https only (`mapHref`); the line goes when the link is not usable.
+    {
+      key: "map",
+      icon: Navigation,
+      text: mapHref(config.map_url) ? "Get directions" : "",
+      href: mapHref(config.map_url),
+      external: true,
+    },
     // An empty setting renders nothing rather than an icon beside a blank.
-  ].filter((line) => Boolean(line.text));
+  ].filter((line) => Boolean(line.text?.trim()));
+}
+
+const LINK_CLASSES =
+  "group inline-flex min-h-11 items-center gap-1.5 py-1.5 font-sans text-small text-white/70 transition-colors duration-200 hover:text-white";
+
+function FooterLink({ link }: { link: NavLink }) {
+  return (
+    <Link href={link.href} prefetch={false} className={LINK_CLASSES}>
+      <span aria-hidden className="h-px w-0 bg-accent transition-all duration-200 group-hover:w-3" />
+      {link.label}
+    </Link>
+  );
+}
+
+/** A headed list inside a column, e.g. the projects under "What we are building". */
+function FooterSubList({ heading, links }: { heading: string; links: NavLink[] }) {
+  const id = useId();
+  return (
+    <>
+      <p id={id} className="font-sans text-caption font-semibold text-white/60">
+        {heading}
+      </p>
+      <ul aria-labelledby={id} className="pl-3">
+        {links.map((link) => (
+          <li key={link.href}>
+            <FooterLink link={link} />
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+/** A column: a heading and its links; a section with a heading nests as its own list. */
+function FooterColumn({ title, sections, children }: { title: string; sections: NavSection[]; children?: React.ReactNode }) {
+  return (
+    <div>
+      <h2 className="mb-5 eyebrow text-on-dark-label">{title}</h2>
+      <ul className="space-y-1">
+        {children}
+        {sections.flatMap((section) =>
+          section.heading
+            ? [
+                <li key={section.heading} className="pt-2">
+                  <FooterSubList heading={section.heading} links={section.links} />
+                </li>,
+              ]
+            : section.links.map((link) => (
+                <li key={link.href}>
+                  <FooterLink link={link} />
+                </li>
+              )),
+        )}
+      </ul>
+    </div>
+  );
 }
 
 export function Footer({
@@ -58,15 +133,23 @@ export function Footer({
 }) {
   const currentYear = new Date().getFullYear();
   const registration = registrationLabel(config?.registration_number);
+  const openCart = useCartDrawer((state) => state.open);
+  // The header's groups; "What we grow" lists every published division, even
+  // one left out of the header's menu.
+  const menus = new Map(
+    buildNav(footerServiceLinks(showcase), navLinks(showcase).projects).flatMap((entry) =>
+      entry.kind === "menu" ? [[entry.label, entry.sections] as const] : [],
+    ),
+  );
 
   return (
     <footer className="bg-ink text-white">
       {/* Main Footer */}
       <div className="mx-auto max-w-7xl 2xl:max-w-[1536px] px-6 pt-16 pb-10 lg:px-8 lg:pt-20">
-        <div className="grid grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8 xl:gap-12">
+        <div className="grid grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8 xl:grid-cols-[1.4fr_1fr_1fr_1fr_1fr_1.4fr] xl:gap-10">
 
           {/* Col 1 — Brand */}
-          <div className="lg:col-span-1">
+          <div>
             {/* Named by its own words plus a hidden "home"; an aria-label
                 that left out the visible text failed WCAG 2.5.3. */}
             <Link href="/" className="mb-4 inline-flex items-center gap-2">
@@ -114,76 +197,44 @@ export function Footer({
             </div>
           </div>
 
-          {/* Col 2 — Quick Links */}
-          <div>
-            <h4 className="mb-5 eyebrow text-on-dark-label">
-              Quick Links
-            </h4>
-            <ul className="space-y-3">
-              {[
-                // DESIGN's six, then the shop's own (owner, 8 December).
-                // "Our Services" is `/#services`: a bare `#services` only
-                // worked on the home page. "Blog & News" is back now that
-                // `/blog` exists; it was `#blog`, a deleted section.
-                { label: "Home", href: "/" },
-                { label: "About Us", href: "/about" },
-                { label: "Our Services", href: "/#services" },
-                { label: "Shop", href: "/categories" },
-                { label: "Kuyash Academy", href: "/academy" },
-                { label: "Blog & News", href: "/blog" },
-                { label: "Contact Us", href: "/contact" },
-                { label: "Wholesale Pricing", href: "/become-wholesaler" },
-                { label: "Become a Distributor", href: "/become-distributor" },
-                { label: "My orders", href: "/orders" },
-              ].map((link) => (
-                <li key={link.label}>
-                  <a
-                    href={link.href}
-                    className="group inline-flex min-h-11 items-center gap-1.5 py-1.5 font-sans text-sm text-white/70 transition-colors duration-200 hover:text-white"
-                  >
-                    <span className="h-px w-0 bg-accent transition-all duration-200 group-hover:w-3" />
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <FooterColumn title="Shop" sections={[]}>
+            <li>
+              <FooterLink link={{ label: "All categories", href: "/categories" }} />
+            </li>
+            <li>
+              {/* The cart is a drawer, not a page: this opens it. */}
+              <button type="button" onClick={openCart} className={LINK_CLASSES}>
+                <span aria-hidden className="h-px w-0 bg-accent transition-all duration-200 group-hover:w-3" />
+                Cart
+              </button>
+            </li>
+            <li>
+              <FooterLink link={{ label: "Order history", href: "/orders" }} />
+            </li>
+          </FooterColumn>
 
-          {/* Col 3 — Services */}
-          <div>
-            <h4 className="mb-5 eyebrow text-on-dark-label">
-              Our Services
-            </h4>
-            <ul className="space-y-3">
-              {footerServiceLinks(showcase).map((link) => (
-                <li key={link.label}>
-                  <a
-                    href={link.href}
-                    className="group inline-flex min-h-11 items-center gap-1.5 py-1.5 font-sans text-sm text-white/70 transition-colors duration-200 hover:text-white"
-                  >
-                    <span className="h-px w-0 bg-accent transition-all duration-200 group-hover:w-3" />
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <FooterColumn title="What we grow" sections={menus.get("What we grow") ?? []} />
+          <FooterColumn title="For businesses" sections={menus.get("For businesses") ?? []} />
+          <FooterColumn title="About" sections={menus.get("About") ?? []} />
 
-          {/* Col 4 — Contact */}
+          {/* Contact: each line only when its setting is filled in (HN-4). */}
           <div>
-            <h4 className="mb-5 eyebrow text-on-dark-label">
-              Contact
-            </h4>
+            <h2 className="mb-5 eyebrow text-on-dark-label">Contact</h2>
             <ul className="space-y-4">
-                {contactLines(config).map(({ icon: Icon, text, href }) => (
-                <li key={text} className="flex items-start gap-3">
-                  <Icon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
+              {contactLines(config).map(({ key, icon: Icon, text, href, prefix, external }) => (
+                <li key={key} className="flex items-start gap-3">
+                  <Icon aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
                   {href ? (
-                    <a href={href} className="font-sans text-sm leading-snug text-white/70 transition-colors hover:text-accent">
+                    <a
+                      href={href}
+                      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                      className="font-sans text-small leading-snug text-white/70 transition-colors hover:text-accent"
+                    >
+                      {prefix && <span className="sr-only">{prefix}</span>}
                       {text}
                     </a>
                   ) : (
-                    <span className="font-sans text-sm leading-snug text-white/70">{text}</span>
+                    <span className="font-sans text-small leading-snug text-white/70">{text}</span>
                   )}
                 </li>
               ))}
@@ -201,11 +252,11 @@ export function Footer({
       <div className="mx-auto max-w-7xl 2xl:max-w-[1536px] px-6 py-6 lg:px-8">
         <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
           <div className="flex flex-col items-center gap-1 sm:items-start">
-            <p className="font-sans text-xs text-white/60">
+            <p className="font-sans text-caption text-white/60">
               © {currentYear} {SITE_CONFIG.name}.
               {registration && <> {registration}.</>} All rights reserved.
             </p>
-            <p className="font-sans text-xs text-white/60">Designed &amp; built with care in Nigeria.</p>
+            <p className="font-sans text-caption text-white/60">Designed &amp; built with care in Nigeria.</p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
             {/* These were `href="#"`. A shop that takes card payments and
@@ -213,14 +264,14 @@ export function Footer({
                 nowhere — under the NDPR that is not a cosmetic gap. The pages
                 exist now and describe what this system actually does. */}
             {[
-              { label: "Privacy Policy", href: "/privacy" },
-              { label: "Terms & Conditions", href: "/terms" },
-              { label: "Cookie Policy", href: "/cookies" },
+              { label: "Privacy policy", href: "/privacy" },
+              { label: "Terms and conditions", href: "/terms" },
+              { label: "Cookie policy", href: "/cookies" },
             ].map(({ label, href }) => (
               <Link
                 key={label}
                 href={href}
-                className="inline-flex min-h-11 items-center font-sans text-xs text-white/60 transition-colors duration-200 hover:text-accent"
+                className="inline-flex min-h-11 items-center font-sans text-caption text-white/60 transition-colors duration-200 hover:text-accent"
               >
                 {label}
               </Link>

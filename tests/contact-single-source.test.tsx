@@ -116,6 +116,9 @@ const CONFIG: StoreConfig = {
   opening_hours: "Mon–Fri",
   registration_number: "",
   delivery_days: "",
+  whatsapp_number: "",
+  map_url: "",
+  farm_facts: { farm_size_hectares: null, area_in_use_hectares: null, team_size: null, screen_houses: null },
 };
 
 const PAGES: [string, () => Promise<{ default: ComponentType }>][] = [

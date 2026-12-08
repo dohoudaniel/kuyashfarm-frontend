@@ -2,7 +2,16 @@ import { describe, expect, it } from "vitest";
 import { readdirSync, readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
-import { NAV_LINKS } from "@/lib/constants";
+import { NAV_LINKS, type NavLink } from "@/lib/constants";
+
+/**
+ * Every fixed link in the header: the top-level links and the ones inside the
+ * menus (HN-3). The showcase lists ("divisions", "projects") are pinned by
+ * `tests/showcase.test.tsx` and `tests/site-header.test.tsx`.
+ */
+const LINKS: NavLink[] = NAV_LINKS.flatMap((entry) =>
+  "items" in entry ? entry.items.filter((item): item is NavLink => typeof item !== "string") : [entry],
+);
 
 /**
  * The primary navigation must actually go somewhere.
@@ -27,6 +36,8 @@ function homepageAnchors(): Set<string> {
   const files = [
     join(APP, "page.tsx"),
     ...readdirSync(join(COMPONENTS, "sections")).map((f) => join(COMPONENTS, "sections", f)),
+    // The home page's own sections (HN-7): "What we grow" keeps `#services`.
+    ...readdirSync(join(COMPONENTS, "home")).map((f) => join(COMPONENTS, "home", f)),
   ];
 
   for (const file of files) {
@@ -47,7 +58,7 @@ function routeExists(href: string): boolean {
 describe("primary navigation", () => {
   it("every anchor entry has a section to scroll to", () => {
     const anchors = homepageAnchors();
-    const broken = NAV_LINKS.filter((link) => link.href.startsWith("#")).filter(
+    const broken = LINKS.filter((link) => link.href.startsWith("#")).filter(
       (link) => !anchors.has(link.href.slice(1)),
     );
 
@@ -58,7 +69,7 @@ describe("primary navigation", () => {
   });
 
   it("every route entry has a page behind it", () => {
-    const broken = NAV_LINKS.filter((link) => !link.href.startsWith("#")).filter(
+    const broken = LINKS.filter((link) => !link.href.startsWith("#")).filter(
       (link) => !routeExists(link.href),
     );
 
@@ -81,7 +92,7 @@ describe("primary navigation", () => {
      * The hero's primary call to action carries that now. If both it and the
      * nav lose the link, this fails and somebody has to think about it.
      */
-    const inNav = NAV_LINKS.some((link) => /shop|product|categor/i.test(link.href));
+    const inNav = LINKS.some((link) => /shop|product|categor/i.test(link.href));
 
     const hero = readFileSync(join(COMPONENTS, "sections", "Hero.tsx"), "utf8");
     const inHero = /href="\/(categories|shop)/.test(hero);
@@ -93,8 +104,8 @@ describe("primary navigation", () => {
   });
 
   it("has no duplicate labels or destinations", () => {
-    const labels = NAV_LINKS.map((l) => l.label);
-    const hrefs = NAV_LINKS.map((l) => l.href);
+    const labels = LINKS.map((l) => l.label);
+    const hrefs = LINKS.map((l) => l.href);
 
     expect(new Set(labels).size, "duplicate nav labels").toBe(labels.length);
     expect(new Set(hrefs).size, "two nav entries going to the same place").toBe(hrefs.length);
@@ -114,5 +125,16 @@ describe("primary navigation", () => {
      * than to raise the number again.
      */
     expect(NAV_LINKS.length).toBeLessThanOrEqual(7);
+  });
+
+  it("puts the shop first and leaves Our work and Blog off the top level (HN-3)", () => {
+    expect(NAV_LINKS.map((entry) => entry.label)).toEqual([
+      "Shop",
+      "What we grow",
+      "Academy",
+      "For businesses",
+      "About",
+    ]);
+    expect(NAV_LINKS[0]).toMatchObject({ href: "/categories" });
   });
 });

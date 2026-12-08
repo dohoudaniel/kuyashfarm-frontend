@@ -128,6 +128,13 @@ const SETTINGS = {
   reconciliation_report_to: "",
   address: "",
   opening_hours: "",
+  delivery_days: "",
+  whatsapp_number: "",
+  map_url: "",
+  farm_size_hectares: null,
+  area_in_use_hectares: null,
+  team_size: 65,
+  screen_houses: null,
   updated_at: new Date().toISOString(),
 };
 
@@ -203,6 +210,64 @@ describe("settings", () => {
         expect.objectContaining({
           address: "Km 5, Keffi Road, Nasarawa",
           opening_hours: "Mon - Fri: 8:00 AM - 6:00 PM",
+        }),
+      ),
+    );
+  });
+
+  it("edits the delivery days the shop shows (SH-2)", async () => {
+    // Product pages, the cart and checkout read it; without this field the
+    // owner had no way to set it.
+    admin.updateSettings.mockResolvedValue(SETTINGS);
+    render(<SettingsClient />);
+
+    await userEvent.type(await screen.findByLabelText(/delivery days/i), "Tuesdays and Fridays");
+    await userEvent.click(screen.getByRole("button", { name: /save settings/i }));
+
+    await waitFor(() =>
+      expect(admin.updateSettings).toHaveBeenCalledWith(
+        expect.objectContaining({ delivery_days: "Tuesdays and Fridays" }),
+      ),
+    );
+  });
+
+  it("edits the WhatsApp number and the map link (HN-2)", async () => {
+    admin.updateSettings.mockResolvedValue(SETTINGS);
+    render(<SettingsClient />);
+
+    await userEvent.type(await screen.findByLabelText(/whatsapp number/i), "+2349028991521");
+    await userEvent.type(screen.getByLabelText(/map link/i), "https://maps.google.com/?q=Uke+Karu");
+    await userEvent.click(screen.getByRole("button", { name: /save settings/i }));
+
+    await waitFor(() =>
+      expect(admin.updateSettings).toHaveBeenCalledWith(
+        expect.objectContaining({
+          whatsapp_number: "+2349028991521",
+          map_url: "https://maps.google.com/?q=Uke+Karu",
+        }),
+      ),
+    );
+  });
+
+  it("edits the farm facts, and an emptied fact is sent as unset (HN-1)", async () => {
+    // A fact that is not set is shown nowhere on the site, so clearing the
+    // box must clear the value, not send an empty string the API refuses.
+    admin.updateSettings.mockResolvedValue(SETTINGS);
+    render(<SettingsClient />);
+
+    await userEvent.type(await screen.findByLabelText(/farm size/i), "56");
+    await userEvent.type(screen.getByLabelText(/area in use/i), "25.5");
+    await userEvent.clear(screen.getByLabelText(/team size/i));
+    await userEvent.type(screen.getByLabelText(/screen houses/i), "13");
+    await userEvent.click(screen.getByRole("button", { name: /save settings/i }));
+
+    await waitFor(() =>
+      expect(admin.updateSettings).toHaveBeenCalledWith(
+        expect.objectContaining({
+          farm_size_hectares: "56",
+          area_in_use_hectares: "25.5",
+          team_size: null,
+          screen_houses: 13,
         }),
       ),
     );

@@ -334,7 +334,7 @@ export const CROP_TECHNOLOGY = [
     description:
       "Over 200 soil sensors log moisture, temperature and EC across the farm every 15 minutes. Data streams to our dashboard, where threshold alerts trigger irrigation or prompt field inspection — no manual guesswork.",
     icon: Zap,
-    metrics: "200+ sensors across 56 ha",
+    metrics: "200+ sensors across the farm",
   },
   {
     title: "Mechanised Field Operations",
@@ -391,7 +391,6 @@ export const CROP_BENEFITS = [
 
 export const CROP_STATS = [
   { value: "10", label: "Crop Varieties", description: "Grains, vegetables and fruits in active production" },
-  { value: "56+", label: "Hectares Under Cultivation", description: "Across integrated crop and fruit blocks" },
   { value: "24 hrs", label: "Farm to Delivery", description: "Fresh produce cold-chained from harvest to door" },
   { value: "60%", label: "Water Savings", description: "Drip irrigation vs conventional flood methods" },
 ];

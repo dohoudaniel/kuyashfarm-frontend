@@ -1044,6 +1044,17 @@ export interface SiteSettings {
   /** Shown in the footer and on the contact page. */
   address: string;
   opening_hours: string;
+  /** When the farm delivers (SH-2). Empty: nothing is shown. */
+  delivery_days: string;
+  /** Digits with an optional + (HN-2); shown as a wa.me link. */
+  whatsapp_number: string;
+  /** An https map link for directions (HN-2). */
+  map_url: string;
+  /** Farm facts (HN-1): decimal strings or whole numbers; null is "not set, shown nowhere". */
+  farm_size_hectares: string | null;
+  area_in_use_hectares: string | null;
+  team_size: number | null;
+  screen_houses: number | null;
   cod_enabled: boolean;
   guest_checkout_enabled: boolean;
   reservation_minutes: number;

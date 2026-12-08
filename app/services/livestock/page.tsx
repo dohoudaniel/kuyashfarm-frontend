@@ -25,6 +25,7 @@ import { useShowcaseRecord } from "@/components/showcase/ShowcaseContext";
 import { builtInAt, recordItems, recordStats, recordSteps } from "@/lib/showcase";
 import { EmailLink, PhoneLink } from "@/components/contact/ContactLink";
 import { useStoreConfig } from "@/components/contact/StoreConfigContext";
+import { farmFacts } from "@/lib/facts";
 import { mailtoHref, telHref } from "@/lib/contact";
 
 const SLUG = "livestock";
@@ -242,6 +243,8 @@ export default function LivestockPage() {
   const record = useShowcaseRecord();
   // Contact details from the store settings, never typed here (D-07).
   const config = useStoreConfig();
+  // The farm's size from the facts (HN-5); the chip names only the state without it.
+  const { farmSize } = farmFacts(config);
   const herd = recordStats(record, HERD, (stat) => ({ ...stat, detail: "" }));
   const husbandry = recordSteps(record, HUSBANDRY, (step, i) => ({
     phase: String(i + 1).padStart(2, "0"),
@@ -498,7 +501,9 @@ export default function LivestockPage() {
                   />
                   {/* location chip */}
                   <div className="absolute top-5 left-5 inline-flex items-center gap-2 bg-dark/70 backdrop-blur-sm border border-white/10 rounded-full px-4 py-2">
-                    <span className="eyebrow text-on-dark-label">Nasarawa State · 56 ha</span>
+                    <span className="eyebrow text-on-dark-label">
+                      Nasarawa State{farmSize ? ` · ${farmSize.amount}` : ""}
+                    </span>
                   </div>
                 </div>
 

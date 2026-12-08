@@ -115,6 +115,26 @@ for (const viewport of WIDTHS) {
         await audit(page, "checkout");
       });
 
+      // Home and navigation (Phase 7 step 3): the open menus and a 404.
+      test("the open menu and a 404 have none", async ({ page }) => {
+        await page.goto("/");
+        if (viewport.width < 1024) {
+          const toggle = page.getByRole("button", { name: "Menu" });
+          await (await hydrated(toggle)).click();
+          await expect(toggle).toHaveAttribute("aria-expanded", "true");
+          await audit(page, "phone menu, open");
+        } else {
+          const menu = page.getByRole("button", { name: "What we grow" });
+          await (await hydrated(menu)).click();
+          await expect(menu).toHaveAttribute("aria-expanded", "true");
+          await audit(page, "desktop menu, open");
+        }
+
+        await page.goto("/this-page-does-not-exist");
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+        await audit(page, "404");
+      });
+
       // The account pages of the shop redesign (Phase 7 step 2), signed in,
       // with one order placed so the history and the order page have content.
       test("order history, an order, the account and saved items have none, signed in", async ({ page, request }) => {

@@ -27,10 +27,11 @@ export const metadata: Metadata = {
  * root layout by `SiteChrome`. The ported version rendered them here, which is
  * what made the header remount on every navigation.
  *
- * Posts come from the database. `fetchPosts` falls back to the articles in
- * `lib/data/blog.ts` when the API is unreachable, and reports which it used —
- * so an outage degrades the page to stale-but-present rather than blank, and
- * the page can be honest about it rather than passing old content off as new.
+ * Posts come only from the database (HN-8). With none published, the page
+ * says "No articles yet" and offers the newsletter. `fetchPosts` falls back
+ * to the articles in `lib/data/blog.ts` only when the API request fails, and
+ * reports it, so the page shows a banner rather than passing old content off
+ * as new. `BlogClient` renders the page's one `main` and one `h1`.
  */
 export default async function BlogPage() {
   const [{ posts, live }, categories] = await Promise.all([fetchPosts(), fetchBlogCategories()]);

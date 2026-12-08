@@ -6,6 +6,8 @@ import { ArrowRight, BookOpen, Users, MapPin } from "lucide-react";
 import { ease as EASE } from "@/lib/tokens";
 import { Container } from "@/components/ui";
 import { SitePhoto } from "@/components/site-photos/SitePhoto";
+import { useStoreConfig } from "@/components/contact/StoreConfigContext";
+import { farmFacts, sizedFarm } from "@/lib/facts";
 
 /*
   Academy hero — human-centred educational composition.
@@ -14,13 +16,20 @@ import { SitePhoto } from "@/components/site-photos/SitePhoto";
   All colours are Kuyash brand tokens only — no off-brand cyan/green/purple.
 */
 
-const PROGRAM_CARDS = [
-  { icon: BookOpen, label: "Practical Farming", sub: "On-farm learning, all disciplines" },
-  { icon: Users,    label: "Agribusiness",      sub: "Value chain, marketing & finance" },
-  { icon: MapPin,   label: "Nasarawa Campus",   sub: "40-acre working farm" },
-];
-
 export function AcademyHero() {
+  // The farm's size from the facts staff fill in (HN-5). Without it, the copy
+  // names the place and no number, and the size badge is not shown.
+  const facts = farmFacts(useStoreConfig());
+  const farm = sizedFarm(facts, "working farm");
+  const PROGRAM_CARDS = [
+    { icon: BookOpen, label: "Practical Farming", sub: "On-farm learning, all disciplines" },
+    { icon: Users,    label: "Agribusiness",      sub: "Value chain, marketing & finance" },
+    {
+      icon: MapPin,
+      label: "Nasarawa Campus",
+      sub: facts.farmSizeAdjective ? `${facts.farmSizeAdjective} working farm` : "Working farm in Uke Karu",
+    },
+  ];
   return (
     <section className="relative bg-dark overflow-hidden min-h-screen">
       {/* Subtle brand glow — using only brand tokens */}
@@ -55,7 +64,7 @@ export function AcademyHero() {
             className="mt-6 text-white/70 leading-relaxed font-sans max-w-md"
             style={{ fontSize: "clamp(0.9rem, 1.2vw, 1.1rem)" }}
           >
-            Practical agricultural education on a real 40-acre working farm in Nasarawa State — from crop production and agribusiness to fisheries and livestock management.
+            Practical agricultural education on our {farm} in Uke Karu, Nasarawa State — from crop production and agribusiness to fisheries and livestock management.
           </motion.p>
 
           <motion.div
@@ -121,16 +130,18 @@ export function AcademyHero() {
           <div className="absolute inset-0 bg-linear-to-r from-dark/80 via-dark/20 to-transparent" />
           <div className="absolute inset-0 bg-linear-to-t from-dark/60 via-transparent to-dark/20" />
 
-          {/* 40-acre campus badge — gold, brand only */}
+          {/* The farm's size, only when staff have set it (HN-5). */}
+          {facts.farmSize && (
           <motion.div
             initial={{ opacity: 0, y: -16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.65, ease: EASE }}
             className="absolute top-10 right-6 z-10 bg-gold rounded-2xl px-5 py-4 shadow-xl"
           >
-            <p className="font-serif text-dark2 text-2xl font-bold leading-none">40 acres</p>
+            <p className="font-serif text-dark2 text-2xl font-bold leading-none">{facts.farmSize.amount}</p>
             <p className="text-dark2 text-xs mt-0.5 font-sans">Working farm campus</p>
           </motion.div>
+          )}
 
           {/* Enrollment badge — brand colours only */}
           <motion.div

@@ -31,3 +31,27 @@ export function mailtoHref(email: string | null | undefined): string | null {
 export function enquiryHref(email: string | null | undefined): string {
   return mailtoHref(email) ?? "/contact";
 }
+
+/**
+ * `https://wa.me/` link for a WhatsApp number (HN-2), or null if empty.
+ *
+ * wa.me takes the international number as digits only. A Nigerian number
+ * written the local way (0803…) becomes 234803…; anything else keeps its
+ * digits as given.
+ */
+export function whatsappHref(number: string | null | undefined): string | null {
+  let digits = (number ?? "").replace(/\D/g, "");
+  if (!digits) return null;
+  if (digits.startsWith("0")) digits = `234${digits.slice(1)}`;
+  return `https://wa.me/${digits}`;
+}
+
+/**
+ * The map link for directions (HN-2), or null. https only: the API refuses
+ * anything else, and this refuses it again so a bad value can never become a
+ * `javascript:` link on the page.
+ */
+export function mapHref(url: string | null | undefined): string | null {
+  const value = (url ?? "").trim();
+  return /^https:\/\//i.test(value) ? value : null;
+}

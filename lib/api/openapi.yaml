@@ -15830,6 +15830,28 @@ components:
           maxLength: 200
       required:
       - reason
+    FarmFacts:
+      type: object
+      properties:
+        farm_size_hectares:
+          type: string
+          nullable: true
+          description: Decimal string, or null when unset.
+        area_in_use_hectares:
+          type: string
+          nullable: true
+          description: Decimal string, or null when unset.
+        team_size:
+          type: integer
+          nullable: true
+        screen_houses:
+          type: integer
+          nullable: true
+      required:
+      - area_in_use_hectares
+      - farm_size_hectares
+      - screen_houses
+      - team_size
     FormatEnum:
       enum:
       - IN_PERSON
@@ -16933,6 +16955,24 @@ components:
           type: string
           description: 'Shown in the footer, e.g. Mon - Fri: 8:00 AM - 6:00 PM.'
           maxLength: 120
+        whatsapp_number:
+          description: 'Shown as a wa.me link. Empty: no WhatsApp link anywhere.'
+          oneOf:
+          - type: string
+            pattern: ^\+?\d{7,15}$
+            maxLength: 30
+          - type: string
+            maxLength: 0
+        map_url:
+          title: Map link
+          description: 'A map link for directions, e.g. from Google Maps. Empty: not
+            shown.'
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 500
+          - type: string
+            maxLength: 0
         delivery_days:
           type: string
           description: 'When the farm delivers, e.g. Tuesdays and Fridays, 9am to
@@ -16944,6 +16984,32 @@ components:
           description: 'The company''s CAC registration (RC) number, shown in the
             footer and the terms. Empty: nothing is shown.'
           maxLength: 30
+        farm_size_hectares:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+          title: Farm size (hectares)
+          description: 'The whole farm site. Empty: no farm size is shown anywhere.'
+        area_in_use_hectares:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+          title: Area in use (hectares)
+          description: The part being farmed now. Cannot exceed the farm size.
+        team_size:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+          description: People working on the farm.
+        screen_houses:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+          description: Greenhouse units in use.
         cod_enabled:
           type: boolean
           title: Cash on delivery
@@ -18660,6 +18726,24 @@ components:
           type: string
           description: 'Shown in the footer, e.g. Mon - Fri: 8:00 AM - 6:00 PM.'
           maxLength: 120
+        whatsapp_number:
+          description: 'Shown as a wa.me link. Empty: no WhatsApp link anywhere.'
+          oneOf:
+          - type: string
+            pattern: ^\+?\d{7,15}$
+            maxLength: 30
+          - type: string
+            maxLength: 0
+        map_url:
+          title: Map link
+          description: 'A map link for directions, e.g. from Google Maps. Empty: not
+            shown.'
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 500
+          - type: string
+            maxLength: 0
         delivery_days:
           type: string
           description: 'When the farm delivers, e.g. Tuesdays and Fridays, 9am to
@@ -18671,6 +18755,32 @@ components:
           description: 'The company''s CAC registration (RC) number, shown in the
             footer and the terms. Empty: nothing is shown.'
           maxLength: 30
+        farm_size_hectares:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+          title: Farm size (hectares)
+          description: 'The whole farm site. Empty: no farm size is shown anywhere.'
+        area_in_use_hectares:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+          title: Area in use (hectares)
+          description: The part being farmed now. Cannot exceed the farm size.
+        team_size:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+          description: People working on the farm.
+        screen_houses:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+          description: Greenhouse units in use.
         cod_enabled:
           type: boolean
           title: Cash on delivery
@@ -18736,6 +18846,24 @@ components:
           type: string
           description: 'Shown in the footer, e.g. Mon - Fri: 8:00 AM - 6:00 PM.'
           maxLength: 120
+        whatsapp_number:
+          description: 'Shown as a wa.me link. Empty: no WhatsApp link anywhere.'
+          oneOf:
+          - type: string
+            pattern: ^\+?\d{7,15}$
+            maxLength: 30
+          - type: string
+            maxLength: 0
+        map_url:
+          title: Map link
+          description: 'A map link for directions, e.g. from Google Maps. Empty: not
+            shown.'
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 500
+          - type: string
+            maxLength: 0
         delivery_days:
           type: string
           description: 'When the farm delivers, e.g. Tuesdays and Fridays, 9am to
@@ -18747,6 +18875,32 @@ components:
           description: 'The company''s CAC registration (RC) number, shown in the
             footer and the terms. Empty: nothing is shown.'
           maxLength: 30
+        farm_size_hectares:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+          title: Farm size (hectares)
+          description: 'The whole farm site. Empty: no farm size is shown anywhere.'
+        area_in_use_hectares:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+          title: Area in use (hectares)
+          description: The part being farmed now. Cannot exceed the farm size.
+        team_size:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+          description: People working on the farm.
+        screen_houses:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+          description: Greenhouse units in use.
         cod_enabled:
           type: boolean
           title: Cash on delivery
@@ -20436,23 +20590,36 @@ components:
           type: string
         opening_hours:
           type: string
+        whatsapp_number:
+          type: string
+          description: Digits with an optional +; empty until the owner sets it.
+        map_url:
+          type: string
+          description: An https map link for directions; empty until set.
         delivery_days:
           type: string
           description: When the farm delivers; empty until the owner sets it.
         registration_number:
           type: string
           description: The company's RC number; empty until the owner sets it.
+        farm_facts:
+          allOf:
+          - $ref: '#/components/schemas/FarmFacts'
+          description: 'The farm''s own numbers (HN-1). Null: not shown anywhere.'
       required:
       - address
       - cod_enabled
       - currency
       - delivery_days
+      - farm_facts
       - free_shipping_threshold
       - guest_checkout_enabled
+      - map_url
       - opening_hours
       - registration_number
       - support_email
       - support_phone
+      - whatsapp_number
     SubmitApplicationRequest:
       type: object
       description: |-

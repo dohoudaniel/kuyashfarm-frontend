@@ -3,9 +3,11 @@
 /**
  * Site header.
  *
- * The look is DESIGN's (ejirocastro/kuyashfarm): wordmark, the "Our Work"
- * mega-menu, the gold Academy pill, a brand rule that appears once scrolled.
- * The data is ours:
+ * Shop · What we grow · Academy · For businesses · About, then the cart and
+ * "Sign in" or the account menu (HN-3, owner decision 8 December 2026). The
+ * three menus are disclosure buttons (`navbar/NavMenu.tsx`); on a phone the
+ * same groups are headed lists in one panel. The current section carries
+ * `aria-current`, never on a 404 (D-28, `NotFoundSignal`). The data is ours:
  *
  * - The user comes from `useAuth` (`/auth/me/`), not a localStorage key, and
  *   signing out calls the API so the refresh token is actually revoked.
@@ -20,24 +22,35 @@
  * cart each time.
  */
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 
 import { cn } from "@/lib/utils";
-import { NAV_LINKS } from "@/lib/constants";
 import { useAuth } from "@/lib/context/AuthContext";
 import { useCartStore } from "@/lib/store/useCartStore";
 import CartButton from "@/components/cart/CartButton";
 import CartDrawer from "@/components/cart/CartDrawer";
 import { useCartDrawer } from "@/lib/store/useCartDrawer";
 import { BrandLeaf } from "@/components/ui";
-import { NavWorkMenu } from "./navbar/NavWorkMenu";
+import { NavMenu } from "./navbar/NavMenu";
 import { NavUserMenu } from "./navbar/NavUserMenu";
 import { NavMobileMenu } from "./navbar/NavMobileMenu";
+import { buildNav, linkState } from "./navbar/model";
+import { useIsNotFound } from "./NotFoundSignal";
 import type { ShowcaseSummary } from "@/lib/api/showcase";
 import { BUILT_IN_PROJECTS, BUILT_IN_SERVICES, navLinks } from "@/lib/showcase";
 
+const MOBILE_MENU_ID = "site-mobile-menu";
+/** The width from which the desktop links show (Tailwind `lg`). */
+const DESKTOP_MIN = 1024;
+
+const noSubscribe = () => () => {};
+
+/** False on the server and during hydration, true after. */
+function useHydrated(): boolean {
+  return useSyncExternalStore(noSubscribe, () => true, () => false);
+}
 
 /**
  * Where the header may sit transparent over the top of the page.
@@ -69,14 +82,33 @@ export function opensOnDarkHero(pathname: string): boolean {
 }
 
 export function Navbar({ showcase = [] }: { showcase?: ShowcaseSummary[] } = {}) {
-  // "Our Work": published service and project records, or the built-in lists (CMS-7).
+  // "What we grow" and "What we are building": published service and project
+  // records, or the built-in lists (CMS-7).
   const work = navLinks(showcase);
+  const entries = buildNav(work.services, work.projects);
   const { user, isAuthenticated, isBackOffice, logout } = useAuth();
   const loadCart = useCartStore((state) => state.load);
   const pathname = usePathname();
 
+  // Nothing is marked current on a 404 (D-28), nor in the server's HTML,
+  // which cannot know yet whether the page under the header is one.
+  const isNotFound = useIsNotFound();
+  const showActive = useHydrated() && !isNotFound;
+
   const [isScrolled, setIsScrolled] = useState(false);
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  // A change of address closes the menus, whatever caused it (a link, the
+  // back button). Adjusted during render rather than in an effect, as React's
+  // "You might not need an effect" describes.
+  const [menusPath, setMenusPath] = useState(pathname);
+  if (menusPath !== pathname) {
+    setMenusPath(pathname);
+    setOpenMenuId(null);
+    setIsMobileMenuOpen(false);
+  }
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+
   const isCartOpen = useCartDrawer((state) => state.isOpen);
   const openCart = useCartDrawer((state) => state.open);
   const closeCart = useCartDrawer((state) => state.close);
@@ -89,7 +121,7 @@ export function Navbar({ showcase = [] }: { showcase?: ShowcaseSummary[] } = {})
   }, []);
 
   useEffect(() => {
-    const handler = () => { if (window.innerWidth >= 768) setIsMobileMenuOpen(false); };
+    const handler = () => { if (window.innerWidth >= DESKTOP_MIN) setIsMobileMenuOpen(false); };
     window.addEventListener("resize", handler);
     return () => window.removeEventListener("resize", handler);
   }, []);
@@ -103,21 +135,30 @@ export function Navbar({ showcase = [] }: { showcase?: ShowcaseSummary[] } = {})
     void logout();
   };
 
-  /** `#anchor` entries point at homepage sections; off the homepage, go there first. */
-  const resolve = (href: string) => (href.startsWith("#") && pathname !== "/" ? `/${href}` : href);
-  const resolvedLinks = NAV_LINKS.map((link) => ({ label: link.label, href: resolve(link.href) }));
+  const closeMenu = () => setOpenMenuId(null);
+  const closeMobileMenu = () => setIsMobileMenuOpen(false);
 
-  const navDark = isScrolled || !opensOnDarkHero(pathname);
+  // A 404 always gets the solid header: its page is cream, not a dark photo.
+  const navDark = isScrolled || isNotFound || !opensOnDarkHero(pathname);
 
   return (
     <>
-      <nav className={cn(
-        // Below the API-down banner when it is shown; see ApiStatusBanner.
-        "fixed top-[var(--api-banner-h,0px)] left-0 right-0 z-40 transition-all duration-500",
-        navDark
-          ? "bg-dark/95 backdrop-blur-md shadow-[0_1px_0_rgba(255,255,255,0.06)]"
-          : "bg-transparent"
-      )}>
+      <nav
+        aria-label="Main"
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && isMobileMenuOpen) {
+            closeMobileMenu();
+            menuButtonRef.current?.focus();
+          }
+        }}
+        className={cn(
+          // Below the API-down banner when it is shown; see ApiStatusBanner.
+          "fixed top-[var(--api-banner-h,0px)] left-0 right-0 z-40 transition-all duration-500",
+          navDark
+            ? "bg-dark/95 backdrop-blur-md shadow-[0_1px_0_rgba(255,255,255,0.06)]"
+            : "bg-transparent"
+        )}
+      >
         {/* brand accent line */}
         <div className={cn(
           "absolute top-0 left-0 right-0 h-0.5 bg-brand transition-opacity duration-500",
@@ -138,79 +179,76 @@ export function Navbar({ showcase = [] }: { showcase?: ShowcaseSummary[] } = {})
               </div>
             </Link>
 
-            {/* Desktop nav links */}
-            <div className="hidden md:flex md:items-center md:gap-1">
-              {resolvedLinks.map((link) => {
-                const isActive = !link.href.includes("#") && pathname === link.href;
-
-                if (link.label === "Academy") {
+            {/* Desktop links */}
+            <ul id="site-nav-links" className="hidden lg:flex lg:items-center lg:gap-1">
+              {entries.map((entry) => {
+                if (entry.kind === "menu") {
                   return (
-                    <Link
-                      key={link.label}
-                      href={link.href}
-                      className="ml-2 inline-flex min-h-11 items-center gap-1.5 border border-gold/60 text-gold px-4 rounded-full text-sm font-semibold hover:bg-gold/10 transition-colors duration-200"
-                    >
-                      {link.label}
-                    </Link>
+                    <li key={entry.id}>
+                      <NavMenu
+                        id={entry.id}
+                        label={entry.label}
+                        sections={entry.sections}
+                        pathname={pathname}
+                        showActive={showActive}
+                        isOpen={openMenuId === entry.id}
+                        onToggle={() => setOpenMenuId(openMenuId === entry.id ? null : entry.id)}
+                        onClose={closeMenu}
+                      />
+                    </li>
                   );
                 }
 
-                if (link.label === "Our Work") {
-                  return (
-                    <NavWorkMenu
-                      key="our-work"
-                      pathname={pathname}
-                      services={work.services}
-                      projects={work.projects}
-                    />
-                  );
-                }
-
+                const state = showActive ? linkState(entry, pathname) : null;
                 return (
-                  <Link
-                    key={link.label}
-                    href={link.href}
-                    className={cn(
-                      "relative inline-flex min-h-11 items-center px-3 font-sans text-sm font-medium transition-colors duration-200 group",
-                      isActive ? "text-white" : "text-white/75 hover:text-white"
-                    )}
-                  >
-                    {link.label}
-                    <span className={cn(
-                      "absolute bottom-2 left-3 right-3 h-px bg-muted transition-transform duration-200 origin-left",
-                      isActive ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
-                    )} />
-                  </Link>
+                  <li key={entry.href}>
+                    <Link
+                      href={entry.href}
+                      aria-current={state === "page" ? "page" : state === "section" ? "true" : undefined}
+                      className={cn(
+                        "group relative inline-flex min-h-11 items-center px-3 font-sans text-small font-medium transition-colors duration-200",
+                        state ? "text-white" : "text-on-dark-body hover:text-white"
+                      )}
+                    >
+                      {entry.label}
+                      <span aria-hidden className={cn(
+                        "absolute bottom-2 left-3 right-3 h-px bg-muted transition-transform duration-200 origin-left",
+                        state ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
+                      )} />
+                    </Link>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
 
             {/* Desktop right side */}
-            <div className="hidden md:flex items-center gap-3">
+            <div className="hidden lg:flex items-center gap-3">
               <CartButton onClick={openCart} />
               {isAuthenticated && user ? (
                 <NavUserMenu user={user} isBackOffice={isBackOffice} onLogout={handleLogout} />
               ) : (
                 <Link
                   href="/login"
-                  className="inline-flex min-h-11 items-center rounded-full border border-white/20 bg-white/10 hover:bg-white/20 backdrop-blur-sm px-5 font-sans text-sm font-semibold text-white transition-all duration-200"
+                  className="inline-flex min-h-11 items-center rounded-full border border-white/20 bg-white/10 hover:bg-white/20 backdrop-blur-sm px-5 font-sans text-small font-semibold text-white transition-all duration-200"
                 >
-                  Sign In
+                  Sign in
                 </Link>
               )}
             </div>
 
-            {/* Mobile: cart + hamburger */}
-            <div className="md:hidden flex items-center gap-2">
+            {/* Phone and tablet: cart + menu button */}
+            <div className="lg:hidden flex items-center gap-2">
               <CartButton onClick={openCart} />
               <button
+                ref={menuButtonRef}
                 type="button"
-                onClick={() => setIsMobileMenuOpen((v) => !v)}
+                onClick={() => setIsMobileMenuOpen((open) => !open)}
                 className="flex min-h-11 min-w-11 items-center justify-center rounded-xl text-white hover:bg-white/10 transition-colors"
-                aria-label="Toggle menu"
+                aria-label="Menu"
                 aria-expanded={isMobileMenuOpen}
+                aria-controls={MOBILE_MENU_ID}
               >
-                <div className="w-5 h-4 flex flex-col justify-between">
+                <div aria-hidden className="w-5 h-4 flex flex-col justify-between">
                   <span className={cn("block h-0.5 bg-white rounded-full transition-all duration-300", isMobileMenuOpen && "rotate-45 translate-y-[7px]")} />
                   <span className={cn("block h-0.5 bg-white rounded-full transition-all duration-300", isMobileMenuOpen && "opacity-0 scale-x-0")} />
                   <span className={cn("block h-0.5 bg-white rounded-full transition-all duration-300", isMobileMenuOpen && "-rotate-45 -translate-y-[9px]")} />
@@ -221,13 +259,14 @@ export function Navbar({ showcase = [] }: { showcase?: ShowcaseSummary[] } = {})
         </div>
 
         <NavMobileMenu
+          id={MOBILE_MENU_ID}
           isOpen={isMobileMenuOpen}
           user={isAuthenticated ? user : null}
           isBackOffice={isBackOffice}
-          navLinks={resolvedLinks}
-          services={work.services}
-          projects={work.projects}
-          onClose={() => setIsMobileMenuOpen(false)}
+          entries={entries}
+          pathname={pathname}
+          showActive={showActive}
+          onClose={closeMobileMenu}
           onLogout={handleLogout}
         />
       </nav>
