@@ -2,13 +2,14 @@
 
 # Kuyash frontend
 
-Next.js app wired to the Django API (`dohoudaniel/kuyashfarm-backend`). Its visual design comes from `ejirocastro/kuyashfarm` (DESIGN), merged in Phase 0; the roadmap and specs live in `../../product-docs/` when this repo sits in the Kuyash workspace.
+Next.js app wired to the Django API (`dohoudaniel/kuyashfarm-backend`). Its visual design started from `ejirocastro/kuyashfarm` (DESIGN), merged in Phase 0, and since Phase 7 (8 December 2026) follows the design system spec, `product-docs/09_DESIGN_SYSTEM_SPEC.md`; the roadmap and specs live in `../../product-docs/` when this repo sits in the Kuyash workspace.
 
 ## Standing rule
 
-**The visual layer follows DESIGN; the data layer follows the API contract.**
+**The visual layer follows the design system; the data layer follows the API contract.**
 
-- Markup, Tailwind classes, tokens, copy and images: DESIGN wins. Pull its changes with `git fetch upstream` (`upstream` is `ejirocastro/kuyashfarm`) and merge; never edit DESIGN's repository from here.
+- Markup, Tailwind classes, tokens, copy and images: `product-docs/09_DESIGN_SYSTEM_SPEC.md` wins (owner decision, 8 December 2026). Use its tokens in `app/globals.css` (`text-caption` … `text-display`, colour roles such as `text-label` and `border-control`, `eyebrow`) and the components in `components/ui/`; `/design-system` shows them all. Nothing under 12 px, no `font-mono` (`font-code` for codes and references), no raw hex in components. `tests/design-tokens.test.ts` and the source guards enforce this.
+- DESIGN (`upstream`, `ejirocastro/kuyashfarm`) is no longer the visual source. Merge its changes only when the owner asks; never edit DESIGN's repository from here.
 - Anything that talks to the backend (auth, cart, checkout, orders, admin, academy registration): this repo wins, and it follows `product-docs/03_API_CONTRACT.md` and the generated types in `lib/api/schema.d.ts`.
 - Never copy DESIGN's data layer: no localStorage cart or orders, no card-number form, no mock admin (`lib/features/*`), no `SUPER_ADMIN`, no `/academy/classes/[id]` (classes are addressed by slug), no hardcoded product list or prices, no Unsplash hotlinks (photos are self-hosted in `public/images/stock/`, recorded in `MANIFEST.json`). `tests/no-fake-flows.test.ts` fails if any of these comes back.
 - A form with no backend endpoint is disabled with a TODO naming the task that adds the endpoint. It never fakes success.
