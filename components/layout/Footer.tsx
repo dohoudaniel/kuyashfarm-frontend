@@ -67,14 +67,17 @@ export function Footer({
 
           {/* Col 1 — Brand */}
           <div className="lg:col-span-1">
-            <Link href="/" aria-label="Kuyash Integrated Farm home" className="mb-4 inline-flex items-center gap-2">
+            {/* Named by its own words plus a hidden "home"; an aria-label
+                that left out the visible text failed WCAG 2.5.3. */}
+            <Link href="/" className="mb-4 inline-flex items-center gap-2">
               <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary">
                 <BrandLeaf className="w-3.5 h-3.5 text-white" />
               </div>
               <div className="flex flex-col leading-none">
-                <span className="font-serif text-base font-bold tracking-tight text-white">Kuyash</span>
+                <span className="font-serif text-base font-bold tracking-tight text-white">Kuyash</span>{" "}
                 <span className="font-sans text-caption font-semibold uppercase tracking-[0.2em] text-white/60 mt-0.5">Integrated Farm</span>
               </div>
+              <span className="sr-only"> home</span>
             </Link>
             {/* DESIGN's tagline, kept by the owner (8 December). */}
             <p className="mb-6 font-sans text-sm leading-relaxed text-white/70">
