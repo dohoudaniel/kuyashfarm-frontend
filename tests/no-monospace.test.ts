@@ -14,15 +14,6 @@ import { describe, expect, it } from "vitest";
 
 const ROOT = process.cwd();
 
-/**
- * `components/ui/` is excluded while DS-5 rebuilds it in parallel; remove
- * this exclusion once DS-5 merges. `SectionLabel` is not part of DS-5 and is
- * checked now.
- */
-function excluded(path: string): boolean {
-  return path.startsWith("components/ui/") && path !== "components/ui/SectionLabel.tsx";
-}
-
 function sourceFiles(): { path: string; text: string }[] {
   const out: string[] = [];
   const walk = (dir: string) => {
@@ -35,7 +26,6 @@ function sourceFiles(): { path: string; text: string }[] {
   for (const dir of ["app", "components"]) walk(join(ROOT, dir));
   return out
     .map((path) => relative(ROOT, path))
-    .filter((path) => !excluded(path))
     .map((path) => ({ path, text: readFileSync(join(ROOT, path), "utf8") }));
 }
 

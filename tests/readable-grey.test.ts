@@ -8,9 +8,6 @@ import { describe, expect, it } from "vitest";
  * `text-gray-400` measures 2.60 on white. Text people read uses `text-body`
  * (6.33) instead. Decoration may stay light: an icon component, an element
  * marked `aria-hidden`, or a lone separator such as "·".
- *
- * `components/ui/` is excluded while DS-5 rebuilds it in parallel; remove
- * this exclusion once DS-5 merges.
  */
 
 const ROOT = process.cwd();
@@ -27,7 +24,6 @@ function sourceFiles(): { path: string; text: string }[] {
   for (const dir of ["app", "components"]) walk(join(ROOT, dir));
   return out
     .map((path) => relative(ROOT, path))
-    .filter((path) => !path.startsWith("components/ui/"))
     .map((path) => ({ path, text: readFileSync(join(ROOT, path), "utf8") }));
 }
 

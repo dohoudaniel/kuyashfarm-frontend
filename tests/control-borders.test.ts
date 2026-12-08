@@ -15,8 +15,8 @@ import { describe, expect, it } from "vitest";
  * are skipped. A control styled through a shared class string (`FIELD`,
  * `INPUT`, `fieldClass`) is checked through that string.
  *
- * `components/ui/` (FormField and the rest) is excluded while DS-5 rebuilds
- * it in parallel; remove this exclusion once DS-5 merges.
+ * The design system's own fields (`components/ui/Field.tsx`) are checked
+ * too, through `controlClasses`.
  */
 
 const ROOT = process.cwd();
@@ -33,7 +33,6 @@ function sourceFiles(): { path: string; text: string }[] {
   for (const dir of ["app", "components"]) walk(join(ROOT, dir));
   return out
     .map((path) => relative(ROOT, path))
-    .filter((path) => !path.startsWith("components/ui/"))
     .map((path) => ({ path, text: readFileSync(join(ROOT, path), "utf8") }));
 }
 
@@ -52,13 +51,16 @@ function openingTag(text: string, start: number): string {
 // The contact form's honeypot is off-screen and out of the tab order on purpose.
 const NOT_A_FIELD = /type="(checkbox|radio|file|hidden|range|color)"|className="(sr-only|hidden)"|tabIndex=\{-1\}/;
 
-/** A shared class string or helper the tag names, e.g. `{FIELD}` or `fieldClass("x")`. */
+/** A shared class string or helper the tag names, e.g. `{FIELD}`, `fieldClass("x")` or `controlClasses({...})`. */
 function sharedClasses(tag: string, text: string): string {
   const names = [...tag.matchAll(/\b([A-Za-z_][A-Za-z0-9_]*)(?=[()}`\s]|\()/g)].map((m) => m[1]!);
   let found = "";
   for (const name of new Set(names)) {
     const def = text.match(new RegExp(`const ${name}\\s*=\\s*([\\s\\S]*?);\\n`));
     if (def) found += ` ${def[1]}`;
+    // Only a class helper (`controlClasses`), not every function the tag names.
+    const fn = !/class/i.test(name) ? null : text.match(new RegExp(`function ${name}\\s*\\(([\\s\\S]*?)\\n}\\n`));
+    if (fn) found += ` ${fn[1]}`;
   }
   return found;
 }
