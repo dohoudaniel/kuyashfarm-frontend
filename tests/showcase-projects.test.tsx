@@ -203,10 +203,6 @@ describe("the sitemap", () => {
 });
 
 describe("links to the projects", () => {
-  // TODO(SP-9): app/about/AboutClient.tsx still links "/#projects"; remove
-  // this exemption when About is fixed (not this branch's file).
-  const EXEMPT = new Set(["app/about/AboutClient.tsx"]);
-
   it("never point at the old /#projects anchor", () => {
     const root = process.cwd();
     const walk = (dir: string): string[] =>
@@ -218,8 +214,13 @@ describe("links to the projects", () => {
     const offenders = ["app", "components", "lib"]
       .flatMap((dir) => walk(join(root, dir)))
       .map((file) => relative(root, file).replaceAll("\\", "/"))
-      .filter((file) => !EXEMPT.has(file) && readFileSync(join(root, file), "utf8").includes("/#projects"));
+      .filter((file) => readFileSync(join(root, file), "utf8").includes("/#projects"));
 
     expect(offenders).toEqual([]);
+  });
+
+  it("About sends its projects button to What we are building (SP-9)", () => {
+    const about = readFileSync(join(process.cwd(), "app/about/AboutClient.tsx"), "utf8");
+    expect(about).toMatch(/href="\/projects"[\s\S]{0,300}See what we are building/);
   });
 });

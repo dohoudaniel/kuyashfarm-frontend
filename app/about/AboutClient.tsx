@@ -469,10 +469,10 @@ export function AboutClient({ facts, divisions }: { facts: FarmFactPhrases; divi
                     We are building a more productive and sustainable agricultural future through farming, processing, distribution and education. Our work supports local communities, creates jobs and contributes to food security in Nigeria.
                   </p>
                   <Link
-                    href="/#projects"
+                    href="/projects"
                     className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-semibold bg-brand text-white hover:bg-brand-hover transition-colors duration-200"
                   >
-                    See Our Projects <ArrowRight className="h-4 w-4" />
+                    See what we are building <ArrowRight className="h-4 w-4" />
                   </Link>
                 </motion.div>
 
