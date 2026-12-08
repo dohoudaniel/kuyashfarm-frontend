@@ -1,0 +1,114 @@
+"use client";
+
+/**
+ * The interactive specimens on /design-system (DS-6): the confirm dialog,
+ * toasts and an empty state with an action. Nothing here talks to the API.
+ */
+
+import { useState } from "react";
+import { SearchX } from "lucide-react";
+
+import { Button, ConfirmDialog, EmptyState, Toast, showToast, type ToastTone } from "@/components/ui";
+
+const TONES: ToastTone[] = ["success", "info", "warning", "error"];
+
+export function DialogDemo() {
+  const [open, setOpen] = useState<"plain" | "destructive" | null>(null);
+  const [outcome, setOutcome] = useState("");
+
+  return (
+    <div className="rounded-card border border-border bg-cream p-6">
+      <div className="flex flex-wrap gap-3">
+        <Button variant="secondary" onClick={() => setOpen("plain")}>
+          Open a confirm dialog
+        </Button>
+        <Button variant="destructive" onClick={() => setOpen("destructive")}>
+          Open a destructive dialog
+        </Button>
+      </div>
+      <p className="mt-3 text-small text-body" aria-live="polite">
+        {outcome}
+      </p>
+      <ConfirmDialog
+        open={open === "plain"}
+        title="Mark this order as packed?"
+        description="The customer is told their order is on its way to dispatch."
+        confirmLabel="Mark as packed"
+        onConfirm={() => {
+          setOutcome("Confirmed: marked as packed.");
+          setOpen(null);
+        }}
+        onCancel={() => {
+          setOutcome("Cancelled.");
+          setOpen(null);
+        }}
+      />
+      <ConfirmDialog
+        open={open === "destructive"}
+        title="Delete Brown eggs?"
+        description="The product leaves the shop and cannot be restored."
+        confirmLabel="Delete product"
+        destructive
+        onConfirm={() => {
+          setOutcome("Confirmed: deleted (nothing was deleted; this is a specimen).");
+          setOpen(null);
+        }}
+        onCancel={() => {
+          setOutcome("Cancelled.");
+          setOpen(null);
+        }}
+      />
+    </div>
+  );
+}
+
+export function ToastDemo() {
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap gap-3">
+        {TONES.map((tone) => (
+          <Button
+            key={tone}
+            variant="secondary"
+            size="sm"
+            onClick={() =>
+              showToast({
+                tone,
+                title: `A ${tone} toast`,
+                message: "It goes by itself after five seconds.",
+                action: tone === "success" ? { label: "View basket", href: "/cart" } : undefined,
+              })
+            }
+          >
+            Raise {tone}
+          </Button>
+        ))}
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {TONES.map((tone) => (
+          <Toast
+            key={tone}
+            tone={tone}
+            title={tone === "success" ? "Added to basket" : `A ${tone} toast`}
+            message="Specimen; this one stays."
+            action={tone === "success" ? { label: "View basket", href: "/cart" } : undefined}
+            duration={0}
+            onDismiss={() => {}}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function EmptyStateActionDemo({ surface }: { surface: "white" | "cream" }) {
+  const [cleared, setCleared] = useState(false);
+  return (
+    <EmptyState
+      icon={SearchX}
+      surface={surface}
+      title={cleared ? "Filters cleared." : "No products match these filters."}
+      action={{ label: "Clear filters", onClick: () => setCleared(true) }}
+    />
+  );
+}
