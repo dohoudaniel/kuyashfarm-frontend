@@ -26,3 +26,13 @@ export function safeNext(raw: string | null | undefined): string {
   }
   return raw;
 }
+
+/**
+ * `path` with `?next=` added when `next` is a path on this site other than
+ * home, so links between sign-in and registration keep where the visitor
+ * was going (AB-6). Anything `safeNext` refuses is dropped, not passed on.
+ */
+export function withNext(path: string, next: string | null | undefined): string {
+  const safe = safeNext(next);
+  return safe === "/" ? path : `${path}?next=${encodeURIComponent(safe)}`;
+}

@@ -14,7 +14,7 @@ import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 
-import { safeNext } from "@/lib/safe-redirect";
+import { safeNext, withNext } from "@/lib/safe-redirect";
 import { useAuth } from "@/lib/context/AuthContext";
 import { Mail, Lock, AlertCircle, ArrowRight, ShieldCheck } from "lucide-react";
 import { isValid, validateEmail, validateFields, type FieldErrors } from "@/lib/validation";
@@ -301,7 +301,7 @@ export default function LoginClient() {
           <p className="mt-8 text-center text-sm text-gray-600">
             Don&apos;t have an account?{" "}
             <Link
-              href="/register"
+              href={withNext("/register", next)}
               className="font-semibold text-primary transition-colors duration-200 hover:text-secondary"
             >
               Create one
