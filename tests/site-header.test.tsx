@@ -295,3 +295,24 @@ describe("the account menu", () => {
     expect(screen.getByRole("button", { name: /chidi/i })).toHaveAttribute("aria-expanded", "false");
   });
 });
+
+describe("the transparent header's own scrim (D-03)", () => {
+  // White header text over a photo needs a dark backdrop of its own: a pale
+  // photo (the soap factory) or a page whose hero has no top shade must not
+  // leave it on bare page colour. axe also measures it against the scrim.
+  it("carries a dark gradient while it is transparent over a dark hero", () => {
+    pathname = "/projects/soap-tissue-factory";
+    render(<Navbar />);
+    const nav = screen.getByRole("navigation", { name: "Main" });
+    expect(nav.className).toMatch(/bg-linear-to-b/);
+    expect(nav.className).toMatch(/from-dark\/60/);
+  });
+
+  it("is solid, with no gradient, on a page that opens light", () => {
+    pathname = "/about";
+    render(<Navbar />);
+    const nav = screen.getByRole("navigation", { name: "Main" });
+    expect(nav.className).toMatch(/bg-dark\/95/);
+    expect(nav.className).not.toMatch(/bg-linear-to-b/);
+  });
+});
