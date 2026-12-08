@@ -5,6 +5,7 @@ import { Cpu, Users, Sprout, FlaskConical } from "lucide-react";
 import { Container } from "@/components/ui";
 import { useStoreConfig } from "@/components/contact/StoreConfigContext";
 import { farmFacts, sizedFarm } from "@/lib/facts";
+import { ACADEMY_CLAIMS } from "@/lib/data/academy";
 
 /** The pillars; `farm` is "56-hectare farm", or "farm" when the size is not set (HN-5). */
 const experiences = (farm: string) => [
@@ -13,7 +14,7 @@ const experiences = (farm: string) => [
     title: "Real farm.\nReal skills.",
     description:
       `You don't learn farming by reading about it. Every program at Kuyash Academy is built around direct, supervised work on our ${farm} — from soil testing to harvest. Our instructors are beside you, not behind a podium.`,
-    highlight: "60% hands-on fieldwork in every program",
+    highlight: ACADEMY_CLAIMS.find((c) => c.title === "60% fieldwork")?.text ?? "",
     icon: Sprout,
     color: "#22c55e",
     features: ["Live crop and livestock units", "Supervised practical assessments", "Daily field journaling"],

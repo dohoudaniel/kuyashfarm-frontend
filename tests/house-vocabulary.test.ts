@@ -26,7 +26,6 @@ const ALLOWED: { file: string; why: string }[] = [
   { file: "app/about/AboutClient.tsx", why: "academy/about: step 5" },
   { file: "app/academy/sections/LearningExperience.tsx", why: "academy/about: step 5" },
   { file: "app/academy/sections/WhyAcademy.tsx", why: "academy/about: step 5" },
-  { file: "lib/data/academy.ts", why: "academy/about: step 5" },
 ];
 
 function sourceFiles(): { path: string; text: string }[] {

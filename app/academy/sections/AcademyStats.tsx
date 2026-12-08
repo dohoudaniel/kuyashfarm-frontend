@@ -2,7 +2,8 @@
 
 /**
  * The academy's figures (HN-5): the farm facts staff fill in, the number of
- * programmes the API returned, and how the teaching works.
+ * programmes the API returned. The teaching stat went in AB-1: it contradicted
+ * the fieldwork share the owner confirmed (`ACADEMY_CLAIMS`).
  *
  * It said "40 acres" beside "56 ha" (audit D-02), and typed the programme,
  * staff and screen-house counts. A stat whose number is not known is left
@@ -13,7 +14,6 @@
 import { motion } from "framer-motion";
 
 import { Container } from "@/components/ui";
-import { ACADEMY_TEACHING_STAT } from "@/lib/data/academy";
 import type { FarmFactPhrases } from "@/lib/facts";
 
 function capitalise(text: string): string {
@@ -27,7 +27,6 @@ export function AcademyStats({ facts, programmeCount }: { facts: FarmFactPhrases
     facts.screenHouses && { value: facts.screenHouses.value, label: capitalise(facts.screenHouses.unit) },
     programmeCount > 0 && { value: String(programmeCount), label: programmeCount === 1 ? "Programme" : "Programmes" },
     facts.teamSize && { value: facts.teamSize.value, label: `${capitalise(facts.teamSize.unit)} on the farm team` },
-    ACADEMY_TEACHING_STAT,
   ].filter((stat): stat is { value: string; label: string } => Boolean(stat));
 
   return (
