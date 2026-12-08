@@ -66,6 +66,16 @@ describe("a project page", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Water factory");
   });
 
+  it("shades the top of the hero photo, so the transparent header reads over a pale photo (D-03)", () => {
+    const { container } = renderProject("soap-tissue-factory");
+    const hero = container.querySelector("main > section")!;
+    const shade = hero.querySelector('[data-hero-shade="top"]');
+    expect(shade).not.toBeNull();
+    expect(shade).toHaveAttribute("aria-hidden");
+    expect(shade!.className).toMatch(/\btop-0\b/);
+    expect(shade!.className).toMatch(/from-dark\/70/);
+  });
+
   it("shows its blocks in order", () => {
     renderProject("palm-oil-refinery");
 

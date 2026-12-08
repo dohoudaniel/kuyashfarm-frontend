@@ -37,6 +37,12 @@ export function ProjectTemplate({ view }: { view: ProjectView }) {
           sizes="100vw"
           className="-z-20 object-cover"
         />
+        {/* A top shade keeps the transparent header readable over a pale photo (D-03), as on the service pages. */}
+        <div
+          aria-hidden
+          data-hero-shade="top"
+          className="absolute inset-x-0 top-0 -z-10 h-40 bg-linear-to-b from-dark/70 to-transparent"
+        />
         <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-ink/85 via-ink/50 to-ink/20" />
         <div className="content-container pb-section-sm pt-32 md:pb-section">
           {(view.status || view.target) && (
