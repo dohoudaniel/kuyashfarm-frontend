@@ -387,7 +387,7 @@ function BlockList({
                         value={row[field.key] ?? ""}
                         maxLength={field.max}
                         onChange={(e) => edit(index, field.key, e.target.value)}
-                        className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                        className="w-full rounded-lg border border-control px-3 py-2 text-sm"
                       />
                     </div>
                   ),
@@ -404,7 +404,7 @@ function BlockList({
                       id={`${id}-image`}
                       value={row.image_id ?? ""}
                       onChange={(e) => edit(index, "image_id", e.target.value)}
-                      className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                      className="w-full rounded-lg border border-control px-3 py-2 text-sm"
                     >
                       <option value="">Built-in photograph</option>
                       {images.map((image, i) => (

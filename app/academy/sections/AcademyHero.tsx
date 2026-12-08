@@ -95,7 +95,7 @@ export function AcademyHero() {
                   </div>
                   <div>
                     <p className="text-white text-xs font-semibold leading-tight">{card.label}</p>
-                    <p className="text-white/70 text-[10px] mt-0.5">{card.sub}</p>
+                    <p className="text-white/70 text-caption mt-0.5">{card.sub}</p>
                   </div>
                 </motion.div>
               );
@@ -141,7 +141,7 @@ export function AcademyHero() {
           >
             <div className="flex items-center gap-2 mb-1">
               <span className="w-2 h-2 rounded-full bg-muted animate-pulse" />
-              <span className="text-muted text-xs font-medium">Open enrolment</span>
+              <span className="text-on-dark-label text-xs font-medium">Open enrolment</span>
             </div>
             <p className="text-white font-semibold text-sm">Next cohort: 2026</p>
           </motion.div>
@@ -151,7 +151,7 @@ export function AcademyHero() {
       {/* Scroll cue */}
       <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2">
         <div className="w-px h-10 bg-linear-to-b from-transparent to-white/20" />
-        <span className="text-white/70 text-[10px] tracking-widest uppercase font-mono">Scroll</span>
+        <span className="eyebrow text-on-dark-label">Scroll</span>
       </div>
     </section>
   );

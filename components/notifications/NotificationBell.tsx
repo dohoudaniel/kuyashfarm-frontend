@@ -167,7 +167,7 @@ export function NotificationBell() {
       >
         <Bell className="h-5 w-5" />
         {unread > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">
+          <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-caption font-bold text-white">
             {/* Capped, because a badge reading "247" is a number nobody acts on. */}
             {unread > 9 ? "9+" : unread}
           </span>
@@ -213,7 +213,7 @@ export function NotificationBell() {
                       {item.title}
                     </p>
                     <p className="mt-0.5 text-xs text-gray-500">{item.message}</p>
-                    <p className="mt-1 text-[11px] text-gray-500">
+                    <p className="mt-1 text-caption text-gray-500">
                       {new Date(item.created_at).toLocaleString("en-NG", {
                         day: "numeric",
                         month: "short",

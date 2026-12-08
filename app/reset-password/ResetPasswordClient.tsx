@@ -156,7 +156,7 @@ export default function ResetPasswordClient() {
                       className={`w-full rounded-lg border px-4 py-3 pr-11 focus:ring-1 ${
                         fieldErrors.new_password
                           ? "border-red-500 focus:border-red-500 focus:ring-red-500"
-                          : "border-gray-300 focus:border-primary focus:ring-primary"
+                          : "border-control focus:border-primary focus:ring-primary"
                       }`}
                     />
                     <PasswordToggle
@@ -202,7 +202,7 @@ export default function ResetPasswordClient() {
                     className={`w-full rounded-lg border px-4 py-3 focus:ring-1 ${
                       fieldErrors.new_password_confirm
                         ? "border-red-500 focus:border-red-500 focus:ring-red-500"
-                        : "border-gray-300 focus:border-primary focus:ring-primary"
+                        : "border-control focus:border-primary focus:ring-primary"
                     }`}
                   />
                   {fieldErrors.new_password_confirm && (

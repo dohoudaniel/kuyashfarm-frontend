@@ -1,27 +1,43 @@
 /**
- * Card surface with optional hover lift. Presentation only.
+ * Card surface (DS-5): plain, interactive, or on cream.
+ *
+ * Interactive (`href`) makes the whole card one link, so it must hold no other
+ * links or buttons. `hover` adds the lift without the link.
  */
 
-import { cn } from "@/lib/utils";
-import { ReactNode } from "react";
+import Link from "next/link";
+import type { ReactNode } from "react";
 
-interface CardProps {
+import { cx } from "./cx";
+
+export interface CardProps {
   children: ReactNode;
   className?: string;
+  /** Lift on hover. Interactive cards always lift. */
   hover?: boolean;
   as?: "div" | "article" | "li";
+  /** White (default) or cream. */
+  surface?: "white" | "cream";
+  /** Makes the whole card a link. */
+  href?: string;
 }
 
-export function Card({ children, className, hover = false, as: Tag = "div" }: CardProps) {
-  return (
-    <Tag
-      className={cn(
-        "bg-white border border-border rounded-2xl transition-all duration-300",
-        hover && "hover:border-brand-border hover:shadow-[0_20px_40px_rgba(0,0,0,0.10)]",
-        className
-      )}
-    >
-      {children}
-    </Tag>
+export function Card({ children, className, hover = false, as: Tag = "div", surface = "white", href }: CardProps) {
+  const classes = cx(
+    "block rounded-card border border-border transition-all duration-300",
+    surface === "cream" ? "bg-cream" : "bg-white",
+    (hover || href) && "hover:border-brand-border hover:shadow-card-hover",
+    className,
   );
+
+  if (href) {
+    const link = (
+      <Link href={href} className={classes}>
+        {children}
+      </Link>
+    );
+    return Tag === "li" ? <li>{link}</li> : link;
+  }
+
+  return <Tag className={classes}>{children}</Tag>;
 }

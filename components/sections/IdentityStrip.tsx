@@ -52,7 +52,7 @@ export function IdentityStrip() {
 
                 {/* text */}
                 <div>
-                  <p className="text-[9px] font-mono uppercase tracking-[0.22em] text-muted mb-1.5">
+                  <p className="eyebrow text-label mb-1.5">
                     {item.tag}
                   </p>
                   <h3 className="font-serif font-bold text-dark text-lg leading-snug mb-2">

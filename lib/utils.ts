@@ -3,7 +3,25 @@
  */
 
 import { type ClassValue, clsx } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { extendTailwindMerge } from "tailwind-merge";
+
+/**
+ * tailwind-merge, told the design system's tokens (Phase 7, DS-1). Its
+ * defaults read `text-caption` (a size) and `text-label` (a colour) as two
+ * colours and drop the size; with the scale, radii, section spacings and
+ * content width named, a size and a colour role sit side by side and a later
+ * size still wins.
+ */
+const twMerge = extendTailwindMerge({
+  extend: {
+    theme: {
+      text: ["caption", "small", "lead", "h4", "h3", "h2", "h1", "display"],
+      radius: ["input", "card", "pill"],
+      spacing: ["section-sm", "section", "section-lg"],
+      container: ["content"],
+    },
+  },
+});
 
 /**
  * Utility function to merge Tailwind CSS classes

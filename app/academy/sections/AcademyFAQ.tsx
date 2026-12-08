@@ -23,7 +23,7 @@ export function AcademyFAQ() {
               initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="text-xs font-mono uppercase tracking-[0.2em] text-muted mb-4"
+              className="eyebrow text-label mb-4"
             >
               Frequently Asked
             </motion.p>

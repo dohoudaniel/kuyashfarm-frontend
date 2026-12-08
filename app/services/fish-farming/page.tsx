@@ -174,7 +174,7 @@ export default function FishFarmingPage() {
                 {/* headline */}
                 <motion.div initial={{ opacity: 0, y: 36 }} animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.85, delay: 0.1, ease: EASE }}>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-muted mb-5">
+                  <p className="eyebrow text-on-dark-label mb-5">
                     Fisheries &amp; Aquaculture · Nasarawa State, Nigeria
                   </p>
                   <h1 className="font-serif font-bold text-white leading-[1.03] mb-6"
@@ -222,7 +222,7 @@ export default function FishFarmingPage() {
                         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
                         <span className="relative inline-flex rounded-full h-2 w-2 bg-green-400" />
                       </span>
-                      <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-white/70">
+                      <p className="eyebrow text-on-dark-label">
                         Current Production Status
                       </p>
                     </div>
@@ -239,7 +239,7 @@ export default function FishFarmingPage() {
                         <div key={i} className="px-5 py-5">
                           <Icon className="w-4 h-4 text-muted mb-2.5" />
                           <p className="font-serif font-bold text-white text-lg leading-none mb-1">{item.value}</p>
-                          <p className="font-mono text-[9px] uppercase tracking-[0.15em] text-white/70">{item.label}</p>
+                          <p className="eyebrow text-on-dark-label">{item.label}</p>
                         </div>
                       );
                     })}
@@ -253,7 +253,7 @@ export default function FishFarmingPage() {
           {/* scroll cue */}
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.4 }}
             className="absolute bottom-5 left-1/2 -translate-x-1/2 z-10 hidden md:flex flex-col items-center gap-1">
-            <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-white/70">Scroll</span>
+            <span className="eyebrow text-on-dark-label">Scroll</span>
             <motion.div animate={{ y: [0, 5, 0] }} transition={{ repeat: Infinity, duration: 1.8, ease: "easeInOut" }}>
               <ChevronDown className="w-4 h-4 text-white/70" />
             </motion.div>
@@ -272,7 +272,7 @@ export default function FishFarmingPage() {
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-60" />
                   <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-400" />
                 </span>
-                <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-white/70">
+                <p className="eyebrow text-on-dark-label">
                   Monitored Parameters · RAS Production System
                 </p>
               </div>
@@ -284,7 +284,7 @@ export default function FishFarmingPage() {
                     viewport={{ once: true }}
                     transition={{ duration: 0.4, delay: i * 0.08 }}
                     className="text-center sm:text-left">
-                    <p className="font-mono text-[9px] uppercase tracking-[0.15em] text-white/70 mb-1">{param.label}</p>
+                    <p className="eyebrow text-on-dark-label mb-1">{param.label}</p>
                     <p className="font-sans font-semibold text-white text-sm mb-1.5">{param.value}</p>
                     <div className="h-1 bg-white/10 rounded-full overflow-hidden w-20 mx-auto sm:mx-0">
                       <motion.div
@@ -321,7 +321,7 @@ export default function FishFarmingPage() {
                 {/* location chip */}
                 <div className="absolute top-5 left-5 inline-flex items-center gap-2 bg-dark/75 backdrop-blur-sm border border-white/10 rounded-full px-4 py-2">
                   <MapPin className="w-3 h-3 text-muted" />
-                  <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-white/70">Nasarawa State</span>
+                  <span className="eyebrow text-on-dark-label">Nasarawa State</span>
                 </div>
                 {/* production count chip */}
                 <div className="absolute bottom-5 left-5 right-5 bg-dark/80 backdrop-blur-sm border border-white/10 rounded-2xl px-5 py-4">
@@ -335,7 +335,7 @@ export default function FishFarmingPage() {
                         <p className="font-serif font-bold text-white text-lg leading-none mb-0.5">
                           <Counter to={item.num} suffix={item.suffix} />
                         </p>
-                        <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-white/70">{item.label}</p>
+                        <p className="eyebrow text-on-dark-label">{item.label}</p>
                       </div>
                     ))}
                   </div>
@@ -343,7 +343,7 @@ export default function FishFarmingPage() {
               </motion.div>
 
               <motion.div {...FADE_UP}>
-                <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted mb-5">Our Operation</p>
+                <p className="eyebrow text-label mb-5">Our Operation</p>
                 <h2 className="font-serif font-bold text-dark leading-[1.06] mb-7"
                   style={{ fontSize: "clamp(2rem, 3.2vw, 3rem)" }}>
                   Commercial Aquaculture<br />Built for Nigerian Markets
@@ -422,7 +422,7 @@ export default function FishFarmingPage() {
 
                 {/* left — species selector + detail */}
                 <motion.div {...FADE_UP}>
-                  <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted mb-6">What We Raise</p>
+                  <p className="eyebrow text-on-dark-label mb-6">What We Raise</p>
                   <h2 className="font-serif font-bold text-white leading-tight mb-10"
                     style={{ fontSize: "clamp(1.9rem, 3vw, 2.9rem)" }}>
                     Two Species.<br />One Standard of Quality.
@@ -446,7 +446,7 @@ export default function FishFarmingPage() {
                     <motion.div key={activeSpecies}
                       initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
                       transition={{ duration: 0.35, ease: EASE }}>
-                      <p className="font-mono text-[10px] italic text-muted mb-3 tracking-wide">
+                      <p className="text-caption italic text-on-dark-label mb-3 tracking-wide">
                         {SPECIES[activeSpecies].scientific}
                       </p>
                       <p className="font-sans text-sm text-white/65 leading-[1.9] mb-8 max-w-lg">
@@ -455,7 +455,7 @@ export default function FishFarmingPage() {
                       <div className="grid grid-cols-2 gap-3">
                         {SPECIES[activeSpecies].specs.map((spec, i) => (
                           <div key={i} className="bg-white/5 border border-white/8 rounded-xl px-4 py-3.5">
-                            <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted mb-1">{spec.label}</p>
+                            <p className="eyebrow text-on-dark-label mb-1">{spec.label}</p>
                             <p className="font-sans text-sm font-semibold text-white">{spec.value}</p>
                           </div>
                         ))}
@@ -482,7 +482,7 @@ export default function FishFarmingPage() {
                     <div className={`absolute inset-0 bg-gradient-to-t ${SPECIES[activeSpecies].accent} to-transparent opacity-60`} />
                     <div className="absolute bottom-6 left-6">
                       <p className="font-serif font-bold text-white text-2xl">{SPECIES[activeSpecies].name}</p>
-                      <p className="font-mono text-[10px] italic text-white/70 mt-0.5">{SPECIES[activeSpecies].scientific}</p>
+                      <p className="text-caption italic text-white/70 mt-0.5">{SPECIES[activeSpecies].scientific}</p>
                     </div>
                   </motion.div>
                 </AnimatePresence>
@@ -500,7 +500,7 @@ export default function FishFarmingPage() {
             <div className="grid lg:grid-cols-[320px_1fr] gap-16">
 
               <motion.div {...FADE_UP} className="lg:sticky lg:top-28 lg:self-start">
-                <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted mb-5">How We Farm</p>
+                <p className="eyebrow text-label mb-5">How We Farm</p>
                 <h2 className="font-serif font-bold text-dark leading-[1.06] mb-5"
                   style={{ fontSize: "clamp(1.9rem, 3vw, 2.8rem)" }}>
                   Five Stages.<br />Zero Shortcuts.
@@ -510,7 +510,7 @@ export default function FishFarmingPage() {
                 </p>
                 <div className="inline-flex items-center gap-2 bg-cream border border-border rounded-xl px-4 py-3">
                   <Activity className="w-4 h-4 text-brand" />
-                  <span className="font-mono text-[10px] uppercase tracking-[0.15em] text-muted">24-week cycle</span>
+                  <span className="eyebrow text-label">24-week cycle</span>
                 </div>
               </motion.div>
 
@@ -536,13 +536,13 @@ export default function FishFarmingPage() {
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-3">
-                            <span className="font-mono text-[9px] text-muted tracking-[0.15em]">{phase.phase}</span>
+                            <span className="text-caption text-muted tracking-[0.15em]">{phase.phase}</span>
                             <h3 className="font-serif font-bold text-dark text-base truncate">{phase.title}</h3>
                           </div>
                         </div>
                         <div className="flex items-center gap-4 shrink-0">
                           <div className="text-right hidden sm:block">
-                            <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-muted">Timeline</p>
+                            <p className="eyebrow text-label">Timeline</p>
                             <p className="font-sans text-sm font-semibold text-dark">{phaseWeeks[i]}</p>
                           </div>
                           <ChevronDown className={`w-4 h-4 text-muted transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} />
@@ -574,7 +574,7 @@ export default function FishFarmingPage() {
           <Container>
             <div className="grid lg:grid-cols-2 gap-12 items-end mb-14">
               <motion.div {...FADE_UP}>
-                <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-brand-border mb-4">Technology</p>
+                <p className="eyebrow text-on-dark-label mb-4">Technology</p>
                 <h2 className="font-serif font-bold text-white leading-tight"
                   style={{ fontSize: "clamp(1.9rem, 3vw, 2.8rem)" }}>
                   Systems That Keep<br />Every Fish Thriving
@@ -601,7 +601,7 @@ export default function FishFarmingPage() {
                         <Icon className="w-5 h-5 text-brand group-hover:text-white transition-colors" />
                       </div>
                       {tech.metrics && (
-                        <span className="font-mono text-[9px] uppercase tracking-[0.15em] text-brand-border border border-brand-border rounded-full px-3 py-1">
+                        <span className="eyebrow text-on-dark-label border border-brand-border rounded-full px-3 py-1">
                           {tech.metrics}
                         </span>
                       )}
@@ -623,7 +623,7 @@ export default function FishFarmingPage() {
             <div className="grid lg:grid-cols-[1.1fr_1fr] gap-16">
 
               <motion.div {...FADE_UP}>
-                <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted mb-5">Why Kuyash</p>
+                <p className="eyebrow text-label mb-5">Why Kuyash</p>
                 <h2 className="font-serif font-bold text-dark leading-[1.06] mb-10"
                   style={{ fontSize: "clamp(1.9rem, 3vw, 2.8rem)" }}>
                   Quality You Can<br />Trace Back to the Pond
@@ -675,7 +675,7 @@ export default function FishFarmingPage() {
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.6, delay: 0.1, ease: EASE }}>
-                <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted mb-5">What You Receive</p>
+                <p className="eyebrow text-label mb-5">What You Receive</p>
                 <div className="space-y-2.5">
                   {content.benefits.map((benefit, i) => (
                     <motion.div key={i}
@@ -702,7 +702,7 @@ export default function FishFarmingPage() {
           <Container>
             <div className="flex items-end justify-between mb-12">
               <motion.div {...FADE_UP}>
-                <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted mb-3">Inside Our Farm</p>
+                <p className="eyebrow text-label mb-3">Inside Our Farm</p>
                 <h2 className="font-serif font-bold text-dark leading-tight"
                   style={{ fontSize: "clamp(1.9rem, 3vw, 2.8rem)" }}>
                   Life at the Fish Farm
@@ -728,7 +728,7 @@ export default function FishFarmingPage() {
                       sizes="(max-width:640px) 50vw,(max-width:1024px) 33vw,25vw" />
                     <div className="absolute inset-0 bg-dark/0 group-hover:bg-dark/25 transition-colors duration-300" />
                     <div className="absolute bottom-3 left-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                      <span className="font-mono text-[10px] text-white/80 bg-dark/60 backdrop-blur-sm px-2.5 py-1 rounded-full">
+                      <span className="text-caption text-white/80 bg-dark/60 backdrop-blur-sm px-2.5 py-1 rounded-full">
                         0{i + 1}
                       </span>
                     </div>
@@ -754,7 +754,7 @@ export default function FishFarmingPage() {
               <div className="grid lg:grid-cols-[1fr_auto] gap-12 items-end">
 
                 <motion.div {...FADE_UP} className="max-w-2xl">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted mb-5">Ready to Order</p>
+                  <p className="eyebrow text-on-dark-label mb-5">Ready to Order</p>
                   <h2 className="font-serif font-bold text-white leading-[1.04] mb-6"
                     style={{ fontSize: "clamp(2.4rem, 4.5vw, 3.8rem)" }}>
                     Fresh Fish.<br />
@@ -782,26 +782,26 @@ export default function FishFarmingPage() {
                   viewport={{ once: true }}
                   transition={{ duration: 0.6, delay: 0.2, ease: EASE }}
                   className="bg-white/5 border border-white/10 rounded-2xl p-6 min-w-[220px] hidden lg:block">
-                  <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-muted mb-5">Contact</p>
+                  <p className="eyebrow text-on-dark-label mb-5">Contact</p>
                   <div className="space-y-4">
                     {telHref(config?.support_phone) && (
                       <div>
-                        <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-white/70 mb-0.5">Phone</p>
+                        <p className="eyebrow text-on-dark-label mb-0.5">Phone</p>
                         <PhoneLink value={config?.support_phone} className="font-sans text-sm font-semibold text-white hover:text-gold transition-colors" />
                       </div>
                     )}
                     {mailtoHref(config?.support_email) && (
                       <div>
-                        <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-white/70 mb-0.5">Email</p>
+                        <p className="eyebrow text-on-dark-label mb-0.5">Email</p>
                         <EmailLink value={config?.support_email} className="font-sans text-sm font-semibold text-white hover:text-gold transition-colors break-all" />
                       </div>
                     )}
                     <div>
-                      <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-white/70 mb-0.5">Location</p>
+                      <p className="eyebrow text-on-dark-label mb-0.5">Location</p>
                       <p className="font-sans text-sm font-semibold text-white">Nasarawa State, Nigeria</p>
                     </div>
                     <div>
-                      <p className="font-mono text-[9px] uppercase tracking-[0.12em] text-white/70 mb-0.5">Response</p>
+                      <p className="eyebrow text-on-dark-label mb-0.5">Response</p>
                       <p className="font-sans text-sm font-semibold text-white">Within 24 hours</p>
                     </div>
                   </div>

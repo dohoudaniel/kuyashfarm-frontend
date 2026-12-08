@@ -1,5 +1,5 @@
 /**
- * Stock indicator.
+ * Stock indicator (DS-5): in stock is success, low is warning, out is danger.
  *
  * Takes the server's `stock_status` verbatim rather than deriving it from a
  * quantity. The threshold that separates "low" from "in stock" is configured
@@ -7,8 +7,10 @@
  * disagree.
  */
 
-import { cn } from "@/lib/utils";
 import type { StockStatus } from "@/lib/api/types";
+
+import { cx } from "./cx";
+import { PILL_CLASSES, TONE_CLASSES, type Tone } from "./tones";
 
 interface Props {
   status: StockStatus;
@@ -17,24 +19,18 @@ interface Props {
   className?: string;
 }
 
-const PRESENTATION: Record<StockStatus, { label: string; classes: string }> = {
-  IN_STOCK: { label: "In stock", classes: "bg-green-100 text-green-800" },
-  LOW_STOCK: { label: "Low stock", classes: "bg-amber-100 text-amber-800" },
-  OUT_OF_STOCK: { label: "Out of stock", classes: "bg-gray-200 text-gray-700" },
+export const STOCK_TONES: Record<StockStatus, { label: string; tone: Tone }> = {
+  IN_STOCK: { label: "In stock", tone: "success" },
+  LOW_STOCK: { label: "Low stock", tone: "warning" },
+  OUT_OF_STOCK: { label: "Out of stock", tone: "danger" },
 };
 
 export function StockBadge({ status, available, showQuantity = true, className }: Props) {
-  const { label, classes } = PRESENTATION[status] ?? PRESENTATION.OUT_OF_STOCK;
+  const { label, tone } = STOCK_TONES[status] ?? STOCK_TONES.OUT_OF_STOCK;
   const showCount = showQuantity && status === "LOW_STOCK" && available > 0;
 
   return (
-    <span
-      className={cn(
-        "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium",
-        classes,
-        className,
-      )}
-    >
+    <span className={cx(PILL_CLASSES, TONE_CLASSES[tone], className)}>
       {showCount ? `Only ${available} left` : label}
     </span>
   );

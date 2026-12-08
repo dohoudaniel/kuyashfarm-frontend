@@ -217,7 +217,7 @@ export default function ProductImagesClient() {
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search: Tomatoes or DRY-013"
-            className="mb-3 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-green-500"
+            className="mb-3 w-full rounded-lg border border-control px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-green-500"
           />
 
           {loading ? (
@@ -246,7 +246,7 @@ export default function ProductImagesClient() {
                     {!product.has_image && (
                       <span
                         className={cn(
-                          "shrink-0 rounded-full px-2 py-0.5 text-[11px]",
+                          "shrink-0 rounded-full px-2 py-0.5 text-caption",
                           selected?.id === product.id
                             ? "bg-white/20"
                             : "bg-amber-100 text-amber-800",

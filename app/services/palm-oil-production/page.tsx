@@ -281,7 +281,7 @@ export default function PalmOilProductionPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.85, delay: 0.1, ease: EASE }}
               >
-                <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-muted mb-5">
+                <p className="eyebrow text-on-dark-label mb-5">
                   Palm Oil Production · Nasarawa State, Nigeria
                 </p>
                 <h1
@@ -327,11 +327,11 @@ export default function PalmOilProductionPage() {
                 transition={{ duration: 0.6, delay: 0.5, ease: EASE }}
                 className="mt-12 pt-8 border-t border-white/10"
               >
-                <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-white/70 mb-4">Chain</p>
+                <p className="eyebrow text-on-dark-label mb-4">Chain</p>
                 <div className="flex flex-wrap items-center gap-2">
                   {["Plantation", "FFB Sourcing", "On-Site Mill", "CPO / PKO", "Dispatch"].map((step, i, arr) => (
                     <span key={step} className="flex items-center gap-2">
-                      <span className="font-sans text-[11px] font-medium text-white/70">{step}</span>
+                      <span className="font-sans text-caption font-medium text-white/70">{step}</span>
                       {i < arr.length - 1 && <span className="text-gold/40 text-xs">→</span>}
                     </span>
                   ))}
@@ -365,7 +365,7 @@ export default function PalmOilProductionPage() {
                 className="absolute bottom-6 right-6 z-10 bg-dark/80 backdrop-blur-sm border border-gold/20 rounded-2xl px-5 py-4"
               >
                 <p className="font-serif font-bold text-gold text-2xl leading-none mb-0.5">92%</p>
-                <p className="font-mono text-[9px] uppercase tracking-[0.15em] text-white/70">Extraction Rate</p>
+                <p className="eyebrow text-on-dark-label">Extraction Rate</p>
               </motion.div>
             </motion.div>
           </div>
@@ -443,7 +443,7 @@ export default function PalmOilProductionPage() {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-dark/50 via-transparent to-transparent" />
                   <div className="absolute bottom-0 left-0 p-6">
-                    <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-white/60 mb-1">
+                    <p className="eyebrow text-on-dark-label mb-1">
                       Nasarawa State, Nigeria
                     </p>
                     <p className="font-serif font-bold text-white text-sm">
@@ -453,7 +453,7 @@ export default function PalmOilProductionPage() {
                 </div>
                 {/* floating accent card */}
                 <div className="absolute -bottom-6 -left-6 hidden lg:block bg-dark rounded-2xl px-6 py-5 shadow-xl">
-                  <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-brand-border mb-1">Products</p>
+                  <p className="eyebrow text-on-dark-label mb-1">Products</p>
                   <p className="font-serif font-bold text-white text-sm">CPO · PKO · Kernel</p>
                 </div>
               </motion.div>
@@ -523,12 +523,12 @@ export default function PalmOilProductionPage() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-3 mb-2">
                         <span
-                          className="font-mono text-[9px] uppercase tracking-[0.2em] px-2.5 py-1 rounded-full text-white"
+                          className="eyebrow px-2.5 py-1 rounded-full text-white"
                           style={{ backgroundColor: item.accent }}
                         >
                           {item.label}
                         </span>
-                        <span className="font-mono text-[9px] text-gray-500 tracking-widest">{item.num}</span>
+                        <span className="text-caption text-gray-500 tracking-widest">{item.num}</span>
                       </div>
                       <h3 className="font-serif font-bold text-dark text-[1.05rem] mb-2 leading-snug">{item.title}</h3>
                       <p className="font-sans text-sm text-gray-500 leading-relaxed">{item.body}</p>
@@ -754,7 +754,7 @@ export default function PalmOilProductionPage() {
                         }`}>
                           <Icon className={`w-5 h-5 transition-colors duration-200 ${isOpen ? "text-white" : "text-brand"}`} />
                         </div>
-                        <span className="text-[9px] font-mono text-muted tracking-[0.15em]">{step.phase}</span>
+                        <span className="text-caption text-muted tracking-[0.15em]">{step.phase}</span>
                       </div>
                       <div className="flex-1 min-w-0">
                         <h3 className="font-serif font-bold text-dark text-base">{step.title}</h3>
@@ -819,7 +819,7 @@ export default function PalmOilProductionPage() {
                     <div className="absolute inset-0 bg-gradient-to-t from-dark/60 to-transparent" />
                     {/* a record's product has no tag (CMS-7) */}
                     {product.tag && (
-                    <span className="absolute top-3 left-3 text-[9px] font-mono uppercase tracking-[0.18em] bg-dark/65 backdrop-blur-sm text-white px-2.5 py-1 rounded-full">
+                    <span className="absolute top-3 left-3 eyebrow bg-dark/65 backdrop-blur-sm text-white px-2.5 py-1 rounded-full">
                       {product.tag}
                     </span>
                     )}
@@ -831,7 +831,7 @@ export default function PalmOilProductionPage() {
                       {product.specs.map((spec) => (
                         <li key={spec} className="flex items-center gap-2">
                           <div className="w-1 h-1 rounded-full bg-muted shrink-0" />
-                          <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted">{spec}</p>
+                          <p className="eyebrow text-label">{spec}</p>
                         </li>
                       ))}
                     </ul>
@@ -939,7 +939,7 @@ export default function PalmOilProductionPage() {
             <Container>
               <div className="max-w-2xl">
                 <motion.div {...fadeUp()}>
-                  <SectionLabel className="text-muted">Commercial Supply</SectionLabel>
+                  <SectionLabel tone="dark">Commercial Supply</SectionLabel>
                   <h2
                     className="font-serif font-bold text-white leading-[1.06] mb-5"
                     style={{ fontSize: "clamp(2rem, 4vw, 3.4rem)" }}

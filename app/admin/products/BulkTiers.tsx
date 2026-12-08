@@ -177,7 +177,7 @@ export function BulkTiers({ slug, unit }: { slug: string; unit: string }) {
               onChange={(event) => setQuantity(event.target.value)}
               inputMode="numeric"
               placeholder="e.g. 10"
-              className="w-28 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-green-500"
+              className="w-28 rounded-lg border border-control px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-green-500"
             />
           </div>
           <div>
@@ -190,7 +190,7 @@ export function BulkTiers({ slug, unit }: { slug: string; unit: string }) {
               onChange={(event) => setPrice(event.target.value)}
               inputMode="decimal"
               placeholder="e.g. 3200.00"
-              className="w-32 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-green-500"
+              className="w-32 rounded-lg border border-control px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-green-500"
             />
           </div>
           <div>
@@ -201,7 +201,7 @@ export function BulkTiers({ slug, unit }: { slug: string; unit: string }) {
               id="tier-audience"
               value={audience}
               onChange={(event) => setAudience(event.target.value)}
-              className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm"
+              className="rounded-lg border border-control bg-white px-3 py-2 text-sm"
             >
               {AUDIENCES.map((entry) => (
                 <option key={entry.value} value={entry.value}>

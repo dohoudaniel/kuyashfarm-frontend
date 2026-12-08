@@ -52,7 +52,7 @@ function ProgramCard({ program, index }: { program: Program; index: number }) {
           <div className="w-12 h-12 rounded-2xl flex items-center justify-center transition-transform duration-400 group-hover:scale-110 bg-mist border border-edge">
             <Icon className="w-6 h-6 text-primary" />
           </div>
-          <span className="text-[10px] font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-mist text-primary border border-edge">
+          <span className="text-caption font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-mist text-primary border border-edge">
             {program.category}
           </span>
         </div>
@@ -128,7 +128,7 @@ export function AcademyPrograms({ programs }: { programs: Program[] }) {
               initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="text-xs font-mono uppercase tracking-[0.2em] text-primary mb-4"
+              className="eyebrow text-label mb-4"
             >
               Learning Pathways
             </motion.p>

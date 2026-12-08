@@ -163,7 +163,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex min-w-[5rem] flex-col items-center gap-1 px-3 py-2 text-[11px]",
+                "flex min-w-[5rem] flex-col items-center gap-1 px-3 py-2 text-caption",
                 active ? "font-semibold text-primary-dark" : "text-gray-500",
               )}
             >

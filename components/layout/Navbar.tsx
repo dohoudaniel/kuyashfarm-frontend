@@ -131,7 +131,7 @@ export function Navbar({ showcase = [] }: { showcase?: ShowcaseSummary[] } = {})
               </div>
               <div className="flex flex-col leading-none">
                 <span className="font-serif text-lg font-bold text-white tracking-tight">Kuyash</span>
-                <span className="font-sans text-[9px] font-semibold uppercase tracking-[0.2em] text-white/60 mt-0.5">Integrated Farm</span>
+                <span className="font-sans text-caption font-semibold uppercase tracking-[0.2em] text-white/60 mt-0.5">Integrated Farm</span>
               </div>
             </Link>
 

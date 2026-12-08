@@ -38,6 +38,10 @@ describe("the footer", () => {
     render(<Footer />);
     const home = screen.getByRole("link", { name: /kuyash integrated farm home/i });
     expect(home).toHaveAttribute("href", "/");
+    // Its name comes from the words on screen (axe label-content-name-mismatch):
+    // an aria-label that does not contain the visible text fails WCAG 2.5.3.
+    expect(home).not.toHaveAttribute("aria-label");
+    expect(home.textContent).toMatch(/^Kuyash Integrated Farm/);
   });
 
   it("carries DESIGN's tagline and closing line", () => {

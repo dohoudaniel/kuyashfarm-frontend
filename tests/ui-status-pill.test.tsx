@@ -1,0 +1,73 @@
+import { describe, expect, it } from "vitest";
+import { render, screen } from "@testing-library/react";
+
+import { STATUS_TONES, StatusPill, statusLabel } from "@/components/ui";
+import type { ApplicationStatus } from "@/lib/api/applications";
+import type { OrderStatus, PaymentStatus } from "@/lib/api/types";
+
+/**
+ * StatusPill (DS-5): one map from every order, payment and application
+ * status to a tone, shared with the back office (step 6).
+ */
+
+// Every value the types allow. A status added to a type and not here fails tsc
+// through `satisfies`; one added here and not in the map fails below.
+const ORDER = ["PENDING", "CONFIRMED", "PROCESSING", "PACKED", "SHIPPED", "DELIVERED", "CANCELLED", "REFUNDED"] as const satisfies readonly OrderStatus[];
+const PAYMENT = ["UNPAID", "AUTHORIZED", "PAID", "PARTIALLY_REFUNDED", "REFUND_PENDING", "REFUNDED", "FAILED"] as const satisfies readonly PaymentStatus[];
+const APPLICATION = ["PENDING", "UNDER_REVIEW", "APPROVED", "REJECTED", "WITHDRAWN"] as const satisfies readonly ApplicationStatus[];
+
+const TONES = ["neutral", "info", "success", "warning", "danger"];
+
+describe("STATUS_TONES", () => {
+  it.each([
+    ["order", ORDER],
+    ["payment", PAYMENT],
+    ["application", APPLICATION],
+  ] as const)("maps every %s status to a tone", (kind, statuses) => {
+    const map = STATUS_TONES[kind] as Record<string, string>;
+    expect(Object.keys(map).sort()).toEqual([...statuses].sort());
+    for (const status of statuses) expect(TONES).toContain(map[status]);
+  });
+
+  it("calls the outcomes what they are", () => {
+    expect(STATUS_TONES.order.DELIVERED).toBe("success");
+    expect(STATUS_TONES.order.CANCELLED).toBe("danger");
+    expect(STATUS_TONES.payment.PAID).toBe("success");
+    expect(STATUS_TONES.payment.FAILED).toBe("danger");
+    expect(STATUS_TONES.application.APPROVED).toBe("success");
+    expect(STATUS_TONES.application.REJECTED).toBe("danger");
+  });
+});
+
+describe("StatusPill", () => {
+  it("renders a readable label in the status's tone", () => {
+    render(<StatusPill kind="application" status="UNDER_REVIEW" />);
+    const pill = screen.getByText("Under review");
+    expect(pill).toHaveClass("text-tone-info", "bg-tone-info-bg", "rounded-pill", "text-caption");
+  });
+
+  it("reads PENDING by kind: an order and an application can differ", () => {
+    render(
+      <>
+        <StatusPill kind="order" status="SHIPPED" />
+        <StatusPill kind="payment" status="PARTIALLY_REFUNDED" />
+      </>,
+    );
+    expect(screen.getByText("Shipped")).toHaveClass(`text-tone-${STATUS_TONES.order.SHIPPED}`);
+    expect(screen.getByText("Partially refunded")).toBeInTheDocument();
+  });
+
+  it("falls back to neutral for a status the map does not know yet", () => {
+    render(<StatusPill kind="order" status={"ON_HOLD" as OrderStatus} />);
+    expect(screen.getByText("On hold")).toHaveClass("text-tone-neutral");
+  });
+
+  it("takes a label override", () => {
+    render(<StatusPill kind="order" status="PENDING" label="Awaiting payment" />);
+    expect(screen.getByText("Awaiting payment")).toBeInTheDocument();
+  });
+
+  it("humanises a status", () => {
+    expect(statusLabel("REFUND_PENDING")).toBe("Refund pending");
+  });
+});

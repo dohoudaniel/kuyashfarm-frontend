@@ -191,7 +191,7 @@ export function ClassDetailClient({ cls }: { cls: AcademyClassDetail }) {
 
   const fieldClass = (name: string) =>
     `w-full border rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/30 ${
-      errors[name] ? "border-red-400" : "border-gray-200"
+      errors[name] ? "border-red-400" : "border-control"
     }`;
 
   return (

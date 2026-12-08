@@ -35,7 +35,7 @@ function describe(caught: unknown, fallback: string): string {
 }
 
 const INPUT =
-  "w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-green-600 focus:outline-none";
+  "w-full rounded-lg border border-control px-3 py-2 text-sm focus:border-green-600 focus:outline-none";
 const BUTTON =
   "rounded-lg bg-green-700 px-3 py-2 text-sm font-medium text-white hover:bg-green-800 disabled:opacity-50";
 const QUIET =
@@ -245,7 +245,7 @@ export default function PhotosClient() {
                           `${page}: ${place.label} updated. The page refreshes within moments.`,
                         );
                       }}
-                      className="max-w-56 rounded-lg border border-gray-300 px-2 py-1 text-sm"
+                      className="max-w-56 rounded-lg border border-control px-2 py-1 text-sm"
                     >
                       <option value="">{photos.length === 0 ? "Upload a photograph first" : "Choose from library…"}</option>
                       {photos.map((photo) => (

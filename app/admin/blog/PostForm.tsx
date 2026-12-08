@@ -320,7 +320,7 @@ export function PostForm({ post, onSaved, onCancel }: Props) {
           type="datetime-local"
           value={publishAt}
           onChange={(event) => setPublishAt(event.target.value)}
-          className="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-green-500"
+          className="rounded-lg border border-control px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-green-500"
         />
         <p className="mt-2 text-xs text-gray-600">{scheduleLabel()}</p>
         {publishAt && (

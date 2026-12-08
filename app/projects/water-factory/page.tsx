@@ -90,7 +90,7 @@ export default function WaterFactoryPage() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
 
               <motion.div {...fadeUp()}>
-                <p className="text-[10px] font-mono uppercase tracking-[0.25em] mb-3 text-muted">About the Project</p>
+                <p className="eyebrow text-label mb-3">About the Project</p>
                 <h2
                   className="font-serif font-bold text-dark leading-[1.06] mb-6"
                   style={{ fontSize: "clamp(1.8rem, 3vw, 2.6rem)" }}
@@ -138,7 +138,7 @@ export default function WaterFactoryPage() {
         <section id="process" className="py-20 border-b border-border bg-cream">
           <Container>
             <motion.div {...fadeUp()} className="text-center mb-14">
-              <p className="text-[10px] font-mono uppercase tracking-[0.25em] mb-3 text-muted">Our Process</p>
+              <p className="eyebrow text-label mb-3">Our Process</p>
               <h2
                 className="font-serif font-bold text-dark leading-[1.06] mb-3"
                 style={{ fontSize: "clamp(1.8rem, 3vw, 2.6rem)" }}
@@ -159,7 +159,7 @@ export default function WaterFactoryPage() {
                       <div className="w-14 h-14 rounded-full border-2 border-border bg-white flex items-center justify-center">
                         <Icon className="w-5 h-5 text-brand" />
                       </div>
-                      <p className="font-sans text-[10px] font-semibold text-dark leading-snug max-w-20">
+                      <p className="font-sans text-caption font-semibold text-dark leading-snug max-w-20">
                         {step.num}. {step.label}
                       </p>
                     </motion.div>
@@ -191,7 +191,7 @@ export default function WaterFactoryPage() {
               </motion.div>
 
               <motion.div {...fadeUp(0.15)}>
-                <p className="text-[10px] font-mono uppercase tracking-[0.25em] mb-3 text-muted">Our Water Products</p>
+                <p className="eyebrow text-label mb-3">Our Water Products</p>
                 <h2
                   className="font-serif font-bold text-dark leading-[1.06] mb-5"
                   style={{ fontSize: "clamp(1.8rem, 3vw, 2.6rem)" }}
@@ -224,7 +224,7 @@ export default function WaterFactoryPage() {
         <section className="py-20 border-b border-border bg-cream">
           <Container>
             <motion.div {...fadeUp()} className="mb-10">
-              <p className="text-[10px] font-mono uppercase tracking-[0.25em] mb-3 text-muted">Product Range</p>
+              <p className="eyebrow text-label mb-3">Product Range</p>
               <h2
                 className="font-serif font-bold text-dark leading-[1.06]"
                 style={{ fontSize: "clamp(1.8rem, 3vw, 2.6rem)" }}
@@ -233,7 +233,14 @@ export default function WaterFactoryPage() {
               </h2>
             </motion.div>
 
-            <motion.div {...fadeUp(0.1)} className="overflow-x-auto rounded-2xl border border-border">
+            {/* Scrolls sideways on phones; focusable and named so a keyboard can scroll it (axe scrollable-region-focusable). */}
+            <motion.div
+              {...fadeUp(0.1)}
+              tabIndex={0}
+              role="region"
+              aria-label="Available sizes and formats"
+              className="overflow-x-auto rounded-2xl border border-border"
+            >
               <table className="w-full text-sm font-sans min-w-[520px]">
                 <thead>
                   <tr className="bg-dark2 text-white">
@@ -285,7 +292,7 @@ export default function WaterFactoryPage() {
               </motion.div>
 
               <motion.div {...fadeUp(0.15)}>
-                <p className="text-[10px] font-mono uppercase tracking-[0.25em] mb-3 text-muted">Part of a Bigger Vision</p>
+                <p className="eyebrow text-label mb-3">Part of a Bigger Vision</p>
                 <h2
                   className="font-serif font-bold leading-[1.06] mb-5"
                   style={{ fontSize: "clamp(1.8rem, 3vw, 2.6rem)" }}
@@ -320,7 +327,7 @@ export default function WaterFactoryPage() {
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
 
                 <motion.div {...fadeUp()}>
-                  <p className="text-[10px] font-mono uppercase tracking-[0.25em] mb-4 text-gold">Get in Touch</p>
+                  <p className="eyebrow text-on-dark-label mb-4">Get in Touch</p>
                   <h2
                     className="font-serif font-bold text-white leading-[1.04] mb-5"
                     style={{ fontSize: "clamp(2rem, 3.5vw, 3rem)" }}

@@ -182,7 +182,7 @@ export default function OrderDetailClient({ orderNumber }: { orderNumber: string
                 autoComplete="email"
                 value={lookupEmail}
                 onChange={(event) => setLookupEmail(event.target.value)}
-                className="w-full rounded-lg border border-gray-300 px-4 py-2.5"
+                className="w-full rounded-lg border border-control px-4 py-2.5"
               />
             </div>
             {lookupError && (

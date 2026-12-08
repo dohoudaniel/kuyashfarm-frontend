@@ -20,7 +20,7 @@ export function OriginStory() {
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.6, ease: EASE }}
           >
-            <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-brand mb-4">
+            <p className="eyebrow text-label mb-4">
               Our Beginning
             </p>
             <h2
@@ -76,7 +76,7 @@ export function OriginStory() {
             <div className="absolute bottom-5 left-5 right-5">
               <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-xl px-4 py-3">
                 <p className="font-serif font-bold text-white text-sm">Nasarawa State, Nigeria</p>
-                <p className="text-white/60 text-[10px] font-sans mt-0.5">56 hectares of integrated farmland</p>
+                <p className="text-white/60 text-caption font-sans mt-0.5">56 hectares of integrated farmland</p>
               </div>
             </div>
           </motion.div>

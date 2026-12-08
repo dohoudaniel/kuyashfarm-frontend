@@ -175,7 +175,7 @@ export function PhotoPicker({
                 </button>
 
                 {index === 0 ? (
-                  <p className="flex items-center justify-center gap-1 bg-green-50 py-1 text-[11px] font-semibold text-green-700">
+                  <p className="flex items-center justify-center gap-1 bg-green-50 py-1 text-caption font-semibold text-green-700">
                     <Star className="h-3 w-3 fill-current" /> Card image
                   </p>
                 ) : (
@@ -183,7 +183,7 @@ export function PhotoPicker({
                     type="button"
                     disabled={disabled}
                     onClick={() => makeCard(photo.id)}
-                    className="w-full bg-white py-1 text-[11px] font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900"
+                    className="w-full bg-white py-1 text-caption font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900"
                   >
                     Make card image
                   </button>

@@ -187,7 +187,7 @@ export default function LoginClient() {
                   autoComplete="one-time-code"
                   inputMode="numeric"
                   placeholder="123456"
-                  className="block w-full rounded-xl border border-edge bg-white py-3 pl-11 pr-4 text-center text-lg tracking-[0.4em] transition-colors duration-200 hover:border-accent focus:border-transparent focus:ring-2 focus:ring-primary focus:outline-none"
+                  className="block w-full rounded-xl border border-control bg-white py-3 pl-11 pr-4 text-center text-lg tracking-[0.4em] transition-colors duration-200 hover:border-accent focus:border-transparent focus:ring-2 focus:ring-primary focus:outline-none"
                 />
               </div>
               <p className="mt-2 text-xs text-gray-500">
@@ -287,7 +287,7 @@ export default function LoginClient() {
 
           <div className="my-6 flex items-center gap-3">
             <span className="h-px flex-1 bg-edge" />
-            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-gray-500">
+            <span className="eyebrow text-label">
               or
             </span>
             <span className="h-px flex-1 bg-edge" />
