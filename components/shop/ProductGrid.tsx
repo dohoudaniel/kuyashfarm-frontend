@@ -1,30 +1,32 @@
 "use client";
 
 /**
- * Product grid.
+ * A category's products, with search, sort and "In stock only" (SH-5).
  *
  * Renders server-provided products immediately, then re-fetches once we know
  * who is asking. A verified wholesaler sees their tier price; everyone else
- * keeps the retail figures that were already in the HTML.
+ * keeps the retail figures that were already in the HTML. No price is computed
+ * here: `unit_price` is whatever the server said it is.
  *
- * No price is computed here. `unit_price` is whatever the server said it is.
+ * The controls are kept in the URL (`shop-query.ts`). The search box replaces
+ * the history entry as you type; a sort or filter change adds one, so Back
+ * undoes it. Coming back to the page from a product restores all three.
  */
 
-import { useEffect, useState } from "react";
-import Image from "next/image";
-import Link from "next/link";
-import { Bell, Check, Loader2, ShoppingCart } from "lucide-react";
-import { AnimatePresence, motion } from "framer-motion";
+import { Suspense, useEffect, useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { PackageOpen, Search, SearchX } from "lucide-react";
 
+import { AddToCartButton } from "@/components/shop/AddToCartButton";
+import { NotifyMeButton } from "@/components/shop/NotifyMeButton";
 import { SaveButton } from "@/components/shop/SaveButton";
-import { StockBadge } from "@/components/ui/StockBadge";
-import { DURATION, EASE, tap } from "@/lib/motion";
+import { EMPTY_QUERY, SORT_OPTIONS, applyQuery, isFiltered, readQuery, writeQuery, type ShopQuery } from "@/components/shop/shop-query";
+import { EmptyState, Field, Input, ProductCard, Select } from "@/components/ui";
 import { useAuth } from "@/lib/context/AuthContext";
-import { listProducts, subscribeToRestock } from "@/lib/api/catalogue";
+import { listProducts } from "@/lib/api/catalogue";
 import { useWishlistStore } from "@/lib/store/useWishlistStore";
 import { useCartStore } from "@/lib/store/useCartStore";
 import type { Product } from "@/lib/api/types";
-import { formatPrice } from "@/lib/utils";
 
 interface Props {
   initialProducts: Product[];
@@ -32,39 +34,48 @@ interface Props {
   categoryName: string;
 }
 
-/** Icon swap inside the add button: a fast cross-fade, no movement. */
-const swap = {
-  initial: { opacity: 0, scale: 0.7 },
-  animate: { opacity: 1, scale: 1 },
-  exit: { opacity: 0, scale: 0.7 },
-  transition: { duration: DURATION.quick, ease: EASE.out },
-} as const;
+export function ProductGrid(props: Props) {
+  // `useSearchParams` makes everything under it render in the browser, so
+  // the fallback is the same grid unfiltered: the products stay in the HTML.
+  return (
+    <Suspense fallback={<GridState {...props} initialQuery={EMPTY_QUERY} />}>
+      <GridFromUrl {...props} />
+    </Suspense>
+  );
+}
 
-export function ProductGrid({ initialProducts, categorySlug }: Props) {
+function GridFromUrl(props: Props) {
+  const params = useSearchParams();
+  return <GridState {...props} initialQuery={readQuery(new URLSearchParams(params.toString()))} />;
+}
+
+function GridState({ initialProducts, categorySlug, categoryName, initialQuery }: Props & { initialQuery: ShopQuery }) {
   const [products, setProducts] = useState(initialProducts);
-  const [search, setSearch] = useState("");
-  const [addedSlug, setAddedSlug] = useState<string | null>(null);
-  /** Products this visitor has asked to be told about. Sticky for the session. */
-  const [notifiedSlugs, setNotifiedSlugs] = useState<Set<string>>(new Set());
-  const [busySlug, setBusySlug] = useState<string | null>(null);
+  const [query, setQuery] = useState(initialQuery);
+  const pathname = usePathname();
 
-  const { isAuthenticated, getsBulkPricing } = useAuth();
-  const addToCart = useCartStore((state) => state.add);
+  const { getsBulkPricing } = useAuth();
   const loadWishlist = useWishlistStore((state) => state.load);
+  const cartError = useCartStore((state) => state.error);
 
   // Once per session — the store's own `loaded` guard stops several mounted
   // grids each firing the same request.
   useEffect(() => {
     void loadWishlist();
   }, [loadWishlist]);
-  const cartError = useCartStore((state) => state.error);
+
+  // Back and Forward between this page's own entries (a sort, a filter).
+  useEffect(() => {
+    const onPop = () => setQuery(readQuery(new URLSearchParams(window.location.search)));
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
 
   // Server-rendered prices are retail. Once we know the visitor is entitled to
   // bulk pricing, ask again — the server recomputes for them.
   useEffect(() => {
     if (!getsBulkPricing) return;
     let cancelled = false;
-
     listProducts({ category: categorySlug, page_size: 60 })
       .then((page) => {
         if (!cancelled) setProducts(page.results);
@@ -72,193 +83,108 @@ export function ProductGrid({ initialProducts, categorySlug }: Props) {
       .catch(() => {
         /* keep the server-rendered prices */
       });
-
     return () => {
       cancelled = true;
     };
   }, [getsBulkPricing, categorySlug]);
 
-  const visible = products.filter((p) =>
-    p.name.toLowerCase().includes(search.trim().toLowerCase()),
-  );
-
-  async function handleAdd(product: Product) {
-    setBusySlug(product.slug);
-    const ok = await addToCart(product.slug, 1);
-    setBusySlug(null);
-    if (ok) {
-      setAddedSlug(product.slug);
-      setTimeout(() => setAddedSlug(null), 2000);
-    }
+  /** Show `next` and put it in the URL: a new entry, or in place while typing. */
+  function update(next: ShopQuery, mode: "push" | "replace") {
+    setQuery(next);
+    const url = `${pathname}${writeQuery(next, new URLSearchParams(window.location.search))}`;
+    if (mode === "push") window.history.pushState(null, "", url);
+    else window.history.replaceState(null, "", url);
   }
 
-  /**
-   * "Tell me when this is back."
-   *
-   * This existed and said nothing: it fired the request and cleared the busy
-   * flag, so the customer got a brief spinner and then the same button back.
-   * With no confirmation the reasonable conclusion is that it did not work,
-   * and the reasonable response is to tap it again — which is why the request
-   * is the *least* important part of this handler.
-   *
-   * The confirmation is sticky rather than timed. Unlike "Added", which is
-   * reinforced by the basket count changing, nothing else on screen
-   * corroborates this one.
-   */
-  async function handleNotify(product: Product) {
-    setBusySlug(product.slug);
-    try {
-      await subscribeToRestock(product.slug);
-      setNotifiedSlugs((current) => new Set(current).add(product.slug));
-    } catch {
-      // Left alone deliberately: the button stays as it was, so a failed
-      // subscription does not claim to have worked.
-    } finally {
-      setBusySlug(null);
-    }
-  }
+  const visible = applyQuery(products, query);
 
   return (
-    <div className="py-8">
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <input
-          type="search"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder="Search products, e.g. tomatoes, catfish, eggs"
-          aria-label="Search products"
-          className="w-full rounded-full border border-control px-5 py-3 text-sm focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-600/20 sm:w-80"
-        />
+    <div>
+      <div className="flex flex-col gap-4 rounded-card border border-border bg-white p-4 md:flex-row md:items-end">
+        <Field label={`Search ${categoryName.toLowerCase()}`} className="md:flex-1">
+          <Input
+            type="search"
+            icon={Search}
+            value={query.q}
+            onChange={(event) => update({ ...query, q: event.target.value }, "replace")}
+            placeholder="Search by name"
+          />
+        </Field>
+        <Field label="Sort by" className="md:w-60">
+          <Select
+            value={query.sort}
+            onChange={(event) => update({ ...query, sort: event.target.value as ShopQuery["sort"] }, "push")}
+            options={SORT_OPTIONS}
+          />
+        </Field>
+        <label className="inline-flex min-h-11 cursor-pointer items-center gap-3 text-small font-medium text-ink">
+          <input
+            type="checkbox"
+            checked={query.inStock}
+            onChange={(event) => update({ ...query, inStock: event.target.checked }, "push")}
+            className="h-5 w-5 cursor-pointer accent-action"
+          />
+          In stock only
+        </label>
+      </div>
+
+      <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <p aria-live="polite" className="text-small text-body">
+          {products.length > 0 &&
+            (isFiltered(query)
+              ? `Showing ${visible.length} of ${products.length} ${products.length === 1 ? "product" : "products"}`
+              : `${products.length} ${products.length === 1 ? "product" : "products"}`)}
+        </p>
         {getsBulkPricing && (
-          <p className="text-sm font-medium text-green-700">
-            Your wholesale pricing is applied below.
-          </p>
+          <p className="text-small font-medium text-label">Your wholesale pricing is applied below.</p>
         )}
       </div>
 
       {cartError && (
-        <div role="alert" className="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+        <p role="alert" className="mt-4 rounded-card border border-border bg-tone-warning-bg p-4 text-small text-tone-warning">
           {cartError}
-        </div>
+        </p>
       )}
 
-      {visible.length === 0 ? (
-        <p className="py-16 text-center text-gray-600">No products match that search.</p>
-      ) : (
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {visible.map((product) => {
-            const outOfStock = product.available_stock <= 0;
-            const busy = busySlug === product.slug;
-
-            return (
-              <article key={product.id} className="group relative">
-                {/* Overlaid on the image, above the link that wraps it — the
-                    button stops propagation so tapping the heart does not
-                    also open the product. */}
-                <SaveButton
-                  slug={product.slug}
-                  productName={product.name}
-                  className="absolute right-2 top-2 z-10 shadow-sm"
-                />
-                <Link
+      <div className="mt-6">
+        {products.length === 0 ? (
+          <EmptyState
+            icon={PackageOpen}
+            title="Nothing in this category yet."
+            description="New harvests are added as they come in. Have a look at what else is in the shop."
+            action={{ label: "Browse other categories", href: "/categories" }}
+          />
+        ) : visible.length === 0 ? (
+          <EmptyState
+            icon={SearchX}
+            title="No products match your search."
+            description="Try another word, or show everything in this category."
+            action={{ label: "Clear search and filters", onClick: () => update(EMPTY_QUERY, "push") }}
+          />
+        ) : (
+          <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {visible.map((product) => (
+              <li key={product.id} className="relative">
+                <ProductCard
+                  product={product}
                   href={`/shop/${categorySlug}/${product.slug}`}
-                  className="relative mb-3 block aspect-4/3 overflow-hidden rounded-2xl bg-gray-100"
-                >
-                  {product.primary_image ? (
-                    <Image
-                      src={product.primary_image}
-                      alt={product.name}
-                      fill
-                      sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 25vw"
-                      className="object-cover transition-transform duration-300 group-hover:scale-105"
-                    />
-                  ) : (
-                    <div className="flex h-full items-center justify-center text-sm text-gray-600">
-                      No photograph yet
-                    </div>
-                  )}
-                </Link>
-
-                <h3 className="text-sm font-semibold text-gray-900">
-                  <Link href={`/shop/${categorySlug}/${product.slug}`}>{product.name}</Link>
-                </h3>
-                <p className="line-clamp-2 text-xs text-gray-600">{product.description}</p>
-
-                <div className="mt-2">
-                  <StockBadge
-                    status={product.stock_status}
-                    available={product.available_stock}
-                  />
-                </div>
-
-                <div className="mt-2 flex items-center justify-between gap-2">
-                  <div>
-                    <span className="text-base font-semibold text-gray-900">
-                      {formatPrice(product.unit_price)}
-                    </span>
-                    <span className="text-sm text-gray-500"> {product.unit}</span>
-                    {product.has_bulk_pricing && (
-                      <p className="text-xs font-medium text-green-700">Bulk pricing available</p>
-                    )}
-                  </div>
-
-                  {outOfStock ? (
-                    <button
-                      type="button"
-                      onClick={() => handleNotify(product)}
-                      disabled={busy || !isAuthenticated || notifiedSlugs.has(product.slug)}
-                      title={isAuthenticated ? undefined : "Sign in to be notified"}
-                      className="flex min-h-11 items-center gap-1.5 rounded-full bg-gray-100 px-4 py-2 text-xs font-semibold text-gray-700 transition-colors hover:bg-gray-200 disabled:opacity-50"
-                    >
-                      {notifiedSlugs.has(product.slug) ? (
-                        <Check className="h-3 w-3" />
-                      ) : (
-                        <Bell className="h-3 w-3" />
-                      )}
-                      {notifiedSlugs.has(product.slug) ? "We'll tell you" : "Notify me"}
-                    </button>
-                  ) : (
-                    <motion.button
-                      type="button"
-                      onClick={() => handleAdd(product)}
-                      disabled={busy}
-                      whileTap={tap}
-                      // Green while idle, and *stays* green when added rather
-                      // than flipping to a success colour: the confirmation is
-                      // the word and the tick, and a second colour here
-                      // competes with the basket badge for the same message.
-                      className="flex min-h-11 items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-secondary disabled:opacity-60"
-                    >
-                      {/* Width is held steady across the three states so the
-                          card does not reflow mid-tap — a button that resizes
-                          under the thumb is how a second, accidental tap
-                          happens. */}
-                      <span className="grid h-3 w-3 place-items-center">
-                        <AnimatePresence mode="wait" initial={false}>
-                          {busy ? (
-                            <motion.span key="busy" {...swap}>
-                              <Loader2 className="h-3 w-3 animate-spin" />
-                            </motion.span>
-                          ) : addedSlug === product.slug ? (
-                            <motion.span key="done" {...swap}>
-                              <Check className="h-3 w-3" />
-                            </motion.span>
-                          ) : (
-                            <motion.span key="idle" {...swap}>
-                              <ShoppingCart className="h-3 w-3" />
-                            </motion.span>
-                          )}
-                        </AnimatePresence>
-                      </span>
-                      {addedSlug === product.slug ? "Added" : "Add"}
-                    </motion.button>
-                  )}
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      )}
+                  headingLevel="h2"
+                  className="h-full"
+                  action={
+                    product.available_stock > 0 ? (
+                      <AddToCartButton slug={product.slug} name={product.name} />
+                    ) : (
+                      <NotifyMeButton slug={product.slug} name={product.name} />
+                    )
+                  }
+                />
+                {/* Over the photo, above the card's stretched link. */}
+                <SaveButton slug={product.slug} productName={product.name} className="absolute right-3 top-3 z-20" />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </div>
   );
 }
