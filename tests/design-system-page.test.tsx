@@ -41,6 +41,14 @@ describe("the style page", () => {
     expect(screen.getByRole("heading", { name })).toBeInTheDocument();
   });
 
+  it("shows every status kind, academy bookings included (AB-5)", () => {
+    render(<DesignSystemPage />);
+    for (const kind of ["order", "payment", "application", "project", "registration"]) {
+      expect(screen.getAllByText(kind).length, kind).toBeGreaterThan(0);
+    }
+    expect(screen.getAllByText("Awaiting payment").length).toBeGreaterThan(0);
+  });
+
   it("shows the type scale, spacing and radii", () => {
     render(<DesignSystemPage />);
     for (const token of ["text-caption", "text-display", "py-section-sm", "py-section-lg", "rounded-input", "rounded-card", "rounded-pill"]) {

@@ -5,7 +5,7 @@
  */
 
 import { cx } from "./cx";
-import { statusLabel, statusTone, type StatusByKind, type StatusKind } from "./status";
+import { statusText, statusTone, type StatusByKind, type StatusKind } from "./status";
 import { PILL_CLASSES, TONE_CLASSES } from "./tones";
 
 export type StatusPillProps = {
@@ -14,5 +14,5 @@ export type StatusPillProps = {
 
 export function StatusPill({ kind, status, label, className }: StatusPillProps) {
   const tone = statusTone(kind, status as never);
-  return <span className={cx(PILL_CLASSES, TONE_CLASSES[tone], className)}>{label ?? statusLabel(status)}</span>;
+  return <span className={cx(PILL_CLASSES, TONE_CLASSES[tone], className)}>{label ?? statusText(kind, status as never)}</span>;
 }
