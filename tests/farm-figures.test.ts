@@ -30,15 +30,11 @@ const PATTERNS: RegExp[] = [
 const EXEMPT_FILES = new Set(["lib/facts.ts", "lib/api/schema.d.ts"]);
 
 /**
- * Service-specific figures left for step 4's service template, which rebuilds
- * these pages from the API (spec 11, "Not in this step"). Each entry is a file
- * and a fragment of the line. They are about one division, not the farm; when
- * step 4 replaces a page, its entries go.
+ * No exceptions since Phase 7 step 4 (SP-5): the service pages that held
+ * division figures are one template now, showing only the stats staff enter.
+ * Keep it empty; a figure about the farm belongs in `lib/facts.ts`.
  */
-const ALLOWED: { file: string; fragment: string; why: string }[] = [
-  { file: "lib/data/services.ts", fragment: '"500+", label: "Hectares Under Cultivation"', why: "a service page's own stat (step 4)" },
-  { file: "lib/data/services.ts", fragment: '"1,000+", label: "Hectares Under Cultivation"', why: "palm plantation stat (step 4)" },
-];
+const ALLOWED: { file: string; fragment: string; why: string }[] = [];
 
 function sources(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -83,9 +79,7 @@ describe("farm-wide figures", () => {
     expect(caught('className="w-56 shrink-0"')).toBe(false);
   });
 
-  it("every allowlist entry still matches a line, so stale entries are removed", () => {
-    for (const { file, fragment } of ALLOWED) {
-      expect(readFileSync(join(ROOT, file), "utf8"), file).toContain(fragment);
-    }
+  it("has no allowlist: the guard covers every page", () => {
+    expect(ALLOWED).toEqual([]);
   });
 });
