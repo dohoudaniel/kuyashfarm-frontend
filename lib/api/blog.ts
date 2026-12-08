@@ -2,17 +2,18 @@
  * Blog posts.
  *
  * Published posts come from the database and are written in the back office.
- * `fetchPosts` falls back to `lib/data/blog.ts` when the API cannot be
- * reached, so a backend outage degrades a marketing page to stale-but-present
- * rather than to a blank screen — a blog with nothing on it reads as a broken
- * site, where a slightly old one reads as a quiet week.
+ * `fetchPosts` falls back to `lib/data/blog.ts` only when the API request
+ * fails, so a backend outage degrades the page to stale-but-present rather
+ * than to a blank screen. An empty answer from a healthy API is a real answer:
+ * the page says "No articles yet" (HN-8, owner decision 8 December 2026,
+ * replacing the 7 December rule that showed the samples then too).
  *
  * The fallback is deliberately *only* for failure. It is never merged with
  * live posts: two sources on one page means nobody can tell which article is
  * real, and an old hardcoded piece would outrank something just published.
  */
 
-import { fetchPublic } from "@/lib/api/client";
+import { ApiError, fetchPublic } from "@/lib/api/client";
 import { TAGS } from "@/lib/api/cache-tags";
 import type { Paginated } from "@/lib/api/types";
 import { BLOG_POSTS, type FallbackBlogPost } from "@/lib/data/blog";
@@ -59,9 +60,9 @@ function asPost(post: FallbackBlogPost): BlogPost {
 /**
  * Published posts, newest first.
  *
- * Returns `{ posts, live }`. `live` is false when the fallback was used, so
- * the page can say so rather than presenting stale content as current — the
- * one thing worse than an outage is not knowing you are looking at one.
+ * Returns `{ posts, live }`. `live` is false when the request failed and the
+ * fallback was used, so the page can say so rather than presenting stale
+ * content as current. `live` with no posts means nothing is published yet.
  */
 export async function fetchPosts(): Promise<{ posts: BlogPost[]; live: boolean }> {
   try {
@@ -82,15 +83,19 @@ export async function fetchPosts(): Promise<{ posts: BlogPost[]; live: boolean }
      */
     // `page_size=100`: the page filters by category in the browser, so every
     // post a sidebar count includes has to be here (CMS-3). The server's cap.
-    const page = await fetchPublic<Paginated<BlogPost>>("/blog/?page_size=100", {
+    //
+    // `offlineFallback: null`, not an empty page: `fetchPublic` hands back the
+    // fallback on any failure (an error status, a timeout, an unreadable
+    // body), and an empty page would make an outage look like an empty blog.
+    // `null` keeps the build from failing with the API down and still says
+    // "failed".
+    const page = await fetchPublic<Paginated<BlogPost> | null>("/blog/?page_size=100", {
       tags: [TAGS.blog],
-      offlineFallback: { results: [], count: 0, page: 1, pages: 0, next: null, previous: null },
+      offlineFallback: null,
     });
 
-    // An empty list from a *healthy* API means nothing is published yet, which
-    // is a real answer — but on a marketing site an empty blog is worse than
-    // a stale one, so the fallback covers it too.
-    if (page.results.length > 0) return { posts: page.results, live: true };
+    // Healthy and empty is a real answer: nothing is published yet (HN-8).
+    if (page && Array.isArray(page.results)) return { posts: page.results, live: true };
   } catch {
     // Falls through to the fallback below.
   }
@@ -110,6 +115,12 @@ export async function fetchPosts(): Promise<{ posts: BlogPost[]; live: boolean }
  * on an error. Fallback entries carry no body — they were written as cards,
  * not articles — so the excerpt stands in, which is honest about there being
  * nothing more rather than pretending the article failed to load.
+ *
+ * Only when the request fails (HN-8): a 404 from the API is an answer, so a
+ * sample's address 404s while the API is healthy, as the listing shows no
+ * samples then. One gap: a spun-down host that answers 404 from its edge
+ * (see `fetchPublic`) reads as "no such post" here, while the listing shows
+ * the samples; following one then gives a 404 until the API is back.
  */
 export async function fetchPost(slug: string): Promise<{ post: BlogPost; live: boolean } | null> {
   try {
@@ -117,10 +128,11 @@ export async function fetchPost(slug: string): Promise<{ post: BlogPost; live: b
       tags: [TAGS.blog, TAGS.blogPost(slug)],
     });
     return { post, live: true };
-  } catch {
-    // A 404 from a healthy API and an unreachable API are indistinguishable
-    // here, and both are answered the same way: look in the fallback, and if
-    // it is not there either, the address is wrong.
+  } catch (error) {
+    // The API answered that it has no such post: the address is wrong.
+    if (error instanceof ApiError && error.status === 404) return null;
+    // Anything else is a failure: look in the fallback, and if it is not
+    // there either, the address is wrong.
   }
 
   const fallback = BLOG_POSTS.find((entry) => entry.slug === slug);

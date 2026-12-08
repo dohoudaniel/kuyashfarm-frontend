@@ -36,16 +36,8 @@ export function ArticleClient({ post, live }: { post: BlogPost; live: boolean })
   const blocks = paragraphs(post.body);
 
   return (
-    <article className="bg-cream">
-      {/* Same wording as the listing, because it is the same situation and a
-          reader hitting both should not have to work out whether they are two
-          different problems. */}
-      {!live && (
-        <p role="status" className="bg-amber-50 px-4 py-2 text-center text-xs text-amber-900">
-          Showing a recent article. Live updates are briefly unavailable.
-        </p>
-      )}
-
+    <main className="bg-cream">
+    <article>
       <header className="relative bg-ink overflow-hidden">
         {post.cover_image && (
           <div className="absolute inset-0 z-0">
@@ -62,6 +54,16 @@ export function ArticleClient({ post, live }: { post: BlogPost; live: boolean })
         )}
 
         <div className="relative z-10 mx-auto max-w-3xl px-6 py-20 md:px-12">
+          {/* Same wording as the listing, because it is the same situation and
+              a reader hitting both should not have to work out whether they
+              are two different problems. In the header block, past its top
+              padding, so the fixed site header does not cover it (HN-8). */}
+          {!live && (
+            <p role="status" className="mb-6 rounded-lg bg-tone-warning-bg px-4 py-2 text-small text-tone-warning">
+              Showing a recent article. Live updates are briefly unavailable.
+            </p>
+          )}
+
           <Link
             href="/blog"
             className="mb-8 inline-flex items-center gap-2 text-xs font-medium text-accent transition-colors hover:text-white"
@@ -149,5 +151,6 @@ export function ArticleClient({ post, live }: { post: BlogPost; live: boolean })
         </footer>
       </div>
     </article>
+    </main>
   );
 }
