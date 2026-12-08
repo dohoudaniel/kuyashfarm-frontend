@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import Image from "next/image";
+import { SitePhoto } from "@/components/site-photos/SitePhoto";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -58,9 +58,10 @@ function CropCard({
       }`}
     >
       <div className="relative h-28 overflow-hidden">
-        <Image
-          src={crop.image}
-          alt={crop.name}
+        <SitePhoto
+          place={crop.place}
+          override={crop.image}
+          overrideAlt={crop.name}
           fill
           className="object-cover transition-transform duration-500 group-hover:scale-105"
           sizes="(max-width:640px) 50vw, (max-width:1024px) 33vw, 20vw"
@@ -110,9 +111,10 @@ function CropDetail({ crop }: { crop: Crop }) {
       >
         {/* image */}
         <div className="relative w-full aspect-video rounded-2xl overflow-hidden border border-border mb-7">
-          <Image
-            src={crop.image}
-            alt={crop.name}
+          <SitePhoto
+            place={crop.place}
+            override={crop.image}
+            overrideAlt={crop.name}
             fill
             className="object-cover"
             sizes="(max-width:1024px) 100vw, 460px"
@@ -215,7 +217,9 @@ export default function CropProductionPage() {
       cycleWeeks: 0,
       yieldPerHa: "",
       icon: "",
-      image: item.image ?? builtIn.image,
+      place: builtIn.place,
+      galleryPlace: builtIn.galleryPlace,
+      image: item.image,
       tagline: "",
       description: item.text,
       growingNotes: [],
@@ -247,9 +251,9 @@ export default function CropProductionPage() {
           Distinct from every other page — the only hero with a light treatment.
         */}
         <section className="relative overflow-hidden min-h-[580px] h-[88vh]">
-          <Image
-            src={record?.hero_image ?? "/images/stock/maize-seedlings.webp"}
-            alt="Kuyash Crop Production — Nasarawa farmland"
+          <SitePhoto
+            place="services.crop-vegetable.hero"
+            override={record?.hero_image}
             fill
             className="object-cover object-center"
             priority
@@ -451,9 +455,8 @@ export default function CropProductionPage() {
               >
                 {/* main tall image */}
                 <div className="relative aspect-[4/5] rounded-2xl overflow-hidden border border-border">
-                  <Image
-                    src="/images/stock/maize-seedlings.webp"
-                    alt="Kuyash fields — Nasarawa State"
+                  <SitePhoto
+                    place="services.crop-vegetable.overview.main"
                     fill
                     className="object-cover object-center"
                     sizes="(max-width:1024px) 100vw, 50vw"
@@ -482,9 +485,8 @@ export default function CropProductionPage() {
 
                 {/* small accent image — offset top-right */}
                 <div className="absolute -top-6 -right-6 w-36 h-36 rounded-2xl overflow-hidden border-2 border-cream shadow-xl hidden lg:block">
-                  <Image
-                    src="/images/stock/unsplash-1464965911861-746a04b4bca6.webp"
-                    alt="Kuyash harvest"
+                  <SitePhoto
+                    place="services.crop-vegetable.overview.accent"
                     fill
                     className="object-cover"
                     sizes="144px"
@@ -780,9 +782,8 @@ export default function CropProductionPage() {
                       isFeatured ? "lg:row-span-2" : ""
                     }`}
                   >
-                    <Image
-                      src={crop.image}
-                      alt={crop.name}
+                    <SitePhoto
+                      place={crop.galleryPlace}
                       fill
                       className="object-cover transition-transform duration-500 group-hover:scale-105"
                       sizes="(max-width:640px) 50vw,(max-width:1024px) 33vw,20vw"
@@ -808,9 +809,9 @@ export default function CropProductionPage() {
         {/* ── CTA ──────────────────────────────────────────────────────── */}
         <section className="relative py-28 overflow-hidden bg-dark">
           {/* background image */}
-          <Image
-            src="/images/stock/unsplash-1464965911861-746a04b4bca6.webp"
-            alt=""
+          <SitePhoto
+            place="services.crop-vegetable.cta"
+            decorative
             fill
             className="object-cover object-center opacity-25"
           />

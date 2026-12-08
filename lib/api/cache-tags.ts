@@ -17,4 +17,6 @@ export const TAGS = {
   /** Service and project records (CMS-6/7): menus and lists. */
   services: "services",
   service: (slug: string) => `service:${slug}`,
+  /** The site's own photographs (CMS-8): one fetch in the root layout. */
+  sitePhotos: "site-photos",
 } as const;

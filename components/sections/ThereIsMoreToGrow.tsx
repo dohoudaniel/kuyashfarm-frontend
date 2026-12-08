@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
-import Image from "next/image";
+import { SitePhoto } from "@/components/site-photos/SitePhoto";
 import Link from "next/link";
 import { ease as EASE } from "@/lib/tokens";
 import { Container } from "@/components/ui";
@@ -52,9 +52,8 @@ export function ThereIsMoreToGrow() {
             className="relative rounded-2xl overflow-hidden"
             style={{ aspectRatio: "16/7" }}
           >
-            <Image
-              src="/images/stock/wheat-field-sunset.webp"
-              alt="Kuyash farm at sunset"
+            <SitePhoto
+              place="home.more-to-grow.landscape"
               fill
               className="object-cover"
               sizes="(max-width:1024px) 100vw, 55vw"

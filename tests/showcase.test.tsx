@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react";
 
 import type { ShowcaseRecord, ShowcaseSummary } from "@/lib/api/showcase";
 import { builtInPosition, footerServiceLinks, navLinks } from "@/lib/showcase";
+import { resolvePhoto } from "@/lib/site-photos/registry";
 
 /**
  * Service and project records on the public site (Phase 6, CMS-7).
@@ -137,7 +138,10 @@ describe("the menu, footer and home lists", () => {
       (c) => c.slug === "fish-farming",
     );
 
-    expect(card!.image).toBe("/images/stock/clownfish.webp");
+    // The picture is the slug's place (CMS-8); nothing chosen, it shows the
+    // same built-in file.
+    expect(card!.override).toBeNull();
+    expect(resolvePhoto({}, card!.place).src).toBe("/images/stock/clownfish.webp");
   });
 });
 

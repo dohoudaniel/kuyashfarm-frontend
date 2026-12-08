@@ -1786,6 +1786,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/site-photos/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The site's chosen photographs, by place
+         * @description Only places a photograph has been chosen for. A place not listed shows the frontend's built-in photograph. Public, permanent URLs.
+         */
+        get: operations["site_photos_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/staff/academy/classes/{slug}/seat-check/": {
         parameters: {
             query?: never;
@@ -3290,6 +3310,78 @@ export interface paths {
         post?: never;
         /** Delete a page photograph no item uses */
         delete: operations["staff_showcase_images_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/site-photos/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The library, newest first, each with the places that use it. */
+        get: operations["staff_site_photos_list"];
+        put?: never;
+        /** @description The library, newest first, each with the places that use it. */
+        post: operations["staff_site_photos_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/site-photos/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Edit alt text and label. A photograph a place uses cannot be deleted. */
+        get: operations["staff_site_photos_retrieve"];
+        put?: never;
+        post?: never;
+        /** @description Edit alt text and label. A photograph a place uses cannot be deleted. */
+        delete: operations["staff_site_photos_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Edit alt text and label. A photograph a place uses cannot be deleted. */
+        patch: operations["staff_site_photos_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/staff/site-photos/slots/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Every place a photograph has been chosen for. */
+        get: operations["staff_site_photos_slots_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/site-photos/slots/{key}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** @description PUT chooses a place's photograph; DELETE brings back its built-in one. */
+        put: operations["staff_site_photos_slots_update"];
+        post?: never;
+        /** @description PUT chooses a place's photograph; DELETE brings back its built-in one. */
+        delete: operations["staff_site_photos_slots_destroy"];
         options?: never;
         head?: never;
         patch?: never;
@@ -4896,6 +4988,15 @@ export interface components {
             /** @description Leave blank for the nationwide fallback. */
             state?: string;
         };
+        /** @description The library, for staff: where each photograph is used, so a delete is predictable. */
+        PatchedSitePhotoRequest: {
+            /** @description What the photograph shows, for people who cannot see it. */
+            alt_text?: string;
+            /** Format: binary */
+            image?: string;
+            /** @description A short name for staff. */
+            label?: string;
+        };
         /**
          * @description The store-wide settings. One row, edited in place.
          *
@@ -5223,6 +5324,19 @@ export interface components {
             payment_status: string;
             status: string;
         };
+        PhotoChoiceRequest: {
+            /** Format: uuid */
+            photo: string;
+        };
+        /** @description One place and its photograph, for the back office's Places list. */
+        PhotoSlot: {
+            readonly alt_text: string;
+            readonly image: string | null;
+            /** Place */
+            readonly key: string;
+            /** Format: uuid */
+            photo: string;
+        };
         /**
          * @description What a client may send when checking out.
          *
@@ -5466,6 +5580,17 @@ export interface components {
             sort_order?: number;
             summary?: string;
             title: string;
+        };
+        PublicSitePhotos: {
+            slots: {
+                [key: string]: components["schemas"]["PublicSlot"];
+            };
+        };
+        PublicSlot: {
+            alt: string;
+            height: number;
+            url: string;
+            width: number;
         };
         QuoteLine: {
             /** @description Decimal string, never a float. */
@@ -5738,6 +5863,31 @@ export interface components {
         ShowcaseImageRequest: {
             /** Format: binary */
             image: string;
+        };
+        /** @description The library, for staff: where each photograph is used, so a delete is predictable. */
+        SitePhoto: {
+            /** @description What the photograph shows, for people who cannot see it. */
+            alt_text: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            readonly height: number;
+            /** Format: uuid */
+            readonly id: string;
+            /** @description A short name for staff. */
+            label?: string;
+            readonly slot_count: number;
+            readonly slots: string[];
+            readonly url: string | null;
+            readonly width: number;
+        };
+        /** @description The library, for staff: where each photograph is used, so a delete is predictable. */
+        SitePhotoRequest: {
+            /** @description What the photograph shows, for people who cannot see it. */
+            alt_text: string;
+            /** Format: binary */
+            image: string;
+            /** @description A short name for staff. */
+            label?: string;
         };
         /**
          * @description The store-wide settings. One row, edited in place.
@@ -11336,6 +11486,42 @@ export interface operations {
             };
             /** @description No such object — or one that exists but is not yours to see. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    site_photos_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PublicSitePhotos"];
+                        /** @example [] */
+                        errors: unknown[];
+                        /** @example OK */
+                        message: string;
+                        /** @example true */
+                        success: boolean;
+                    };
+                };
+            };
+            /** @description No credentials, or an expired access token. Refresh via `POST /auth/refresh/` and replay the request once. */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -17547,6 +17733,448 @@ export interface operations {
             path: {
                 id: string;
                 slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No credentials, or an expired access token. Refresh via `POST /auth/refresh/` and replay the request once. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Authenticated, but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No such object — or one that exists but is not yours to see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    staff_site_photos_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SitePhoto"][];
+                        /** @example [] */
+                        errors: unknown[];
+                        /** @example OK */
+                        message: string;
+                        /** @example true */
+                        success: boolean;
+                    };
+                };
+            };
+            /** @description No credentials, or an expired access token. Refresh via `POST /auth/refresh/` and replay the request once. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Authenticated, but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    staff_site_photos_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SitePhotoRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["SitePhotoRequest"];
+                "multipart/form-data": components["schemas"]["SitePhotoRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SitePhoto"];
+                        /** @example [] */
+                        errors: unknown[];
+                        /** @example OK */
+                        message: string;
+                        /** @example true */
+                        success: boolean;
+                    };
+                };
+            };
+            /** @description Validation failed. `errors` names the offending fields. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No credentials, or an expired access token. Refresh via `POST /auth/refresh/` and replay the request once. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Authenticated, but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    staff_site_photos_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SitePhoto"];
+                        /** @example [] */
+                        errors: unknown[];
+                        /** @example OK */
+                        message: string;
+                        /** @example true */
+                        success: boolean;
+                    };
+                };
+            };
+            /** @description No credentials, or an expired access token. Refresh via `POST /auth/refresh/` and replay the request once. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Authenticated, but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No such object — or one that exists but is not yours to see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    staff_site_photos_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No credentials, or an expired access token. Refresh via `POST /auth/refresh/` and replay the request once. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Authenticated, but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No such object — or one that exists but is not yours to see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    staff_site_photos_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedSitePhotoRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedSitePhotoRequest"];
+                "multipart/form-data": components["schemas"]["PatchedSitePhotoRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SitePhoto"];
+                        /** @example [] */
+                        errors: unknown[];
+                        /** @example OK */
+                        message: string;
+                        /** @example true */
+                        success: boolean;
+                    };
+                };
+            };
+            /** @description Validation failed. `errors` names the offending fields. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No credentials, or an expired access token. Refresh via `POST /auth/refresh/` and replay the request once. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Authenticated, but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No such object — or one that exists but is not yours to see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    staff_site_photos_slots_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PhotoSlot"][];
+                        /** @example [] */
+                        errors: unknown[];
+                        /** @example OK */
+                        message: string;
+                        /** @example true */
+                        success: boolean;
+                    };
+                };
+            };
+            /** @description No credentials, or an expired access token. Refresh via `POST /auth/refresh/` and replay the request once. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Authenticated, but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    staff_site_photos_slots_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhotoChoiceRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PhotoChoiceRequest"];
+                "multipart/form-data": components["schemas"]["PhotoChoiceRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["PhotoSlot"];
+                        /** @example [] */
+                        errors: unknown[];
+                        /** @example OK */
+                        message: string;
+                        /** @example true */
+                        success: boolean;
+                    };
+                };
+            };
+            /** @description Validation failed. `errors` names the offending fields. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No credentials, or an expired access token. Refresh via `POST /auth/refresh/` and replay the request once. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Authenticated, but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No such object — or one that exists but is not yours to see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    staff_site_photos_slots_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
             };
             cookie?: never;
         };

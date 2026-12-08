@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { ArrowRight, Users } from "lucide-react";
-import Image from "next/image";
+import { SitePhoto } from "@/components/site-photos/SitePhoto";
 import Link from "next/link";
 import { ease as EASE } from "@/lib/tokens";
 import { BrandLeaf, Container } from "@/components/ui";
@@ -11,9 +11,8 @@ export function VisitFarm() {
   return (
     <section className="relative min-h-[560px] flex items-center overflow-hidden">
       {/* background */}
-      <Image
-        src="/images/stock/wheat-field-sunset.webp"
-        alt="Kuyash farm landscape"
+      <SitePhoto
+        place="home.visit.background"
         fill
         className="object-cover"
         sizes="100vw"

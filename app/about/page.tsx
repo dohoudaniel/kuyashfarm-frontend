@@ -1,7 +1,6 @@
 "use client";
 
 import { motion } from "framer-motion";
-import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight, Leaf, Handshake, Users,
@@ -10,6 +9,7 @@ import {
 } from "lucide-react";
 import { ease as EASE, fadeUp as _fadeUp } from "@/lib/tokens";
 import { Container } from "@/components/ui";
+import { SitePhoto } from "@/components/site-photos/SitePhoto";
 
 const fadeUp = (delay = 0) => _fadeUp(delay);
 
@@ -20,25 +20,25 @@ const WHAT_WE_DO = [
     icon: Wheat,
     label: "Farm Production",
     sub: "Crops, livestock, poultry and aquaculture.",
-    image: "/images/stock/maize-seedlings.webp",
+    place: "about.what-we-do.farm-production",
   },
   {
     icon: Factory,
     label: "Processing & Value Addition",
     sub: "Palm oil and other value-added products.",
-    image: "/images/stock/unsplash-1474979266404-7eaacbcd87c5.webp",
+    place: "about.what-we-do.processing",
   },
   {
     icon: ShoppingBag,
     label: "Products & Distribution",
     sub: "Connecting farm products with customers and markets.",
-    image: "/images/stock/unsplash-1542838132-92c53300491e.webp",
+    place: "about.what-we-do.distribution",
   },
   {
     icon: GraduationCap,
     label: "Agricultural Education",
     sub: "Building practical skills and developing future farmers.",
-    image: "/images/stock/harvest-workers.webp",
+    place: "about.what-we-do.education",
   },
 ];
 
@@ -156,9 +156,8 @@ export default function AboutPage() {
               transition={{ duration: 0.8, delay: 0.15, ease: EASE }}
               className="relative min-h-[360px] lg:min-h-0 overflow-hidden"
             >
-              <Image
-                src="/images/stock/crop-rows.webp"
-                alt="Kuyash Integrated Farm — Nasarawa State"
+              <SitePhoto
+                place="about.hero"
                 fill
                 priority
                 className="object-cover object-center"
@@ -209,9 +208,8 @@ export default function AboutPage() {
               {/* right — image */}
               <motion.div {...fadeUp(0.15)}>
                 <div className="relative aspect-4/3 rounded-2xl overflow-hidden">
-                  <Image
-                    src="/images/stock/unsplash-1523741543316-beb7fc7023d8.webp"
-                    alt="Kuyash farmer on the farm"
+                  <SitePhoto
+                    place="about.story"
                     fill
                     className="object-cover"
                     sizes="(max-width:1024px) 100vw, 50vw"
@@ -242,9 +240,8 @@ export default function AboutPage() {
                   </p>
                 </div>
                 <div className="relative h-[320px] lg:h-[400px] rounded-2xl overflow-hidden">
-                  <Image
-                    src="/images/stock/mixed-vegetables.webp"
-                    alt="Kuyash farm operations"
+                  <SitePhoto
+                    place="about.what-we-do"
                     fill
                     className="object-cover"
                     sizes="(max-width:1024px) 100vw, 40vw"
@@ -263,9 +260,8 @@ export default function AboutPage() {
                       className="bg-white rounded-2xl border border-border overflow-hidden hover:shadow-md transition-shadow duration-300"
                     >
                       <div className="relative h-36 overflow-hidden">
-                        <Image
-                          src={item.image}
-                          alt={item.label}
+                        <SitePhoto
+                          place={item.place}
                           fill
                           className="object-cover transition-transform duration-500 hover:scale-105"
                           sizes="(max-width:640px) 100vw, 300px"
@@ -295,9 +291,8 @@ export default function AboutPage() {
               {/* left — image */}
               <motion.div {...fadeUp()} className="order-last lg:order-first">
                 <div className="relative aspect-4/3 rounded-2xl overflow-hidden">
-                  <Image
-                    src="/images/stock/unsplash-1601050690597-df0568f70950.webp"
-                    alt="Kuyash farm worker"
+                  <SitePhoto
+                    place="about.purpose"
                     fill
                     className="object-cover"
                     sizes="(max-width:1024px) 100vw, 50vw"
@@ -390,9 +385,8 @@ export default function AboutPage() {
               {/* right — image */}
               <motion.div {...fadeUp(0.15)}>
                 <div className="relative aspect-4/3 rounded-2xl overflow-hidden">
-                  <Image
-                    src="/images/stock/crop-rows.webp"
-                    alt="Fresh farm produce"
+                  <SitePhoto
+                    place="about.approach"
                     fill
                     className="object-cover"
                     sizes="(max-width:1024px) 100vw, 50vw"
@@ -442,9 +436,8 @@ export default function AboutPage() {
 
         {/* ── 7. IMPACT ────────────────────────────────────────────────────── */}
         <section className="relative py-24 overflow-hidden">
-          <Image
-            src="/images/stock/maize-seedlings.webp"
-            alt="Kuyash farm impact"
+          <SitePhoto
+            place="about.impact"
             fill
             className="object-cover object-center"
             sizes="100vw"

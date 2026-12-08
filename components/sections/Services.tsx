@@ -2,48 +2,48 @@
 
 import { motion } from "framer-motion";
 import { SERVICES } from "@/lib/constants";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Wheat, Beef, Fish, Bird, Droplets, Nut, Package, Leaf, type LucideIcon } from "lucide-react";
 import type { ShowcaseSummary } from "@/lib/api/showcase";
 import { mergeRecords } from "@/lib/showcase";
 import { ease as EASE } from "@/lib/tokens";
 import { Container } from "@/components/ui";
+import { SitePhoto } from "@/components/site-photos/SitePhoto";
 
 /** Built-in pictures and badges, in the order of `SERVICES`. */
-const SERVICE_META: { image: string; icon: LucideIcon; tag: string }[] = [
+const SERVICE_META: { place: string; icon: LucideIcon; tag: string }[] = [
   {
-    image: "/images/stock/maize-seedlings.webp",
+    place: "home.services.crop-vegetable-production",
     icon: Wheat,
     tag: "Crop & Vegetable",
   },
   {
-    image: "/images/stock/clownfish.webp",
+    place: "home.services.fish-farming",
     icon: Fish,
     tag: "Aquaculture",
   },
   {
-    image: "/images/stock/cattle-at-sunset.webp",
+    place: "home.services.livestock",
     icon: Beef,
     tag: "Livestock",
   },
   {
-    image: "/images/stock/free-range-hens.webp",
+    place: "home.services.poultry",
     icon: Bird,
     tag: "Poultry",
   },
   {
-    image: "/images/stock/unsplash-1474979266404-7eaacbcd87c5.webp",
+    place: "home.services.palm-oil-production",
     icon: Droplets,
     tag: "Palm Oil",
   },
   {
-    image: "/images/stock/unsplash-1599599810694-b5b37304c041.webp",
+    place: "home.services.groundnut-oil-production",
     icon: Nut,
     tag: "Groundnut Oil",
   },
   {
-    image: "/images/stock/unsplash-1565193566173-7a0ee3dbe261.webp",
+    place: "home.services.paper-crate-manufacturing",
     icon: Package,
     tag: "Paper Crates",
   },
@@ -59,7 +59,10 @@ interface Card {
   slug: string;
   title: string;
   description: string;
-  image: string;
+  /** The photograph's place (CMS-8). */
+  place: string;
+  /** A record's own hero photograph, which wins over the place. */
+  override: string | null;
   icon: LucideIcon;
   tag: string;
 }
@@ -79,6 +82,7 @@ export function serviceCards(records: ShowcaseSummary[]): Card[] {
       title: service.title,
       description: service.description,
       ...SERVICE_META[i]!,
+      override: null,
     } as Card,
   }));
   return mergeRecords(builtIn, records, "SERVICE", (record, card) => {
@@ -88,7 +92,8 @@ export function serviceCards(records: ShowcaseSummary[]): Card[] {
       slug: record.slug,
       title: record.title,
       description: record.summary || card?.description || "",
-      image: record.hero_image ?? meta?.image ?? "/images/stock/maize-seedlings.webp",
+      place: meta?.place ?? "home.services.other",
+      override: record.hero_image,
       icon: meta?.icon ?? Leaf,
       tag: meta?.tag ?? record.title,
     };
@@ -143,9 +148,10 @@ export function Services({ records = [] }: { records?: ShowcaseSummary[] }) {
                   className="group relative flex flex-col rounded-2xl overflow-hidden h-[260px] sm:h-[340px] lg:h-[380px] transition-all duration-300 hover:shadow-2xl hover:-translate-y-1"
                 >
                   {/* Full-bleed image */}
-                  <Image
-                    src={meta.image}
-                    alt={service.title}
+                  <SitePhoto
+                    place={meta.place}
+                    override={meta.override}
+                    overrideAlt={service.title}
                     fill
                     sizes="(max-width:640px) 100vw,(max-width:1024px) 50vw,33vw"
                     className="object-cover transition-transform duration-500 group-hover:scale-105"

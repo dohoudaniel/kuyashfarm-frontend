@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import Image from "next/image";
+import { SitePhoto } from "@/components/site-photos/SitePhoto";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -48,7 +48,7 @@ const PRODUCTS = [
       { label: "System", value: "Deep litter, ventilated" },
       { label: "Availability", value: "Year-round" },
     ],
-    image: "/images/stock/free-range-hens.webp",
+    place: "services.poultry.products.broiler",
     href: "/shop/poultry",
   },
   {
@@ -62,7 +62,7 @@ const PRODUCTS = [
       { label: "Grading", value: "Candled & sorted" },
       { label: "Supply", value: "Wholesale & retail" },
     ],
-    image: "/images/stock/whole-chicken.webp",
+    place: "services.poultry.products.eggs",
     href: "/shop/poultry",
   },
   {
@@ -76,7 +76,7 @@ const PRODUCTS = [
       { label: "System", value: "Semi-free range" },
       { label: "Availability", value: "Seasonal" },
     ],
-    image: "/images/stock/free-range-hens.webp",
+    place: "services.poultry.products.guinea-fowl",
     href: "/shop/poultry",
   },
 ];
@@ -87,29 +87,25 @@ const JOURNEY = [
     stage: "Stage 01",
     title: "Day-Old Chick Sourcing",
     body: "Every flock begins with certified day-old chicks sourced from licensed, high-performance hatcheries. Breeds are selected for growth rate, feed conversion and disease resistance under Nigerian conditions. No compromises at the foundation.",
-    image: "/images/stock/free-range-hens.webp",
-    alt: "Day-old chicks at Kuyash",
+    place: "services.poultry.journey.chicks",
   },
   {
     stage: "Stage 02",
     title: "Biosecure Housing & Nutrition",
     body: "Birds are housed in ventilated, deep-litter pens designed to minimise stress and disease pressure. Feed is formulated on-site at our integrated feed mill — non-GMO grains, balanced protein, no growth promoters. The same standard from day one to dispatch.",
-    image: "/images/stock/free-range-hens.webp",
-    alt: "Poultry housing at Kuyash",
+    place: "services.poultry.journey.housing",
   },
   {
     stage: "Stage 03",
     title: "Veterinary Supervision",
     body: "Licensed veterinarians conduct regular flock health assessments. Vaccination schedules are strictly maintained. Any sign of respiratory, intestinal or metabolic stress triggers immediate intervention — before it becomes an outbreak.",
-    image: "/images/stock/unsplash-1589923188651-268a9765e432.webp",
-    alt: "Poultry health management",
+    place: "services.poultry.journey.vet",
   },
   {
     stage: "Stage 04",
     title: "Harvest & Cold-Chain Dispatch",
     body: "Birds are harvested humanely, processed under hygienic conditions and chilled within hours of slaughter. Eggs are collected daily, candled, graded and packed. Delivery runs on a cold chain — freshness is not a marketing claim, it is an operational standard.",
-    image: "/images/stock/free-range-hens.webp",
-    alt: "Poultry processing and dispatch",
+    place: "services.poultry.journey.dispatch",
   },
 ];
 
@@ -185,12 +181,13 @@ export default function PoultryPage() {
   const record = useShowcaseRecord();
   // Contact details from the store settings, never typed here (D-07).
   const config = useStoreConfig();
-  const products = recordItems(record, PRODUCTS, (item, i) => ({
+  const products = recordItems<(typeof PRODUCTS)[number] & { image?: string | null }>(record, PRODUCTS, (item, i) => ({
     label: item.name,
     scientific: "",
     description: item.text,
     specs: [] as { label: string; value: string }[],
-    image: item.image ?? builtInAt(PRODUCTS, i)!.image,
+    place: builtInAt(PRODUCTS, i)!.place,
+    image: item.image,
     href: "/shop/poultry",
   }));
   const stats = recordStats(record, STATS, (stat) => ({ ...stat, sub: "" }));
@@ -198,8 +195,7 @@ export default function PoultryPage() {
     stage: `Stage ${String(i + 1).padStart(2, "0")}`,
     title: step.title,
     body: step.text,
-    image: builtInAt(JOURNEY, i)!.image,
-    alt: step.title,
+    place: builtInAt(JOURNEY, i)!.place,
   }));
   const faqs = recordFaqs(record, FAQS, (faq) => ({ q: faq.question, a: faq.answer }));
 
@@ -214,9 +210,9 @@ export default function PoultryPage() {
         <section className="relative bg-dark2 overflow-hidden min-h-[92vh] flex items-center">
           {/* full-bleed bg image — warm and low opacity */}
           <div className="absolute inset-0">
-            <Image
-              src="/images/stock/free-range-hens.webp"
-              alt=""
+            <SitePhoto
+              place="services.poultry.hero.background"
+              decorative
               fill
               className="object-cover object-center opacity-20"
               priority
@@ -226,9 +222,9 @@ export default function PoultryPage() {
 
           {/* right-side feature image — tablet and up */}
           <div className="absolute right-0 top-0 bottom-0 w-[46%] hidden md:block overflow-hidden">
-            <Image
-              src={record?.hero_image ?? "/images/stock/unsplash-1589923188651-268a9765e432.webp"}
-              alt="Kuyash poultry farm"
+            <SitePhoto
+              place="services.poultry.hero.feature"
+              override={record?.hero_image}
               fill
               className="object-cover object-center"
               priority
@@ -399,9 +395,8 @@ export default function PoultryPage() {
                 className="hidden lg:flex flex-col gap-4"
               >
                 <div className="relative rounded-3xl overflow-hidden border border-border" style={{ aspectRatio: "4/3" }}>
-                  <Image
-                    src="/images/stock/unsplash-1589923188651-268a9765e432.webp"
-                    alt="Kuyash poultry house interior"
+                  <SitePhoto
+                    place="services.poultry.overview"
                     fill
                     className="object-cover"
                   />
@@ -467,9 +462,10 @@ export default function PoultryPage() {
                 >
                   {/* image */}
                   <div className="relative overflow-hidden" style={{ aspectRatio: "4/3" }}>
-                    <Image
-                      src={p.image}
-                      alt={p.label}
+                    <SitePhoto
+                      place={p.place}
+                      override={p.image}
+                      overrideAlt={p.label}
                       fill
                       className="object-cover transition-transform duration-700 group-hover:scale-105"
                       sizes="(max-width:640px) 100vw, 33vw"
@@ -562,9 +558,8 @@ export default function PoultryPage() {
                   >
                     {/* image */}
                     <div className={`relative rounded-3xl overflow-hidden border border-border ${!isEven ? "lg:[direction:ltr]" : ""}`} style={{ aspectRatio: "16/10" }}>
-                      <Image
-                        src={step.image}
-                        alt={step.alt}
+                      <SitePhoto
+                        place={step.place}
                         fill
                         className="object-cover"
                         sizes="(max-width:1024px) 100vw, 50vw"
@@ -783,9 +778,8 @@ export default function PoultryPage() {
               transition={{ duration: 0.5 }}
               className="group relative col-span-2 overflow-hidden aspect-[16/9]"
             >
-              <Image
-                src="/images/stock/free-range-hens.webp"
-                alt="Kuyash poultry house"
+              <SitePhoto
+                place="services.poultry.gallery.1"
                 fill
                 className="object-cover transition-transform duration-700 group-hover:scale-105"
                 sizes="66vw"
@@ -800,9 +794,8 @@ export default function PoultryPage() {
               className="group relative overflow-hidden aspect-[9/16] sm:aspect-auto"
               style={{ aspectRatio: "9/16" }}
             >
-              <Image
-                src="/images/stock/free-range-hens.webp"
-                alt="Kuyash broiler chicken"
+              <SitePhoto
+                place="services.poultry.gallery.2"
                 fill
                 className="object-cover transition-transform duration-700 group-hover:scale-105"
                 sizes="33vw"
@@ -819,9 +812,8 @@ export default function PoultryPage() {
               transition={{ duration: 0.5, delay: 0.1 }}
               className="group relative overflow-hidden aspect-[4/3]"
             >
-              <Image
-                src="/images/stock/free-range-hens.webp"
-                alt="Fresh eggs from Kuyash"
+              <SitePhoto
+                place="services.poultry.gallery.3"
                 fill
                 className="object-cover transition-transform duration-700 group-hover:scale-105"
                 sizes="33vw"
@@ -835,9 +827,8 @@ export default function PoultryPage() {
               transition={{ duration: 0.5, delay: 0.14 }}
               className="group relative overflow-hidden aspect-[4/3]"
             >
-              <Image
-                src="/images/stock/unsplash-1589923188651-268a9765e432.webp"
-                alt="Day-old chicks at Kuyash"
+              <SitePhoto
+                place="services.poultry.gallery.4"
                 fill
                 className="object-cover transition-transform duration-700 group-hover:scale-105"
                 sizes="33vw"
@@ -851,9 +842,8 @@ export default function PoultryPage() {
               transition={{ duration: 0.5, delay: 0.18 }}
               className="group relative overflow-hidden aspect-[4/3]"
             >
-              <Image
-                src="/images/stock/free-range-hens.webp"
-                alt="Guinea fowl at Kuyash"
+              <SitePhoto
+                place="services.poultry.gallery.5"
                 fill
                 className="object-cover transition-transform duration-700 group-hover:scale-105"
                 sizes="33vw"
@@ -931,9 +921,9 @@ export default function PoultryPage() {
             Different from Fisheries' two-column split
         ══════════════════════════════════════ */}
         <section className="relative py-32 overflow-hidden">
-          <Image
-            src="/images/stock/free-range-hens.webp"
-            alt=""
+          <SitePhoto
+            place="services.poultry.cta"
+            decorative
             fill
             className="object-cover object-center"
           />

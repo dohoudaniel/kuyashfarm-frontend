@@ -23,23 +23,27 @@ import { AcademyInstructors } from "./sections/AcademyInstructors";
 import { AcademyFAQ } from "./sections/AcademyFAQ";
 import { AcademyNewsletter } from "./sections/AcademyNewsletter";
 import { canonical } from "@/lib/canonical";
+import { sitePhoto } from "@/lib/api/site-photos";
 
-export const metadata: Metadata = {
-  alternates: canonical("/academy"),
-  title: {
-    // DESIGN's title. `absolute` opts out of the root layout's
-    // "%s | Kuyash Integrated Farm" template so the brand is not said twice.
-    absolute: "Kuyash Farm Academy",
-  },
-  description:
-    "Practical, technology-driven agricultural education. Train on a real 40-acre farm with Nigeria's leading practitioners. NABTEB certified programs in crop production, livestock, aquaculture, agribusiness, precision agriculture, and more.",
-  openGraph: {
-    title: "Kuyash Farm Academy",
+export async function generateMetadata(): Promise<Metadata> {
+  const share = await sitePhoto("academy.share-card");
+  return {
+    alternates: canonical("/academy"),
+    title: {
+      // DESIGN's title. `absolute` opts out of the root layout's
+      // "%s | Kuyash Integrated Farm" template so the brand is not said twice.
+      absolute: "Kuyash Farm Academy",
+    },
     description:
-      "Building Africa's next generation of agricultural innovators. Hands-on training, smart farming tech, NABTEB certification, and career placement.",
-    images: [{ url: "/images/stock/mixed-vegetables.webp" }],
-  },
-};
+      "Practical, technology-driven agricultural education. Train on a real 40-acre farm with Nigeria's leading practitioners. NABTEB certified programs in crop production, livestock, aquaculture, agribusiness, precision agriculture, and more.",
+    openGraph: {
+      title: "Kuyash Farm Academy",
+      description:
+        "Building Africa's next generation of agricultural innovators. Hands-on training, smart farming tech, NABTEB certification, and career placement.",
+      images: [{ url: share.src, ...(share.alt ? { alt: share.alt } : {}) }],
+    },
+  };
+}
 
 export default async function AcademyPage() {
   // Classes come from the API. If it is unreachable the page still renders —

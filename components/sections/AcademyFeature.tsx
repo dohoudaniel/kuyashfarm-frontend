@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import Image from "next/image";
+import { SitePhoto } from "@/components/site-photos/SitePhoto";
 import Link from "next/link";
 import { ArrowRight, GraduationCap, Award } from "lucide-react";
 import { ease as EASE } from "@/lib/tokens";
@@ -91,9 +91,8 @@ export function AcademyFeature() {
             transition={{ duration: 0.7, delay: 0.1, ease: EASE }}
             className="relative min-h-[360px] lg:min-h-0"
           >
-            <Image
-              src="/images/stock/children-smiling.webp"
-              alt="Students training at Kuyash Academy"
+            <SitePhoto
+              place="home.academy-feature.photo"
               fill
               sizes="(max-width:1024px) 100vw, 50vw"
               className="object-cover"

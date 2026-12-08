@@ -1,11 +1,11 @@
 "use client";
 
 import { motion } from "framer-motion";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, BookOpen, Users, MapPin } from "lucide-react";
 import { ease as EASE } from "@/lib/tokens";
 import { Container } from "@/components/ui";
+import { SitePhoto } from "@/components/site-photos/SitePhoto";
 
 /*
   Academy hero — human-centred educational composition.
@@ -110,9 +110,8 @@ export function AcademyHero() {
           transition={{ duration: 0.9, delay: 0.15, ease: EASE }}
           className="relative min-h-[400px] lg:min-h-0 overflow-hidden"
         >
-          <Image
-            src="/images/stock/unsplash-1523741543316-beb7fc7023d8.webp"
-            alt="Students learning practical agriculture at Kuyash Academy"
+          <SitePhoto
+            place="academy.hero"
             fill
             priority
             className="object-cover object-center"

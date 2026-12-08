@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import Image from "next/image";
+import { SitePhoto } from "@/components/site-photos/SitePhoto";
 import Link from "next/link";
 import { ArrowUpRight, Clock } from "lucide-react";
 import { ease as EASE } from "@/lib/tokens";
@@ -12,28 +12,28 @@ const PROJECTS = [
     label: "Palm Oil Refinery",
     sub: "Crude & refined palm oil at scale",
     status: "In Development",
-    image: "/images/stock/unsplash-1565793298595-6a879b1d9492.webp",
+    place: "home.projects.palm-oil-refinery",
     href: "/projects/palm-oil-refinery",
   },
   {
     label: "Water Factory",
     sub: "Purified sachet & bottled water",
     status: "In Development",
-    image: "/images/stock/unsplash-1548839140-29a749e1cf4d.webp",
+    place: "home.projects.water-factory",
     href: "/projects/water-factory",
   },
   {
     label: "Soap & Tissue Factory",
     sub: "Palm-based soaps and hygiene products",
     status: "In Development",
-    image: "/images/stock/unsplash-1556740738-b6a63e27c4df.webp",
+    place: "home.projects.soap-tissue-factory",
     href: "/projects/soap-tissue-factory",
   },
   {
     label: "Slaughter House",
     sub: "Hygienic processing with cold chain",
     status: "In Development",
-    image: "/images/stock/cattle-at-sunset.webp",
+    place: "home.projects.slaughter-house",
     href: "/projects/slaughter-house",
   },
 ];
@@ -87,9 +87,8 @@ export function InfrastructureStrip() {
                 className="group relative flex flex-col rounded-2xl overflow-hidden h-[220px] transition-all duration-300 hover:shadow-xl hover:-translate-y-1"
               >
                 {/* Image */}
-                <Image
-                  src={project.image}
-                  alt={project.label}
+                <SitePhoto
+                  place={project.place}
                   fill
                   sizes="(max-width:640px) 100vw,(max-width:1024px) 50vw,25vw"
                   className="object-cover transition-transform duration-500 group-hover:scale-105"

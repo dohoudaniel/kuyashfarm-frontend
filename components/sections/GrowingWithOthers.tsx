@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { ArrowRight, GraduationCap, HandshakeIcon, Sprout, Users } from "lucide-react";
-import Image from "next/image";
+import { SitePhoto } from "@/components/site-photos/SitePhoto";
 import Link from "next/link";
 import { ease as EASE } from "@/lib/tokens";
 import { Container } from "@/components/ui";
@@ -12,25 +12,25 @@ const PROGRAMMES = [
     icon: GraduationCap,
     title: "Farmer Training",
     description: "Practical training to build skills and confidence in modern farming techniques.",
-    image: "/images/stock/children-smiling.webp",
+    place: "home.growing-with-others.farmer-training",
   },
   {
     icon: Sprout,
     title: "Out-grower Support",
     description: "Helping farmers improve yields and income through structured out-grower schemes.",
-    image: "/images/stock/field-aerial.webp",
+    place: "home.growing-with-others.out-grower-support",
   },
   {
     icon: HandshakeIcon,
     title: "Field Demonstrations",
     description: "Learning by seeing and doing on the farm — hands-on knowledge transfer.",
-    image: "/images/stock/soil-preparation.webp",
+    place: "home.growing-with-others.field-demonstrations",
   },
   {
     icon: Users,
     title: "Community Impact",
     description: "Building stronger communities together through shared agricultural growth.",
-    image: "/images/stock/hands-together.webp",
+    place: "home.growing-with-others.community-impact",
   },
 ];
 
@@ -84,9 +84,8 @@ export function GrowingWithOthers() {
                 >
                   {/* image */}
                   <div className="relative h-36 overflow-hidden">
-                    <Image
-                      src={prog.image}
-                      alt={prog.title}
+                    <SitePhoto
+                      place={prog.place}
                       fill
                       className="object-cover transition-transform duration-500 group-hover:scale-105"
                       sizes="(max-width:640px) 100vw, 30vw"

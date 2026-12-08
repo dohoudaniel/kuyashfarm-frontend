@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence, useInView } from "framer-motion";
 import { SERVICES } from "@/lib/constants";
 import { SERVICE_CONTENT } from "@/lib/data/services";
-import Image from "next/image";
+import { SitePhoto } from "@/components/site-photos/SitePhoto";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -71,7 +71,8 @@ const SPECIES = [
   {
     name: "African Catfish",
     scientific: "Clarias gariepinus",
-    image: "/images/stock/betta-fish.webp",
+    place: "services.fish-farming.species.catfish.card",
+    backdropPlace: "services.fish-farming.species.catfish.backdrop",
     description:
       "Nigeria's most commercially important freshwater fish. Our catfish are pond-raised in earthen and concrete tanks, reaching 800g–1.5kg in 5–6 months. Firm, full-flavoured flesh preferred across Nigerian households, processors and food service.",
     specs: [
@@ -85,7 +86,8 @@ const SPECIES = [
   {
     name: "Nile Tilapia",
     scientific: "Oreochromis niloticus",
-    image: "/images/stock/clownfish.webp",
+    place: "services.fish-farming.species.tilapia.card",
+    backdropPlace: "services.fish-farming.species.tilapia.backdrop",
     description:
       "The world's second most farmed fish. Our tilapia are raised in RAS tanks and earthen ponds — fast-growing, disease-resistant and mild-flavoured. Preferred by restaurants, processors and health-conscious consumers for its lean, white flesh.",
     specs: [
@@ -144,7 +146,7 @@ export default function FishFarmingPage() {
             ) : (
               <motion.div key="img" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                 transition={{ duration: 0.6 }} className="absolute inset-0">
-                <Image src={record?.hero_image ?? content.heroImage} alt="Kuyash Fisheries" fill className="object-cover scale-105" priority />
+                <SitePhoto place="services.fish-farming.hero" override={record?.hero_image} fill className="object-cover scale-105" priority />
               </motion.div>
             )}
           </AnimatePresence>
@@ -314,8 +316,8 @@ export default function FishFarmingPage() {
                 transition={{ duration: 0.75, ease: EASE }}
                 className="relative rounded-3xl overflow-hidden border border-border"
                 style={{ aspectRatio: "3/4" }}>
-                <Image src="/images/stock/still-water-horizon.webp"
-                  alt="Kuyash aquaculture operation" fill className="object-cover" />
+                <SitePhoto place="services.fish-farming.operation"
+                  fill className="object-cover" />
                 {/* location chip */}
                 <div className="absolute top-5 left-5 inline-flex items-center gap-2 bg-dark/75 backdrop-blur-sm border border-white/10 rounded-full px-4 py-2">
                   <MapPin className="w-3 h-3 text-muted" />
@@ -408,7 +410,7 @@ export default function FishFarmingPage() {
           <AnimatePresence mode="wait">
             <motion.div key={activeSpecies} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               transition={{ duration: 0.7 }} className="absolute inset-0">
-              <Image src={SPECIES[activeSpecies].image} alt={SPECIES[activeSpecies].name}
+              <SitePhoto place={SPECIES[activeSpecies].backdropPlace}
                 fill className="object-cover opacity-25" />
             </motion.div>
           </AnimatePresence>
@@ -475,7 +477,7 @@ export default function FishFarmingPage() {
                     transition={{ duration: 0.5, ease: EASE }}
                     className="relative rounded-3xl overflow-hidden border border-white/10 hidden lg:block"
                     style={{ aspectRatio: "4/5" }}>
-                    <Image src={SPECIES[activeSpecies].image} alt={SPECIES[activeSpecies].name}
+                    <SitePhoto place={SPECIES[activeSpecies].place}
                       fill className="object-cover" sizes="45vw" />
                     <div className={`absolute inset-0 bg-gradient-to-t ${SPECIES[activeSpecies].accent} to-transparent opacity-60`} />
                     <div className="absolute bottom-6 left-6">
@@ -710,7 +712,7 @@ export default function FishFarmingPage() {
 
             {/* mosaic: 2 large + 4 small */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 auto-rows-[220px]">
-              {content.gallery.map((image, i) => {
+              {(content.gallery ?? []).map((place, i) => {
                 const isLarge = i === 0 || i === 3;
                 return (
                   <motion.div key={i}
@@ -721,7 +723,7 @@ export default function FishFarmingPage() {
                     className={`group relative overflow-hidden rounded-2xl border border-border hover:border-brand-border transition-all duration-300 ${
                       isLarge ? "sm:col-span-2 sm:row-span-2" : "col-span-1"
                     }`}>
-                    <Image src={image} alt={`Kuyash fisheries ${i + 1}`} fill
+                    <SitePhoto place={place} fill
                       className="object-cover transition-transform duration-700 group-hover:scale-105"
                       sizes="(max-width:640px) 50vw,(max-width:1024px) 33vw,25vw" />
                     <div className="absolute inset-0 bg-dark/0 group-hover:bg-dark/25 transition-colors duration-300" />
@@ -742,8 +744,8 @@ export default function FishFarmingPage() {
         ══════════════════════════════════════ */}
         <section className="bg-dark py-32 relative overflow-hidden">
           <div className="absolute inset-0">
-            <Image src="/images/stock/red-apples.webp"
-              alt="" fill className="object-cover opacity-15" />
+            <SitePhoto place="services.fish-farming.cta"
+              decorative fill className="object-cover opacity-15" />
           </div>
           <div className="absolute inset-0 bg-gradient-to-br from-dark2/60 via-transparent to-transparent" />
 

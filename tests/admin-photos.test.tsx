@@ -1,0 +1,172 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+
+import { ApiError } from "@/lib/api/client";
+import type { StaffPhotoSlot, StaffSitePhoto } from "@/lib/api/admin";
+import { placesByPage } from "@/lib/site-photos/registry";
+
+/**
+ * Photos in the back office (CMS-8): upload to the library with alt text,
+ * choose a library photograph for a place, go back to the built-in one, and
+ * a photograph a place uses cannot be deleted.
+ */
+
+const admin = vi.hoisted(() => ({
+  listSitePhotos: vi.fn(),
+  listPhotoSlots: vi.fn(),
+  uploadSitePhoto: vi.fn(),
+  updateSitePhoto: vi.fn(),
+  deleteSitePhoto: vi.fn(),
+  choosePhotoForPlace: vi.fn(),
+  clearPlace: vi.fn(),
+}));
+
+vi.mock("@/lib/api/admin", () =>
+  Object.fromEntries(
+    Object.keys(admin).map((key) => [
+      key,
+      (...args: unknown[]) => admin[key as keyof typeof admin](...args),
+    ]),
+  ),
+);
+
+import PhotosClient from "@/app/admin/photos/PhotosClient";
+
+const LISTED = placesByPage().flatMap((g) => g.places);
+const PLACE = LISTED[0];
+
+const GOATS: StaffSitePhoto = {
+  id: "11111111-1111-4111-8111-111111111111",
+  image: "https://abcd.supabase.co/storage/v1/object/public/site-media/site/goats.webp",
+  url: "https://abcd.supabase.co/storage/v1/object/public/site-media/site/goats.webp",
+  alt_text: "Goats grazing in a paddock",
+  label: "Goats",
+  width: 1600,
+  height: 900,
+  slots: [],
+  slot_count: 0,
+  created_at: "2026-12-08T00:00:00Z",
+};
+
+/** Open a page's section of the Places list, as staff would. */
+async function openPage(page: string) {
+  const summary = (await screen.findAllByText(page, { selector: "summary, summary *" }))[0].closest("summary")!;
+  await userEvent.setup().click(summary);
+}
+
+function photoFile(): File {
+  return new File([new Uint8Array([1, 2, 3])], "hens.webp", { type: "image/webp" });
+}
+
+beforeEach(() => {
+  Object.values(admin).forEach((fn) => fn.mockReset());
+  admin.listSitePhotos.mockResolvedValue([GOATS]);
+  admin.listPhotoSlots.mockResolvedValue([] as StaffPhotoSlot[]);
+});
+
+describe("the library", () => {
+  it("uploads a photograph with its alt text and label", async () => {
+    admin.uploadSitePhoto.mockResolvedValue(GOATS);
+    render(<PhotosClient />);
+    const user = userEvent.setup();
+
+    await user.upload(await screen.findByLabelText("Photograph"), photoFile());
+    await user.type(screen.getByLabelText(/Alt text \(what it shows\)/), "Hens in the laying house");
+    await user.type(screen.getByLabelText(/Label \(optional/), "Hens");
+    await user.click(screen.getByRole("button", { name: /Upload/ }));
+
+    await waitFor(() => expect(admin.uploadSitePhoto).toHaveBeenCalled());
+    const [file, input] = admin.uploadSitePhoto.mock.calls[0];
+    expect((file as File).name).toBe("hens.webp");
+    expect(input).toEqual({ alt_text: "Hens in the laying house", label: "Hens" });
+  });
+
+  it("refuses an upload without alt text, before asking the server", async () => {
+    render(<PhotosClient />);
+    const user = userEvent.setup();
+
+    await user.upload(await screen.findByLabelText("Photograph"), photoFile());
+    await user.click(screen.getByRole("button", { name: /Upload/ }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/what the photograph shows/);
+    expect(admin.uploadSitePhoto).not.toHaveBeenCalled();
+  });
+
+  it("edits a photograph's alt text", async () => {
+    admin.updateSitePhoto.mockResolvedValue(GOATS);
+    render(<PhotosClient />);
+    const user = userEvent.setup();
+
+    const field = await screen.findByDisplayValue("Goats grazing in a paddock");
+    await user.clear(field);
+    await user.type(field, "Goats at a feeder");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+
+    await waitFor(() =>
+      expect(admin.updateSitePhoto).toHaveBeenCalledWith(GOATS.id, {
+        alt_text: "Goats at a feeder",
+        label: "Goats",
+      }),
+    );
+  });
+
+  it("will not delete a photograph a place uses, and says where it is used", async () => {
+    admin.listSitePhotos.mockResolvedValue([{ ...GOATS, slots: [PLACE.key], slot_count: 1 }]);
+    render(<PhotosClient />);
+
+    expect(await screen.findByRole("button", { name: "Delete Goats" })).toBeDisabled();
+    expect(screen.getByText(new RegExp(`Used in 1 place: ${PLACE.key.replace(/\./g, "\\.")}`))).toBeInTheDocument();
+  });
+
+  it("shows the server's refusal when a delete is refused", async () => {
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    admin.deleteSitePhoto.mockRejectedValue(
+      new ApiError("This photograph is used by about.hero.", 400),
+    );
+    render(<PhotosClient />);
+
+    await userEvent.setup().click(await screen.findByRole("button", { name: "Delete Goats" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("used by about.hero");
+  });
+});
+
+describe("places", () => {
+  it("lists every page, and a page's places say they show the built-in photograph", async () => {
+    render(<PhotosClient />);
+
+    expect(await screen.findByText(new RegExp(`0 of ${LISTED.length} places`))).toBeInTheDocument();
+    expect(screen.queryByText(/Built-in photograph/)).not.toBeInTheDocument();
+
+    await openPage(PLACE.page);
+
+    const onPage = LISTED.filter((p) => p.page === PLACE.page);
+    expect(await screen.findAllByText(/Built-in photograph/)).toHaveLength(onPage.length);
+  });
+
+  it("chooses a library photograph for a place", async () => {
+    admin.choosePhotoForPlace.mockResolvedValue({});
+    render(<PhotosClient />);
+    await openPage(PLACE.page);
+
+    const select = await screen.findByLabelText(`Photograph for ${PLACE.page}: ${PLACE.label}`);
+    await userEvent.setup().selectOptions(select, GOATS.id);
+
+    await waitFor(() => expect(admin.choosePhotoForPlace).toHaveBeenCalledWith(PLACE.key, GOATS.id));
+  });
+
+  it("brings back the built-in photograph", async () => {
+    admin.listPhotoSlots.mockResolvedValue([
+      { key: PLACE.key, photo: GOATS.id, image: GOATS.url, alt_text: GOATS.alt_text },
+    ]);
+    admin.clearPlace.mockResolvedValue(null);
+    render(<PhotosClient />);
+    await openPage(PLACE.page);
+
+    const row = (await screen.findByText(new RegExp(`Library: ${GOATS.alt_text}`))).closest("li")!;
+    await userEvent.setup().click(within(row).getByRole("button", { name: "Use the built-in photograph" }));
+
+    await waitFor(() => expect(admin.clearPlace).toHaveBeenCalledWith(PLACE.key));
+  });
+});

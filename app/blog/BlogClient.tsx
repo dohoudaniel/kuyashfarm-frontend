@@ -3,6 +3,7 @@
 import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
+import { SitePhoto } from "@/components/site-photos/SitePhoto";
 import Link from "next/link";
 import {
   Search, ArrowRight, Clock, ChevronRight,
@@ -263,9 +264,8 @@ export function BlogClient({
       <section className="relative bg-ink overflow-hidden">
         {/* background image */}
         <div className="absolute inset-0 z-0">
-          <Image
-            src="/images/stock/mixed-vegetables.webp"
-            alt="Farm field"
+          <SitePhoto
+            place="blog.hero"
             fill
             // Genuinely full-bleed, so 100vw is the honest answer rather than
             // the default this would fall back to.
