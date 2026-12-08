@@ -95,6 +95,10 @@ describe("the house vocabulary", () => {
     }
   });
 
+  it("has no allowlist: the guard covers every file (AB-8)", () => {
+    expect(ALLOWED).toEqual([]);
+  });
+
   it("every allowlist entry still has a banned word, so stale entries are removed", () => {
     const files = new Set(offenders().map((o) => o.path));
     for (const { file } of ALLOWED) expect(files.has(file), file).toBe(true);

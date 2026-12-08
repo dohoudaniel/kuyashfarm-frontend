@@ -18,6 +18,9 @@ const FILES = [
   "app/page.tsx", "app/not-found.tsx", "components/sections/Hero.tsx", "components/home", "components/layout",
   // Phase 7 step 4 (SP-9): the service and project templates and /projects.
   "app/services", "app/projects", "components/showcase", "components/projects",
+  // Phase 7 step 5 (AB-8): the academy, About and the business pages.
+  "app/academy", "components/academy", "app/about", "app/become-distributor", "app/become-wholesaler",
+  "components/applications",
 ];
 
 /** Always capitalised: places, the company, products and brands. */
@@ -25,6 +28,8 @@ const PROPER = new Set([
   "Kuyash", "Integrated", "Farm", "Farms", "Ltd", "Uke", "Karu", "Nasarawa", "State", "Nigeria", "Nigerian",
   "Abuja", "Lagos", "FCT", "WhatsApp", "Paystack", "Google", "Maps", "Instagram", "Facebook", "LinkedIn",
   "X", "YouTube", "TikTok", "RC", "CAC", "NGN", "I", "Academy",
+  // Step 5: the academy's partners and examining body, a place and a sample name in form hints.
+  "NABTEB", "IITA", "University", "Ibadan", "Bank", "Agriculture", "Ikeja", "Adaeze", "Okonkwo",
 ]);
 
 function sourceFiles(): { path: string; text: string }[] {
@@ -45,9 +50,10 @@ function withoutComments(text: string): string {
 }
 
 /** Pieces of visible text on a line: quoted strings and JSX text. */
-function texts(line: string): string[] {
+export function texts(line: string): string[] {
   if (/^\s*import\b|className=|from "|require\(/.test(line)) return [];
-  const quoted = [...line.matchAll(/"([^"\n]*)"|`([^`\n]*)`/g)].map((m) => m[1] ?? m[2] ?? "");
+  // A template's \${…} is code, not text a visitor reads.
+  const quoted = [...line.matchAll(/"([^"\n]*)"|`([^`\n]*)`/g)].map((m) => (m[1] ?? m[2] ?? "").replace(/\$\{[^}]*\}+/g, " "));
   const jsx = [...line.matchAll(/>([^<>{}]+)</g)].map((m) => m[1]!);
   const bare = /^\s*[A-Z][^=(){};<>"'`]*$/.test(line) ? [line] : [];
   return [...quoted, ...jsx, ...bare];
@@ -84,5 +90,10 @@ describe("sentence case on home, header, footer and 404", () => {
     expect(titleCased("Chat on WhatsApp")).toBe(false);
     expect(titleCased("Prices may be out of date. Everything else works.")).toBe(false);
     expect(titleCased("Kuyash Integrated Farm | Fresh food from our farm")).toBe(false);
+  });
+
+  it("reads the text of a template, not the code inside it", () => {
+    expect(texts("  `Payment of ${formatPrice(Number(cls.price))} is made on arrival.`").some(titleCased)).toBe(false);
+    expect(texts("  `Get In Touch with ${name}`").some(titleCased)).toBe(true);
   });
 });
