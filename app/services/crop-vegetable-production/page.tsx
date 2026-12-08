@@ -72,7 +72,7 @@ function CropCard({
           }`}
         />
         <div className="absolute top-2 left-2">
-          <span className="text-caption font-mono uppercase tracking-[0.15em] bg-dark/65 text-white px-2 py-0.5 rounded-full backdrop-blur-sm">
+          <span className="eyebrow bg-dark/65 text-white px-2 py-0.5 rounded-full backdrop-blur-sm">
             {CATEGORY_LABELS[crop.category] ?? crop.category}
           </span>
         </div>
@@ -122,7 +122,7 @@ function CropDetail({ crop }: { crop: Crop }) {
           />
           <div className="absolute inset-0 bg-linear-to-t from-dark/60 via-transparent to-transparent" />
           <div className="absolute bottom-0 left-0 p-5">
-            <p className="font-mono text-caption uppercase tracking-[0.2em] text-white/60 mb-1">
+            <p className="eyebrow text-on-dark-label mb-1">
               {CATEGORY_LABELS[crop.category]}
             </p>
             <h3
@@ -152,7 +152,7 @@ function CropDetail({ crop }: { crop: Crop }) {
               key={m.label}
               className="bg-cream border border-border rounded-xl px-3 py-2.5"
             >
-              <p className="text-caption font-mono uppercase tracking-[0.18em] text-muted mb-0.5">
+              <p className="eyebrow text-label mb-0.5">
                 {m.label}
               </p>
               <p className="font-sans font-semibold text-dark text-xs leading-snug">
@@ -171,7 +171,7 @@ function CropDetail({ crop }: { crop: Crop }) {
         {/* growing notes */}
         {crop.growingNotes.length > 0 && (
         <div>
-          <p className="text-caption font-mono uppercase tracking-[0.2em] text-muted mb-3">
+          <p className="eyebrow text-label mb-3">
             Growing Notes
           </p>
           <ul className="space-y-2">
@@ -290,7 +290,7 @@ export default function CropProductionPage() {
                 transition={{ duration: 0.9, delay: 0.1, ease: EASE_ARR }}
                 className="max-w-2xl"
               >
-                <p className="font-mono text-caption uppercase tracking-[0.3em] text-white/70 mb-5">
+                <p className="eyebrow text-on-dark-label mb-5">
                   Crop & Vegetable Production · Nasarawa State, Nigeria
                 </p>
                 <h1
@@ -343,7 +343,7 @@ export default function CropProductionPage() {
                 {stats.map((s, i) => (
                   <div key={i} className="flex items-baseline gap-1.5">
                     <span className="font-serif font-bold text-white text-sm">{s.value}</span>
-                    <span className="font-mono text-caption uppercase tracking-[0.15em] text-white/70">{s.label}</span>
+                    <span className="eyebrow text-on-dark-label">{s.label}</span>
                   </div>
                 ))}
               </div>
@@ -431,12 +431,12 @@ export default function CropProductionPage() {
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 mb-1">
                           <span
-                            className="font-mono text-caption uppercase tracking-[0.2em] px-2 py-0.5 rounded-full text-white"
+                            className="eyebrow px-2 py-0.5 rounded-full text-white"
                             style={{ backgroundColor: item.accent }}
                           >
                             {item.title}
                           </span>
-                          <span className="font-mono text-caption text-gray-500 tracking-widest">{item.num}</span>
+                          <span className="text-caption text-gray-500 tracking-widest">{item.num}</span>
                         </div>
                         <p className="font-sans text-xs text-gray-500 leading-relaxed">{item.body}</p>
                       </div>
@@ -466,17 +466,17 @@ export default function CropProductionPage() {
                   <div className="absolute bottom-5 left-5 right-5">
                     <div className="bg-dark/80 backdrop-blur-md border border-white/10 rounded-xl p-4 flex items-center justify-between">
                       <div>
-                        <p className="font-mono text-caption uppercase tracking-[0.2em] text-white/70 mb-1">Total area under cultivation</p>
+                        <p className="eyebrow text-on-dark-label mb-1">Total area under cultivation</p>
                         <p className="font-serif font-bold text-white text-2xl leading-none">56 ha</p>
                       </div>
                       <div className="h-10 w-px bg-white/10" />
                       <div>
-                        <p className="font-mono text-caption uppercase tracking-[0.2em] text-white/70 mb-1">Active crop varieties</p>
+                        <p className="eyebrow text-on-dark-label mb-1">Active crop varieties</p>
                         <p className="font-serif font-bold text-white text-2xl leading-none">10</p>
                       </div>
                       <div className="h-10 w-px bg-white/10" />
                       <div>
-                        <p className="font-mono text-caption uppercase tracking-[0.2em] text-white/70 mb-1">Harvest to door</p>
+                        <p className="eyebrow text-on-dark-label mb-1">Harvest to door</p>
                         <p className="font-serif font-bold text-white text-2xl leading-none">24h</p>
                       </div>
                     </div>
@@ -496,11 +496,11 @@ export default function CropProductionPage() {
                 {/* season indicator pill */}
                 <div className="absolute -left-4 top-1/2 -translate-y-1/2 hidden lg:flex flex-col items-center gap-1">
                   <div className="bg-brand text-white rounded-full px-3 py-1.5 shadow-lg">
-                    <p className="font-mono text-caption uppercase tracking-[0.2em] whitespace-nowrap">Year-round</p>
+                    <p className="eyebrow whitespace-nowrap">Year-round</p>
                   </div>
                   <div className="w-px h-12 bg-brand/30" />
                   <div className="bg-white border border-border rounded-full px-3 py-1.5 shadow-sm">
-                    <p className="font-mono text-caption uppercase tracking-[0.2em] text-brand whitespace-nowrap">Supply</p>
+                    <p className="eyebrow text-label whitespace-nowrap">Supply</p>
                   </div>
                 </div>
               </motion.div>
@@ -526,7 +526,7 @@ export default function CropProductionPage() {
                 <button
                   key={cat}
                   onClick={() => setActiveCategory(cat)}
-                  className={`text-caption font-mono uppercase tracking-[0.18em] px-4 py-2 rounded-full border transition-colors duration-200 ${
+                  className={`eyebrow px-4 py-2 rounded-full border transition-colors duration-200 ${
                     activeCategory === cat
                       ? "bg-brand border-brand text-white"
                       : "bg-white border-border text-gray-500 hover:border-brand-border hover:text-brand"
@@ -563,7 +563,7 @@ export default function CropProductionPage() {
         <section className="bg-dark2 py-24 border-b border-dark/40">
           <Container>
             <motion.div className="mb-14" {...fadeUp()}>
-              <SectionLabel className="text-brand-border">Seed to Harvest</SectionLabel>
+              <SectionLabel tone="dark">Seed to Harvest</SectionLabel>
               <Heading className="text-white">How We Grow</Heading>
               <p className="font-sans text-sm text-white/70 leading-relaxed mt-4 max-w-xl">
                 Six repeatable stages underpin every crop we produce — from the soil audit that opens each season to the packhouse dispatch that closes it.
@@ -586,7 +586,7 @@ export default function CropProductionPage() {
                       <div className="w-10 h-10 rounded-xl bg-brand/20 border border-brand/30 group-hover:bg-brand group-hover:border-brand flex items-center justify-center transition-colors duration-200">
                         <Icon className="w-5 h-5 text-muted group-hover:text-white transition-colors duration-200" />
                       </div>
-                      <span className="text-caption font-mono text-white/70 tracking-[0.15em]">
+                      <span className="text-caption text-white/70 tracking-[0.15em]">
                         {step.phase}
                       </span>
                     </div>
@@ -601,7 +601,7 @@ export default function CropProductionPage() {
                     </div>
 
                     <div className="shrink-0 hidden sm:block text-right">
-                      <p className="text-caption font-mono uppercase tracking-[0.15em] text-white/70 mb-0.5">
+                      <p className="eyebrow text-on-dark-label mb-0.5">
                         Duration
                       </p>
                       <p className="font-sans text-xs font-semibold text-white/70 whitespace-nowrap">
@@ -794,7 +794,7 @@ export default function CropProductionPage() {
                         <p className="font-serif font-bold text-white text-sm leading-tight">
                           {crop.name}
                         </p>
-                        <p className="font-mono text-caption text-white/70 uppercase tracking-[0.15em]">
+                        <p className="eyebrow text-on-dark-label">
                           {CATEGORY_LABELS[crop.category]}
                         </p>
                       </div>
@@ -821,7 +821,7 @@ export default function CropProductionPage() {
             <Container>
               <div className="max-w-2xl">
                 <motion.div {...fadeUp()}>
-                  <SectionLabel className="text-muted">Ready to Order?</SectionLabel>
+                  <SectionLabel tone="dark">Ready to Order?</SectionLabel>
                   <h2
                     className="font-serif font-bold text-white leading-[1.06] mb-5"
                     style={{ fontSize: "clamp(2rem, 4vw, 3.4rem)" }}

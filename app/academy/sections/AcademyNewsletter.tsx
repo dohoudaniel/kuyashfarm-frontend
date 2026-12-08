@@ -74,7 +74,7 @@ export function AcademyNewsletter() {
                 initial={{ opacity: 0, y: 12 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                className="text-xs font-mono uppercase tracking-[0.2em] text-primary mb-4"
+                className="eyebrow text-on-dark-label mb-4"
               >
                 Stay Connected
               </motion.p>

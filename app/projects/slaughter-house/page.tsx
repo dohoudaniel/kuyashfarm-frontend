@@ -226,7 +226,7 @@ export default function SlaughterHousePage() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
 
               <motion.div {...fadeUp()}>
-                <p className="text-caption font-mono uppercase tracking-[0.25em] mb-3 text-muted">The Facility</p>
+                <p className="eyebrow text-label mb-3">The Facility</p>
                 <h2
                   className="font-serif font-bold text-dark leading-[1.06] mb-6"
                   style={{ fontSize: "clamp(1.8rem, 3vw, 2.6rem)" }}
@@ -271,7 +271,7 @@ export default function SlaughterHousePage() {
         <section className="py-20 bg-cream">
           <Container>
             <motion.div {...fadeUp()} className="text-center mb-12">
-              <p className="text-caption font-mono uppercase tracking-[0.25em] mb-3 text-muted">
+              <p className="eyebrow text-label mb-3">
                 Our Livestock &amp; Meat Categories
               </p>
               <h2
@@ -331,7 +331,7 @@ export default function SlaughterHousePage() {
               </motion.div>
 
               <motion.div {...fadeUp(0.15)}>
-                <p className="text-caption font-mono uppercase tracking-[0.25em] mb-3 text-muted">Safety &amp; Quality</p>
+                <p className="eyebrow text-label mb-3">Safety &amp; Quality</p>
                 <h2
                   className="font-serif font-bold text-dark leading-[1.06] mb-5"
                   style={{ fontSize: "clamp(1.8rem, 3vw, 2.6rem)" }}
@@ -367,7 +367,7 @@ export default function SlaughterHousePage() {
 
               <div>
                 <motion.div {...fadeUp()} className="mb-12">
-                  <p className="text-caption font-mono uppercase tracking-[0.25em] mb-3 text-muted">Our Processing Journey</p>
+                  <p className="eyebrow text-label mb-3">Our Processing Journey</p>
                   <h2
                     className="font-serif font-bold text-dark leading-[1.06] mb-3"
                     style={{ fontSize: "clamp(1.8rem, 3vw, 2.6rem)" }}
@@ -420,7 +420,7 @@ export default function SlaughterHousePage() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
 
               <motion.div {...fadeUp()}>
-                <p className="text-caption font-mono uppercase tracking-[0.25em] mb-3 text-muted">Cold-Chain & Logistics</p>
+                <p className="eyebrow text-label mb-3">Cold-Chain & Logistics</p>
                 <h2
                   className="font-serif font-bold text-dark leading-[1.06] mb-5"
                   style={{ fontSize: "clamp(1.8rem, 3vw, 2.6rem)" }}
@@ -443,7 +443,7 @@ export default function SlaughterHousePage() {
                       {...fadeUp(i * 0.07)}
                       className="flex items-start gap-4 p-4 rounded-xl border border-border bg-cream"
                     >
-                      <span className="font-mono text-xs font-bold text-brand shrink-0 mt-0.5">{item.step}</span>
+                      <span className="text-xs font-bold text-brand shrink-0 mt-0.5">{item.step}</span>
                       <div>
                         <p className="font-serif font-semibold text-dark text-sm mb-1">{item.title}</p>
                         <p className="font-sans text-xs text-gray-500 leading-relaxed">{item.detail}</p>
@@ -489,7 +489,7 @@ export default function SlaughterHousePage() {
               </motion.div>
 
               <motion.div {...fadeUp(0.1)}>
-                <p className="text-caption font-mono uppercase tracking-[0.25em] mb-3 text-gold">Who We Serve</p>
+                <p className="eyebrow text-on-dark-label mb-3">Who We Serve</p>
                 <h2
                   className="font-serif font-bold text-white leading-[1.06] mb-5"
                   style={{ fontSize: "clamp(1.8rem, 3vw, 2.6rem)" }}
@@ -534,7 +534,7 @@ export default function SlaughterHousePage() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
 
               <motion.div {...fadeUp()}>
-                <p className="text-caption font-mono uppercase tracking-[0.25em] mb-3 text-muted">The Kuyash Advantage</p>
+                <p className="eyebrow text-label mb-3">The Kuyash Advantage</p>
                 <h2
                   className="font-serif font-bold leading-[1.06] mb-5"
                   style={{ fontSize: "clamp(1.8rem, 3vw, 2.6rem)" }}
@@ -572,7 +572,7 @@ export default function SlaughterHousePage() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
 
               <motion.div {...fadeUp()}>
-                <p className="text-caption font-mono uppercase tracking-[0.25em] mb-3 text-muted">
+                <p className="eyebrow text-label mb-3">
                   Frequently Asked Questions
                 </p>
                 <h2
@@ -591,7 +591,7 @@ export default function SlaughterHousePage() {
               <motion.div {...fadeUp(0.15)}>
                 <div className="rounded-2xl p-8 flex flex-col gap-6 sticky top-24 bg-dark2">
                   <div>
-                    <p className="text-caption font-mono uppercase tracking-[0.25em] mb-3 text-gold">
+                    <p className="eyebrow text-on-dark-label mb-3">
                       Let&apos;s Work Together
                     </p>
                     <h3

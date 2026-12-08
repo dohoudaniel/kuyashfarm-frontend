@@ -27,7 +27,7 @@ export function AcademyFeature() {
             className="flex flex-col justify-center py-16 lg:py-20 lg:pr-16"
           >
             {/* label */}
-            <p className="text-caption font-mono uppercase tracking-[0.25em] text-gold/70 mb-4">
+            <p className="eyebrow text-on-dark-label mb-4">
               Kuyash Academy
             </p>
 

@@ -284,7 +284,7 @@ export function BlogClient({
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="text-xs font-mono uppercase tracking-[0.25em] text-primary mb-4"
+            className="eyebrow text-on-dark-label mb-4"
           >
             Practical Knowledge for Modern Agriculture
           </motion.p>
@@ -342,7 +342,7 @@ export function BlogClient({
             {/* FEATURED ARTICLE */}
             {!search && activeCategory === "All" && (
               <section className="mb-14">
-                <p className="text-caption font-semibold uppercase tracking-[0.2em] text-primary mb-5 font-mono">
+                <p className="mb-5 eyebrow text-label">
                   Featured Article
                 </p>
                 <motion.article
@@ -392,7 +392,7 @@ export function BlogClient({
             {/* LATEST ARTICLES */}
             <section>
               <div className="flex items-center justify-between mb-6">
-                <p className="text-caption font-semibold uppercase tracking-[0.2em] text-primary font-mono">
+                <p className="eyebrow text-label">
                   {search || activeCategory !== "All" ? "Search Results" : "Latest Articles"}
                 </p>
               </div>
@@ -457,7 +457,7 @@ export function BlogClient({
             {/* BROWSE CATEGORIES */}
             <div className="bg-white border border-gray-100 rounded-2xl overflow-hidden">
               <div className="px-5 py-4 border-b border-gray-50">
-                <p className="text-caption font-semibold uppercase tracking-[0.2em] text-primary font-mono">
+                <p className="eyebrow text-label">
                   Browse Categories
                 </p>
               </div>
@@ -504,7 +504,7 @@ export function BlogClient({
                   backgroundSize: "32px 32px",
                 }} />
               <div className="relative z-10">
-                <p className="text-caption font-mono uppercase tracking-[0.2em] text-primary mb-3">
+                <p className="eyebrow text-on-dark-label mb-3">
                   Stay Informed
                 </p>
                 <p className="font-serif font-bold text-white text-base leading-snug mb-2">
@@ -548,7 +548,7 @@ export function BlogClient({
             {/* POPULAR ARTICLES */}
             <div className="bg-white border border-gray-100 rounded-2xl overflow-hidden">
               <div className="px-5 py-4 border-b border-gray-50">
-                <p className="text-caption font-semibold uppercase tracking-[0.2em] text-primary font-mono">
+                <p className="eyebrow text-label">
                   Popular Articles
                 </p>
               </div>

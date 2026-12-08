@@ -181,7 +181,7 @@ export function TwoFactorSection({
           <p className="mb-3 text-xs text-amber-800">
             Each works once, in place of a code from your app, if you lose your phone.
           </p>
-          <ul className="mb-3 grid grid-cols-2 gap-1 font-mono text-sm text-amber-900">
+          <ul className="mb-3 grid grid-cols-2 gap-1 font-code text-sm text-amber-900">
             {codes.map((recovery) => (
               <li key={recovery}>{recovery}</li>
             ))}
@@ -218,7 +218,7 @@ export function TwoFactorSection({
           />
           <details className="text-sm">
             <summary className="cursor-pointer text-gray-600">Can&apos;t scan it?</summary>
-            <p className="mt-2 break-all rounded-lg bg-gray-50 p-3 font-mono text-xs">
+            <p className="mt-2 break-all rounded-lg bg-gray-50 p-3 font-code text-xs">
               {enrolment.secret}
             </p>
           </details>

@@ -20,7 +20,7 @@ export function OriginStory() {
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.6, ease: EASE }}
           >
-            <p className="text-caption font-mono uppercase tracking-[0.25em] text-brand mb-4">
+            <p className="eyebrow text-label mb-4">
               Our Beginning
             </p>
             <h2

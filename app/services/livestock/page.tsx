@@ -309,7 +309,7 @@ export default function LivestockPage() {
                 transition={{ duration: 0.9, delay: 0.1, ease: EASE }}
                 className="max-w-xl"
               >
-                <p className="font-mono text-caption uppercase tracking-[0.3em] text-muted mb-5">
+                <p className="eyebrow text-on-dark-label mb-5">
                   Livestock & Animal Husbandry · Nasarawa State, Nigeria
                 </p>
                 <h1
@@ -358,7 +358,7 @@ export default function LivestockPage() {
                 {herd.map((h, i) => (
                   <div key={i} className="bg-white/5 backdrop-blur-sm px-6 py-4 min-w-[120px]">
                     <p className="font-serif font-bold text-white text-xl leading-none mb-1">{h.value}</p>
-                    <p className="font-mono text-caption uppercase tracking-[0.18em] text-gold/70">{h.label}</p>
+                    <p className="eyebrow text-on-dark-label">{h.label}</p>
                     <p className="font-sans text-caption text-white/70 mt-0.5">{h.detail}</p>
                   </div>
                 ))}
@@ -394,7 +394,7 @@ export default function LivestockPage() {
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-muted opacity-60" />
                   <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-muted" />
                 </span>
-                <p className="font-mono text-caption uppercase tracking-[0.22em] text-white/70">
+                <p className="eyebrow text-on-dark-label">
                   Active Herd · Nasarawa State
                 </p>
               </div>
@@ -408,7 +408,7 @@ export default function LivestockPage() {
                     transition={{ duration: 0.4, delay: i * 0.08, ease: EASE }}
                   >
                     <p className="font-serif font-bold text-white text-lg leading-none mb-0.5">{item.value}</p>
-                    <p className="font-mono text-caption uppercase tracking-[0.14em] text-white/70 mb-0.5">{item.label}</p>
+                    <p className="eyebrow text-on-dark-label mb-0.5">{item.label}</p>
                     <p className="font-sans text-caption text-white/70">{item.detail}</p>
                   </motion.div>
                 ))}
@@ -426,7 +426,7 @@ export default function LivestockPage() {
             <div className="grid lg:grid-cols-[1fr_1.3fr] gap-20 items-start">
 
               <motion.div {...FADE_UP}>
-                <p className="font-mono text-caption uppercase tracking-[0.25em] text-muted mb-5">The Operation</p>
+                <p className="eyebrow text-label mb-5">The Operation</p>
                 <h2
                   className="font-serif font-bold text-dark leading-[1.05] mb-8"
                   style={{ fontSize: "clamp(2rem, 3.2vw, 3rem)" }}
@@ -498,7 +498,7 @@ export default function LivestockPage() {
                   />
                   {/* location chip */}
                   <div className="absolute top-5 left-5 inline-flex items-center gap-2 bg-dark/70 backdrop-blur-sm border border-white/10 rounded-full px-4 py-2">
-                    <span className="font-mono text-caption uppercase tracking-[0.18em] text-white/70">Nasarawa State · 56 ha</span>
+                    <span className="eyebrow text-on-dark-label">Nasarawa State · 56 ha</span>
                   </div>
                 </div>
 
@@ -511,7 +511,7 @@ export default function LivestockPage() {
                     ].map((s, i) => (
                       <div key={i} className={i > 0 ? "pl-4" : ""}>
                         <p className="font-serif font-bold text-white text-lg leading-none mb-0.5">{s.v}</p>
-                        <p className="font-mono text-caption uppercase tracking-[0.12em] text-white/70">{s.l}</p>
+                        <p className="eyebrow text-on-dark-label">{s.l}</p>
                       </div>
                     ))}
                   </div>
@@ -533,7 +533,7 @@ export default function LivestockPage() {
           <div className="relative z-10">
             <Container>
               <motion.div {...FADE_UP} className="mb-14">
-                <p className="font-mono text-caption uppercase tracking-[0.25em] text-muted mb-4">What We Raise</p>
+                <p className="eyebrow text-on-dark-label mb-4">What We Raise</p>
                 <h2
                   className="font-serif font-bold text-white leading-[1.05]"
                   style={{ fontSize: "clamp(1.9rem, 3vw, 2.9rem)" }}
@@ -562,7 +562,7 @@ export default function LivestockPage() {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-dark via-dark/40 to-transparent" />
                   <div className="absolute bottom-0 left-0 right-0 p-7">
-                    <span className="font-mono text-caption uppercase tracking-[0.18em] text-white/70 border border-white/15 rounded-full px-3 py-1 mb-4 inline-block">
+                    <span className="eyebrow text-on-dark-label border border-white/15 rounded-full px-3 py-1 mb-4 inline-block">
                       {BREEDS[0].breed}
                     </span>
                     <h3 className="font-serif font-bold text-white text-2xl mb-3">{BREEDS[0].name}</h3>
@@ -570,7 +570,7 @@ export default function LivestockPage() {
                     <div className="grid grid-cols-2 gap-2">
                       {BREEDS[0].specs.map((spec, i) => (
                         <div key={i} className="bg-white/8 border border-white/10 rounded-xl px-3 py-2.5">
-                          <p className="font-mono text-caption uppercase tracking-[0.15em] text-muted mb-0.5">{spec.label}</p>
+                          <p className="eyebrow text-on-dark-label mb-0.5">{spec.label}</p>
                           <p className="font-sans text-xs font-semibold text-white">{spec.value}</p>
                         </div>
                       ))}
@@ -598,7 +598,7 @@ export default function LivestockPage() {
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-dark via-dark/35 to-transparent" />
                       <div className="absolute bottom-0 left-0 right-0 p-5">
-                        <span className="font-mono text-caption uppercase tracking-[0.18em] text-white/70 border border-white/15 rounded-full px-3 py-1 mb-3 inline-block">
+                        <span className="eyebrow text-on-dark-label border border-white/15 rounded-full px-3 py-1 mb-3 inline-block">
                           {breed.breed}
                         </span>
                         <h3 className="font-serif font-bold text-white text-lg mb-2">{breed.name}</h3>
@@ -606,7 +606,7 @@ export default function LivestockPage() {
                         <div className="flex flex-wrap gap-1.5">
                           {breed.specs.slice(0, 2).map((spec, j) => (
                             <div key={j} className="bg-white/10 border border-white/10 rounded-lg px-2.5 py-1.5">
-                              <p className="font-mono text-caption text-muted">{spec.label}: <span className="text-white font-semibold">{spec.value}</span></p>
+                              <p className="text-caption text-muted">{spec.label}: <span className="text-white font-semibold">{spec.value}</span></p>
                             </div>
                           ))}
                         </div>
@@ -629,7 +629,7 @@ export default function LivestockPage() {
             <div className="grid lg:grid-cols-[320px_1fr] gap-16">
 
               <motion.div {...FADE_UP} className="lg:sticky lg:top-28 lg:self-start">
-                <p className="font-mono text-caption uppercase tracking-[0.25em] text-muted mb-5">Animal Husbandry</p>
+                <p className="eyebrow text-label mb-5">Animal Husbandry</p>
                 <h2
                   className="font-serif font-bold text-dark leading-[1.06] mb-5"
                   style={{ fontSize: "clamp(1.9rem, 3vw, 2.8rem)" }}
@@ -641,7 +641,7 @@ export default function LivestockPage() {
                 </p>
                 <div className="inline-flex items-center gap-2 bg-white border border-border rounded-xl px-4 py-3">
                   <Leaf className="w-4 h-4 text-brand" />
-                  <span className="font-mono text-caption uppercase tracking-[0.15em] text-muted">Pasture-based system</span>
+                  <span className="eyebrow text-label">Pasture-based system</span>
                 </div>
               </motion.div>
 
@@ -671,13 +671,13 @@ export default function LivestockPage() {
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-3">
-                            <span className="font-mono text-caption text-muted tracking-[0.15em]">{phase.phase}</span>
+                            <span className="text-caption text-muted tracking-[0.15em]">{phase.phase}</span>
                             <h3 className="font-serif font-bold text-dark text-base truncate">{phase.title}</h3>
                           </div>
                         </div>
                         <div className="flex items-center gap-4 shrink-0">
                           <div className="text-right hidden sm:block">
-                            <p className="font-mono text-caption uppercase tracking-[0.12em] text-muted">Cadence</p>
+                            <p className="eyebrow text-label">Cadence</p>
                             <p className="font-sans text-sm font-semibold text-dark">{phase.week}</p>
                           </div>
                           <ChevronDown className={`w-4 h-4 text-muted transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} />
@@ -714,7 +714,7 @@ export default function LivestockPage() {
         <section className="bg-white py-24 border-b border-border">
           <Container>
             <motion.div {...FADE_UP} className="mb-12">
-              <p className="font-mono text-caption uppercase tracking-[0.25em] text-muted mb-4">What We Produce</p>
+              <p className="eyebrow text-label mb-4">What We Produce</p>
               <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
                 <h2
                   className="font-serif font-bold text-dark leading-[1.05]"
@@ -753,7 +753,7 @@ export default function LivestockPage() {
                     <div className="absolute inset-0 bg-gradient-to-t from-dark/55 to-transparent" />
                     <div className="absolute bottom-4 left-4">
                       <p className="font-serif font-bold text-white text-lg leading-tight">{p.label}</p>
-                      <p className="font-mono text-caption italic text-white/70 mt-0.5">{p.sub}</p>
+                      <p className="text-caption italic text-white/70 mt-0.5">{p.sub}</p>
                     </div>
                   </div>
                   <div className="p-5 flex flex-col flex-1">
@@ -761,7 +761,7 @@ export default function LivestockPage() {
                     <div className="grid grid-cols-2 gap-1.5 mb-4">
                       {p.specs.map((spec, j) => (
                         <div key={j} className="bg-white rounded-lg px-3 py-2">
-                          <p className="font-mono text-caption uppercase tracking-[0.15em] text-muted mb-0.5">{spec.label}</p>
+                          <p className="eyebrow text-label mb-0.5">{spec.label}</p>
                           <p className="font-sans text-xs font-semibold text-dark leading-tight">{spec.value}</p>
                         </div>
                       ))}
@@ -787,7 +787,7 @@ export default function LivestockPage() {
             <div className="grid lg:grid-cols-[1fr_1fr] gap-16">
 
               <motion.div {...FADE_UP}>
-                <p className="font-mono text-caption uppercase tracking-[0.25em] text-brand-border mb-5">Why Kuyash</p>
+                <p className="eyebrow text-on-dark-label mb-5">Why Kuyash</p>
                 <h2
                   className="font-serif font-bold text-white leading-[1.05] mb-10"
                   style={{ fontSize: "clamp(1.9rem, 3vw, 2.8rem)" }}
@@ -827,7 +827,7 @@ export default function LivestockPage() {
                 viewport={{ once: true }}
                 transition={{ duration: 0.6, delay: 0.1, ease: EASE }}
               >
-                <p className="font-mono text-caption uppercase tracking-[0.25em] text-brand-border mb-5">What You Receive</p>
+                <p className="eyebrow text-on-dark-label mb-5">What You Receive</p>
                 <div className="space-y-2.5">
                   {BENEFITS.map((b, i) => (
                     <motion.div
@@ -858,7 +858,7 @@ export default function LivestockPage() {
           <Container>
             <div className="flex items-end justify-between mb-12">
               <motion.div {...FADE_UP}>
-                <p className="font-mono text-caption uppercase tracking-[0.25em] text-muted mb-3">Inside the Farm</p>
+                <p className="eyebrow text-label mb-3">Inside the Farm</p>
                 <h2
                   className="font-serif font-bold text-dark leading-tight"
                   style={{ fontSize: "clamp(1.9rem, 3vw, 2.8rem)" }}
@@ -935,7 +935,7 @@ export default function LivestockPage() {
             <Container>
               <div className="max-w-2xl mx-auto text-center">
                 <motion.div {...FADE_UP}>
-                  <p className="font-mono text-caption uppercase tracking-[0.25em] text-muted mb-5">Ready to Order</p>
+                  <p className="eyebrow text-on-dark-label mb-5">Ready to Order</p>
                   <h2
                     className="font-serif font-bold text-white leading-[1.04] mb-6"
                     style={{ fontSize: "clamp(2.4rem, 4.5vw, 3.8rem)" }}
@@ -971,7 +971,7 @@ export default function LivestockPage() {
                       { label: "Location", value: "Nasarawa State, Nigeria", shown: true },
                     ].filter((c) => c.shown).map((c) => (
                       <div key={c.label} className="text-center">
-                        <p className="font-mono text-caption uppercase tracking-[0.15em] text-white/70 mb-1">{c.label}</p>
+                        <p className="eyebrow text-on-dark-label mb-1">{c.label}</p>
                         <p className="font-sans text-sm font-semibold text-white">{c.value}</p>
                       </div>
                     ))}

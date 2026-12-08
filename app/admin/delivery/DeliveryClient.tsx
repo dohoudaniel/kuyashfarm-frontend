@@ -264,7 +264,7 @@ export default function DeliveryClient() {
                         key={stop.id}
                         className="flex flex-wrap items-center gap-3 rounded-lg border border-gray-200 px-3 py-2 text-sm"
                       >
-                        <span className="w-6 shrink-0 text-center font-mono text-gray-500">
+                        <span className="w-6 shrink-0 text-center text-gray-500">
                           {index + 1}
                         </span>
                         <div className="min-w-0 flex-1">

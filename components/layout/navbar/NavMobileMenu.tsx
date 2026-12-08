@@ -101,7 +101,7 @@ function MobilePanel({
                         className="overflow-hidden"
                       >
                         <div className="pb-3 pl-2">
-                          <p className="text-caption font-mono uppercase tracking-[0.22em] text-muted px-2 pt-1 pb-2">Our Services</p>
+                          <p className="eyebrow text-label px-2 pt-1 pb-2">Our Services</p>
                           {services.map((p) => (
                             <Link
                               key={p.label}
@@ -112,7 +112,7 @@ function MobilePanel({
                               {p.label}
                             </Link>
                           ))}
-                          <p className="text-caption font-mono uppercase tracking-[0.22em] text-muted px-2 pt-3 pb-2">Coming Soon</p>
+                          <p className="eyebrow text-label px-2 pt-3 pb-2">Coming Soon</p>
                           {projects.map((p) => (
                             <Link
                               key={p.label}

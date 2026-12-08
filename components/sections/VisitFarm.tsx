@@ -29,7 +29,7 @@ export function VisitFarm() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.5 }}
-            className="text-caption font-mono uppercase tracking-[0.25em] text-muted mb-4"
+            className="eyebrow text-on-dark-label mb-4"
           >
             Come See What We Are Growing
           </motion.p>

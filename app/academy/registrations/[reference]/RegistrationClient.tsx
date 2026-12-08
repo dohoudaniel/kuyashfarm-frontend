@@ -376,7 +376,7 @@ function Row({
         {label}
       </span>
       <span
-        className={`text-right font-semibold text-primary-dark ${mono ? "font-mono text-xs" : ""}`}
+        className={`text-right font-semibold text-primary-dark ${mono ? "font-code text-xs" : ""}`}
       >
         {value}
       </span>

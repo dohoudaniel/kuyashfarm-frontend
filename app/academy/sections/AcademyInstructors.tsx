@@ -33,7 +33,7 @@ export function AcademyInstructors({ instructors }: { instructors: Instructor[] 
               initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="text-xs font-mono uppercase tracking-[0.2em] text-primary mb-4"
+              className="eyebrow text-label mb-4"
             >
               The Faculty
             </motion.p>

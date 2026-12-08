@@ -148,7 +148,7 @@ function UpcomingClassCard({ registration, isNext }: { registration: Registratio
         </Link>
       </div>
       <div className="mt-4 pt-4 border-t border-gray-50">
-        <span className="text-caption font-mono text-gray-500">Ref: {registration.reference}</span>
+        <span className="text-caption font-code text-gray-500">Ref: {registration.reference}</span>
       </div>
     </div>
   );
@@ -233,7 +233,7 @@ export function DashboardClient() {
       <Container>
         <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-caption font-mono uppercase tracking-[0.25em] text-brand mb-2">Kuyash Academy</p>
+            <p className="eyebrow text-label mb-2">Kuyash Academy</p>
             <h1 className="font-serif text-3xl font-bold text-dark">
               {user?.full_name ? `Welcome back, ${user.full_name.split(" ")[0]}` : "Your dashboard"}
             </h1>

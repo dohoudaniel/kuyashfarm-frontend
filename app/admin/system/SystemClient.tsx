@@ -94,9 +94,9 @@ function HealthPanel() {
           )}
           <dl className="grid gap-x-6 gap-y-1 sm:grid-cols-[max-content_1fr]">
             <dt className="text-gray-500">Your address, as the API sees it</dt>
-            <dd className="font-mono">{health.client_ip}</dd>
+            <dd className="font-code">{health.client_ip}</dd>
             <dt className="text-gray-500">Proxies trusted</dt>
-            <dd className="font-mono">{health.num_proxies}</dd>
+            <dd>{health.num_proxies}</dd>
           </dl>
           <p className="text-xs text-gray-500">
             The address above should be your own public address. If it is the server&apos;s or the
@@ -142,8 +142,8 @@ function EmailPanel() {
           <dl className="grid gap-x-6 gap-y-1 sm:grid-cols-[max-content_1fr]">
             {flatten(settings).map(([key, value]) => (
               <div key={key} className="contents">
-                <dt className="font-mono text-xs text-gray-500">{key}</dt>
-                <dd className="break-all font-mono text-xs text-gray-800">{value}</dd>
+                <dt className="font-code text-xs text-gray-500">{key}</dt>
+                <dd className="break-all font-code text-xs text-gray-800">{value}</dd>
               </div>
             ))}
           </dl>
@@ -224,7 +224,7 @@ function ReconciliationPanel() {
                     {report.findings.map((f, i) => (
                       <tr key={`${f.reference}-${i}`} className="align-top">
                         <td className="py-1 pr-3 text-red-800">{f.kind}</td>
-                        <td className="py-1 pr-3 font-mono">{f.reference}</td>
+                        <td className="py-1 pr-3 font-code">{f.reference}</td>
                         <td className="py-1 text-gray-700">{f.detail}</td>
                       </tr>
                     ))}

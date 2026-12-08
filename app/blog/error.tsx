@@ -21,7 +21,7 @@ export default function BlogError({
         <div className="w-14 h-14 rounded-2xl bg-brand-bg border border-brand-border flex items-center justify-center mx-auto mb-5">
           <BookOpen className="w-6 h-6 text-brand" />
         </div>
-        <p className="font-mono text-xs font-semibold uppercase tracking-widest text-muted mb-2">
+        <p className="eyebrow text-label mb-2">
           Blog Error
         </p>
         <h2 className="font-serif text-2xl font-bold text-gray-900 mb-3">

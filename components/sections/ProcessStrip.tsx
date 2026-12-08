@@ -40,7 +40,7 @@ export function ProcessStrip() {
             transition={{ duration: 0.6, ease: EASE }}
             className="py-14 md:py-16 lg:pr-16 flex flex-col justify-center"
           >
-            <p className="text-caption font-mono uppercase tracking-[0.25em] text-muted mb-4">
+            <p className="eyebrow text-label mb-4">
               How we work
             </p>
             <h2 className="font-serif font-bold text-dark leading-[1.1]"
@@ -83,7 +83,7 @@ export function ProcessStrip() {
                 >
                   {/* Step number + connector */}
                   <div className="flex flex-col items-center shrink-0 pt-1">
-                    <span className="font-mono text-caption font-bold text-brand tracking-widest">
+                    <span className="text-caption font-bold text-brand tracking-widest">
                       {step.number}
                     </span>
                     {i < STEPS.length - 1 && (

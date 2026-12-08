@@ -35,7 +35,7 @@ export function FeaturedProducts({ products }: { products: Product[] }) {
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.5 }}
           >
-            <p className="text-caption font-mono uppercase tracking-[0.25em] text-brand mb-3">
+            <p className="eyebrow text-label mb-3">
               From Our Farm
             </p>
             <h2
@@ -97,7 +97,7 @@ export function FeaturedProducts({ products }: { products: Product[] }) {
 
                 {/* Content */}
                 <div className="flex flex-col flex-1 p-5">
-                  <p className="text-caption font-mono uppercase tracking-[0.2em] text-muted mb-1">
+                  <p className="eyebrow text-label mb-1">
                     {product.category_name}
                   </p>
                   <h3 className="font-serif font-bold text-dark text-base leading-snug mb-3 group-hover:text-brand transition-colors duration-200">

@@ -151,7 +151,7 @@ export function AcademyHero() {
       {/* Scroll cue */}
       <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2">
         <div className="w-px h-10 bg-linear-to-b from-transparent to-white/20" />
-        <span className="text-white/70 text-caption tracking-widest uppercase font-mono">Scroll</span>
+        <span className="eyebrow text-on-dark-label">Scroll</span>
       </div>
     </section>
   );

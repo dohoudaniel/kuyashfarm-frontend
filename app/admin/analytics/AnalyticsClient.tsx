@@ -249,7 +249,7 @@ export default function AnalyticsClient() {
         >
           <div className="space-y-5">
             <div>
-              <p className="mb-2 font-mono text-caption uppercase tracking-[0.18em] text-gray-500">
+              <p className="mb-2 eyebrow text-label">
                 By role
               </p>
               <div className="space-y-2.5">
@@ -260,7 +260,7 @@ export default function AnalyticsClient() {
             </div>
 
             <div>
-              <p className="mb-2 font-mono text-caption uppercase tracking-[0.18em] text-gray-500">
+              <p className="mb-2 eyebrow text-label">
                 By account type
               </p>
               <div className="space-y-2.5">
@@ -357,7 +357,7 @@ export default function AnalyticsClient() {
         >
           <div className="grid gap-5 sm:grid-cols-2">
             <div>
-              <p className="mb-2 font-mono text-caption uppercase tracking-[0.18em] text-gray-500">
+              <p className="mb-2 eyebrow text-label">
                 Fulfilment
               </p>
               <div className="space-y-2">
@@ -374,7 +374,7 @@ export default function AnalyticsClient() {
               </div>
             </div>
             <div>
-              <p className="mb-2 font-mono text-caption uppercase tracking-[0.18em] text-gray-500">
+              <p className="mb-2 eyebrow text-label">
                 Payment
               </p>
               <div className="space-y-2">
@@ -406,7 +406,7 @@ export default function AnalyticsClient() {
             <Stat label="Units on hand" value={catalogue.inventory.units_on_hand.toLocaleString("en-NG")} hint={`${catalogue.inventory.units_reserved} reserved`} />
           </div>
           <div className="mt-3 rounded-xl bg-mist/50 p-4">
-            <p className="font-mono text-caption uppercase tracking-[0.18em] text-gray-500">
+            <p className="eyebrow text-label">
               Stock value at retail
             </p>
             <p className="mt-1 font-serif text-2xl font-bold text-ink">
@@ -430,7 +430,7 @@ export default function AnalyticsClient() {
               {top_products.map((row, index) => (
                 <li key={row.sku} className="flex items-baseline justify-between gap-3 text-sm">
                   <span className="truncate text-gray-700">
-                    <span className="mr-2 font-mono text-xs text-gray-400">{index + 1}</span>
+                    <span className="mr-2 text-xs text-gray-400">{index + 1}</span>
                     {row.name}
                   </span>
                   <span className="shrink-0 font-medium text-ink">

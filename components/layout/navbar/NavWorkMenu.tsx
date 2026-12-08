@@ -77,7 +77,7 @@ export function NavWorkMenu({ pathname, services, projects }: NavWorkMenuProps) 
 
             <div className="grid grid-cols-2 gap-0 divide-x divide-white/[0.07]">
               <div className="px-5 py-4">
-                <p className="text-caption font-mono uppercase tracking-[0.22em] text-muted mb-3">Our Services</p>
+                <p className="eyebrow text-label mb-3">Our Services</p>
                 <ul className="space-y-0.5">
                   {services.map((p) => (
                     <li key={p.label}>
@@ -98,7 +98,7 @@ export function NavWorkMenu({ pathname, services, projects }: NavWorkMenuProps) 
               </div>
 
               <div className="px-5 py-4">
-                <p className="text-caption font-mono uppercase tracking-[0.22em] text-muted mb-3">Coming Soon</p>
+                <p className="eyebrow text-label mb-3">Coming Soon</p>
                 <ul className="space-y-0.5">
                   {projects.map((p) => (
                     <li key={p.label}>

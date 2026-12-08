@@ -74,7 +74,7 @@ function ProgramCard({ program, index }: { program: Program; index: number }) {
 
         {/* Category + level pill in one row */}
         <div className="flex items-center justify-between gap-2 mb-3">
-          <span className="text-caption font-mono uppercase tracking-wider text-gray-500 truncate">
+          <span className="eyebrow text-label truncate">
             {program.category}
           </span>
           {program.level && (
@@ -381,7 +381,7 @@ export function ProgramsClient({ programs: apiPrograms }: { programs: Program[] 
             }} />
           <div className="relative z-10 px-8 md:px-14 py-14 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
             <div>
-              <p className="text-xs font-mono uppercase tracking-[0.2em] text-primary mb-3">Ready to enrol?</p>
+              <p className="eyebrow text-on-dark-label mb-3">Ready to enrol?</p>
               <h2 className="font-serif text-2xl md:text-3xl font-bold text-white leading-tight mb-3">
                 Begin your agricultural
                 <br />

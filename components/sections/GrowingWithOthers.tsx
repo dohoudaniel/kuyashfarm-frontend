@@ -49,7 +49,7 @@ export function GrowingWithOthers() {
             transition={{ duration: 0.6, ease: EASE }}
             className="lg:sticky lg:top-24"
           >
-            <p className="text-caption font-mono uppercase tracking-[0.25em] text-brand mb-4">
+            <p className="eyebrow text-label mb-4">
               Growing With Others
             </p>
             <h2

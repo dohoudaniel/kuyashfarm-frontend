@@ -61,7 +61,7 @@ export function LearningExperience() {
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="text-xs font-mono uppercase tracking-[0.2em] text-muted mb-4"
+            className="eyebrow text-label mb-4"
           >
             The Learning Experience
           </motion.p>
@@ -96,7 +96,7 @@ export function LearningExperience() {
                   viewport={{ once: true }}
                   transition={{ duration: 0.7 }}
                 >
-                  <p className="text-xs font-mono uppercase tracking-[0.2em] text-gray-500 mb-5">{exp.tag}</p>
+                  <p className="eyebrow text-label mb-5">{exp.tag}</p>
                   <h3
                     className="font-serif text-3xl md:text-4xl font-bold text-dark leading-tight mb-5"
                     style={{ whiteSpace: "pre-line" }}

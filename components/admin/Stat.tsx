@@ -38,7 +38,7 @@ export function Stat({
 }) {
   return (
     <div className="rounded-xl border border-edge/60 bg-white p-4">
-      <p className="font-mono text-caption uppercase tracking-[0.18em] text-gray-500">{label}</p>
+      <p className="eyebrow text-label">{label}</p>
       <p
         className={cn(
           "mt-1.5 font-serif text-2xl font-bold",
@@ -156,7 +156,7 @@ export function Columns({
               style={{ height }}
               title={point.caption ?? `${point.label}: ${point.value}`}
             />
-            <span className="font-mono text-caption uppercase tracking-wide text-gray-500">
+            <span className="eyebrow text-label">
               {point.label}
             </span>
           </div>

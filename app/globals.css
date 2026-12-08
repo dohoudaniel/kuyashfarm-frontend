@@ -396,3 +396,15 @@ main {
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
+
+/*
+ * Text that is a code (DS-3): an order number, a registration or payment
+ * reference, an IP address, a secret or recovery code to copy. The only
+ * monospace on the site; eyebrows use `eyebrow`. Family only, so a code
+ * keeps the size class beside it, which the type floor keeps at 12 px or
+ * more (tests/type-floor.test.ts).
+ */
+@utility font-code {
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-variant-numeric: tabular-nums;
+}

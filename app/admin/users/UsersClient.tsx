@@ -602,7 +602,7 @@ function Section({
   return (
     <div className="mt-5">
       <div className="mb-2 flex items-baseline justify-between">
-        <h3 className="font-mono text-caption uppercase tracking-[0.18em] text-gray-500">{title}</h3>
+        <h3 className="eyebrow text-label">{title}</h3>
         <Link href={href} className="text-xs font-semibold text-primary hover:underline">
           Open →
         </Link>

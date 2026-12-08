@@ -287,7 +287,7 @@ export default function LoginClient() {
 
           <div className="my-6 flex items-center gap-3">
             <span className="h-px flex-1 bg-edge" />
-            <span className="font-mono text-caption uppercase tracking-[0.2em] text-gray-500">
+            <span className="eyebrow text-label">
               or
             </span>
             <span className="h-px flex-1 bg-edge" />

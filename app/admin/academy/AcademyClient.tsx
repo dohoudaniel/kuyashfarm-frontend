@@ -185,7 +185,7 @@ export default function AcademyClient() {
                 <div className="text-xs text-gray-500">{row.phone}</div>
               </td>
               <td className="px-4 py-3">{row.class_title}</td>
-              <td className="px-4 py-3 font-mono text-xs">{row.reference}</td>
+              <td className="px-4 py-3 font-code text-xs">{row.reference}</td>
               <td className="px-4 py-3">
                 <StatusPill status={row.status} />
               </td>

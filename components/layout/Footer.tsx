@@ -113,7 +113,7 @@ export function Footer({
 
           {/* Col 2 — Quick Links */}
           <div>
-            <h4 className="mb-5 font-mono text-caption font-semibold uppercase tracking-[0.2em] text-white/70">
+            <h4 className="mb-5 eyebrow text-on-dark-label">
               Quick Links
             </h4>
             <ul className="space-y-3">
@@ -148,7 +148,7 @@ export function Footer({
 
           {/* Col 3 — Services */}
           <div>
-            <h4 className="mb-5 font-mono text-caption font-semibold uppercase tracking-[0.2em] text-white/70">
+            <h4 className="mb-5 eyebrow text-on-dark-label">
               Our Services
             </h4>
             <ul className="space-y-3">
@@ -168,7 +168,7 @@ export function Footer({
 
           {/* Col 4 — Contact */}
           <div>
-            <h4 className="mb-5 font-mono text-caption font-semibold uppercase tracking-[0.2em] text-white/70">
+            <h4 className="mb-5 eyebrow text-on-dark-label">
               Contact
             </h4>
             <ul className="space-y-4">
