@@ -6,11 +6,26 @@
  * The timeline is built from `status_events` the server recorded as staff
  * moved the order along. The prototype rendered a four-step timeline where
  * three steps had empty dates and nothing ever advanced them (audit §3.8).
+ *
+ * Cancelling asks first in the in-app ConfirmDialog (D-18), which says
+ * whether the customer will be refunded; it used the browser's `confirm()`.
  */
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, Loader2, Truck } from "lucide-react";
+
+import {
+  Breadcrumb,
+  Button,
+  Card,
+  ConfirmDialog,
+  Field,
+  Input,
+  Price,
+  StatusPill,
+  statusLabel,
+} from "@/components/ui";
 
 import { ApiError } from "@/lib/api/client";
 import { cancelOrder, getGuestOrder, getOrder, reorder, startPayment } from "@/lib/api/orders";
@@ -20,6 +35,9 @@ import { useCartStore } from "@/lib/store/useCartStore";
 import type { Order } from "@/lib/api/types";
 import { BuyAgainButton } from "@/components/orders/BuyAgainButton";
 import { formatPrice } from "@/lib/utils";
+
+/** A payment the API will refund in full if the order is cancelled (`cancel_order`). */
+const REFUNDED_ON_CANCEL = ["PAID", "PARTIALLY_REFUNDED", "REFUND_PENDING"];
 
 export default function OrderDetailClient({ orderNumber }: { orderNumber: string }) {
   const { isLoading: authLoading, isAuthenticated } = useAuth();
@@ -36,6 +54,9 @@ export default function OrderDetailClient({ orderNumber }: { orderNumber: string
   const [busy, setBusy] = useState(false);
   const [paying, setPaying] = useState(false);
   const [payError, setPayError] = useState("");
+  const [confirmingCancel, setConfirmingCancel] = useState(false);
+  const [cancelError, setCancelError] = useState("");
+  const [reordering, setReordering] = useState(false);
   const loadCart = useCartStore((state) => state.load);
 
   const load = useCallback(async () => {
@@ -121,18 +142,16 @@ export default function OrderDetailClient({ orderNumber }: { orderNumber: string
   }
 
   async function handleCancel() {
-    // A paid order is refunded in full when it is cancelled (API cancel_order).
-    const paid = ["PAID", "PARTIALLY_REFUNDED", "REFUND_PENDING"].includes(order?.payment_status ?? "");
-    const message = paid
-      ? "Cancel this order? Your payment will be refunded in full to the card or account you paid with. Refunds can take a few working days to arrive."
-      : "Cancel this order? You have not been charged for it.";
-    if (!confirm(message)) return;
     setBusy(true);
+    setCancelError("");
     try {
       await cancelOrder(orderNumber);
+      setConfirmingCancel(false);
       await load();
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Could not cancel the order.");
+      // Shown beside the actions, so the order stays on screen.
+      setConfirmingCancel(false);
+      setCancelError(err instanceof ApiError ? err.message : "Could not cancel the order. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -140,64 +159,55 @@ export default function OrderDetailClient({ orderNumber }: { orderNumber: string
 
   async function handleReorder() {
     setBusy(true);
+    setReordering(true);
     try {
       await reorder(orderNumber);
       await loadCart();
     } finally {
       setBusy(false);
+      setReordering(false);
     }
   }
 
   if (loading) {
     return (
-      <>
-        <main className="flex min-h-screen items-center justify-center bg-gray-50">
-          <Loader2 className="h-6 w-6 animate-spin text-gray-500" />
-        </main>
-      </>
+      <main className="flex min-h-screen items-center justify-center bg-cream">
+        <div role="status">
+          <Loader2 className="h-6 w-6 animate-spin text-body" aria-hidden />
+          <span className="sr-only">Loading order {orderNumber}</span>
+        </div>
+      </main>
     );
   }
 
   if (needsEmail && !order) {
     return (
-      <main className="min-h-screen bg-gray-50 pt-24 pb-16">
+      <main className="min-h-screen bg-cream pb-section pt-28">
         <div className="mx-auto max-w-md px-4">
-          <h1 className="mb-2 text-2xl font-bold text-gray-900">Order {orderNumber}</h1>
-          <p className="mb-6 text-sm text-gray-600">
+          <h1 className="mb-2 font-serif text-h3 font-bold text-ink">Order {orderNumber}</h1>
+          <p className="mb-6 text-base text-body">
             To see this order, enter the email address you ordered with. Have an account?{" "}
-            <Link href={`/login?next=/orders/${orderNumber}`} className="font-medium text-primary hover:underline">
+            <Link
+              href={`/login?next=/orders/${orderNumber}`}
+              className="font-semibold text-label underline-offset-4 hover:underline"
+            >
               Sign in
             </Link>{" "}
             instead.
           </p>
           <form onSubmit={(event) => void handleLookup(event)} className="space-y-4">
-            <div>
-              <label htmlFor="order-email" className="mb-1 block text-sm font-medium text-gray-700">
-                The email you ordered with
-              </label>
-              <input
-                id="order-email"
+            <Field label="The email you ordered with" id="order-email" error={lookupError || undefined}>
+              <Input
                 type="email"
                 required
                 autoComplete="email"
                 value={lookupEmail}
                 onChange={(event) => setLookupEmail(event.target.value)}
-                className="w-full rounded-lg border border-control px-4 py-2.5"
               />
-            </div>
-            {lookupError && (
-              <p role="alert" className="text-sm text-red-700">
-                {lookupError}
-              </p>
-            )}
-            <button
-              type="submit"
-              disabled={lookingUp}
-              className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-semibold text-white disabled:opacity-60"
-            >
-              {lookingUp && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+            </Field>
+            <Button type="submit" loading={lookingUp}>
               Show my order
-            </button>
+            </Button>
           </form>
         </div>
       </main>
@@ -206,49 +216,53 @@ export default function OrderDetailClient({ orderNumber }: { orderNumber: string
 
   if (error || !order) {
     return (
-      <>
-        <main className="min-h-screen bg-gray-50 pt-24 pb-16">
-          <div className="mx-auto max-w-2xl px-4 text-center">
-            <p role="alert" className="mb-6 text-gray-700">{error}</p>
-            <Link href="/orders" className="rounded-full bg-primary px-6 py-3 font-semibold text-white">
-              Back to my orders
-            </Link>
-          </div>
-        </main>
-      </>
+      <main className="min-h-screen bg-cream pb-section pt-28">
+        <div className="mx-auto max-w-2xl px-4 text-center">
+          <h1 className="mb-4 font-serif text-h3 font-bold text-ink">Order {orderNumber}</h1>
+          <p role="alert" className="mb-6 text-base text-body">
+            {error}
+          </p>
+          <Button href="/orders">Back to order history</Button>
+        </div>
+      </main>
     );
   }
 
-  return (
-    <>
-      <main className="min-h-screen bg-gray-50 pt-24 pb-16">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900">{order.order_number}</h1>
-              <p className="text-sm text-gray-500">
-                Placed {new Date(order.placed_at).toLocaleString("en-NG")}
-              </p>
-            </div>
-            <div className="text-right">
-              <p className="text-2xl font-bold text-gray-900">{formatPrice(order.grand_total)}</p>
-              <p className="text-sm text-gray-500">
-                {order.status.toLowerCase()} · {order.payment_status.toLowerCase()}
-              </p>
-            </div>
-          </div>
+  const paid = REFUNDED_ON_CANCEL.includes(order.payment_status);
 
-          <section className="mb-6 rounded-2xl bg-white p-6 shadow-sm">
-            <h2 className="mb-4 text-lg font-bold text-gray-900">Progress</h2>
+  return (
+    <main className="min-h-screen bg-cream pb-section pt-28">
+      <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+        {/* A guest has no order history to go back to. */}
+        {isAuthenticated && (
+          <Breadcrumb
+            className="mb-4"
+            items={[{ label: "Order history", href: "/orders" }, { label: `Order ${order.order_number}` }]}
+          />
+        )}
+
+        <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p className="eyebrow mb-2 text-label">Order</p>
+            <h1 className="font-code text-h3 font-semibold text-ink">{order.order_number}</h1>
+            <p className="mt-2 flex flex-wrap items-center gap-2 text-small text-body">
+              <StatusPill kind="order" status={order.status} /> · <StatusPill kind="payment" status={order.payment_status} />
+            </p>
+            <p className="mt-2 text-small text-body">Placed {new Date(order.placed_at).toLocaleString("en-NG")}</p>
+          </div>
+          <Price amount={order.grand_total} size="lg" />
+        </div>
+
+        <section className="mb-6">
+          <Card className="p-6">
+            <h2 className="mb-4 text-h4 font-semibold text-ink">Progress</h2>
             <ol className="space-y-3">
               {order.status_events.map((event, index) => (
                 <li key={`${event.to_status}-${index}`} className="flex items-start gap-3">
-                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-green-600" />
+                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-tone-success" aria-hidden />
                   <div>
-                    <p className="text-sm font-medium capitalize text-gray-900">
-                      {event.to_status.toLowerCase()}
-                    </p>
-                    <p className="text-xs text-gray-500">
+                    <p className="text-small font-medium text-ink">{statusLabel(event.to_status)}</p>
+                    <p className="text-caption text-body">
                       {new Date(event.created_at).toLocaleString("en-NG")}
                       {event.note ? ` · ${event.note}` : ""}
                     </p>
@@ -258,81 +272,101 @@ export default function OrderDetailClient({ orderNumber }: { orderNumber: string
             </ol>
 
             {order.shipments.map((shipment, index) => (
-              <div key={index} className="mt-4 flex items-start gap-3 rounded-lg bg-purple-50 p-4">
-                <Truck className="mt-0.5 h-5 w-5 shrink-0 text-purple-700" />
-                <div className="text-sm">
-                  <p className="font-medium text-purple-900">
-                    {shipment.carrier} · {shipment.tracking_number}
+              <div key={index} className="mt-4 flex items-start gap-3 rounded-card bg-tone-info-bg p-4">
+                <Truck className="mt-0.5 h-5 w-5 shrink-0 text-tone-info" aria-hidden />
+                <div className="text-small">
+                  <p className="font-medium text-tone-info">
+                    {shipment.carrier} · <span className="font-code">{shipment.tracking_number}</span>
                   </p>
                   {shipment.tracking_url && (
-                    <a href={shipment.tracking_url} target="_blank" rel="noreferrer noopener" className="text-purple-700 underline">
+                    <a
+                      href={shipment.tracking_url}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className="inline-flex min-h-11 items-center text-tone-info underline"
+                    >
                       Track this delivery
                     </a>
                   )}
                 </div>
               </div>
             ))}
-          </section>
+          </Card>
+        </section>
 
-          <section className="mb-6 rounded-2xl bg-white p-6 shadow-sm">
-            <h2 className="mb-4 text-lg font-bold text-gray-900">Items</h2>
-            <ul className="divide-y">
+        <section className="mb-6">
+          <Card className="p-6">
+            <h2 className="mb-4 text-h4 font-semibold text-ink">Items</h2>
+            <ul className="divide-y divide-border">
               {order.items.map((item) => (
                 <li key={item.id} className="flex justify-between gap-4 py-3">
                   <div>
-                    <p className="font-medium text-gray-900">{item.product_name_snapshot}</p>
-                    <p className="text-sm text-gray-500">
+                    <p className="text-base font-medium text-ink">{item.product_name_snapshot}</p>
+                    <p className="text-small text-body">
                       {item.quantity} × {formatPrice(item.unit_price)} {item.unit_snapshot}
                     </p>
                   </div>
-                  <p className="font-semibold">{formatPrice(item.line_total)}</p>
+                  <p className="text-base font-semibold text-ink">{formatPrice(item.line_total)}</p>
                 </li>
               ))}
             </ul>
 
-            <dl className="mt-4 space-y-2 border-t pt-4 text-sm">
-              <div className="flex justify-between"><dt className="text-gray-600">Subtotal</dt><dd>{formatPrice(order.subtotal)}</dd></div>
-              <div className="flex justify-between"><dt className="text-gray-600">Delivery</dt><dd>{formatPrice(order.shipping_total)}</dd></div>
-              <div className="flex justify-between"><dt className="text-gray-600">VAT</dt><dd>{formatPrice(order.tax_total)}</dd></div>
-              <div className="flex justify-between border-t pt-2 text-base font-bold"><dt>Total</dt><dd>{formatPrice(order.grand_total)}</dd></div>
-            </dl>
-          </section>
-
-          {/*
-            The highest-value retention control in the shop. Placed directly
-            under the items, which is where somebody looking at a past order is
-            already reading — not in the row of secondary actions below.
-          */}
-          {/*
-            Only a card payment that did not complete leaves an order
-            pending and unpaid: the API confirms a cash-on-delivery order at
-            checkout, and it is paid on handover. Each attempt has its own
-            Paystack reference (PAY-1), so this one can be paid again.
-          */}
-          {order.status === "PENDING" && order.payment_status === "UNPAID" && (
-            <section className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-6">
-              <h2 className="mb-1 font-serif text-lg font-bold text-ink">Not paid yet</h2>
-              <p className="mb-4 text-sm text-gray-700">
-                Your card payment did not go through. You can pay securely with Paystack now.
-              </p>
-              {payError && (
-                <p role="alert" className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">
-                  {payError}
-                </p>
+            <dl className="mt-4 space-y-2 border-t border-border pt-4 text-small">
+              <div className="flex justify-between">
+                <dt className="text-body">Subtotal</dt>
+                <dd className="text-ink">{formatPrice(order.subtotal)}</dd>
+              </div>
+              <div className="flex justify-between">
+                <dt className="text-body">Delivery</dt>
+                <dd className="text-ink">{formatPrice(order.shipping_total)}</dd>
+              </div>
+              {/* A VAT line at 0% is noise in the most important box (D-26). */}
+              {Number(order.tax_total) > 0 && (
+                <div className="flex justify-between">
+                  <dt className="text-body">VAT</dt>
+                  <dd className="text-ink">{formatPrice(order.tax_total)}</dd>
+                </div>
               )}
-              <button type="button" onClick={() => void handlePay()} disabled={paying}
-                className="inline-flex items-center gap-2 rounded-lg bg-primary px-6 py-2.5 font-semibold text-white hover:bg-secondary disabled:opacity-60">
-                {paying && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
-                Pay online now
-              </button>
-            </section>
-          )}
+              <div className="flex justify-between border-t border-border pt-2 text-base font-semibold text-ink">
+                <dt>Total</dt>
+                <dd>{formatPrice(order.grand_total)}</dd>
+              </div>
+            </dl>
+          </Card>
+        </section>
 
-          <section className="mb-6 rounded-2xl bg-mist p-6">
-            <h2 className="mb-1 font-serif text-lg font-bold text-ink">Need these again?</h2>
-            <p className="mb-4 text-sm text-gray-600">
-              Add every item from this order back to your basket.
+        {/*
+          Only a card payment that did not complete leaves an order
+          pending and unpaid: the API confirms a cash-on-delivery order at
+          checkout, and it is paid on handover. Each attempt has its own
+          Paystack reference (PAY-1), so this one can be paid again.
+        */}
+        {order.status === "PENDING" && order.payment_status === "UNPAID" && (
+          <section className="mb-6 rounded-card border border-tone-warning bg-tone-warning-bg p-6">
+            <h2 className="mb-1 text-h4 font-semibold text-ink">Not paid yet</h2>
+            <p className="mb-4 text-base text-ink">
+              Your card payment did not go through. You can pay securely with Paystack now.
             </p>
+            {payError && (
+              <p role="alert" className="mb-4 rounded-card bg-tone-danger-bg px-4 py-3 text-small text-tone-danger">
+                {payError}
+              </p>
+            )}
+            <Button onClick={() => void handlePay()} loading={paying}>
+              Pay online now
+            </Button>
+          </section>
+        )}
+
+        {/*
+          The highest-value retention control in the shop. Placed directly
+          under the items, which is where somebody looking at a past order is
+          already reading — not in the row of secondary actions below.
+        */}
+        <section className="mb-6">
+          <Card surface="cream" className="p-6">
+            <h2 className="mb-1 text-h4 font-semibold text-ink">Need these again?</h2>
+            <p className="mb-4 text-base text-body">Add every item from this order back to your cart.</p>
             <BuyAgainButton
               items={order.items.map((item) => ({
                 product_slug: item.product_slug,
@@ -340,32 +374,51 @@ export default function OrderDetailClient({ orderNumber }: { orderNumber: string
                 quantity: item.quantity,
               }))}
             />
-          </section>
+          </Card>
+        </section>
 
-          <div className="flex flex-wrap gap-4">
-            {/* Cancelling and reordering need an account (the API answers a
-                guest 401). A guest can still refill the basket above. */}
-            {isAuthenticated && order.is_cancellable && (
-              <button type="button" onClick={handleCancel} disabled={busy}
-                className="rounded-lg border border-red-300 px-6 py-2.5 font-semibold text-red-700 hover:bg-red-50 disabled:opacity-60">
-                Cancel order
-              </button>
-            )}
-            {isAuthenticated && (
-              <button type="button" onClick={handleReorder} disabled={busy}
-                className="rounded-lg bg-primary px-6 py-2.5 font-semibold text-white hover:bg-secondary disabled:opacity-60">
-                Order these again
-              </button>
-            )}
-            <Link href={`/orders/${order.order_number}/receipt`}
-              className="rounded-lg border border-primary px-6 py-2.5 font-semibold text-primary hover:bg-primary/5">
-              {["PAID", "PARTIALLY_REFUNDED", "REFUND_PENDING", "REFUNDED"].includes(order.payment_status)
-                ? "Print receipt"
-                : "Print order summary"}
-            </Link>
-          </div>
+        {cancelError && (
+          <p role="alert" className="mb-4 rounded-card bg-tone-danger-bg px-4 py-3 text-small text-tone-danger">
+            {cancelError}
+          </p>
+        )}
+
+        <div className="flex flex-wrap gap-4">
+          {/* Cancelling and reordering need an account (the API answers a
+              guest 401). A guest can still refill the cart above. */}
+          {isAuthenticated && order.is_cancellable && (
+            <Button variant="secondary" onClick={() => setConfirmingCancel(true)} disabled={busy}>
+              Cancel order
+            </Button>
+          )}
+          {isAuthenticated && (
+            <Button onClick={() => void handleReorder()} loading={reordering} disabled={busy}>
+              Order these again
+            </Button>
+          )}
+          <Button variant="secondary" href={`/orders/${order.order_number}/receipt`}>
+            {["PAID", "PARTIALLY_REFUNDED", "REFUND_PENDING", "REFUNDED"].includes(order.payment_status)
+              ? "Print receipt"
+              : "Print order summary"}
+          </Button>
         </div>
-      </main>
-    </>
+
+        <ConfirmDialog
+          open={confirmingCancel}
+          title="Cancel this order?"
+          description={
+            paid
+              ? "Your payment will be refunded in full to the card or account you paid with. Refunds can take a few working days to arrive."
+              : "You have not been charged for it. The items go back on sale."
+          }
+          confirmLabel="Yes, cancel order"
+          cancelLabel="Keep order"
+          destructive
+          busy={busy}
+          onConfirm={() => void handleCancel()}
+          onCancel={() => setConfirmingCancel(false)}
+        />
+      </div>
+    </main>
   );
 }

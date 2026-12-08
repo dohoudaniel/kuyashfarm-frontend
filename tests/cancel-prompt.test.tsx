@@ -10,6 +10,9 @@ import userEvent from "@testing-library/user-event";
  * (orders.services.cancel_order), and a customer about to cancel a paid order
  * needs to know that, and that the money is not back at once. An unpaid order
  * has nothing to refund, and its prompt must not promise one.
+ *
+ * The prompt is the in-app ConfirmDialog, not the browser's `confirm()`
+ * (D-18), so it is read from the dialog.
  */
 
 const orders = { getOrder: vi.fn(), getGuestOrder: vi.fn(), startPayment: vi.fn(), cancelOrder: vi.fn(), reorder: vi.fn() };
@@ -64,17 +67,17 @@ beforeEach(() => {
   orders.cancelOrder.mockResolvedValue(undefined);
 });
 
+/** Opens the cancel dialog and returns what it says. `window.confirm` is never used (D-18). */
 async function promptFor(status: string, payment_status: string): Promise<string> {
   orders.getOrder.mockResolvedValue(order(status, payment_status));
-  const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+  const confirm = vi.spyOn(window, "confirm");
   render(<OrderDetailClient orderNumber="KF-1001" />);
 
-  await userEvent.click(await screen.findByRole("button", { name: /cancel order/i }));
+  await userEvent.click(await screen.findByRole("button", { name: "Cancel order" }));
 
-  await waitFor(() => expect(confirm).toHaveBeenCalledTimes(1));
-  const message = String(confirm.mock.calls[0]![0]);
-  confirm.mockRestore();
-  return message;
+  const dialog = await screen.findByRole("dialog", { name: /cancel this order/i });
+  expect(confirm).not.toHaveBeenCalled();
+  return dialog.textContent ?? "";
 }
 
 describe("the cancel prompt", () => {
@@ -95,6 +98,30 @@ describe("the cancel prompt", () => {
   it("cancels nothing when the customer says no", async () => {
     await promptFor("CONFIRMED", "PAID");
 
+    await userEvent.click(screen.getByRole("button", { name: "Keep order" }));
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(orders.cancelOrder).not.toHaveBeenCalled();
+  });
+
+  it("cancels, and shows the order again, when the customer confirms", async () => {
+    await promptFor("CONFIRMED", "UNPAID");
+    orders.getOrder.mockResolvedValue(order("CANCELLED", "UNPAID"));
+
+    await userEvent.click(screen.getByRole("button", { name: "Yes, cancel order" }));
+
+    await waitFor(() => expect(orders.cancelOrder).toHaveBeenCalledWith("KF-1001"));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(await screen.findByText("Cancelled")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Cancel order" })).not.toBeInTheDocument();
+  });
+
+  it("says why, in the page, when the API refuses", async () => {
+    await promptFor("CONFIRMED", "UNPAID");
+    orders.cancelOrder.mockRejectedValue(new Error("network"));
+
+    await userEvent.click(screen.getByRole("button", { name: "Yes, cancel order" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/could not cancel/i);
   });
 });
