@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -38,7 +38,6 @@ vi.mock("next/og", () => ({
 
 const { StoreConfigProvider } = await import("@/components/contact/StoreConfigContext");
 const { AuthShell } = await import("@/components/auth/AuthShell");
-const { AcademyStats } = await import("@/app/academy/sections/AcademyStats");
 const { AcademyHero } = await import("@/app/academy/sections/AcademyHero");
 const { AboutClient } = await import("@/app/about/AboutClient");
 const { default: OpengraphImage } = await import("@/app/opengraph-image");
@@ -97,18 +96,6 @@ describe("the sign-in and register panel", () => {
 });
 
 describe("the academy", () => {
-  it("shows the farm facts and the programme count it is given", () => {
-    render(<AcademyStats facts={farmFacts(WITH)} programmeCount={8} />);
-    for (const value of ["56", "13", "65", "8"]) expect(screen.getByText(value)).toBeInTheDocument();
-    expect(screen.getByText("Programmes")).toBeInTheDocument();
-    expect(screen.queryByText(/acres/i)).toBeNull();
-  });
-
-  it("leaves out a stat whose number is not known", () => {
-    const { container } = render(<AcademyStats facts={farmFacts(WITHOUT)} programmeCount={0} />);
-    expect(container.textContent).not.toMatch(/hectares|screen houses|programmes|people/i);
-  });
-
   it("describes the campus with or without its size", () => {
     const withSize = render(
       <StoreConfigProvider config={WITH}>
@@ -116,7 +103,6 @@ describe("the academy", () => {
       </StoreConfigProvider>,
     ).container.textContent;
     expect(withSize).toContain("on our 56-hectare working farm in Uke Karu, Nasarawa State");
-    expect(withSize).toContain("56 hectares");
     expect(withSize).not.toMatch(/acre/);
 
     const without = render(

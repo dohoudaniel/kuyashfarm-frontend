@@ -16,9 +16,9 @@ export const ACADEMY_PLACES: PhotoPlace[] = [
   {
     key: "academy.hero",
     page: "Academy",
-    label: "Hero, photograph on the right",
+    label: "Hero, photograph behind the heading",
     src: "/images/stock/unsplash-1523741543316-beb7fc7023d8.webp",
-    alt: "Students learning practical agriculture at Kuyash Academy",
+    alt: "Rows of young crops on trellises below green hills",
   },
   { key: "academy.sample-classes.soil-health", page: "Academy", label: "Sample class (not on the site at present): Soil Health & Crop Production", offPage: true, src: "/images/stock/maize-seedlings.webp", alt: "Soil Health & Crop Production" },
   { key: "academy.sample-classes.livestock-poultry", page: "Academy", label: "Sample class (not on the site at present): Livestock & Poultry Management", offPage: true, src: "/images/stock/free-range-hens.webp", alt: "Livestock & Poultry Management" },

@@ -24,8 +24,6 @@ const BANNED = /\b(premium|world-class|ecosystems?|thriving|cutting-edge|ai-powe
 const ALLOWED: { file: string; why: string }[] = [
   // academy/about: step 5
   { file: "app/about/AboutClient.tsx", why: "academy/about: step 5" },
-  { file: "app/academy/sections/LearningExperience.tsx", why: "academy/about: step 5" },
-  { file: "app/academy/sections/WhyAcademy.tsx", why: "academy/about: step 5" },
 ];
 
 function sourceFiles(): { path: string; text: string }[] {
