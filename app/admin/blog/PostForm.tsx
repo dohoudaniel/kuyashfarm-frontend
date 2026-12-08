@@ -180,9 +180,10 @@ export function PostForm({ post, onSaved, onCancel }: Props) {
 
   return (
     <form onSubmit={(event) => void submit(event)} className="space-y-4 rounded-card bg-white p-5 shadow-card">
-      <h2 className="text-h4 font-semibold text-ink">
+      {/* The page's h1: while a post is written, this form is the screen. */}
+      <h1 className="text-h3 font-semibold text-ink">
         {post ? `Edit “${post.title}”` : "New post"}
-      </h2>
+      </h1>
 
       {error && (
         <p role="alert" className="rounded-input bg-tone-danger-bg px-4 py-3 text-small text-tone-danger">
