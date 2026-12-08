@@ -16,12 +16,20 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
  * So these do not test that a fetch happens. They pin the *shape*, in both
  * directions: real posts must come through, and a failure must still degrade
  * to the fallback rather than to a blank marketing page.
+ *
+ * HN-8 (owner, 8 December 2026) replaced the 7 December rule that an empty
+ * blog also showed the sample articles. Now an empty answer from a healthy
+ * API is an empty, live blog ("No articles yet" on the page), and the samples
+ * appear only when the request fails. `fetchPublic` gives the fallback value
+ * on failure, so the listing passes `null` and reads `null` as "failed".
  */
 
 const fetchPublic = vi.fn();
-vi.mock("@/lib/api/client", () => ({
+vi.mock("@/lib/api/client", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/api/client")>()),
   fetchPublic: (...args: unknown[]) => fetchPublic(...args),
 }));
+const { ApiError } = await import("@/lib/api/client");
 
 const { fetchPosts, fetchPost, fetchBlogCategories } = await import("@/lib/api/blog");
 
@@ -72,13 +80,29 @@ describe("the published listing", () => {
     expect(posts.length).toBeGreaterThan(0);
   });
 
-  it("falls back when the API is healthy but nothing is published yet", async () => {
+  it("falls back when fetchPublic degrades (an error answer, a timeout, an unreadable body)", async () => {
+    // fetchPublic returns `offlineFallback` instead of throwing; the listing
+    // passes null so a failure cannot pass for an empty blog.
+    fetchPublic.mockImplementation((_path: string, init: { offlineFallback?: unknown }) =>
+      Promise.resolve(init.offlineFallback),
+    );
+
+    const { posts, live } = await fetchPosts();
+
+    expect(fetchPublic.mock.calls[0]![1]).toHaveProperty("offlineFallback", null);
+    expect(live).toBe(false);
+    expect(posts.length).toBeGreaterThan(0);
+  });
+
+  it("is empty and live when the API is healthy but nothing is published yet (HN-8)", async () => {
+    // Was: "falls back when the API is healthy but nothing is published yet",
+    // which expected the sample articles. The owner changed that rule.
     fetchPublic.mockResolvedValue(page([]));
 
     const { posts, live } = await fetchPosts();
 
-    expect(live).toBe(false);
-    expect(posts.length).toBeGreaterThan(0);
+    expect(live, "an empty blog is a real answer, not an outage").toBe(true);
+    expect(posts).toEqual([]);
   });
 });
 
@@ -90,6 +114,23 @@ describe("one article", () => {
 
     expect(found?.live).toBe(true);
     expect(found?.post.title).toBe("Raising broilers through the harmattan");
+  });
+
+  it("answers null when a healthy API has no such post, even for a sample's slug (HN-8)", async () => {
+    // The samples are for an outage only. A 404 from the API is an answer.
+    fetchPublic.mockRejectedValue(new ApiError("Not found.", 404));
+    const { BLOG_POSTS } = await import("@/lib/data/blog");
+
+    expect(await fetchPost(BLOG_POSTS[0]!.slug)).toBeNull();
+  });
+
+  it("serves a sample article when the API cannot be reached", async () => {
+    fetchPublic.mockRejectedValue(new Error("ECONNREFUSED"));
+    const { BLOG_POSTS } = await import("@/lib/data/blog");
+
+    const found = await fetchPost(BLOG_POSTS[0]!.slug);
+    expect(found?.live).toBe(false);
+    expect(found?.post.title).toBe(BLOG_POSTS[0]!.title);
   });
 
   it("answers null for a slug nothing has, so the page can 404", async () => {

@@ -1,14 +1,22 @@
 import type { User } from "@/lib/api/types";
+import type { NavSection, ResolvedNavEntry } from "./model";
 
 export interface NavItem {
   label: string;
   href: string;
 }
 
-export interface NavWorkMenuProps {
+export interface NavMenuProps {
+  /** The panel's id, for the button's `aria-controls`. */
+  id: string;
+  label: string;
+  sections: NavSection[];
   pathname: string;
-  services: NavItem[];
-  projects: NavItem[];
+  /** False on a 404 and before hydration: then nothing is marked current (D-28). */
+  showActive: boolean;
+  isOpen: boolean;
+  onToggle: () => void;
+  onClose: () => void;
 }
 
 /**
@@ -24,13 +32,14 @@ export interface NavUserMenuProps {
 }
 
 export interface NavMobileMenuProps {
+  /** The panel's id, for the menu button's `aria-controls`. */
+  id: string;
   isOpen: boolean;
   user: User | null;
   isBackOffice: boolean;
-  /** Already resolved: `#anchor` entries are prefixed with `/` off the homepage. */
-  navLinks: readonly NavItem[];
-  services: NavItem[];
-  projects: NavItem[];
+  entries: ResolvedNavEntry[];
+  pathname: string;
+  showActive: boolean;
   onClose: () => void;
   onLogout: () => void;
 }

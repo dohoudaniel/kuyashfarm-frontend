@@ -13,9 +13,8 @@ import {
 } from "lucide-react";
 import { BLOG_GUIDE_SECTIONS, type FallbackBlogPost } from "@/lib/data/blog";
 import type { BlogCategory as ApiBlogCategory, BlogPost as ApiBlogPost } from "@/lib/api/blog";
-import { ApiError } from "@/lib/api/client";
-import { subscribe } from "@/lib/api/newsletter";
-import { validateEmail } from "@/lib/validation";
+import { EmptyState } from "@/components/ui";
+import { BlogNewsletter } from "./BlogNewsletter";
 import { initials } from "@/lib/utils";
 
 /**
@@ -162,7 +161,7 @@ function ArticleCard({ post, index }: { post: BlogPost; index: number }) {
           href={`/blog/${post.slug}`}
           className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary group-hover:gap-3 transition-all duration-200"
         >
-          Read More <ArrowRight className="w-4 h-4" />
+          Read more <ArrowRight className="w-4 h-4" />
         </Link>
       </div>
     </motion.article>
@@ -186,10 +185,9 @@ export function BlogClient({
   const BLOG_POSTS = useMemo(() => apiPosts.map(fromApi), [apiPosts]);
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
-  const [email, setEmail] = useState("");
-  const [subscribed, setSubscribed] = useState(false);
-  const [subscribing, setSubscribing] = useState(false);
-  const [subscribeError, setSubscribeError] = useState("");
+  // Live and empty: nothing is published yet. With the API down the fallback
+  // articles are here instead, so this is never an outage.
+  const isEmpty = live && BLOG_POSTS.length === 0;
 
   const featuredPost = BLOG_POSTS.find((p) => p.featured) ?? BLOG_POSTS[0];
   const popularPosts = BLOG_POSTS.filter(p => p.popular && !p.featured).slice(0, 5);
@@ -211,50 +209,8 @@ export function BlogClient({
     });
   }, [search, activeCategory, latestPosts]);
 
-  // This box used to wait 600ms against no endpoint and say "You're
-  // subscribed!". It now does what the academy's box does: the list is double
-  // opt-in, so success means a confirmation link was sent, not that the
-  // address is on the list.
-  const handleSubscribe = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const problem = validateEmail(email);
-    if (problem) {
-      setSubscribeError(problem);
-      return;
-    }
-    setSubscribeError("");
-    setSubscribing(true);
-    try {
-      await subscribe(email.trim(), "blog");
-      setSubscribed(true);
-    } catch (caught) {
-      setSubscribeError(
-        caught instanceof ApiError
-          ? caught.message
-          : "We couldn't sign you up just now. Please try again shortly.",
-      );
-    } finally {
-      setSubscribing(false);
-    }
-  };
-
   return (
-    <div className="min-h-screen bg-cream">
-
-      {/*
-        Said out loud when the API could not be reached and these are the
-        fallback articles. Passing stale content off as current is the one
-        thing worse than the outage itself — a reader has no way to tell, and
-        a date from months ago on a "latest" page reads as abandonment.
-      */}
-      {!live && (
-        <p
-          role="status"
-          className="bg-amber-50 px-4 py-2 text-center text-xs text-amber-900"
-        >
-          Showing recent articles. Live updates are briefly unavailable.
-        </p>
-      )}
+    <main className="min-h-screen bg-cream">
 
       {/* ══ HERO ══ */}
       <section className="relative bg-ink overflow-hidden">
@@ -280,13 +236,28 @@ export function BlogClient({
           }} />
 
         <div className="relative z-10 max-w-7xl 2xl:max-w-[1536px] mx-auto px-6 md:px-12 lg:px-16 py-24 md:py-32">
+          {/*
+            Said out loud when the API could not be reached and these are the
+            fallback articles. Passing stale content off as current is the one
+            thing worse than the outage itself. Inside the hero, past its top
+            padding: at the top of the page the fixed header covered it (HN-8).
+          */}
+          {!live && (
+            <p
+              role="status"
+              className="mb-6 inline-block rounded-lg bg-tone-warning-bg px-4 py-2 text-small text-tone-warning"
+            >
+              Showing recent articles. Live updates are briefly unavailable.
+            </p>
+          )}
+
           <motion.p
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
             className="eyebrow text-on-dark-label mb-4"
           >
-            Practical Knowledge for Modern Agriculture
+            Practical knowledge for modern agriculture
           </motion.p>
 
           <motion.h1
@@ -314,25 +285,39 @@ export function BlogClient({
             Research, practical guides and field-tested insights to help you farm better, smarter and sustainably.
           </motion.p>
 
-          {/* Search bar */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-            className="relative max-w-lg"
-          >
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
-            <input
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              placeholder="Search articles, e.g. tomato blight, dry season, poultry feed"
-              className="w-full pl-11 pr-4 py-4 bg-white/10 border border-control-on-dark backdrop-blur-md text-white placeholder:text-white/35 rounded-xl text-sm font-sans outline-none focus:border-accent focus:bg-white/15 transition-all duration-200"
-            />
-          </motion.div>
+          {/* Search bar: only with articles to search */}
+          {!isEmpty && (
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.3 }}
+              className="relative max-w-lg"
+            >
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+              <input
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+                placeholder="Search articles, e.g. tomato blight, dry season, poultry feed"
+                className="w-full pl-11 pr-4 py-4 bg-white/10 border border-control-on-dark backdrop-blur-md text-white placeholder:text-white/35 rounded-xl text-sm font-sans outline-none focus:border-accent focus:bg-white/15 transition-all duration-200"
+              />
+            </motion.div>
+          )}
         </div>
       </section>
 
       {/* ══ MAIN BODY ══ */}
+      {isEmpty ? (
+        // Nothing published yet, from a healthy API (HN-8): say so and offer
+        // the newsletter. No sample articles: they are for an outage only.
+        <div className="mx-auto max-w-2xl px-6 py-14 md:px-12">
+          <EmptyState
+            title="No articles yet"
+            description="Our first articles are on the way. Sign up below and we will email you when they are published."
+            icon={Leaf}
+          />
+          <BlogNewsletter className="mt-8" />
+        </div>
+      ) : (
       <div className="max-w-7xl 2xl:max-w-[1536px] mx-auto px-6 md:px-12 lg:px-16 py-14">
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-10">
 
@@ -343,7 +328,7 @@ export function BlogClient({
             {!search && activeCategory === "All" && (
               <section className="mb-14">
                 <p className="mb-5 eyebrow text-label">
-                  Featured Article
+                  Featured article
                 </p>
                 <motion.article
                   initial={{ opacity: 0, y: 20 }}
@@ -382,7 +367,7 @@ export function BlogClient({
                       href={`/blog/${featuredPost.slug}`}
                       className="inline-flex items-center gap-2 bg-primary text-white font-semibold text-sm px-6 py-3 rounded-full hover:bg-secondary transition-colors duration-200 self-start"
                     >
-                      Read Article <ArrowRight className="w-4 h-4" />
+                      Read article <ArrowRight className="w-4 h-4" />
                     </Link>
                   </div>
                 </motion.article>
@@ -393,7 +378,7 @@ export function BlogClient({
             <section>
               <div className="flex items-center justify-between mb-6">
                 <p className="eyebrow text-label">
-                  {search || activeCategory !== "All" ? "Search Results" : "Latest Articles"}
+                  {search || activeCategory !== "All" ? "Search results" : "Latest articles"}
                 </p>
               </div>
 
@@ -458,7 +443,7 @@ export function BlogClient({
             <div className="bg-white border border-gray-100 rounded-2xl overflow-hidden">
               <div className="px-5 py-4 border-b border-gray-50">
                 <p className="eyebrow text-label">
-                  Browse Categories
+                  Browse categories
                 </p>
               </div>
               <div className="divide-y divide-gray-50">
@@ -468,7 +453,7 @@ export function BlogClient({
                 >
                   <span className="flex items-center gap-3">
                     <Leaf className="w-4 h-4 text-accent" />
-                    All Articles
+                    All articles
                   </span>
                   <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${activeCategory === "All" ? "bg-primary text-white" : "bg-gray-100 text-gray-500"}`}>
                     {BLOG_POSTS.length}
@@ -497,59 +482,13 @@ export function BlogClient({
             </div>
 
             {/* STAY INFORMED */}
-            <div className="bg-ink rounded-2xl p-6 relative overflow-hidden">
-              <div className="absolute inset-0 opacity-[0.04]"
-                style={{
-                  backgroundImage: `linear-gradient(rgba(255,255,255,0.6) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.6) 1px, transparent 1px)`,
-                  backgroundSize: "32px 32px",
-                }} />
-              <div className="relative z-10">
-                <p className="eyebrow text-on-dark-label mb-3">
-                  Stay Informed
-                </p>
-                <p className="font-serif font-bold text-white text-base leading-snug mb-2">
-                  Get the latest agricultural insights.
-                </p>
-                <p className="text-white/70 text-xs font-sans leading-relaxed mb-5">
-                  Subscribe to get the latest agricultural insights and practical guides.
-                </p>
-                {subscribed ? (
-                  <div className="bg-primary/30 border border-primary/50 rounded-xl px-4 py-3 text-center">
-                    <p className="text-white font-semibold text-sm">Check your email</p>
-                    <p className="text-white/70 text-xs mt-0.5">
-                      We&apos;ve sent a link to confirm your subscription. You&apos;re not on the list until you open it.
-                    </p>
-                  </div>
-                ) : (
-                  <form onSubmit={handleSubscribe} noValidate className="space-y-2.5">
-                    <input
-                      type="email"
-                      placeholder="Your email address, e.g. adaeze@gmail.com"
-                      value={email}
-                      onChange={e => setEmail(e.target.value)}
-                      required
-                      aria-label="Email address"
-                      aria-invalid={subscribeError ? true : undefined}
-                      className="w-full bg-white/10 border border-control-on-dark text-white placeholder:text-white/60 rounded-xl px-4 py-3 text-sm font-sans outline-none focus:border-accent transition-all"
-                    />
-                    {subscribeError && (
-                      <p role="alert" className="text-xs font-sans text-red-300">{subscribeError}</p>
-                    )}
-                    <button type="submit" disabled={subscribing}
-                      className="w-full bg-primary hover:bg-secondary text-white font-semibold text-sm py-3 rounded-xl transition-colors duration-200 disabled:opacity-60">
-                      {subscribing ? "Sending…" : "Subscribe"}
-                    </button>
-                    <p className="text-white/70 text-caption font-sans text-center">No spam. Unsubscribe anytime.</p>
-                  </form>
-                )}
-              </div>
-            </div>
+            <BlogNewsletter />
 
             {/* POPULAR ARTICLES */}
             <div className="bg-white border border-gray-100 rounded-2xl overflow-hidden">
               <div className="px-5 py-4 border-b border-gray-50">
                 <p className="eyebrow text-label">
-                  Popular Articles
+                  Popular articles
                 </p>
               </div>
               <div className="divide-y divide-gray-50">
@@ -574,6 +513,7 @@ export function BlogClient({
           </aside>
         </div>
       </div>
-    </div>
+      )}
+    </main>
   );
 }

@@ -85,17 +85,17 @@ export function NavUserMenu({ user, isBackOffice, onLogout }: NavUserMenuProps) 
             </div>
 
             <div className="py-1">
-              <DropdownLink href="/profile" icon={User} label="My Profile" onClick={() => setIsOpen(false)} />
-              <DropdownLink href="/saved" icon={Heart} label="Saved Items" onClick={() => setIsOpen(false)} />
-              <DropdownLink href="/orders" icon={Package} label="My Orders" onClick={() => setIsOpen(false)} />
-              <DropdownLink href="/academy/dashboard" icon={LayoutDashboard} label="Academy Dashboard" onClick={() => setIsOpen(false)} />
+              <DropdownLink href="/profile" icon={User} label="My profile" onClick={() => setIsOpen(false)} />
+              <DropdownLink href="/saved" icon={Heart} label="Saved items" onClick={() => setIsOpen(false)} />
+              <DropdownLink href="/orders" icon={Package} label="My orders" onClick={() => setIsOpen(false)} />
+              <DropdownLink href="/academy/dashboard" icon={LayoutDashboard} label="Academy dashboard" onClick={() => setIsOpen(false)} />
             </div>
 
             {!isDistributor && (
               <>
                 <div className="h-px bg-gray-50 mx-3" />
                 <div className="py-1">
-                  <DropdownLink href="/become-distributor" icon={Truck} label="Become a Distributor" onClick={() => setIsOpen(false)} accent />
+                  <DropdownLink href="/become-distributor" icon={Truck} label="Become a distributor" onClick={() => setIsOpen(false)} accent />
                 </div>
               </>
             )}
@@ -108,7 +108,7 @@ export function NavUserMenu({ user, isBackOffice, onLogout }: NavUserMenuProps) 
 
             {user.account_type === "DISTRIBUTOR_VERIFIED" && (
               <div className="mx-3 my-1.5 px-3 py-2 bg-brand-bg border border-brand-border rounded-xl">
-                <p className="text-caption font-semibold text-brand">✓ Verified Distributor</p>
+                <p className="text-caption font-semibold text-brand">✓ Verified distributor</p>
               </div>
             )}
 
@@ -121,7 +121,7 @@ export function NavUserMenu({ user, isBackOffice, onLogout }: NavUserMenuProps) 
                 anonymous visitor.
               */}
               {isBackOffice && user.admin_url && (
-                <DropdownLink href={user.admin_url} icon={ShieldCheck} label="Back Office" onClick={() => setIsOpen(false)} />
+                <DropdownLink href={user.admin_url} icon={ShieldCheck} label="Back office" onClick={() => setIsOpen(false)} />
               )}
               <button
                 type="button"
@@ -129,7 +129,7 @@ export function NavUserMenu({ user, isBackOffice, onLogout }: NavUserMenuProps) 
                 className="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-red-500 hover:bg-red-50 transition-colors duration-150"
               >
                 <LogOut className="w-4 h-4 shrink-0" />
-                <span>Sign Out</span>
+                <span>Sign out</span>
               </button>
             </div>
           </motion.div>
