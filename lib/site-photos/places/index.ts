@@ -21,6 +21,7 @@ import { WATER_FACTORY_PLACES } from "./water-factory";
 import { ACADEMY_PLACES } from "./academy";
 import { BLOG_PLACES } from "./blog";
 import { CONTACT_PLACES } from "./contact";
+import { CATEGORY_PLACES } from "./categories";
 
 export const PLACE_GROUPS: PhotoPlace[][] = [
   SITE_PLACES,
@@ -40,4 +41,5 @@ export const PLACE_GROUPS: PhotoPlace[][] = [
   ACADEMY_PLACES,
   BLOG_PLACES,
   CONTACT_PLACES,
+  CATEGORY_PLACES,
 ];
