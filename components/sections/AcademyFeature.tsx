@@ -27,7 +27,7 @@ export function AcademyFeature() {
             className="flex flex-col justify-center py-16 lg:py-20 lg:pr-16"
           >
             {/* label */}
-            <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-gold/70 mb-4">
+            <p className="eyebrow text-on-dark-label mb-4">
               Kuyash Academy
             </p>
 
@@ -57,7 +57,7 @@ export function AcademyFeature() {
                     <span className="font-serif font-bold text-white text-sm leading-none">
                       {stat.value}
                     </span>
-                    <span className="text-[10px] font-sans text-white/70 uppercase tracking-[0.12em]">
+                    <span className="text-caption font-sans text-white/70 uppercase tracking-[0.12em]">
                       {stat.label}
                     </span>
                   </div>
@@ -111,12 +111,12 @@ export function AcademyFeature() {
               <p className="font-serif font-bold text-white text-sm leading-snug mb-1">
                 Next intake open
               </p>
-              <p className="font-sans text-[11px] text-white/70 leading-relaxed">
+              <p className="font-sans text-caption text-white/70 leading-relaxed">
                 Applications reviewed within 48 hours.
               </p>
               <Link
                 href="/academy/programs"
-                className="inline-flex items-center gap-1 mt-3 text-gold text-[11px] font-semibold hover:gap-2 transition-all duration-200"
+                className="inline-flex items-center gap-1 mt-3 text-gold text-caption font-semibold hover:gap-2 transition-all duration-200"
               >
                 Apply now <ArrowRight className="w-3 h-3" />
               </Link>

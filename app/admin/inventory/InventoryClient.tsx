@@ -113,7 +113,7 @@ export default function InventoryClient() {
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search: Tomatoes or VEG-019"
             aria-label="Search inventory"
-            className="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-green-500"
+            className="rounded-lg border border-control px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-green-500"
           />
           <label className="flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm">
             <input

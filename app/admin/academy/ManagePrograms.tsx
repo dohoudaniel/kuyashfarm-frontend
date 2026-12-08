@@ -145,7 +145,7 @@ export function ManagePrograms({ programs, busy, run }: Props) {
           <label htmlFor="program_description" className="mb-2 block text-sm font-medium text-gray-700">Description</label>
           <textarea id="program_description" rows={3} value={form.description}
             onChange={(e) => setForm({ ...form, description: e.target.value })}
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-green-500" />
+            className="w-full rounded-lg border border-control px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-green-500" />
         </div>
         <div className="sm:col-span-2">
           <label htmlFor="program_outcomes" className="mb-2 block text-sm font-medium text-gray-700">
@@ -154,7 +154,7 @@ export function ManagePrograms({ programs, busy, run }: Props) {
           <textarea id="program_outcomes" rows={3} value={form.outcomes}
             onChange={(e) => setForm({ ...form, outcomes: e.target.value })}
             placeholder={"e.g. Set up a brooder\nPlan a vaccination schedule"}
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-green-500" />
+            className="w-full rounded-lg border border-control px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-green-500" />
         </div>
       </div>
       <button type="button" disabled={busy || form.title.trim().length < 2} onClick={add}

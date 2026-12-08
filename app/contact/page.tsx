@@ -265,7 +265,7 @@ export default function ContactPage() {
                               <input
                                 id="contact-name" type="text" name="name" value={form.name}
                                 onChange={handleChange} required placeholder="Your name"
-                                className="w-full rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 font-sans text-sm text-gray-900 placeholder:text-gray-500 outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/10"
+                                className="w-full rounded-lg border border-control bg-gray-50 px-4 py-3 font-sans text-sm text-gray-900 placeholder:text-gray-500 outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/10"
                               />
                             </div>
                             <div>
@@ -275,7 +275,7 @@ export default function ContactPage() {
                               <input
                                 id="contact-email" type="email" name="email" value={form.email}
                                 onChange={handleChange} required placeholder="you@example.com"
-                                className="w-full rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 font-sans text-sm text-gray-900 placeholder:text-gray-500 outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/10"
+                                className="w-full rounded-lg border border-control bg-gray-50 px-4 py-3 font-sans text-sm text-gray-900 placeholder:text-gray-500 outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/10"
                               />
                             </div>
                           </div>
@@ -288,7 +288,7 @@ export default function ContactPage() {
                               <select
                                 id="contact-subject" name="subject" value={form.subject}
                                 onChange={handleChange} required
-                                className="w-full appearance-none rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 font-sans text-sm outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/10"
+                                className="w-full appearance-none rounded-lg border border-control bg-gray-50 px-4 py-3 font-sans text-sm outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/10"
                                 style={{ color: form.subject ? "#111827" : "#4a5565" }}
                               >
                                 <option value="" disabled>Select a topic</option>
@@ -308,7 +308,7 @@ export default function ContactPage() {
                               id="contact-message" name="message" value={form.message}
                               onChange={handleChange} required rows={6}
                               placeholder="How can we help you?"
-                              className="w-full rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 font-sans text-sm text-gray-900 placeholder:text-gray-500 outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/10 resize-none"
+                              className="w-full rounded-lg border border-control bg-gray-50 px-4 py-3 font-sans text-sm text-gray-900 placeholder:text-gray-500 outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/10 resize-none"
                             />
                           </div>
 

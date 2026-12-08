@@ -181,7 +181,7 @@ export function TwoFactorSection({
           <p className="mb-3 text-xs text-amber-800">
             Each works once, in place of a code from your app, if you lose your phone.
           </p>
-          <ul className="mb-3 grid grid-cols-2 gap-1 font-mono text-sm text-amber-900">
+          <ul className="mb-3 grid grid-cols-2 gap-1 font-code text-sm text-amber-900">
             {codes.map((recovery) => (
               <li key={recovery}>{recovery}</li>
             ))}
@@ -218,7 +218,7 @@ export function TwoFactorSection({
           />
           <details className="text-sm">
             <summary className="cursor-pointer text-gray-600">Can&apos;t scan it?</summary>
-            <p className="mt-2 break-all rounded-lg bg-gray-50 p-3 font-mono text-xs">
+            <p className="mt-2 break-all rounded-lg bg-gray-50 p-3 font-code text-xs">
               {enrolment.secret}
             </p>
           </details>
@@ -235,7 +235,7 @@ export function TwoFactorSection({
               inputMode="numeric"
               autoComplete="one-time-code"
               placeholder="123456"
-              className="w-full max-w-[12rem] rounded-lg border border-gray-300 px-4 py-2.5 text-center tracking-[0.3em] focus:border-transparent focus:ring-2 focus:ring-green-500"
+              className="w-full max-w-[12rem] rounded-lg border border-control px-4 py-2.5 text-center tracking-[0.3em] focus:border-transparent focus:ring-2 focus:ring-green-500"
             />
             <div className="flex gap-2">
               <button
@@ -279,7 +279,7 @@ export function TwoFactorSection({
                   onChange={(event) => setPassword(event.target.value)}
                   required
                   autoComplete="current-password"
-                  className="w-full rounded-lg border border-gray-300 py-2.5 pl-4 pr-11 focus:border-transparent focus:ring-2 focus:ring-green-500"
+                  className="w-full rounded-lg border border-control py-2.5 pl-4 pr-11 focus:border-transparent focus:ring-2 focus:ring-green-500"
                 />
                 <PasswordToggle
                   visible={pwVisible}

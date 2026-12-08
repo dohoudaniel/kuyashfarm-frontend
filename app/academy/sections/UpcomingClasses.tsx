@@ -46,7 +46,7 @@ export function UpcomingClasses({ classes }: { classes: AcademyClass[] }) {
               initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="mb-4 font-mono text-xs uppercase tracking-[0.2em] text-primary"
+              className="mb-4 eyebrow text-label"
             >
               Upcoming Classes
             </motion.p>

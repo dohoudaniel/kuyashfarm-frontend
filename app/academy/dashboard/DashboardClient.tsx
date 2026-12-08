@@ -80,7 +80,7 @@ export function groupRegistrations(registrations: Registration[], now: Date = ne
 
 function StatusBadge({ status }: { status: RegistrationStatus }) {
   return (
-    <span className={`inline-flex items-center text-[10px] font-semibold px-2 py-0.5 rounded-full border ${STATUS_STYLE[status]}`}>
+    <span className={`inline-flex items-center text-caption font-semibold px-2 py-0.5 rounded-full border ${STATUS_STYLE[status]}`}>
       {STATUS_LABEL[status]}
     </span>
   );
@@ -132,10 +132,10 @@ function UpcomingClassCard({ registration, isNext }: { registration: Registratio
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-2">
             <StatusBadge status={registration.status} />
-            <span className={`text-[11px] font-sans font-medium ${countdownColor}`}>{countdownText}</span>
+            <span className={`text-caption font-sans font-medium ${countdownColor}`}>{countdownText}</span>
           </div>
           <h3 className="font-serif font-bold text-gray-900 text-sm leading-tight mb-3">{registration.class_title}</h3>
-          <div className="grid gap-1.5 text-[11px] text-gray-500 font-sans sm:grid-cols-2">
+          <div className="grid gap-1.5 text-caption text-gray-500 font-sans sm:grid-cols-2">
             <span className="flex items-center gap-1.5"><CalendarDays className="w-3 h-3 shrink-0 text-gray-500" />{fmtDate(registration.scheduled_date)}</span>
             <span className="flex items-center gap-1.5"><CreditCard className="w-3 h-3 shrink-0 text-gray-500" />{formatPrice(registration.price)}</span>
           </div>
@@ -148,7 +148,7 @@ function UpcomingClassCard({ registration, isNext }: { registration: Registratio
         </Link>
       </div>
       <div className="mt-4 pt-4 border-t border-gray-50">
-        <span className="text-[10px] font-mono text-gray-500">Ref: {registration.reference}</span>
+        <span className="text-caption font-code text-gray-500">Ref: {registration.reference}</span>
       </div>
     </div>
   );
@@ -233,7 +233,7 @@ export function DashboardClient() {
       <Container>
         <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-brand mb-2">Kuyash Academy</p>
+            <p className="eyebrow text-label mb-2">Kuyash Academy</p>
             <h1 className="font-serif text-3xl font-bold text-dark">
               {user?.full_name ? `Welcome back, ${user.full_name.split(" ")[0]}` : "Your dashboard"}
             </h1>
@@ -270,7 +270,7 @@ export function DashboardClient() {
                 </div>
                 <p className="font-serif text-3xl font-bold text-gray-900">{card.value}</p>
                 <p className="text-xs font-semibold text-gray-600 mt-0.5">{card.label}</p>
-                <p className="text-[11px] text-gray-500 mt-1 font-sans">{card.sub}</p>
+                <p className="text-caption text-gray-500 mt-1 font-sans">{card.sub}</p>
               </motion.a>
             );
           })}
@@ -297,7 +297,7 @@ export function DashboardClient() {
                 <div key={r.id} className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0">
                     <p className="font-serif text-sm font-bold text-gray-900">{r.class_title}</p>
-                    <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-gray-500">
+                    <p className="mt-0.5 flex items-center gap-1.5 text-caption text-gray-500">
                       <Clock className="w-3 h-3" /> {fmtDate(r.scheduled_date)} · Ref {r.reference}
                     </p>
                   </div>
@@ -322,7 +322,7 @@ export function DashboardClient() {
           ) : (
             <div className="overflow-x-auto rounded-2xl border border-gray-100 bg-white">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-gray-100 text-[11px] uppercase tracking-wide text-gray-500">
+                <thead className="border-b border-gray-100 text-caption uppercase tracking-wide text-gray-500">
                   <tr>
                     <th scope="col" className="px-5 py-3 font-semibold">Class</th>
                     <th scope="col" className="px-5 py-3 font-semibold">Date</th>

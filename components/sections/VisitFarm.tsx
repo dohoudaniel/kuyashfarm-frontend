@@ -29,7 +29,7 @@ export function VisitFarm() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.5 }}
-            className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted mb-4"
+            className="eyebrow text-on-dark-label mb-4"
           >
             Come See What We Are Growing
           </motion.p>
@@ -43,7 +43,7 @@ export function VisitFarm() {
             style={{ fontSize: "clamp(2rem, 4vw, 3.5rem)" }}
           >
             Come See What<br />We Are Growing.
-            <span className="inline-block ml-2 text-muted">
+            <span className="inline-block ml-2 text-on-dark-label">
               <BrandLeaf className="inline w-7 h-7" strokeWidth={1.5} />
             </span>
           </motion.h2>

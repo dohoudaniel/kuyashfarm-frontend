@@ -81,7 +81,7 @@ export default function ApplicationsClient() {
             value={status}
             onChange={(event) => setStatus(event.target.value)}
             aria-label="Filter by status"
-            className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm"
+            className="rounded-lg border border-control bg-white px-3 py-2 text-sm"
           >
             <option value="">All statuses</option>
             {STATUSES.map((value) => (
@@ -142,7 +142,7 @@ export default function ApplicationsClient() {
               <td className="px-4 py-3">
                 <StatusPill status={row.status} />
                 {row.reviewed_by_email && (
-                  <div className="mt-1 text-[11px] text-gray-500">{row.reviewed_by_email}</div>
+                  <div className="mt-1 text-caption text-gray-500">{row.reviewed_by_email}</div>
                 )}
               </td>
               <td className="px-4 py-3">

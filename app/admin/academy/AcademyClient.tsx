@@ -141,13 +141,13 @@ export default function AcademyClient() {
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search: Adaeze, adaeze@gmail.com or KFA-260726-X7K2"
             aria-label="Search bookings"
-            className="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-green-500"
+            className="rounded-lg border border-control px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-green-500"
           />
           <select
             value={status}
             onChange={(event) => setStatus(event.target.value)}
             aria-label="Filter by status"
-            className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm"
+            className="rounded-lg border border-control bg-white px-3 py-2 text-sm"
           >
             <option value="">All statuses</option>
             {STATUSES.map((value) => (
@@ -185,7 +185,7 @@ export default function AcademyClient() {
                 <div className="text-xs text-gray-500">{row.phone}</div>
               </td>
               <td className="px-4 py-3">{row.class_title}</td>
-              <td className="px-4 py-3 font-mono text-xs">{row.reference}</td>
+              <td className="px-4 py-3 font-code text-xs">{row.reference}</td>
               <td className="px-4 py-3">
                 <StatusPill status={row.status} />
               </td>

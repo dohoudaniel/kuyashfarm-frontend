@@ -150,13 +150,13 @@ export default function UsersClient() {
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search: Adaeze, adaeze@gmail.com or 08039876543"
             aria-label="Search users"
-            className="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-green-500"
+            className="rounded-lg border border-control px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-green-500"
           />
           <select
             value={role}
             onChange={(event) => setRole(event.target.value)}
             aria-label="Filter by role"
-            className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm"
+            className="rounded-lg border border-control bg-white px-3 py-2 text-sm"
           >
             <option value="">Any role</option>
             <option value="CUSTOMER">Customer</option>
@@ -167,7 +167,7 @@ export default function UsersClient() {
             value={accountType}
             onChange={(event) => setAccountType(event.target.value)}
             aria-label="Filter by account type"
-            className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm"
+            className="rounded-lg border border-control bg-white px-3 py-2 text-sm"
           >
             <option value="">Any account type</option>
             <option value="RETAIL">Retail</option>
@@ -180,7 +180,7 @@ export default function UsersClient() {
             value={verified}
             onChange={(event) => setVerified(event.target.value)}
             aria-label="Filter by verification"
-            className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm"
+            className="rounded-lg border border-control bg-white px-3 py-2 text-sm"
           >
             <option value="">Verified or not</option>
             <option value="true">Verified</option>
@@ -235,7 +235,7 @@ export default function UsersClient() {
                     <p className="truncate font-medium text-gray-900">
                       {user.full_name || "—"}
                       {!user.is_active && (
-                        <span className="ml-2 rounded-full bg-gray-200 px-2 py-0.5 text-[11px] text-gray-700">
+                        <span className="ml-2 rounded-full bg-gray-200 px-2 py-0.5 text-caption text-gray-700">
                           deactivated
                         </span>
                       )}
@@ -309,7 +309,7 @@ function Count({
           : "border-gray-200 bg-white text-gray-700 hover:bg-gray-50",
       )}
     >
-      {label} <span className={active ? "text-white/70" : "text-gray-400"}>{value}</span>
+      {label} <span className={active ? "text-white/70" : "text-body"}>{value}</span>
     </button>
   );
 }
@@ -515,7 +515,7 @@ function AdminActions({
               id="user-role"
               value={role}
               onChange={(event) => setRole(event.target.value as Role)}
-              className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm"
+              className="rounded-lg border border-control bg-white px-3 py-2 text-sm"
             >
               <option value="STAFF">Staff</option>
               <option value="ADMIN">Administrator</option>
@@ -544,7 +544,7 @@ function AdminActions({
               value={reason}
               onChange={(event) => setReason(event.target.value)}
               maxLength={500}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+              className="w-full rounded-lg border border-control px-3 py-2 text-sm"
             />
             <p className="text-xs text-gray-600">
               They are signed out everywhere and cannot sign in until reactivated.
@@ -602,7 +602,7 @@ function Section({
   return (
     <div className="mt-5">
       <div className="mb-2 flex items-baseline justify-between">
-        <h3 className="font-mono text-[10px] uppercase tracking-[0.18em] text-gray-500">{title}</h3>
+        <h3 className="eyebrow text-label">{title}</h3>
         <Link href={href} className="text-xs font-semibold text-primary hover:underline">
           Open →
         </Link>

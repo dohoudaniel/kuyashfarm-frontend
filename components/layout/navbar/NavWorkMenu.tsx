@@ -72,12 +72,12 @@ export function NavWorkMenu({ pathname, services, projects }: NavWorkMenuProps) 
           >
             <div className="px-6 pt-5 pb-4 border-b border-white/[0.07]">
               <p className="font-serif text-sm font-semibold text-white tracking-tight">Our Work</p>
-              <p className="font-sans text-[11px] text-white/70 mt-0.5">What Kuyash grows, raises and builds.</p>
+              <p className="font-sans text-caption text-white/70 mt-0.5">What Kuyash grows, raises and builds.</p>
             </div>
 
             <div className="grid grid-cols-2 gap-0 divide-x divide-white/[0.07]">
               <div className="px-5 py-4">
-                <p className="text-[9px] font-mono uppercase tracking-[0.22em] text-muted mb-3">Our Services</p>
+                <p className="eyebrow text-label mb-3">Our Services</p>
                 <ul className="space-y-0.5">
                   {services.map((p) => (
                     <li key={p.label}>
@@ -98,7 +98,7 @@ export function NavWorkMenu({ pathname, services, projects }: NavWorkMenuProps) 
               </div>
 
               <div className="px-5 py-4">
-                <p className="text-[9px] font-mono uppercase tracking-[0.22em] text-muted mb-3">Coming Soon</p>
+                <p className="eyebrow text-label mb-3">Coming Soon</p>
                 <ul className="space-y-0.5">
                   {projects.map((p) => (
                     <li key={p.label}>

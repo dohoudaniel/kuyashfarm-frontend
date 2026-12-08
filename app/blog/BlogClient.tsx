@@ -96,7 +96,7 @@ function sidebarCategories(
 /* ─── author avatar ─── */
 function AuthorAvatar({ initials }: { initials: string }) {
   return (
-    <span className="inline-flex w-7 h-7 rounded-full bg-primary items-center justify-center text-white text-[10px] font-bold shrink-0">
+    <span className="inline-flex w-7 h-7 rounded-full bg-primary items-center justify-center text-white text-caption font-bold shrink-0">
       {initials}
     </span>
   );
@@ -105,7 +105,7 @@ function AuthorAvatar({ initials }: { initials: string }) {
 /* ─── category pill ─── */
 function CategoryPill({ name }: { name: string }) {
   return (
-    <span className="inline-block text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-primary text-white">
+    <span className="inline-block text-caption font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-primary text-white">
       {name}
     </span>
   );
@@ -148,11 +148,11 @@ function ArticleCard({ post, index }: { post: BlogPost; index: number }) {
           <div className="flex items-center gap-2">
             <AuthorAvatar initials={post.authorInitials} />
             <div>
-              <p className="text-[11px] font-semibold text-gray-700 leading-none">{post.author}</p>
-              <p className="text-[10px] text-gray-500 mt-0.5">{post.date}</p>
+              <p className="text-caption font-semibold text-gray-700 leading-none">{post.author}</p>
+              <p className="text-caption text-gray-500 mt-0.5">{post.date}</p>
             </div>
           </div>
-          <div className="flex items-center gap-1 text-[11px] text-gray-500 font-sans">
+          <div className="flex items-center gap-1 text-caption text-gray-500 font-sans">
             <Clock className="w-3 h-3" />
             {post.readTime}
           </div>
@@ -284,7 +284,7 @@ export function BlogClient({
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="text-xs font-mono uppercase tracking-[0.25em] text-primary mb-4"
+            className="eyebrow text-on-dark-label mb-4"
           >
             Practical Knowledge for Modern Agriculture
           </motion.p>
@@ -326,7 +326,7 @@ export function BlogClient({
               value={search}
               onChange={e => setSearch(e.target.value)}
               placeholder="Search articles, e.g. tomato blight, dry season, poultry feed"
-              className="w-full pl-11 pr-4 py-4 bg-white/10 border border-white/15 backdrop-blur-md text-white placeholder:text-white/35 rounded-xl text-sm font-sans outline-none focus:border-accent focus:bg-white/15 transition-all duration-200"
+              className="w-full pl-11 pr-4 py-4 bg-white/10 border border-control-on-dark backdrop-blur-md text-white placeholder:text-white/35 rounded-xl text-sm font-sans outline-none focus:border-accent focus:bg-white/15 transition-all duration-200"
             />
           </motion.div>
         </div>
@@ -342,7 +342,7 @@ export function BlogClient({
             {/* FEATURED ARTICLE */}
             {!search && activeCategory === "All" && (
               <section className="mb-14">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-primary mb-5 font-mono">
+                <p className="mb-5 eyebrow text-label">
                   Featured Article
                 </p>
                 <motion.article
@@ -375,7 +375,7 @@ export function BlogClient({
                       <AuthorAvatar initials={featuredPost.authorInitials} />
                       <div>
                         <p className="text-xs font-semibold text-gray-700">{featuredPost.author}</p>
-                        <p className="text-[10px] text-gray-500">{featuredPost.date} · {featuredPost.readTime}</p>
+                        <p className="text-caption text-gray-500">{featuredPost.date} · {featuredPost.readTime}</p>
                       </div>
                     </div>
                     <Link
@@ -392,7 +392,7 @@ export function BlogClient({
             {/* LATEST ARTICLES */}
             <section>
               <div className="flex items-center justify-between mb-6">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-primary font-mono">
+                <p className="eyebrow text-label">
                   {search || activeCategory !== "All" ? "Search Results" : "Latest Articles"}
                 </p>
               </div>
@@ -457,7 +457,7 @@ export function BlogClient({
             {/* BROWSE CATEGORIES */}
             <div className="bg-white border border-gray-100 rounded-2xl overflow-hidden">
               <div className="px-5 py-4 border-b border-gray-50">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-primary font-mono">
+                <p className="eyebrow text-label">
                   Browse Categories
                 </p>
               </div>
@@ -504,7 +504,7 @@ export function BlogClient({
                   backgroundSize: "32px 32px",
                 }} />
               <div className="relative z-10">
-                <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-primary mb-3">
+                <p className="eyebrow text-on-dark-label mb-3">
                   Stay Informed
                 </p>
                 <p className="font-serif font-bold text-white text-base leading-snug mb-2">
@@ -530,7 +530,7 @@ export function BlogClient({
                       required
                       aria-label="Email address"
                       aria-invalid={subscribeError ? true : undefined}
-                      className="w-full bg-white/10 border border-white/15 text-white placeholder:text-white/60 rounded-xl px-4 py-3 text-sm font-sans outline-none focus:border-accent transition-all"
+                      className="w-full bg-white/10 border border-control-on-dark text-white placeholder:text-white/60 rounded-xl px-4 py-3 text-sm font-sans outline-none focus:border-accent transition-all"
                     />
                     {subscribeError && (
                       <p role="alert" className="text-xs font-sans text-red-300">{subscribeError}</p>
@@ -539,7 +539,7 @@ export function BlogClient({
                       className="w-full bg-primary hover:bg-secondary text-white font-semibold text-sm py-3 rounded-xl transition-colors duration-200 disabled:opacity-60">
                       {subscribing ? "Sending…" : "Subscribe"}
                     </button>
-                    <p className="text-white/70 text-[10px] font-sans text-center">No spam. Unsubscribe anytime.</p>
+                    <p className="text-white/70 text-caption font-sans text-center">No spam. Unsubscribe anytime.</p>
                   </form>
                 )}
               </div>
@@ -548,7 +548,7 @@ export function BlogClient({
             {/* POPULAR ARTICLES */}
             <div className="bg-white border border-gray-100 rounded-2xl overflow-hidden">
               <div className="px-5 py-4 border-b border-gray-50">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-primary font-mono">
+                <p className="eyebrow text-label">
                   Popular Articles
                 </p>
               </div>
@@ -563,7 +563,7 @@ export function BlogClient({
                       <p className="text-xs font-semibold text-ink leading-snug group-hover:text-primary transition-colors line-clamp-2 mb-1">
                         {post.title}
                       </p>
-                      <p className="text-[10px] text-gray-500 font-sans">{post.date}</p>
+                      <p className="text-caption text-gray-500 font-sans">{post.date}</p>
                     </div>
                     <ChevronRight className="w-3.5 h-3.5 text-gray-500 group-hover:text-primary shrink-0 mt-1 transition-colors" />
                   </Link>

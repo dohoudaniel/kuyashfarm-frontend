@@ -127,13 +127,13 @@ export default function OrdersClient() {
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Order number, e.g. KF-20260915-00042"
             aria-label="Search orders"
-            className="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-green-500"
+            className="rounded-lg border border-control px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-green-500"
           />
           <select
             value={status}
             onChange={(event) => setStatus(event.target.value)}
             aria-label="Filter by status"
-            className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm"
+            className="rounded-lg border border-control bg-white px-3 py-2 text-sm"
           >
             <option value="">All statuses</option>
             {STATUSES.map((value) => (
@@ -195,7 +195,7 @@ export default function OrdersClient() {
                   value=""
                   onChange={(event) => event.target.value && void advance(order, event.target.value)}
                   aria-label={`Change status of ${order.order_number}`}
-                  className="rounded-lg border border-gray-300 bg-white px-2 py-1 text-xs"
+                  className="rounded-lg border border-control bg-white px-2 py-1 text-xs"
                 >
                   <option value="">Change…</option>
                   {STATUSES.filter((value) => value !== order.status).map((value) => (

@@ -81,7 +81,7 @@ export function StickyAddBar({
         >
           <div className="flex items-center gap-3 px-4 py-3">
             <div className="min-w-0 flex-1">
-              <p className="truncate text-xs text-gray-500">{productName}</p>
+              <p className="truncate text-xs text-body">{productName}</p>
               <p className="font-semibold text-ink">{formatPrice(price)}</p>
             </div>
 

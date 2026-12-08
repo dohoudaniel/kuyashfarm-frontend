@@ -197,7 +197,7 @@ export function Hero() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="text-[11px] font-mono uppercase tracking-[0.28em] text-muted mb-5"
+            className="eyebrow text-on-dark-label mb-5"
           >
             {SLIDES[current].tagline}
           </motion.p>
@@ -271,7 +271,7 @@ export function Hero() {
                 <span className="font-serif text-lg font-bold text-white leading-none">
                   {stat.value}
                 </span>
-                <span className="text-[9px] font-mono uppercase tracking-[0.15em] text-white/70 mt-0.5">
+                <span className="eyebrow text-on-dark-label mt-0.5">
                   {stat.label}
                 </span>
               </div>
@@ -333,7 +333,7 @@ export function Hero() {
             <span className="font-serif text-2xl font-bold text-white leading-none">
               {stat.value}
             </span>
-            <span className="text-[10px] font-mono uppercase tracking-[0.15em] text-white/70 mt-1">
+            <span className="eyebrow text-on-dark-label mt-1">
               {stat.label}
             </span>
           </div>
@@ -343,7 +343,7 @@ export function Hero() {
       {/* ── Scroll cue — bottom right ── */}
       <div className="absolute bottom-10 right-6 md:right-16 z-10 flex flex-col items-center gap-2">
         <div className="w-px h-10 bg-linear-to-b from-transparent to-white/30" />
-        <span className="text-white/70 text-[10px] tracking-[0.2em] uppercase font-mono">
+        <span className="eyebrow text-on-dark-label">
           Scroll
         </span>
       </div>

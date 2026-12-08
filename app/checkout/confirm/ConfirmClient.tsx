@@ -136,7 +136,7 @@ export default function ConfirmClient() {
                 Payment received
               </h1>
               <p className="mb-1 text-gray-600">Thank you — your order is confirmed.</p>
-              <p className="mb-6 font-mono text-sm text-gray-500">{orderNumber}</p>
+              <p className="mb-6 font-code text-sm text-gray-500">{orderNumber}</p>
               <p className="mb-6 text-sm text-gray-600">
                 A receipt is on its way to your email. We&apos;ll let you know as soon as it
                 leaves the farm.
@@ -168,7 +168,7 @@ export default function ConfirmClient() {
                 Your bank is still confirming this payment. Your order is placed and held —
                 nothing is lost, and you will not be charged twice.
               </p>
-              <p className="mb-6 font-mono text-sm text-gray-500">{orderNumber}</p>
+              <p className="mb-6 font-code text-sm text-gray-500">{orderNumber}</p>
               <p className="mb-6 text-sm text-gray-600">
                 We&apos;ll email you the moment it clears, usually within a few minutes.
               </p>
@@ -189,7 +189,7 @@ export default function ConfirmClient() {
               </h1>
               <p className="mb-4 text-gray-600">{message}</p>
               {reference && (
-                <p className="mb-6 font-mono text-sm text-gray-500">Reference: {reference}</p>
+                <p className="mb-6 font-code text-sm text-gray-500">Reference: {reference}</p>
               )}
               <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
                 <Link

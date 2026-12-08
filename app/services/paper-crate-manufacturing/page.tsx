@@ -167,12 +167,12 @@ export default function PaperCrateManufacturingPage() {
               >
                 <div className="bg-dark/85 backdrop-blur-sm border border-white/10 rounded-2xl px-5 py-4">
                   <p className="font-serif font-bold text-gold text-xl leading-none mb-0.5">30-egg</p>
-                  <p className="font-mono text-[9px] uppercase tracking-[0.15em] text-white/70">Standard Tray</p>
+                  <p className="eyebrow text-on-dark-label">Standard Tray</p>
                 </div>
               </motion.div>
               {/* recycled label */}
               <div className="absolute bottom-6 left-6 z-10">
-                <span className="inline-flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.18em] text-white/60 bg-dark/50 backdrop-blur-sm px-3 py-1.5 rounded-full border border-white/10">
+                <span className="inline-flex items-center gap-1.5 eyebrow text-on-dark-label bg-dark/50 backdrop-blur-sm px-3 py-1.5 rounded-full border border-white/10">
                   <Recycle className="w-3 h-3" /> 100% Recycled Paper
                 </span>
               </div>
@@ -203,7 +203,7 @@ export default function PaperCrateManufacturingPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.85, delay: 0.1, ease: EASE }}
               >
-                <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-muted mb-5">
+                <p className="eyebrow text-on-dark-label mb-5">
                   Paper Crate Manufacturing · Kuyash Integrated Farm Ltd
                 </p>
                 <h1
@@ -297,7 +297,7 @@ export default function PaperCrateManufacturingPage() {
                 {...FADE_UP}
                 className="flex flex-col justify-center"
               >
-                <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-brand mb-3">
+                <p className="eyebrow text-label mb-3">
                   About Kuyash
                 </p>
                 <h2
@@ -351,7 +351,7 @@ export default function PaperCrateManufacturingPage() {
 
               {/* Left — text */}
               <motion.div {...FADE_UP}>
-                <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-brand mb-3">
+                <p className="eyebrow text-label mb-3">
                   Our Process
                 </p>
                 <h2
@@ -395,7 +395,7 @@ export default function PaperCrateManufacturingPage() {
                           <span className="font-serif font-bold text-white text-xs">{step.num}</span>
                         </div>
                       </div>
-                      <p className="font-sans text-[11px] font-medium text-dark text-center leading-tight max-w-[72px]">
+                      <p className="font-sans text-caption font-medium text-dark text-center leading-tight max-w-[72px]">
                         {step.label}
                       </p>
                     </div>
@@ -420,7 +420,7 @@ export default function PaperCrateManufacturingPage() {
 
               {/* Left — text */}
               <motion.div {...FADE_UP}>
-                <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-brand mb-3">
+                <p className="eyebrow text-label mb-3">
                   Our Products
                 </p>
                 <h2
@@ -464,7 +464,7 @@ export default function PaperCrateManufacturingPage() {
                     </div>
                     <div className="text-center">
                       <p className="font-sans text-xs font-semibold text-dark leading-tight">{product.label}</p>
-                      <p className="font-mono text-[10px] text-muted mt-0.5">{product.sub}</p>
+                      <p className="text-caption text-muted mt-0.5">{product.sub}</p>
                     </div>
                   </motion.div>
                 ))}
@@ -488,7 +488,7 @@ export default function PaperCrateManufacturingPage() {
                 viewport={{ once: true, margin: "-60px" }}
                 transition={{ duration: 0.6, ease: EASE }}
               >
-                <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-brand-border mb-4">
+                <p className="eyebrow text-on-dark-label mb-4">
                   Why Choose Kuyash
                 </p>
                 <h2
@@ -544,7 +544,7 @@ export default function PaperCrateManufacturingPage() {
 
               {/* Left — text */}
               <motion.div {...FADE_UP}>
-                <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-brand mb-3">
+                <p className="eyebrow text-label mb-3">
                   Who We Serve
                 </p>
                 <h2

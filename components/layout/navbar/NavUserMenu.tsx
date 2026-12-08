@@ -81,7 +81,7 @@ export function NavUserMenu({ user, isBackOffice, onLogout }: NavUserMenuProps) 
           >
             <div className="px-4 py-3 border-b border-gray-50">
               <p className="text-xs font-semibold text-dark truncate">{user.full_name || "Your account"}</p>
-              <p className="text-[10px] text-gray-500 truncate mt-0.5">{user.email}</p>
+              <p className="text-caption text-gray-500 truncate mt-0.5">{user.email}</p>
             </div>
 
             <div className="py-1">
@@ -102,13 +102,13 @@ export function NavUserMenu({ user, isBackOffice, onLogout }: NavUserMenuProps) 
 
             {user.account_type === "DISTRIBUTOR_PENDING" && (
               <div className="mx-3 my-1.5 px-3 py-2 bg-gold/20 border border-gold/40 rounded-xl">
-                <p className="text-[11px] font-semibold text-dark2">Application pending review</p>
+                <p className="text-caption font-semibold text-dark2">Application pending review</p>
               </div>
             )}
 
             {user.account_type === "DISTRIBUTOR_VERIFIED" && (
               <div className="mx-3 my-1.5 px-3 py-2 bg-brand-bg border border-brand-border rounded-xl">
-                <p className="text-[11px] font-semibold text-brand">✓ Verified Distributor</p>
+                <p className="text-caption font-semibold text-brand">✓ Verified Distributor</p>
               </div>
             )}
 
