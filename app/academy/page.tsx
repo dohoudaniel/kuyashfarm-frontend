@@ -24,16 +24,19 @@ import { AcademyFAQ } from "./sections/AcademyFAQ";
 import { AcademyNewsletter } from "./sections/AcademyNewsletter";
 import { canonical } from "@/lib/canonical";
 import { sitePhoto } from "@/lib/api/site-photos";
+import { storeConfig } from "@/lib/api/store-config";
+import { farmFacts, sizedFarm } from "@/lib/facts";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const share = await sitePhoto("academy.share-card");
+  const [share, config] = await Promise.all([sitePhoto("academy.share-card"), storeConfig()]);
+  // The farm's size from the facts (HN-5); without it, no number.
+  const farm = sizedFarm(farmFacts(config), "working farm");
   return {
     alternates: canonical("/academy"),
     // The root template makes this "Kuyash Farm Academy | Kuyash Integrated
     // Farm", as DESIGN has it and as every other page reads (owner, 8 December).
     title: "Kuyash Farm Academy",
-    description:
-      "Practical, technology-driven agricultural education. Train on a real 40-acre farm with Nigeria's leading practitioners. NABTEB certified programs in crop production, livestock, aquaculture, agribusiness, precision agriculture, and more.",
+    description: `Practical, technology-driven agricultural education. Train on our ${farm} in Uke Karu, Nasarawa State, with Nigeria's leading practitioners. NABTEB certified programs in crop production, livestock, aquaculture, agribusiness, precision agriculture, and more.`,
     openGraph: {
       title: "Kuyash Farm Academy",
       description:
@@ -50,7 +53,7 @@ export default async function AcademyPage() {
   // hid until now.
   // Both in parallel: two sequential round-trips would double the time to
   // first byte for a page that is mostly static marketing either side of them.
-  const [classes, instructors, programs] = await Promise.all([
+  const [classes, instructors, programs, config] = await Promise.all([
     fetchClassesPublic().then(
       (list) => list,
       () => [],
@@ -68,13 +71,15 @@ export default async function AcademyPage() {
       (list) => list,
       () => [],
     ),
+    // The farm facts for the stats (HN-5); null when the API is unreachable.
+    storeConfig(),
   ]);
 
   return (
     <>
       <main>
         <AcademyHero />
-        <AcademyStats />
+        <AcademyStats facts={farmFacts(config)} programmeCount={programs.length} />
         <WhyAcademy />
         <AcademyPrograms programs={programs} />
         <UpcomingClasses classes={classes} />

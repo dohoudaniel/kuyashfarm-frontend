@@ -3,13 +3,16 @@
 import { motion } from "framer-motion";
 import { Cpu, Users, Sprout, FlaskConical } from "lucide-react";
 import { Container } from "@/components/ui";
+import { useStoreConfig } from "@/components/contact/StoreConfigContext";
+import { farmFacts, sizedFarm } from "@/lib/facts";
 
-const EXPERIENCES = [
+/** The pillars; `farm` is "56-hectare farm", or "farm" when the size is not set (HN-5). */
+const experiences = (farm: string) => [
   {
     tag: "01 — Practical Farm Training",
     title: "Real farm.\nReal skills.",
     description:
-      "You don't learn farming by reading about it. Every program at Kuyash Academy is built around direct, supervised work on our 40-acre farm — from soil testing to harvest. Our instructors are beside you, not behind a podium.",
+      `You don't learn farming by reading about it. Every program at Kuyash Academy is built around direct, supervised work on our ${farm} — from soil testing to harvest. Our instructors are beside you, not behind a podium.`,
     highlight: "60% hands-on fieldwork in every program",
     icon: Sprout,
     color: "#22c55e",
@@ -52,6 +55,7 @@ const EXPERIENCES = [
 ];
 
 export function LearningExperience() {
+  const EXPERIENCES = experiences(sizedFarm(farmFacts(useStoreConfig())));
   return (
     <section className="bg-white py-28 md:py-36">
       <Container>

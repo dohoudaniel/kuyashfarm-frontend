@@ -31,7 +31,9 @@ import { useState } from "react";
 import Link from "next/link";
 import { Check } from "lucide-react";
 
+import { useStoreConfig } from "@/components/contact/StoreConfigContext";
 import { PasswordToggle } from "@/components/ui/PasswordToggle";
+import { farmFacts, sizedFarm } from "@/lib/facts";
 
 /** The wordmark's leaf, so the panel is branded without shipping an image. */
 function Leaf({ className }: { className?: string }) {
@@ -55,6 +57,8 @@ interface AuthShellProps {
 }
 
 export function AuthShell({ eyebrow, headline, highlight, points, children }: AuthShellProps) {
+  // The farm's size from the facts staff fill in (HN-5); without it, no number.
+  const farm = sizedFarm(farmFacts(useStoreConfig()), "working farm");
   return (
     <main className="min-h-screen bg-cream pt-24 pb-16">
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
@@ -119,7 +123,7 @@ export function AuthShell({ eyebrow, headline, highlight, points, children }: Au
             </div>
 
             <p className="relative z-10 text-xs text-white/70">
-              A working 40-acre farm in Nigeria — produce, wholesale supply and the academy.
+              A {farm} in Uke Karu, Nasarawa State — produce, wholesale supply and the academy.
             </p>
           </aside>
 

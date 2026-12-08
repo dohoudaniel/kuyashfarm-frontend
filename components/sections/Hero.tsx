@@ -2,38 +2,27 @@
 
 import { useState, useEffect, useRef, useCallback, useSyncExternalStore } from "react";
 import { motion } from "framer-motion";
-import Link from "next/link";
-import { ArrowRight, Pause, Play } from "lucide-react";
+import { Pause, Play } from "lucide-react";
 import { ease as EASE } from "@/lib/tokens";
 import { SitePhoto } from "@/components/site-photos/SitePhoto";
+import { Button } from "@/components/ui";
 
+/**
+ * The slideshow's photographs (site photo places, CMS-8). One sentence and two
+ * actions sit over all of them (HN-6); the five slogans that used to change
+ * with each slide ("Six Divisions. One Ecosystem.") are gone with the figures
+ * they repeated (audit D-02).
+ */
 const SLIDES = [
-  {
-    place: "home.hero.1",
-    position: "center",
-    tagline: "Growing Better. Feeding Tomorrow.",
-  },
-  {
-    place: "home.hero.2",
-    position: "center",
-    tagline: "From Our Farm to Your Table.",
-  },
-  {
-    place: "home.hero.3",
-    position: "center",
-    tagline: "Six Divisions. One Ecosystem.",
-  },
-  {
-    place: "home.hero.4",
-    position: "top",
-    tagline: "Rooted in Nasarawa. Built for Nigeria.",
-  },
-  {
-    place: "home.hero.5",
-    position: "center",
-    tagline: "Integrated Farming at Scale.",
-  },
+  { place: "home.hero.1", position: "center" },
+  { place: "home.hero.2", position: "center" },
+  { place: "home.hero.3", position: "center" },
+  { place: "home.hero.4", position: "top" },
+  { place: "home.hero.5", position: "center" },
 ];
+
+/** Draft for the owner's approval (spec 11, HN-6). */
+export const HERO_SENTENCE = "Fresh food from our farm in Uke Karu, Nasarawa State, delivered to you.";
 
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
@@ -189,93 +178,29 @@ export function Hero() {
 
       {/* ── Content — left aligned ── */}
       <div className="relative z-10 w-full max-w-7xl mx-auto px-6 md:px-12 lg:px-16 pt-24 pb-20">
-        <div className="max-w-2xl">
+        <div className="max-w-3xl">
 
-          {/* Eyebrow */}
-          <motion.p
-            key={`eyebrow-${current}`}
+          <motion.h1
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="eyebrow text-on-dark-label mb-5"
+            transition={{ duration: 0.22, ease: EASE }}
+            className="font-serif text-h1 font-bold text-white md:text-display"
           >
-            {SLIDES[current].tagline}
-          </motion.p>
-
-          {/* Headline */}
-          <motion.h1
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: EASE }}
-            className="font-serif font-bold text-white leading-[1.04]"
-            style={{ fontSize: "clamp(3rem, 6.5vw, 6rem)" }}
-          >
-            The future of{" "}
-            <span className="text-transparent bg-clip-text bg-linear-to-br from-muted to-gold">
-              farming
-            </span>
-            <br />
-            starts here.
+            {HERO_SENTENCE}
           </motion.h1>
 
-          {/* Body copy */}
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="mt-6 text-white/60 font-sans leading-relaxed max-w-lg"
-            style={{ fontSize: "clamp(0.95rem, 1.2vw, 1.1rem)" }}
-          >
-            Rooted in Nasarawa, Kuyash grows food with care, develops people
-            through agriculture, and works to build a stronger future from the land.
-          </motion.p>
-
-          {/* CTAs */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.35 }}
+            transition={{ duration: 0.22, delay: 0.1, ease: EASE }}
             className="mt-10 flex flex-wrap items-center gap-4"
           >
-            <Link
-              href="/categories"
-              className="group inline-flex items-center gap-2.5 bg-brand hover:bg-brand-hover text-white font-semibold px-8 py-4 rounded-full transition-all duration-300"
-              style={{ fontSize: "clamp(0.875rem, 1vw, 1rem)" }}
-            >
-              Explore Products
-              <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
-            </Link>
-
-            <a
-              href="#about"
-              className="inline-flex items-center gap-2 border border-white/20 bg-white/8 hover:bg-white/14 backdrop-blur-sm text-white font-semibold px-8 py-4 rounded-full transition-all duration-300"
-              style={{ fontSize: "clamp(0.875rem, 1vw, 1rem)" }}
-            >
-              Our Story
-            </a>
-          </motion.div>
-
-          {/* Mobile stats — visible below 640px only */}
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.45 }}
-            className="mt-8 flex sm:hidden items-center gap-6"
-          >
-            {[
-              { value: "56", label: "Hectares" },
-              { value: "6", label: "Divisions" },
-              { value: "Nasarawa", label: "State" },
-            ].map((stat, i) => (
-              <div key={i} className="flex flex-col">
-                <span className="font-serif text-lg font-bold text-white leading-none">
-                  {stat.value}
-                </span>
-                <span className="eyebrow text-on-dark-label mt-0.5">
-                  {stat.label}
-                </span>
-              </div>
-            ))}
+            <Button href="/categories" size="lg" onDark>
+              Shop fresh produce
+            </Button>
+            <Button href="/become-wholesaler" variant="secondary" size="lg" onDark>
+              Buy in bulk
+            </Button>
           </motion.div>
 
           {/* Slide indicators */}
@@ -316,29 +241,6 @@ export function Hero() {
           </motion.div>
         </div>
       </div>
-
-      {/* ── Stats strip — bottom left ── */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.55 }}
-        className="absolute bottom-10 left-6 md:left-16 z-10 hidden sm:flex items-center gap-8 md:gap-10"
-      >
-        {[
-          { value: "56", label: "Hectares" },
-          { value: "6", label: "Divisions" },
-          { value: "Nasarawa", label: "State" },
-        ].map((stat, i) => (
-          <div key={i} className="flex flex-col">
-            <span className="font-serif text-2xl font-bold text-white leading-none">
-              {stat.value}
-            </span>
-            <span className="eyebrow text-on-dark-label mt-1">
-              {stat.label}
-            </span>
-          </div>
-        ))}
-      </motion.div>
 
       {/* ── Scroll cue — bottom right ── */}
       <div className="absolute bottom-10 right-6 md:right-16 z-10 flex flex-col items-center gap-2">

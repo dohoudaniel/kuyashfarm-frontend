@@ -1,81 +1,86 @@
 /**
- * Landing page.
+ * Home page (HN-7, audit §6.2).
  *
- * Section order and copy are DESIGN's (ejirocastro/kuyashfarm): who we are,
- * where we started, what we do, what we sell, how it connects, the people,
- * the academy, our impact, come and visit.
+ * It exists to get three people where they are going: a household buyer to a
+ * product, a business to wholesale, a farmer or a parent to a class. In order:
  *
- * Three things are ours and deliberate:
+ * 1. the hero: one sentence, "Shop fresh produce" and "Buy in bulk";
+ * 2. this week's produce, in stock, with add buttons;
+ * 3. recently viewed (nothing for a first visit);
+ * 4. what we grow: the divisions;
+ * 5. the next academy classes;
+ * 6. how delivery works;
+ * 7. visit and contact.
  *
- * - `Navbar` and `Footer` are absent: they live in the root layout via
- *   `SiteChrome`, because a header mounted inside a page remounts on every
- *   client-side navigation and re-fetches the cart each time.
- * - `RecentlyViewed` renders nothing for a first-time visitor. It sits under
- *   the hero so a returning customer meets what they were last looking at
- *   before the story starts.
- * - `FeaturedProducts` shows real catalogue products fetched here on the
- *   server, not a hardcoded list. `fetchProductsPublic` falls back to an empty
- *   page when the API is unreachable at build time, and the section then
- *   renders nothing.
+ * Every list and number comes from the API or the store settings, fetched
+ * here on the server. Each fetch degrades to "nothing" when the API is
+ * unreachable, and each section then shows its empty state. `Navbar` and
+ * `Footer` are absent: they live in the root layout via `SiteChrome`.
  */
 
 import type { Metadata } from "next";
 
 import { Hero } from "@/components/sections/Hero";
-import { OriginStory } from "@/components/sections/OriginStory";
-import { Services } from "@/components/sections/Services";
-import { fetchShowcaseList } from "@/lib/api/showcase";
-import { FeaturedProducts } from "@/components/sections/FeaturedProducts";
-import { KuyashModel } from "@/components/sections/KuyashModel";
-import { PeopleSection } from "@/components/sections/PeopleSection";
-import { AcademyFeature } from "@/components/sections/AcademyFeature";
-import { ImpactNumbers } from "@/components/sections/ImpactNumbers";
-import { VisitFarm } from "@/components/sections/VisitFarm";
+import { HowDeliveryWorks } from "@/components/home/HowDeliveryWorks";
+import { NextClasses, nextClasses } from "@/components/home/NextClasses";
+import { PRODUCE_COUNT, ThisWeeksProduce } from "@/components/home/ThisWeeksProduce";
+import { VisitAndContact } from "@/components/home/VisitAndContact";
+import { WhatWeGrow } from "@/components/home/WhatWeGrow";
 import { RecentlyViewed } from "@/components/shop/RecentlyViewed";
+import { fetchClassesPublic } from "@/lib/api/academy";
 import { fetchProductsPublic } from "@/lib/api/catalogue";
-import { canonical } from "@/lib/canonical";
+import { fetchDelivery } from "@/lib/api/delivery";
+import { fetchShowcaseList } from "@/lib/api/showcase";
 import { sitePhoto } from "@/lib/api/site-photos";
+import { storeConfig } from "@/lib/api/store-config";
+import { canonical } from "@/lib/canonical";
+
+const TITLE = "Kuyash Integrated Farm | Fresh food from our farm in Nasarawa State";
+const DESCRIPTION =
+  "Fresh food from our farm in Uke Karu, Nasarawa State, delivered to you. Shop for your home, buy in bulk for your business, or book a class at the farm academy.";
 
 export async function generateMetadata(): Promise<Metadata> {
   const share = await sitePhoto("home.share-card");
   return {
     alternates: canonical("/"),
-    title: { absolute: "Kuyash Integrated Farm | Growing Food. Building Futures." },
-    description:
-      "Kuyash Integrated Farm Ltd grows crops, raises livestock, farms fish, produces palm oil and trains the next generation of farmers — all from Nasarawa State, Nigeria.",
+    title: { absolute: TITLE },
+    description: DESCRIPTION,
     openGraph: {
-      title: "Kuyash Integrated Farm | Growing Food. Building Futures.",
-      description: "Sustainable agriculture, food production and rural development from Nasarawa State, Nigeria.",
+      title: TITLE,
+      description: DESCRIPTION,
       url: "/",
       images: [{ url: share.src, alt: share.alt }],
     },
   };
 }
 
-/** How many products the home page features. */
-const FEATURED_COUNT = 4;
-
 export default async function Home() {
-  const [featured, showcase] = await Promise.all([
-    fetchProductsPublic({ in_stock: true, page_size: FEATURED_COUNT }),
+  const [products, showcase, classes, delivery, config] = await Promise.all([
+    fetchProductsPublic({ in_stock: true, page_size: PRODUCE_COUNT }).then(
+      (page) => page.results,
+      () => [],
+    ),
     fetchShowcaseList(),
+    fetchClassesPublic().then(
+      (list) => list,
+      () => [],
+    ),
+    fetchDelivery(),
+    storeConfig(),
   ]);
+
+  const deliveryDays = (config?.delivery_days || delivery?.delivery_days || "").trim();
 
   return (
     <main>
       <Hero />
-
-      {/* Returning customers first: renders nothing for anybody else. */}
+      <ThisWeeksProduce products={products} deliveryDays={deliveryDays} />
+      {/* Returning customers only: renders nothing for anybody else. */}
       <RecentlyViewed />
-
-      <OriginStory />
-      <Services records={showcase} />
-      <FeaturedProducts products={featured.results.slice(0, FEATURED_COUNT)} />
-      <KuyashModel />
-      <PeopleSection />
-      <AcademyFeature />
-      <ImpactNumbers />
-      <VisitFarm />
+      <WhatWeGrow records={showcase} />
+      <NextClasses classes={nextClasses(classes)} />
+      <HowDeliveryWorks delivery={delivery} deliveryDays={deliveryDays} codEnabled={config?.cod_enabled ?? false} />
+      <VisitAndContact config={config} />
     </main>
   );
 }

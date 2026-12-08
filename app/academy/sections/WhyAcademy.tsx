@@ -6,9 +6,12 @@ import {
   Cpu, Globe, Briefcase, type LucideIcon,
 } from "lucide-react";
 import { Container } from "@/components/ui";
+import { useStoreConfig } from "@/components/contact/StoreConfigContext";
+import { farmFacts, sizedFarm } from "@/lib/facts";
 
-const BENEFITS: { icon: LucideIcon; title: string; description: string; accent: string }[] = [
-  { icon: Sprout, title: "Hands-On Training", description: "60% of every program is live fieldwork on our 40-acre working farm. You learn by doing.", accent: "#22c55e" },
+/** `farm` is "56-hectare working farm", or "working farm" when the size is not set (HN-5). */
+const benefits = (farm: string): { icon: LucideIcon; title: string; description: string; accent: string }[] => [
+  { icon: Sprout, title: "Hands-On Training", description: `60% of every program is live fieldwork on our ${farm}. You learn by doing.`, accent: "#22c55e" },
   { icon: Cpu, title: "Smart Farming Tech", description: "Work with drones, IoT sensors, precision irrigation, and AI farm management tools.", accent: "#06b6d4" },
   { icon: Award, title: "NABTEB Certified", description: "Nationally recognised certificates valid for employment, business, and further study.", accent: "#f59e0b" },
   { icon: Users, title: "Expert Instructors", description: "Learn from PhD agronomists, certified veterinarians, and industry specialists.", accent: "#8b5cf6" },
@@ -19,6 +22,7 @@ const BENEFITS: { icon: LucideIcon; title: string; description: string; accent: 
 ];
 
 export function WhyAcademy() {
+  const BENEFITS = benefits(sizedFarm(farmFacts(useStoreConfig()), "working farm"));
   return (
     <section id="why" className="bg-white py-28 md:py-36">
       <Container>

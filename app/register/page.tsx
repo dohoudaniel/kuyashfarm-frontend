@@ -17,6 +17,8 @@ import { useAuth } from "@/lib/context/AuthContext";
 import { Mail, Lock, User, Phone, AlertCircle, ArrowRight, Check } from "lucide-react";
 import { ApiError } from "@/lib/api/client";
 import { AuthField, AuthHeading, AuthShell } from "@/components/auth/AuthShell";
+import { useStoreConfig } from "@/components/contact/StoreConfigContext";
+import { farmFacts, sizedFarm } from "@/lib/facts";
 import { AcceptTermsField } from "@/components/ui/AcceptTermsField";
 import {
   fromApiFieldErrors,
@@ -44,6 +46,8 @@ const PASSWORD_RULES = [
 ];
 
 export default function RegisterPage() {
+  // The farm's size from the facts (HN-5); "working farm" alone when unset.
+  const farm = sizedFarm(farmFacts(useStoreConfig()), "working farm");
   const { register } = useAuth();
   const [formData, setFormData] = useState({
     name: "",
@@ -161,7 +165,7 @@ export default function RegisterPage() {
     points: [
       "Order fresh produce, eggs, fish and poultry direct from the farm",
       "Apply for wholesale or distributor pricing from your account",
-      "Book academy classes on a working 40-acre farm",
+      `Book academy classes on our ${farm} in Uke Karu`,
     ],
   };
 
