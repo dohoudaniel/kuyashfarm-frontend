@@ -48,6 +48,10 @@ const EMPTY: ProductInput = {
   base_price: "",
   description: "",
   long_description: "",
+  origin: "",
+  size: "",
+  freshness: "",
+  storage: "",
   is_active: true,
 };
 
@@ -99,6 +103,10 @@ export function ProductForm({ product, categories, onSaved, onCancel }: Props) {
           base_price: product.base_price,
           description: product.description,
           long_description: product.long_description,
+          origin: product.origin,
+          size: product.size,
+          freshness: product.freshness,
+          storage: product.storage,
           is_active: product.is_active,
         }
       : EMPTY,
@@ -281,6 +289,26 @@ export function ProductForm({ product, categories, onSaved, onCancel }: Props) {
       <FormTextarea label="Full description" name="long_description"
         value={form.long_description ?? ""} rows={4} maxLength={2000}
         onChange={(e) => set("long_description", e.target.value)} />
+
+      {/* Buyer facts (SH-1). All optional: the product page shows only the
+          ones filled in, so leave a field empty rather than guess. */}
+      <fieldset className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <legend className="mb-2 text-sm font-medium text-gray-700">
+          What a buyer should know (optional)
+        </legend>
+        <FormField label="Where it comes from" name="origin" value={form.origin ?? ""}
+          onChange={(e) => set("origin", e.target.value)}
+          placeholder="e.g. Our ponds, Uke Karu" />
+        <FormField label="Size or weight" name="size" value={form.size ?? ""}
+          onChange={(e) => set("size", e.target.value)}
+          placeholder="e.g. 1.2 to 1.5 kg each" />
+        <FormField label="Freshness" name="freshness" value={form.freshness ?? ""}
+          onChange={(e) => set("freshness", e.target.value)}
+          placeholder="e.g. Harvested the day before delivery" />
+        <FormField label="Storage" name="storage" value={form.storage ?? ""}
+          onChange={(e) => set("storage", e.target.value)}
+          placeholder="e.g. Refrigerate; use within 3 days" />
+      </fieldset>
 
       {/* Creating only. While editing, the gallery below this form is the
           real one — it can reorder, re-primary and delete against images that

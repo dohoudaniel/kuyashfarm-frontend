@@ -20,6 +20,7 @@ const BASE: StoreConfig = {
   address: "",
   opening_hours: "",
   registration_number: "",
+  delivery_days: "",
 };
 
 describe("registrationLabel", () => {

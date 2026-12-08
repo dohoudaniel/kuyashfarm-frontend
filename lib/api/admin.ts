@@ -902,6 +902,11 @@ export interface StaffProduct {
   category: string;
   description: string;
   long_description: string;
+  /** Buyer facts (SH-1), optional; the product page shows only the filled ones. */
+  origin: string;
+  size: string;
+  freshness: string;
+  storage: string;
   unit: string;
   base_price: string;
   is_active: boolean;
@@ -919,6 +924,10 @@ export type ProductInput = Partial<
     | "category"
     | "description"
     | "long_description"
+    | "origin"
+    | "size"
+    | "freshness"
+    | "storage"
     | "unit"
     | "base_price"
     | "is_active"

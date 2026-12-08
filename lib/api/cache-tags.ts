@@ -14,6 +14,8 @@ export const TAGS = {
   blogPost: (slug: string) => `blog:${slug}`,
   academy: "academy",
   config: "config",
+  /** Delivery areas and rates (SH-2): expired when a shipping rule changes. */
+  delivery: "delivery",
   /** Service and project records (CMS-6/7): menus and lists. */
   services: "services",
   service: (slug: string) => `service:${slug}`,
