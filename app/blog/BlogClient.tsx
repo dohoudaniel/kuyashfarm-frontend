@@ -45,7 +45,7 @@ function fromApi(post: ApiBlogPost): BlogPost {
     readTime: `${post.read_minutes} min read`,
     image: post.cover_image ?? "",
     featured: post.is_featured,
-    popular: post.is_featured,
+    popular: post.is_popular,
   };
 }
 

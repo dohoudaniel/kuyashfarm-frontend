@@ -43,6 +43,7 @@ const post = {
   author_role: "Head of Poultry",
   read_minutes: 6,
   is_featured: true,
+  is_popular: false,
   published_at: "2026-08-18T09:00:00Z",
 };
 

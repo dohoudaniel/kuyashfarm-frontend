@@ -31,6 +31,8 @@ export interface BlogPost {
   author_role: string;
   read_minutes: number;
   is_featured: boolean;
+  /** Staff's pick for the sidebar's Popular Articles; nothing counts reads. */
+  is_popular: boolean;
   published_at: string;
 }
 
@@ -49,6 +51,7 @@ function asPost(post: FallbackBlogPost): BlogPost {
     author_role: post.authorRole,
     read_minutes: Number.parseInt(post.readTime, 10) || 4,
     is_featured: Boolean(post.featured),
+    is_popular: Boolean(post.popular),
     published_at: post.date,
   };
 }
