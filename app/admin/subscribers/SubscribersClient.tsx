@@ -14,11 +14,13 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
-import { RefreshCw } from "lucide-react";
+import { RefreshCw, Search } from "lucide-react";
 
 import { ApiError } from "@/lib/api/client";
 import { listSubscribers, type Subscriber } from "@/lib/api/admin";
 import { DataScreen, ScrollableTable, StatusPill } from "@/components/admin/DataScreen";
+import { Button } from "@/components/ui/Button";
+import { Input, Select } from "@/components/ui/Field";
 
 export default function SubscribersClient() {
   const [rows, setRows] = useState<Subscriber[]>([]);
@@ -60,59 +62,61 @@ export default function SubscribersClient() {
       emptyMessage="Nobody has signed up yet."
       toolbar={
         <>
-          <input
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search by email address, e.g. adaeze@gmail.com"
-            aria-label="Search subscribers"
-            className="rounded-lg border border-control px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-green-500"
-          />
-          <select
-            value={status}
-            onChange={(event) => setStatus(event.target.value)}
-            aria-label="Filter by status"
-            className="rounded-lg border border-control bg-white px-3 py-2 text-sm"
-          >
-            <option value="">All</option>
-            <option value="SUBSCRIBED">Subscribed</option>
-            <option value="PENDING">Awaiting confirmation</option>
-            <option value="UNSUBSCRIBED">Unsubscribed</option>
-          </select>
-          <button
-            type="button"
-            onClick={() => void load()}
-            className="flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm"
-          >
-            <RefreshCw className="h-4 w-4" /> Refresh
-          </button>
+          <div className="w-72 max-w-full">
+            <Input
+              type="search"
+              icon={Search}
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search by email address, e.g. adaeze@gmail.com"
+              aria-label="Search subscribers"
+              className="text-small"
+            />
+          </div>
+          <div className="min-w-44">
+            <Select
+              value={status}
+              onChange={(event) => setStatus(event.target.value)}
+              aria-label="Filter by status"
+              className="text-small"
+            >
+              <option value="">All</option>
+              <option value="SUBSCRIBED">Subscribed</option>
+              <option value="PENDING">Awaiting confirmation</option>
+              <option value="UNSUBSCRIBED">Unsubscribed</option>
+            </Select>
+          </div>
+          <Button variant="secondary" size="sm" onClick={() => void load()}>
+            <RefreshCw aria-hidden className="h-4 w-4" /> Refresh
+          </Button>
         </>
       }
     >
       <>
-        <p className="mb-3 text-sm text-gray-600">
-          <strong>{confirmed}</strong> confirmed of {rows.length} shown.
+        <p className="mb-3 text-small text-body">
+          <strong className="font-semibold text-ink">{confirmed}</strong> confirmed of {rows.length} shown.
         </p>
         <ScrollableTable>
-          <thead className="border-b border-gray-200 text-left text-xs uppercase tracking-wide text-gray-500">
+          <thead className="border-b border-border text-left text-caption font-semibold text-label">
             <tr>
-              <th className="px-4 py-3">Email</th>
-              <th className="px-4 py-3">Status</th>
-              <th className="px-4 py-3">Signed up via</th>
-              <th className="px-4 py-3">Confirmed</th>
+              <th className="px-4 py-2.5">Email</th>
+              <th className="px-4 py-2.5">Status</th>
+              <th className="px-4 py-2.5">Signed up via</th>
+              <th className="px-4 py-2.5">Confirmed</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
+          <tbody className="divide-y divide-border">
             {rows.map((row) => (
-              <tr key={row.id} className="hover:bg-gray-50">
-                <td className="px-4 py-3">{row.email}</td>
-                <td className="px-4 py-3">
+              <tr key={row.id} className="hover:bg-canvas">
+                <td className="px-4 py-2.5">{row.email}</td>
+                <td className="px-4 py-2.5">
                   <StatusPill status={row.status} />
                 </td>
-                <td className="px-4 py-3 text-gray-600">{row.source || "—"}</td>
-                <td className="px-4 py-3 text-gray-600">
+                <td className="px-4 py-2.5 text-body">{row.source || "—"}</td>
+                <td className="px-4 py-2.5 text-body">
                   {row.confirmed_at
                     ? new Date(row.confirmed_at).toLocaleDateString("en-NG")
-                    : "not yet"}
+                    : "Not yet"}
                 </td>
               </tr>
             ))}

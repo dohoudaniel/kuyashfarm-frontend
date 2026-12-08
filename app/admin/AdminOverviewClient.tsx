@@ -23,6 +23,7 @@ import { AlertTriangle, ArrowRight, Loader2, RefreshCw } from "lucide-react";
 import { ApiError } from "@/lib/api/client";
 import { getDashboard, refreshAnalytics, type Dashboard } from "@/lib/api/admin";
 import { Stat } from "@/components/admin/Stat";
+import { Button } from "@/components/ui/Button";
 import { formatPrice } from "@/lib/utils";
 
 export default function AdminOverviewClient() {
@@ -52,40 +53,41 @@ export default function AdminOverviewClient() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Overview</h1>
+          <h1 className="text-h3 font-semibold text-ink">Overview</h1>
           {computedAt && (
-            <p className="mt-1 text-xs text-gray-500">
+            <p className="mt-1 text-small text-body">
               Figures as of {new Date(computedAt).toLocaleTimeString("en-NG")}
               {data?.cached ? " (cached for up to a minute)" : ""}
             </p>
           )}
         </div>
-        <button
-          type="button"
+        <Button
+          variant="secondary"
+          size="sm"
           onClick={async () => {
             // Clears the server's sixty-second cache, for when a figure has to
             // be current now rather than shortly.
             await refreshAnalytics().catch(() => undefined);
             void load();
           }}
-          className="flex items-center gap-2 rounded-full border border-gray-300 bg-white px-4 py-2 text-sm font-medium hover:bg-gray-50"
         >
-          <RefreshCw className="h-4 w-4" /> Refresh
-        </button>
+          <RefreshCw aria-hidden className="h-4 w-4" /> Refresh
+        </Button>
       </header>
 
       {error && (
         <div
           role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+          className="rounded-input bg-tone-danger-bg px-4 py-3 text-small text-tone-danger"
         >
           {error}
         </div>
       )}
 
       {loading && !data ? (
-        <p className="py-16 text-center">
-          <Loader2 className="mx-auto h-6 w-6 animate-spin text-gray-500" />
+        <p role="status" className="py-16 text-center">
+          <Loader2 aria-hidden className="mx-auto h-6 w-6 animate-spin text-body" />
+          <span className="sr-only">Loading</span>
         </p>
       ) : (
         <>
@@ -135,9 +137,9 @@ export default function AdminOverviewClient() {
                 />
               </section>
 
-              <p className="text-xs text-gray-500">
+              <p className="text-small text-body">
                 More in{" "}
-                <Link href="/admin/analytics" className="font-medium text-primary hover:underline">
+                <Link href="/admin/analytics" className="font-semibold text-action hover:underline">
                   Analytics
                 </Link>
                 .
@@ -148,20 +150,22 @@ export default function AdminOverviewClient() {
           {/* The one thing the dashboard cannot tell you, because it is not a
               sales figure: eighteen real products shipped with no photographs
               at all, and an empty product card is invisible in every metric. */}
-          <section className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
+          <section className="rounded-card bg-white p-5 shadow-card">
             <div className="flex items-start gap-3">
-              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-pill bg-tone-warning-bg text-tone-warning">
+                <AlertTriangle aria-hidden className="h-5 w-5" />
+              </span>
               <div>
-                <h2 className="font-semibold text-amber-900">Products without photographs</h2>
-                <p className="mt-1 text-sm text-amber-800">
+                <h2 className="text-base font-semibold text-ink">Products without photographs</h2>
+                <p className="mt-1 text-small text-body">
                   A product with no photograph still sells, but badly. The product list marks
                   every one that is still missing an image.
                 </p>
                 <Link
                   href="/admin/products"
-                  className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-amber-900 hover:underline"
+                  className="mt-2 inline-flex min-h-11 items-center gap-1 text-small font-semibold text-action hover:underline"
                 >
-                  Upload photographs <ArrowRight className="h-4 w-4" />
+                  Upload photographs <ArrowRight aria-hidden className="h-4 w-4" />
                 </Link>
               </div>
             </div>
