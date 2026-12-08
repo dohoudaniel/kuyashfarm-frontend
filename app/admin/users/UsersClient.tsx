@@ -247,7 +247,19 @@ export default function UsersClient() {
                   <Avatar src={user.avatar} name={user.full_name} email={user.email} size={32} />
                   <div className="min-w-0">
                     <p className="truncate font-medium text-ink">
-                      {user.full_name || "—"}
+                      {/* The row opens on a click; this button is the way in
+                          from the keyboard (BO-8). It stops the click so the
+                          row does not open the user a second time. */}
+                      <button
+                        type="button"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          void open(user);
+                        }}
+                        className="rounded-input text-left hover:text-action hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
+                      >
+                        {user.full_name || user.email}
+                      </button>
                       {!user.is_active && (
                         <span className="ml-2">
                           <Pill tone="neutral">Deactivated</Pill>

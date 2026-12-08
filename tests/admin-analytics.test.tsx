@@ -214,6 +214,18 @@ describe("the user directory", () => {
     expect(screen.getByText(/10,500\.00/)).toBeInTheDocument();
   });
 
+  it("opens a user from the keyboard, not only with a click on the row (BO-8)", async () => {
+    // A row with an onClick is not focusable: keyboard users could not open
+    // anybody (WCAG 2.1.1). The name is a button now.
+    render(<UsersClient />);
+    const name = await screen.findByRole("button", { name: /Ada Okafor/ });
+
+    name.focus();
+    await userEvent.keyboard("{Enter}");
+
+    await waitFor(() => expect(admin.getStaffUser).toHaveBeenCalledTimes(1));
+  });
+
   it("names the account type rather than showing the enum", async () => {
     render(<UsersClient />);
 
