@@ -33,14 +33,14 @@ export function AcceptTermsField({
           required
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${id}-error` : undefined}
-          className="mt-0.5 h-5 w-5 shrink-0 rounded border-gray-300 text-primary focus:ring-primary"
+          className="mt-3.5 h-5 w-5 shrink-0 rounded border-control accent-action focus:ring-action"
         />
-        <label htmlFor={id} className="text-sm text-gray-700">
+        <label htmlFor={id} className="block min-h-11 py-3 text-small text-body">
           I accept the{" "}
           <Link
             href="/terms"
             target="_blank"
-            className="font-medium text-primary underline"
+            className="font-medium text-action underline"
           >
             Terms &amp; Conditions
           </Link>{" "}
@@ -48,7 +48,7 @@ export function AcceptTermsField({
           <Link
             href="/privacy"
             target="_blank"
-            className="font-medium text-primary underline"
+            className="font-medium text-action underline"
           >
             Privacy Policy
           </Link>

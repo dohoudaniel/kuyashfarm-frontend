@@ -208,18 +208,22 @@ export function Hero() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.6, delay: 0.5 }}
-            className="mt-14 flex items-center gap-3"
+            className="mt-14 flex items-center gap-1"
           >
             {SLIDES.map((_, index) => (
               <button
                 key={index}
                 onClick={() => goTo(index)}
-                className="relative py-2 flex items-center rounded-full focus:outline-none"
-                style={{ width: index === current ? 48 : 20 }}
+                // A 44 px target around a thin bar (VR-7): the bar alone was
+                // 20 x 18 px. The ring shows where keyboard focus is.
+                className="relative flex min-h-11 min-w-11 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
                 aria-label={`Go to slide ${index + 1}`}
                 aria-current={index === current ? "true" : undefined}
               >
-                <span className="relative h-0.5 w-full rounded-full overflow-hidden block">
+                <span
+                  className="relative block h-0.5 overflow-hidden rounded-full"
+                  style={{ width: index === current ? 48 : 20 }}
+                >
                   <div className="absolute inset-0 bg-white/25 rounded-full" />
                   {index === current && (
                     <div
@@ -234,7 +238,7 @@ export function Hero() {
               type="button"
               onClick={() => setChoice(playing ? "pause" : "play")}
               aria-label={playing ? "Pause slideshow" : "Play slideshow"}
-              className="ml-1 flex h-8 w-8 items-center justify-center rounded-full text-white/70 transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none"
+              className="flex h-11 w-11 items-center justify-center rounded-full text-white/70 transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none"
             >
               {playing ? <Pause className="h-3.5 w-3.5" aria-hidden /> : <Play className="h-3.5 w-3.5" aria-hidden />}
             </button>

@@ -16,11 +16,15 @@ import { isFree, levelText } from "./format";
 
 export const PROGRAMME_HREF = "/academy#classes";
 
-export function ProgramCard({ program }: { program: Program }) {
+/**
+ * `headingLevel` follows the page: h3 under a section's h2 on /academy, h2
+ * directly under the h1 on /academy/programs (step 7 probe).
+ */
+export function ProgramCard({ program, headingLevel: Heading = "h3" }: { program: Program; headingLevel?: "h2" | "h3" }) {
   return (
     <Card as="li" href={PROGRAMME_HREF} hover className="flex h-full flex-col gap-3 p-6">
       {program.category && <p className="eyebrow text-label">{program.category}</p>}
-      <h3 className="text-h4 font-semibold text-ink">{program.title}</h3>
+      <Heading className="text-h4 font-semibold text-ink">{program.title}</Heading>
       {program.description && <p className="line-clamp-3 text-small text-body">{program.description}</p>}
       <ul className="mt-auto flex flex-col gap-1.5 pt-2 text-small text-body">
         {program.level && (

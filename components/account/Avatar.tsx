@@ -73,7 +73,7 @@ export function Avatar({ src, name, email, size = 40, className }: AvatarProps) 
         "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary font-bold text-white",
         className,
       )}
-      style={{ width: size, height: size, fontSize: Math.max(10, Math.round(size * 0.36)) }}
+      style={{ width: size, height: size, fontSize: Math.max(12, Math.round(size * 0.36)) }}
     >
       {/*
         The initials stay in the DOM underneath the photograph rather than

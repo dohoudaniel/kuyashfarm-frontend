@@ -37,7 +37,7 @@ export function Breadcrumb({ items, onDark = false, className }: BreadcrumbProps
                     <Link
                       href={item.href}
                       className={cx(
-                        "inline-flex min-h-6 items-center py-2 underline-offset-4 hover:underline",
+                        "inline-flex min-h-11 min-w-11 items-center underline-offset-4 hover:underline",
                         onDark ? "text-on-dark-label" : "text-label",
                       )}
                     >

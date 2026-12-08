@@ -64,7 +64,8 @@ describe("the programme catalogue", () => {
     expect(fetchProgramsPublic).toHaveBeenCalled();
     expect(screen.getByRole("heading", { name: "Catfish grow-out" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Layer management" })).toBeInTheDocument();
-    expect(screen.getAllByRole("heading", { level: 3 })).toHaveLength(2);
+    // h2 under the page's h1: as h3 they skipped a level (step 7 probe).
+    expect(screen.getAllByRole("heading", { level: 2, name: /catfish|layer/i })).toHaveLength(2);
     // The price the API sent, not one typed into a file.
     expect(screen.getAllByText("₦120,000.00")).toHaveLength(2);
     // Nothing from the old hardcoded catalogue.
@@ -77,7 +78,7 @@ describe("the programme catalogue", () => {
 
     render(await ProgramsPage());
 
-    expect(screen.queryAllByRole("heading", { level: 3 })).toHaveLength(0);
+    expect(screen.queryAllByRole("heading", { level: 2 })).toHaveLength(0);
     expect(screen.getByText(/no programmes are listed/i)).toBeInTheDocument();
   });
 
@@ -107,7 +108,7 @@ describe("the programme catalogue", () => {
 
     render(await ProgramsPage());
 
-    const card = screen.getByRole("heading", { level: 3, name: "Catfish grow-out" }).closest("a")!;
+    const card = screen.getByRole("heading", { level: 2, name: "Catfish grow-out" }).closest("a")!;
     expect(card).toHaveAttribute("href", "/academy#classes");
     expect(card).toHaveTextContent("Beginner");
     expect(card).toHaveTextContent("3 months");
@@ -129,7 +130,7 @@ describe("the programme catalogue", () => {
       "Poultry",
     ]);
     await user.selectOptions(category, "Poultry");
-    expect(screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual([
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual([
       "Layer management",
       "Broiler basics",
     ]);
@@ -141,7 +142,7 @@ describe("the programme catalogue", () => {
       "Beginner",
     ]);
     await user.selectOptions(level, "BEGINNER");
-    expect(screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(["Broiler basics"]);
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Broiler basics"]);
   });
 
   it("says when nothing matches, and clears the filters", async () => {
@@ -154,11 +155,12 @@ describe("the programme catalogue", () => {
 
     await user.selectOptions(screen.getByRole("combobox", { name: "Category" }), "Aquaculture");
     await user.selectOptions(screen.getByRole("combobox", { name: "Level" }), "ADVANCED");
-    expect(screen.queryAllByRole("heading", { level: 3 })).toHaveLength(0);
+    expect(screen.queryAllByRole("heading", { level: 2 })).toHaveLength(0);
     expect(screen.getByText("No programmes match these filters.")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Clear filters" }));
-    expect(screen.getAllByRole("heading", { level: 3 })).toHaveLength(2);
+    // h2 under the page's h1: as h3 they skipped a level (step 7 probe).
+    expect(screen.getAllByRole("heading", { level: 2, name: /catfish|layer/i })).toHaveLength(2);
   });
 
   it("has no hardcoded catalogue left to fall back on", () => {

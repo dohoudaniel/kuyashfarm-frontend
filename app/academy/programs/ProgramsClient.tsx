@@ -75,7 +75,7 @@ export function ProgramsClient({ programs }: { programs: Program[] }) {
       ) : (
         <ul className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((program) => (
-            <ProgramCard key={program.id} program={program} />
+            <ProgramCard key={program.id} program={program} headingLevel="h2" />
           ))}
         </ul>
       )}
