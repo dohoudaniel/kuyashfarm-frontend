@@ -21,8 +21,13 @@ import {
   type ProgramInput,
   type StaffProgram,
 } from "@/lib/api/admin";
+import { Button } from "@/components/ui/Button";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { Field, Textarea } from "@/components/ui/Field";
 import { FormField } from "@/components/ui/FormField";
 import { FormSelect } from "@/components/ui/FormSelect";
+import { StatusPill } from "@/components/ui/StatusPill";
+import { publishedStatus } from "@/components/ui/status";
 import { formatPrice } from "@/lib/utils";
 
 const LEVELS = [
@@ -51,6 +56,8 @@ interface Props {
 
 export function ManagePrograms({ programs, busy, run }: Props) {
   const [form, setForm] = useState(EMPTY);
+  /** The programme the delete dialog is asking about. */
+  const [deleting, setDeleting] = useState<StaffProgram | null>(null);
 
   function add() {
     const input: ProgramInput = {
@@ -71,62 +78,60 @@ export function ManagePrograms({ programs, busy, run }: Props) {
   }
 
   return (
-    <section aria-labelledby="programmes-heading" className="rounded-2xl bg-white p-6 shadow-sm">
-      <h2 id="programmes-heading" className="mb-1 font-semibold text-gray-900">Programmes</h2>
-      <p className="mb-4 text-sm text-gray-600">
+    <section aria-labelledby="programmes-heading" className="rounded-card bg-white p-6 shadow-card">
+      <h2 id="programmes-heading" className="mb-1 text-lead font-semibold text-ink">Programmes</h2>
+      <p className="mb-4 text-small text-body">
         Courses of study, listed on the academy pages. Classes belong to one. Hide a programme to
         retire it.
       </p>
 
       {programs.length === 0 ? (
-        <p className="mb-6 text-sm text-gray-600">No programmes yet.</p>
+        <p className="mb-6 text-small text-body">No programmes yet.</p>
       ) : (
-        <ul className="mb-6 divide-y divide-gray-100">
+        <ul className="mb-6 divide-y divide-border">
           {programs.map((program) => (
             <li key={program.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
               <div>
-                <p className="font-medium text-gray-900">
+                <p className="flex flex-wrap items-center gap-2 font-medium text-ink">
                   {program.title}
-                  {!program.is_active && (
-                    <span className="ml-2 rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-600">hidden</span>
-                  )}
+                  <StatusPill
+                    kind="published"
+                    status={publishedStatus(program.is_active)}
+                    label={program.is_active ? undefined : "Hidden"}
+                  />
                 </p>
-                <p className="text-xs text-gray-500">
+                <p className="text-caption text-body">
                   {[program.duration, formatPrice(program.price), program.category].filter(Boolean).join(" · ")}
                 </p>
               </div>
               <div className="flex gap-2">
-                <button type="button" disabled={busy}
+                <Button variant="secondary" size="sm" disabled={busy}
                   aria-label={`${program.is_active ? "Hide" : "Publish"} ${program.title}`}
                   onClick={() =>
                     void run(
                       () => updateProgram(program.slug, { is_active: !program.is_active }),
                       program.is_active ? "Programme hidden from the site." : "Programme published.",
                     )
-                  }
-                  className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs hover:bg-gray-50">
+                  }>
                   {program.is_active ? "Hide" : "Publish"}
-                </button>
-                <button type="button" disabled={busy}
+                </Button>
+                <Button variant="quiet" size="sm" disabled={busy}
                   aria-label={`Delete ${program.title}`}
-                  onClick={() => {
-                    if (!confirm(`Delete ${program.title}?`)) return;
-                    void run(() => deleteProgram(program.slug), "Programme deleted.");
-                  }}
-                  className="rounded-lg border border-red-300 px-3 py-1.5 text-xs text-red-700 hover:bg-red-50">
-                  <Trash2 className="h-3.5 w-3.5" aria-hidden />
-                </button>
+                  onClick={() => setDeleting(program)}
+                  className="px-3 text-tone-danger">
+                  <Trash2 className="h-4 w-4" aria-hidden />
+                </Button>
               </div>
             </li>
           ))}
         </ul>
       )}
 
-      <h3 className="mb-3 text-sm font-semibold text-gray-900">Add a programme</h3>
+      <h3 className="mb-3 text-base font-semibold text-ink">Add a programme</h3>
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField label="Programme title" name="program_title" value={form.title}
           onChange={(e) => setForm({ ...form, title: e.target.value })} required
-          placeholder="e.g. Poultry Production" />
+          placeholder="e.g. Poultry production" />
         <FormField label="Duration" name="program_duration" value={form.duration}
           onChange={(e) => setForm({ ...form, duration: e.target.value })}
           placeholder="e.g. 3 months" />
@@ -140,27 +145,38 @@ export function ManagePrograms({ programs, busy, run }: Props) {
           placeholder="e.g. Livestock" />
         <FormField label="Certification" name="program_certification" value={form.certification}
           onChange={(e) => setForm({ ...form, certification: e.target.value })}
-          placeholder="e.g. Certificate of Completion" />
-        <div className="sm:col-span-2">
-          <label htmlFor="program_description" className="mb-2 block text-sm font-medium text-gray-700">Description</label>
-          <textarea id="program_description" rows={3} value={form.description}
-            onChange={(e) => setForm({ ...form, description: e.target.value })}
-            className="w-full rounded-lg border border-control px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-green-500" />
-        </div>
-        <div className="sm:col-span-2">
-          <label htmlFor="program_outcomes" className="mb-2 block text-sm font-medium text-gray-700">
-            Outcomes (one per line)
-          </label>
-          <textarea id="program_outcomes" rows={3} value={form.outcomes}
+          placeholder="e.g. Certificate of completion" />
+        <Field label="Description" id="program_description" className="sm:col-span-2">
+          <Textarea rows={3} value={form.description}
+            onChange={(e) => setForm({ ...form, description: e.target.value })} />
+        </Field>
+        <Field label="Outcomes (one per line)" id="program_outcomes" className="sm:col-span-2">
+          <Textarea rows={3} value={form.outcomes}
             onChange={(e) => setForm({ ...form, outcomes: e.target.value })}
-            placeholder={"e.g. Set up a brooder\nPlan a vaccination schedule"}
-            className="w-full rounded-lg border border-control px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-green-500" />
-        </div>
+            placeholder={"e.g. Set up a brooder\nPlan a vaccination schedule"} />
+        </Field>
       </div>
-      <button type="button" disabled={busy || form.title.trim().length < 2} onClick={add}
-        className="mt-4 flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-secondary disabled:opacity-60">
+      <Button size="sm" className="mt-4" disabled={busy || form.title.trim().length < 2} onClick={add}>
         <Plus className="h-4 w-4" aria-hidden /> Add programme
-      </button>
+      </Button>
+
+      <ConfirmDialog
+        open={deleting !== null}
+        title="Delete this programme?"
+        description={
+          deleting &&
+          `Delete ${deleting.title}? A programme that still has classes cannot be deleted; hide it instead.`
+        }
+        confirmLabel="Delete programme"
+        destructive
+        busy={busy}
+        onConfirm={() => {
+          const target = deleting;
+          if (!target) return;
+          void run(() => deleteProgram(target.slug), "Programme deleted.").finally(() => setDeleting(null));
+        }}
+        onCancel={() => setDeleting(null)}
+      />
     </section>
   );
 }

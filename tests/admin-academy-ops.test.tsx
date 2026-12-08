@@ -95,7 +95,6 @@ const program = {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.spyOn(window, "confirm").mockReturnValue(true);
   admin.listRegistrations.mockResolvedValue(page([registration("PENDING_PAYMENT"), registration("CONFIRMED")]));
   admin.releaseHold.mockResolvedValue({});
   admin.listStaffClasses.mockResolvedValue(page([cls]));
@@ -116,19 +115,40 @@ describe("releasing an unpaid hold", () => {
     expect(screen.queryByRole("button", { name: /release seat held by KFA-CONFIRMED/i })).not.toBeInTheDocument();
   });
 
-  it("asks first, then releases and says so", async () => {
+  it("asks first in a dialog, then releases and says so", async () => {
+    // The in-app ConfirmDialog, not the browser's confirm() (BO-5).
+    const native = vi.spyOn(window, "confirm");
     render(<AcademyClient />);
     await userEvent.click(await screen.findByRole("button", { name: /release seat held by KFA-PENDING_PAYMENT/i }));
 
-    expect(window.confirm).toHaveBeenCalled();
+    const dialog = await screen.findByRole("dialog", { name: /release/i });
+    expect(dialog).toHaveTextContent(/Ada Obi/);
+    expect(dialog).toHaveTextContent(/KFA-PENDING_PAYMENT/);
+    expect(dialog).toHaveTextContent(/booking is cancelled/i);
+    expect(admin.releaseHold).not.toHaveBeenCalled();
+
+    await userEvent.click(within(dialog).getByRole("button", { name: /^release seat$/i }));
     await waitFor(() => expect(admin.releaseHold).toHaveBeenCalledWith("KFA-PENDING_PAYMENT"));
     expect(await screen.findByText(/seat released/i)).toBeInTheDocument();
+    expect(native).not.toHaveBeenCalled();
+  });
+
+  it("does nothing when the dialog is cancelled", async () => {
+    render(<AcademyClient />);
+    await userEvent.click(await screen.findByRole("button", { name: /release seat held by KFA-PENDING_PAYMENT/i }));
+
+    const dialog = await screen.findByRole("dialog", { name: /release/i });
+    await userEvent.click(within(dialog).getByRole("button", { name: /^cancel$/i }));
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(admin.releaseHold).not.toHaveBeenCalled();
   });
 
   it("shows the refusal when the booking was paid in the meantime", async () => {
     admin.releaseHold.mockRejectedValue(new ApiError("This booking is paid; cancel and refund it instead.", 409));
     render(<AcademyClient />);
     await userEvent.click(await screen.findByRole("button", { name: /release seat held by KFA-PENDING_PAYMENT/i }));
+    await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: /^release seat$/i }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(/booking is paid/i);
   });
@@ -202,7 +222,26 @@ describe("programmes", () => {
     const section = await screen.findByRole("region", { name: /programmes/i });
 
     await userEvent.click(within(section).getByRole("button", { name: /delete poultry production/i }));
+    const dialog = await screen.findByRole("dialog", { name: /delete/i });
+    expect(dialog).toHaveTextContent(/Poultry Production/);
+    await userEvent.click(within(dialog).getByRole("button", { name: /^delete programme$/i }));
+
+    await waitFor(() => expect(admin.deleteProgram).toHaveBeenCalledWith("poultry-production"));
     expect(await screen.findByRole("alert")).toHaveTextContent(/deactivate it instead/i);
+  });
+
+  it("asks before deleting a programme, and cancelling deletes nothing", async () => {
+    const native = vi.spyOn(window, "confirm");
+    render(<ManageClasses />);
+    const section = await screen.findByRole("region", { name: /programmes/i });
+
+    await userEvent.click(within(section).getByRole("button", { name: /delete poultry production/i }));
+    const dialog = await screen.findByRole("dialog", { name: /delete/i });
+    await userEvent.click(within(dialog).getByRole("button", { name: /^cancel$/i }));
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(admin.deleteProgram).not.toHaveBeenCalled();
+    expect(native).not.toHaveBeenCalled();
   });
 
   it("lets a new class belong to a programme", async () => {
@@ -217,5 +256,32 @@ describe("programmes", () => {
     await userEvent.click(within(form).getByRole("button", { name: /^schedule$/i }));
 
     await waitFor(() => expect(admin.createClass).toHaveBeenCalledWith(expect.objectContaining({ program: "p1" })));
+  });
+});
+
+describe("deleting a class", () => {
+  it("asks in a dialog first, then deletes", async () => {
+    const native = vi.spyOn(window, "confirm");
+    admin.deleteClass.mockResolvedValue(null);
+    render(<ManageClasses />);
+
+    await userEvent.click(await screen.findByRole("button", { name: /^delete poultry basics$/i }));
+    const dialog = await screen.findByRole("dialog", { name: /delete/i });
+    expect(dialog).toHaveTextContent(/Poultry basics/);
+    expect(admin.deleteClass).not.toHaveBeenCalled();
+
+    await userEvent.click(within(dialog).getByRole("button", { name: /^delete class$/i }));
+    await waitFor(() => expect(admin.deleteClass).toHaveBeenCalledWith("poultry-basics"));
+    expect(native).not.toHaveBeenCalled();
+  });
+
+  it("deletes nothing when the dialog is cancelled", async () => {
+    render(<ManageClasses />);
+
+    await userEvent.click(await screen.findByRole("button", { name: /^delete poultry basics$/i }));
+    await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: /^cancel$/i }));
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(admin.deleteClass).not.toHaveBeenCalled();
   });
 });
