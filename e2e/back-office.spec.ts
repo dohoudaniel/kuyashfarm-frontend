@@ -79,6 +79,23 @@ test.describe("the back office", () => {
     await expect(page.getByText(/something went wrong/i)).toHaveCount(0);
   });
 
+  test("a delivery is recorded from the inventory screen, against the real API", async ({ page }) => {
+    // Restock is addressed by product slug, which the inventory list did not
+    // send until backend PR #55: every restock from this screen failed.
+    await signIn(page, ADMIN, "/admin/inventory");
+    await expect(page.getByRole("heading", { level: 1, name: "Inventory" })).toBeVisible({ timeout: 20_000 });
+
+    await page.getByRole("button", { name: /restock/i }).first().click();
+    const quantity = page.getByRole("textbox", { name: /how many .+ arrived/i });
+    await expect(quantity).toBeFocused();
+    await quantity.fill("1");
+    await page.getByRole("button", { name: "Record delivery" }).click();
+
+    await expect(page.getByText(/^Added 1 to .+\.$/)).toBeVisible();
+    // Not `role=alert`: Next's route announcer is one too.
+    await expect(page.getByText(/could not restock|not found/i)).toHaveCount(0);
+  });
+
   test("the products screen marks what still has no photograph", async ({ page }) => {
     // The catalogue shipped with eighteen real products and no images at all.
     // This badge is the reason somebody opens the screen.

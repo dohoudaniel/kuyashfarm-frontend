@@ -15932,6 +15932,9 @@ components:
         product_name:
           type: string
           readOnly: true
+        product_slug:
+          type: string
+          readOnly: true
         quantity_on_hand:
           type: integer
           maximum: 2147483647
@@ -15968,6 +15971,7 @@ components:
       - id
       - needs_reorder
       - product_name
+      - product_slug
       - quantity_available
       - sku
       - stock_status
