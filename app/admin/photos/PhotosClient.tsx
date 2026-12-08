@@ -27,6 +27,9 @@ import {
   type StaffSitePhoto,
 } from "@/lib/api/admin";
 import { DataScreen } from "@/components/admin/DataScreen";
+import { Button } from "@/components/ui/Button";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { Field, Input } from "@/components/ui/Field";
 import { PHOTO_ACCEPT, photoProblem } from "@/lib/photo-upload";
 import { placesByPage } from "@/lib/site-photos/registry";
 
@@ -34,12 +37,9 @@ function describe(caught: unknown, fallback: string): string {
   return caught instanceof ApiError ? caught.message : fallback;
 }
 
-const INPUT =
-  "w-full rounded-lg border border-control px-3 py-2 text-sm focus:border-green-600 focus:outline-none";
-const BUTTON =
-  "rounded-lg bg-green-700 px-3 py-2 text-sm font-medium text-white hover:bg-green-800 disabled:opacity-50";
-const QUIET =
-  "rounded-lg px-2 py-1 text-xs font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 disabled:opacity-50";
+const PANEL = "rounded-card bg-white p-5 shadow-card";
+const ICON_BUTTON =
+  "inline-flex min-h-11 min-w-11 items-center justify-center rounded-input text-body hover:bg-canvas hover:text-ink disabled:cursor-not-allowed disabled:opacity-40";
 
 function photoName(photo: StaffSitePhoto): string {
   return photo.label || photo.alt_text;
@@ -60,6 +60,8 @@ export default function PhotosClient() {
   // A page's places render only while its section is open: there are
   // nearly two hundred, each with a picker listing the whole library.
   const [openPages, setOpenPages] = useState<Set<string>>(new Set());
+  // The photograph waiting on the delete dialog.
+  const [deleting, setDeleting] = useState<StaffSitePhoto | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -124,48 +126,40 @@ export default function PhotosClient() {
       error={error}
       message={message}
     >
-      <section className="rounded-2xl bg-white p-6 shadow-sm" aria-labelledby="library-heading">
-        <h2 id="library-heading" className="mb-4 text-lg font-semibold text-gray-900">
+      <section className={PANEL} aria-labelledby="library-heading">
+        <h2 id="library-heading" className="mb-4 text-lead font-semibold text-ink">
           Library
         </h2>
 
         <form onSubmit={upload} className="mb-6 grid gap-3 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end">
-          <label className="text-sm text-gray-700">
-            Photograph
+          <Field label="Photograph" id="library-photo-file">
             <input
+              id="library-photo-file"
               key={fileKey}
               type="file"
               accept={PHOTO_ACCEPT}
               onChange={(event) => setFile(event.target.files?.[0] ?? null)}
-              className="mt-1 block w-full text-sm"
+              className="block min-h-11 w-full text-small text-body file:mr-3 file:min-h-11 file:rounded-input file:border file:border-control file:bg-white file:px-3 file:text-small file:font-medium file:text-ink"
             />
-          </label>
-          <label className="text-sm text-gray-700">
-            Alt text (what it shows)
-            <input
+          </Field>
+          <Field label="Alt text (what it shows)">
+            <Input
               value={altText}
               onChange={(event) => setAltText(event.target.value)}
               maxLength={200}
               placeholder="Hens in the laying house"
-              className={`mt-1 ${INPUT}`}
             />
-          </label>
-          <label className="text-sm text-gray-700">
-            Label (optional, for staff)
-            <input
-              value={label}
-              onChange={(event) => setLabel(event.target.value)}
-              maxLength={120}
-              className={`mt-1 ${INPUT}`}
-            />
-          </label>
-          <button type="submit" disabled={busy} className={`${BUTTON} inline-flex items-center gap-1`}>
-            <Upload className="h-4 w-4" /> Upload
-          </button>
+          </Field>
+          <Field label="Label (optional, for staff)">
+            <Input value={label} onChange={(event) => setLabel(event.target.value)} maxLength={120} />
+          </Field>
+          <Button type="submit" size="sm" disabled={busy} className="rounded-input">
+            <Upload aria-hidden className="h-4 w-4" /> Upload
+          </Button>
         </form>
 
         {photos.length === 0 ? (
-          <p className="text-sm text-gray-500">No photographs yet. Every place shows its built-in photograph.</p>
+          <p className="text-small text-body">No photographs yet. Every place shows its built-in photograph.</p>
         ) : (
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {photos.map((photo) => (
@@ -174,21 +168,33 @@ export default function PhotosClient() {
                 photo={photo}
                 busy={busy}
                 onSave={(input) => void run(() => updateSitePhoto(photo.id, input), "Saved.")}
-                onDelete={() => {
-                  if (!window.confirm(`Delete “${photoName(photo)}” from the library?`)) return;
-                  void run(() => deleteSitePhoto(photo.id), "Photograph deleted.");
-                }}
+                onDelete={() => setDeleting(photo)}
               />
             ))}
           </ul>
         )}
       </section>
 
-      <section className="rounded-2xl bg-white p-6 shadow-sm" aria-labelledby="places-heading">
-        <h2 id="places-heading" className="mb-2 text-lg font-semibold text-gray-900">
+      <ConfirmDialog
+        open={deleting !== null}
+        title="Delete photo"
+        description={deleting ? `Delete “${photoName(deleting)}” from the library?` : undefined}
+        confirmLabel="Delete photo"
+        destructive
+        busy={busy}
+        onCancel={() => setDeleting(null)}
+        onConfirm={() => {
+          if (!deleting) return;
+          const photo = deleting;
+          void run(() => deleteSitePhoto(photo.id), "Photograph deleted.").then(() => setDeleting(null));
+        }}
+      />
+
+      <section className={PANEL} aria-labelledby="places-heading">
+        <h2 id="places-heading" className="mb-2 text-lead font-semibold text-ink">
           Places
         </h2>
-        <p className="mb-4 text-sm text-gray-600" role="note">
+        <p className="mb-4 text-small text-body" role="note">
           {slots.length} of {groups.reduce((n, g) => n + g.places.length, 0)} places show a
           photograph from the library. A service or project page record&apos;s own hero photograph
           still wins over its place here.
@@ -197,7 +203,7 @@ export default function PhotosClient() {
         {groups.map(({ page, places }) => (
           <details
             key={page}
-            className="border-t border-gray-100 py-2"
+            className="border-t border-border"
             onToggle={(event) => {
               const open = event.currentTarget.open;
               setOpenPages((current) => {
@@ -208,26 +214,27 @@ export default function PhotosClient() {
               });
             }}
           >
-            <summary className="cursor-pointer py-2 text-sm font-semibold text-gray-900">
+            <summary className="flex min-h-11 cursor-pointer items-center gap-1 text-small font-semibold text-ink">
               {page}{" "}
-              <span className="font-normal text-gray-500">
+              <span className="font-normal text-body">
                 ({places.filter((p) => chosenByKey.has(p.key)).length} of {places.length} chosen)
               </span>
             </summary>
             {openPages.has(page) && (
-            <ul className="divide-y divide-gray-100">
+            <ul className="divide-y divide-border">
               {places.map((place) => {
                 const chosen = chosenByKey.get(place.key);
                 const shown = chosen?.image ?? place.src;
                 return (
-                  <li key={place.key} className="flex flex-wrap items-center gap-3 py-3 text-sm">
-                    <span className="relative h-12 w-20 shrink-0 overflow-hidden rounded bg-gray-100">
+                  <li key={place.key} className="flex flex-wrap items-center gap-3 py-3 text-small">
+                    <span className="relative h-12 w-20 shrink-0 overflow-hidden rounded-input bg-canvas">
                       <Image src={shown} alt="" fill sizes="80px" className="object-cover" />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-gray-900">{place.label}</span>
-                      <span className="block text-xs text-gray-500">
-                        {chosen ? `Library: ${chosen.alt_text}` : "Built-in photograph"} · {place.key}
+                      <span className="block text-ink">{place.label}</span>
+                      <span className="block text-caption text-body">
+                        {chosen ? `Library: ${chosen.alt_text}` : "Built-in photograph"} ·{" "}
+                        <span className="font-code">{place.key}</span>
                       </span>
                     </span>
                     <label className="sr-only" htmlFor={`place-${place.key}`}>
@@ -245,7 +252,7 @@ export default function PhotosClient() {
                           `${page}: ${place.label} updated. The page refreshes within moments.`,
                         );
                       }}
-                      className="max-w-56 rounded-lg border border-control px-2 py-1 text-sm"
+                      className="min-h-11 max-w-56 rounded-input border border-control bg-white px-3 text-small text-ink focus:outline-none focus:ring-2 focus:ring-action disabled:opacity-60"
                     >
                       <option value="">{photos.length === 0 ? "Upload a photograph first" : "Choose from library…"}</option>
                       {photos.map((photo) => (
@@ -255,10 +262,10 @@ export default function PhotosClient() {
                       ))}
                     </select>
                     {chosen && (
-                      <button
-                        type="button"
+                      <Button
+                        variant="quiet"
+                        size="sm"
                         disabled={busy}
-                        className={QUIET}
                         onClick={() =>
                           void run(
                             () => clearPlace(place.key),
@@ -267,7 +274,7 @@ export default function PhotosClient() {
                         }
                       >
                         Use the built-in photograph
-                      </button>
+                      </Button>
                     )}
                   </li>
                 );
@@ -298,53 +305,41 @@ function LibraryCard({
   const inUse = photo.slot_count > 0;
 
   return (
-    <li className="rounded-xl border border-gray-200 p-3">
-      <div className="relative mb-3 aspect-video overflow-hidden rounded-lg bg-gray-100">
+    <li className="rounded-card border border-border p-3">
+      <div className="relative mb-3 aspect-video overflow-hidden rounded-input bg-canvas">
         {photo.url && (
           <Image src={photo.url} alt={photo.alt_text} fill sizes="320px" className="object-cover" />
         )}
       </div>
-      <label className="block text-xs text-gray-600">
-        Alt text
-        <input
-          value={altText}
-          onChange={(event) => setAltText(event.target.value)}
-          maxLength={200}
-          className={`mt-1 ${INPUT}`}
-        />
-      </label>
-      <label className="mt-2 block text-xs text-gray-600">
-        Label
-        <input
-          value={label}
-          onChange={(event) => setLabel(event.target.value)}
-          maxLength={120}
-          className={`mt-1 ${INPUT}`}
-        />
-      </label>
-      <p className="mt-2 text-xs text-gray-500">
+      <Field label="Alt text">
+        <Input value={altText} onChange={(event) => setAltText(event.target.value)} maxLength={200} />
+      </Field>
+      <Field label="Label" className="mt-2">
+        <Input value={label} onChange={(event) => setLabel(event.target.value)} maxLength={120} />
+      </Field>
+      <p className="mt-2 text-caption text-body">
         {photo.width}×{photo.height} ·{" "}
         {inUse ? `Used in ${photo.slot_count} place${photo.slot_count === 1 ? "" : "s"}: ${photo.slots.join(", ")}` : "Not used yet"}
       </p>
       <div className="mt-2 flex items-center justify-between">
-        <button
-          type="button"
+        <Button
+          variant="secondary"
+          size="sm"
           disabled={busy || !changed || !altText.trim()}
           onClick={() => onSave({ alt_text: altText.trim(), label: label.trim() })}
-          className={QUIET}
         >
           Save
-        </button>
-        <span className="flex items-center gap-2">
+        </Button>
+        <span className="flex items-center gap-1">
           {photo.url && (
             <a
               href={photo.url}
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`Open ${photoName(photo)} full size`}
-              className="rounded-lg p-1 text-gray-500 hover:bg-gray-100 hover:text-gray-900"
+              className={ICON_BUTTON}
             >
-              <ExternalLink className="h-4 w-4" />
+              <ExternalLink aria-hidden className="h-4 w-4" />
             </a>
           )}
           <button
@@ -353,9 +348,9 @@ function LibraryCard({
             title={inUse ? "Choose another photograph for its places first" : undefined}
             aria-label={`Delete ${photoName(photo)}`}
             onClick={onDelete}
-            className="text-gray-500 hover:text-red-600 disabled:opacity-40"
+            className={`${ICON_BUTTON} hover:text-tone-danger`}
           >
-            <Trash2 className="h-4 w-4" />
+            <Trash2 aria-hidden className="h-4 w-4" />
           </button>
         </span>
       </div>
