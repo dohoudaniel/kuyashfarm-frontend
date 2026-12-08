@@ -341,7 +341,7 @@ export function ShowcaseEditor({
               <Field
                 label="Status"
                 id={`${prefix}-status`}
-                hint="Not set uses the page's built-in stage. Product links show only when Open."
+                hint="Not set uses the page's built-in stage. Product links show only when the status is open."
               >
                 <Select
                   value={status}
@@ -352,7 +352,7 @@ export function ShowcaseEditor({
               <Field
                 label="Target"
                 id={`${prefix}-target`}
-                hint="Optional, in words, such as Late 2027."
+                hint="Optional, in words, such as late 2027."
                 counter={`${target.length}/${TARGET_MAX}`}
               >
                 <Input value={target} maxLength={TARGET_MAX} onChange={(e) => setTarget(e.target.value)} />

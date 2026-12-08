@@ -340,7 +340,7 @@ export function ProductForm({ product, categories, onSaved, onCancel }: Props) {
 
       {!product && (
         <p className="text-caption text-body">
-          The product starts with no stock. Add some from Inventory once it has arrived — that
+          The product starts with no stock. Add some on the inventory screen once it has arrived — that
           way every unit has a ledger entry explaining where it came from.
         </p>
       )}

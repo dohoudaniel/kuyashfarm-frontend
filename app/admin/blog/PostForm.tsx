@@ -261,7 +261,7 @@ export function PostForm({ post, onSaved, onCancel }: Props) {
           name="author_role"
           value={form.author_role}
           onChange={(event) => set("author_role", event.target.value)}
-          placeholder="e.g. Head of Poultry"
+          placeholder="e.g. Head of poultry"
         />
       </div>
 
@@ -338,7 +338,7 @@ export function PostForm({ post, onSaved, onCancel }: Props) {
           checked={form.is_popular}
           onChange={(event) => set("is_popular", event.target.checked)}
         />
-        List this under Popular articles
+        List this among the popular articles
       </label>
 
       <div className="flex flex-wrap gap-2 pt-2">
