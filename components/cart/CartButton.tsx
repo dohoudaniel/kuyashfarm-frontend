@@ -50,7 +50,7 @@ export function CartButton({ onClick }: { onClick: () => void }) {
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: DURATION.base, ease: EASE.back }}
-            className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1 text-xs font-bold tabular-nums text-white"
+            className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1 text-caption font-bold tabular-nums text-white"
           >
             {count > 99 ? "99+" : count}
           </motion.span>
