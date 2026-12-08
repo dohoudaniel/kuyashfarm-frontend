@@ -67,7 +67,7 @@ export function Footer({
 
           {/* Col 1 — Brand */}
           <div className="lg:col-span-1">
-            <div className="mb-4 flex items-center gap-2">
+            <Link href="/" aria-label="Kuyash Integrated Farm home" className="mb-4 inline-flex items-center gap-2">
               <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary">
                 <BrandLeaf className="w-3.5 h-3.5 text-white" />
               </div>
@@ -75,9 +75,10 @@ export function Footer({
                 <span className="font-serif text-base font-bold tracking-tight text-white">Kuyash</span>
                 <span className="font-sans text-[9px] font-semibold uppercase tracking-[0.2em] text-white/60 mt-0.5">Integrated Farm</span>
               </div>
-            </div>
+            </Link>
+            {/* DESIGN's tagline, kept by the owner (8 December). */}
             <p className="mb-6 font-sans text-sm leading-relaxed text-white/70">
-              Cultivating a sustainable future through innovative agriculture and empowering rural communities across Africa.
+              Nigeria&apos;s premier integrated farm — cultivating food, community and the future of agriculture.
             </p>
             {/* Social Icons */}
             <div className="flex items-center gap-3">
@@ -117,15 +118,17 @@ export function Footer({
             </h4>
             <ul className="space-y-3">
               {[
-                // "Blog & News" pointed at `#blog`, a section deleted along
-                // with three invented articles. It survived the nav clean-up
-                // because that only touched NAV_LINKS — the footer keeps its
-                // own list, which is exactly how a dead link outlives the
-                // thing that killed it. "Shop" was missing here too.
+                // DESIGN's six, then the shop's own (owner, 8 December).
+                // "Our Services" is `/#services`: a bare `#services` only
+                // worked on the home page. "Blog & News" is back now that
+                // `/blog` exists; it was `#blog`, a deleted section.
+                { label: "Home", href: "/" },
+                { label: "About Us", href: "/about" },
+                { label: "Our Services", href: "/#services" },
                 { label: "Shop", href: "/categories" },
-                { label: "About", href: "/about" },
-                { label: "Our Services", href: "#services" },
-                { label: "Kuyash Farm Academy", href: "/academy" },
+                { label: "Kuyash Academy", href: "/academy" },
+                { label: "Blog & News", href: "/blog" },
+                { label: "Contact Us", href: "/contact" },
                 { label: "Wholesale Pricing", href: "/become-wholesaler" },
                 { label: "Become a Distributor", href: "/become-distributor" },
                 { label: "My orders", href: "/orders" },
@@ -194,10 +197,13 @@ export function Footer({
       {/* Bottom Bar */}
       <div className="mx-auto max-w-7xl 2xl:max-w-[1536px] px-6 py-6 lg:px-8">
         <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
-          <p className="font-sans text-xs text-white/60">
-            © {currentYear} {SITE_CONFIG.name}.
-            {registration && <> {registration}.</>} All rights reserved.
-          </p>
+          <div className="flex flex-col items-center gap-1 sm:items-start">
+            <p className="font-sans text-xs text-white/60">
+              © {currentYear} {SITE_CONFIG.name}.
+              {registration && <> {registration}.</>} All rights reserved.
+            </p>
+            <p className="font-sans text-xs text-white/60">Designed &amp; built with care in Nigeria.</p>
+          </div>
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
             {/* These were `href="#"`. A shop that takes card payments and
                 collects addresses cannot have a Privacy Policy link that goes
