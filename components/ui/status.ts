@@ -10,9 +10,19 @@
 import type { RegistrationStatus } from "@/lib/api/academy";
 import type { ApplicationStatus } from "@/lib/api/applications";
 import type { ProjectStatus } from "@/lib/api/showcase";
-import type { OrderStatus, PaymentStatus } from "@/lib/api/types";
+import type { OrderStatus, PaymentStatus, StockStatus } from "@/lib/api/types";
 
 import type { Tone } from "./tones";
+
+/**
+ * Whether a blog post, programme or other content is on the site. The API
+ * sends a boolean (`is_published`); `publishedStatus` turns it into this.
+ */
+export type PublishedStatus = "DRAFT" | "PUBLISHED";
+
+export function publishedStatus(isPublished: boolean | undefined): PublishedStatus {
+  return isPublished ? "PUBLISHED" : "DRAFT";
+}
 
 export const STATUS_TONES = {
   order: {
@@ -58,6 +68,17 @@ export const STATUS_TONES = {
     ATTENDED: "neutral",
     NO_SHOW: "neutral",
   } satisfies Record<RegistrationStatus, Tone>,
+  // Back office (BO-2). A draft is not a problem, only not yet visible.
+  published: {
+    DRAFT: "neutral",
+    PUBLISHED: "success",
+  } satisfies Record<PublishedStatus, Tone>,
+  // The storefront's StockBadge tones, in the back office's shorter words.
+  stock: {
+    IN_STOCK: "success",
+    LOW_STOCK: "warning",
+    OUT_OF_STOCK: "danger",
+  } satisfies Record<StockStatus, Tone>,
 } as const;
 
 /**
@@ -69,6 +90,10 @@ export const STATUS_LABELS: { [K in StatusKind]?: Partial<Record<StatusByKind[K]
     PENDING_PAYMENT: "Awaiting payment",
     NO_SHOW: "Missed",
   },
+  stock: {
+    LOW_STOCK: "Low",
+    OUT_OF_STOCK: "Out",
+  },
 };
 
 export type StatusKind = keyof typeof STATUS_TONES;
@@ -79,6 +104,8 @@ export interface StatusByKind {
   application: ApplicationStatus;
   project: ProjectStatus;
   registration: RegistrationStatus;
+  published: PublishedStatus;
+  stock: StockStatus;
 }
 
 /** The tone for a status; neutral for one the map does not know yet. */

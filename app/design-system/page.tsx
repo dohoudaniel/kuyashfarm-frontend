@@ -468,7 +468,7 @@ export default function DesignSystemPage() {
             </OnSurfaces>
           </Specimen>
 
-          <Specimen name="StatusPill" note="Every order, payment, application, project and academy booking status, from STATUS_TONES (shared with the back office).">
+          <Specimen name="StatusPill" note="Every order, payment, application, project, academy booking, published and stock status, from STATUS_TONES (shared with the back office).">
             <OnSurfaces>
               {() => (
                 <div className="space-y-3">

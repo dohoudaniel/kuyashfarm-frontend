@@ -13,10 +13,15 @@
 
 import { AlertCircle, Loader2 } from "lucide-react";
 
+import { EmptyState } from "@/components/ui/EmptyState";
+import { statusLabel } from "@/components/ui/status";
+import { PILL_CLASSES, TONE_CLASSES, type Tone } from "@/components/ui/tones";
+
 interface DataScreenProps {
   title: string;
+  /** One line under the heading: what this screen is for. */
   description?: string;
-  /** Filters, search, refresh — whatever belongs beside the heading. */
+  /** The actions slot: filters, search, refresh, "New …". */
   toolbar?: React.ReactNode;
   loading: boolean;
   error?: string;
@@ -28,6 +33,11 @@ interface DataScreenProps {
   children: React.ReactNode;
 }
 
+/**
+ * On the tokens since BO-2 (`product-docs/14_BACK_OFFICE_SPEC.md`): one h1
+ * in Inter, a one-line description, the actions beside it, and the shared
+ * EmptyState. A quiet work tool, so no serif headline here.
+ */
 export function DataScreen({
   title,
   description,
@@ -42,9 +52,9 @@ export function DataScreen({
   return (
     <div className="space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">{title}</h1>
-          {description && <p className="mt-1 text-sm text-gray-600">{description}</p>}
+        <div className="min-w-0">
+          <h1 className="text-h3 font-semibold text-ink">{title}</h1>
+          {description && <p className="mt-1 text-small text-body">{description}</p>}
         </div>
         {toolbar && <div className="flex flex-wrap items-center gap-2">{toolbar}</div>}
       </header>
@@ -52,30 +62,29 @@ export function DataScreen({
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+          className="flex items-start gap-2 rounded-input bg-tone-danger-bg px-4 py-3 text-small text-tone-danger"
         >
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <AlertCircle aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       {message && (
-        <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
+        <div role="status" className="rounded-input bg-tone-success-bg px-4 py-3 text-small text-tone-success">
           {message}
         </div>
       )}
 
       {loading ? (
-        <p className="py-16 text-center">
-          <Loader2 className="mx-auto h-6 w-6 animate-spin text-gray-500" />
+        <p role="status" className="py-16 text-center">
+          <Loader2 aria-hidden className="mx-auto h-6 w-6 animate-spin text-body" />
+          <span className="sr-only">Loading</span>
         </p>
       ) : empty && !error ? (
         // Only when the request actually succeeded. Showing "nothing yet"
         // after a failure tells somebody there is no work when there may be a
         // day's worth they cannot see.
-        <p className="rounded-2xl border border-dashed border-gray-300 py-16 text-center text-sm text-gray-500">
-          {emptyMessage}
-        </p>
+        <EmptyState title={emptyMessage} />
       ) : (
         children
       )}
@@ -88,30 +97,34 @@ export function DataScreen({
  *
  * These screens run on a phone in the warehouse, and order tables are
  * genuinely wider than one. Without the wrapper the *page* scrolls sideways,
- * which drags the navigation off screen with it.
+ * which drags the navigation off screen with it. New tables use `AdminTable`,
+ * which stacks rows as cards on a phone instead.
  */
 export function ScrollableTable({ children }: { children: React.ReactNode }) {
   return (
-    <div className="overflow-x-auto rounded-2xl bg-white shadow-sm">
-      <table className="w-full min-w-[40rem] text-sm">{children}</table>
+    <div className="overflow-x-auto rounded-card bg-white shadow-card">
+      <table className="w-full min-w-[40rem] text-small text-ink">{children}</table>
     </div>
   );
 }
 
-/** Consistent status colouring, so the same word never means two things. */
-export function StatusPill({ status }: { status: string }) {
-  const tone =
-    /paid|approved|confirmed|delivered|attended|subscribed|accepted/i.test(status)
-      ? "bg-green-100 text-green-800"
-      : /pending|review|held|processing|dispatch/i.test(status)
-        ? "bg-amber-100 text-amber-800"
-        : /reject|cancel|fail|refund|revoked|expired|no_show/i.test(status)
-          ? "bg-red-100 text-red-800"
-          : "bg-gray-100 text-gray-700";
+/**
+ * A free-form API status as a pill, for the statuses without a kind in
+ * `STATUS_TONES` (staff, delivery stops, subscribers). A status that has a
+ * kind should use `<StatusPill kind=… />` from `components/ui` instead.
+ *
+ * "Unpaid" and "unsubscribed" are checked first: they used to read as a
+ * success because they contain "paid" and "subscribed".
+ */
+export function statusToneFor(status: string): Tone {
+  if (/unsubscribed/i.test(status)) return "neutral";
+  if (/unpaid|pending|review|held|processing|dispatch|low_stock/i.test(status)) return "warning";
+  if (/paid|approved|confirmed|delivered|attended|subscribed|accepted|published|in_stock/i.test(status))
+    return "success";
+  if (/reject|cancel|fail|refund|revoked|expired|no_show|out_of_stock/i.test(status)) return "danger";
+  return "neutral";
+}
 
-  return (
-    <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${tone}`}>
-      {status.replace(/_/g, " ").toLowerCase()}
-    </span>
-  );
+export function StatusPill({ status }: { status: string }) {
+  return <span className={`${PILL_CLASSES} ${TONE_CLASSES[statusToneFor(status)]}`}>{statusLabel(status)}</span>;
 }

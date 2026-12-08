@@ -37,17 +37,17 @@ export function Stat({
   tone?: "default" | "warn" | "good";
 }) {
   return (
-    <div className="rounded-xl border border-edge/60 bg-white p-4">
+    <div className="rounded-card bg-white p-4 shadow-card">
       <p className="eyebrow text-label">{label}</p>
       <p
         className={cn(
-          "mt-1.5 font-serif text-2xl font-bold",
-          tone === "warn" ? "text-amber-700" : tone === "good" ? "text-primary" : "text-ink",
+          "mt-1.5 text-h3 font-semibold",
+          tone === "warn" ? "text-tone-warning" : tone === "good" ? "text-tone-success" : "text-ink",
         )}
       >
         {money ? formatPrice(String(value)) : value}
       </p>
-      {hint && <p className="mt-1 text-xs text-gray-500">{hint}</p>}
+      {hint && <p className="mt-1 text-caption text-body">{hint}</p>}
     </div>
   );
 }
@@ -65,11 +65,11 @@ export function Panel({
   children: React.ReactNode;
 }) {
   return (
-    <section className="overflow-hidden rounded-2xl border border-edge/60 bg-white">
-      <header className="flex flex-wrap items-start justify-between gap-3 border-b border-edge/50 bg-mist/40 px-5 py-4">
+    <section className="overflow-hidden rounded-card bg-white shadow-card">
+      <header className="flex flex-wrap items-start justify-between gap-3 border-b border-border px-5 py-4">
         <div>
-          <h2 className="font-serif text-base font-bold text-ink">{title}</h2>
-          {description && <p className="mt-0.5 text-xs text-gray-600">{description}</p>}
+          <h2 className="text-base font-semibold text-ink">{title}</h2>
+          {description && <p className="mt-0.5 text-caption text-body">{description}</p>}
         </div>
         {action}
       </header>
@@ -101,18 +101,18 @@ export function Bar({
 
   return (
     <div>
-      <div className="mb-1 flex items-baseline justify-between gap-3 text-sm">
-        <span className="truncate text-gray-700">{label}</span>
+      <div className="mb-1 flex items-baseline justify-between gap-3 text-small">
+        <span className="truncate text-body">{label}</span>
         <span className="shrink-0 font-medium text-ink">
           {value.toLocaleString("en-NG")}
-          <span className="ml-1.5 text-xs font-normal text-gray-500">{percent}%</span>
+          <span className="ml-1.5 text-caption font-normal text-body">{percent}%</span>
         </span>
       </div>
-      <div className="h-2 overflow-hidden rounded-full bg-mist">
+      <div className="h-2 overflow-hidden rounded-pill bg-canvas">
         <div
           className={cn(
-            "h-full rounded-full transition-[width] duration-500",
-            tone === "warn" ? "bg-amber-500" : tone === "accent" ? "bg-accent" : "bg-primary",
+            "h-full rounded-pill transition-[width] duration-500",
+            tone === "warn" ? "bg-tone-warning" : tone === "accent" ? "bg-accent" : "bg-primary",
           )}
           style={{ width: `${percent}%` }}
         />
@@ -144,7 +144,7 @@ export function Columns({
         const height = peak > 0 ? Math.max(2, Math.round((point.value / peak) * 110)) : 2;
         return (
           <div key={point.label} className="flex min-w-10 flex-1 flex-col items-center gap-1.5">
-            <span className="text-caption font-medium text-gray-600">
+            <span className="text-caption font-medium text-body">
               {point.value > 0
                 ? money
                   ? formatPrice(String(point.value))
