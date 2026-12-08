@@ -2,7 +2,9 @@ import type { MetadataRoute } from "next";
 
 import { fetchClassesPublic } from "@/lib/api/academy";
 import { fetchPosts } from "@/lib/api/blog";
+import { fetchShowcaseList } from "@/lib/api/showcase";
 import { fetchCategoriesPublic, fetchProductsPublic } from "@/lib/api/catalogue";
+import { serviceHrefs } from "@/lib/showcase";
 import { SITE_URL } from "@/lib/site";
 
 /**
@@ -28,13 +30,6 @@ const STATIC_PATHS = [
   "/blog",
   "/become-wholesaler",
   "/become-distributor",
-  "/services/crop-vegetable-production",
-  "/services/fish-farming",
-  "/services/groundnut-oil-production",
-  "/services/livestock",
-  "/services/palm-oil-production",
-  "/services/paper-crate-manufacturing",
-  "/services/poultry",
   "/projects/palm-oil-refinery",
   "/projects/slaughter-house",
   "/projects/soap-tissue-factory",
@@ -70,15 +65,18 @@ async function productEntries(): Promise<MetadataRoute.Sitemap> {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [categories, products, classes, blog] = await Promise.all([
+  const [categories, products, classes, blog, showcase] = await Promise.all([
     settle(fetchCategoriesPublic(), []),
     productEntries(),
     settle(fetchClassesPublic(), []),
     settle(fetchPosts(), { posts: [], live: false }),
+    settle(fetchShowcaseList(), []),
   ]);
 
   return [
     ...STATIC_PATHS.map((path) => ({ url: `${SITE_URL}${path}` })),
+    // Services (SP-3): the built-in pages plus every published service record.
+    ...serviceHrefs(showcase).map((href) => ({ url: `${SITE_URL}${href}` })),
     ...categories.map((category) => ({ url: `${SITE_URL}/shop/${category.slug}` })),
     ...products,
     ...classes.map((cls) => ({ url: `${SITE_URL}/academy/classes/${cls.slug}` })),

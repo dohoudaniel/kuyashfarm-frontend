@@ -121,14 +121,26 @@ const CONFIG: StoreConfig = {
   farm_facts: { farm_size_hectares: null, area_in_use_hectares: null, team_size: null, screen_houses: null },
 };
 
+/**
+ * A service page as the one template draws it (Phase 7 step 4, SP-4): the
+ * route is a Server Component that fetches, so the test draws its template.
+ */
+async function servicePage(slug: string): Promise<{ default: ComponentType }> {
+  const { ServiceTemplate } = await import("@/components/showcase/service/ServiceTemplate");
+  const { serviceView } = await import("@/components/showcase/service/view");
+  const { builtInService } = await import("@/lib/data/services-builtin");
+  const view = serviceView(slug, null, builtInService(slug), null);
+  return { default: () => <ServiceTemplate view={view} products={[]} /> };
+}
+
 const PAGES: [string, () => Promise<{ default: ComponentType }>][] = [
   ["slaughter house", () => import("@/app/projects/slaughter-house/page")],
   ["water factory", () => import("@/app/projects/water-factory/page")],
   ["soap and tissue factory", () => import("@/app/projects/soap-tissue-factory/page")],
   ["palm oil refinery", () => import("@/app/projects/palm-oil-refinery/page")],
-  ["fish farming", () => import("@/app/services/fish-farming/page")],
-  ["livestock", () => import("@/app/services/livestock/page")],
-  ["poultry", () => import("@/app/services/poultry/page")],
+  ["fish farming", () => servicePage("fish-farming")],
+  ["livestock", () => servicePage("livestock")],
+  ["poultry", () => servicePage("poultry")],
 ];
 
 function renderWith(Page: ComponentType, config: StoreConfig | null) {

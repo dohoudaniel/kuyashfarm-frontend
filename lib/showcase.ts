@@ -3,10 +3,10 @@
  *
  * The owner's rule (7 December 2026): a published record replaces the parts
  * of a page that fit its shapes (the hero's title, summary and image, and
- * whichever of stats, steps, items and FAQs the page has). Everything else on
- * the page (galleries, contact cards, tables, the palm-oil wheel, icon strips)
- * stays built-in. A block the record leaves empty keeps the built-in section,
- * so staff can fill a page in one section at a time.
+ * whichever of stats, steps, items and FAQs the page has). A block the record
+ * leaves empty keeps the built-in section, so staff can fill a page in one
+ * section at a time. Service pages are one template since Phase 7 step 4
+ * (`components/showcase/service/`), which shows only a record's stats.
  *
  * Lists (the header's "Our Work" menu, the footer, the home page) are the
  * built-in lists with published records merged in (owner, 7 December 2026,
@@ -129,6 +129,14 @@ export function navLinks(records: ShowcaseSummary[]) {
 /** The footer's services column: every service, records merged in. */
 export function footerServiceLinks(records: ShowcaseSummary[]): ShowcaseLink[] {
   return linksFor(records, "SERVICE", BUILT_IN_SERVICES, { navOnly: false });
+}
+
+/**
+ * Every service page's address (SP-3, the sitemap): the built-in pages plus
+ * each published service record, a new slug included, once each.
+ */
+export function serviceHrefs(records: ShowcaseSummary[]): string[] {
+  return footerServiceLinks(records).map((link) => link.href);
 }
 
 /**
