@@ -43,6 +43,10 @@ export const CUSTOMER_ROUTES = [
   "/orders/{order}/receipt",
   "/academy/dashboard",
   "/checkout",
+  // Signed out these two show a sign-in prompt; signed in, the application
+  // form, which the signed-out sweep never reached.
+  "/become-distributor",
+  "/become-wholesaler",
 ];
 
 /** Signed in as the e2e administrator. */
