@@ -22,8 +22,8 @@
  *    before somebody types one.
  */
 
-import { useCallback, useEffect, useState } from "react";
-import { Loader2, Plus, Trash2 } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Plus, Trash2 } from "lucide-react";
 
 import { ApiError } from "@/lib/api/client";
 import {
@@ -41,6 +41,9 @@ import {
 } from "@/lib/api/admin";
 import { listStates, type State } from "@/lib/api/applications";
 import { DataScreen } from "@/components/admin/DataScreen";
+import { FormSection } from "@/components/admin/FormSection";
+import { Button, buttonClasses } from "@/components/ui/Button";
+import { Field, Input } from "@/components/ui/Field";
 import { FormField } from "@/components/ui/FormField";
 import { FormSelect } from "@/components/ui/FormSelect";
 import { formatPrice } from "@/lib/utils";
@@ -50,6 +53,74 @@ import { useAuth } from "@/lib/context/AuthContext";
 function wholeOrNull(text: string): number | null {
   const trimmed = text.trim();
   return trimmed === "" ? null : Number(trimmed);
+}
+
+/** A white panel with a heading and one line of help. */
+function Section({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="rounded-card bg-white p-6 shadow-card">
+      <h2 className="mb-1 text-lead font-semibold text-ink">
+        {title}
+      </h2>
+      <p className="mb-4 text-small text-body">{description}</p>
+      {children}
+    </section>
+  );
+}
+
+/**
+ * The date a current tax rate ends, asked for in place (it used to be the
+ * browser's prompt). Cancel or Escape closes it and sends nothing.
+ */
+function EndRateForm({
+  rule,
+  busy,
+  onEnd,
+  onClose,
+}: {
+  rule: TaxRule;
+  busy: boolean;
+  onEnd: (date: string) => void;
+  onClose: () => void;
+}) {
+  const [date, setDate] = useState("");
+
+  return (
+    <form
+      aria-label={`End ${rule.name}`}
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (!date) return;
+        onEnd(date);
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          onClose();
+        }
+      }}
+      className="mt-2 flex w-full flex-wrap items-end gap-3 rounded-card border border-border bg-canvas p-4"
+    >
+      <Field label="End date" id={`tax-end-${rule.id}`}>
+        {/* Focus moves into the field when the form opens. */}
+        <Input type="date" value={date} onChange={(event) => setDate(event.target.value)} autoFocus />
+      </Field>
+      <Button type="submit" size="sm" disabled={busy}>
+        End rate
+      </Button>
+      <Button variant="secondary" size="sm" onClick={onClose}>
+        Cancel
+      </Button>
+    </form>
+  );
 }
 
 export default function SettingsClient() {
@@ -66,6 +137,14 @@ export default function SettingsClient() {
 
   const [newRule, setNewRule] = useState({ name: "", state: "", flat_rate: "" });
   const [newTax, setNewTax] = useState({ name: "", rate: "", effective_from: "" });
+  /** The tax rate whose end-date form is open, and the buttons that open them. */
+  const [ending, setEnding] = useState<string | null>(null);
+  const endButtons = useRef<Record<string, HTMLButtonElement | null>>({});
+
+  function closeEnding(id: string) {
+    setEnding(null);
+    endButtons.current[id]?.focus();
+  }
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -123,7 +202,7 @@ export default function SettingsClient() {
         error=""
         message=""
       >
-        <p className="rounded-2xl bg-white p-6 text-sm text-gray-600 shadow-sm">
+        <p className="rounded-card bg-white p-6 text-small text-body shadow-card">
           Only an administrator can change these settings.
         </p>
       </DataScreen>
@@ -140,12 +219,10 @@ export default function SettingsClient() {
     >
       <div className="space-y-6">
         {settings && (
-          <section className="rounded-2xl bg-white p-6 shadow-sm">
-            <h2 className="mb-1 font-semibold text-gray-900">The shop</h2>
-            <p className="mb-4 text-sm text-gray-600">
-              The free-delivery threshold is read by checkout, the quote endpoint and the support
-              chat. They once quoted different figures because each had its own copy.
-            </p>
+          <Section
+            title="The shop"
+            description="The free-delivery threshold is read by checkout, the quote endpoint and the support chat. They once quoted different figures because each had its own copy."
+          >
 
             <div className="grid gap-4 sm:grid-cols-2">
               <FormField
@@ -231,12 +308,11 @@ export default function SettingsClient() {
 
             {/* Farm facts (HN-1): every page reads these, and a fact left
                 empty is shown nowhere, so a blank box saves as "not set". */}
-            <fieldset className="mt-6">
-              <legend className="mb-1 font-semibold text-gray-900">Farm facts</legend>
-              <p className="mb-4 text-sm text-gray-600">
-                Shown on the home page, About, the sign-in page and the academy. Leave a box empty
-                and that number is not shown anywhere.
-              </p>
+            <FormSection
+              title="Farm facts"
+              description="Shown on the home page, About, the sign-in page and the academy. Leave a box empty and that number is not shown anywhere."
+              className="mt-6 border border-border p-4 shadow-none"
+            >
               <div className="grid gap-4 sm:grid-cols-2">
                 <FormField
                   label="Farm size (hectares)"
@@ -263,13 +339,13 @@ export default function SettingsClient() {
                   onChange={(e) => field("screen_houses", wholeOrNull(e.target.value))}
                 />
               </div>
-            </fieldset>
+            </FormSection>
 
-            <p className="mt-2 text-xs text-gray-500">
+            <p className="mt-2 text-caption text-body">
               Too short and a customer loses their cart while finding their card. Too long and
               abandoned checkouts hold stock nobody else can buy.
             </p>
-            <p className="mt-2 text-xs text-gray-500">
+            <p className="mt-2 text-caption text-body">
               The registration number is shown in the footer and the terms; left empty, nothing is
               shown. The reconciliation report compares each day&rsquo;s Paystack payments with the
               shop&rsquo;s records and is emailed to that address every morning, even when nothing
@@ -277,17 +353,19 @@ export default function SettingsClient() {
             </p>
 
             <div className="mt-4 flex flex-wrap gap-4">
-              <label className="flex items-center gap-2 text-sm text-gray-700">
+              <label className="flex min-h-11 items-center gap-2 text-small text-ink">
                 <input
                   type="checkbox"
+                  className="h-5 w-5 accent-action"
                   checked={settings.cod_enabled}
                   onChange={(e) => field("cod_enabled", e.target.checked)}
                 />
                 Offer cash on delivery
               </label>
-              <label className="flex items-center gap-2 text-sm text-gray-700">
+              <label className="flex min-h-11 items-center gap-2 text-small text-ink">
                 <input
                   type="checkbox"
+                  className="h-5 w-5 accent-action"
                   checked={settings.guest_checkout_enabled}
                   onChange={(e) => field("guest_checkout_enabled", e.target.checked)}
                 />
@@ -302,7 +380,7 @@ export default function SettingsClient() {
               <div
                 role="note"
                 aria-label="Cash on delivery"
-                className="mt-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+                className="mt-3 rounded-input bg-tone-warning-bg px-4 py-3 text-small text-tone-warning"
               >
                 <strong>Cash collection is not built yet.</strong> A delivered cash order is never
                 marked paid, so its stock stays reserved and cannot be sold again. Leave this off
@@ -310,9 +388,10 @@ export default function SettingsClient() {
               </div>
             )}
 
-            <button
-              type="button"
-              disabled={busy}
+            <Button
+              size="sm"
+              className="mt-4"
+              loading={busy}
               onClick={() =>
                 void run(
                   () =>
@@ -338,42 +417,38 @@ export default function SettingsClient() {
                   "Saved. This is live everywhere now.",
                 )
               }
-              className="mt-4 flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-secondary disabled:opacity-60"
             >
-              {busy && <Loader2 className="h-4 w-4 animate-spin" />}
               Save settings
-            </button>
-          </section>
+            </Button>
+          </Section>
         )}
 
-        <section className="rounded-2xl bg-white p-6 shadow-sm">
-          <h2 className="mb-1 font-semibold text-gray-900">Delivery fees</h2>
-          <p className="mb-4 text-sm text-gray-600">
-            A rule with no state is the nationwide fallback. A rule naming a state only applies if
-            that state matches exactly — which is why it is chosen from a list rather than typed.
-          </p>
-
-          <ul className="mb-4 divide-y divide-gray-100">
+        <Section
+          title="Delivery fees"
+          description="A rule with no state is the nationwide fallback. A rule naming a state only applies if that state matches exactly — which is why it is chosen from a list rather than typed."
+        >
+          <ul className="mb-4 divide-y divide-border">
             {rules.map((rule) => (
-              <li key={rule.id} className="flex items-center justify-between gap-3 py-2 text-sm">
+              <li key={rule.id} className="flex items-center justify-between gap-3 py-2 text-small">
                 <span>
-                  <strong>{rule.name}</strong>{" "}
-                  <span className="text-gray-500">
+                  <strong className="font-semibold text-ink">{rule.name}</strong>{" "}
+                  <span className="text-body">
                     {rule.state || "nationwide"} · {formatPrice(rule.flat_rate)}
                   </span>
                 </span>
-                <button
-                  type="button"
+                <Button
+                  variant="quiet"
+                  size="sm"
+                  className="px-3 text-tone-danger"
                   aria-label={`Delete ${rule.name}`}
                   onClick={() => void run(() => deleteShippingRule(rule.id), "Rule removed.")}
-                  className="text-gray-500 hover:text-red-600"
                 >
-                  <Trash2 className="h-4 w-4" />
-                </button>
+                  <Trash2 className="h-4 w-4" aria-hidden />
+                </Button>
               </li>
             ))}
             {rules.length === 0 && (
-              <li className="py-2 text-sm text-gray-500">
+              <li className="py-2 text-small text-body">
                 No rules yet — every order uses the nationwide default.
               </li>
             )}
@@ -413,8 +488,8 @@ export default function SettingsClient() {
               onChange={(e) => setNewRule({ ...newRule, flat_rate: e.target.value })}
               placeholder="e.g. 2000.00"
             />
-            <button
-              type="button"
+            <Button
+              size="sm"
               disabled={busy || !newRule.name || !newRule.flat_rate}
               onClick={() =>
                 void run(async () => {
@@ -422,27 +497,22 @@ export default function SettingsClient() {
                   setNewRule({ name: "", state: "", flat_rate: "" });
                 }, "Rule added.")
               }
-              className="flex items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-secondary disabled:opacity-50"
             >
-              <Plus className="h-4 w-4" /> Add rule
-            </button>
+              <Plus className="h-4 w-4" aria-hidden /> Add rule
+            </Button>
           </div>
-        </section>
+        </Section>
 
-        <section className="rounded-2xl bg-white p-6 shadow-sm">
-          <h2 className="mb-1 font-semibold text-gray-900">Tax</h2>
-          <p className="mb-4 text-sm text-gray-600">
-            Rates are dated, because an order placed last year was taxed at last year&apos;s rate
-            and its total has to keep reconciling. To retire a rate, give it an end date — deleting
-            it leaves historic orders with a figure nothing explains.
-          </p>
-
-          <ul className="mb-4 divide-y divide-gray-100">
+        <Section
+          title="Tax"
+          description="Rates are dated, because an order placed last year was taxed at last year’s rate and its total has to keep reconciling. To retire a rate, give it an end date — deleting it leaves historic orders with a figure nothing explains."
+        >
+          <ul className="mb-4 divide-y divide-border">
             {taxRules.map((rule) => (
-              <li key={rule.id} className="flex items-center justify-between gap-3 py-2 text-sm">
+              <li key={rule.id} className="flex flex-wrap items-center justify-between gap-3 py-2 text-small">
                 <span>
-                  <strong>{rule.name}</strong>{" "}
-                  <span className="text-gray-500">
+                  <strong className="font-semibold text-ink">{rule.name}</strong>{" "}
+                  <span className="text-body">
                     {/* Stored as a fraction; shown as the percentage people
                         talk in, so nobody enters 7.5 meaning 750%. */}
                     {(Number(rule.rate) * 100).toFixed(2)}% · from{" "}
@@ -455,23 +525,34 @@ export default function SettingsClient() {
                 {!rule.effective_to && (
                   <button
                     type="button"
-                    onClick={() => {
-                      const ends = prompt("End this rate on which date? (yyyy-mm-dd)");
-                      if (!ends) return;
+                    ref={(node) => {
+                      endButtons.current[rule.id] = node;
+                    }}
+                    aria-expanded={ending === rule.id}
+                    onClick={() => setEnding((open) => (open === rule.id ? null : rule.id))}
+                    className={buttonClasses({ variant: "secondary", size: "sm" })}
+                  >
+                    End it
+                  </button>
+                )}
+                {ending === rule.id && (
+                  <EndRateForm
+                    rule={rule}
+                    busy={busy}
+                    onClose={() => closeEnding(rule.id)}
+                    onEnd={(ends) => {
+                      setEnding(null);
                       void run(
                         () => updateTaxRule(rule.id, { effective_to: ends }),
                         "Rate end-dated. Historic orders keep the figure they were taxed at.",
                       );
                     }}
-                    className="rounded-lg border border-gray-300 px-3 py-1 text-xs hover:bg-gray-50"
-                  >
-                    End it
-                  </button>
+                  />
                 )}
               </li>
             ))}
             {taxRules.length === 0 && (
-              <li className="py-2 text-sm text-gray-500">No tax rate configured.</li>
+              <li className="py-2 text-small text-body">No tax rate configured.</li>
             )}
           </ul>
 
@@ -498,8 +579,8 @@ export default function SettingsClient() {
               onChange={(e) => setNewTax({ ...newTax, effective_from: e.target.value })}
               placeholder="YYYY-MM-DD, e.g. 2026-01-01"
             />
-            <button
-              type="button"
+            <Button
+              size="sm"
               disabled={busy || !newTax.name || !newTax.rate || !newTax.effective_from}
               onClick={() =>
                 void run(async () => {
@@ -514,12 +595,11 @@ export default function SettingsClient() {
                   setNewTax({ name: "", rate: "", effective_from: "" });
                 }, "Tax rate added.")
               }
-              className="flex items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-secondary disabled:opacity-50"
             >
-              <Plus className="h-4 w-4" /> Add rate
-            </button>
+              <Plus className="h-4 w-4" aria-hidden /> Add rate
+            </Button>
           </div>
-        </section>
+        </Section>
       </div>
     </DataScreen>
   );
