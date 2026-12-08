@@ -656,7 +656,7 @@ export function ApplicationForm({ applicationType, title, intro }: Props) {
               value={form.trade_references}
               onChange={change}
               rows={3}
-              placeholder="e.g. Adaeze Okonkwo, Green Basket Foods, 08039876543 — buys from us weekly."
+              placeholder="e.g. Adaeze Okonkwo, Green Harvest Foods, 08039876543 — buys from us weekly."
               className={`${fieldClass("trade_references")} resize-none`}
             />
             <FieldErrors name="trade_references" />

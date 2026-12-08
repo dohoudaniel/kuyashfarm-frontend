@@ -88,14 +88,14 @@ export function BuyAgainButton({ items, label = "Buy these again" }: { items: Li
       </motion.button>
 
       {done && failed.length > 0 && (
-        <p role="alert" className="mt-3 text-sm text-amber-700">
+        <p role="alert" className="mt-3 text-small text-tone-warning">
           Added what we could. Not available right now:{" "}
-          <strong>{failed.join(", ")}</strong>. Everything else is in your basket.
+          <strong>{failed.join(", ")}</strong>. Everything else is in your cart.
         </p>
       )}
       {done && failed.length === 0 && (
         <p aria-live="polite" className="sr-only">
-          All items added to your basket.
+          All items added to your cart.
         </p>
       )}
     </div>

@@ -2,7 +2,7 @@
  * A product in a grid (DS-5).
  *
  * Photo (or a placeholder that says there is none), name linking to the
- * product page, stock, price per unit, and a slot for the add-to-basket
+ * product page, stock, price per unit, and a slot for the add-to-cart
  * control. The name's link stretches over the whole card; the action sits
  * above it so it stays separately clickable.
  */
@@ -29,7 +29,7 @@ export interface ProductCardProps {
   href?: string;
   /** An earlier price to show struck through. */
   was?: string;
-  /** The add-to-basket control. */
+  /** The add-to-cart control. */
   action?: ReactNode;
   headingLevel?: "h2" | "h3" | "h4";
   className?: string;

@@ -47,8 +47,8 @@ describe("nothing listed that the site does not store", () => {
   // omitting storage that does.
   it("does not claim a stored copy of the basket", () => {
     render(<CookiesPage />);
-    expect(screen.queryByText(/a copy of your basket/i)).not.toBeInTheDocument();
-    expect(screen.getByText(/a basket identifier/i)).toBeInTheDocument();
+    expect(screen.queryByText(/a copy of your (basket|cart)/i)).not.toBeInTheDocument();
+    expect(screen.getByText(/a cart identifier/i)).toBeInTheDocument();
   });
 
   it("the basket store really is not persisted", async () => {

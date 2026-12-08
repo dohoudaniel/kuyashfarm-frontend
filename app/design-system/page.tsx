@@ -422,7 +422,7 @@ export default function DesignSystemPage() {
             </OnSurfaces>
           </Specimen>
 
-          <Specimen name="ProductCard" note="Photo or a named placeholder, name, stock, price and an add-to-basket slot. Specimen data.">
+          <Specimen name="ProductCard" note="Photo or a named placeholder, name, stock, price and an add-to-cart slot. Specimen data.">
             <OnSurfaces columns={4}>
               {({ name }) => (
                 <ProductCard
@@ -434,7 +434,7 @@ export default function DesignSystemPage() {
                   href="#"
                   was={name === "Cream" ? "5000.00" : undefined}
                   action={
-                    <Button size="sm" aria-label={`Add ${SPECIMEN.name} to basket`}>
+                    <Button size="sm" aria-label={`Add ${SPECIMEN.name} to cart`}>
                       Add
                     </Button>
                   }
@@ -455,7 +455,7 @@ export default function DesignSystemPage() {
             </OnSurfaces>
           </Specimen>
 
-          <Specimen name="StockBadge" note="In stock is success, low is warning, out of stock is danger.">
+          <Specimen name="StockBadge" note="In stock is success, low is warning, sold out is danger.">
             <OnSurfaces>
               {() => (
                 <div className="flex flex-wrap gap-2">

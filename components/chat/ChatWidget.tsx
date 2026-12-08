@@ -277,8 +277,8 @@ export function ChatWidget() {
  * Quick action buttons for common queries
  */
 const quickActions = [
-  { id: 1, label: "Order Status", text: "What's my order status?" },
-  { id: 2, label: "Product Info", text: "Tell me about your products" },
+  { id: 1, label: "Order status", text: "What's my order status?" },
+  { id: 2, label: "Product info", text: "Tell me about your products" },
   { id: 3, label: "Wholesale", text: "How do I apply for wholesale?" },
   { id: 4, label: "Shipping", text: "What are your shipping options?" },
 ];

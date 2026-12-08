@@ -22,7 +22,7 @@ interface Props {
 export const STOCK_TONES: Record<StockStatus, { label: string; tone: Tone }> = {
   IN_STOCK: { label: "In stock", tone: "success" },
   LOW_STOCK: { label: "Low stock", tone: "warning" },
-  OUT_OF_STOCK: { label: "Out of stock", tone: "danger" },
+  OUT_OF_STOCK: { label: "Sold out", tone: "danger" },
 };
 
 export function StockBadge({ status, available, showQuantity = true, className }: Props) {

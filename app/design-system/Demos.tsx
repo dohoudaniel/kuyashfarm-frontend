@@ -76,7 +76,7 @@ export function ToastDemo() {
                 tone,
                 title: `A ${tone} toast`,
                 message: "It goes by itself after five seconds.",
-                action: tone === "success" ? { label: "View basket", href: "/cart" } : undefined,
+                action: tone === "success" ? { label: "View cart", href: "/cart" } : undefined,
               })
             }
           >
@@ -89,9 +89,9 @@ export function ToastDemo() {
           <Toast
             key={tone}
             tone={tone}
-            title={tone === "success" ? "Added to basket" : `A ${tone} toast`}
+            title={tone === "success" ? "Added to cart" : `A ${tone} toast`}
             message="Specimen; this one stays."
-            action={tone === "success" ? { label: "View basket", href: "/cart" } : undefined}
+            action={tone === "success" ? { label: "View cart", href: "/cart" } : undefined}
             duration={0}
             onDismiss={() => {}}
           />

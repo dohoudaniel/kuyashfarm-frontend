@@ -10,7 +10,7 @@
  *   `kuyash-notification` window event NotificationToast listened for, so
  *   either way of raising one works.
  * - `Toast` dismisses itself after `duration` (5 s by default), waits while
- *   the pointer or focus is on it, and can carry one action ("View basket").
+ *   the pointer or focus is on it, and can carry one action ("View cart").
  */
 
 import Link from "next/link";
