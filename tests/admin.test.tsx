@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { ApiError } from "@/lib/api/client";
@@ -454,6 +454,43 @@ describe("the blog's three states come from one date", () => {
       "/blog/visible",
     );
     expect(screen.queryByRole("link", { name: /view draft one on the site/i })).toBeNull();
+  });
+
+  it("deletes a post only after confirming in a dialog; Cancel deletes nothing (BO-4)", async () => {
+    admin.deletePost.mockResolvedValue(undefined);
+    admin.listStaffPosts.mockResolvedValue({
+      count: 1,
+      results: [{ ...base, title: "Live one", published_at: new Date(Date.now() - 864e5).toISOString() }],
+    });
+    render(<BlogAdminClient />);
+    const button = await screen.findByRole("button", { name: "Delete Live one" });
+
+    await userEvent.click(button);
+    let dialog = screen.getByRole("dialog", { name: "Delete post" });
+    // A published post's warning says what breaks, as the old confirm() did.
+    expect(dialog).toHaveTextContent(
+      "Delete “Live one”? It is published, so any link to it will stop working. " +
+        "Turning it back into a draft hides it without breaking those links.",
+    );
+    await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(admin.deletePost).not.toHaveBeenCalled();
+
+    await userEvent.click(button);
+    dialog = screen.getByRole("dialog", { name: "Delete post" });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Delete post" }));
+    await waitFor(() => expect(admin.deletePost).toHaveBeenCalledWith("a-post"));
+  });
+
+  it("asks more briefly before deleting a draft", async () => {
+    admin.listStaffPosts.mockResolvedValue({
+      count: 1,
+      results: [{ ...base, title: "Draft one", published_at: null }],
+    });
+    render(<BlogAdminClient />);
+
+    await userEvent.click(await screen.findByRole("button", { name: "Delete Draft one" }));
+    expect(screen.getByRole("dialog", { name: "Delete post" })).toHaveTextContent("Delete the draft “Draft one”?");
   });
 
   it("reads the paginated envelope rather than a bare array", async () => {
