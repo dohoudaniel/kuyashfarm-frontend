@@ -172,7 +172,7 @@ function GridState({ initialProducts, categorySlug, categoryName, initialQuery }
                   className="h-full"
                   action={
                     product.available_stock > 0 ? (
-                      <AddToCartButton slug={product.slug} name={product.name} />
+                      <AddToCartButton slug={product.slug} />
                     ) : (
                       <NotifyMeButton slug={product.slug} name={product.name} />
                     )

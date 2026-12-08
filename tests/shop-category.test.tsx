@@ -162,11 +162,11 @@ describe("category grid controls", () => {
   it("adds an in-stock item to the cart and offers 'Notify me' on a sold-out one", async () => {
     grid();
     const mangoes = screen.getByRole("heading", { name: "Mangoes" }).closest("article")!;
-    fireEvent.click(within(mangoes).getByRole("button", { name: /add mangoes to cart/i }));
+    fireEvent.click(within(mangoes).getByRole("button", { name: "Add" }));
     expect(add).toHaveBeenCalledWith("mangoes", 1);
 
     const bananas = screen.getByRole("heading", { name: "Bananas" }).closest("article")!;
-    expect(within(bananas).queryByRole("button", { name: /add .* to cart/i })).toBeNull();
+    expect(within(bananas).queryByRole("button", { name: "Add" })).toBeNull();
     // Signed out: the restock alert needs an account, so it asks for one.
     expect(within(bananas).getByRole("link", { name: /notify me/i }).getAttribute("href")).toMatch(/^\/login\?next=/);
   });
