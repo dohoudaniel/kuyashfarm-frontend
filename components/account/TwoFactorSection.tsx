@@ -140,19 +140,19 @@ export function TwoFactorSection({
     <section className="rounded-2xl bg-white p-6 shadow-sm">
       <div className="mb-4 flex items-start gap-3">
         {status?.enabled ? (
-          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-green-600" />
+          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-tone-success" />
         ) : (
-          <ShieldOff className="mt-0.5 h-5 w-5 shrink-0 text-gray-500" />
+          <ShieldOff className="mt-0.5 h-5 w-5 shrink-0 text-body" />
         )}
         <div>
-          <h2 className="font-semibold text-gray-900">Two-factor authentication</h2>
-          <p className="mt-1 text-sm text-gray-600">
+          <h2 className="font-semibold text-ink">Two-factor authentication</h2>
+          <p className="mt-1 text-small text-body">
             {status?.enabled
               ? "On. You will be asked for a code from your app each time you sign in."
               : "A code from an app on your phone, as well as your password."}
           </p>
           {status?.recommended && !status.enabled && (
-            <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
+            <p className="mt-2 rounded-input bg-tone-warning-bg px-3 py-2 text-caption text-tone-warning">
               Strongly recommended for back-office accounts.
             </p>
           )}
@@ -162,7 +162,7 @@ export function TwoFactorSection({
       {error && (
         <div
           role="alert"
-          className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+          className="mb-4 rounded-input border border-tone-danger bg-tone-danger-bg px-4 py-3 text-small text-tone-danger"
         >
           {error}
         </div>
@@ -171,17 +171,17 @@ export function TwoFactorSection({
       {/* Shown once, immediately after generation. Stored hashed, so there is
           no way to show them again — which the copy has to say plainly. */}
       {codes && (
-        <div className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-4">
+        <div className="mb-4 rounded-input border border-tone-warning bg-tone-warning-bg p-4">
           <div className="mb-2 flex items-start gap-2">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-            <p className="text-sm font-semibold text-amber-900">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-tone-warning" />
+            <p className="text-small font-semibold text-tone-warning">
               Save these now. They are not shown again.
             </p>
           </div>
-          <p className="mb-3 text-xs text-amber-800">
+          <p className="mb-3 text-caption text-tone-warning">
             Each works once, in place of a code from your app, if you lose your phone.
           </p>
-          <ul className="mb-3 grid grid-cols-2 gap-1 font-code text-sm text-amber-900">
+          <ul className="mb-3 grid grid-cols-2 gap-1 font-code text-small text-tone-warning">
             {codes.map((recovery) => (
               <li key={recovery}>{recovery}</li>
             ))}
@@ -193,7 +193,7 @@ export function TwoFactorSection({
               setCopied(true);
               setTimeout(() => setCopied(false), 2000);
             }}
-            className="flex items-center gap-1.5 rounded-full bg-amber-900 px-3 py-1.5 text-xs font-semibold text-white"
+            className="flex items-center gap-1.5 rounded-full bg-tone-warning px-3 py-1.5 text-caption font-semibold text-white"
           >
             {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
             {copied ? "Copied" : "Copy all"}
@@ -203,7 +203,7 @@ export function TwoFactorSection({
 
       {enrolment ? (
         <div className="space-y-4">
-          <p className="text-sm text-gray-700">
+          <p className="text-small text-body">
             Scan this with Google Authenticator, 1Password, Authy or similar.
           </p>
           {/* A data URI, so nothing is fetched from a third party to render a
@@ -214,17 +214,17 @@ export function TwoFactorSection({
             width={180}
             height={180}
             unoptimized
-            className="rounded-lg border border-gray-200 bg-white p-2"
+            className="rounded-input border border-border bg-white p-2"
           />
-          <details className="text-sm">
-            <summary className="cursor-pointer text-gray-600">Can&apos;t scan it?</summary>
-            <p className="mt-2 break-all rounded-lg bg-gray-50 p-3 font-code text-xs">
+          <details className="text-small">
+            <summary className="cursor-pointer text-body">Can&apos;t scan it?</summary>
+            <p className="mt-2 break-all rounded-input bg-cream p-3 font-code text-caption">
               {enrolment.secret}
             </p>
           </details>
 
           <form onSubmit={confirm} className="space-y-3">
-            <label htmlFor="totp" className="block text-sm font-medium text-gray-700">
+            <label htmlFor="totp" className="block text-small font-medium text-body">
               Enter the six-digit code from your app
             </label>
             <input
@@ -235,13 +235,13 @@ export function TwoFactorSection({
               inputMode="numeric"
               autoComplete="one-time-code"
               placeholder="123456"
-              className="w-full max-w-[12rem] rounded-lg border border-control px-4 py-2.5 text-center tracking-[0.3em] focus:border-transparent focus:ring-2 focus:ring-green-500"
+              className="w-full max-w-[12rem] rounded-input border border-control px-4 py-2.5 text-center tracking-[0.3em] focus:border-transparent focus:ring-2 focus:ring-action"
             />
             <div className="flex gap-2">
               <button
                 type="submit"
                 disabled={busy}
-                className="flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-secondary disabled:opacity-60"
+                className="flex items-center gap-2 rounded-full bg-action min-h-11 px-5 py-2.5 text-small font-semibold text-white hover:bg-action-hover disabled:opacity-60"
               >
                 {busy && <Loader2 className="h-4 w-4 animate-spin" />}
                 Turn on
@@ -249,7 +249,7 @@ export function TwoFactorSection({
               <button
                 type="button"
                 onClick={() => setEnrolment(null)}
-                className="rounded-full px-5 py-2.5 text-sm font-medium text-gray-600 hover:text-gray-900"
+                className="rounded-full min-h-11 px-5 py-2.5 text-small font-medium text-body hover:text-ink"
               >
                 Cancel
               </button>
@@ -258,17 +258,17 @@ export function TwoFactorSection({
         </div>
       ) : status?.enabled ? (
         <div className="space-y-4">
-          <p className="text-sm text-gray-600">
+          <p className="text-small text-body">
             {status.recovery_codes_remaining} recovery code
             {status.recovery_codes_remaining === 1 ? "" : "s"} left.
             {status.recovery_codes_remaining <= 2 && (
-              <span className="font-semibold text-amber-700"> Consider issuing new ones.</span>
+              <span className="font-semibold text-tone-warning"> Consider issuing new ones.</span>
             )}
           </p>
 
           <form onSubmit={replaceCodes} className="flex flex-wrap items-end gap-2">
             <div>
-              <label htmlFor="pw-2fa" className="mb-1 block text-sm font-medium text-gray-700">
+              <label htmlFor="pw-2fa" className="mb-1 block text-small font-medium text-body">
                 Confirm your password
               </label>
               <div className="relative">
@@ -279,7 +279,7 @@ export function TwoFactorSection({
                   onChange={(event) => setPassword(event.target.value)}
                   required
                   autoComplete="current-password"
-                  className="w-full rounded-lg border border-control py-2.5 pl-4 pr-11 focus:border-transparent focus:ring-2 focus:ring-green-500"
+                  className="w-full rounded-input border border-control py-2.5 pl-4 pr-11 focus:border-transparent focus:ring-2 focus:ring-action"
                 />
                 <PasswordToggle
                   visible={pwVisible}
@@ -290,7 +290,7 @@ export function TwoFactorSection({
             <button
               type="submit"
               disabled={busy}
-              className="rounded-full border border-gray-300 px-5 py-2.5 text-sm font-semibold hover:bg-gray-50 disabled:opacity-60"
+              className="rounded-full border border-border min-h-11 px-5 py-2.5 text-small font-semibold hover:bg-brand-bg disabled:opacity-60"
             >
               New recovery codes
             </button>
@@ -300,7 +300,7 @@ export function TwoFactorSection({
               type="button"
               onClick={turnOff}
               disabled={busy || !password}
-              className="rounded-full px-5 py-2.5 text-sm font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
+              className="rounded-full min-h-11 px-5 py-2.5 text-small font-semibold text-tone-danger hover:bg-tone-danger-bg disabled:opacity-50"
             >
               Turn off
             </button>
@@ -311,7 +311,7 @@ export function TwoFactorSection({
           type="button"
           onClick={start}
           disabled={busy}
-          className="flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-secondary disabled:opacity-60"
+          className="flex items-center gap-2 rounded-full bg-action min-h-11 px-5 py-2.5 text-small font-semibold text-white hover:bg-action-hover disabled:opacity-60"
         >
           {busy && <Loader2 className="h-4 w-4 animate-spin" />}
           Set up two-factor authentication

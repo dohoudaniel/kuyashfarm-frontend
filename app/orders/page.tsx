@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 import OrdersClient from "./OrdersClient";
 
 export const metadata: Metadata = {
-  title: "My orders",
+  title: "Order history",
   robots: { index: false, follow: false },
 };
 

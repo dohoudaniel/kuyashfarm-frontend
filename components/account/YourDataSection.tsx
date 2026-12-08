@@ -87,7 +87,7 @@ export function YourDataSection() {
     <section className="overflow-hidden rounded-2xl border border-edge/60 bg-white shadow-sm" aria-labelledby="your-data-title">
       <div className="border-b border-edge/50 px-6 py-4">
         <h2 id="your-data-title" className="font-semibold text-ink">Your data</h2>
-        <p className="mt-0.5 text-sm text-gray-600">A copy of what we hold about you, or deleting your account.</p>
+        <p className="mt-0.5 text-small text-body">A copy of what we hold about you, or deleting your account.</p>
       </div>
 
       <div className="space-y-6 p-6">
@@ -96,28 +96,28 @@ export function YourDataSection() {
             type="button"
             onClick={() => void onExport()}
             disabled={exporting}
-            className="inline-flex items-center gap-2 rounded-lg border border-primary px-5 py-2.5 text-sm font-semibold text-primary hover:bg-primary/5 disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-input border border-action min-h-11 px-5 py-2.5 text-small font-semibold text-label hover:bg-brand-bg disabled:opacity-60"
           >
             {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
             Download my data
           </button>
-          <p className="mt-2 text-xs text-gray-500">
+          <p className="mt-2 text-caption text-body">
             A JSON file with your account, addresses, orders, applications, bookings and more.
           </p>
           {exportError && (
-            <p role="alert" className="mt-2 text-sm text-red-700">{exportError}</p>
+            <p role="alert" className="mt-2 text-small text-tone-danger">{exportError}</p>
           )}
         </div>
 
         <div className="border-t border-edge/50 pt-6">
-          <h3 className="text-sm font-semibold text-ink">Delete account</h3>
+          <h3 className="text-small font-semibold text-ink">Delete account</h3>
           {backOffice ? (
-            <p className="mt-1 text-sm text-gray-600">
+            <p className="mt-1 text-small text-body">
               This account has back-office access. Ask an administrator to remove it first.
             </p>
           ) : !confirming ? (
             <>
-              <p className="mt-1 text-sm text-gray-600">
+              <p className="mt-1 text-small text-body">
                 Your name, contact details, addresses, business details and saved items are
                 removed and you are signed out everywhere. Orders and applications are kept,
                 without your account, as our financial records.
@@ -125,7 +125,7 @@ export function YourDataSection() {
               <button
                 type="button"
                 onClick={() => setConfirming(true)}
-                className="mt-3 inline-flex items-center gap-2 rounded-lg border border-red-300 px-5 py-2.5 text-sm font-semibold text-red-700 hover:bg-red-50"
+                className="mt-3 inline-flex items-center gap-2 rounded-input border border-tone-danger min-h-11 px-5 py-2.5 text-small font-semibold text-tone-danger hover:bg-tone-danger-bg"
               >
                 <Trash2 className="h-4 w-4" /> Delete my account
               </button>
@@ -133,7 +133,7 @@ export function YourDataSection() {
           ) : (
             <form onSubmit={(event) => void onDelete(event)} className="mt-3 space-y-4">
               {deleteError && (
-                <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">
+                <p role="alert" className="rounded-input bg-tone-danger-bg px-4 py-3 text-small text-tone-danger">
                   {deleteError}
                 </p>
               )}
@@ -161,18 +161,18 @@ export function YourDataSection() {
               <button
                 type="button"
                 onClick={() => setWithEmail((value) => !value)}
-                className="text-xs font-medium text-primary hover:underline"
+                className="text-caption font-medium text-label hover:underline"
               >
                 {withEmail
                   ? "I have a password"
                   : "I sign in with Google and have no password"}
               </button>
-              <p className="text-sm text-gray-600">This cannot be undone.</p>
+              <p className="text-small text-body">This cannot be undone.</p>
               <div className="flex gap-3">
                 <button
                   type="submit"
                   disabled={deleting}
-                  className="rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60"
+                  className="rounded-input bg-tone-danger min-h-11 px-5 py-2.5 text-small font-semibold text-white hover:opacity-90 disabled:opacity-60"
                 >
                   {deleting ? "Deleting…" : "Delete my account permanently"}
                 </button>
@@ -182,7 +182,7 @@ export function YourDataSection() {
                     setConfirming(false);
                     setDeleteError("");
                   }}
-                  className="rounded-lg px-5 py-2.5 text-sm text-gray-600 hover:bg-gray-100"
+                  className="rounded-input min-h-11 px-5 py-2.5 text-small text-body hover:bg-brand-bg"
                 >
                   Cancel
                 </button>

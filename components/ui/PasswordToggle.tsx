@@ -56,7 +56,10 @@ export function PasswordToggle({
       // button they came for. It stays reachable by pointer and by screen
       // reader navigation.
       tabIndex={-1}
-      className={`absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 transition-colors duration-200 hover:text-gray-700 ${className}`}
+      // A 44 px square at the field's right edge (D-21): the icon was the
+      // whole target, 20 px, fiddly with a thumb. The fields reserve 44 px of
+      // right padding (`pr-11`) for it.
+      className={`absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-input text-body transition-colors duration-200 hover:text-ink ${className}`}
     >
       {visible ? (
         <EyeOff className="h-5 w-5" aria-hidden />
