@@ -14,8 +14,6 @@
  */
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
-import Link from "next/link";
 import { Heart, Loader2 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 
@@ -23,8 +21,8 @@ import { listWishlist, type WishlistItem } from "@/lib/api/wishlist";
 import { useWishlistStore } from "@/lib/store/useWishlistStore";
 import { useAuth } from "@/lib/context/AuthContext";
 import { SaveButton } from "@/components/shop/SaveButton";
-import { DURATION, EASE, lift } from "@/lib/motion";
-import { formatPrice } from "@/lib/utils";
+import { Button, EmptyState, ProductCard, SectionHeader } from "@/components/ui";
+import { DURATION, EASE } from "@/lib/motion";
 
 export function SavedClient() {
   const { isAuthenticated, isLoading: authLoading } = useAuth();
@@ -69,58 +67,59 @@ export function SavedClient() {
 
   if (authLoading || (isAuthenticated && items === null)) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-cream">
-        <Loader2 className="h-6 w-6 animate-spin text-gray-500" />
+      <main className="min-h-screen bg-cream pb-section pt-28">
+        <div className="mx-auto max-w-content px-4 sm:px-6 lg:px-8">
+          <SectionHeader as="h1" eyebrow="Your account" title="Saved for later" className="mb-8" />
+          <div role="status" className="flex justify-center py-16">
+            <Loader2 className="h-6 w-6 animate-spin text-body" aria-hidden />
+            <span className="sr-only">Loading your saved items</span>
+          </div>
+        </div>
       </main>
     );
   }
 
   if (!isAuthenticated) {
     return (
-      <main className="min-h-screen bg-cream pb-24 pt-28">
+      <main className="min-h-screen bg-cream pb-section pt-28">
         <div className="mx-auto max-w-md px-4 text-center">
-          <Heart className="mx-auto mb-4 h-12 w-12 text-gray-500" />
-          <h1 className="display-sm mb-3 font-serif font-bold text-ink">Sign in to see your saved items</h1>
-          <p className="mb-6 text-gray-600">
+          <span className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-pill bg-brand-bg text-label">
+            <Heart className="h-6 w-6" aria-hidden />
+          </span>
+          <h1 className="mb-3 font-serif text-h3 font-bold text-ink">Sign in to see your saved items</h1>
+          <p className="mb-6 text-base text-body">
             Saved products follow your account, so they are there on your phone as well as here.
           </p>
-          <Link
-            href="/login?next=/saved"
-            className="inline-flex min-h-11 items-center rounded-full bg-primary px-6 font-semibold text-white transition-colors hover:bg-secondary"
-          >
-            Sign in
-          </Link>
+          <Button href="/login?next=/saved">Sign in</Button>
         </div>
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen bg-cream pb-24 pt-28">
-      <div className="mx-auto max-w-7xl 2xl:max-w-[1536px] px-4 sm:px-6 lg:px-8">
-        <h1 className="display-md mb-2 font-serif font-bold text-ink">Saved for later</h1>
-        <p className="mb-8 text-gray-600">
-          {visible.length === 0
-            ? "Nothing saved yet."
-            : `${visible.length} ${visible.length === 1 ? "product" : "products"}.`}
-        </p>
+    <main className="min-h-screen bg-cream pb-section pt-28">
+      <div className="mx-auto max-w-content px-4 sm:px-6 lg:px-8">
+        <SectionHeader
+          as="h1"
+          eyebrow="Your account"
+          title="Saved for later"
+          lead={
+            visible.length === 0
+              ? "Nothing saved yet."
+              : `${visible.length} ${visible.length === 1 ? "product" : "products"}.`
+          }
+          className="mb-8"
+        />
 
         {visible.length === 0 ? (
           // Not a dead end: names the action that fills this page.
-          <div className="rounded-2xl bg-white p-10 text-center shadow-sm">
-            <Heart className="mx-auto mb-4 h-10 w-10 text-gray-500" />
-            <p className="mb-6 text-gray-600">
-              Tap the heart on any product to keep it here for next time.
-            </p>
-            <Link
-              href="/categories"
-              className="inline-flex min-h-11 items-center rounded-full bg-primary px-6 font-semibold text-white transition-colors hover:bg-secondary"
-            >
-              Browse the shop
-            </Link>
-          </div>
+          <EmptyState
+            icon={Heart}
+            title="Tap the heart on any product to keep it here for next time."
+            action={{ label: "Browse the shop", href: "/categories" }}
+          />
         ) : (
-          <ul className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-4">
+          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
             <AnimatePresence mode="popLayout">
               {visible.map((item) => (
                 <motion.li
@@ -130,37 +129,15 @@ export function SavedClient() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, scale: 0.94 }}
                   transition={{ duration: DURATION.base, ease: EASE.out }}
-                  className="group relative"
+                  className="relative"
                 >
+                  <ProductCard product={item.product} headingLevel="h2" className="h-full" />
+                  {/* Above the card's stretched link, so it stays its own target. */}
                   <SaveButton
                     slug={item.product.slug}
                     productName={item.product.name}
                     className="absolute right-2 top-2 z-10 shadow-sm"
                   />
-
-                  <motion.div whileHover={lift}>
-                    <Link
-                      href={`/shop/${item.product.category_slug}/${item.product.slug}`}
-                      className="block"
-                    >
-                      <div className="relative mb-3 aspect-4/3 overflow-hidden rounded-2xl bg-mist">
-                        {item.product.primary_image ? (
-                          <Image
-                            src={item.product.primary_image}
-                            alt={item.product.name}
-                            fill
-                            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                            className="object-cover"
-                          />
-                        ) : null}
-                      </div>
-                      <h2 className="text-sm font-semibold text-ink">{item.product.name}</h2>
-                      <p className="text-sm text-gray-600">
-                        {formatPrice(item.product.unit_price)}
-                        <span className="text-gray-500"> / {item.product.unit}</span>
-                      </p>
-                    </Link>
-                  </motion.div>
                 </motion.li>
               ))}
             </AnimatePresence>

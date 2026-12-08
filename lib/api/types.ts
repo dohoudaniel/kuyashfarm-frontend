@@ -151,6 +151,11 @@ export interface ProductDetail extends Product {
   images: { id: string; image: string; alt_text: string; is_primary: boolean }[];
   bulk_tiers: BulkTier[];
   low_stock_threshold: number;
+  /** Buyer facts (SH-1). Each is "" until staff fill it in; show only the filled ones. */
+  origin: string;
+  size: string;
+  freshness: string;
+  storage: string;
 }
 
 export interface PriceQuote {
@@ -324,4 +329,25 @@ export interface StoreConfig {
   opening_hours: string;
   /** The company's RC number; empty until the owner sets it, and then not shown. */
   registration_number: string;
+  /** When the farm delivers, e.g. "Tuesdays and Fridays" (SH-2). "" until set. */
+  delivery_days: string;
+}
+
+/** One state the farm delivers to, from the active shipping rules (SH-2). */
+export interface DeliveryArea {
+  name: string;
+  /** Empty for the nationwide fallback. */
+  state: string;
+  flat_rate: string;
+  /** Orders at or above this total deliver free here. */
+  free_threshold: string;
+}
+
+/** `GET /delivery/`: where, how much and when. Agrees with the checkout quote. */
+export interface DeliveryInfo {
+  areas: DeliveryArea[];
+  /** The rule for states not listed, or null if the farm delivers only to the listed ones. */
+  everywhere_else: DeliveryArea | null;
+  free_shipping_threshold: string;
+  delivery_days: string;
 }

@@ -135,7 +135,7 @@ export function BusinessDetailsSection() {
 
   if (loading) {
     return (
-      <p className="flex items-center gap-2 text-sm text-gray-600">
+      <p className="flex items-center gap-2 text-small text-body">
         <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Loading your
         business details…
       </p>
@@ -143,7 +143,7 @@ export function BusinessDetailsSection() {
   }
   if (loadError) {
     return (
-      <p role="alert" className="text-sm text-red-700">
+      <p role="alert" className="text-small text-tone-danger">
         {loadError}
       </p>
     );
@@ -166,7 +166,7 @@ export function BusinessDetailsSection() {
         <div>
           <label
             htmlFor="business_address"
-            className="mb-1.5 block text-sm font-medium text-gray-700"
+            className="mb-1.5 block text-small font-medium text-body"
           >
             Business address
           </label>
@@ -177,7 +177,7 @@ export function BusinessDetailsSection() {
             onChange={(e) => setAddress(e.target.value)}
             required
             rows={3}
-            className="w-full rounded-xl border border-control bg-white px-4 py-3 text-sm focus:border-primary focus:outline-none"
+            className="w-full rounded-xl border border-control bg-white px-4 py-3 text-small focus:border-primary focus:outline-none"
           />
         </div>
         <FormField
@@ -207,19 +207,19 @@ export function BusinessDetailsSection() {
           }
         />
         {saveError && (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-small text-tone-danger">
             {saveError}
           </p>
         )}
         {saved && (
-          <p role="status" className="text-sm text-primary">
+          <p role="status" className="text-small text-label">
             Business details saved.
           </p>
         )}
         <button
           type="submit"
           disabled={saving}
-          className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-secondary disabled:opacity-60"
+          className="rounded-full bg-action min-h-11 px-5 py-2.5 text-small font-semibold text-white transition-colors duration-200 hover:bg-action-hover disabled:opacity-60"
         >
           {saving ? "Saving…" : "Save business details"}
         </button>
@@ -229,11 +229,11 @@ export function BusinessDetailsSection() {
         <div>
           <h3
             id="bank-accounts-heading"
-            className="text-base font-semibold text-gray-900"
+            className="text-base font-semibold text-ink"
           >
             Settlement bank accounts
           </h3>
-          <p className="text-sm text-gray-600">
+          <p className="text-small text-body">
             Up to {MAX_ACCOUNTS}. We email you whenever one is added or removed.
           </p>
         </div>
@@ -245,11 +245,11 @@ export function BusinessDetailsSection() {
                 key={bank.id}
                 className="flex items-center justify-between gap-3 px-4 py-3"
               >
-                <div className="text-sm">
-                  <p className="font-medium text-gray-900">
+                <div className="text-small">
+                  <p className="font-medium text-ink">
                     {bank.bank_name} ····{bank.last_four}
                   </p>
-                  <p className="text-gray-600">
+                  <p className="text-body">
                     {bank.account_name} ·{" "}
                     {bank.is_verified ? "Verified" : "Not yet verified"}
                   </p>
@@ -258,7 +258,7 @@ export function BusinessDetailsSection() {
                   type="button"
                   onClick={() => onRemove(bank.id)}
                   aria-label={`Remove ${bank.bank_name} account ending ${bank.last_four}`}
-                  className="rounded-full p-2 text-gray-500 transition-colors hover:bg-mist hover:text-red-700"
+                  className="rounded-full p-2 text-body transition-colors hover:bg-mist hover:text-tone-danger"
                 >
                   <Trash2 className="h-4 w-4" aria-hidden />
                 </button>
@@ -268,13 +268,13 @@ export function BusinessDetailsSection() {
         )}
 
         {bankError && (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-small text-tone-danger">
             {bankError}
           </p>
         )}
 
         {!profile ? (
-          <p className="text-sm text-gray-600">
+          <p className="text-small text-body">
             Save your business details before adding a bank account.
           </p>
         ) : banks.length < MAX_ACCOUNTS ? (
@@ -308,7 +308,7 @@ export function BusinessDetailsSection() {
             <button
               type="submit"
               disabled={adding}
-              className="inline-flex items-center gap-2 rounded-full border border-edge bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 transition-colors duration-200 hover:bg-mist disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-full border border-edge bg-white min-h-11 px-5 py-2.5 text-small font-semibold text-body transition-colors duration-200 hover:bg-mist disabled:opacity-60"
             >
               <Plus className="h-4 w-4" aria-hidden />
               {adding ? "Adding…" : "Add bank account"}

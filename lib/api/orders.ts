@@ -10,8 +10,14 @@
 import { apiClient } from "./client";
 import type { Cart, Order, OrderSummary, Paginated } from "./types";
 
-export function listOrders(page = 1): Promise<Paginated<OrderSummary>> {
-  return apiClient.get<Paginated<OrderSummary>>(`/orders/?page=${page}`);
+/**
+ * The caller's own orders, newest first. `statuses` narrows the list (SH-3):
+ * the backend takes a comma-separated `?status=` and refuses unknown values.
+ */
+export function listOrders(page = 1, statuses?: readonly string[]): Promise<Paginated<OrderSummary>> {
+  const query = new URLSearchParams({ page: String(page) });
+  if (statuses && statuses.length > 0) query.set("status", statuses.join(","));
+  return apiClient.get<Paginated<OrderSummary>>(`/orders/?${query}`);
 }
 
 export function getOrder(orderNumber: string): Promise<Order> {

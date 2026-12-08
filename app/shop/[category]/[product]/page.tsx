@@ -9,10 +9,17 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 
+import { DeliveryInfoBlock } from "@/components/shop/DeliveryInfoBlock";
 import { ProductDetailClient } from "@/components/shop/ProductDetailClient";
-import { fetchProductPublic } from "@/lib/api/catalogue";
+import { RecentlyViewed } from "@/components/shop/RecentlyViewed";
+import { RelatedProductsList } from "@/components/shop/RelatedProducts";
+import { pickRelated } from "@/components/shop/related";
+import { Breadcrumb } from "@/components/ui";
+import { fetchProductPublic, fetchProductsPublic } from "@/lib/api/catalogue";
 import { ApiError } from "@/lib/api/client";
 import { canonical } from "@/lib/canonical";
+import { fetchDelivery } from "@/lib/api/delivery";
+import type { ProductDetail } from "@/lib/api/types";
 
 interface PageProps {
   params: Promise<{ category: string; product: string }>;
@@ -72,12 +79,46 @@ export default async function ProductPage({ params }: PageProps) {
   }
 
   return (
-    <>
-      <main className="min-h-screen bg-white pt-24 pb-16">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <ProductDetailClient initialProduct={product} categorySlug={category} />
-        </div>
-      </main>
-    </>
+    <main className="min-h-screen bg-white pt-24">
+      <div className="content-container pb-section">
+        <Breadcrumb
+          items={[
+            { label: "Shop", href: "/categories" },
+            { label: product.category_name, href: `/shop/${product.category_slug}` },
+            { label: product.name },
+          ]}
+          className="mb-6"
+        />
+        <ProductDetailClient initialProduct={product} categorySlug={category} delivery={<Delivery />} />
+        <Related product={product} />
+      </div>
+      <RecentlyViewed exclude={product.slug} />
+    </main>
+  );
+}
+
+/** Delivery days, threshold, areas and rates (SH-2); nothing when unset. */
+async function Delivery() {
+  return <DeliveryInfoBlock info={await fetchDelivery()} />;
+}
+
+/**
+ * Up to four from the same category, in stock first; only in-stock ones for a
+ * sold-out product. A failure here leaves the section out, never the page.
+ */
+async function Related({ product }: { product: ProductDetail }) {
+  let products;
+  try {
+    products = (await fetchProductsPublic({ category: product.category_slug, page_size: 24 })).results;
+  } catch {
+    return null;
+  }
+  const soldOut = product.available_stock <= 0;
+  return (
+    <RelatedProductsList
+      products={pickRelated(products, product.slug, soldOut)}
+      categoryName={product.category_name}
+      soldOut={soldOut}
+    />
   );
 }

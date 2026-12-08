@@ -178,7 +178,7 @@ export default function SettingsClient() {
                 placeholder="e.g. Mon - Fri: 8:00 AM - 6:00 PM"
               />
               <FormField
-                label="Basket holds stock for (minutes)"
+                label="Cart holds stock for (minutes)"
                 name="reservation_minutes"
                 type="number"
                 value={String(settings.reservation_minutes)}
@@ -202,7 +202,7 @@ export default function SettingsClient() {
             </div>
 
             <p className="mt-2 text-xs text-gray-500">
-              Too short and a customer loses their basket while finding their card. Too long and
+              Too short and a customer loses their cart while finding their card. Too long and
               abandoned checkouts hold stock nobody else can buy.
             </p>
             <p className="mt-2 text-xs text-gray-500">

@@ -115,6 +115,7 @@ const CONFIG: StoreConfig = {
   address: "A configured address",
   opening_hours: "Mon–Fri",
   registration_number: "",
+  delivery_days: "",
 };
 
 const PAGES: [string, () => Promise<{ default: ComponentType }>][] = [

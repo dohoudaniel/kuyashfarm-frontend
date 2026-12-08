@@ -26,6 +26,9 @@ import { getStoreConfig } from "@/lib/api/cart";
 import type { StoreConfig } from "@/lib/api/types";
 import { formatPrice } from "@/lib/utils";
 import { telHref } from "@/lib/contact";
+import { useCartDrawer } from "@/lib/store/useCartDrawer";
+
+import { useModalOpen } from "./useModalOpen";
 
 interface Message {
   id: string;
@@ -67,6 +70,12 @@ export function ChatWidget() {
   ]);
   const [inputMessage, setInputMessage] = useState("");
   const { user } = useAuth();
+
+  // Out of the way while the cart drawer or any modal is open: the launcher
+  // sat on top of the drawer's Checkout button (D-17). The conversation is
+  // kept; it comes back when the drawer or dialog closes.
+  const cartOpen = useCartDrawer((state) => state.isOpen);
+  const modalOpen = useModalOpen();
 
   // The widget used to quote a ₦200,000 free-shipping threshold, PayPal as a
   // payment method and a flat ₦15,000 delivery fee — none of which were true.
@@ -118,6 +127,7 @@ export function ChatWidget() {
   // After every hook, never before: a conditional return above them changes
   // the hook order between renders, which React refuses at runtime.
   if (HIDDEN_ON.some((prefix) => pathname.startsWith(prefix))) return null;
+  if (cartOpen || modalOpen) return null;
 
   return (
     <>
@@ -136,13 +146,6 @@ export function ChatWidget() {
             <BrandLeaf className="h-3.5 w-3.5 text-white" />
           </span>
           <span className="sr-only font-sans text-sm font-semibold sm:not-sr-only">Chat with us</span>
-          {/*
-            A presence dot, not an unread badge. The previous version showed a
-            red notification dot on a keyword-matching bot that has never had a
-            message waiting — a badge that promises something to read and has
-            nothing is a small dishonesty the whole site pays for.
-          */}
-          <span className="hidden h-2 w-2 rounded-full bg-accent sm:block" />
         </button>
       )}
 
@@ -274,8 +277,8 @@ export function ChatWidget() {
  * Quick action buttons for common queries
  */
 const quickActions = [
-  { id: 1, label: "Order Status", text: "What's my order status?" },
-  { id: 2, label: "Product Info", text: "Tell me about your products" },
+  { id: 1, label: "Order status", text: "What's my order status?" },
+  { id: 2, label: "Product info", text: "Tell me about your products" },
   { id: 3, label: "Wholesale", text: "How do I apply for wholesale?" },
   { id: 4, label: "Shipping", text: "What are your shipping options?" },
 ];

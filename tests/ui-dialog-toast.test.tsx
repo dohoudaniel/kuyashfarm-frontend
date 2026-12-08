@@ -108,14 +108,14 @@ describe("Toast", () => {
     render(
       <Toast
         tone="success"
-        title="Added to basket"
+        title="Added to cart"
         message="Brown eggs, 1 crate"
-        action={{ label: "View basket", href: "/cart" }}
+        action={{ label: "View cart", href: "/cart" }}
         onDismiss={vi.fn()}
       />,
     );
-    expect(screen.getByText("Added to basket")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "View basket" })).toHaveAttribute("href", "/cart");
+    expect(screen.getByText("Added to cart")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "View cart" })).toHaveAttribute("href", "/cart");
     const close = screen.getByRole("button", { name: "Close notification" });
     expect(close).toHaveClass("h-11", "w-11");
   });

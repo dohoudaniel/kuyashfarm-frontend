@@ -325,7 +325,7 @@ describe("the product form", () => {
   it("shows the current stock read-only when editing", async () => {
     const product = {
       id: "p1", sku: "VEG-1", name: "Peppers", slug: "peppers", category: "vegetables",
-      description: "", long_description: "", unit: "per kg", base_price: "3500.00",
+      description: "", long_description: "", origin: "", size: "", freshness: "", storage: "", unit: "per kg", base_price: "3500.00",
       is_active: true, quantity_on_hand: 42, has_image: false, created_at: "",
     };
 

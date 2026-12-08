@@ -53,7 +53,7 @@ describe("StockBadge", () => {
   it.each([
     ["IN_STOCK", "In stock", "success"],
     ["LOW_STOCK", "Low stock", "warning"],
-    ["OUT_OF_STOCK", "Out of stock", "danger"],
+    ["OUT_OF_STOCK", "Sold out", "danger"],
   ] as const)("%s reads %s in the %s tone", (status, label, tone) => {
     render(<StockBadge status={status} available={0} />);
     const badge = screen.getByText(label);
@@ -97,8 +97,8 @@ describe("ProductCard", () => {
     expect(screen.getByRole("img", { name: /No photo of Brown eggs/ })).toBeInTheDocument();
   });
 
-  it("has a slot for the add-to-basket control", () => {
-    render(<ProductCard product={product} action={<button type="button">Add to basket</button>} />);
-    expect(screen.getByRole("button", { name: "Add to basket" })).toBeInTheDocument();
+  it("has a slot for the add-to-cart control", () => {
+    render(<ProductCard product={product} action={<button type="button">Add to cart</button>} />);
+    expect(screen.getByRole("button", { name: "Add to cart" })).toBeInTheDocument();
   });
 });

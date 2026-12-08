@@ -30,6 +30,7 @@ import { useAuth } from "@/lib/context/AuthContext";
 import { useCartStore } from "@/lib/store/useCartStore";
 import CartButton from "@/components/cart/CartButton";
 import CartDrawer from "@/components/cart/CartDrawer";
+import { useCartDrawer } from "@/lib/store/useCartDrawer";
 import { BrandLeaf } from "@/components/ui";
 import { NavWorkMenu } from "./navbar/NavWorkMenu";
 import { NavUserMenu } from "./navbar/NavUserMenu";
@@ -76,7 +77,9 @@ export function Navbar({ showcase = [] }: { showcase?: ShowcaseSummary[] } = {})
 
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isCartOpen, setIsCartOpen] = useState(false);
+  const isCartOpen = useCartDrawer((state) => state.isOpen);
+  const openCart = useCartDrawer((state) => state.open);
+  const closeCart = useCartDrawer((state) => state.close);
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 24);
@@ -184,7 +187,7 @@ export function Navbar({ showcase = [] }: { showcase?: ShowcaseSummary[] } = {})
 
             {/* Desktop right side */}
             <div className="hidden md:flex items-center gap-3">
-              <CartButton onClick={() => setIsCartOpen(true)} />
+              <CartButton onClick={openCart} />
               {isAuthenticated && user ? (
                 <NavUserMenu user={user} isBackOffice={isBackOffice} onLogout={handleLogout} />
               ) : (
@@ -199,7 +202,7 @@ export function Navbar({ showcase = [] }: { showcase?: ShowcaseSummary[] } = {})
 
             {/* Mobile: cart + hamburger */}
             <div className="md:hidden flex items-center gap-2">
-              <CartButton onClick={() => setIsCartOpen(true)} />
+              <CartButton onClick={openCart} />
               <button
                 type="button"
                 onClick={() => setIsMobileMenuOpen((v) => !v)}
@@ -229,7 +232,7 @@ export function Navbar({ showcase = [] }: { showcase?: ShowcaseSummary[] } = {})
         />
       </nav>
 
-      <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
+      <CartDrawer isOpen={isCartOpen} onClose={closeCart} />
     </>
   );
 }

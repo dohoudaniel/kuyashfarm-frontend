@@ -61,6 +61,10 @@ const CREATED = {
   category: "fruit",
   description: "",
   long_description: "",
+  origin: "",
+  size: "",
+  freshness: "",
+  storage: "",
   unit: "per bunch",
   base_price: "3500.00",
   is_active: true,
@@ -301,5 +305,46 @@ describe("editing an existing product", () => {
 
     expect(screen.queryByLabelText(/choose photographs/i)).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /save changes/i })).toBeInTheDocument();
+  });
+});
+
+/**
+ * Buyer facts (Phase 7 step 2, SH-1): origin, size, freshness and storage.
+ * Optional; the product page shows only the ones staff fill in, so the form
+ * is the only way they ever appear.
+ */
+describe("buyer facts", () => {
+  it("are offered when creating and sent with the product", async () => {
+    renderNew();
+    await fillRequired();
+
+    await userEvent.type(screen.getByLabelText(/where it comes from/i), "Our orchard, Uke Karu");
+    await userEvent.type(screen.getByLabelText(/size or weight/i), "8 to 12 fingers");
+    await userEvent.type(screen.getByLabelText(/freshness/i), "Cut the day before delivery");
+    await userEvent.type(screen.getByLabelText(/storage/i), "Keep at room temperature");
+    await userEvent.click(screen.getByRole("button", { name: /create product/i }));
+
+    await waitFor(() => expect(admin.createProduct).toHaveBeenCalled());
+    expect(admin.createProduct.mock.calls[0][0]).toMatchObject({
+      origin: "Our orchard, Uke Karu",
+      size: "8 to 12 fingers",
+      freshness: "Cut the day before delivery",
+      storage: "Keep at room temperature",
+    });
+  });
+
+  it("start from the product's saved values when editing", () => {
+    render(
+      <ProductForm
+        product={{ ...CREATED, origin: "Our ponds", storage: "Refrigerate" }}
+        categories={CATEGORIES}
+        onSaved={vi.fn()}
+        onCancel={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByLabelText(/where it comes from/i)).toHaveValue("Our ponds");
+    expect(screen.getByLabelText(/storage/i)).toHaveValue("Refrigerate");
+    expect(screen.getByLabelText(/size or weight/i)).toHaveValue("");
   });
 });

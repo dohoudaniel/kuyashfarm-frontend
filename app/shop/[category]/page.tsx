@@ -16,6 +16,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { ProductGrid } from "@/components/shop/ProductGrid";
+import { Breadcrumb, SectionHeader } from "@/components/ui";
 import { fetchCategoryPublic, fetchProductsPublic } from "@/lib/api/catalogue";
 import { ApiError } from "@/lib/api/client";
 import { canonical } from "@/lib/canonical";
@@ -76,30 +77,27 @@ export default async function ShopPage({ params }: PageProps) {
   }
 
   return (
-    <>
-      <main className="min-h-screen bg-white pt-20 pb-16">
-        <div className="mx-auto max-w-7xl 2xl:max-w-[1536px] px-4 sm:px-6 lg:px-8">
-          <div className="border-b border-gray-200 pb-6 pt-8">
-            <h1 className="font-serif text-3xl font-bold text-gray-900 md:text-4xl">
-              {category.name}
-            </h1>
-            {category.description && (
-              <p className="mt-2 max-w-2xl text-gray-600">{category.description}</p>
-            )}
-            <p className="mt-2 text-sm text-gray-500">
-              {products.count} {products.count === 1 ? "product" : "products"}
-            </p>
-          </div>
+    <main className="min-h-screen bg-cream pb-section pt-24">
+      <div className="content-container">
+        <Breadcrumb
+          items={[{ label: "Shop", href: "/categories" }, { label: category.name }]}
+          className="mb-6"
+        />
+        <SectionHeader
+          as="h1"
+          title={category.name}
+          lead={category.description || undefined}
+          className="mb-8"
+        />
 
-          {/* Rendered into the HTML above; ProductGrid re-fetches after
-              hydration so a signed-in customer sees their own prices. */}
-          <ProductGrid
-            initialProducts={products.results}
-            categorySlug={slug}
-            categoryName={category.name}
-          />
-        </div>
-      </main>
-    </>
+        {/* Rendered into the HTML; ProductGrid re-fetches after hydration so
+            a signed-in customer sees their own prices. */}
+        <ProductGrid
+          initialProducts={products.results}
+          categorySlug={slug}
+          categoryName={category.name}
+        />
+      </div>
+    </main>
   );
 }

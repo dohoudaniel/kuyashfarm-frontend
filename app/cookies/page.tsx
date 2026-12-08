@@ -17,7 +17,7 @@ export const metadata: Metadata = {
  * `accounts/views.py` (`kuyash_session`, the readable signed-in marker),
  * `lib/recently-viewed.ts` (browser storage), `GoogleSignInButton.tsx`
  * (sessionStorage, the sign-in `state` check),
- * `lib/api/cart.ts` (the guest basket identifier; the basket itself is kept
+ * `lib/api/cart.ts` (the guest cart identifier; the cart itself is kept
  * only on the server, `lib/store/useCartStore.ts` persists nothing), and
  * `lib/api/guest-registration.ts` / `guest-order.ts` (sessionStorage). There is
  * no analytics or advertising script anywhere in the codebase, so there is no
@@ -57,8 +57,8 @@ export default function CookiesPage() {
             reported as new.
           </li>
           <li>
-            <strong>A basket identifier.</strong> Lets you fill a basket without an account. It
-            identifies a basket, not a person, and holds no personal detail.
+            <strong>A cart identifier.</strong> Lets you fill a cart without an account. It
+            identifies a cart, not a person, and holds no personal detail.
           </li>
           <li>
             <strong>A guest order or booking reference.</strong> Stored only for the current tab,
@@ -81,7 +81,7 @@ export default function CookiesPage() {
       <LegalSection heading="Clearing them">
         <p>
           You can clear all of it from your browser&rsquo;s settings at any time. Doing so signs you
-          out and empties your basket, and your next sign-in from that browser is reported to you
+          out and empties your cart, and your next sign-in from that browser is reported to you
           by email as a new one; nothing else is lost, because everything else lives on our
           server rather than in your browser.
         </p>

@@ -16,9 +16,10 @@
  * of why the page felt like a scaffold rather than a screen. Everything
  * structural now comes from the tokens in `globals.css`.
  *
- * Semantic colour is deliberately still Tailwind's: amber for pending, red for
- * a rejection, green for an approval. Those mean *state*, not brand, and a
- * rejection rendered in the brand's own green would be actively misleading.
+ * Semantic colour comes from the five status tones (SH-11): amber for
+ * pending, red for a rejection, green for an approval. Those mean *state*, not
+ * brand, and a rejection rendered in the brand's own green would be actively
+ * misleading. Application statuses use StatusPill and its shared map.
  */
 
 import { useCallback, useEffect, useState } from "react";
@@ -35,7 +36,19 @@ import {
   User as UserIcon,
 } from "lucide-react";
 
+import {
+  Button,
+  Card,
+  EmptyState,
+  PILL_CLASSES,
+  StatusPill,
+  TONE_CLASSES,
+  cx,
+  statusLabel,
+  type Tone,
+} from "@/components/ui";
 import { FormField } from "@/components/ui/FormField";
+import { Tabs, tabPanelProps } from "@/components/account/Tabs";
 import { AvatarUploader } from "@/components/account/AvatarUploader";
 import { TwoFactorSection } from "@/components/account/TwoFactorSection";
 import { YourDataSection } from "@/components/account/YourDataSection";
@@ -56,7 +69,7 @@ import { useAuth } from "@/lib/context/AuthContext";
 import type { AccountType, Address } from "@/lib/api/types";
 import { myApplications, type Application } from "@/lib/api/applications";
 import { myRegistrations, type Registration } from "@/lib/api/academy";
-import { cn, formatPrice } from "@/lib/utils";
+import { formatPrice } from "@/lib/utils";
 
 type Tab = "profile" | "addresses" | "applications" | "business" | "academy" | "settings";
 
@@ -66,20 +79,17 @@ const VERIFIED_BUSINESS: ReadonlySet<AccountType> = new Set([
   "DISTRIBUTOR_VERIFIED",
 ]);
 
-const APPLICATION_TONE: Record<string, string> = {
-  PENDING: "bg-amber-100 text-amber-800",
-  UNDER_REVIEW: "bg-blue-100 text-blue-800",
-  APPROVED: "bg-green-100 text-green-800",
-  REJECTED: "bg-red-100 text-red-800",
-  WITHDRAWN: "bg-gray-200 text-gray-700",
-};
-
-const REGISTRATION_TONE: Record<string, string> = {
-  PENDING_PAYMENT: "bg-amber-100 text-amber-800",
-  CONFIRMED: "bg-green-100 text-green-800",
-  ATTENDED: "bg-blue-100 text-blue-800",
-  CANCELLED: "bg-gray-200 text-gray-700",
-  NO_SHOW: "bg-gray-200 text-gray-700",
+/**
+ * Class bookings are not in StatusPill's shared map (it covers orders,
+ * payments and applications), so their tones are named here and drawn with
+ * the same pill classes.
+ */
+const REGISTRATION_TONE: Record<string, Tone> = {
+  PENDING_PAYMENT: "warning",
+  CONFIRMED: "success",
+  ATTENDED: "info",
+  CANCELLED: "neutral",
+  NO_SHOW: "neutral",
 };
 
 /**
@@ -113,22 +123,24 @@ function Panel({
   children: React.ReactNode;
 }) {
   return (
-    <section className="overflow-hidden rounded-2xl border border-edge/60 bg-white shadow-sm">
-      <header className="border-b border-edge/50 bg-mist/40 px-6 py-5">
-        <h2 className="font-serif text-lg font-bold text-ink">{title}</h2>
-        {description && <p className="mt-1 text-sm text-gray-600">{description}</p>}
-      </header>
-      <div className="p-6">{children}</div>
+    <section>
+      <Card className="overflow-hidden">
+        <header className="border-b border-border bg-cream px-6 py-5">
+          <h2 className="text-h4 font-semibold text-ink">{title}</h2>
+          {description && <p className="mt-1 text-small text-body">{description}</p>}
+        </header>
+        <div className="p-6">{children}</div>
+      </Card>
     </section>
   );
 }
 
-/** The empty state every tab needs, so all four look like the same product. */
-function Empty({ children }: { children: React.ReactNode }) {
+/** What the page shows before it knows who is signed in, and after it knows nobody is. */
+function AccountShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="rounded-xl border border-dashed border-edge bg-mist/30 p-8 text-center">
-      {children}
-    </div>
+    <main className="min-h-screen bg-cream pb-section pt-28">
+      <div className="mx-auto max-w-md px-4 text-center">{children}</div>
+    </main>
   );
 }
 
@@ -285,27 +297,31 @@ export default function ProfileClient() {
     await loadAddresses();
   }
 
+  // Every state has the page's h1 (D-20): signed out, it had none.
   if (isLoading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-cream">
-        <Loader2 className="h-6 w-6 animate-spin text-primary" />
-      </main>
+      <AccountShell>
+        <h1 className="mb-6 font-serif text-h3 font-bold text-ink">Your account</h1>
+        <div role="status" className="flex justify-center">
+          <Loader2 className="h-6 w-6 animate-spin text-label" aria-hidden />
+          <span className="sr-only">Loading your account</span>
+        </div>
+      </AccountShell>
     );
   }
 
   if (!isAuthenticated || !user) {
     return (
-      <main className="min-h-screen bg-cream pt-24 pb-16">
-        <div className="mx-auto max-w-md px-4 text-center">
-          <p className="mb-6 text-gray-600">Sign in to manage your account.</p>
-          <Link
-            href="/login"
-            className="inline-block rounded-full bg-primary px-6 py-3 font-semibold text-white transition-colors duration-200 hover:bg-secondary"
-          >
-            Sign in
-          </Link>
-        </div>
-      </main>
+      <AccountShell>
+        <span className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-pill bg-brand-bg text-label">
+          <UserIcon className="h-6 w-6" aria-hidden />
+        </span>
+        <h1 className="mb-3 font-serif text-h3 font-bold text-ink">Your account</h1>
+        <p className="mb-6 text-base text-body">
+          Sign in to manage your details, delivery addresses and applications.
+        </p>
+        <Button href="/login?next=/profile">Sign in</Button>
+      </AccountShell>
     );
   }
 
@@ -328,14 +344,14 @@ export default function ProfileClient() {
   ];
 
   return (
-    <main className="min-h-screen bg-cream pt-24 pb-20">
-      <div className="mx-auto max-w-6xl 2xl:max-w-[1280px] px-4 sm:px-6 lg:px-8">
+    <main className="min-h-screen bg-cream pb-section pt-28">
+      <div className="mx-auto max-w-content px-4 sm:px-6 lg:px-8">
         {/* ── Identity ──────────────────────────────────────────────────────
             The photograph, the name and what kind of account this is, in one
             card at the top. Previously the page opened with an `<h1>` reading
             "My account" and the email underneath in grey — true, and it told
             you nothing you did not already know about yourself. */}
-        <div className="overflow-hidden rounded-2xl border border-edge/60 bg-white shadow-sm">
+        <Card className="overflow-hidden">
           <div className="relative h-24 bg-linear-to-r from-primary via-secondary to-primary">
             {/* Drawn, not fetched — same weave as the service page CTA. */}
             <div
@@ -353,24 +369,22 @@ export default function ProfileClient() {
               <AvatarUploader onMessage={announce} />
 
               <div className="flex flex-wrap items-center gap-2 pb-1">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-edge bg-mist px-3 py-1 text-xs font-semibold text-primary">
-                  <BadgeCheck className="h-3.5 w-3.5" />
+                <span className={cx(PILL_CLASSES, "gap-1.5 bg-brand-bg text-label")}>
+                  <BadgeCheck className="h-3.5 w-3.5" aria-hidden />
                   {ACCOUNT_TYPE_LABEL[user.account_type]}
                 </span>
                 {user.gets_bulk_pricing && (
-                  <span className="rounded-full bg-wheat/40 px-3 py-1 text-xs font-semibold text-earth">
-                    Bulk pricing active
-                  </span>
+                  <span className={cx(PILL_CLASSES, TONE_CLASSES.success)}>Bulk pricing active</span>
                 )}
               </div>
             </div>
 
             <div className="mt-4">
-              <h1 className="font-serif text-2xl font-bold text-ink sm:text-3xl">
+              <h1 className="font-serif text-h3 font-bold text-ink md:text-h2">
                 {user.full_name || "Your account"}
               </h1>
-              <p className="mt-1 text-sm text-gray-600">{user.email}</p>
-              <p className="mt-1 text-xs text-gray-500">
+              <p className="mt-1 text-base text-body">{user.email}</p>
+              <p className="mt-1 text-small text-body">
                 Member since{" "}
                 {new Date(user.date_joined).toLocaleDateString("en-NG", {
                   month: "long",
@@ -379,7 +393,7 @@ export default function ProfileClient() {
               </p>
             </div>
           </div>
-        </div>
+        </Card>
 
         {/* ── Announcements ────────────────────────────────────────────────
             `role="status"` on the success and `role="alert"` on the failure:
@@ -388,7 +402,7 @@ export default function ProfileClient() {
         {message && (
           <p
             role="status"
-            className="mt-6 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-800"
+            className={cx("mt-6 rounded-card p-4 text-small", TONE_CLASSES.success)}
           >
             {message}
           </p>
@@ -396,14 +410,19 @@ export default function ProfileClient() {
         {error && (
           <p
             role="alert"
-            className="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800"
+            className={cx("mt-6 rounded-card p-4 text-small", TONE_CLASSES.danger)}
           >
             {error}
           </p>
         )}
 
         {!user.is_email_verified && (
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+          <div
+            className={cx(
+              "mt-6 flex flex-wrap items-center justify-between gap-4 rounded-card p-4 text-small",
+              TONE_CLASSES.warning,
+            )}
+          >
             <span>
               {resendState === "sent"
                 ? "Sent. Check your inbox — and your spam folder."
@@ -418,7 +437,7 @@ export default function ProfileClient() {
               type="button"
               disabled={resendState === "sending" || resendState === "sent"}
               onClick={resendVerification}
-              className="font-semibold underline disabled:no-underline disabled:opacity-60"
+              className="inline-flex min-h-11 items-center font-semibold underline disabled:no-underline disabled:opacity-60"
             >
               {resendState === "sending"
                 ? "Sending…"
@@ -435,48 +454,36 @@ export default function ProfileClient() {
               five unlabelled buttons in a `<ul>`, so a screen reader announced
               "Addresses, button" with nothing saying it selected a panel or
               which one was showing. */}
-          <nav className="lg:col-span-1" aria-label="Account sections">
-            <ul role="tablist" aria-orientation="vertical" className="space-y-1 lg:sticky lg:top-24">
-              {tabs.map(({ id, label, hint, icon: Icon }) => (
-                <li key={id} role="presentation">
-                  <button
-                    type="button"
-                    role="tab"
-                    id={`tab-${id}`}
-                    aria-selected={tab === id}
-                    aria-controls={`panel-${id}`}
-                    onClick={() => setTab(id)}
-                    className={cn(
-                      "flex w-full items-start gap-3 rounded-xl px-4 py-3 text-left transition-colors duration-200",
-                      tab === id
-                        ? "bg-primary text-white shadow-sm"
-                        : "text-gray-700 hover:bg-mist",
-                    )}
-                  >
-                    <Icon className="mt-0.5 h-4 w-4 shrink-0" />
-                    <span className="min-w-0">
-                      <span className="block text-sm font-semibold">{label}</span>
-                      <span
-                        className={cn(
-                          "block truncate text-xs",
-                          tab === id ? "text-white/70" : "text-gray-500",
-                        )}
-                      >
-                        {hint}
-                      </span>
+          <div className="lg:col-span-1">
+            <Tabs
+              items={tabs}
+              value={tab}
+              onChange={setTab}
+              idPrefix="account"
+              label="Account sections"
+              orientation="vertical"
+              className="space-y-1 lg:sticky lg:top-24"
+              tabClassName={(selected) =>
+                cx(
+                  "flex min-h-11 w-full items-start gap-3 rounded-card px-4 py-3 text-left transition-colors duration-200",
+                  selected ? "bg-action text-white" : "text-ink hover:bg-brand-bg",
+                )
+              }
+              renderTab={({ label, hint, icon: Icon }, selected) => (
+                <>
+                  <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+                  <span className="min-w-0">
+                    <span className="block text-small font-semibold">{label}</span>
+                    <span className={cx("block truncate text-caption", selected ? "text-white" : "text-body")}>
+                      {hint}
                     </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </nav>
+                  </span>
+                </>
+              )}
+            />
+          </div>
 
-          <div
-            className="lg:col-span-3"
-            role="tabpanel"
-            id={`panel-${tab}`}
-            aria-labelledby={`tab-${tab}`}
-          >
+          <div className="lg:col-span-3" {...tabPanelProps("account", tab)}>
             {tab === "profile" && (
               <Panel
                 title="Your details"
@@ -521,19 +528,15 @@ export default function ProfileClient() {
                     placeholder="e.g. 08039876543"
                   />
 
-                  <p className="rounded-lg bg-mist/50 p-3 text-xs text-gray-600">
+                  <p className="rounded-input bg-cream p-3 text-small text-body">
                     Your email address and account type are set by Kuyash Integrated Farm and cannot be
                     changed here. Your account type changes when an application is approved.
                   </p>
 
-                  <div className="flex items-center gap-3 border-t border-edge/50 pt-5">
-                    <button
-                      type="submit"
-                      disabled={saving}
-                      className="rounded-lg bg-primary px-6 py-2.5 font-semibold text-white transition-colors duration-200 hover:bg-secondary disabled:opacity-60"
-                    >
+                  <div className="flex items-center gap-3 border-t border-border pt-5">
+                    <Button type="submit" loading={saving}>
                       {saving ? "Saving…" : "Save changes"}
-                    </button>
+                    </Button>
                   </div>
                 </form>
               </Panel>
@@ -548,25 +551,24 @@ export default function ProfileClient() {
                   <AddressForm onSaved={(saved) => setAddresses((current) => [...current, saved])} />
 
                   {addresses.length === 0 ? (
-                    <Empty>
-                      <p className="text-sm text-gray-600">
-                        No saved addresses yet.
-                      </p>
-                    </Empty>
+                    <EmptyState
+                      icon={MapPin}
+                      surface="cream"
+                      title="No saved addresses yet."
+                      description="Add one above and checkout fills it in for you."
+                    />
                   ) : (
-                    <ul className="divide-y divide-edge/50 border-t border-edge/50">
+                    <ul className="divide-y divide-border border-t border-border">
                       {addresses.map((address) => (
                         <li key={address.id} className="flex items-start justify-between gap-4 py-4">
                           <div>
                             <p className="font-semibold text-ink">
                               {address.label}
                               {address.is_default && (
-                                <span className="ml-2 rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-800">
-                                  Default
-                                </span>
+                                <span className={cx(PILL_CLASSES, TONE_CLASSES.success, "ml-2")}>Default</span>
                               )}
                             </p>
-                            <p className="mt-0.5 text-sm text-gray-600">
+                            <p className="mt-0.5 text-small text-body">
                               {address.recipient_name} · {address.street}, {address.city},{" "}
                               {address.state}
                             </p>
@@ -575,9 +577,9 @@ export default function ProfileClient() {
                             type="button"
                             aria-label={`Delete ${address.label}`}
                             onClick={() => handleDeleteAddress(address.id)}
-                            className="rounded-lg p-2 text-red-600 transition-colors duration-200 hover:bg-red-50"
+                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-pill text-tone-danger transition-colors duration-200 hover:bg-tone-danger-bg"
                           >
-                            <Trash2 className="h-4 w-4" />
+                            <Trash2 className="h-4 w-4" aria-hidden />
                           </button>
                         </li>
                       ))}
@@ -593,40 +595,32 @@ export default function ProfileClient() {
                 description="The status here is the real one, read from our records — not from this browser."
               >
                 {applications.length === 0 ? (
-                  <Empty>
-                    <p className="mb-5 text-sm text-gray-600">You haven&apos;t applied yet.</p>
+                  // Two next steps, so not EmptyState (it takes one action).
+                  <div className="flex flex-col items-center rounded-card border border-dashed border-control bg-cream px-6 py-12 text-center">
+                    <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-pill bg-tone-neutral-bg text-tone-neutral">
+                      <Briefcase className="h-6 w-6" aria-hidden />
+                    </span>
+                    <p className="mb-6 text-lead font-semibold text-ink">You haven&apos;t applied yet.</p>
                     <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
-                      <Link
-                        href="/become-wholesaler"
-                        className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-secondary"
-                      >
+                      <Button href="/become-wholesaler" size="sm">
                         Apply for wholesale
-                      </Link>
-                      <Link
-                        href="/become-distributor"
-                        className="rounded-full border border-edge bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 transition-colors duration-200 hover:bg-mist"
-                      >
+                      </Button>
+                      <Button href="/become-distributor" size="sm" variant="secondary">
                         Become a distributor
-                      </Link>
+                      </Button>
                     </div>
-                  </Empty>
+                  </div>
                 ) : (
-                  <ul className="divide-y divide-edge/50">
+                  <ul className="divide-y divide-border">
                     {applications.map((application) => (
                       <li key={application.id} className="py-4 first:pt-0">
                         <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
                           <span className="font-semibold text-ink">
                             {application.business_name}
                           </span>
-                          <span
-                            className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                              APPLICATION_TONE[application.status] ?? "bg-gray-200 text-gray-700"
-                            }`}
-                          >
-                            {application.status.replace(/_/g, " ").toLowerCase()}
-                          </span>
+                          <StatusPill kind="application" status={application.status} />
                         </div>
-                        <p className="text-sm text-gray-600">
+                        <p className="text-small text-body">
                           {application.application_type === "DISTRIBUTOR"
                             ? "Distributor"
                             : "Wholesale"}
@@ -645,14 +639,10 @@ export default function ProfileClient() {
                             and is written for the applicant; the internal
                             `review_notes` are never sent here. */}
                         {application.status === "REJECTED" && application.decision_reason && (
-                          <div className="mt-3 rounded-lg border border-red-100 bg-red-50 p-3">
-                            <p className="text-sm font-semibold text-red-900">
-                              Why this was not approved
-                            </p>
-                            <p className="mt-1 text-sm text-red-800">
-                              {application.decision_reason}
-                            </p>
-                            <p className="mt-2 text-xs text-red-700">
+                          <div className={cx("mt-3 rounded-card p-3", TONE_CLASSES.danger)}>
+                            <p className="text-small font-semibold">Why this was not approved</p>
+                            <p className="mt-1 text-small">{application.decision_reason}</p>
+                            <p className="mt-2 text-small">
                               You are welcome to apply again once this is resolved.{" "}
                               <Link
                                 href={
@@ -669,7 +659,7 @@ export default function ProfileClient() {
                           </div>
                         )}
 
-                        <p className="mt-1 text-xs text-gray-500">
+                        <p className="mt-1 text-caption text-body">
                           Submitted{" "}
                           {new Date(application.submitted_at).toLocaleDateString("en-NG", {
                             day: "numeric",
@@ -708,17 +698,14 @@ export default function ProfileClient() {
                 description="Bookings are held on our system, so they survive clearing your browser."
               >
                 {registrations.length === 0 ? (
-                  <Empty>
-                    <p className="mb-5 text-sm text-gray-600">No bookings yet.</p>
-                    <Link
-                      href="/academy#classes"
-                      className="inline-block rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-secondary"
-                    >
-                      Browse upcoming classes
-                    </Link>
-                  </Empty>
+                  <EmptyState
+                    icon={GraduationCap}
+                    surface="cream"
+                    title="No bookings yet."
+                    action={{ label: "Browse upcoming classes", href: "/academy#classes" }}
+                  />
                 ) : (
-                  <ul className="divide-y divide-edge/50">
+                  <ul className="divide-y divide-border">
                     {registrations.map((registration) => (
                       <li
                         key={registration.id}
@@ -727,11 +714,11 @@ export default function ProfileClient() {
                         <div>
                           <Link
                             href={`/academy/registrations/${registration.reference}`}
-                            className="font-semibold text-ink transition-colors duration-200 hover:text-primary"
+                            className="font-semibold text-ink underline-offset-4 transition-colors duration-200 hover:text-label hover:underline"
                           >
                             {registration.class_title}
                           </Link>
-                          <p className="mt-0.5 text-sm text-gray-600">
+                          <p className="mt-0.5 text-small text-body">
                             {new Date(registration.scheduled_date).toLocaleDateString("en-NG", {
                               weekday: "short",
                               day: "numeric",
@@ -745,11 +732,9 @@ export default function ProfileClient() {
                           </p>
                         </div>
                         <span
-                          className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                            REGISTRATION_TONE[registration.status] ?? "bg-gray-200 text-gray-700"
-                          }`}
+                          className={cx(PILL_CLASSES, TONE_CLASSES[REGISTRATION_TONE[registration.status] ?? "neutral"])}
                         >
-                          {registration.status.replace(/_/g, " ").toLowerCase()}
+                          {statusLabel(registration.status)}
                         </span>
                       </li>
                     ))}
@@ -807,14 +792,10 @@ export default function ProfileClient() {
                       autoComplete="new-password"
                     />
 
-                    <div className="border-t border-edge/50 pt-5">
-                      <button
-                        type="submit"
-                        disabled={saving}
-                        className="rounded-lg bg-primary px-6 py-2.5 font-semibold text-white transition-colors duration-200 hover:bg-secondary disabled:opacity-60"
-                      >
+                    <div className="border-t border-border pt-5">
+                      <Button type="submit" loading={saving}>
                         {saving ? "Saving…" : "Change password"}
-                      </button>
+                      </Button>
                     </div>
                   </form>
                 </Panel>
