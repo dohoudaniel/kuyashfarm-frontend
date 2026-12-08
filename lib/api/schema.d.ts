@@ -3975,6 +3975,11 @@ export interface components {
             /** Featured */
             readonly is_featured: boolean;
             /**
+             * Popular
+             * @description Listed under Popular Articles on the blog. Nothing counts reads; staff pick.
+             */
+            readonly is_popular: boolean;
+            /**
              * Published
              * Format: date-time
              * @description Empty means draft. A future date publishes itself.
@@ -5113,6 +5118,11 @@ export interface components {
             /** Featured */
             is_featured?: boolean;
             /**
+             * Popular
+             * @description Listed under Popular Articles on the blog. Nothing counts reads; staff pick.
+             */
+            is_popular?: boolean;
+            /**
              * Published
              * Format: date-time
              * @description Empty means draft. A future date publishes itself.
@@ -6158,6 +6168,11 @@ export interface components {
             /** Featured */
             is_featured?: boolean;
             /**
+             * Popular
+             * @description Listed under Popular Articles on the blog. Nothing counts reads; staff pick.
+             */
+            is_popular?: boolean;
+            /**
              * Published
              * Format: date-time
              * @description Empty means draft. A future date publishes itself.
@@ -6195,6 +6210,11 @@ export interface components {
             excerpt: string;
             /** Featured */
             is_featured?: boolean;
+            /**
+             * Popular
+             * @description Listed under Popular Articles on the blog. Nothing counts reads; staff pick.
+             */
+            is_popular?: boolean;
             /**
              * Published
              * Format: date-time

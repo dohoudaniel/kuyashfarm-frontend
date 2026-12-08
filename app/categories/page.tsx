@@ -14,6 +14,8 @@ import { ArrowRight, Sparkles } from "lucide-react";
 
 import { fetchCategoriesPublic } from "@/lib/api/catalogue";
 import { canonical } from "@/lib/canonical";
+import { SitePhoto } from "@/components/site-photos/SitePhoto";
+import { placeFor } from "@/lib/site-photos/registry";
 
 export const metadata: Metadata = {
   alternates: canonical("/categories"),
@@ -60,7 +62,18 @@ export default async function CategoriesPage() {
                   className="group relative overflow-hidden rounded-3xl transition-all duration-500 hover:-translate-y-2 hover:scale-[1.02]"
                 >
                   <div className="relative h-80 overflow-hidden rounded-3xl bg-gray-100 shadow-lg transition-shadow duration-500 hover:shadow-2xl">
-                    {category.image ? (
+                    {/* DESIGN's photograph is the place's built-in file; the
+                        category's own image wins over it (owner, 8 December). */}
+                    {placeFor(`categories.${category.slug}`) ? (
+                      <SitePhoto
+                        place={`categories.${category.slug}`}
+                        override={category.image}
+                        overrideAlt={category.name}
+                        fill
+                        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                        className="object-cover transition-transform duration-700 group-hover:scale-110"
+                      />
+                    ) : category.image ? (
                       <Image
                         src={category.image}
                         alt={category.name}

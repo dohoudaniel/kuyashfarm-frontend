@@ -40,6 +40,7 @@ const EXISTING = {
   author_role: "",
   read_minutes: 4,
   is_featured: false,
+  is_popular: false,
   published_at: null,
 };
 

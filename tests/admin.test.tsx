@@ -406,6 +406,7 @@ describe("the blog's three states come from one date", () => {
     author_role: "",
     read_minutes: 4,
     is_featured: false,
+    is_popular: false,
   };
 
   it("calls an empty date a draft, a future one scheduled, and a past one live", async () => {

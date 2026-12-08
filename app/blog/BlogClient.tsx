@@ -16,6 +16,7 @@ import type { BlogCategory as ApiBlogCategory, BlogPost as ApiBlogPost } from "@
 import { ApiError } from "@/lib/api/client";
 import { subscribe } from "@/lib/api/newsletter";
 import { validateEmail } from "@/lib/validation";
+import { initials } from "@/lib/utils";
 
 /**
  * The card shape this page renders.
@@ -39,17 +40,12 @@ function fromApi(post: ApiBlogPost): BlogPost {
     category: post.category_label,
     author: post.author_name,
     authorRole: post.author_role,
-    authorInitials: post.author_name
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((part) => part[0]!.toUpperCase())
-      .join(""),
+    authorInitials: initials(post.author_name),
     date: post.published_at,
     readTime: `${post.read_minutes} min read`,
     image: post.cover_image ?? "",
     featured: post.is_featured,
-    popular: post.is_featured,
+    popular: post.is_popular,
   };
 }
 

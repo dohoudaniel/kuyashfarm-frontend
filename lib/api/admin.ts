@@ -1308,6 +1308,8 @@ export interface StaffPost {
   author_role: string;
   read_minutes: number;
   is_featured: boolean;
+  /** Listed under Popular Articles on the blog (up to five, newest first). */
+  is_popular: boolean;
   /** Null means draft. A future date publishes itself when it arrives. */
   published_at: string | null;
 }

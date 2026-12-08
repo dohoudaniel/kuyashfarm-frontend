@@ -77,7 +77,7 @@ describe("the programme catalogue", () => {
     render(await ProgramsPage());
 
     expect(screen.queryAllByRole("heading", { level: 3 })).toHaveLength(0);
-    expect(screen.getByText(/no programmes are listed/i)).toBeInTheDocument();
+    expect(screen.getByText(/no programs are listed/i)).toBeInTheDocument();
   });
 
   it("degrades to the same empty state when the API cannot be reached", async () => {
@@ -85,7 +85,7 @@ describe("the programme catalogue", () => {
 
     render(await ProgramsPage());
 
-    expect(screen.getByText(/no programmes are listed/i)).toBeInTheDocument();
+    expect(screen.getByText(/no programs are listed/i)).toBeInTheDocument();
   });
 
   it("has no hardcoded catalogue left to fall back on", () => {

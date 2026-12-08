@@ -29,11 +29,9 @@ export async function generateMetadata(): Promise<Metadata> {
   const share = await sitePhoto("academy.share-card");
   return {
     alternates: canonical("/academy"),
-    title: {
-      // DESIGN's title. `absolute` opts out of the root layout's
-      // "%s | Kuyash Integrated Farm" template so the brand is not said twice.
-      absolute: "Kuyash Farm Academy",
-    },
+    // The root template makes this "Kuyash Farm Academy | Kuyash Integrated
+    // Farm", as DESIGN has it and as every other page reads (owner, 8 December).
+    title: "Kuyash Farm Academy",
     description:
       "Practical, technology-driven agricultural education. Train on a real 40-acre farm with Nigeria's leading practitioners. NABTEB certified programs in crop production, livestock, aquaculture, agribusiness, precision agriculture, and more.",
     openGraph: {

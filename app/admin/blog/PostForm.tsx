@@ -87,6 +87,7 @@ function initial(post?: StaffPost): PostInput {
     author_role: post?.author_role ?? "",
     read_minutes: post?.read_minutes ?? 4,
     is_featured: post?.is_featured ?? false,
+    is_popular: post?.is_popular ?? false,
     published_at: post?.published_at ?? null,
   };
 }
@@ -340,6 +341,15 @@ export function PostForm({ post, onSaved, onCancel }: Props) {
           onChange={(event) => set("is_featured", event.target.checked)}
         />
         Feature this at the top of the blog
+      </label>
+
+      <label className="flex items-center gap-2 text-sm text-gray-700">
+        <input
+          type="checkbox"
+          checked={form.is_popular}
+          onChange={(event) => set("is_popular", event.target.checked)}
+        />
+        List this under Popular Articles
       </label>
 
       <div className="flex flex-wrap gap-2 pt-2">

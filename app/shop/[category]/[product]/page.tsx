@@ -23,7 +23,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   try {
     const product = await fetchProductPublic(slug);
     return {
-      title: `${product.name} — Kuyash Integrated Farm`,
+      // The root template adds the brand (see the category page).
+      title: product.name,
       description: product.description || product.long_description.slice(0, 160),
       // The category the API names, whatever the request said (F5).
       alternates: canonical(`/shop/${product.category_slug}/${product.slug}`),

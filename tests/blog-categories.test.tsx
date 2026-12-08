@@ -56,6 +56,7 @@ function post(slug: string, category: string, label: string, featured = false) {
     author_role: "",
     read_minutes: 4,
     is_featured: featured,
+    is_popular: false,
     published_at: "2026-11-01T09:00:00Z",
   };
 }

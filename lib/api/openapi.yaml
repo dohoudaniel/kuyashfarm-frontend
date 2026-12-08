@@ -14862,6 +14862,12 @@ components:
           type: boolean
           readOnly: true
           title: Featured
+        is_popular:
+          type: boolean
+          readOnly: true
+          title: Popular
+          description: Listed under Popular Articles on the blog. Nothing counts reads;
+            staff pick.
         published_at:
           type: string
           format: date-time
@@ -14879,6 +14885,7 @@ components:
       - excerpt
       - id
       - is_featured
+      - is_popular
       - published_at
       - read_minutes
       - slug
@@ -16982,6 +16989,11 @@ components:
         is_featured:
           type: boolean
           title: Featured
+        is_popular:
+          type: boolean
+          title: Popular
+          description: Listed under Popular Articles on the blog. Nothing counts reads;
+            staff pick.
         published_at:
           type: string
           format: date-time
@@ -18977,6 +18989,11 @@ components:
         is_featured:
           type: boolean
           title: Featured
+        is_popular:
+          type: boolean
+          title: Popular
+          description: Listed under Popular Articles on the blog. Nothing counts reads;
+            staff pick.
         published_at:
           type: string
           format: date-time
@@ -19041,6 +19058,11 @@ components:
         is_featured:
           type: boolean
           title: Featured
+        is_popular:
+          type: boolean
+          title: Popular
+          description: Listed under Popular Articles on the blog. Nothing counts reads;
+            staff pick.
         published_at:
           type: string
           format: date-time
