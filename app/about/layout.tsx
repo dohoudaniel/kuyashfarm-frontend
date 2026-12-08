@@ -6,17 +6,17 @@ export async function generateMetadata(): Promise<Metadata> {
   const shareCard = await sitePhoto("about.share-card");
   return {
     alternates: canonical("/about"),
-    title: "About Us",
-    description: "Learn about Kuyash Integrated Farm Ltd — our story, mission, vision and commitment to sustainable agriculture in Nasarawa State, Nigeria.",
+    title: "About us",
+    description: "Kuyash Integrated Farm grows food in Uke Karu, Nasarawa State, sells it to households and businesses, and teaches farming. Our story, what we do and how to visit.",
     openGraph: {
-      title: "About Us | Kuyash Integrated Farm",
-      description: "Learn about Kuyash Integrated Farm Ltd — our story, mission, vision and commitment to sustainable agriculture in Nasarawa State, Nigeria.",
+      title: "About us | Kuyash Integrated Farm",
+      description: "Kuyash Integrated Farm grows food in Uke Karu, Nasarawa State, sells it to households and businesses, and teaches farming. Our story, what we do and how to visit.",
       url: "https://kuyashfarm.com/about",
       siteName: "Kuyash Integrated Farm",
       images: [{ url: shareCard.src, width: 1200, height: 630, alt: shareCard.alt }],
       type: "website",
     },
-    twitter: { card: "summary_large_image", title: "About Us | Kuyash Integrated Farm", description: "Our story, mission and commitment to sustainable agriculture in Nigeria." },
+    twitter: { card: "summary_large_image", title: "About us | Kuyash Integrated Farm", description: "Our story, what we do and how to visit the farm in Uke Karu, Nasarawa State." },
   };
 }
 

@@ -1,5 +1,6 @@
 /**
- * Apply for wholesale pricing.
+ * Apply for wholesale pricing (AB-6): the landing from real data, then the
+ * form.
  *
  * Requires an account: approval writes `account_type` to a user row, and an
  * anonymous application has nobody to approve.
@@ -7,29 +8,24 @@
 
 import type { Metadata } from "next";
 
-import { Container } from "@/components/ui/Container";
-import { ApplicationForm } from "@/components/applications/ApplicationForm";
+import { BusinessLanding } from "@/components/applications/BusinessLanding";
 import { canonical } from "@/lib/canonical";
 
 export const metadata: Metadata = {
   alternates: canonical("/become-wholesaler"),
   title: "Apply for wholesale pricing",
   description:
-    "Buy from Kuyash Integrated Farm at wholesale rates. Apply with your business details and start ordering at bulk pricing.",
+    "Buy from Kuyash Integrated Farm in bulk. Apply with your business details; once verified, you see bulk prices on products that have them.",
 };
 
 export default function BecomeWholesalerPage() {
   return (
-    <>
-      <main className="min-h-screen bg-cream px-4 pt-28 pb-20">
-        <Container>
-          <ApplicationForm
-            applicationType="WHOLESALE"
-            title="Apply for wholesale pricing"
-            intro="Buying in bulk for a shop, restaurant or hotel? Wholesale approval unlocks bulk pricing on every order. Tell us about your business below."
-          />
-        </Container>
-      </main>
-    </>
+    <main className="min-h-screen bg-white">
+      <BusinessLanding
+        applicationType="WHOLESALE"
+        title="Apply for wholesale pricing"
+        audience="For shops, restaurants, hotels and caterers that buy from the farm in bulk."
+      />
+    </main>
   );
 }

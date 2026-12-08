@@ -130,17 +130,20 @@ describe("the academy", () => {
 });
 
 describe("/about", () => {
-  it("shows the farm's size and the division count it is given", () => {
-    const { container } = render(<AboutClient facts={farmFacts(WITH)} divisions={7} />);
-    expect(container.textContent).toContain("56 hectares");
-    expect(container.textContent).toContain("Farm land");
-    expect(container.textContent).toContain("Divisions");
-    expect(container.textContent).not.toMatch(/7\+|enterprises/i);
+  // AB-7: the pull-stat row ("Farm land", "Divisions") is gone; the story
+  // names the farm's size from the facts instead.
+  const contact = { address: "", opening_hours: "", support_phone: "", support_email: "", whatsapp_number: "", map_url: "" };
+
+  it("names the farm's size from the facts", () => {
+    const { container } = render(<AboutClient config={{ ...WITH, ...contact } as StoreConfig} />);
+    expect(container.textContent).toContain("our 56-hectare working farm");
+    expect(container.textContent).not.toMatch(/divisions|enterprises/i);
   });
 
-  it("leaves out the stats it has no number for", () => {
-    const { container } = render(<AboutClient facts={farmFacts(WITHOUT)} divisions={0} />);
-    expect(container.textContent).not.toMatch(/hectares|farm land|divisions|enterprises/i);
+  it("reads well without it", () => {
+    const { container } = render(<AboutClient config={{ ...WITHOUT, ...contact } as StoreConfig} />);
+    expect(container.textContent).toContain("our working farm");
+    expect(container.textContent).not.toMatch(/hectare|acre|farm land|divisions|enterprises/i);
     expect(container.textContent).toContain("Nasarawa");
   });
 });
