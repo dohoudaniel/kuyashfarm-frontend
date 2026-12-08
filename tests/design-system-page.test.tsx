@@ -1,0 +1,86 @@
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
+
+import { describe, expect, it } from "vitest";
+import { render, screen } from "@testing-library/react";
+
+import DesignSystemPage, { metadata } from "@/app/design-system/page";
+import { contrast, cssTokens } from "@/lib/contrast";
+
+/**
+ * The style page, /design-system (DS-6).
+ *
+ * It shows every DS-5 component and every token for review in the browser,
+ * and it must stay out of search: noindex, no share card, no sitemap entry,
+ * and no link from anywhere on the site.
+ */
+
+const ROOT = join(__dirname, "..");
+
+const COMPONENTS = [
+  "Button",
+  "Field",
+  "Input",
+  "Select",
+  "Textarea",
+  "Card",
+  "ProductCard",
+  "Price",
+  "StockBadge",
+  "StatusPill",
+  "SectionHeader",
+  "Breadcrumb",
+  "ConfirmDialog",
+  "EmptyState",
+  "Toast",
+];
+
+describe("the style page", () => {
+  it.each(COMPONENTS)("shows %s", (name) => {
+    render(<DesignSystemPage />);
+    expect(screen.getByRole("heading", { name })).toBeInTheDocument();
+  });
+
+  it("shows the type scale, spacing and radii", () => {
+    render(<DesignSystemPage />);
+    for (const token of ["text-caption", "text-display", "py-section-sm", "py-section-lg", "rounded-input", "rounded-card", "rounded-pill"]) {
+      expect(screen.getAllByText(token).length).toBeGreaterThan(0);
+    }
+  });
+
+  it("measures the colour roles from globals.css rather than quoting them", () => {
+    render(<DesignSystemPage />);
+    const token = cssTokens(readFileSync(join(ROOT, "app", "globals.css"), "utf8"));
+    const labelOnWhite = contrast(token("--color-label"), "#ffffff").toFixed(2);
+    const controlOnCream = contrast(token("--color-control"), token("--color-cream")).toFixed(2);
+    expect(screen.getAllByText(`${labelOnWhite}:1`).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(`${controlOnCream}:1`).length).toBeGreaterThan(0);
+  });
+});
+
+describe("kept out of search", () => {
+  it("is noindex, nofollow, with no share card", () => {
+    expect(metadata.robots).toEqual({ index: false, follow: false });
+    expect(metadata.openGraph).toBeNull();
+    expect(metadata.twitter).toBeNull();
+  });
+
+  it("is not in the sitemap", () => {
+    expect(readFileSync(join(ROOT, "app", "sitemap.ts"), "utf8")).not.toContain("design-system");
+  });
+
+  it("is linked from nowhere", () => {
+    const offenders: string[] = [];
+    const walk = (dir: string) => {
+      for (const entry of readdirSync(dir)) {
+        const path = join(dir, entry);
+        if (statSync(path).isDirectory()) walk(path);
+        else if (/\.(tsx?|mdx?)$/.test(entry) && readFileSync(path, "utf8").includes("/design-system")) {
+          offenders.push(relative(ROOT, path));
+        }
+      }
+    };
+    for (const dir of ["app", "components", "lib"]) walk(join(ROOT, dir));
+    expect(offenders.filter((path) => !path.startsWith(join("app", "design-system")))).toEqual([]);
+  });
+});

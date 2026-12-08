@@ -2,6 +2,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
+import { contrast, cssTokens } from "@/lib/contrast";
+
 /**
  * The design system's tokens (Phase 7, DS-1; `product-docs/09_DESIGN_SYSTEM_SPEC.md`).
  *
@@ -12,63 +14,8 @@ import { describe, expect, it } from "vitest";
 
 const CSS = readFileSync(join(__dirname, "..", "app", "globals.css"), "utf8");
 
-/** Every `--name: value;` in the stylesheet, last definition wins. */
-const VARS = new Map<string, string>();
-for (const match of CSS.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/gi)) {
-  VARS.set(match[1]!, match[2]!.trim());
-}
-
 /** A token's value, following `var(--other)` references to the end. */
-function token(name: string): string {
-  let value = VARS.get(name);
-  if (value === undefined) throw new Error(`${name} is not defined in app/globals.css`);
-  for (let hops = 0; hops < 5; hops++) {
-    const ref = value.match(/^var\((--[a-z0-9-]+)\)$/i);
-    if (!ref) break;
-    const next = VARS.get(ref[1]!);
-    if (next === undefined) throw new Error(`${ref[1]} (from ${name}) is not defined`);
-    value = next;
-  }
-  return value;
-}
-
-type RGB = [number, number, number];
-
-function parse(value: string): { rgb: RGB; alpha: number } {
-  const hex = value.match(/^#([0-9a-f]{6})$/i);
-  if (hex) {
-    const n = Number.parseInt(hex[1]!, 16);
-    return { rgb: [(n >> 16) & 255, (n >> 8) & 255, n & 255], alpha: 1 };
-  }
-  const rgba = value.match(/^rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)(?:\s*[,/]\s*([\d.]+))?\s*\)$/i);
-  if (rgba) {
-    return {
-      rgb: [Number(rgba[1]), Number(rgba[2]), Number(rgba[3])],
-      alpha: rgba[4] === undefined ? 1 : Number(rgba[4]),
-    };
-  }
-  throw new Error(`Cannot read colour "${value}"`);
-}
-
-function over(fg: string, bg: string): RGB {
-  const f = parse(fg);
-  const b = parse(bg).rgb;
-  return f.rgb.map((c, i) => f.alpha * c + (1 - f.alpha) * b[i]!) as RGB;
-}
-
-function luminance([r, g, b]: RGB): number {
-  const lin = (c: number) => {
-    const s = c / 255;
-    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-  };
-  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
-}
-
-function contrast(fg: string, bg: string): number {
-  const a = luminance(over(fg, bg));
-  const b = luminance(parse(bg).rgb);
-  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-}
+const token = cssTokens(CSS);
 
 describe("type scale", () => {
   it.each([
