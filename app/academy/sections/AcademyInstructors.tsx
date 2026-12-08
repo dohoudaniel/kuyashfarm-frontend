@@ -17,16 +17,8 @@ import { Container } from "@/components/ui";
 import { BadgeCheck } from "lucide-react";
 
 import type { Instructor } from "@/lib/api/academy";
+import { initials } from "@/lib/utils";
 
-/** Two letters for the avatar, since a photograph is optional. */
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter((part) => /\p{L}/u.test(part))
-    .slice(0, 2)
-    .map((part) => part[0]!.toUpperCase())
-    .join("");
-}
 
 export function AcademyInstructors({ instructors }: { instructors: Instructor[] }) {
   if (instructors.length === 0) return null;

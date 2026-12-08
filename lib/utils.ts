@@ -56,3 +56,20 @@ export function formatPrice(amount: number | string): string {
  *   is how typing an email address granted admin access (audit §3.1). Use
  *   `useAuth()` instead.
  */
+
+/** Titles that are not part of anyone's name, so never an avatar letter. */
+const HONORIFICS = new Set(["dr", "mr", "mrs", "ms", "miss", "prof", "engr", "chief", "alhaji", "alhaja", "hajia", "pastor", "rev", "sir"]);
+
+/**
+ * Two letters for an avatar: "Dr. Chukwuemeka Obi" is "CO", as DESIGN shows
+ * it. Titles are skipped unless they are all there is.
+ */
+export function initials(name: string): string {
+  const words = name.split(/\s+/).filter((word) => /\p{L}/u.test(word));
+  const named = words.filter((word) => !HONORIFICS.has(word.replace(/\.$/, "").toLowerCase()));
+  return (named.length > 0 ? named : words)
+    .slice(0, 2)
+    .map((word) => word.match(/\p{L}/u)![0].toUpperCase())
+    .join("");
+}
+
