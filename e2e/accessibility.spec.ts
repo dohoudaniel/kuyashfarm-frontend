@@ -1,5 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+
+import { hydrated } from "./hydrated";
+import { verifyByEmail } from "./verify-email";
 
 /**
  * WCAG 2.2 AA, checked by axe on real pages (Phase 4 task 6).
@@ -53,6 +56,25 @@ async function first<T>(path: string, pick: (data: unknown) => T | undefined): P
   return pick(body.data);
 }
 
+const PASSWORD = "AnExampleP4ssword!";
+
+/** A fresh, verified customer, signed in through the form (as signed-in.spec does). */
+async function signedInCustomer(page: Page, request: APIRequestContext, label: string) {
+  const email = `e2e-axe-${label}-${Date.now()}@example.com`;
+  const response = await request.post(`${API}/auth/register/`, {
+    data: { email, password: PASSWORD, password_confirm: PASSWORD, full_name: "Chidi Nwosu", accept_terms: true },
+  });
+  expect(response.status()).toBe(202);
+  await verifyByEmail(request, email);
+
+  await page.goto("/login");
+  const form = page.locator("form:visible").filter({ has: page.locator("#password") });
+  await (await hydrated(form.locator("#email"))).fill(email);
+  await form.locator("#password").fill(PASSWORD);
+  await form.getByRole("button", { name: /sign in/i }).click();
+  await expect(page).toHaveURL(/\/$|\/categories/, { timeout: 20_000 });
+}
+
 // Both ends of the range the design system is checked at (Phase 7, DS-4): a
 // phone and a wide desktop. Desktop Chrome's own viewport is 1280 wide.
 const WIDTHS = [
@@ -79,18 +101,54 @@ for (const viewport of WIDTHS) {
         await audit(page, "product page");
       });
 
-      test("the basket and the checkout form have none", async ({ page }) => {
+      test("the cart drawer and the checkout form have none", async ({ page }) => {
         await page.goto("/shop/vegetables");
         await page.getByRole("button", { name: "Add", exact: true }).first().click();
         const cart = page.getByRole("button", { name: /^Cart, [1-9]/ });
         await expect(cart).toBeVisible();
 
         await cart.click();
-        await audit(page, "basket drawer");
+        await audit(page, "cart drawer");
 
         await page.goto("/checkout");
         await expect(page.getByRole("heading", { name: "Order summary" })).toBeVisible();
         await audit(page, "checkout");
+      });
+
+      // The account pages of the shop redesign (Phase 7 step 2), signed in,
+      // with one order placed so the history and the order page have content.
+      test("order history, an order, the account and saved items have none, signed in", async ({ page, request }) => {
+        test.setTimeout(180_000);
+        await signedInCustomer(page, request, String(viewport.width));
+
+        await page.goto("/shop/vegetables");
+        await page.getByRole("button", { name: "Add", exact: true }).first().click();
+        await expect(page.getByRole("button", { name: /^Cart, [1-9]/ })).toBeVisible();
+
+        await page.goto("/checkout");
+        await page.getByLabel("Recipient name *").fill("Chidi Nwosu");
+        await page.getByLabel("Street address *").fill("22 Awolowo Road");
+        await page.getByLabel("City *").fill("Lagos");
+        await page.getByLabel("State *").selectOption("Lagos");
+        await page.getByLabel("Phone *").fill("08039876543");
+        await page.getByRole("button").filter({ hasText: "Cash on delivery" }).click();
+        await page.getByLabel(/I accept the/).check();
+        const placeOrder = page.getByRole("button", { name: "Place order" });
+        await expect(placeOrder).toBeEnabled({ timeout: 15_000 });
+        await placeOrder.click();
+        await page.waitForURL(/\/orders\/[^/]+/, { timeout: 25_000 });
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 15_000 });
+        await audit(page, "order page");
+
+        await page.goto("/orders");
+        await expect(page.getByRole("tab", { name: "All" })).toBeVisible({ timeout: 15_000 });
+        await audit(page, "order history");
+
+        for (const path of ["/profile", "/saved"]) {
+          await page.goto(path);
+          await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 15_000 });
+          await audit(page, `${path}, signed in`);
+        }
       });
     });
 
