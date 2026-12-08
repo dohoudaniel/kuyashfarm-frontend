@@ -69,6 +69,16 @@ test.describe("the back office", () => {
     await expect(page.getByRole("button", { name: /send invitation/i })).toBeVisible();
   });
 
+  test("the inventory screen lists the stock from the API", async ({ page }) => {
+    // Its unit tests used a row shape the API does not send, and the screen
+    // crashed on the real one (fixed before PR #36 merged).
+    await signIn(page, ADMIN, "/admin/inventory");
+
+    await expect(page.getByRole("heading", { level: 1, name: "Inventory" })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole("button", { name: /restock/i }).first()).toBeVisible();
+    await expect(page.getByText(/something went wrong/i)).toHaveCount(0);
+  });
+
   test("the products screen marks what still has no photograph", async ({ page }) => {
     // The catalogue shipped with eighteen real products and no images at all.
     // This badge is the reason somebody opens the screen.

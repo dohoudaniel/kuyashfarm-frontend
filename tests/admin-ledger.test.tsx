@@ -30,7 +30,7 @@ vi.mock("@/lib/api/admin", () => ({
 const InventoryClient = (await import("@/app/admin/inventory/InventoryClient")).default;
 
 const row = {
-  product: "p1",
+  id: "inv-1",
   product_name: "Tomatoes",
   product_slug: "tomatoes",
   sku: "TOM-1",

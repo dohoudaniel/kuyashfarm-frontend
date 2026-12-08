@@ -467,11 +467,30 @@ describe("the product form", () => {
 });
 
 describe("inventory", () => {
+  // The API's row (schema `Inventory`): an `id`, and no `product` field. The
+  // fixture used to carry a `product` the API never sends, which hid a crash
+  // on the real screen. `product_slug` comes with the backend fix that adds
+  // it (restock and adjust address a product by slug).
   const row = {
-    product: "p1", product_name: "Tomatoes", product_slug: "tomatoes", sku: "VEG-1",
+    id: "inv-1", product_name: "Tomatoes", product_slug: "tomatoes", sku: "VEG-1",
     quantity_on_hand: 40, quantity_reserved: 3, quantity_available: 37,
-    low_stock_threshold: 10, stock_status: "IN_STOCK",
+    low_stock_threshold: 10, reorder_point: 10, stock_status: "IN_STOCK",
+    needs_reorder: false, last_restocked_at: null,
   };
+
+  it("renders the API's rows, and opens a form under one row only", async () => {
+    const eggs = { ...row, id: "inv-2", product_name: "Eggs", product_slug: "eggs", sku: "EGG-1" };
+    admin.listInventory.mockResolvedValue({ results: [row, eggs], count: 2 });
+    render(<InventoryClient />);
+
+    await screen.findByText("Tomatoes");
+    expect(screen.getByText("Eggs")).toBeInTheDocument();
+    const [tomatoesRestock] = screen.getAllByRole("button", { name: /restock/i });
+    await userEvent.click(tomatoesRestock!);
+    expect(screen.getAllByRole("textbox", { name: /how many/i })).toHaveLength(1);
+    expect(tomatoesRestock).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getAllByRole("button", { name: /restock/i })[1]).toHaveAttribute("aria-expanded", "false");
+  });
 
   it("keeps restock and adjust as different actions", async () => {
     // Restock adds a delivery; adjust sets an absolute figure after a
