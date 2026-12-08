@@ -335,6 +335,69 @@ describe("settings", () => {
     expect(await screen.findByRole("button", { name: /end it/i })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /delete vat/i })).not.toBeInTheDocument();
   });
+
+  describe("ending a rate", () => {
+    const current = [
+      { id: "t1", name: "VAT", rate: "0.0750", effective_from: "2026-01-01",
+        effective_to: null, is_active: true },
+    ];
+
+    it("takes the end date in a field, not the browser's prompt, and sends it", async () => {
+      admin.listTaxRules.mockResolvedValue(current);
+      admin.updateTaxRule.mockResolvedValue({});
+      const native = vi.spyOn(window, "prompt");
+      render(<SettingsClient />);
+
+      await userEvent.click(await screen.findByRole("button", { name: /end it/i }));
+      const form = screen.getByRole("form", { name: /end vat/i });
+      const date = within(form).getByLabelText(/end date/i);
+      expect(date).toHaveFocus();
+      expect(date).toHaveAttribute("type", "date");
+
+      await userEvent.type(date, "2026-12-31");
+      await userEvent.click(within(form).getByRole("button", { name: /^end rate$/i }));
+
+      await waitFor(() => expect(admin.updateTaxRule).toHaveBeenCalledWith("t1", { effective_to: "2026-12-31" }));
+      expect(native).not.toHaveBeenCalled();
+      native.mockRestore();
+    });
+
+    it("sends nothing without a date", async () => {
+      admin.listTaxRules.mockResolvedValue(current);
+      render(<SettingsClient />);
+
+      await userEvent.click(await screen.findByRole("button", { name: /end it/i }));
+      await userEvent.click(screen.getByRole("button", { name: /^end rate$/i }));
+
+      expect(admin.updateTaxRule).not.toHaveBeenCalled();
+    });
+
+    it("sends nothing when cancelled, and gives focus back to the button", async () => {
+      admin.listTaxRules.mockResolvedValue(current);
+      render(<SettingsClient />);
+
+      const opener = await screen.findByRole("button", { name: /end it/i });
+      await userEvent.click(opener);
+      await userEvent.type(screen.getByLabelText(/end date/i), "2026-12-31");
+      await userEvent.click(screen.getByRole("button", { name: /^cancel$/i }));
+
+      expect(screen.queryByLabelText(/end date/i)).not.toBeInTheDocument();
+      expect(admin.updateTaxRule).not.toHaveBeenCalled();
+      expect(screen.getByRole("button", { name: /end it/i })).toHaveFocus();
+    });
+
+    it("closes on Escape and sends nothing", async () => {
+      admin.listTaxRules.mockResolvedValue(current);
+      render(<SettingsClient />);
+
+      await userEvent.click(await screen.findByRole("button", { name: /end it/i }));
+      await userEvent.keyboard("{Escape}");
+
+      expect(screen.queryByLabelText(/end date/i)).not.toBeInTheDocument();
+      expect(admin.updateTaxRule).not.toHaveBeenCalled();
+      expect(screen.getByRole("button", { name: /end it/i })).toHaveFocus();
+    });
+  });
 });
 
 describe("the product form", () => {
@@ -472,6 +535,43 @@ describe("staff invitations", () => {
 
     await screen.findByText("used@kuyashfarms.com");
     expect(screen.queryByRole("button", { name: /withdraw/i })).not.toBeInTheDocument();
+  });
+
+  describe("withdrawing an invitation", () => {
+    const pending = [
+      { id: "i1", email: "new@kuyashfarms.com", role: "STAFF", status: "PENDING",
+        invited_by_email: null, expires_at: new Date().toISOString(),
+        accepted_at: null, revoked_at: null, created_at: new Date().toISOString() },
+    ];
+
+    it("asks in a dialog first, then withdraws", async () => {
+      admin.listInvitations.mockResolvedValue(pending);
+      admin.revokeInvitation.mockResolvedValue({});
+      const native = vi.spyOn(window, "confirm");
+      render(<StaffClient />);
+
+      await userEvent.click(await screen.findByRole("button", { name: /withdraw/i }));
+      const dialog = await screen.findByRole("dialog", { name: /withdraw/i });
+      expect(dialog).toHaveTextContent(/new@kuyashfarms.com/);
+      expect(admin.revokeInvitation).not.toHaveBeenCalled();
+
+      await userEvent.click(within(dialog).getByRole("button", { name: /^withdraw invitation$/i }));
+      await waitFor(() => expect(admin.revokeInvitation).toHaveBeenCalledWith("i1"));
+      expect(await screen.findByText(/link no longer works/i)).toBeInTheDocument();
+      expect(native).not.toHaveBeenCalled();
+      native.mockRestore();
+    });
+
+    it("withdraws nothing when the dialog is cancelled", async () => {
+      admin.listInvitations.mockResolvedValue(pending);
+      render(<StaffClient />);
+
+      await userEvent.click(await screen.findByRole("button", { name: /withdraw/i }));
+      await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: /^cancel$/i }));
+
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      expect(admin.revokeInvitation).not.toHaveBeenCalled();
+    });
   });
 
   it("refuses a malformed address without calling the API", async () => {
