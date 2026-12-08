@@ -66,6 +66,10 @@ export function previewRecord(record: StaffShowcase): ShowcaseRecord {
     hero_image: record.hero_image,
     show_in_nav: record.show_in_nav,
     sort_order: record.sort_order,
+    project_status: record.project_status,
+    project_target: record.project_target,
+    // The preview has the slug only; the real page names the category from the API.
+    shop_category: record.shop_category ? { slug: record.shop_category, name: record.shop_category } : null,
     hero_video_url: record.hero_video_url,
     stats: record.stats,
     steps: record.steps,

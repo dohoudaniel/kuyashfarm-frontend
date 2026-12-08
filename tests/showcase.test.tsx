@@ -45,12 +45,15 @@ function summary(overrides: Partial<ShowcaseSummary>): ShowcaseSummary {
     hero_image: null,
     show_in_nav: true,
     sort_order: 0,
+    project_status: "",
+    project_target: "",
     ...overrides,
   };
 }
 
 const RECORD: ShowcaseRecord = {
   ...summary({ title: "Birds raised by us", summary: "A record summary." }),
+  shop_category: null,
   hero_video_url: "",
   stats: [{ label: "Hens on lay", value: "9,999" }],
   steps: [{ title: "Record step one", text: "Step text." }],
