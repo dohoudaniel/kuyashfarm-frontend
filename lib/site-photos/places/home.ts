@@ -1,10 +1,11 @@
 import type { PhotoPlace } from "../types";
 
 /**
- * Home page places (CMS-8). The operations, projects-strip,
- * growing-with-others and more-to-grow sections are built but not on the
- * page at present; their places are listed so the files stay changeable
- * should a section return.
+ * Home page places (CMS-8): the share card, the hero slideshow and the "What
+ * we grow" cards. The brochure sections that had places of their own (our
+ * story, our people, the academy band, visit the farm, and the sections built
+ * but not shown) were removed from the home page in HN-7, and their places
+ * with them.
  */
 export const HOME_PLACES: PhotoPlace[] = [
   {
@@ -19,64 +20,18 @@ export const HOME_PLACES: PhotoPlace[] = [
   { key: "home.hero.3", page: "Home", label: "Hero slideshow: slide 3", src: "/images/backgrounds/chinesecarbage.webp", alt: "" },
   { key: "home.hero.4", page: "Home", label: "Hero slideshow: slide 4", src: "/images/backgrounds/sunset.webp", alt: "" },
   { key: "home.hero.5", page: "Home", label: "Hero slideshow: slide 5", src: "/images/backgrounds/dam.webp", alt: "" },
-  {
-    key: "home.origin-story.video",
-    page: "Home",
-    label: "Our story: photograph behind the play button",
-    src: "/images/stock/mixed-vegetables.webp",
-    alt: "Kuyash farm aerial view",
-  },
-  { key: "home.services.crop-vegetable-production", page: "Home", label: "Our services: Crop Production card", src: "/images/stock/maize-seedlings.webp", alt: "Crop Production" },
-  { key: "home.services.fish-farming", page: "Home", label: "Our services: Fisheries & Aquaculture card", src: "/images/stock/clownfish.webp", alt: "Fisheries & Aquaculture" },
-  { key: "home.services.livestock", page: "Home", label: "Our services: Livestock card", src: "/images/stock/cattle-at-sunset.webp", alt: "Livestock" },
-  { key: "home.services.poultry", page: "Home", label: "Our services: Poultry card", src: "/images/stock/free-range-hens.webp", alt: "Poultry" },
-  { key: "home.services.palm-oil-production", page: "Home", label: "Our services: Palm Oil Production card", src: "/images/stock/unsplash-1474979266404-7eaacbcd87c5.webp", alt: "Palm Oil Production" },
-  { key: "home.services.groundnut-oil-production", page: "Home", label: "Our services: Groundnut Oil Production card", src: "/images/stock/unsplash-1599599810694-b5b37304c041.webp", alt: "Groundnut Oil Production" },
-  { key: "home.services.paper-crate-manufacturing", page: "Home", label: "Our services: Paper Crate Manufacturing card", src: "/images/stock/unsplash-1565193566173-7a0ee3dbe261.webp", alt: "Paper Crate Manufacturing" },
+  { key: "home.services.crop-vegetable-production", page: "Home", label: "What we grow: Crop Production card", src: "/images/stock/maize-seedlings.webp", alt: "Crop Production" },
+  { key: "home.services.fish-farming", page: "Home", label: "What we grow: Fisheries & Aquaculture card", src: "/images/stock/clownfish.webp", alt: "Fisheries & Aquaculture" },
+  { key: "home.services.livestock", page: "Home", label: "What we grow: Livestock card", src: "/images/stock/cattle-at-sunset.webp", alt: "Livestock" },
+  { key: "home.services.poultry", page: "Home", label: "What we grow: Poultry card", src: "/images/stock/free-range-hens.webp", alt: "Poultry" },
+  { key: "home.services.palm-oil-production", page: "Home", label: "What we grow: Palm Oil Production card", src: "/images/stock/unsplash-1474979266404-7eaacbcd87c5.webp", alt: "Palm Oil Production" },
+  { key: "home.services.groundnut-oil-production", page: "Home", label: "What we grow: Groundnut Oil Production card", src: "/images/stock/unsplash-1599599810694-b5b37304c041.webp", alt: "Groundnut Oil Production" },
+  { key: "home.services.paper-crate-manufacturing", page: "Home", label: "What we grow: Paper Crate Manufacturing card", src: "/images/stock/unsplash-1565193566173-7a0ee3dbe261.webp", alt: "Paper Crate Manufacturing" },
   {
     key: "home.services.other",
     page: "Home",
-    label: "Our services: card for a service added in the back office without its own photograph",
+    label: "What we grow: card for a division added in the back office without its own photograph",
     src: "/images/stock/maize-seedlings.webp",
     alt: "A service at Kuyash Integrated Farm",
-  },
-  { key: "home.people.1", page: "Home", label: "Our people: large photograph", src: "/images/stock/recycling-bins.webp", alt: "Farm worker tending crops" },
-  { key: "home.people.2", page: "Home", label: "Our people: small photograph, top", src: "/images/stock/hands-together.webp", alt: "Team members at harvest" },
-  { key: "home.people.3", page: "Home", label: "Our people: small photograph, bottom", src: "/images/stock/cattle-at-sunset.webp", alt: "Workers on the farm" },
-  {
-    key: "home.academy-feature.photo",
-    page: "Home",
-    label: "Academy section: photograph beside the text",
-    src: "/images/stock/children-smiling.webp",
-    alt: "Students training at Kuyash Academy",
-  },
-  {
-    key: "home.visit.background",
-    page: "Home",
-    label: "Visit the farm: background behind the text",
-    src: "/images/stock/wheat-field-sunset.webp",
-    alt: "Kuyash farm landscape",
-  },
-  { key: "home.five-sides.crops", page: "Home", label: "Our operations (not on the page at present): Crop Production card", offPage: true, src: "/images/stock/maize-seedlings.webp", alt: "Crop Production" },
-  { key: "home.five-sides.fish", page: "Home", label: "Our operations (not on the page at present): Fisheries & Aquaculture card", offPage: true, src: "/images/stock/clownfish.webp", alt: "Fisheries & Aquaculture" },
-  { key: "home.five-sides.livestock", page: "Home", label: "Our operations (not on the page at present): Livestock card", offPage: true, src: "/images/stock/cattle-at-sunset.webp", alt: "Livestock" },
-  { key: "home.five-sides.poultry", page: "Home", label: "Our operations (not on the page at present): Poultry card", offPage: true, src: "/images/stock/free-range-hens.webp", alt: "Poultry" },
-  { key: "home.five-sides.palm-oil", page: "Home", label: "Our operations (not on the page at present): Palm Oil Production card", offPage: true, src: "/images/stock/unsplash-1474979266404-7eaacbcd87c5.webp", alt: "Palm Oil Production" },
-  { key: "home.five-sides.groundnut-oil", page: "Home", label: "Our operations (not on the page at present): Groundnut Oil card", offPage: true, src: "/images/stock/unsplash-1599599810694-b5b37304c041.webp", alt: "Groundnut Oil" },
-  { key: "home.projects.palm-oil-refinery", page: "Home", label: "Projects strip (not on the page at present): Palm Oil Refinery card", offPage: true, src: "/images/stock/unsplash-1565793298595-6a879b1d9492.webp", alt: "Palm Oil Refinery" },
-  { key: "home.projects.water-factory", page: "Home", label: "Projects strip (not on the page at present): Water Factory card", offPage: true, src: "/images/stock/unsplash-1548839140-29a749e1cf4d.webp", alt: "Water Factory" },
-  { key: "home.projects.soap-tissue-factory", page: "Home", label: "Projects strip (not on the page at present): Soap & Tissue Factory card", offPage: true, src: "/images/stock/unsplash-1556740738-b6a63e27c4df.webp", alt: "Soap & Tissue Factory" },
-  { key: "home.projects.slaughter-house", page: "Home", label: "Projects strip (not on the page at present): Slaughter House card", offPage: true, src: "/images/stock/cattle-at-sunset.webp", alt: "Slaughter House" },
-  { key: "home.growing-with-others.farmer-training", page: "Home", label: "Growing with others (not on the page at present): Farmer Training card", offPage: true, src: "/images/stock/children-smiling.webp", alt: "Farmer Training" },
-  { key: "home.growing-with-others.out-grower-support", page: "Home", label: "Growing with others (not on the page at present): Out-grower Support card", offPage: true, src: "/images/stock/field-aerial.webp", alt: "Out-grower Support" },
-  { key: "home.growing-with-others.field-demonstrations", page: "Home", label: "Growing with others (not on the page at present): Field Demonstrations card", offPage: true, src: "/images/stock/soil-preparation.webp", alt: "Field Demonstrations" },
-  { key: "home.growing-with-others.community-impact", page: "Home", label: "Growing with others (not on the page at present): Community Impact card", offPage: true, src: "/images/stock/hands-together.webp", alt: "Community Impact" },
-  {
-    key: "home.more-to-grow.landscape",
-    page: "Home",
-    label: "There is more to grow (not on the page at present): wide landscape",
-    offPage: true,
-    src: "/images/stock/wheat-field-sunset.webp",
-    alt: "Kuyash farm at sunset",
   },
 ];

@@ -27,6 +27,8 @@ function homepageAnchors(): Set<string> {
   const files = [
     join(APP, "page.tsx"),
     ...readdirSync(join(COMPONENTS, "sections")).map((f) => join(COMPONENTS, "sections", f)),
+    // The home page's own sections (HN-7): "What we grow" keeps `#services`.
+    ...readdirSync(join(COMPONENTS, "home")).map((f) => join(COMPONENTS, "home", f)),
   ];
 
   for (const file of files) {

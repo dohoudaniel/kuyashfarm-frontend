@@ -34,7 +34,7 @@ vi.mock("framer-motion", () => ({
 
 const { ShowcaseProvider } = await import("@/components/showcase/ShowcaseContext");
 const PoultryPage = (await import("@/app/services/poultry/page")).default;
-const { serviceCards } = await import("@/components/sections/Services");
+const { serviceCards } = await import("@/components/home/WhatWeGrow");
 
 function summary(overrides: Partial<ShowcaseSummary>): ShowcaseSummary {
   return {
