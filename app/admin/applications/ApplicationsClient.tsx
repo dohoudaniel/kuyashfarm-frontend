@@ -142,7 +142,7 @@ export default function ApplicationsClient() {
               <td className="px-4 py-3">
                 <StatusPill status={row.status} />
                 {row.reviewed_by_email && (
-                  <div className="mt-1 text-[11px] text-gray-500">{row.reviewed_by_email}</div>
+                  <div className="mt-1 text-caption text-gray-500">{row.reviewed_by_email}</div>
                 )}
               </td>
               <td className="px-4 py-3">

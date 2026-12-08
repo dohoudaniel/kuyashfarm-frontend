@@ -51,7 +51,7 @@ export function InfrastructureStrip() {
             viewport={{ once: true, margin: "-60px" }}
             transition={{ duration: 0.5 }}
           >
-            <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-brand mb-2">
+            <p className="text-caption font-mono uppercase tracking-[0.25em] text-brand mb-2">
               Expansion Projects
             </p>
             <h2
@@ -99,7 +99,7 @@ export function InfrastructureStrip() {
 
                 {/* Top — status pill */}
                 <div className="relative z-10 p-4 flex justify-between items-start">
-                  <span className="inline-flex items-center gap-1.5 text-[9px] font-mono uppercase tracking-[0.18em] bg-white/10 backdrop-blur-sm border border-white/15 text-white/70 px-2.5 py-1 rounded-full">
+                  <span className="inline-flex items-center gap-1.5 text-caption font-mono uppercase tracking-[0.18em] bg-white/10 backdrop-blur-sm border border-white/15 text-white/70 px-2.5 py-1 rounded-full">
                     <Clock className="w-2.5 h-2.5" />
                     {project.status}
                   </span>
@@ -113,7 +113,7 @@ export function InfrastructureStrip() {
                   <h3 className="font-serif font-bold text-white text-base leading-snug mb-1">
                     {project.label}
                   </h3>
-                  <p className="font-sans text-[11px] text-white/70 leading-snug">
+                  <p className="font-sans text-caption text-white/70 leading-snug">
                     {project.sub}
                   </p>
                 </div>

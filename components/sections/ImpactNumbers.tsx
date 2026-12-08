@@ -27,7 +27,7 @@ export function ImpactNumbers() {
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.55 }}
           >
-            <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-brand mb-3">
+            <p className="text-caption font-mono uppercase tracking-[0.25em] text-brand mb-3">
               Our Impact
             </p>
             <h2

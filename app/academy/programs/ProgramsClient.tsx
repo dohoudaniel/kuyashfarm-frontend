@@ -74,11 +74,11 @@ function ProgramCard({ program, index }: { program: Program; index: number }) {
 
         {/* Category + level pill in one row */}
         <div className="flex items-center justify-between gap-2 mb-3">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-gray-500 truncate">
+          <span className="text-caption font-mono uppercase tracking-wider text-gray-500 truncate">
             {program.category}
           </span>
           {program.level && (
-            <span className="shrink-0 text-[10px] font-semibold px-2.5 py-1 rounded-full border bg-mist text-primary border-edge">
+            <span className="shrink-0 text-caption font-semibold px-2.5 py-1 rounded-full border bg-mist text-primary border-edge">
               {program.level}
             </span>
           )}
@@ -125,7 +125,7 @@ function ProgramCard({ program, index }: { program: Program; index: number }) {
             <p className="font-serif text-lg font-bold text-ink">
               {Number(program.price) === 0 ? "Free" : formatPrice(program.price)}
             </p>
-            <p className="text-[10px] text-gray-500">per person</p>
+            <p className="text-caption text-gray-500">per person</p>
           </div>
           <Link
             href={href}

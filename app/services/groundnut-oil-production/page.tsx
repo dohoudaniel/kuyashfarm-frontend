@@ -83,7 +83,7 @@ export default function GroundnutOilPage() {
           {/* left-side vertical label */}
           <div className="absolute left-6 top-1/2 -translate-y-1/2 hidden lg:flex flex-col items-center gap-3">
             <div className="w-px h-16 bg-white/20" />
-            <p className="font-mono text-[9px] uppercase tracking-[0.3em] text-white/70 [writing-mode:vertical-rl] rotate-180">
+            <p className="font-mono text-caption uppercase tracking-[0.3em] text-white/70 [writing-mode:vertical-rl] rotate-180">
               Kuyash · Nasarawa State
             </p>
             <div className="w-px h-16 bg-white/20" />
@@ -141,7 +141,7 @@ export default function GroundnutOilPage() {
             >
               {specs.map((s) => (
                 <div key={s.label} className="bg-white/5 backdrop-blur-sm px-4 py-4">
-                  <p className="font-mono text-[9px] uppercase tracking-widest text-white/70 mb-1">{s.label}</p>
+                  <p className="font-mono text-caption uppercase tracking-widest text-white/70 mb-1">{s.label}</p>
                   <p className="font-sans text-sm font-semibold text-white">{s.value}</p>
                 </div>
               ))}
@@ -176,7 +176,7 @@ export default function GroundnutOilPage() {
                     <motion.div key={step.num} {...fadeUp(i * 0.09)}>
                       <div className="relative flex items-center justify-center w-[72px] h-[72px] rounded-2xl bg-dark mb-6 border border-dark2 z-10">
                         <Icon className="w-6 h-6 text-gold" />
-                        <span className="absolute -top-2.5 -right-2.5 font-mono text-[9px] font-bold bg-brand text-white rounded-full w-5 h-5 flex items-center justify-center">
+                        <span className="absolute -top-2.5 -right-2.5 font-mono text-caption font-bold bg-brand text-white rounded-full w-5 h-5 flex items-center justify-center">
                           {i + 1}
                         </span>
                       </div>
@@ -205,7 +205,7 @@ export default function GroundnutOilPage() {
               <div className="absolute bottom-6 left-6">
                 <div className="inline-flex items-center gap-2 bg-dark/70 backdrop-blur-md border border-white/10 rounded-xl px-4 py-3">
                   <div className="w-2 h-2 rounded-full bg-gold shrink-0" />
-                  <p className="font-mono text-[10px] uppercase tracking-widest text-white">
+                  <p className="font-mono text-caption uppercase tracking-widest text-white">
                     Cold-Pressed · Additive-Free · Batch-Traced
                   </p>
                 </div>
@@ -306,7 +306,7 @@ export default function GroundnutOilPage() {
                       {...fadeUp(i * 0.06)}
                       className="rounded-2xl border border-border p-5 bg-white hover:border-brand-border hover:shadow-sm transition-all duration-200"
                     >
-                      <span className="inline-block mb-3 rounded-full bg-brand-bg px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-brand">
+                      <span className="inline-block mb-3 rounded-full bg-brand-bg px-3 py-1 text-caption font-semibold uppercase tracking-widest text-brand">
                         {item.badge}
                       </span>
                       <p className="font-serif font-semibold text-dark text-sm mb-1.5">{item.title}</p>
@@ -320,7 +320,7 @@ export default function GroundnutOilPage() {
               <div className="lg:sticky lg:top-24">
                 <motion.div {...fadeUp(0.1)}>
                   <div className="rounded-2xl bg-dark2 border border-white/5 p-8 mb-5">
-                    <p className="font-mono text-[9px] uppercase tracking-widest text-white/70 mb-3">For Buyers</p>
+                    <p className="font-mono text-caption uppercase tracking-widest text-white/70 mb-3">For Buyers</p>
                     <p className="font-serif font-bold text-white text-lg mb-3 leading-snug">
                       Need a Certificate of Analysis?
                     </p>
@@ -333,7 +333,7 @@ export default function GroundnutOilPage() {
                   </div>
 
                   <div className="rounded-2xl border border-border p-6 bg-white">
-                    <p className="font-mono text-[9px] uppercase tracking-widest text-muted mb-3">Packaging Options</p>
+                    <p className="font-mono text-caption uppercase tracking-widest text-muted mb-3">Packaging Options</p>
                     <div className="space-y-2.5">
                       {[
                         { size: "1 L", use: "Retail / household" },

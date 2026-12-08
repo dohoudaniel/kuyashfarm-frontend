@@ -73,7 +73,7 @@ export function Footer({
               </div>
               <div className="flex flex-col leading-none">
                 <span className="font-serif text-base font-bold tracking-tight text-white">Kuyash</span>
-                <span className="font-sans text-[9px] font-semibold uppercase tracking-[0.2em] text-white/60 mt-0.5">Integrated Farm</span>
+                <span className="font-sans text-caption font-semibold uppercase tracking-[0.2em] text-white/60 mt-0.5">Integrated Farm</span>
               </div>
             </Link>
             {/* DESIGN's tagline, kept by the owner (8 December). */}
@@ -113,7 +113,7 @@ export function Footer({
 
           {/* Col 2 — Quick Links */}
           <div>
-            <h4 className="mb-5 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-white/70">
+            <h4 className="mb-5 font-mono text-caption font-semibold uppercase tracking-[0.2em] text-white/70">
               Quick Links
             </h4>
             <ul className="space-y-3">
@@ -148,7 +148,7 @@ export function Footer({
 
           {/* Col 3 — Services */}
           <div>
-            <h4 className="mb-5 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-white/70">
+            <h4 className="mb-5 font-mono text-caption font-semibold uppercase tracking-[0.2em] text-white/70">
               Our Services
             </h4>
             <ul className="space-y-3">
@@ -168,7 +168,7 @@ export function Footer({
 
           {/* Col 4 — Contact */}
           <div>
-            <h4 className="mb-5 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-white/70">
+            <h4 className="mb-5 font-mono text-caption font-semibold uppercase tracking-[0.2em] text-white/70">
               Contact
             </h4>
             <ul className="space-y-4">

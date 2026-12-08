@@ -38,7 +38,7 @@ export function Stat({
 }) {
   return (
     <div className="rounded-xl border border-edge/60 bg-white p-4">
-      <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-gray-500">{label}</p>
+      <p className="font-mono text-caption uppercase tracking-[0.18em] text-gray-500">{label}</p>
       <p
         className={cn(
           "mt-1.5 font-serif text-2xl font-bold",
@@ -144,7 +144,7 @@ export function Columns({
         const height = peak > 0 ? Math.max(2, Math.round((point.value / peak) * 110)) : 2;
         return (
           <div key={point.label} className="flex min-w-10 flex-1 flex-col items-center gap-1.5">
-            <span className="text-[10px] font-medium text-gray-600">
+            <span className="text-caption font-medium text-gray-600">
               {point.value > 0
                 ? money
                   ? formatPrice(String(point.value))
@@ -156,7 +156,7 @@ export function Columns({
               style={{ height }}
               title={point.caption ?? `${point.label}: ${point.value}`}
             />
-            <span className="font-mono text-[9px] uppercase tracking-wide text-gray-500">
+            <span className="font-mono text-caption uppercase tracking-wide text-gray-500">
               {point.label}
             </span>
           </div>

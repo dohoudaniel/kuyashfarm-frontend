@@ -109,7 +109,7 @@ export function Services({ records = [] }: { records?: ShowcaseSummary[] }) {
         {/* Header */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
           <div>
-            <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-brand mb-3">
+            <p className="text-caption font-mono uppercase tracking-[0.25em] text-brand mb-3">
               Our Services
             </p>
             <h2
@@ -172,7 +172,7 @@ export function Services({ records = [] }: { records?: ShowcaseSummary[] }) {
 
                   {/* Bottom overlay — category + title + description */}
                   <div className="relative z-10 mt-auto p-5">
-                    <p className="text-[9px] font-mono uppercase tracking-[0.22em] text-gold/80 mb-1.5">
+                    <p className="text-caption font-mono uppercase tracking-[0.22em] text-gold/80 mb-1.5">
                       {meta.tag}
                     </p>
                     <h3 className="font-serif font-bold text-white leading-tight mb-2 transition-colors duration-200"

@@ -8,7 +8,7 @@ interface SectionLabelProps {
 export function SectionLabel({ children, className }: SectionLabelProps) {
   return (
     <p className={cn(
-      "mb-3 font-mono text-[10px] font-semibold uppercase tracking-[0.25em] text-muted",
+      "mb-3 font-mono text-caption font-semibold uppercase tracking-[0.25em] text-muted",
       className
     )}>
       {children}

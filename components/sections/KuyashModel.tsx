@@ -223,10 +223,10 @@ function MobileModel() {
             </svg>
           </div>
           <div className="text-center">
-            <p className="font-serif font-bold text-[11px] tracking-[0.15em] uppercase" style={{ color: "var(--brand)" }}>
+            <p className="font-serif font-bold text-caption tracking-[0.15em] uppercase" style={{ color: "var(--brand)" }}>
               Kuyash
             </p>
-            <p className="font-serif font-bold text-[9px] tracking-[0.12em] uppercase" style={{ color: "var(--brand)" }}>
+            <p className="font-serif font-bold text-caption tracking-[0.12em] uppercase" style={{ color: "var(--brand)" }}>
               Integrated Farm
             </p>
           </div>
@@ -264,7 +264,7 @@ function MobileModel() {
                 <p className="font-serif font-bold text-sm mb-0.5" style={{ color: "var(--dark2)" }}>
                   {node.label}
                 </p>
-                <p className="font-sans text-[11px] leading-snug text-subtle">
+                <p className="font-sans text-caption leading-snug text-subtle">
                   {node.sub.join(" ")}
                 </p>
               </div>
@@ -290,7 +290,7 @@ export function KuyashModel() {
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.6, ease: EASE }}
           >
-            <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-brand mb-4">
+            <p className="text-caption font-mono uppercase tracking-[0.25em] text-brand mb-4">
               The Kuyash Model
             </p>
             <h2

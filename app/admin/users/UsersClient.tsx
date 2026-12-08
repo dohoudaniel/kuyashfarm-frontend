@@ -235,7 +235,7 @@ export default function UsersClient() {
                     <p className="truncate font-medium text-gray-900">
                       {user.full_name || "—"}
                       {!user.is_active && (
-                        <span className="ml-2 rounded-full bg-gray-200 px-2 py-0.5 text-[11px] text-gray-700">
+                        <span className="ml-2 rounded-full bg-gray-200 px-2 py-0.5 text-caption text-gray-700">
                           deactivated
                         </span>
                       )}
@@ -602,7 +602,7 @@ function Section({
   return (
     <div className="mt-5">
       <div className="mb-2 flex items-baseline justify-between">
-        <h3 className="font-mono text-[10px] uppercase tracking-[0.18em] text-gray-500">{title}</h3>
+        <h3 className="font-mono text-caption uppercase tracking-[0.18em] text-gray-500">{title}</h3>
         <Link href={href} className="text-xs font-semibold text-primary hover:underline">
           Open →
         </Link>

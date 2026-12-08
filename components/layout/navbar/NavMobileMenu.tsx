@@ -101,7 +101,7 @@ function MobilePanel({
                         className="overflow-hidden"
                       >
                         <div className="pb-3 pl-2">
-                          <p className="text-[9px] font-mono uppercase tracking-[0.22em] text-muted px-2 pt-1 pb-2">Our Services</p>
+                          <p className="text-caption font-mono uppercase tracking-[0.22em] text-muted px-2 pt-1 pb-2">Our Services</p>
                           {services.map((p) => (
                             <Link
                               key={p.label}
@@ -112,7 +112,7 @@ function MobilePanel({
                               {p.label}
                             </Link>
                           ))}
-                          <p className="text-[9px] font-mono uppercase tracking-[0.22em] text-muted px-2 pt-3 pb-2">Coming Soon</p>
+                          <p className="text-caption font-mono uppercase tracking-[0.22em] text-muted px-2 pt-3 pb-2">Coming Soon</p>
                           {projects.map((p) => (
                             <Link
                               key={p.label}
@@ -147,7 +147,7 @@ function MobilePanel({
                     <Avatar src={user.avatar} name={user.full_name} email={user.email} size={36} />
                     <div>
                       <p className="text-sm font-semibold text-white">{user.full_name || "Your account"}</p>
-                      <p className="text-[10px] text-white/60">{user.email}</p>
+                      <p className="text-caption text-white/60">{user.email}</p>
                     </div>
                   </div>
 

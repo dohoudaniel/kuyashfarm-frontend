@@ -218,7 +218,7 @@ export default function PalmOilRefineryPage() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
 
               <motion.div {...fadeUp()}>
-                <p className="text-[10px] font-mono uppercase tracking-[0.25em] mb-3 text-muted">The Project</p>
+                <p className="text-caption font-mono uppercase tracking-[0.25em] mb-3 text-muted">The Project</p>
                 <h2
                   className="font-serif font-bold text-dark leading-[1.08] mb-6"
                   style={{ fontSize: "clamp(1.6rem, 2.8vw, 2.4rem)" }}
@@ -263,7 +263,7 @@ export default function PalmOilRefineryPage() {
             <div className="grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-12 items-start">
 
               <motion.div {...fadeUp()}>
-                <p className="text-[10px] font-mono uppercase tracking-[0.25em] mb-3 text-muted">Our Process</p>
+                <p className="text-caption font-mono uppercase tracking-[0.25em] mb-3 text-muted">Our Process</p>
                 <h2
                   className="font-serif font-bold text-dark leading-[1.08] mb-5"
                   style={{ fontSize: "clamp(1.5rem, 2.5vw, 2.2rem)" }}
@@ -300,7 +300,7 @@ export default function PalmOilRefineryPage() {
             <div className="grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-12 items-start">
 
               <motion.div {...fadeUp()}>
-                <p className="text-[10px] font-mono uppercase tracking-[0.25em] mb-3 text-muted">Key Benefits</p>
+                <p className="text-caption font-mono uppercase tracking-[0.25em] mb-3 text-muted">Key Benefits</p>
                 <h2
                   className="font-serif font-bold text-dark leading-[1.08] mb-5"
                   style={{ fontSize: "clamp(1.5rem, 2.5vw, 2.2rem)" }}
@@ -343,7 +343,7 @@ export default function PalmOilRefineryPage() {
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
 
                 <motion.div {...fadeUp()}>
-                  <p className="text-[10px] font-mono uppercase tracking-[0.25em] mb-4 text-white/70">Sustainability</p>
+                  <p className="text-caption font-mono uppercase tracking-[0.25em] mb-4 text-white/70">Sustainability</p>
                   <h2
                     className="font-serif font-bold text-white leading-[1.06] mb-6"
                     style={{ fontSize: "clamp(1.8rem, 3.5vw, 3rem)" }}
@@ -388,7 +388,7 @@ export default function PalmOilRefineryPage() {
             <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr_260px] gap-12 items-start">
 
               <motion.div {...fadeUp()}>
-                <p className="text-[10px] font-mono uppercase tracking-[0.25em] mb-3 text-muted">Project Status</p>
+                <p className="text-caption font-mono uppercase tracking-[0.25em] mb-3 text-muted">Project Status</p>
                 <h2
                   className="font-serif font-bold text-dark leading-[1.08] mb-4"
                   style={{ fontSize: "clamp(1.5rem, 2.5vw, 2.2rem)" }}
@@ -410,10 +410,10 @@ export default function PalmOilRefineryPage() {
                         }`}>
                           {step.done && <CheckCircle2 className="w-4 h-4 text-white" />}
                         </div>
-                        <p className="font-sans text-[10px] font-semibold mt-3 text-center max-w-[90px] leading-snug text-dark">
+                        <p className="font-sans text-caption font-semibold mt-3 text-center max-w-[90px] leading-snug text-dark">
                           {step.label}
                         </p>
-                        <p className={`font-mono text-[9px] uppercase tracking-wide mt-1 ${step.done ? "text-brand" : "text-gray-500"}`}>
+                        <p className={`font-mono text-caption uppercase tracking-wide mt-1 ${step.done ? "text-brand" : "text-gray-500"}`}>
                           {step.detail}
                         </p>
                       </div>
@@ -439,7 +439,7 @@ export default function PalmOilRefineryPage() {
                       </div>
                       <div className="pb-6">
                         <p className="font-sans text-sm font-semibold text-dark">{step.label}</p>
-                        <p className={`font-mono text-[10px] uppercase tracking-wide ${step.done ? "text-brand" : "text-gray-500"}`}>
+                        <p className={`font-mono text-caption uppercase tracking-wide ${step.done ? "text-brand" : "text-gray-500"}`}>
                           {step.detail}
                         </p>
                       </div>
@@ -480,7 +480,7 @@ export default function PalmOilRefineryPage() {
             <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-16 items-start">
 
               <motion.div {...fadeUp()}>
-                <p className="text-[10px] font-mono uppercase tracking-[0.25em] mb-3 text-muted">Frequently Asked Questions</p>
+                <p className="text-caption font-mono uppercase tracking-[0.25em] mb-3 text-muted">Frequently Asked Questions</p>
                 <h2
                   className="font-serif font-bold text-dark leading-[1.08] mb-5"
                   style={{ fontSize: "clamp(1.5rem, 2.5vw, 2.2rem)" }}

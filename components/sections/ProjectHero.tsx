@@ -83,13 +83,13 @@ export function ProjectHero({
           >
             {statusBadge && (
               <div className="mb-4">
-                <span className="inline-flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.2em] text-white/70 border border-white/15 bg-white/5 backdrop-blur-sm px-3 py-1.5 rounded-full">
+                <span className="inline-flex items-center gap-1.5 font-mono text-caption uppercase tracking-[0.2em] text-white/70 border border-white/15 bg-white/5 backdrop-blur-sm px-3 py-1.5 rounded-full">
                   <span className="w-1.5 h-1.5 rounded-full bg-muted animate-pulse" />
                   {statusBadge}
                 </span>
               </div>
             )}
-            <p className="text-[10px] font-mono uppercase tracking-[0.28em] mb-4 text-muted">
+            <p className="text-caption font-mono uppercase tracking-[0.28em] mb-4 text-muted">
               {eyebrow}
             </p>
             <h1

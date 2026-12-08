@@ -246,7 +246,7 @@ export default function ProductImagesClient() {
                     {!product.has_image && (
                       <span
                         className={cn(
-                          "shrink-0 rounded-full px-2 py-0.5 text-[11px]",
+                          "shrink-0 rounded-full px-2 py-0.5 text-caption",
                           selected?.id === product.id
                             ? "bg-white/20"
                             : "bg-amber-100 text-amber-800",

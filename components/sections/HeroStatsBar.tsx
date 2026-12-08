@@ -35,7 +35,7 @@ export function HeroStatsBar() {
                     {stat.value}
                     <span className="text-sm font-sans font-normal text-white/60 ml-1">{stat.label}</span>
                   </p>
-                  <p className="text-[10px] text-white/70 font-sans mt-0.5">{stat.sub}</p>
+                  <p className="text-caption text-white/70 font-sans mt-0.5">{stat.sub}</p>
                 </div>
               </motion.div>
             );

@@ -35,7 +35,7 @@ export function FeaturedProducts({ products }: { products: Product[] }) {
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.5 }}
           >
-            <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-brand mb-3">
+            <p className="text-caption font-mono uppercase tracking-[0.25em] text-brand mb-3">
               From Our Farm
             </p>
             <h2
@@ -97,7 +97,7 @@ export function FeaturedProducts({ products }: { products: Product[] }) {
 
                 {/* Content */}
                 <div className="flex flex-col flex-1 p-5">
-                  <p className="text-[9px] font-mono uppercase tracking-[0.2em] text-muted mb-1">
+                  <p className="text-caption font-mono uppercase tracking-[0.2em] text-muted mb-1">
                     {product.category_name}
                   </p>
                   <h3 className="font-serif font-bold text-dark text-base leading-snug mb-3 group-hover:text-brand transition-colors duration-200">
@@ -109,7 +109,7 @@ export function FeaturedProducts({ products }: { products: Product[] }) {
                       <p className="font-serif font-bold text-dark text-lg leading-none">
                         {formatPrice(product.unit_price)}
                       </p>
-                      <p className="text-[10px] text-subtle font-sans mt-0.5">{product.unit}</p>
+                      <p className="text-caption text-subtle font-sans mt-0.5">{product.unit}</p>
                     </div>
                     <div className="w-10 h-10 sm:w-9 sm:h-9 rounded-full bg-brand-bg border border-brand-border flex items-center justify-center group-hover:bg-brand group-hover:border-brand transition-all duration-300">
                       <ShoppingBasket className="w-4 h-4 text-brand group-hover:text-white transition-colors duration-300" />

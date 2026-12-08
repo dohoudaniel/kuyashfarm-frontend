@@ -84,7 +84,7 @@ export function AuthShell({ eyebrow, headline, highlight, points, children }: Au
             </div>
 
             <div className="relative z-10 py-10">
-              <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.25em] text-accent">
+              <p className="mb-4 font-mono text-caption uppercase tracking-[0.25em] text-accent">
                 {eyebrow}
               </p>
               <h2 className="font-serif text-4xl font-bold leading-[1.1] text-white">

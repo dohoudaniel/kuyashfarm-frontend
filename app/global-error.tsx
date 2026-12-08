@@ -27,7 +27,7 @@ export default function GlobalError({
                 <path d="M12 22V12M12 12C12 7 7 3 2 4c0 5 4 9 10 8M12 12c0-5 5-9 10-8-1 5-5 9-10 8" />
               </svg>
             </div>
-            <p style={{ fontSize: "0.7rem", fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "var(--muted)", marginBottom: "0.5rem" }}>
+            <p style={{ fontSize: "0.75rem", fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "var(--muted)", marginBottom: "0.5rem" }}>
               Kuyash Integrated Farm
             </p>
             <h1 style={{ fontSize: "1.5rem", fontWeight: 700, color: "var(--dark)", marginBottom: "0.75rem" }}>

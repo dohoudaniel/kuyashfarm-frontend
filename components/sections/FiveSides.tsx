@@ -64,7 +64,7 @@ export function FiveSides() {
           transition={{ duration: 0.5 }}
           className="mb-12 text-center"
         >
-          <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-brand mb-3">
+          <p className="text-caption font-mono uppercase tracking-[0.25em] text-brand mb-3">
             Our Operations
           </p>
           <h2 className="font-serif font-bold text-dark leading-tight"

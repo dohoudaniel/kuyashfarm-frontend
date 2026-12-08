@@ -69,7 +69,7 @@ export function ArticleClient({ post, live }: { post: BlogPost; live: boolean })
             <ArrowLeft className="h-4 w-4" /> All articles
           </Link>
 
-          <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.25em] text-primary">
+          <p className="mb-4 font-mono text-caption uppercase tracking-[0.25em] text-primary">
             {post.category_label || post.category}
           </p>
 

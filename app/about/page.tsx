@@ -92,7 +92,7 @@ export default function AboutPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.7, ease: EASE }}
               >
-                <p className="text-[10px] font-mono uppercase tracking-[0.28em] mb-4 text-muted">
+                <p className="text-caption font-mono uppercase tracking-[0.28em] mb-4 text-muted">
                   About Kuyash
                 </p>
                 <h1
@@ -137,7 +137,7 @@ export default function AboutPage() {
                   ].map((s) => (
                     <div key={s.l}>
                       <p className="font-serif font-bold text-dark text-lg leading-none mb-0.5">{s.v}</p>
-                      <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted">{s.l}</p>
+                      <p className="font-mono text-caption uppercase tracking-[0.18em] text-muted">{s.l}</p>
                     </div>
                   ))}
                 </motion.div>
@@ -167,7 +167,7 @@ export default function AboutPage() {
               <div className="absolute inset-0 bg-linear-to-r from-cream/60 via-transparent to-transparent lg:from-cream/30" />
               {/* editorial caption bottom-right */}
               <div className="absolute bottom-6 right-6 z-10">
-                <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-white/70 bg-dark/40 backdrop-blur-sm px-3 py-1.5 rounded-full">
+                <span className="font-mono text-caption uppercase tracking-[0.18em] text-white/70 bg-dark/40 backdrop-blur-sm px-3 py-1.5 rounded-full">
                   Uke Karu · Nasarawa State
                 </span>
               </div>
@@ -182,7 +182,7 @@ export default function AboutPage() {
 
               {/* left — copy */}
               <motion.div {...fadeUp()}>
-                <p className="text-[10px] font-mono uppercase tracking-[0.25em] mb-3 text-muted">Our Story</p>
+                <p className="text-caption font-mono uppercase tracking-[0.25em] mb-3 text-muted">Our Story</p>
                 <h2
                   className="font-serif font-bold text-dark leading-[1.06] mb-6"
                   style={{ fontSize: "clamp(1.8rem, 3vw, 2.8rem)" }}
@@ -228,7 +228,7 @@ export default function AboutPage() {
               {/* left — copy + tall image */}
               <motion.div {...fadeUp()} className="flex flex-col gap-8">
                 <div>
-                  <p className="text-[10px] font-mono uppercase tracking-[0.25em] mb-3 text-muted">What We Do</p>
+                  <p className="text-caption font-mono uppercase tracking-[0.25em] mb-3 text-muted">What We Do</p>
                   <h2
                     className="font-serif font-bold text-dark leading-[1.06] mb-4"
                     style={{ fontSize: "clamp(1.8rem, 3vw, 2.6rem)" }}
@@ -302,7 +302,7 @@ export default function AboutPage() {
 
               {/* right — copy */}
               <motion.div {...fadeUp(0.15)}>
-                <p className="text-[10px] font-mono uppercase tracking-[0.25em] mb-3 text-muted">Our Purpose</p>
+                <p className="text-caption font-mono uppercase tracking-[0.25em] mb-3 text-muted">Our Purpose</p>
                 <h2
                   className="font-serif font-bold text-dark leading-[1.06] mb-5"
                   style={{ fontSize: "clamp(1.8rem, 3vw, 2.6rem)" }}
@@ -345,7 +345,7 @@ export default function AboutPage() {
 
               {/* left — copy + steps */}
               <motion.div {...fadeUp()}>
-                <p className="text-[10px] font-mono uppercase tracking-[0.25em] mb-3 text-muted">Our Approach</p>
+                <p className="text-caption font-mono uppercase tracking-[0.25em] mb-3 text-muted">Our Approach</p>
                 <h2
                   className="font-serif font-bold text-dark leading-[1.06] mb-4"
                   style={{ fontSize: "clamp(1.8rem, 3vw, 2.6rem)" }}
@@ -401,7 +401,7 @@ export default function AboutPage() {
         <section className="bg-white py-20 border-t border-border">
           <Container>
             <motion.div {...fadeUp()} className="mb-12">
-              <p className="text-[10px] font-mono uppercase tracking-[0.25em] mb-3 text-muted">Our Commitments</p>
+              <p className="text-caption font-mono uppercase tracking-[0.25em] mb-3 text-muted">Our Commitments</p>
               <h2
                 className="font-serif font-bold text-dark leading-[1.06]"
                 style={{ fontSize: "clamp(1.8rem, 3vw, 2.6rem)" }}
@@ -450,7 +450,7 @@ export default function AboutPage() {
 
                 {/* left */}
                 <motion.div {...fadeUp()}>
-                  <p className="text-[10px] font-mono uppercase tracking-[0.25em] mb-4 text-white/70">Our Impact</p>
+                  <p className="text-caption font-mono uppercase tracking-[0.25em] mb-4 text-white/70">Our Impact</p>
                   <h2
                     className="font-serif font-bold text-white leading-[1.04] mb-5"
                     style={{ fontSize: "clamp(2rem, 4vw, 3.4rem)" }}
@@ -501,7 +501,7 @@ export default function AboutPage() {
 
               {/* left */}
               <motion.div {...fadeUp()}>
-                <p className="text-[10px] font-mono uppercase tracking-[0.25em] mb-4 text-white/70">
+                <p className="text-caption font-mono uppercase tracking-[0.25em] mb-4 text-white/70">
                   Let&apos;s Grow Together
                 </p>
                 <h2
@@ -540,7 +540,7 @@ export default function AboutPage() {
                   </div>
                   <div>
                     <p className="font-serif font-bold text-white text-lg tracking-tight">Kuyash</p>
-                    <p className="font-sans text-white/70 text-[10px] uppercase tracking-[0.15em]">Integrated Farm Ltd</p>
+                    <p className="font-sans text-white/70 text-caption uppercase tracking-[0.15em]">Integrated Farm Ltd</p>
                   </div>
                 </div>
                 <p className="font-serif text-sm italic text-white/70">Good Food. Greater Impact.</p>

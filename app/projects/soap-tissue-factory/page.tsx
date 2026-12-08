@@ -178,7 +178,7 @@ export default function SoapTissueFactoryPage() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
 
               <motion.div {...fadeUp()}>
-                <p className="text-[10px] font-mono uppercase tracking-[0.25em] mb-3 text-muted">Our Products</p>
+                <p className="text-caption font-mono uppercase tracking-[0.25em] mb-3 text-muted">Our Products</p>
                 <h2
                   className="font-serif font-bold text-dark leading-[1.06] mb-4"
                   style={{ fontSize: "clamp(1.8rem, 3vw, 2.6rem)" }}
@@ -242,7 +242,7 @@ export default function SoapTissueFactoryPage() {
           <div className="relative z-10">
             <Container>
               <motion.div {...fadeUp()} className="max-w-xl">
-                <p className="text-[10px] font-mono uppercase tracking-[0.25em] mb-3 text-muted">Our Factory</p>
+                <p className="text-caption font-mono uppercase tracking-[0.25em] mb-3 text-muted">Our Factory</p>
                 <h2
                   className="font-serif font-bold text-white leading-[1.06] mb-5"
                   style={{ fontSize: "clamp(1.8rem, 3vw, 2.8rem)" }}
@@ -269,7 +269,7 @@ export default function SoapTissueFactoryPage() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
 
               <motion.div {...fadeUp()}>
-                <p className="text-[10px] font-mono uppercase tracking-[0.25em] mb-3 text-muted">Our Process</p>
+                <p className="text-caption font-mono uppercase tracking-[0.25em] mb-3 text-muted">Our Process</p>
                 <h2
                   className="font-serif font-bold text-dark leading-[1.06] mb-5"
                   style={{ fontSize: "clamp(1.8rem, 3vw, 2.6rem)" }}
@@ -326,7 +326,7 @@ export default function SoapTissueFactoryPage() {
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
 
                 <motion.div {...fadeUp()}>
-                  <p className="text-[10px] font-mono uppercase tracking-[0.25em] mb-3 text-gold">Our Commitment</p>
+                  <p className="text-caption font-mono uppercase tracking-[0.25em] mb-3 text-gold">Our Commitment</p>
                   <h2
                     className="font-serif font-bold text-white leading-[1.04] mb-5"
                     style={{ fontSize: "clamp(2rem, 3.5vw, 3rem)" }}
@@ -373,7 +373,7 @@ export default function SoapTissueFactoryPage() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
 
               <motion.div {...fadeUp()}>
-                <p className="text-[10px] font-mono uppercase tracking-[0.25em] mb-3 text-muted">Our Impact</p>
+                <p className="text-caption font-mono uppercase tracking-[0.25em] mb-3 text-muted">Our Impact</p>
                 <h2
                   className="font-serif font-bold leading-[1.06] mb-5"
                   style={{ fontSize: "clamp(1.8rem, 3vw, 2.6rem)" }}
@@ -411,7 +411,7 @@ export default function SoapTissueFactoryPage() {
               {...fadeUp()}
               className="flex flex-col justify-center px-8 md:px-14 lg:px-16 py-16"
             >
-              <p className="text-[9px] font-mono uppercase tracking-[0.28em] mb-4 text-brand-border">Let&apos;s Connect</p>
+              <p className="text-caption font-mono uppercase tracking-[0.28em] mb-4 text-brand-border">Let&apos;s Connect</p>
               <h2
                 className="font-serif font-bold text-white leading-[1.04] mb-5"
                 style={{ fontSize: "clamp(1.8rem, 3.2vw, 2.8rem)" }}
