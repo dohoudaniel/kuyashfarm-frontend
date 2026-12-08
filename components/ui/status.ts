@@ -1,0 +1,60 @@
+/**
+ * Every order, payment and application status, mapped to a status tone (DS-5).
+ *
+ * One map, shared by the shop (order history, order detail) and the back
+ * office (step 6), so a status reads the same colour everywhere. `satisfies`
+ * makes a status added to the API types fail tsc until it is placed here.
+ */
+
+import type { ApplicationStatus } from "@/lib/api/applications";
+import type { OrderStatus, PaymentStatus } from "@/lib/api/types";
+
+import type { Tone } from "./tones";
+
+export const STATUS_TONES = {
+  order: {
+    PENDING: "warning",
+    CONFIRMED: "info",
+    PROCESSING: "info",
+    PACKED: "info",
+    SHIPPED: "info",
+    DELIVERED: "success",
+    CANCELLED: "danger",
+    REFUNDED: "neutral",
+  } satisfies Record<OrderStatus, Tone>,
+  payment: {
+    UNPAID: "warning",
+    AUTHORIZED: "info",
+    PAID: "success",
+    PARTIALLY_REFUNDED: "neutral",
+    REFUND_PENDING: "warning",
+    REFUNDED: "neutral",
+    FAILED: "danger",
+  } satisfies Record<PaymentStatus, Tone>,
+  application: {
+    PENDING: "warning",
+    UNDER_REVIEW: "info",
+    APPROVED: "success",
+    REJECTED: "danger",
+    WITHDRAWN: "neutral",
+  } satisfies Record<ApplicationStatus, Tone>,
+} as const;
+
+export type StatusKind = keyof typeof STATUS_TONES;
+
+export interface StatusByKind {
+  order: OrderStatus;
+  payment: PaymentStatus;
+  application: ApplicationStatus;
+}
+
+/** The tone for a status; neutral for one the map does not know yet. */
+export function statusTone<K extends StatusKind>(kind: K, status: StatusByKind[K]): Tone {
+  return (STATUS_TONES[kind] as Record<string, Tone>)[status] ?? "neutral";
+}
+
+/** `UNDER_REVIEW` becomes "Under review". */
+export function statusLabel(status: string): string {
+  const words = status.toLowerCase().replace(/_/g, " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
