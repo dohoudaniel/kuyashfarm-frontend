@@ -77,7 +77,7 @@ describe("contact details in the public pages' source", () => {
   const files = SCANNED.flatMap(sources);
 
   it("finds the files it is meant to scan", () => {
-    expect(files).toContain("app/projects/slaughter-house/page.tsx");
+    expect(files).toContain("components/projects/ProjectTemplate.tsx");
     expect(files).toContain("components/layout/Footer.tsx");
     expect(files.some((file) => file.startsWith("app/privacy"))).toBe(false);
   });
@@ -133,11 +133,21 @@ async function servicePage(slug: string): Promise<{ default: ComponentType }> {
   return { default: () => <ServiceTemplate view={view} products={[]} /> };
 }
 
+/** A project page: one template since SP-3/SP-6, drawn from its built-in content. */
+function project(slug: string): () => Promise<{ default: ComponentType }> {
+  return async () => {
+    const { ProjectTemplate } = await import("@/components/projects/ProjectTemplate");
+    const { projectView } = await import("@/components/projects/content");
+    const view = projectView(slug, null)!;
+    return { default: () => <ProjectTemplate view={view} /> };
+  };
+}
+
 const PAGES: [string, () => Promise<{ default: ComponentType }>][] = [
-  ["slaughter house", () => import("@/app/projects/slaughter-house/page")],
-  ["water factory", () => import("@/app/projects/water-factory/page")],
-  ["soap and tissue factory", () => import("@/app/projects/soap-tissue-factory/page")],
-  ["palm oil refinery", () => import("@/app/projects/palm-oil-refinery/page")],
+  ["slaughter house", project("slaughter-house")],
+  ["water factory", project("water-factory")],
+  ["soap and tissue factory", project("soap-tissue-factory")],
+  ["palm oil refinery", project("palm-oil-refinery")],
   ["fish farming", () => servicePage("fish-farming")],
   ["livestock", () => servicePage("livestock")],
   ["poultry", () => servicePage("poultry")],
@@ -161,7 +171,8 @@ describe.each(PAGES)("the %s page", (_name, load) => {
   });
 });
 
-describe.each(PAGES.filter(([name]) => !["soap and tissue factory", "palm oil refinery"].includes(name)))(
+// Every project page now has the contact band, so all four are checked.
+describe.each(PAGES)(
   "the %s page with settings",
   (_name, load) => {
     it("shows the configured phone as a tel: link and email as a mailto: link", async () => {
@@ -177,29 +188,33 @@ describe.each(PAGES.filter(([name]) => !["soap and tissue factory", "palm oil re
 
 describe("the slaughter house page", () => {
   it("no longer shows the placeholder number", async () => {
-    const Page = (await import("@/app/projects/slaughter-house/page")).default;
+    const Page = (await project("slaughter-house")()).default;
     const { container } = renderWith(Page, CONFIG);
 
     expect(container.textContent).not.toMatch(/802 002/);
   });
 });
 
-describe("enquiry buttons", () => {
-  it("write to the configured address", async () => {
-    const Page = (await import("@/app/projects/soap-tissue-factory/page")).default;
+// The project template's band: the contact form always (it posts to the API,
+// so it always reaches someone), and the configured address beside it.
+describe("a project's enquiry", () => {
+  it("writes to the configured address", async () => {
+    const Page = (await project("soap-tissue-factory")()).default;
     renderWith(Page, CONFIG);
 
-    expect(screen.getByRole("link", { name: /start a conversation/i })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "office@example.com" })).toHaveAttribute(
       "href",
       "mailto:office@example.com",
     );
+    expect(screen.getByRole("link", { name: /send us a message/i })).toHaveAttribute("href", "/contact");
   });
 
-  it("send people to the contact form when no address is configured", async () => {
-    const Page = (await import("@/app/projects/soap-tissue-factory/page")).default;
-    renderWith(Page, null);
+  it("sends people to the contact form when no address is configured", async () => {
+    const Page = (await project("soap-tissue-factory")()).default;
+    const { container } = renderWith(Page, null);
 
-    expect(screen.getByRole("link", { name: /start a conversation/i })).toHaveAttribute("href", "/contact");
+    expect(screen.getByRole("link", { name: /send us a message/i })).toHaveAttribute("href", "/contact");
+    expect(container.querySelector('a[href^="mailto:"]')).toBeNull();
   });
 });
 

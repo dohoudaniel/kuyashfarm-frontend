@@ -23,6 +23,7 @@ const admin = {
   deleteShowcase: vi.fn(),
   uploadShowcaseImage: vi.fn(),
   deleteShowcaseImage: vi.fn(),
+  listStaffCategories: vi.fn(),
 };
 
 vi.mock("@/lib/api/admin", () =>
@@ -70,6 +71,7 @@ vi.mock("framer-motion", () => ({
 const ShowcaseClient = (await import("@/app/admin/showcase/ShowcaseClient")).default;
 const { AdminShell } = await import("@/app/admin/AdminShell");
 const { SHOWCASE_PAGES, previewRecord } = await import("@/app/admin/showcase/catalogue");
+const { BUILT_IN_PROJECT_CONTENT } = await import("@/lib/data/projects-builtin");
 
 const IMAGE_ID = "11111111-1111-4111-8111-111111111111";
 
@@ -106,7 +108,20 @@ beforeEach(() => {
   admin.createShowcase.mockResolvedValue(record());
   admin.deleteShowcase.mockResolvedValue(null);
   admin.uploadShowcaseImage.mockResolvedValue({ id: IMAGE_ID, image: null });
+  admin.listStaffCategories.mockResolvedValue([
+    category("poultry", "Poultry"),
+    category("eggs", "Eggs"),
+    category("old-stock", "Old stock", false),
+  ]);
 });
+
+function category(slug: string, name: string, is_active = true) {
+  return { id: slug, slug, name, description: "", image: null, sort_order: 0, is_active, product_count: 0 };
+}
+
+function project(overrides: Partial<StaffShowcase> = {}): StaffShowcase {
+  return record({ id: "p1", kind: "PROJECT", slug: "water-factory", title: "Water factory", ...overrides });
+}
 
 async function openEditor(title = "Poultry") {
   render(<ShowcaseClient />);
@@ -127,10 +142,12 @@ describe("the catalogue of pages", () => {
         .map((page) => page.slug)
         .sort();
 
-    // Services are one route since Phase 7 step 4 (SP-3): its built-in pages.
+    // Services and projects are one route each since Phase 7 step 4 (SP-3);
+    // the catalogue lists their built-in pages.
     expect(folders("services")).toEqual(["[slug]"]);
     expect(slugs("SERVICE")).toEqual(BUILT_IN_SERVICE_PAGES.map((page) => page.slug).sort());
-    expect(slugs("PROJECT")).toEqual(folders("projects"));
+    expect(folders("projects")).toEqual(["[slug]"]);
+    expect(slugs("PROJECT")).toEqual(BUILT_IN_PROJECT_CONTENT.map((p) => p.slug).sort());
   });
 
   it("gives the preview each item's photograph and none for an item without", () => {
@@ -348,5 +365,98 @@ describe("the services and projects screen", () => {
     await userEvent.click(button);
     await waitFor(() => expect(admin.deleteShowcase).toHaveBeenCalledWith("poultry"));
     confirm.mockRestore();
+  });
+});
+
+describe("the record form's kind-specific fields (SP-7)", () => {
+  it("gives a service a shop category from the active categories, and sends it on save", async () => {
+    const form = await openEditor();
+    const select = within(form).getByLabelText("Shop category");
+
+    await waitFor(() => expect(within(select).getByRole("option", { name: "Eggs" })).toBeInTheDocument());
+    expect(within(select).getAllByRole("option").map((o) => o.textContent)).toEqual(["None", "Poultry", "Eggs"]);
+    expect(within(form).queryByLabelText("Status")).not.toBeInTheDocument();
+    expect(within(form).queryByLabelText(/^target/i)).not.toBeInTheDocument();
+
+    await userEvent.selectOptions(select, "eggs");
+    await userEvent.click(within(form).getByRole("button", { name: /^save$/i }));
+
+    await waitFor(() => expect(admin.updateShowcase).toHaveBeenCalled());
+    const input = admin.updateShowcase.mock.calls[0]![1];
+    expect(input.shop_category).toBe("eggs");
+    expect(input).not.toHaveProperty("project_status");
+    expect(input).not.toHaveProperty("project_target");
+  });
+
+  it("sends null for a service with no shop category", async () => {
+    admin.listStaffShowcase.mockResolvedValue([record({ shop_category: "poultry" })]);
+    const form = await openEditor();
+    const select = within(form).getByLabelText("Shop category");
+
+    await waitFor(() => expect(select).toHaveValue("poultry"));
+    await userEvent.selectOptions(select, "");
+    await userEvent.click(within(form).getByRole("button", { name: /^save$/i }));
+
+    await waitFor(() => expect(admin.updateShowcase).toHaveBeenCalled());
+    expect(admin.updateShowcase.mock.calls[0]![1].shop_category).toBeNull();
+  });
+
+  it("gives a project a status and a target, and sends them on save", async () => {
+    admin.listStaffShowcase.mockResolvedValue([project({ project_status: "PLANNING" })]);
+    const form = await openEditor("Water factory");
+    const status = within(form).getByLabelText("Status");
+    const target = within(form).getByLabelText(/^target/i);
+
+    expect(within(status).getAllByRole("option").map((o) => o.textContent)).toEqual([
+      "Not set",
+      "Planning",
+      "Design",
+      "Building",
+      "Open",
+    ]);
+    expect(status).toHaveValue("PLANNING");
+    expect(target).toHaveAttribute("maxLength", "60");
+    expect(within(form).queryByLabelText("Shop category")).not.toBeInTheDocument();
+    expect(admin.listStaffCategories).not.toHaveBeenCalled();
+
+    await userEvent.selectOptions(status, "BUILDING");
+    await userEvent.type(target, "Late 2027");
+    await userEvent.click(within(form).getByRole("button", { name: /^save$/i }));
+
+    await waitFor(() => expect(admin.updateShowcase).toHaveBeenCalled());
+    const input = admin.updateShowcase.mock.calls[0]![1];
+    expect(input).toMatchObject({ project_status: "BUILDING", project_target: "Late 2027" });
+    expect(input).not.toHaveProperty("shop_category");
+  });
+
+  it("offers every project block, since the template shows them all", async () => {
+    admin.listStaffShowcase.mockResolvedValue([project()]);
+    const form = await openEditor("Water factory");
+
+    for (const name of [/add figure/i, /add step/i, /add product/i, /add question/i]) {
+      expect(within(form).getByRole("button", { name })).toBeInTheDocument();
+    }
+  });
+
+  it("says stats appear exactly as entered", async () => {
+    const form = await openEditor();
+
+    expect(
+      within(form).getByText(/stats appear exactly as entered; enter only numbers the farm stands behind\./i),
+    ).toBeInTheDocument();
+  });
+
+  it("previews a project with its unsaved status and target", async () => {
+    admin.listStaffShowcase.mockResolvedValue([project()]);
+    const form = await openEditor("Water factory");
+
+    await userEvent.selectOptions(within(form).getByLabelText("Status"), "OPEN");
+    await userEvent.type(within(form).getByLabelText(/^target/i), "Now selling");
+    await userEvent.click(within(form).getByRole("button", { name: /preview/i }));
+
+    const preview = await screen.findByRole("region", { name: /^preview$/i });
+    expect(await within(preview).findByText("Open")).toBeInTheDocument();
+    expect(within(preview).getByText("Target: Now selling")).toBeInTheDocument();
+    expect(admin.updateShowcase).not.toHaveBeenCalled();
   });
 });

@@ -6,6 +6,7 @@ import { fetchShowcaseList } from "@/lib/api/showcase";
 import { fetchCategoriesPublic, fetchProductsPublic } from "@/lib/api/catalogue";
 import { serviceHrefs } from "@/lib/showcase";
 import { SITE_URL } from "@/lib/site";
+import { projectPaths } from "./projects/paths";
 
 /**
  * sitemap.xml (A1 section 8; it was a 404).
@@ -30,10 +31,6 @@ const STATIC_PATHS = [
   "/blog",
   "/become-wholesaler",
   "/become-distributor",
-  "/projects/palm-oil-refinery",
-  "/projects/slaughter-house",
-  "/projects/soap-tissue-factory",
-  "/projects/water-factory",
   "/privacy",
   "/terms",
   "/cookies",
@@ -72,11 +69,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     settle(fetchPosts(), { posts: [], live: false }),
     settle(fetchShowcaseList(), []),
   ]);
+  // "What we are building" and every project page, records included (SP-3, SP-6).
+  const projects = await projectPaths();
 
   return [
     ...STATIC_PATHS.map((path) => ({ url: `${SITE_URL}${path}` })),
     // Services (SP-3): the built-in pages plus every published service record.
     ...serviceHrefs(showcase).map((href) => ({ url: `${SITE_URL}${href}` })),
+    ...projects.map((path) => ({ url: `${SITE_URL}${path}` })),
     ...categories.map((category) => ({ url: `${SITE_URL}/shop/${category.slug}` })),
     ...products,
     ...classes.map((cls) => ({ url: `${SITE_URL}/academy/classes/${cls.slug}` })),

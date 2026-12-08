@@ -13,9 +13,16 @@ import dynamic from "next/dynamic";
 import type { ComponentType } from "react";
 
 import { ShowcaseProvider } from "@/components/showcase/ShowcaseContext";
+import { projectView } from "@/components/projects/content";
 import type { ShowcaseRecord } from "@/lib/api/showcase";
 
 const loading = () => <p className="p-6 text-sm text-gray-500">Loading the page…</p>;
+
+// Every project, built in or not, is the one template (SP-6).
+const ProjectTemplate = dynamic(
+  () => import("@/components/projects/ProjectTemplate").then((mod) => mod.ProjectTemplate),
+  { loading },
+);
 
 const PAGES: Record<string, ComponentType> = {
   poultry: dynamic(() => import("@/app/services/poultry/page"), { loading }),
@@ -36,17 +43,17 @@ const PAGES: Record<string, ComponentType> = {
     () => import("@/app/services/paper-crate-manufacturing/page"),
     { loading },
   ),
-  "palm-oil-refinery": dynamic(() => import("@/app/projects/palm-oil-refinery/page"), {
-    loading,
-  }),
-  "slaughter-house": dynamic(() => import("@/app/projects/slaughter-house/page"), { loading }),
-  "soap-tissue-factory": dynamic(() => import("@/app/projects/soap-tissue-factory/page"), {
-    loading,
-  }),
-  "water-factory": dynamic(() => import("@/app/projects/water-factory/page"), { loading }),
 };
 
 export function ShowcasePreview({ record }: { record: ShowcaseRecord }) {
+  if (record.kind === "PROJECT") {
+    const view = projectView(record.slug, record);
+    return (
+      <div role="region" aria-label="Preview" className="overflow-hidden rounded-2xl border border-gray-200 bg-white">
+        {view && <ProjectTemplate view={view} />}
+      </div>
+    );
+  }
   const Page = PAGES[record.slug];
   if (!Page) return <p className="text-sm text-gray-600">This page has no preview.</p>;
   return (

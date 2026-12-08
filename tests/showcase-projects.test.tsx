@@ -1,37 +1,51 @@
-import { describe, expect, it, vi } from "vitest";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
+
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 
-import type { ShowcaseRecord } from "@/lib/api/showcase";
+import type { ShowcaseRecord, ShowcaseSummary } from "@/lib/api/showcase";
 
 /**
- * Project records on the four project pages (Phase 6, CMS-7).
+ * Project pages: one route, `app/projects/[slug]/page.tsx` (SP-3, spec 12).
  *
- * Owner's rule, 7 December 2026: a published record replaces the parts of a
- * page that fit its shapes (hero words and picture, and whichever of stats,
- * steps, items and FAQs the page has); the rest stays built-in.
+ * It replaced the four hand-built page folders. What those pages' tests
+ * checked still holds, now against the template: with no record a page shows
+ * its built-in content; a published record wins field by field (hero words,
+ * steps, FAQs, stats, items) and the built-in fills the rest. A slug is served
+ * when it is built in or has a published project record; anything else is a
+ * 404. Every address keeps its metadata, canonical and share card.
  */
 
-const motionTags = new Map<string, (props: Record<string, unknown>) => unknown>();
-vi.mock("framer-motion", () => ({
-  AnimatePresence: ({ children }: { children: unknown }) => children,
-  motion: new Proxy(
-    {},
-    {
-      get: (_target, tag: string) => {
-        if (!motionTags.has(tag)) {
-          motionTags.set(tag, (props: Record<string, unknown>) => props.children);
-        }
-        return motionTags.get(tag);
-      },
-    },
-  ),
+const fetchShowcaseRecord = vi.fn<(slug: string) => Promise<ShowcaseRecord | null>>();
+const fetchShowcaseList = vi.fn<() => Promise<ShowcaseSummary[]>>();
+vi.mock("@/lib/api/showcase", () => ({
+  fetchShowcaseRecord: (slug: string) => fetchShowcaseRecord(slug),
+  fetchShowcaseList: () => fetchShowcaseList(),
 }));
 
-const { ShowcaseProvider } = await import("@/components/showcase/ShowcaseContext");
-const PalmOilRefineryPage = (await import("@/app/projects/palm-oil-refinery/page")).default;
-const SlaughterHousePage = (await import("@/app/projects/slaughter-house/page")).default;
-const SoapTissueFactoryPage = (await import("@/app/projects/soap-tissue-factory/page")).default;
-const WaterFactoryPage = (await import("@/app/projects/water-factory/page")).default;
+class NotFound extends Error {}
+vi.mock("next/navigation", async (original) => ({
+  ...(await original<typeof import("next/navigation")>()),
+  notFound: () => {
+    throw new NotFound("404");
+  },
+}));
+
+vi.mock("@/lib/api/catalogue", () => ({
+  fetchProductsPublic: async () => ({ results: [], pages: 1 }),
+  fetchCategoriesPublic: async () => [],
+}));
+vi.mock("@/lib/api/academy", () => ({ fetchClassesPublic: async () => [] }));
+vi.mock("@/lib/api/blog", () => ({ fetchPosts: async () => ({ posts: [], live: false }) }));
+
+process.env.SITE_PHOTOS_SOURCE = "builtin";
+
+const route = await import("@/app/projects/[slug]/page");
+const sitemap = (await import("@/app/sitemap")).default;
+const { SITE_URL } = await import("@/lib/site");
+
+const BUILT_IN = ["palm-oil-refinery", "water-factory", "soap-tissue-factory", "slaughter-house"];
 
 function record(slug: string, overrides: Partial<ShowcaseRecord> = {}): ShowcaseRecord {
   return {
@@ -55,109 +69,157 @@ function record(slug: string, overrides: Partial<ShowcaseRecord> = {}): Showcase
   };
 }
 
-function renderWith(Page: () => React.ReactNode, value: ShowcaseRecord | null) {
-  return render(
-    <ShowcaseProvider record={value}>
-      <Page />
-    </ShowcaseProvider>,
-  );
+const params = (slug: string) => ({ params: Promise.resolve({ slug }) });
+
+async function renderPage(slug: string) {
+  return render(await route.default(params(slug)));
 }
 
-function expectRecordHero() {
-  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("A record title");
-  expect(screen.getByText("A record summary.")).toBeInTheDocument();
-}
+beforeEach(() => {
+  fetchShowcaseRecord.mockReset();
+  fetchShowcaseRecord.mockResolvedValue(null);
+  fetchShowcaseList.mockReset();
+  fetchShowcaseList.mockResolvedValue([]);
+});
 
-describe("the palm oil refinery page", () => {
-  it("shows its built-in content with no record", () => {
-    renderWith(PalmOilRefineryPage, null);
-
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/from palm harvest/i);
-    expect(screen.getByText("Degumming")).toBeInTheDocument();
-    expect(screen.getByText("What products will the refinery produce?")).toBeInTheDocument();
+describe("the project route", () => {
+  it("pre-renders the built-in slugs and renders others on request", async () => {
+    expect(await route.generateStaticParams()).toEqual(BUILT_IN.map((slug) => ({ slug })));
+    // Unset means true: a newly published record renders on request.
+    expect((route as { dynamicParams?: boolean }).dynamicParams).not.toBe(false);
   });
 
-  it("shows the record's hero, steps and FAQs", () => {
-    renderWith(PalmOilRefineryPage, record("palm-oil-refinery"));
+  it.each(BUILT_IN)("renders %s from its built-in content with no record", async (slug) => {
+    await renderPage(slug);
 
-    expectRecordHero();
+    expect(fetchShowcaseRecord).toHaveBeenCalledWith(slug);
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    expect(screen.getByRole("heading", { name: "The plan" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Questions" })).toBeInTheDocument();
+  });
+
+  it("shows each page's own built-in text", async () => {
+    await renderPage("palm-oil-refinery");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Palm oil refinery");
+    expect(screen.getByText("Degumming and bleaching")).toBeInTheDocument();
+    expect(screen.getByText("What will the refinery produce?")).toBeInTheDocument();
+  });
+
+  it("lets a record win field by field and keeps the built-in rest", async () => {
+    fetchShowcaseRecord.mockResolvedValue(record("slaughter-house"));
+    await renderPage("slaughter-house");
+
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("A record title");
+    expect(screen.getByText("A record summary.")).toBeInTheDocument();
     expect(screen.getByText("Record step one")).toBeInTheDocument();
     expect(screen.getByText("Record step text.")).toBeInTheDocument();
     expect(screen.getByText("A record question?")).toBeInTheDocument();
-    expect(screen.queryByText("Degumming")).not.toBeInTheDocument();
-    expect(screen.queryByText("What products will the refinery produce?")).not.toBeInTheDocument();
-    // Built-in sections stay.
-    expect(screen.getByText("Processing & Value Addition")).toBeInTheDocument();
-  });
-});
-
-describe("the slaughter house page", () => {
-  it("shows its built-in content with no record", () => {
-    renderWith(SlaughterHousePage, null);
-
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/modern processing/i);
-    expect(screen.getByText("Goats & Sheep")).toBeInTheDocument();
-    expect(screen.getByText("Post-Mortem Inspection")).toBeInTheDocument();
-    expect(screen.getByText("Time to Chill")).toBeInTheDocument();
-    expect(screen.getByText("Is the facility halal-certified?")).toBeInTheDocument();
-  });
-
-  it("shows the record's hero, items, steps, stats and FAQs", () => {
-    renderWith(SlaughterHousePage, record("slaughter-house"));
-
-    expectRecordHero();
-    expect(screen.getByText("Record item one")).toBeInTheDocument();
-    expect(screen.getByText("Record step one")).toBeInTheDocument();
     expect(screen.getByText("7,777")).toBeInTheDocument();
-    expect(screen.getByText("A record question?")).toBeInTheDocument();
-    expect(screen.queryByText("Goats & Sheep")).not.toBeInTheDocument();
-    expect(screen.queryByText("Post-Mortem Inspection")).not.toBeInTheDocument();
-    expect(screen.queryByText("Time to Chill")).not.toBeInTheDocument();
-    expect(screen.queryByText("Is the facility halal-certified?")).not.toBeInTheDocument();
-    // The record item keeps its built-in counterpart's link.
-    expect(screen.getByText("Record item one").closest("a")).toHaveAttribute("href", "/shop/all");
-  });
-});
-
-describe("the soap and tissue factory page", () => {
-  it("shows its built-in content with no record", () => {
-    renderWith(SoapTissueFactoryPage, null);
-
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/clean living/i);
-    expect(screen.getAllByText("Kitchen Towels").length).toBeGreaterThan(0);
-    expect(screen.getByText("Saponification (Soap)")).toBeInTheDocument();
-    expect(screen.getByText("Local Jobs Created")).toBeInTheDocument();
-  });
-
-  it("shows the record's hero, products, steps and stats", () => {
-    renderWith(SoapTissueFactoryPage, record("soap-tissue-factory"));
-
-    expectRecordHero();
-    expect(screen.getAllByText("Record item one").length).toBeGreaterThan(0);
-    expect(screen.getByText("Record step one")).toBeInTheDocument();
-    expect(screen.getByText("7,777")).toBeInTheDocument();
-    expect(screen.queryByText("Kitchen Towels")).not.toBeInTheDocument();
-    expect(screen.queryByText("Saponification (Soap)")).not.toBeInTheDocument();
-    expect(screen.queryByText("Local Jobs Created")).not.toBeInTheDocument();
-  });
-});
-
-describe("the water factory page", () => {
-  it("shows its built-in content with no record", () => {
-    renderWith(WaterFactoryPage, null);
-
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/pure water/i);
-    expect(screen.getByText(/raw water intake/i)).toBeInTheDocument();
-    expect(screen.getByText("Premium bottled drinking water (various sizes)")).toBeInTheDocument();
-  });
-
-  it("shows the record's hero, steps and product names", () => {
-    renderWith(WaterFactoryPage, record("water-factory"));
-
-    expectRecordHero();
-    expect(screen.getByText(/record step one/i)).toBeInTheDocument();
     expect(screen.getByText("Record item one")).toBeInTheDocument();
-    expect(screen.queryByText(/raw water intake/i)).not.toBeInTheDocument();
-    expect(screen.queryByText("Premium bottled drinking water (various sizes)")).not.toBeInTheDocument();
+    expect(screen.queryByText("Inspection on arrival")).not.toBeInTheDocument();
+    expect(screen.queryByText("Will slaughter be halal?")).not.toBeInTheDocument();
+    // Blocks the record has no place for stay built in, and so does the status.
+    expect(screen.getByRole("heading", { name: "What it is" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Why it matters" })).toBeInTheDocument();
+    expect(screen.getByText("Design")).toBeInTheDocument();
+  });
+
+  it("keeps the built-in block a record leaves empty", async () => {
+    fetchShowcaseRecord.mockResolvedValue(record("water-factory", { steps: [], faqs: [] }));
+    await renderPage("water-factory");
+
+    expect(screen.getByText("Reverse osmosis and ultraviolet light remove dissolved salts and kill germs.")).toBeInTheDocument();
+    expect(screen.getByText("What will it sell?")).toBeInTheDocument();
+  });
+
+  it("renders a published project record with a new slug", async () => {
+    fetchShowcaseRecord.mockResolvedValue(record("honey-house", { title: "Honey house" }));
+    await renderPage("honey-house");
+
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Honey house");
+  });
+
+  it("answers 404 for an unknown slug, and for a service record's slug", async () => {
+    await expect(route.default(params("honey-house"))).rejects.toBeInstanceOf(NotFound);
+
+    fetchShowcaseRecord.mockResolvedValue(record("poultry", { kind: "SERVICE" }));
+    await expect(route.default(params("poultry"))).rejects.toBeInstanceOf(NotFound);
+  });
+});
+
+describe("project metadata", () => {
+  it.each([
+    ["palm-oil-refinery", "Palm Oil Refinery", "projects.palm-oil-refinery.share-card"],
+    ["water-factory", "Water Factory", "projects.water-factory.share-card"],
+    ["soap-tissue-factory", "Soap & Tissue Factory", "projects.soap-tissue.share-card"],
+    ["slaughter-house", "Slaughterhouse & Meat Processing", "projects.slaughter-house.share-card"],
+  ])("%s keeps its title, canonical and share card", async (slug, title) => {
+    const meta = await route.generateMetadata(params(slug));
+
+    expect(meta.title).toBe(title);
+    expect(meta.description).toBeTruthy();
+    expect(meta.alternates?.canonical).toBe(`${SITE_URL}/projects/${slug}`);
+    const og = meta.openGraph as { title: string; url: string; images: { url: string; width: number; height: number; alt: string }[] };
+    expect(og.title).toBe(`${title} | Kuyash Projects`);
+    expect(og.url).toBe(`${SITE_URL}/projects/${slug}`);
+    expect(og.images[0]).toMatchObject({ width: 1200, height: 630 });
+    expect(og.images[0]!.url).toMatch(/^\/images\/stock\//);
+    expect(og.images[0]!.alt).not.toBe("");
+  });
+
+  it("names a new record's page from the record", async () => {
+    fetchShowcaseRecord.mockResolvedValue(record("honey-house", { title: "Honey house", summary: "Honey from our hives." }));
+    const meta = await route.generateMetadata(params("honey-house"));
+
+    expect(meta.title).toBe("Honey house");
+    expect(meta.description).toBe("Honey from our hives.");
+    expect(meta.alternates?.canonical).toBe(`${SITE_URL}/projects/honey-house`);
+  });
+});
+
+describe("the sitemap", () => {
+  it("lists /projects, the built-in project pages and published project records", async () => {
+    fetchShowcaseList.mockResolvedValue([
+      { ...record("honey-house") },
+      { ...record("water-factory") },
+      { ...record("poultry"), kind: "SERVICE" },
+    ]);
+    const urls = (await sitemap()).map((entry) => entry.url);
+    const projects = urls.filter((url) => url.includes("/projects"));
+
+    expect(projects).toEqual([
+      `${SITE_URL}/projects`,
+      ...BUILT_IN.map((slug) => `${SITE_URL}/projects/${slug}`),
+      `${SITE_URL}/projects/honey-house`,
+    ]);
+  });
+
+  it("still lists the built-in project pages when the API is down", async () => {
+    fetchShowcaseList.mockRejectedValue(new Error("down"));
+    const urls = (await sitemap()).map((entry) => entry.url);
+
+    expect(urls).toContain(`${SITE_URL}/projects/water-factory`);
+  });
+});
+
+describe("links to the projects", () => {
+  // TODO(SP-9): app/about/AboutClient.tsx still links "/#projects"; remove
+  // this exemption when About is fixed (not this branch's file).
+  const EXEMPT = new Set(["app/about/AboutClient.tsx"]);
+
+  it("never point at the old /#projects anchor", () => {
+    const root = process.cwd();
+    const walk = (dir: string): string[] =>
+      readdirSync(dir).flatMap((name) => {
+        const full = join(dir, name);
+        if (statSync(full).isDirectory()) return walk(full);
+        return /\.(ts|tsx)$/.test(name) ? [full] : [];
+      });
+    const offenders = ["app", "components", "lib"]
+      .flatMap((dir) => walk(join(root, dir)))
+      .map((file) => relative(root, file).replaceAll("\\", "/"))
+      .filter((file) => !EXEMPT.has(file) && readFileSync(join(root, file), "utf8").includes("/#projects"));
+
+    expect(offenders).toEqual([]);
   });
 });

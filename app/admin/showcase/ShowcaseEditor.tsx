@@ -10,15 +10,17 @@
  * the server checks again.
  */
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { ArrowDown, ArrowUp, Eye, EyeOff, Loader2, Plus, Trash2 } from "lucide-react";
 
-import type { ShowcaseInput, StaffShowcase } from "@/lib/api/admin";
+import { listStaffCategories, type ShowcaseInput, type StaffShowcase } from "@/lib/api/admin";
+import type { ProjectStatus } from "@/lib/api/showcase";
+import { Field, Input, Select } from "@/components/ui/Field";
 import { FormField } from "@/components/ui/FormField";
 import { FormTextarea } from "@/components/ui/FormTextarea";
 import { PHOTO_ACCEPT, photoProblem } from "@/lib/photo-upload";
-import { SHOWCASE_PAGES, pageInfo, previewRecord, type BlockName } from "./catalogue";
+import { SHOWCASE_PAGES, blocksFor, previewRecord, type BlockName } from "./catalogue";
 import { ShowcasePreview } from "./ShowcasePreview";
 
 type Row = Record<string, string | undefined>;
@@ -48,7 +50,7 @@ const BLOCK_SPECS: Record<BlockName, BlockSpec> = {
       { key: "value", label: "Figure", max: 30 },
       { key: "label", label: "What it counts", max: 60 },
     ],
-    hint: "The strip of numbers. Only figures you can stand behind.",
+    hint: "The strip of numbers. Stats appear exactly as entered; enter only numbers the farm stands behind.",
   },
   steps: {
     legend: "Process steps",
@@ -83,6 +85,40 @@ const BLOCK_SPECS: Record<BlockName, BlockSpec> = {
 };
 
 type Blocks = Pick<StaffShowcase, BlockName>;
+
+/** A project's stages (SP-2/SP-7); "" leaves it unset, and the page uses its built-in stage. */
+const PROJECT_STATUSES: { value: ProjectStatus | ""; label: string }[] = [
+  { value: "", label: "Not set" },
+  { value: "PLANNING", label: "Planning" },
+  { value: "DESIGN", label: "Design" },
+  { value: "BUILDING", label: "Building" },
+  { value: "OPEN", label: "Open" },
+];
+
+/** The server's limit on a project's target (SP-2). */
+const TARGET_MAX = 60;
+
+/**
+ * The active shop categories, for a service's "Shop category" (SP-1/SP-7).
+ * A failed read leaves only "None" and the current choice, so saving never
+ * clears a category staff could not see.
+ */
+function useActiveCategories(enabled: boolean): { slug: string; name: string }[] {
+  const [categories, setCategories] = useState<{ slug: string; name: string }[]>([]);
+  useEffect(() => {
+    if (!enabled) return;
+    let live = true;
+    listStaffCategories()
+      .then((all) => {
+        if (live) setCategories(all.filter((c) => c.is_active).map(({ slug, name }) => ({ slug, name })));
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [enabled]);
+  return categories;
+}
 
 /** "0 Crop Production, 1 Fisheries…": where each built-in page sits in the lists. */
 function builtInOrder(kind: StaffShowcase["kind"]): string {
@@ -119,8 +155,9 @@ export function ShowcaseEditor({
   onUpload: (file: File) => Promise<void>;
   onDeleteImage: (id: string) => Promise<void>;
 }) {
-  const page = pageInfo(record.slug);
-  const shown = page?.blocks ?? [];
+  const shown = blocksFor(record);
+  const isService = record.kind === "SERVICE";
+  const isProject = record.kind === "PROJECT";
   const prefix = `showcase-${record.slug}`;
 
   const [title, setTitle] = useState(record.title);
@@ -136,6 +173,18 @@ export function ShowcaseEditor({
     faqs: record.faqs,
   });
   const [previewing, setPreviewing] = useState(false);
+  const [shopCategory, setShopCategory] = useState(record.shop_category ?? "");
+  const [status, setStatus] = useState<ProjectStatus | "">(record.project_status);
+  const [target, setTarget] = useState(record.project_target);
+  const categories = useActiveCategories(isService);
+  const categoryOptions = [
+    { value: "", label: "None" },
+    ...categories.map((c) => ({ value: c.slug, label: c.name })),
+    // A category that is no longer active stays selectable until changed.
+    ...(record.shop_category && !categories.some((c) => c.slug === record.shop_category)
+      ? [{ value: record.shop_category, label: record.shop_category }]
+      : []),
+  ];
 
   function setBlock(name: BlockName, rows: Row[]) {
     setBlocks((current) => ({ ...current, [name]: rows }));
@@ -169,6 +218,12 @@ export function ShowcaseEditor({
       steps: blocks.steps,
       faqs: blocks.faqs,
     };
+    // Each kind sends only its own fields: the server refuses the others.
+    if (isService) input.shop_category = shopCategory || null;
+    if (isProject) {
+      input.project_status = status;
+      input.project_target = target.trim();
+    }
     if (removeHero && !hero) input.remove_hero_image = true;
     void onSave(input, hero);
   }
@@ -178,6 +233,9 @@ export function ShowcaseEditor({
     title: title.trim() || record.title,
     summary,
     hero_image: removeHero ? null : record.hero_image,
+    shop_category: isService ? shopCategory || null : record.shop_category,
+    project_status: isProject ? status : record.project_status,
+    project_target: isProject ? target.trim() : record.project_target,
     ...blocks,
   };
 
@@ -256,6 +314,42 @@ export function ShowcaseEditor({
               In the header menu
             </label>
           </div>
+          {isService && (
+            <Field
+              label="Shop category"
+              id={`${prefix}-shop-category`}
+              hint="Its in-stock products fill the page's products. None shows an enquiry button instead."
+            >
+              <Select
+                value={shopCategory}
+                onChange={(e) => setShopCategory(e.target.value)}
+                options={categoryOptions}
+              />
+            </Field>
+          )}
+          {isProject && (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field
+                label="Status"
+                id={`${prefix}-status`}
+                hint="Not set uses the page's built-in stage. Product links show only when Open."
+              >
+                <Select
+                  value={status}
+                  onChange={(e) => setStatus(e.target.value as ProjectStatus | "")}
+                  options={PROJECT_STATUSES}
+                />
+              </Field>
+              <Field
+                label="Target"
+                id={`${prefix}-target`}
+                hint="Optional, in words, such as Late 2027."
+                counter={`${target.length}/${TARGET_MAX}`}
+              >
+                <Input value={target} maxLength={TARGET_MAX} onChange={(e) => setTarget(e.target.value)} />
+              </Field>
+            </div>
+          )}
         </fieldset>
 
         {shown.map((name) => (

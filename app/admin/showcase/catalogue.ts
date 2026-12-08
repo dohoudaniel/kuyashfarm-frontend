@@ -31,15 +31,23 @@ const BLOCKS: Record<string, BlockName[]> = {
   livestock: ["stats", "steps", "items"],
   "palm-oil-production": ["stats", "steps", "items"],
   "paper-crate-manufacturing": ["steps", "items"],
-  "palm-oil-refinery": ["steps", "faqs"],
-  "slaughter-house": ["stats", "steps", "items", "faqs"],
-  "soap-tissue-factory": ["stats", "steps", "items"],
-  "water-factory": ["steps", "items"],
 };
+
+/** The project template shows every block, on every project (SP-6). */
+const PROJECT_BLOCKS: BlockName[] = ["stats", "steps", "items", "faqs"];
 
 function info(kind: ShowcaseKind, link: { label: string; href: string }): ShowcasePageInfo {
   const slug = link.href.split("/").pop()!;
-  return { kind, slug, label: link.label, href: link.href, blocks: BLOCKS[slug] ?? [] };
+  const blocks = kind === "PROJECT" ? PROJECT_BLOCKS : (BLOCKS[slug] ?? []);
+  return { kind, slug, label: link.label, href: link.href, blocks };
+}
+
+/**
+ * The blocks a record's page shows. A project record with a slug that is not
+ * built in still renders with the project template, so it gets them all.
+ */
+export function blocksFor(record: { kind: ShowcaseKind; slug: string }): BlockName[] {
+  return pageInfo(record.slug)?.blocks ?? (record.kind === "PROJECT" ? PROJECT_BLOCKS : []);
 }
 
 export const SHOWCASE_PAGES: ShowcasePageInfo[] = [
