@@ -119,7 +119,7 @@ test.describe("signed in", () => {
     // The order is on the account, so it appears in their history — a guest
     // has no history at all.
     await page.goto("/orders");
-    await expect(page.getByRole("heading", { name: /orders/i }).first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: /order history/i }).first()).toBeVisible();
     await expect(page.getByText(/KF-|ORD-/).first()).toBeVisible({ timeout: 15_000 });
   });
 
