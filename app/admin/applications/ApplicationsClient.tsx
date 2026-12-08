@@ -145,7 +145,7 @@ export default function ApplicationsClient() {
         </>
       }
     >
-      <ScrollableTable>
+      <ScrollableTable label="Applications">
         <thead className="border-b border-border text-left text-caption font-semibold text-label">
           <tr>
             <th className="px-4 py-2.5">Business</th>

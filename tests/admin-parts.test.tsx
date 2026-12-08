@@ -3,7 +3,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { AdminTable } from "@/components/admin/AdminTable";
-import { DataScreen, StatusPill } from "@/components/admin/DataScreen";
+import { DataScreen, ScrollableTable, StatusPill } from "@/components/admin/DataScreen";
 import { FilterBar } from "@/components/admin/FilterBar";
 import { FormSection } from "@/components/admin/FormSection";
 import { Panel, Stat } from "@/components/admin/Stat";
@@ -81,6 +81,26 @@ describe("the frame of a screen (DataScreen)", () => {
     );
     expect(screen.getByText("Order marked as packed.").closest("[role=status]")).not.toBeNull();
     expectTokensOnly(container);
+  });
+});
+
+describe("a table that scrolls sideways (ScrollableTable)", () => {
+  it("is a named region a keyboard can reach and scroll (BO-8)", () => {
+    // On a phone the table is wider than the screen. With nothing focusable
+    // inside (every application decided, say), a keyboard could not scroll
+    // it: axe scrollable-region-focusable.
+    render(
+      <ScrollableTable label="Applications">
+        <tbody>
+          <tr>
+            <td>Ada</td>
+          </tr>
+        </tbody>
+      </ScrollableTable>,
+    );
+    const region = screen.getByRole("region", { name: "Applications" });
+    expect(region).toHaveAttribute("tabindex", "0");
+    expect(within(region).getByRole("table", { name: "Applications" })).toBeInTheDocument();
   });
 });
 

@@ -96,7 +96,7 @@ export default function SubscribersClient() {
         <p className="mb-3 text-small text-body">
           <strong className="font-semibold text-ink">{confirmed}</strong> confirmed of {rows.length} shown.
         </p>
-        <ScrollableTable>
+        <ScrollableTable label="Subscribers">
           <thead className="border-b border-border text-left text-caption font-semibold text-label">
             <tr>
               <th className="px-4 py-2.5">Email</th>

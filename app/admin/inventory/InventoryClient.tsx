@@ -141,7 +141,7 @@ export default function InventoryClient() {
         </label>
       </FilterBar>
 
-      <ScrollableTable>
+      <ScrollableTable label="Stock levels">
         <thead className="border-b border-border text-left text-caption font-semibold text-label">
           <tr>
             <th className="px-4 py-2.5">Product</th>

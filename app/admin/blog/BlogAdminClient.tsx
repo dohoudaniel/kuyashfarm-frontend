@@ -154,7 +154,7 @@ export default function BlogAdminClient() {
         </>
       }
     >
-      <ScrollableTable>
+      <ScrollableTable label="Posts">
         <thead className="border-b border-border text-left text-caption font-semibold text-label">
           <tr>
             <th className="px-4 py-3">Title</th>

@@ -840,6 +840,20 @@ describe("the driver's round", () => {
     );
   });
 
+  it("shows a finished stop at full contrast, not faded (BO-8)", async () => {
+    // opacity-60 put every line of a delivered stop below 3:1 on a phone in
+    // daylight. The status pill and a canvas surface say it is done instead.
+    admin.myRuns.mockResolvedValue([
+      { ...run, stops: [{ ...run.stops[0]!, status: "DELIVERED" as const, received_by: "Ada" }] },
+    ]);
+    render(<DriverClient />);
+
+    const card = (await screen.findByText("Ada Okoro")).closest("article")!;
+    expect(card.className).not.toMatch(/opacity-/);
+    expect(card).toHaveClass("bg-canvas");
+    expect(within(card).getByText("Delivered")).toBeInTheDocument();
+  });
+
   it("does not deliver without a name", async () => {
     // "Delivered" with nobody's name against it is the answer that cannot be
     // checked when a customer says it never arrived. BO-3: an inline form,

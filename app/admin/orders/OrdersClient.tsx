@@ -159,7 +159,7 @@ export default function OrdersClient() {
         </>
       }
     >
-      <ScrollableTable>
+      <ScrollableTable label="Orders">
         <thead className="border-b border-border text-left text-caption font-semibold text-label">
           <tr>
             <th className="px-4 py-2.5">Order</th>

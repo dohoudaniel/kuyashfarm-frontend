@@ -100,10 +100,19 @@ export function DataScreen({
  * which drags the navigation off screen with it. New tables use `AdminTable`,
  * which stacks rows as cards on a phone instead.
  */
-export function ScrollableTable({ children }: { children: React.ReactNode }) {
+export function ScrollableTable({ label, children }: { label: string; children: React.ReactNode }) {
+  // A named region in the tab order, so a keyboard can scroll it even when
+  // nothing inside is focusable (axe scrollable-region-focusable, BO-8).
   return (
-    <div className="overflow-x-auto rounded-card bg-white shadow-card">
-      <table className="w-full min-w-[40rem] text-small text-ink">{children}</table>
+    <div
+      role="region"
+      aria-label={label}
+      tabIndex={0}
+      className="overflow-x-auto rounded-card bg-white shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
+    >
+      <table aria-label={label} className="w-full min-w-[40rem] text-small text-ink">
+        {children}
+      </table>
     </div>
   );
 }

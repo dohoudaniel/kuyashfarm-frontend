@@ -227,7 +227,9 @@ export default function DriverClient() {
                   return (
                     <article
                       key={stop.id}
-                      className={`rounded-card bg-white p-4 shadow-card ${done ? "opacity-60" : ""}`}
+                      // Done is said by the status pill and a canvas surface, not
+                      // by fading: opacity-60 failed contrast (BO-8).
+                      className={`rounded-card p-4 shadow-card ${done ? "bg-canvas" : "bg-white"}`}
                     >
                       <div className="mb-2 flex items-start justify-between gap-3">
                         <div className="min-w-0">

@@ -224,7 +224,7 @@ export default function UsersClient() {
         </div>
       )}
 
-      <ScrollableTable>
+      <ScrollableTable label="Users">
         <thead className="border-b border-border text-left text-caption font-semibold text-label">
           <tr>
             <th className="px-4 py-2.5">Person</th>
