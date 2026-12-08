@@ -183,8 +183,11 @@ test.describe("delivery, end to end", () => {
     await page.getByRole("button", { name: /plan run/i }).click();
     await expect(page.getByText(/run planned/i)).toBeVisible();
 
-    page.once("dialog", (dialog) => dialog.accept(orderNumber));
+    // An inline form since BO-3, not a browser prompt.
     await page.getByRole("button", { name: /load an order/i }).first().click();
+    const load = page.getByRole("form", { name: /load an order/i });
+    await load.getByLabel(/order number/i).fill(orderNumber);
+    await load.getByRole("button", { name: "Load order" }).click();
     await expect(page.getByText(new RegExp(`${orderNumber} loaded`, "i"))).toBeVisible();
 
     await page.getByRole("button", { name: /start run/i }).first().click();
@@ -218,8 +221,11 @@ test.describe("delivery, end to end", () => {
     // The address is on the card: a driver at the wheel cannot look an order up.
     await expect(stop.getByText(/22 Awolowo Road/)).toBeVisible();
 
-    page.once("dialog", (dialog) => dialog.accept("Ada Okoro"));
+    // An inline form since BO-3, not a browser prompt.
     await stop.getByRole("button", { name: /^delivered$/i }).click();
+    const received = stop.getByRole("form", { name: /who took/i });
+    await received.getByRole("textbox").fill("Ada Okoro");
+    await received.getByRole("button", { name: "Mark as delivered" }).click();
     await expect(stop.getByText(/received by ada okoro/i)).toBeVisible();
 
     // ── And the order is delivered, because the stop said so ────────────────

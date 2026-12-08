@@ -29,7 +29,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { BadgeCheck, RefreshCw, ShieldAlert, X } from "lucide-react";
+import { BadgeCheck, RefreshCw, Search, ShieldAlert, X } from "lucide-react";
 
 import { ApiError } from "@/lib/api/client";
 import {
@@ -43,11 +43,18 @@ import {
   type StaffUserDetail,
   type UserSummary,
 } from "@/lib/api/admin";
-import { DataScreen, ScrollableTable, StatusPill } from "@/components/admin/DataScreen";
+import { DataScreen, ScrollableTable } from "@/components/admin/DataScreen";
 import { Avatar } from "@/components/account/Avatar";
+import { Button } from "@/components/ui/Button";
+import { Field, Input, Select } from "@/components/ui/Field";
+import { Price } from "@/components/ui/Price";
+import { StatusPill } from "@/components/ui/StatusPill";
+import { PILL_CLASSES, TONE_CLASSES, type Tone } from "@/components/ui/tones";
 import { useAuth } from "@/lib/context/AuthContext";
+import type { RegistrationStatus } from "@/lib/api/academy";
+import type { ApplicationStatus } from "@/lib/api/applications";
 import type { Role } from "@/lib/api/types";
-import { cn, formatPrice } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 /**
  * What each account type is called, and what it means.
@@ -56,27 +63,28 @@ import { cn, formatPrice } from "@/lib/utils";
  * in a table cell tells a member of staff nothing about whether that person
  * gets a discount today — which is the only thing the column is for.
  */
-const ACCOUNT_TYPE: Record<string, { label: string; tone: string }> = {
-  RETAIL: { label: "Retail", tone: "bg-gray-100 text-gray-700" },
-  WHOLESALE_PENDING: { label: "Wholesale · pending", tone: "bg-amber-100 text-amber-800" },
-  WHOLESALE_VERIFIED: { label: "Wholesale", tone: "bg-green-100 text-green-800" },
-  DISTRIBUTOR_PENDING: { label: "Distributor · pending", tone: "bg-amber-100 text-amber-800" },
-  DISTRIBUTOR_VERIFIED: { label: "Distributor", tone: "bg-green-100 text-green-800" },
+const ACCOUNT_TYPE: Record<string, { label: string; tone: Tone }> = {
+  RETAIL: { label: "Retail", tone: "neutral" },
+  WHOLESALE_PENDING: { label: "Wholesale · pending", tone: "warning" },
+  WHOLESALE_VERIFIED: { label: "Wholesale", tone: "success" },
+  DISTRIBUTOR_PENDING: { label: "Distributor · pending", tone: "warning" },
+  DISTRIBUTOR_VERIFIED: { label: "Distributor", tone: "success" },
 };
 
-const ROLE: Record<string, { label: string; tone: string }> = {
-  CUSTOMER: { label: "Customer", tone: "bg-gray-100 text-gray-700" },
-  STAFF: { label: "Staff", tone: "bg-blue-100 text-blue-800" },
-  ADMIN: { label: "Administrator", tone: "bg-primary/15 text-primary" },
+const ROLE: Record<string, { label: string; tone: Tone }> = {
+  CUSTOMER: { label: "Customer", tone: "neutral" },
+  STAFF: { label: "Staff", tone: "info" },
+  ADMIN: { label: "Administrator", tone: "info" },
 };
+
+/** A pill in one of the five status tones (`components/ui/tones.ts`). */
+function Pill({ tone, children }: { tone: Tone; children: React.ReactNode }) {
+  return <span className={cn(PILL_CLASSES, TONE_CLASSES[tone])}>{children}</span>;
+}
 
 function Chip({ map, value }: { map: typeof ROLE; value: string }) {
-  const entry = map[value] ?? { label: value, tone: "bg-gray-100 text-gray-700" };
-  return (
-    <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-medium", entry.tone)}>
-      {entry.label}
-    </span>
-  );
+  const entry = map[value] ?? { label: value, tone: "neutral" as const };
+  return <Pill tone={entry.tone}>{entry.label}</Pill>;
 }
 
 export default function UsersClient() {
@@ -145,65 +153,71 @@ export default function UsersClient() {
       emptyMessage="No accounts match that."
       toolbar={
         <>
-          <input
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search: Adaeze, adaeze@gmail.com or 08039876543"
-            aria-label="Search users"
-            className="rounded-lg border border-control px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-green-500"
-          />
-          <select
-            value={role}
-            onChange={(event) => setRole(event.target.value)}
-            aria-label="Filter by role"
-            className="rounded-lg border border-control bg-white px-3 py-2 text-sm"
-          >
-            <option value="">Any role</option>
-            <option value="CUSTOMER">Customer</option>
-            <option value="STAFF">Staff</option>
-            <option value="ADMIN">Administrator</option>
-          </select>
-          <select
-            value={accountType}
-            onChange={(event) => setAccountType(event.target.value)}
-            aria-label="Filter by account type"
-            className="rounded-lg border border-control bg-white px-3 py-2 text-sm"
-          >
-            <option value="">Any account type</option>
-            <option value="RETAIL">Retail</option>
-            <option value="WHOLESALE_PENDING">Wholesale · pending</option>
-            <option value="WHOLESALE_VERIFIED">Wholesale · verified</option>
-            <option value="DISTRIBUTOR_PENDING">Distributor · pending</option>
-            <option value="DISTRIBUTOR_VERIFIED">Distributor · verified</option>
-          </select>
-          <select
-            value={verified}
-            onChange={(event) => setVerified(event.target.value)}
-            aria-label="Filter by verification"
-            className="rounded-lg border border-control bg-white px-3 py-2 text-sm"
-          >
-            <option value="">Verified or not</option>
-            <option value="true">Verified</option>
-            <option value="false">Not verified</option>
-          </select>
-          <button
-            type="button"
-            onClick={() => void load()}
-            className="flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm"
-          >
-            <RefreshCw className="h-4 w-4" /> Refresh
-          </button>
+          <div className="w-72 max-w-full">
+            <Input
+              type="search"
+              icon={Search}
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search: Adaeze, adaeze@gmail.com or 08039876543"
+              aria-label="Search users"
+              className="text-small"
+            />
+          </div>
+          <div className="min-w-36">
+            <Select
+              value={role}
+              onChange={(event) => setRole(event.target.value)}
+              aria-label="Filter by role"
+              className="text-small"
+            >
+              <option value="">Any role</option>
+              <option value="CUSTOMER">Customer</option>
+              <option value="STAFF">Staff</option>
+              <option value="ADMIN">Administrator</option>
+            </Select>
+          </div>
+          <div className="min-w-44">
+            <Select
+              value={accountType}
+              onChange={(event) => setAccountType(event.target.value)}
+              aria-label="Filter by account type"
+              className="text-small"
+            >
+              <option value="">Any account type</option>
+              <option value="RETAIL">Retail</option>
+              <option value="WHOLESALE_PENDING">Wholesale · pending</option>
+              <option value="WHOLESALE_VERIFIED">Wholesale · verified</option>
+              <option value="DISTRIBUTOR_PENDING">Distributor · pending</option>
+              <option value="DISTRIBUTOR_VERIFIED">Distributor · verified</option>
+            </Select>
+          </div>
+          <div className="min-w-40">
+            <Select
+              value={verified}
+              onChange={(event) => setVerified(event.target.value)}
+              aria-label="Filter by verification"
+              className="text-small"
+            >
+              <option value="">Verified or not</option>
+              <option value="true">Verified</option>
+              <option value="false">Not verified</option>
+            </Select>
+          </div>
+          <Button variant="secondary" size="sm" onClick={() => void load()}>
+            <RefreshCw aria-hidden className="h-4 w-4" /> Refresh
+          </Button>
         </>
       }
     >
       {/* Counts from one server-side query rather than one per chip. */}
       {summary && (
-        <div className="mb-4 flex flex-wrap gap-2 text-xs">
+        <div className="mb-4 flex flex-wrap gap-2 text-small">
           <Count label="All" value={summary.total} active={!role && !accountType} onClick={() => { setRole(""); setAccountType(""); }} />
           <Count label="Customers" value={summary.role_customer} active={role === "CUSTOMER"} onClick={() => { setRole("CUSTOMER"); setAccountType(""); }} />
           <Count label="Staff" value={summary.role_staff} active={role === "STAFF"} onClick={() => { setRole("STAFF"); setAccountType(""); }} />
           <Count label="Administrators" value={summary.role_admin} active={role === "ADMIN"} onClick={() => { setRole("ADMIN"); setAccountType(""); }} />
-          <span className="w-px bg-gray-200" aria-hidden />
+          <span className="w-px bg-border" aria-hidden />
           <Count label="Retail" value={summary.type_retail} active={accountType === "RETAIL"} onClick={() => { setAccountType("RETAIL"); setRole(""); }} />
           <Count label="Wholesale" value={summary.type_wholesale_verified} active={accountType === "WHOLESALE_VERIFIED"} onClick={() => { setAccountType("WHOLESALE_VERIFIED"); setRole(""); }} />
           <Count label="Distributor" value={summary.type_distributor_verified} active={accountType === "DISTRIBUTOR_VERIFIED"} onClick={() => { setAccountType("DISTRIBUTOR_VERIFIED"); setRole(""); }} />
@@ -211,53 +225,53 @@ export default function UsersClient() {
       )}
 
       <ScrollableTable>
-        <thead className="border-b border-gray-200 text-left text-xs uppercase tracking-wide text-gray-500">
+        <thead className="border-b border-border text-left text-caption font-semibold text-label">
           <tr>
-            <th className="px-4 py-3">Person</th>
-            <th className="px-4 py-3">Role</th>
-            <th className="px-4 py-3">Account type</th>
-            <th className="px-4 py-3">Orders</th>
-            <th className="px-4 py-3">Spent</th>
-            <th className="px-4 py-3">Joined</th>
+            <th className="px-4 py-2.5">Person</th>
+            <th className="px-4 py-2.5">Role</th>
+            <th className="px-4 py-2.5">Account type</th>
+            <th className="px-4 py-2.5">Orders</th>
+            <th className="px-4 py-2.5">Spent</th>
+            <th className="px-4 py-2.5">Joined</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-gray-100">
+        <tbody className="divide-y divide-border">
           {rows.map((user) => (
             <tr
               key={user.id}
               onClick={() => void open(user)}
-              className="cursor-pointer hover:bg-gray-50"
+              className="cursor-pointer hover:bg-canvas"
             >
-              <td className="px-4 py-3">
+              <td className="px-4 py-2.5">
                 <div className="flex items-center gap-3">
                   <Avatar src={user.avatar} name={user.full_name} email={user.email} size={32} />
                   <div className="min-w-0">
-                    <p className="truncate font-medium text-gray-900">
+                    <p className="truncate font-medium text-ink">
                       {user.full_name || "—"}
                       {!user.is_active && (
-                        <span className="ml-2 rounded-full bg-gray-200 px-2 py-0.5 text-caption text-gray-700">
-                          deactivated
+                        <span className="ml-2">
+                          <Pill tone="neutral">Deactivated</Pill>
                         </span>
                       )}
                     </p>
-                    <p className="flex items-center gap-1 truncate text-xs text-gray-500">
+                    <p className="flex items-center gap-1 truncate text-caption text-body">
                       {user.email}
                       {user.is_email_verified ? (
-                        <BadgeCheck className="h-3 w-3 shrink-0 text-green-600" aria-label="Verified" />
+                        <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-tone-success" aria-label="Verified" />
                       ) : (
-                        <ShieldAlert className="h-3 w-3 shrink-0 text-amber-600" aria-label="Not verified" />
+                        <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-tone-warning" aria-label="Not verified" />
                       )}
                     </p>
                   </div>
                 </div>
               </td>
-              <td className="px-4 py-3"><Chip map={ROLE} value={user.role} /></td>
-              <td className="px-4 py-3"><Chip map={ACCOUNT_TYPE} value={user.account_type} /></td>
-              <td className="px-4 py-3 text-gray-600">{user.order_count}</td>
+              <td className="px-4 py-2.5"><Chip map={ROLE} value={user.role} /></td>
+              <td className="px-4 py-2.5"><Chip map={ACCOUNT_TYPE} value={user.account_type} /></td>
+              <td className="px-4 py-2.5 text-body">{user.order_count}</td>
               {/* Money is a decimal string from the API and is never turned
-                  into a Number — formatPrice takes the string as it came. */}
-              <td className="px-4 py-3">{formatPrice(user.total_spent)}</td>
-              <td className="px-4 py-3 text-xs text-gray-500">
+                  into a Number — Price takes the string as it came. */}
+              <td className="px-4 py-2.5"><Price amount={user.total_spent} size="sm" /></td>
+              <td className="px-4 py-2.5 text-caption text-body">
                 {new Date(user.date_joined).toLocaleDateString("en-NG", {
                   day: "numeric",
                   month: "short",
@@ -269,7 +283,7 @@ export default function UsersClient() {
         </tbody>
       </ScrollableTable>
 
-      <p className="mt-3 text-xs text-gray-500">
+      <p className="mt-3 text-caption text-body">
         {rows.length} of {count} shown.
       </p>
 
@@ -303,13 +317,14 @@ function Count({
       type="button"
       onClick={onClick}
       className={cn(
-        "rounded-full border px-3 py-1 font-medium transition-colors duration-200",
+        "inline-flex min-h-11 items-center gap-1.5 rounded-pill border px-4 font-medium transition-colors duration-200",
         active
-          ? "border-primary bg-primary text-white"
-          : "border-gray-200 bg-white text-gray-700 hover:bg-gray-50",
+          ? "border-action bg-action text-white"
+          : "border-border bg-white text-ink hover:bg-canvas",
       )}
+      aria-pressed={active}
     >
-      {label} <span className={active ? "text-white/70" : "text-body"}>{value}</span>
+      {label} <span className={active ? "text-white" : "text-body"}>{value}</span>
     </button>
   );
 }
@@ -339,26 +354,26 @@ function Detail({
       onClick={onClose}
     >
       <div
-        className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-xl"
+        className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-card bg-white p-6 shadow-dropdown"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="mb-5 flex items-start justify-between gap-4">
           <div className="flex items-center gap-3">
             <Avatar src={user.avatar} name={user.full_name} email={user.email} size={48} />
             <div className="min-w-0">
-              <h2 id="user-detail-title" className="truncate font-serif text-lg font-bold text-ink">
+              <h2 id="user-detail-title" className="truncate text-h4 font-semibold text-ink">
                 {user.full_name || user.email}
               </h2>
-              <p className="truncate text-sm text-gray-600">{user.email}</p>
+              <p className="truncate text-small text-body">{user.email}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="rounded-lg p-1.5 text-gray-500 hover:bg-gray-100"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-pill text-body hover:bg-canvas hover:text-ink"
           >
-            <X className="h-4 w-4" />
+            <X aria-hidden className="h-5 w-5" />
           </button>
         </div>
 
@@ -366,24 +381,20 @@ function Detail({
           <Chip map={ROLE} value={user.role} />
           <Chip map={ACCOUNT_TYPE} value={user.account_type} />
           {!user.is_email_verified && (
-            <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800">
-              Email not verified
-            </span>
+            <Pill tone="warning">Email not verified</Pill>
           )}
           {!user.is_active && (
-            <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-medium text-red-800">
-              Deactivated
-            </span>
+            <Pill tone="danger">Deactivated</Pill>
           )}
         </div>
 
-        <dl className="grid grid-cols-2 gap-3 rounded-xl bg-mist/40 p-4 text-sm">
+        <dl className="grid grid-cols-2 gap-3 rounded-input bg-canvas p-4 text-small">
           <div>
-            <dt className="text-xs text-gray-500">Phone</dt>
+            <dt className="text-caption text-body">Phone</dt>
             <dd className="text-ink">{user.phone || "—"}</dd>
           </div>
           <div>
-            <dt className="text-xs text-gray-500">Joined</dt>
+            <dt className="text-caption text-body">Joined</dt>
             <dd className="text-ink">
               {new Date(user.date_joined).toLocaleDateString("en-NG", {
                 day: "numeric",
@@ -393,12 +404,12 @@ function Detail({
             </dd>
           </div>
           <div>
-            <dt className="text-xs text-gray-500">Paid orders</dt>
+            <dt className="text-caption text-body">Paid orders</dt>
             <dd className="text-ink">{user.order_count}</dd>
           </div>
           <div>
-            <dt className="text-xs text-gray-500">Total spent</dt>
-            <dd className="text-ink">{formatPrice(user.total_spent)}</dd>
+            <dt className="text-caption text-body">Total spent</dt>
+            <dd><Price amount={user.total_spent} size="sm" /></dd>
           </div>
         </dl>
 
@@ -411,7 +422,7 @@ function Detail({
                 key={application.id}
                 title={application.business_name}
                 subtitle={application.application_type === "DISTRIBUTOR" ? "Distributor" : "Wholesale"}
-                status={application.status}
+                status={<StatusPill kind="application" status={application.status as ApplicationStatus} />}
               />
             ))
           )}
@@ -424,9 +435,9 @@ function Detail({
             user.academy_registrations.map((registration) => (
               <Row
                 key={registration.id}
-                title={registration.reference}
+                title={<span className="font-code">{registration.reference}</span>}
                 subtitle={new Date(registration.registered_at).toLocaleDateString("en-NG")}
-                status={registration.status}
+                status={<StatusPill kind="registration" status={registration.status as RegistrationStatus} />}
               />
             ))
           )}
@@ -435,10 +446,10 @@ function Detail({
         {/* Said out loud rather than left as an absence. Somebody looking for
             a "make this account wholesale" button should find out here why
             there isn't one, not conclude the screen is unfinished. */}
-        <p className="mt-5 rounded-xl border border-dashed border-edge bg-mist/30 p-3 text-xs leading-relaxed text-gray-600">
-          Roles are granted by <Link href="/admin/staff" className="font-semibold text-primary hover:underline">invitation</Link>,
+        <p className="mt-5 rounded-input bg-canvas p-3 text-small text-body">
+          Roles are granted by <Link href="/admin/staff" className="font-semibold text-action hover:underline">invitation</Link>,
           and account types are set when an{" "}
-          <Link href="/admin/applications" className="font-semibold text-primary hover:underline">application</Link>{" "}
+          <Link href="/admin/applications" className="font-semibold text-action hover:underline">application</Link>{" "}
           is approved — so that each change keeps the evidence behind it.{" "}
           {user.role === "CUSTOMER"
             ? "Neither can be changed from here."
@@ -473,7 +484,7 @@ function AdminActions({
   if (me?.role !== "ADMIN") return null;
   if (me.id === user.id) {
     return (
-      <p className="mt-5 text-xs text-gray-500">
+      <p className="mt-5 text-small text-body">
         This is your own account. Another administrator can change it.
       </p>
     );
@@ -496,95 +507,81 @@ function AdminActions({
   }
 
   return (
-    <section className="mt-5 space-y-4 rounded-xl border border-edge p-4" aria-label="Administrator actions">
-      <h3 className="text-sm font-semibold text-ink">Administrator actions</h3>
+    <section className="mt-5 space-y-4 rounded-input border border-border p-4" aria-label="Administrator actions">
+      <h3 className="text-base font-semibold text-ink">Administrator actions</h3>
 
       {error && (
-        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-800">
+        <p role="alert" className="rounded-input bg-tone-danger-bg px-3 py-2 text-small text-tone-danger">
           {error}
         </p>
       )}
 
       {inBackOffice && (
         <div className="flex flex-wrap items-end gap-2">
-          <div>
-            <label htmlFor="user-role" className="mb-1 block text-xs font-medium text-gray-700">
-              Back-office role
-            </label>
-            <select
-              id="user-role"
+          <Field label="Back-office role" id="user-role" className="min-w-56">
+            <Select
               value={role}
               onChange={(event) => setRole(event.target.value as Role)}
-              className="rounded-lg border border-control bg-white px-3 py-2 text-sm"
+              className="text-small"
             >
               <option value="STAFF">Staff</option>
               <option value="ADMIN">Administrator</option>
               <option value="CUSTOMER">No back-office access</option>
-            </select>
-          </div>
-          <button
-            type="button"
+            </Select>
+          </Field>
+          <Button
+            variant="secondary"
+            size="sm"
             disabled={busy || role === user.role}
             onClick={() => void act(() => changeUserRole(user.id, role))}
-            className="rounded-full border border-primary px-4 py-2 text-sm font-semibold text-primary hover:bg-primary/5 disabled:opacity-50"
           >
             Change role
-          </button>
+          </Button>
         </div>
       )}
 
       {user.is_active ? (
         confirming ? (
-          <div className="space-y-2">
-            <label htmlFor="deactivate-reason" className="block text-xs font-medium text-gray-700">
-              Reason (kept in the audit log)
-            </label>
-            <input
+          <div className="space-y-3">
+            <Field
+              label="Reason (kept in the audit log)"
               id="deactivate-reason"
-              value={reason}
-              onChange={(event) => setReason(event.target.value)}
-              maxLength={500}
-              className="w-full rounded-lg border border-control px-3 py-2 text-sm"
-            />
-            <p className="text-xs text-gray-600">
-              They are signed out everywhere and cannot sign in until reactivated.
-            </p>
-            <div className="flex gap-2">
-              <button
-                type="button"
+              hint="They are signed out everywhere and cannot sign in until reactivated."
+            >
+              <Input value={reason} onChange={(event) => setReason(event.target.value)} maxLength={500} />
+            </Field>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="destructive"
+                size="sm"
                 disabled={busy}
                 onClick={() => void act(() => deactivateUser(user.id, reason.trim()))}
-                className="rounded-full bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
               >
                 Confirm deactivation
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirming(false)}
-                className="rounded-full px-4 py-2 text-sm text-gray-600 hover:bg-gray-100"
-              >
+              </Button>
+              <Button variant="secondary" size="sm" onClick={() => setConfirming(false)}>
                 Cancel
-              </button>
+              </Button>
             </div>
           </div>
         ) : (
           <button
             type="button"
             onClick={() => setConfirming(true)}
-            className="rounded-full border border-red-300 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50"
+            className="inline-flex min-h-11 items-center rounded-pill border border-tone-danger bg-white px-5 text-small font-semibold text-tone-danger transition-colors hover:bg-tone-danger-bg"
           >
             Deactivate account
           </button>
         )
       ) : (
-        <button
-          type="button"
+        <Button
+          variant="secondary"
+          size="sm"
           disabled={busy}
           onClick={() => void act(() => reactivateUser(user.id))}
-          className="rounded-full border border-primary px-4 py-2 text-sm font-semibold text-primary hover:bg-primary/5 disabled:opacity-50"
         >
           Reactivate account
-        </button>
+        </Button>
       )}
     </section>
   );
@@ -603,7 +600,7 @@ function Section({
     <div className="mt-5">
       <div className="mb-2 flex items-baseline justify-between">
         <h3 className="eyebrow text-label">{title}</h3>
-        <Link href={href} className="text-xs font-semibold text-primary hover:underline">
+        <Link href={href} className="inline-flex min-h-11 items-center text-small font-semibold text-action hover:underline">
           Open →
         </Link>
       </div>
@@ -612,18 +609,18 @@ function Section({
   );
 }
 
-function Row({ title, subtitle, status }: { title: string; subtitle: string; status: string }) {
+function Row({ title, subtitle, status }: { title: React.ReactNode; subtitle: string; status: React.ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-3 rounded-lg border border-edge/50 px-3 py-2 text-sm">
+    <div className="flex items-center justify-between gap-3 rounded-input border border-border px-3 py-2 text-small">
       <div className="min-w-0">
         <p className="truncate font-medium text-ink">{title}</p>
-        <p className="truncate text-xs text-gray-500">{subtitle}</p>
+        <p className="truncate text-caption text-body">{subtitle}</p>
       </div>
-      <StatusPill status={status} />
+      {status}
     </div>
   );
 }
 
 function Empty({ children }: { children: React.ReactNode }) {
-  return <p className="rounded-lg border border-dashed border-edge px-3 py-4 text-center text-xs text-gray-500">{children}</p>;
+  return <p className="rounded-input border border-dashed border-control px-3 py-4 text-center text-small text-body">{children}</p>;
 }

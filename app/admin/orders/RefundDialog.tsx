@@ -21,10 +21,11 @@
  */
 
 import { useState } from "react";
-import { Loader2 } from "lucide-react";
-
 import { ApiError } from "@/lib/api/client";
 import { refundOrder, type StaffOrder } from "@/lib/api/admin";
+import { Button } from "@/components/ui/Button";
+import { Field, Input, Textarea } from "@/components/ui/Field";
+import { Price } from "@/components/ui/Price";
 import { formatPrice } from "@/lib/utils";
 
 interface Props {
@@ -74,68 +75,58 @@ export function RefundDialog({ order, onDone, onCancel }: Props) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/60 p-4 sm:items-center">
       <form
         onSubmit={(event) => void submit(event)}
         role="dialog"
         aria-modal="true"
         aria-labelledby="refund-heading"
-        className="w-full max-w-md space-y-4 rounded-2xl bg-white p-6 shadow-xl"
+        className="max-h-[90vh] w-full max-w-md space-y-4 overflow-y-auto rounded-card bg-white p-6 shadow-dropdown"
       >
-        <h2 id="refund-heading" className="text-lg font-bold text-gray-900">
-          Refund {order.order_number}
+        <h2 id="refund-heading" className="text-h4 font-semibold text-ink">
+          Refund <span className="font-code">{order.order_number}</span>
         </h2>
-        <p className="text-sm text-gray-600">
-          This order totalled {formatPrice(order.grand_total)}. Leave the amount empty to refund the
-          full remaining balance.
+        <p className="text-small text-body">
+          This order totalled <Price amount={order.grand_total} size="sm" />. Leave the amount empty
+          to refund the full remaining balance.
         </p>
 
         {error && (
-          <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">
+          <p role="alert" className="rounded-input bg-tone-danger-bg px-4 py-3 text-small text-tone-danger">
             {error}
           </p>
         )}
 
-        <div>
-          <label htmlFor="refund-amount" className="mb-2 block text-sm font-medium text-gray-700">
-            Amount (₦)
-          </label>
-          <input
-            id="refund-amount"
+        <Field label="Amount (₦)" id="refund-amount">
+          <Input
             value={amount}
             onChange={(event) => setAmount(event.target.value)}
             placeholder="e.g. 12500.00 — leave blank to refund everything still owed"
             inputMode="decimal"
-            className="w-full rounded-lg border border-control px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-green-500"
           />
-        </div>
+        </Field>
 
-        <div>
-          <label htmlFor="refund-reason" className="mb-2 block text-sm font-medium text-gray-700">
-            Reason <span className="text-red-600">*</span>
-          </label>
-          <textarea
-            id="refund-reason"
+        <Field label="Reason" id="refund-reason" required>
+          <Textarea
             value={reason}
             onChange={(event) => setReason(event.target.value)}
             rows={3}
             maxLength={500}
             required
             placeholder="e.g. Two crates arrived damaged — customer sent photos."
-            className="w-full rounded-lg border border-control px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-green-500"
           />
-        </div>
+        </Field>
 
-        <label className="flex items-start gap-2 text-sm text-gray-700">
+        <label className="flex min-h-11 items-start gap-3 text-small text-ink">
           <input
             type="checkbox"
             checked={returnStock}
             onChange={(event) => setReturnStock(event.target.checked)}
-            className="mt-1"
+            className="mt-0.5 h-5 w-5 shrink-0 accent-action"
           />
           <span>
             The goods physically came back
-            <span className="block text-xs text-gray-500">
+            <span className="mt-0.5 block text-caption text-body">
               Ticking this writes a movement into the stock ledger. Refunding a customer for a
               damaged crate is not a crate back on the shelf — leave it clear unless you have the
               goods.
@@ -143,22 +134,13 @@ export function RefundDialog({ order, onDone, onCancel }: Props) {
           </span>
         </label>
 
-        <div className="flex gap-2 pt-2">
-          <button
-            type="submit"
-            disabled={busy}
-            className="flex items-center gap-2 rounded-full bg-red-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60"
-          >
-            {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+        <div className="flex flex-wrap gap-2 pt-2">
+          <Button type="submit" variant="destructive" size="sm" loading={busy}>
             Refund
-          </button>
-          <button
-            type="button"
-            onClick={onCancel}
-            className="rounded-full px-5 py-2.5 text-sm font-medium text-gray-600 hover:text-gray-900"
-          >
+          </Button>
+          <Button variant="secondary" size="sm" onClick={onCancel}>
             Cancel
-          </button>
+          </Button>
         </div>
       </form>
     </div>

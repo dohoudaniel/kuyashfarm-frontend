@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { ApiError } from "@/lib/api/client";
@@ -552,6 +552,94 @@ describe("delivery dispatch", () => {
 
     expect(await screen.findByText(/needs rebooking/i)).toBeInTheDocument();
   });
+
+  it("adds a driver from an inline form, with the same request as before", async () => {
+    admin.createDriver.mockResolvedValue({});
+    render(<DeliveryClient />);
+
+    const opener = await screen.findByRole("button", { name: /^add driver$/i });
+    await userEvent.click(opener);
+    const form = screen.getByRole("form", { name: /add a driver/i });
+    expect(within(form).getByLabelText(/full name/i)).toHaveFocus();
+    await userEvent.type(within(form).getByLabelText(/full name/i), "Musa Bello");
+    await userEvent.type(within(form).getByLabelText(/phone/i), "08039876543");
+    await userEvent.click(within(form).getByRole("button", { name: "Add driver" }));
+
+    await waitFor(() =>
+      expect(admin.createDriver).toHaveBeenCalledWith({
+        full_name: "Musa Bello", phone: "08039876543", vehicle_registration: "",
+      }),
+    );
+  });
+
+  it("refuses a driver with no name or a bad phone, and sends nothing", async () => {
+    render(<DeliveryClient />);
+
+    await userEvent.click(await screen.findByRole("button", { name: /^add driver$/i }));
+    const form = screen.getByRole("form", { name: /add a driver/i });
+    await userEvent.click(within(form).getByRole("button", { name: "Add driver" }));
+    expect(admin.createDriver).not.toHaveBeenCalled();
+
+    await userEvent.type(within(form).getByLabelText(/full name/i), "Musa Bello");
+    await userEvent.type(within(form).getByLabelText(/phone/i), "12");
+    await userEvent.click(within(form).getByRole("button", { name: "Add driver" }));
+    expect(admin.createDriver).not.toHaveBeenCalled();
+    expect(within(form).getAllByRole("alert").length).toBeGreaterThan(0);
+  });
+
+  it("sends nothing when adding a driver is cancelled, and gives focus back", async () => {
+    render(<DeliveryClient />);
+
+    const opener = await screen.findByRole("button", { name: /^add driver$/i });
+    await userEvent.click(opener);
+    await userEvent.type(screen.getByLabelText(/full name/i), "Musa Bello");
+    await userEvent.keyboard("{Escape}");
+
+    expect(screen.queryByRole("form", { name: /add a driver/i })).toBeNull();
+    expect(opener).toHaveFocus();
+    expect(admin.createDriver).not.toHaveBeenCalled();
+  });
+
+  it("loads an order onto a planned run from an inline form", async () => {
+    admin.addStop.mockResolvedValue({});
+    admin.listRuns.mockResolvedValue([
+      { id: "r1", driver: "d1", driver_name: "Musa Bello", scheduled_for: "2026-08-05",
+        status: "PLANNED", started_at: null, completed_at: null, notes: "",
+        stops: [], stop_count: 0 },
+    ]);
+    render(<DeliveryClient />);
+
+    const opener = await screen.findByRole("button", { name: /load an order/i });
+    await userEvent.click(opener);
+    const form = screen.getByRole("form", { name: /load an order/i });
+    const field = within(form).getByLabelText(/order number/i);
+    expect(field).toHaveFocus();
+
+    // Empty sends nothing, as an empty prompt did.
+    await userEvent.click(within(form).getByRole("button", { name: "Load order" }));
+    expect(admin.addStop).not.toHaveBeenCalled();
+
+    await userEvent.type(field, " KF-1001 ");
+    await userEvent.click(within(form).getByRole("button", { name: "Load order" }));
+    await waitFor(() => expect(admin.addStop).toHaveBeenCalledWith("r1", "KF-1001"));
+  });
+
+  it("sends nothing when loading an order is cancelled", async () => {
+    admin.listRuns.mockResolvedValue([
+      { id: "r1", driver: "d1", driver_name: "Musa Bello", scheduled_for: "2026-08-05",
+        status: "PLANNED", started_at: null, completed_at: null, notes: "",
+        stops: [], stop_count: 0 },
+    ]);
+    render(<DeliveryClient />);
+
+    const opener = await screen.findByRole("button", { name: /load an order/i });
+    await userEvent.click(opener);
+    await userEvent.type(screen.getByLabelText(/order number/i), "KF-1001");
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+
+    expect(opener).toHaveFocus();
+    expect(admin.addStop).not.toHaveBeenCalled();
+  });
 });
 
 describe("the driver's round", () => {
@@ -578,15 +666,69 @@ describe("the driver's round", () => {
 
   it("does not deliver without a name", async () => {
     // "Delivered" with nobody's name against it is the answer that cannot be
-    // checked when a customer says it never arrived.
+    // checked when a customer says it never arrived. BO-3: an inline form,
+    // not prompt().
     admin.myRuns.mockResolvedValue([run]);
-    const prompts = vi.spyOn(window, "prompt").mockReturnValue("   ");
     render(<DriverClient />);
 
     await userEvent.click(await screen.findByRole("button", { name: /^delivered$/i }));
+    const form = screen.getByRole("form", { name: /who took KF-1/i });
+    await userEvent.type(within(form).getByRole("textbox", { name: /who took/i }), "   ");
+    await userEvent.click(within(form).getByRole("button", { name: "Mark as delivered" }));
 
     expect(admin.markDelivered).not.toHaveBeenCalled();
-    prompts.mockRestore();
+  });
+
+  it("delivers with the name typed in, focused as the form opens", async () => {
+    admin.myRuns.mockResolvedValue([run]);
+    admin.markDelivered.mockResolvedValue({});
+    render(<DriverClient />);
+
+    await userEvent.click(await screen.findByRole("button", { name: /^delivered$/i }));
+    const form = screen.getByRole("form", { name: /who took KF-1/i });
+    const field = within(form).getByRole("textbox");
+    expect(field).toHaveFocus();
+    await userEvent.type(field, " Ada Okoro ");
+    await userEvent.click(within(form).getByRole("button", { name: "Mark as delivered" }));
+
+    await waitFor(() => expect(admin.markDelivered).toHaveBeenCalledWith("st1", "Ada Okoro"));
+  });
+
+  it("records a failed stop with the reason given", async () => {
+    admin.myRuns.mockResolvedValue([run]);
+    admin.markFailed.mockResolvedValue({});
+    render(<DriverClient />);
+
+    await userEvent.click(await screen.findByRole("button", { name: /couldn.t deliver/i }));
+    const form = screen.getByRole("form", { name: /why could KF-1 not be delivered/i });
+    await userEvent.click(within(form).getByRole("button", { name: "Mark as failed" }));
+    expect(admin.markFailed).not.toHaveBeenCalled();
+
+    await userEvent.type(within(form).getByRole("textbox", { name: /why/i }), "Nobody home");
+    await userEvent.click(within(form).getByRole("button", { name: "Mark as failed" }));
+    await waitFor(() => expect(admin.markFailed).toHaveBeenCalledWith("st1", "Nobody home"));
+  });
+
+  it("sends nothing when the driver cancels, and gives focus back", async () => {
+    admin.myRuns.mockResolvedValue([run]);
+    render(<DriverClient />);
+
+    const opener = await screen.findByRole("button", { name: /^delivered$/i });
+    await userEvent.click(opener);
+    await userEvent.type(within(screen.getByRole("form")).getByRole("textbox"), "Ada");
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+
+    expect(screen.queryByRole("form")).toBeNull();
+    expect(opener).toHaveFocus();
+    expect(admin.markDelivered).not.toHaveBeenCalled();
+  });
+
+  it("keeps the driver's buttons large enough for a thumb", async () => {
+    admin.myRuns.mockResolvedValue([run]);
+    render(<DriverClient />);
+
+    expect(await screen.findByRole("button", { name: /^delivered$/i })).toHaveClass("min-h-12");
+    expect(screen.getByRole("button", { name: /couldn.t deliver/i })).toHaveClass("min-h-12");
   });
 
   it("keeps a finished round on screen", async () => {
