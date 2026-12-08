@@ -53,72 +53,85 @@ async function first<T>(path: string, pick: (data: unknown) => T | undefined): P
   return pick(body.data);
 }
 
-test.describe("accessibility: the checkout path", () => {
-  for (const path of ["/", "/categories", "/shop/vegetables", "/login", "/register", "/forgot-password", "/orders"]) {
-    test(`${path} has no serious or critical violations`, async ({ page }) => {
-      await page.goto(path);
-      await audit(page, path);
+// Both ends of the range the design system is checked at (Phase 7, DS-4): a
+// phone and a wide desktop. Desktop Chrome's own viewport is 1280 wide.
+const WIDTHS = [
+  { width: 390, height: 844 },
+  { width: 1440, height: 900 },
+];
+
+for (const viewport of WIDTHS) {
+  test.describe(`at ${viewport.width} px`, () => {
+    test.use({ viewport });
+
+    test.describe("accessibility: the checkout path", () => {
+      for (const path of ["/", "/categories", "/shop/vegetables", "/login", "/register", "/forgot-password", "/orders"]) {
+        test(`${path} has no serious or critical violations`, async ({ page }) => {
+          await page.goto(path);
+          await audit(page, path);
+        });
+      }
+
+      test("a product page has none", async ({ page }) => {
+        const product = await first("/products/?page_size=1", (d) => (d as { results: { slug: string; category_slug: string }[] }).results[0]);
+        test.skip(!product, "no products seeded");
+        await page.goto(`/shop/${product!.category_slug}/${product!.slug}`);
+        await audit(page, "product page");
+      });
+
+      test("the basket and the checkout form have none", async ({ page }) => {
+        await page.goto("/shop/vegetables");
+        await page.getByRole("button", { name: "Add", exact: true }).first().click();
+        const cart = page.getByRole("button", { name: /^Cart, [1-9]/ });
+        await expect(cart).toBeVisible();
+
+        await cart.click();
+        await audit(page, "basket drawer");
+
+        await page.goto("/checkout");
+        await expect(page.getByRole("heading", { name: "Order summary" })).toBeVisible();
+        await audit(page, "checkout");
+      });
     });
-  }
 
-  test("a product page has none", async ({ page }) => {
-    const product = await first("/products/?page_size=1", (d) => (d as { results: { slug: string; category_slug: string }[] }).results[0]);
-    test.skip(!product, "no products seeded");
-    await page.goto(`/shop/${product!.category_slug}/${product!.slug}`);
-    await audit(page, "product page");
-  });
+    test.describe("accessibility: the rest of the site", () => {
+      const PAGES = [
+        "/about",
+        "/contact",
+        "/academy",
+        "/academy/programs",
+        "/blog",
+        "/become-wholesaler",
+        "/become-distributor",
+        "/saved",
+        "/privacy",
+        "/terms",
+        "/cookies",
+        "/services/poultry",
+        "/services/livestock",
+        "/services/fish-farming",
+        "/services/crop-vegetable-production",
+        "/services/palm-oil-production",
+        "/services/groundnut-oil-production",
+        "/services/paper-crate-manufacturing",
+        "/projects/water-factory",
+        "/projects/palm-oil-refinery",
+        "/projects/slaughter-house",
+        "/projects/soap-tissue-factory",
+      ];
+      for (const path of PAGES) {
+        test(`${path} has no serious or critical violations`, async ({ page }) => {
+          await page.goto(path);
+          await audit(page, path);
+        });
+      }
 
-  test("the basket and the checkout form have none", async ({ page }) => {
-    await page.goto("/shop/vegetables");
-    await page.getByRole("button", { name: "Add", exact: true }).first().click();
-    const cart = page.getByRole("button", { name: /^Cart, [1-9]/ });
-    await expect(cart).toBeVisible();
-
-    await cart.click();
-    await audit(page, "basket drawer");
-
-    await page.goto("/checkout");
-    await expect(page.getByRole("heading", { name: "Order summary" })).toBeVisible();
-    await audit(page, "checkout");
-  });
-});
-
-test.describe("accessibility: the rest of the site", () => {
-  const PAGES = [
-    "/about",
-    "/contact",
-    "/academy",
-    "/academy/programs",
-    "/blog",
-    "/become-wholesaler",
-    "/become-distributor",
-    "/saved",
-    "/privacy",
-    "/terms",
-    "/cookies",
-    "/services/poultry",
-    "/services/livestock",
-    "/services/fish-farming",
-    "/services/crop-vegetable-production",
-    "/services/palm-oil-production",
-    "/services/groundnut-oil-production",
-    "/services/paper-crate-manufacturing",
-    "/projects/water-factory",
-    "/projects/palm-oil-refinery",
-    "/projects/slaughter-house",
-    "/projects/soap-tissue-factory",
-  ];
-  for (const path of PAGES) {
-    test(`${path} has no serious or critical violations`, async ({ page }) => {
-      await page.goto(path);
-      await audit(page, path);
+      test("a class page has none", async ({ page }) => {
+        const slug = await first("/academy/classes/", (d) => (d as { slug: string }[])[0]?.slug);
+        test.skip(!slug, "no classes seeded");
+        await page.goto(`/academy/classes/${slug}`);
+        await audit(page, "class page");
+      });
     });
-  }
-
-  test("a class page has none", async ({ page }) => {
-    const slug = await first("/academy/classes/", (d) => (d as { slug: string }[])[0]?.slug);
-    test.skip(!slug, "no classes seeded");
-    await page.goto(`/academy/classes/${slug}`);
-    await audit(page, "class page");
   });
-});
+}
