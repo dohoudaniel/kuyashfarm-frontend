@@ -17,7 +17,7 @@ import { Calendar, MapPin, ArrowRight } from "lucide-react";
 import { Container } from "@/components/ui";
 
 import type { AcademyClass } from "@/lib/api/academy";
-import { formatPrice } from "@/lib/utils";
+import { formatPrice, levelLabel } from "@/lib/utils";
 
 const LEVEL_COLORS: Record<string, string> = {
   BEGINNER: "bg-green-100 text-green-700",
@@ -25,13 +25,6 @@ const LEVEL_COLORS: Record<string, string> = {
   ADVANCED: "bg-red-100 text-red-700",
   ALL_LEVELS: "bg-blue-100 text-blue-700",
 };
-
-function humanLevel(level: string): string {
-  return level
-    .replace(/_/g, " ")
-    .toLowerCase()
-    .replace(/^./, (character) => character.toUpperCase());
-}
 
 function when(iso: string): string {
   const date = new Date(iso);
@@ -120,7 +113,7 @@ export function UpcomingClasses({ classes }: { classes: AcademyClass[] }) {
                       LEVEL_COLORS[cls.level] ?? "bg-blue-100 text-blue-700"
                     }`}
                   >
-                    {humanLevel(cls.level)}
+                    {levelLabel(cls.level)}
                   </span>
 
                   {/* Real seat counts, derived from real bookings. */}

@@ -28,7 +28,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { Program } from "@/lib/api/academy";
-import { formatPrice } from "@/lib/utils";
+import { formatPrice, levelLabel } from "@/lib/utils";
 import { useStoreConfig } from "@/components/contact/StoreConfigContext";
 import { enquiryHref } from "@/lib/contact";
 
@@ -179,7 +179,12 @@ function SelectFilter({ label, options, value, onChange }: {
 }
 
 /* ─── main component ─── */
-export function ProgramsClient({ programs }: { programs: Program[] }) {
+export function ProgramsClient({ programs: apiPrograms }: { programs: Program[] }) {
+  // Levels as DESIGN prints them ("All Levels"), for the pills and the filter alike.
+  const programs = useMemo(
+    () => apiPrograms.map((program) => ({ ...program, level: levelLabel(program.level) })),
+    [apiPrograms],
+  );
   // "Contact Admissions" writes to the store's address, never one typed here (D-07).
   const config = useStoreConfig();
   const [query, setQuery] = useState("");

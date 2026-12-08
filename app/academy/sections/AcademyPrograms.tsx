@@ -28,6 +28,7 @@ import {
 import type { Program } from "@/lib/api/academy";
 import { Container } from "@/components/ui";
 import Link from "next/link";
+import { levelLabel } from "@/lib/utils";
 
 const ICON_MAP: Record<string, LucideIcon> = {
   Bird, Beef, Fish, Wheat, TrendingUp, Building2, Cpu,
@@ -67,7 +68,7 @@ function ProgramCard({ program, index }: { program: Program; index: number }) {
         </span>
         <span className="flex items-center gap-1.5">
           <GraduationCap className="w-3.5 h-3.5" />
-          {program.level}
+          {levelLabel(program.level)}
         </span>
         <span className="flex items-center gap-1.5 text-primary font-medium">
           <CheckCircle className="w-3.5 h-3.5" />

@@ -34,7 +34,7 @@ import { ApiError } from "@/lib/api/client";
 import { registerForClass, type AcademyClassDetail } from "@/lib/api/academy";
 import { rememberRegistration } from "@/lib/api/guest-registration";
 import { useAuth } from "@/lib/context/AuthContext";
-import { formatPrice } from "@/lib/utils";
+import { formatPrice, levelLabel } from "@/lib/utils";
 import {
   fromApiFieldErrors,
   isValid,
@@ -59,13 +59,6 @@ const EXPERIENCE_OPTIONS = [
   { value: "experienced", label: "3–5 years" },
   { value: "expert", label: "5+ years" },
 ];
-
-function humanLevel(level: string): string {
-  return level
-    .replace(/_/g, " ")
-    .toLowerCase()
-    .replace(/^./, (character) => character.toUpperCase());
-}
 
 function formatWhen(iso: string): { date: string; time: string } {
   const when = new Date(iso);
@@ -250,7 +243,7 @@ export function ClassDetailClient({ cls }: { cls: AcademyClassDetail }) {
                   LEVEL_STYLES[cls.level] ?? "bg-blue-100 text-blue-800"
                 }`}
               >
-                {humanLevel(cls.level)}
+                {levelLabel(cls.level)}
               </span>
               <h1 className="font-serif text-3xl font-bold text-white md:text-5xl">{cls.title}</h1>
             </Container>

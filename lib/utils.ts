@@ -73,3 +73,10 @@ export function initials(name: string): string {
     .join("");
 }
 
+/** "ALL_LEVELS" → "All Levels": the API's level as DESIGN prints it. */
+export function levelLabel(level: string): string {
+  return level
+    .replace(/_/g, " ")
+    .toLowerCase()
+    .replace(/\b\p{L}/gu, (letter) => letter.toUpperCase());
+}

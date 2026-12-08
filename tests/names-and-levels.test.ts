@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { initials } from "@/lib/utils";
+import { initials, levelLabel } from "@/lib/utils";
 
 /**
- * Route comparison, 8 December, items 2 and 3.
+ * Route comparison, 8 December, items 2 to 4.
  *
  * Avatars took their letters from honorifics ("Dr. Chukwuemeka Obi" became
- * "DC"; DESIGN shows "CO").
+ * "DC"; DESIGN shows "CO"), and academy levels printed the API's raw values
+ * ("ALL_LEVELS") where DESIGN prints "All Levels".
  */
 describe("initials", () => {
   it.each([
@@ -27,3 +28,15 @@ describe("initials", () => {
   });
 });
 
+describe("levelLabel", () => {
+  it.each([
+    ["BEGINNER", "Beginner"],
+    ["INTERMEDIATE", "Intermediate"],
+    ["ADVANCED", "Advanced"],
+    ["ALL_LEVELS", "All Levels"],
+    ["All Levels", "All Levels"],
+    ["", ""],
+  ])("%s → %s", (raw, expected) => {
+    expect(levelLabel(raw)).toBe(expected);
+  });
+});
