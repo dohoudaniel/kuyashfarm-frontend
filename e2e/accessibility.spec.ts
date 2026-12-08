@@ -3,6 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { hydrated } from "./hydrated";
 import { placeOrder, signedInCustomer } from "./customer";
+import { ADMIN_ROUTES, CUSTOMER_ROUTES, DRIVER_ROUTES, PUBLIC_ROUTES, dynamicRoutes } from "./routes";
 import { ADMIN, DRIVER, signIn } from "./staff";
 
 /**
@@ -237,6 +238,53 @@ for (const viewport of WIDTHS) {
         await signIn(page, DRIVER, "/driver");
         await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 20_000 });
         await audit(page, "/driver");
+      });
+    });
+
+    // Every page in e2e/routes.ts (Phase 7 step 7, VR-2): the per-step blocks
+    // above and below check pages in their states; this one checks the
+    // pages between them, from the same list as the probe.
+    test.describe("accessibility: every page", () => {
+      async function sweep(page: Page, paths: string[], who: string) {
+        const failures: string[] = [];
+        for (const path of paths) {
+          await page.goto(path);
+          await expect(page.locator("main").first()).toBeVisible({ timeout: 20_000 });
+          try {
+            await audit(page, `${path}, ${who}`);
+          } catch (error) {
+            failures.push(String(error).split("\n").slice(0, 12).join("\n"));
+          }
+        }
+        expect(failures, failures.join("\n\n")).toEqual([]);
+      }
+
+      test("signed out", async ({ page }) => {
+        test.setTimeout(600_000);
+        const { routes } = await dynamicRoutes();
+        await sweep(page, [...PUBLIC_ROUTES, ...routes], "signed out");
+      });
+
+      test("signed in as a customer with an order", async ({ page, request }) => {
+        test.setTimeout(400_000);
+        await signedInCustomer(page, request, `vr2-${viewport.width}`);
+        const order = await placeOrder(page);
+        await sweep(page, CUSTOMER_ROUTES.map((path) => path.replace("{order}", encodeURIComponent(order))), "customer");
+      });
+
+      test("signed in as the administrator, and as the driver", async ({ page, browser }) => {
+        test.setTimeout(600_000);
+        await signIn(page, ADMIN, "/admin");
+        await sweep(page, ADMIN_ROUTES, "administrator");
+        // axe needs a page from a context of its own, not browser.newPage().
+        const context = await browser.newContext({ viewport });
+        try {
+          const driver = await context.newPage();
+          await signIn(driver, DRIVER, "/driver");
+          await sweep(driver, DRIVER_ROUTES, "driver");
+        } finally {
+          await context.close();
+        }
       });
     });
 
