@@ -88,6 +88,23 @@ test.describe("the measurement itself", () => {
     expect(await photoTexts(page)).toEqual([]);
   });
 
+  test("hides gradient text too, so it is not taken for the background", async ({ page }) => {
+    // "Knowledge that grows": the box of the white words took in the gradient
+    // word, which a transparent colour does not hide (WebKit, /blog, 390 px).
+    // The white words wrap onto two lines, so their box spans the line the
+    // gradient word sits on, as the blog's heading does on a phone.
+    await page.setContent(
+      PAGE("#1a1a1a", "#ffffff")
+        .replace("font-size: 16px", "font-size: 48px; width: 260px")
+        .replace(
+          "Fresh from the farm",
+          `Knowledge that <span style="color: transparent; -webkit-background-clip: text; background-clip: text; background-image: linear-gradient(#f5e6b8, #f5e6b8)">grows</span>`,
+        ),
+    );
+    const found = await photoTexts(page);
+    expect(found.map((t) => t.ratio).every((ratio) => ratio > 15), JSON.stringify(found)).toBe(true);
+  });
+
   test("measures the text, not the light border of the button around it", async ({ page }) => {
     await page.setContent(
       PAGE("#1a1a1a", "#ffffff").replace(

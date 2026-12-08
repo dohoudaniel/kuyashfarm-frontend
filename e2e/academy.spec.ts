@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { hydrated } from "./hydrated";
+
 const API = process.env.E2E_API_URL ?? "http://127.0.0.1:8000/api/v1";
 
 /**
@@ -24,12 +26,20 @@ async function firstOpenClass(request: import("@playwright/test").APIRequestCont
   return open!;
 }
 
+// Smooth scrolling off (reduced motion turns it off: globals.css). WebKit was
+// still scrolling the form into view when the click landed, which missed the
+// button: half the runs sent no booking at all (step 7, VR-5). A person taps
+// once the page has stopped moving; the click here now does too.
+test.use({ contextOptions: { reducedMotion: "reduce" } });
+
 test.describe("academy", () => {
   test("the schedule shows seat counts that come from real bookings", async ({ page, request }) => {
     const cls = await firstOpenClass(request);
 
     await page.goto("/academy");
-    await page.getByRole("heading", { name: /Next classes/i }).scrollIntoViewIfNeeded();
+    // Once React has the page: scrolling to the server's copy of the heading
+    // can catch it as hydration replaces it ("not attached to the DOM").
+    await (await hydrated(page.getByRole("heading", { name: /Next classes/i }))).scrollIntoViewIfNeeded();
 
     // A card exists for the class the API is advertising. The prototype
     // rendered a hardcoded array, so a class added in the admin never appeared.
@@ -47,7 +57,9 @@ test.describe("academy", () => {
     await expect(page.getByRole("heading", { name: /Register for this class/ })).toBeVisible();
 
     const email = `e2e-academy-${Date.now()}@example.com`;
-    await page.getByLabel(/full name/i).fill("Adaeze Okonkwo");
+    // After React takes the form over: WebKit runs the page's scripts later,
+    // and a click before then submits nothing (step 7, VR-5).
+    await (await hydrated(page.getByLabel(/full name/i))).fill("Adaeze Okonkwo");
     await page.getByLabel(/email address/i).fill(email);
     await page.getByLabel(/phone number/i).fill("08031234567");
     await page.getByRole("button", { name: /confirm registration/i }).click();

@@ -8,8 +8,9 @@ import type { Page } from "@playwright/test";
  * 1. find text whose block has a photograph behind it (an `<img>` covering
  *    most of a section, under the text), and that does not sit on its own
  *    solid panel;
- * 2. hide all text and screenshot the area behind each piece (the text's
- *    own box, not its element's, so a button's border is left out);
+ * 2. hide all text, gradient text included, and screenshot the area behind
+ *    each piece (the text's own box, not its element's, so a button's
+ *    border is left out);
  * 3. take the worst 5% of those pixels: the lightest for light text, the
  *    darkest for dark text;
  * 4. compare the text colour (blended by its alpha) against that.
@@ -110,8 +111,20 @@ export async function photoTexts(page: Page): Promise<PhotoText[]> {
 
   if (candidates.length === 0) return [];
 
+  // Gradient text is painted by a background clipped to the letters, which a
+  // transparent colour leaves showing: hide it outright, or a neighbour's
+  // box takes its light letters for the photo (WebKit, /blog, 390 px).
+  await page.evaluate(() => {
+    for (const el of Array.from(document.querySelectorAll("body *"))) {
+      const style = getComputedStyle(el);
+      const clip = style.backgroundClip || style.getPropertyValue("-webkit-background-clip");
+      if (clip === "text") el.setAttribute("data-photo-contrast-clip", "");
+    }
+  });
   const hide = await page.addStyleTag({
-    content: "*, *::before, *::after { color: transparent !important; text-shadow: none !important; -webkit-text-stroke: 0 !important; }",
+    content:
+      "*, *::before, *::after { color: transparent !important; text-shadow: none !important; -webkit-text-stroke: 0 !important; }" +
+      " [data-photo-contrast-clip] { visibility: hidden !important; }",
   });
   const results: PhotoText[] = [];
   for (const candidate of candidates) {
@@ -147,6 +160,11 @@ export async function photoTexts(page: Page): Promise<PhotoText[]> {
     results.push({ label: candidate.label, ratio: contrast(text, worst), required: candidate.large ? 3 : 4.5 });
   }
   await hide.evaluate((el) => (el as Element).remove());
+  await page.evaluate(() => {
+    for (const el of Array.from(document.querySelectorAll("[data-photo-contrast-clip]"))) {
+      el.removeAttribute("data-photo-contrast-clip");
+    }
+  });
   return results;
 }
 
