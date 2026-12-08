@@ -29,6 +29,7 @@ import {
   type ReconciliationReport,
   type StaffHealth,
 } from "@/lib/api/admin";
+import { Button } from "@/components/ui/Button";
 import { useAuth } from "@/lib/context/AuthContext";
 
 function failure(caught: unknown, fallback: string): string {
@@ -37,8 +38,8 @@ function failure(caught: unknown, fallback: string): string {
 
 function Panel({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
-    <section aria-labelledby={id} className="rounded-2xl bg-white p-6 shadow-sm">
-      <h2 id={id} className="mb-4 font-semibold text-gray-900">{title}</h2>
+    <section aria-labelledby={id} className="rounded-card bg-white p-6 shadow-card">
+      <h2 id={id} className="mb-4 text-lead font-semibold text-ink">{title}</h2>
       {children}
     </section>
   );
@@ -46,14 +47,14 @@ function Panel({ id, title, children }: { id: string; title: string; children: R
 
 function Loading() {
   return (
-    <p className="flex items-center gap-2 text-sm text-gray-500">
+    <p role="status" className="flex items-center gap-2 text-small text-body">
       <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Loading…
     </p>
   );
 }
 
 function Problem({ text }: { text: string }) {
-  return <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">{text}</p>;
+  return <p className="rounded-input bg-tone-danger-bg px-4 py-3 text-small text-tone-danger">{text}</p>;
 }
 
 /** Nested settings as `a.b: value` rows. The shape depends on the transport. */
@@ -81,24 +82,24 @@ function HealthPanel() {
       ) : !health ? (
         <Loading />
       ) : (
-        <div className="space-y-3 text-sm text-gray-700">
+        <div className="space-y-3 text-small text-ink">
           <p>
             {health.database === "up" ? "The database is up" : "The database is down"}. API version{" "}
             {health.version}.
           </p>
           {!health.schema.correct && (
-            <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-red-800">
+            <p role="alert" className="rounded-input bg-tone-danger-bg px-4 py-3 text-tone-danger">
               The API is reading schema “{health.schema.actual ?? "none"}”, not “{health.schema.expected}”.
               Data written now is going to the wrong place. Check DB_SCHEMA on the host.
             </p>
           )}
           <dl className="grid gap-x-6 gap-y-1 sm:grid-cols-[max-content_1fr]">
-            <dt className="text-gray-500">Your address, as the API sees it</dt>
+            <dt className="text-body">Your address, as the API sees it</dt>
             <dd className="font-code">{health.client_ip}</dd>
-            <dt className="text-gray-500">Proxies trusted</dt>
+            <dt className="text-body">Proxies trusted</dt>
             <dd>{health.num_proxies}</dd>
           </dl>
-          <p className="text-xs text-gray-500">
+          <p className="text-caption text-body">
             The address above should be your own public address. If it is the server&apos;s or the
             proxy&apos;s, every visitor shares one rate limit; ask whoever runs the server to check
             NUM_PROXIES.
@@ -138,32 +139,31 @@ function EmailPanel() {
       {!report && !error ? (
         <Loading />
       ) : report ? (
-        <div className="space-y-4 text-sm">
+        <div className="space-y-4 text-small">
           <dl className="grid gap-x-6 gap-y-1 sm:grid-cols-[max-content_1fr]">
             {flatten(settings).map(([key, value]) => (
               <div key={key} className="contents">
-                <dt className="font-code text-xs text-gray-500">{key}</dt>
-                <dd className="break-all font-code text-xs text-gray-800">{value}</dd>
+                <dt className="font-code text-caption text-body">{key}</dt>
+                <dd className="break-all font-code text-caption text-ink">{value}</dd>
               </div>
             ))}
           </dl>
           {sent &&
             (sent.ok ? (
-              <p className="rounded-lg bg-green-50 px-4 py-3 text-green-800">
+              <p className="rounded-input bg-tone-success-bg px-4 py-3 text-tone-success">
                 Test email accepted by the provider for {sent.recipient}. {sent.note}
               </p>
             ) : (
-              <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-red-800">
+              <p role="alert" className="rounded-input bg-tone-danger-bg px-4 py-3 text-tone-danger">
                 The provider refused the test email to {sent.recipient}: {sent.error_type}: {sent.error}
               </p>
             ))}
         </div>
       ) : null}
-      <button type="button" onClick={() => void test()} disabled={sending}
-        className="mt-4 flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-secondary disabled:opacity-60">
+      <Button size="sm" className="mt-4" onClick={() => void test()} disabled={sending}>
         {sending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Mail className="h-4 w-4" aria-hidden />}
         Send me a test email
-      </button>
+      </Button>
     </Panel>
   );
 }
@@ -181,7 +181,7 @@ function ReconciliationPanel() {
 
   return (
     <Panel id="reconciliation-heading" title="Paystack reconciliation">
-      <p className="mb-4 text-sm text-gray-600">
+      <p className="mb-4 text-small text-body">
         Each night the API compares the day&apos;s Paystack charges and refunds with its own
         records. A day with findings needs someone to look at those payments.
       </p>
@@ -190,46 +190,48 @@ function ReconciliationPanel() {
       ) : !reports ? (
         <Loading />
       ) : reports.length === 0 ? (
-        <p className="text-sm text-gray-600">No reports yet.</p>
+        <p className="text-small text-body">No reports yet.</p>
       ) : (
-        <ul className="divide-y divide-gray-100">
+        <ul className="divide-y divide-border">
           {reports.map((report) => (
-            <li key={report.day} className="py-3 text-sm">
+            <li key={report.day} className="py-3 text-small">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <span className="font-medium text-gray-900">
+                <span className="font-medium text-ink">
                   {new Date(`${report.day}T12:00:00`).toLocaleDateString("en-NG", { dateStyle: "medium" })}
                 </span>
-                <span className="text-gray-600">
+                <span className="text-body">
                   {report.transactions_checked} charge{report.transactions_checked === 1 ? "" : "s"},{" "}
                   {report.refunds_checked} refund{report.refunds_checked === 1 ? "" : "s"} checked ·{" "}
                   {report.findings.length === 0 ? (
-                    <span className="text-green-700">matched</span>
+                    <span className="font-medium text-tone-success">matched</span>
                   ) : (
-                    <span className="font-semibold text-red-700">
+                    <span className="font-semibold text-tone-danger">
                       {report.findings.length} finding{report.findings.length === 1 ? "" : "s"}
                     </span>
                   )}
                 </span>
               </div>
               {report.findings.length > 0 && (
-                <table className="mt-2 w-full text-xs">
-                  <thead className="text-left text-gray-500">
-                    <tr>
-                      <th className="py-1 pr-3">What</th>
-                      <th className="py-1 pr-3">Reference</th>
-                      <th className="py-1">Detail</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {report.findings.map((f, i) => (
-                      <tr key={`${f.reference}-${i}`} className="align-top">
-                        <td className="py-1 pr-3 text-red-800">{f.kind}</td>
-                        <td className="py-1 pr-3 font-code">{f.reference}</td>
-                        <td className="py-1 text-gray-700">{f.detail}</td>
+                <div className="mt-2 overflow-x-auto">
+                  <table className="w-full text-caption">
+                    <thead className="text-left text-label">
+                      <tr>
+                        <th className="py-1 pr-3">What</th>
+                        <th className="py-1 pr-3">Reference</th>
+                        <th className="py-1">Detail</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {report.findings.map((f, i) => (
+                        <tr key={`${f.reference}-${i}`} className="align-top">
+                          <td className="py-1 pr-3 text-tone-danger">{f.kind}</td>
+                          <td className="py-1 pr-3 font-code">{f.reference}</td>
+                          <td className="py-1 text-ink">{f.detail}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               )}
             </li>
           ))}
@@ -245,11 +247,11 @@ export default function SystemClient() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-2xl font-bold text-gray-900">System</h1>
-        <p className="text-sm text-gray-600">Health, email delivery and payment reconciliation.</p>
+        <h1 className="text-h3 font-semibold text-ink">System</h1>
+        <p className="mt-1 text-small text-body">Health, email delivery and payment reconciliation.</p>
       </header>
       {user?.role !== "ADMIN" ? (
-        <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <p className="rounded-input bg-tone-warning-bg px-4 py-3 text-small text-tone-warning">
           This screen is for administrators only.
         </p>
       ) : (

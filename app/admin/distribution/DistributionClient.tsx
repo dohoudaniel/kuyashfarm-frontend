@@ -31,6 +31,7 @@ import {
   type TierInput,
 } from "@/lib/api/admin";
 import { DataScreen } from "@/components/admin/DataScreen";
+import { Button, buttonClasses } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import { FormSelect } from "@/components/ui/FormSelect";
 import { FormTextarea } from "@/components/ui/FormTextarea";
@@ -104,8 +105,8 @@ export default function DistributionClient() {
   // API refuses staff writes regardless.
   if (user && !isAdministrator) {
     return (
-      <DataScreen title="Tiers & states" loading={false}>
-        <p className="rounded-2xl bg-white p-6 text-sm text-gray-600 shadow-sm">
+      <DataScreen title="Tiers and states" loading={false}>
+        <p className="rounded-card bg-white p-6 text-small text-body shadow-card">
           Only an administrator can change distributor tiers and states.
         </p>
       </DataScreen>
@@ -114,39 +115,39 @@ export default function DistributionClient() {
 
   return (
     <DataScreen
-      title="Tiers & states"
+      title="Tiers and states"
       description="Which tier a distributor lands in, and which states applicants can cover."
       loading={loading}
       error={error}
       message={message}
     >
-      <section className="rounded-2xl bg-white p-6 shadow-sm">
-        <h2 className="mb-1 font-semibold text-gray-900">Distributor tiers</h2>
-        <p className="mb-4 text-sm text-gray-600">
+      <section className="rounded-card bg-white p-6 shadow-card">
+        <h2 className="mb-1 text-lead font-semibold text-ink">Distributor tiers</h2>
+        <p className="mb-4 text-small text-body">
           An approved distributor gets the tier whose band covers the number of states they
           serve. When bands overlap, the one with the higher minimum wins. A tier applications
           already have cannot be deleted; hide it instead.
         </p>
 
-        <ul className="mb-6 divide-y divide-gray-100">
+        <ul className="mb-6 divide-y divide-border">
           {tiers.map((tier) => (
-            <li key={tier.id} className="py-3 text-sm">
+            <li key={tier.id} className="py-3 text-small">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <span>
-                  <strong>{tier.name}</strong>{" "}
-                  <span className="text-gray-500">
+                  <strong className="font-semibold text-ink">{tier.name}</strong>{" "}
+                  <span className="text-body">
                     {tier.code} · {band(tier)} · {plural(tier.application_count, "application")}
                     {!tier.is_active && " · hidden"}
                   </span>
                 </span>
-                <span className="flex items-center gap-2">
+                <span className="flex items-center gap-1">
                   <button type="button" aria-label={`Edit ${tier.name}`}
                     aria-expanded={editingTier === tier.id}
                     onClick={() => setEditingTier((open) => (open === tier.id ? null : tier.id))}
-                    className="text-gray-500 hover:text-gray-900">
-                    <Pencil className="h-4 w-4" />
+                    className={buttonClasses({ variant: "quiet", size: "sm", className: "px-3" })}>
+                    <Pencil className="h-4 w-4" aria-hidden />
                   </button>
-                  <button type="button" disabled={busy}
+                  <Button variant="quiet" size="sm" className="px-3" disabled={busy}
                     aria-label={`${tier.is_active ? "Hide" : "Show"} ${tier.name}`}
                     onClick={() =>
                       void run(
@@ -154,14 +155,14 @@ export default function DistributionClient() {
                         tier.is_active ? `${tier.name} is hidden.` : `${tier.name} is back.`,
                       )
                     }
-                    className="rounded-lg px-2 py-1 text-xs font-medium text-gray-600 hover:bg-gray-100 disabled:opacity-50">
+                  >
                     {tier.is_active ? "Hide" : "Show"}
-                  </button>
-                  <button type="button" disabled={busy} aria-label={`Delete ${tier.name}`}
-                    onClick={() => void run(() => deleteDistributorTier(tier.id), `${tier.name} deleted.`)}
-                    className="text-gray-500 hover:text-red-600 disabled:opacity-50">
-                    <Trash2 className="h-4 w-4" />
-                  </button>
+                  </Button>
+                  <Button variant="quiet" size="sm" className="px-3 text-tone-danger" disabled={busy}
+                    aria-label={`Delete ${tier.name}`}
+                    onClick={() => void run(() => deleteDistributorTier(tier.id), `${tier.name} deleted.`)}>
+                    <Trash2 className="h-4 w-4" aria-hidden />
+                  </Button>
                 </span>
               </div>
               {editingTier === tier.id && (
@@ -178,10 +179,10 @@ export default function DistributionClient() {
               )}
             </li>
           ))}
-          {tiers.length === 0 && <li className="py-2 text-sm text-gray-500">No tiers yet.</li>}
+          {tiers.length === 0 && <li className="py-2 text-small text-body">No tiers yet.</li>}
         </ul>
 
-        <h3 className="mb-2 text-sm font-semibold text-gray-900">Add a tier</h3>
+        <h3 className="mb-2 text-base font-semibold text-ink">Add a tier</h3>
         <TierForm
           label="New tier"
           busy={busy}
@@ -191,28 +192,28 @@ export default function DistributionClient() {
         />
       </section>
 
-      <section className="rounded-2xl bg-white p-6 shadow-sm">
-        <h2 className="mb-1 font-semibold text-gray-900">States</h2>
-        <p className="mb-4 text-sm text-gray-600">
+      <section className="rounded-card bg-white p-6 shadow-card">
+        <h2 className="mb-1 text-lead font-semibold text-ink">States</h2>
+        <p className="mb-4 text-small text-body">
           What the distributor application offers. A hidden state is not offered to new
           applicants. A state applications cover cannot be deleted, and a state a delivery rule
           names cannot be renamed or deleted: change the rule first.
         </p>
 
-        <ul className="mb-6 grid gap-x-6 divide-y divide-gray-100 sm:grid-cols-2 sm:divide-y-0">
+        <ul className="mb-6 grid gap-x-6 divide-y divide-border sm:grid-cols-2 sm:divide-y-0">
           {states.map((state) => (
-            <li key={state.id} className="flex items-center justify-between gap-3 py-2 text-sm">
+            <li key={state.id} className="flex items-center justify-between gap-3 py-1 text-small">
               <span>
-                <strong>{state.name}</strong>{" "}
-                <span className="text-gray-500">
+                <strong className="font-semibold text-ink">{state.name}</strong>{" "}
+                <span className="text-body">
                   {state.code} · {zoneLabel(state.zone)}
                   {state.application_count > 0 &&
                     ` · ${plural(state.application_count, "application")}`}
                   {!state.is_active && " · hidden"}
                 </span>
               </span>
-              <span className="flex items-center gap-2">
-                <button type="button" disabled={busy}
+              <span className="flex items-center gap-1">
+                <Button variant="quiet" size="sm" className="px-3" disabled={busy}
                   aria-label={`${state.is_active ? "Hide" : "Show"} ${state.name}`}
                   onClick={() =>
                     void run(
@@ -220,14 +221,14 @@ export default function DistributionClient() {
                       state.is_active ? `${state.name} is hidden.` : `${state.name} is back.`,
                     )
                   }
-                  className="rounded-lg px-2 py-1 text-xs font-medium text-gray-600 hover:bg-gray-100 disabled:opacity-50">
+                >
                   {state.is_active ? "Hide" : "Show"}
-                </button>
-                <button type="button" disabled={busy} aria-label={`Delete ${state.name}`}
-                  onClick={() => void run(() => deleteState(state.id), `${state.name} deleted.`)}
-                  className="text-gray-500 hover:text-red-600 disabled:opacity-50">
-                  <Trash2 className="h-4 w-4" />
-                </button>
+                </Button>
+                <Button variant="quiet" size="sm" className="px-3 text-tone-danger" disabled={busy}
+                  aria-label={`Delete ${state.name}`}
+                  onClick={() => void run(() => deleteState(state.id), `${state.name} deleted.`)}>
+                  <Trash2 className="h-4 w-4" aria-hidden />
+                </Button>
               </span>
             </li>
           ))}
@@ -282,7 +283,7 @@ function TierForm({
 
   return (
     <form aria-label={label} onSubmit={submit}
-      className="mt-3 space-y-3 rounded-xl border border-gray-200 bg-gray-50 p-4">
+      className="mt-3 space-y-3 rounded-card border border-border bg-canvas p-4">
       <div className="grid gap-3 sm:grid-cols-4">
         {withCode && (
           <FormField label="Code" name={`${prefix}-code`} value={code}
@@ -298,10 +299,9 @@ function TierForm({
       <FormTextarea label="Description" name={`${prefix}-description`} value={description}
         rows={2} onChange={(e) => setDescription(e.target.value)}
         placeholder="Shown to applicants beside the band." />
-      <button type="submit" disabled={busy || !name.trim() || !min.trim() || (withCode && !code.trim())}
-        className="flex items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-secondary disabled:opacity-50">
-        {withCode && <Plus className="h-4 w-4" />} {submitLabel}
-      </button>
+      <Button type="submit" size="sm" disabled={busy || !name.trim() || !min.trim() || (withCode && !code.trim())}>
+        {withCode && <Plus className="h-4 w-4" aria-hidden />} {submitLabel}
+      </Button>
     </form>
   );
 }
@@ -335,10 +335,9 @@ function NewStateForm({
       <FormSelect label="Zone" name="state-zone" value={zone}
         onChange={(e) => setZone(e.target.value)}
         options={[{ value: "", label: "Choose a zone" }, ...ZONES]} required />
-      <button type="submit" disabled={busy || !name.trim() || !code.trim() || !zone}
-        className="flex items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-secondary disabled:opacity-50">
-        <Plus className="h-4 w-4" /> Add state
-      </button>
+      <Button type="submit" size="sm" disabled={busy || !name.trim() || !code.trim() || !zone}>
+        <Plus className="h-4 w-4" aria-hidden /> Add state
+      </Button>
     </form>
   );
 }
