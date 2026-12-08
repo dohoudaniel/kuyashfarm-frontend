@@ -9,8 +9,8 @@
  * answer stays the caller's job, so a required answer stays required and an
  * empty or cancelled one sends nothing, as before.
  *
- * It lives here because `components/admin` belongs to BO-2; it should move
- * there when a fourth screen needs it.
+ * Shared since BO-3: delivery, applications and /driver use it, and /driver
+ * is not under /admin.
  */
 
 import { useEffect, useRef, type ReactNode } from "react";

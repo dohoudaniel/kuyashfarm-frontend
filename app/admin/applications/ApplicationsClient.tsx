@@ -33,7 +33,7 @@ import { Button } from "@/components/ui/Button";
 import { Field, Select, Textarea } from "@/components/ui/Field";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { statusLabel } from "@/components/ui/status";
-import { InlineForm } from "../delivery/InlineForm";
+import { InlineForm } from "@/components/admin/InlineForm";
 
 const STATUSES = ["PENDING", "UNDER_REVIEW", "APPROVED", "REJECTED", "WITHDRAWN"];
 

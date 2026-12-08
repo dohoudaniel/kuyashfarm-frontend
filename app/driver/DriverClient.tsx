@@ -34,7 +34,7 @@ import { StatusPill } from "@/components/admin/DataScreen";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Field, Input } from "@/components/ui/Field";
-import { InlineForm } from "@/app/admin/delivery/InlineForm";
+import { InlineForm } from "@/components/admin/InlineForm";
 
 /** The stop whose question is open, and which question. */
 type Asking = { stopId: string; kind: "deliver" | "fail" } | null;

@@ -33,7 +33,7 @@ import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Field, Input, Select } from "@/components/ui/Field";
 import { validatePersonName, validatePhone } from "@/lib/validation";
-import { InlineForm } from "./InlineForm";
+import { InlineForm } from "@/components/admin/InlineForm";
 
 const NO_DRIVER = { name: "", phone: "", registration: "" };
 
