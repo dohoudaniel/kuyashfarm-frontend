@@ -154,7 +154,7 @@ export default function InventoryClient() {
         </thead>
         <tbody className="divide-y divide-border">
           {rows.map((row) => (
-            <Fragment key={row.product}>
+            <Fragment key={row.id}>
               <tr className="hover:bg-canvas">
                 <td className="px-4 py-2.5">
                   <div className="font-medium text-ink">{row.product_name}</div>
@@ -171,7 +171,7 @@ export default function InventoryClient() {
                   <div className="flex gap-1.5">
                     <button
                       type="button"
-                      aria-expanded={open?.row.product === row.product && open.action === "restock"}
+                      aria-expanded={open?.row.id === row.id && open.action === "restock"}
                       onClick={(event) => openForm(row, "restock", event.currentTarget)}
                       className={ROW_BUTTON}
                     >
@@ -179,7 +179,7 @@ export default function InventoryClient() {
                     </button>
                     <button
                       type="button"
-                      aria-expanded={open?.row.product === row.product && open.action === "adjust"}
+                      aria-expanded={open?.row.id === row.id && open.action === "adjust"}
                       onClick={(event) => openForm(row, "adjust", event.currentTarget)}
                       className={ROW_BUTTON}
                     >
@@ -196,7 +196,7 @@ export default function InventoryClient() {
                   </div>
                 </td>
               </tr>
-              {open?.row.product === row.product && (
+              {open?.row.id === row.id && (
                 <tr className="bg-canvas">
                   <td colSpan={6} className="px-4 py-3">
                     <StockForm
