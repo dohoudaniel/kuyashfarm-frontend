@@ -57,7 +57,7 @@ export function SaveButton({
       aria-pressed={saved}
       aria-label={saved ? `Remove ${productName} from saved` : `Save ${productName} for later`}
       className={cn(
-        "flex min-h-11 min-w-11 items-center justify-center rounded-full bg-white/90 backdrop-blur-sm transition-colors hover:bg-white disabled:opacity-60",
+        "flex min-h-11 min-w-11 items-center justify-center rounded-pill bg-white/90 backdrop-blur-sm transition-colors hover:bg-white disabled:opacity-60",
         className,
       )}
     >
@@ -73,7 +73,7 @@ export function SaveButton({
         <Heart
           className={cn(
             "h-5 w-5 transition-colors",
-            saved ? "fill-red-500 text-red-500" : "text-gray-600",
+            saved ? "fill-tone-danger text-tone-danger" : "text-body",
           )}
         />
       </motion.span>
