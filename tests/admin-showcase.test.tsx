@@ -167,6 +167,11 @@ describe("the catalogue of pages", () => {
 });
 
 describe("the services and projects screen", () => {
+  it("is headed with its name in the navigation, in words (BO-6)", async () => {
+    render(<ShowcaseClient />);
+    expect(await screen.findByRole("heading", { level: 1, name: "Services and projects" })).toBeInTheDocument();
+  });
+
   it("is in the menu for staff", () => {
     render(<AdminShell>page</AdminShell>);
     expect(screen.getAllByRole("link", { name: /services and projects/i })[0]).toHaveAttribute(

@@ -198,7 +198,7 @@ export default function CategoriesClient() {
             name="category_name"
             value={newCategory}
             onChange={(e) => setNewCategory(e.target.value)}
-            placeholder="e.g. Herbs & spices"
+            placeholder="e.g. Herbs and spices"
           />
           <Button
             size="sm"

@@ -120,7 +120,7 @@ export default function PhotosClient() {
 
   return (
     <DataScreen
-      title="Photos"
+      title="Site photos"
       description="The photographs on the public pages. Upload to the library, then choose a photograph for any place. A place with nothing chosen shows its built-in photograph."
       loading={loading}
       error={error}

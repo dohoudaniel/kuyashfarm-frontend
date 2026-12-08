@@ -93,7 +93,7 @@ export default function ShowcaseClient() {
 
   return (
     <DataScreen
-      title="Services & projects"
+      title="Services and projects"
       description="The words, figures and photographs on the service and project pages. A page with no published record shows its built-in content."
       loading={loading}
       error={error}

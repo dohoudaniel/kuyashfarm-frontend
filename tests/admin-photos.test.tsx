@@ -66,6 +66,11 @@ beforeEach(() => {
 });
 
 describe("the library", () => {
+  it("is headed with its name in the navigation, Site photos (BO-6)", async () => {
+    render(<PhotosClient />);
+    expect(await screen.findByRole("heading", { level: 1, name: "Site photos" })).toBeInTheDocument();
+  });
+
   it("uploads a photograph with its alt text and label", async () => {
     admin.uploadSitePhoto.mockResolvedValue(GOATS);
     render(<PhotosClient />);

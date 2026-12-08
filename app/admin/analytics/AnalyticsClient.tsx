@@ -391,7 +391,7 @@ export default function AnalyticsClient() {
         </Panel>
 
         {/* ── Catalogue ──────────────────────────────────────────────────── */}
-        <Panel title="Catalogue & stock">
+        <Panel title="Catalogue and stock">
           <div className="grid grid-cols-2 gap-3">
             <Stat label="Products" value={catalogue.products.total} hint={`${catalogue.categories} categories`} />
             <Stat label="Listed" value={catalogue.products.listed} hint={`${catalogue.products.unlisted} hidden`} />
@@ -536,7 +536,7 @@ export default function AnalyticsClient() {
 
         {/* ── Content ────────────────────────────────────────────────────── */}
         <Panel
-          title="Content & mailing list"
+          title="Content and mailing list"
           description="The list is double opt-in, so pending addresses must not be mailed."
         >
           <div className="grid grid-cols-2 gap-3">

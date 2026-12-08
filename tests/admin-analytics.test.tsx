@@ -141,6 +141,12 @@ beforeEach(() => {
 });
 
 describe("the analytics page", () => {
+  it("writes its panel titles in words, not with an ampersand (BO-6)", async () => {
+    render(<AnalyticsClient />);
+    await screen.findByRole("heading", { name: "Analytics" });
+    expect(screen.queryAllByRole("heading").map((h) => h.textContent).filter((t) => t?.includes("&"))).toEqual([]);
+  });
+
   it("renders an entirely empty deployment rather than dividing by zero", async () => {
     // `n / 0` is Infinity in JavaScript, not an error, so an unguarded bar
     // would render `Infinity%` wide and collapse the layout — which reads as
