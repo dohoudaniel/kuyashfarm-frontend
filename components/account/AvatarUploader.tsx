@@ -126,7 +126,7 @@ export function AvatarUploader({ onMessage }: { onMessage: (text: string, bad?: 
         */}
         <label
           htmlFor="avatar-file"
-          className="absolute -bottom-1 -right-1 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-primary text-white shadow-md transition-colors duration-200 hover:bg-secondary focus-within:ring-2 focus-within:ring-accent"
+          className="absolute -bottom-1 -right-1 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-action text-white shadow-md transition-colors duration-200 hover:bg-action-hover focus-within:ring-2 focus-within:ring-accent"
         >
           {busy ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -151,7 +151,7 @@ export function AvatarUploader({ onMessage }: { onMessage: (text: string, bad?: 
           type="button"
           onClick={handleRemove}
           disabled={busy}
-          className="mb-1 inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium text-gray-600 transition-colors duration-200 hover:bg-red-50 hover:text-red-700 disabled:opacity-50"
+          className="mb-1 inline-flex items-center gap-1.5 rounded-input px-2 py-1 text-caption font-medium text-body transition-colors duration-200 hover:bg-tone-danger-bg hover:text-tone-danger disabled:opacity-50"
         >
           <Trash2 className="h-3.5 w-3.5" /> Remove
         </button>

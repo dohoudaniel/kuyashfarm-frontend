@@ -116,7 +116,7 @@ export function AddressForm({ onSaved }: { onSaved: (address: Address) => void }
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-secondary"
+        className="rounded-full bg-action min-h-11 px-5 py-2.5 text-small font-semibold text-white hover:bg-action-hover"
       >
         Add an address
       </button>
@@ -124,9 +124,9 @@ export function AddressForm({ onSaved }: { onSaved: (address: Address) => void }
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4 rounded-xl border border-gray-200 p-4">
+    <form onSubmit={onSubmit} className="space-y-4 rounded-xl border border-border p-4">
       {error && (
-        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">
+        <p role="alert" className="rounded-input bg-tone-danger-bg px-3 py-2 text-small text-tone-danger">
           {error}
         </p>
       )}
@@ -177,7 +177,7 @@ export function AddressForm({ onSaved }: { onSaved: (address: Address) => void }
           error={fieldErrors.phone} required autoComplete="tel" placeholder="e.g. 08039876543" />
       </div>
 
-      <label className="flex items-center gap-2 text-sm text-gray-700">
+      <label className="flex items-center gap-2 text-small text-body">
         <input
           type="checkbox"
           checked={isDefault}
@@ -190,7 +190,7 @@ export function AddressForm({ onSaved }: { onSaved: (address: Address) => void }
         <button
           type="submit"
           disabled={busy}
-          className="flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-secondary disabled:opacity-60"
+          className="flex items-center gap-2 rounded-full bg-action min-h-11 px-5 py-2.5 text-small font-semibold text-white hover:bg-action-hover disabled:opacity-60"
         >
           {busy && <Loader2 className="h-4 w-4 animate-spin" />}
           Save address
@@ -198,7 +198,7 @@ export function AddressForm({ onSaved }: { onSaved: (address: Address) => void }
         <button
           type="button"
           onClick={() => setOpen(false)}
-          className="rounded-full px-5 py-2.5 text-sm font-medium text-gray-600 hover:text-gray-900"
+          className="rounded-full min-h-11 px-5 py-2.5 text-small font-medium text-body hover:text-ink"
         >
           Cancel
         </button>
