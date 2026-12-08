@@ -1,0 +1,97 @@
+import { expect, test, type Page } from "@playwright/test";
+
+import { placeOrder, signedInCustomer } from "./customer";
+import { hydrated } from "./hydrated";
+import { probe, type ProbeResult } from "./probe";
+import { ADMIN_ROUTES, CUSTOMER_ROUTES, DRIVER_ROUTES, PUBLIC_ROUTES, dynamicRoutes } from "./routes";
+import { ADMIN, DRIVER, signIn } from "./staff";
+
+/**
+ * The probe on every page (Phase 7 step 7, VR-1;
+ * `product-docs/15_VERIFY_SPEC.md`): no sideways scroll, 44 px controls, no
+ * text under 12 px, one h1 and one main, no skipped heading levels. At a
+ * phone's width and a computer's, signed out and signed in.
+ */
+
+test.describe.configure({ timeout: 300_000 });
+
+const WIDTHS = [
+  { width: 390, height: 844 },
+  { width: 1440, height: 900 },
+];
+
+/** Every problem on a page, as "path: check: detail" lines. */
+async function problems(page: Page, path: string): Promise<string[]> {
+  await page.goto(path);
+  await expect(page.locator("main").first()).toBeVisible({ timeout: 20_000 });
+  await hydrated(page.locator("body"));
+  await page.waitForLoadState("networkidle");
+  const result = await probe(page);
+  return (Object.keys(result) as (keyof ProbeResult)[]).flatMap((check) =>
+    result[check].map((detail) => `${path}: ${check}: ${detail}`),
+  );
+}
+
+async function sweep(page: Page, paths: string[]) {
+  const found: string[] = [];
+  for (const path of paths) found.push(...(await problems(page, path)));
+  expect(found, found.join("\n")).toEqual([]);
+}
+
+test.describe("the probe itself", () => {
+  test("finds each kind of problem on a page built to have them", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.setContent(`
+      <div style="width: 600px">wide</div>
+      <button style="width: 20px; height: 20px">x</button>
+      <p style="font-size: 10px">tiny</p>
+      <h1>One</h1><h1>Two</h1>
+      <h2>Section</h2><h4>Skipped</h4>
+    `);
+    const result = await probe(page);
+    expect(result.overflow).toHaveLength(1);
+    expect(result.targets).toEqual([expect.stringContaining("20×20")]);
+    expect(result.smallText).toEqual([expect.stringContaining("10px")]);
+    expect(result.landmarks).toEqual([expect.stringContaining("2 h1"), "0 main"]);
+    expect(result.headings).toEqual([expect.stringContaining("h2 →")]);
+  });
+
+  test("passes a page that has none, and lets a link in a sentence be small", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.setContent(`
+      <main><h1>Title</h1><h2>Part</h2>
+        <p>Read the <a href="/terms">terms</a> first.</p>
+        <button style="width: 44px; height: 44px">Go</button>
+        <span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);font-size:8px">hidden</span>
+      </main>
+    `);
+    expect(await probe(page)).toEqual({ overflow: [], targets: [], smallText: [], landmarks: [], headings: [] });
+  });
+});
+
+for (const viewport of WIDTHS) {
+  test.describe(`the probe at ${viewport.width} px`, () => {
+    test.use({ viewport });
+
+    test("every public page passes", async ({ page }) => {
+      const { routes } = await dynamicRoutes();
+      await sweep(page, [...PUBLIC_ROUTES, ...routes]);
+    });
+
+    test("every customer page passes, signed in with an order", async ({ page, request }) => {
+      await signedInCustomer(page, request, `probe-${viewport.width}`);
+      const order = await placeOrder(page);
+      await sweep(page, CUSTOMER_ROUTES.map((path) => path.replace("{order}", encodeURIComponent(order))));
+    });
+
+    test("every back-office page passes", async ({ page }) => {
+      await signIn(page, ADMIN, "/admin");
+      await sweep(page, ADMIN_ROUTES);
+    });
+
+    test("the driver's page passes", async ({ page }) => {
+      await signIn(page, DRIVER, "/driver");
+      await sweep(page, DRIVER_ROUTES);
+    });
+  });
+}
