@@ -14855,6 +14855,9 @@ components:
       - account_name
       - account_number
       - bank_name
+    BlankEnum:
+      enum:
+      - ''
     BlogCategory:
       type: object
       properties:
@@ -17390,6 +17393,28 @@ components:
         steps: {}
         items: {}
         faqs: {}
+        shop_category:
+          type: string
+          minLength: 1
+          nullable: true
+          description: 'Services only: the category whose in-stock products the page
+            shows.'
+        project_status:
+          description: |-
+            Projects only: planning, design, building or open.
+
+            * `PLANNING` - Planning
+            * `DESIGN` - Design
+            * `BUILDING` - Building
+            * `OPEN` - Open
+          oneOf:
+          - $ref: '#/components/schemas/ProjectStatusEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        project_target:
+          type: string
+          description: 'Projects only, free text, e.g. "Late 2027". Empty: no target
+            shown.'
+          maxLength: 60
     PatchedStaffStateRequest:
       type: object
       properties:
@@ -17957,6 +17982,18 @@ components:
       - id
       - slug
       - title
+    ProjectStatusEnum:
+      enum:
+      - PLANNING
+      - DESIGN
+      - BUILDING
+      - OPEN
+      type: string
+      description: |-
+        * `PLANNING` - Planning
+        * `DESIGN` - Design
+        * `BUILDING` - Building
+        * `OPEN` - Open
     PublicShowcase:
       type: object
       description: A whole page. Items carry an `image` URL, never the internal id.
@@ -17986,6 +18023,27 @@ components:
           type: integer
           maximum: 32767
           minimum: 0
+        project_status:
+          description: |-
+            Projects only: planning, design, building or open.
+
+            * `PLANNING` - Planning
+            * `DESIGN` - Design
+            * `BUILDING` - Building
+            * `OPEN` - Open
+          oneOf:
+          - $ref: '#/components/schemas/ProjectStatusEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        project_target:
+          type: string
+          description: 'Projects only, free text, e.g. "Late 2027". Empty: no target
+            shown.'
+          maxLength: 60
+        shop_category:
+          allOf:
+          - $ref: '#/components/schemas/ShowcaseShopCategory'
+          nullable: true
+          readOnly: true
         hero_video_url:
           title: Hero video
           oneOf:
@@ -18011,6 +18069,7 @@ components:
       - hero_image
       - items
       - kind
+      - shop_category
       - slug
       - title
       - updated_at
@@ -18043,6 +18102,22 @@ components:
           type: integer
           maximum: 32767
           minimum: 0
+        project_status:
+          description: |-
+            Projects only: planning, design, building or open.
+
+            * `PLANNING` - Planning
+            * `DESIGN` - Design
+            * `BUILDING` - Building
+            * `OPEN` - Open
+          oneOf:
+          - $ref: '#/components/schemas/ProjectStatusEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        project_target:
+          type: string
+          description: 'Projects only, free text, e.g. "Late 2027". Empty: no target
+            shown.'
+          maxLength: 60
       required:
       - hero_image
       - kind
@@ -18618,6 +18693,16 @@ components:
           format: binary
       required:
       - image
+    ShowcaseShopCategory:
+      type: object
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+      required:
+      - name
+      - slug
     SitePhoto:
       type: object
       description: 'The library, for staff: where each photograph is used, so a delete
@@ -20053,6 +20138,27 @@ components:
         steps: {}
         items: {}
         faqs: {}
+        shop_category:
+          type: string
+          nullable: true
+          description: 'Services only: the category whose in-stock products the page
+            shows.'
+        project_status:
+          description: |-
+            Projects only: planning, design, building or open.
+
+            * `PLANNING` - Planning
+            * `DESIGN` - Design
+            * `BUILDING` - Building
+            * `OPEN` - Open
+          oneOf:
+          - $ref: '#/components/schemas/ProjectStatusEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        project_target:
+          type: string
+          description: 'Projects only, free text, e.g. "Late 2027". Empty: no target
+            shown.'
+          maxLength: 60
         images:
           type: array
           items:
@@ -20123,6 +20229,28 @@ components:
         steps: {}
         items: {}
         faqs: {}
+        shop_category:
+          type: string
+          minLength: 1
+          nullable: true
+          description: 'Services only: the category whose in-stock products the page
+            shows.'
+        project_status:
+          description: |-
+            Projects only: planning, design, building or open.
+
+            * `PLANNING` - Planning
+            * `DESIGN` - Design
+            * `BUILDING` - Building
+            * `OPEN` - Open
+          oneOf:
+          - $ref: '#/components/schemas/ProjectStatusEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        project_target:
+          type: string
+          description: 'Projects only, free text, e.g. "Late 2027". Empty: no target
+            shown.'
+          maxLength: 60
       required:
       - kind
       - slug
