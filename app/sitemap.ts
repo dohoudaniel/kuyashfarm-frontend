@@ -4,6 +4,7 @@ import { fetchClassesPublic } from "@/lib/api/academy";
 import { fetchPosts } from "@/lib/api/blog";
 import { fetchCategoriesPublic, fetchProductsPublic } from "@/lib/api/catalogue";
 import { SITE_URL } from "@/lib/site";
+import { projectPaths } from "./projects/paths";
 
 /**
  * sitemap.xml (A1 section 8; it was a 404).
@@ -35,10 +36,6 @@ const STATIC_PATHS = [
   "/services/palm-oil-production",
   "/services/paper-crate-manufacturing",
   "/services/poultry",
-  "/projects/palm-oil-refinery",
-  "/projects/slaughter-house",
-  "/projects/soap-tissue-factory",
-  "/projects/water-factory",
   "/privacy",
   "/terms",
   "/cookies",
@@ -76,9 +73,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     settle(fetchClassesPublic(), []),
     settle(fetchPosts(), { posts: [], live: false }),
   ]);
+  // "What we are building" and every project page, records included (SP-3, SP-6).
+  const projects = await projectPaths();
 
   return [
     ...STATIC_PATHS.map((path) => ({ url: `${SITE_URL}${path}` })),
+    ...projects.map((path) => ({ url: `${SITE_URL}${path}` })),
     ...categories.map((category) => ({ url: `${SITE_URL}/shop/${category.slug}` })),
     ...products,
     ...classes.map((cls) => ({ url: `${SITE_URL}/academy/classes/${cls.slug}` })),

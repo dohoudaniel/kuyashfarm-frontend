@@ -17,7 +17,10 @@ const ROOT = join(__dirname, "..", "app");
 
 function routes(section: string): string[] {
   return readdirSync(join(ROOT, section), { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && existsSync(join(ROOT, section, entry.name, "page.tsx")))
+    // A dynamic route ([slug]) builds its metadata per slug; the project
+    // pages' titles and descriptions are pinned in tests/showcase-projects.test.tsx.
+    .filter((entry) => entry.isDirectory() && !entry.name.startsWith("["))
+    .filter((entry) => existsSync(join(ROOT, section, entry.name, "page.tsx")))
     .map((entry) => `${section}/${entry.name}`);
 }
 

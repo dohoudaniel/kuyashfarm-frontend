@@ -69,6 +69,7 @@ vi.mock("framer-motion", () => ({
 const ShowcaseClient = (await import("@/app/admin/showcase/ShowcaseClient")).default;
 const { AdminShell } = await import("@/app/admin/AdminShell");
 const { SHOWCASE_PAGES, previewRecord } = await import("@/app/admin/showcase/catalogue");
+const { BUILT_IN_PROJECT_CONTENT } = await import("@/lib/data/projects-builtin");
 
 const IMAGE_ID = "11111111-1111-4111-8111-111111111111";
 
@@ -127,7 +128,9 @@ describe("the catalogue of pages", () => {
         .sort();
 
     expect(slugs("SERVICE")).toEqual(folders("services"));
-    expect(slugs("PROJECT")).toEqual(folders("projects"));
+    // Projects are one route since SP-3; the built-in ones are its pre-rendered slugs.
+    expect(folders("projects")).toEqual(["[slug]"]);
+    expect(slugs("PROJECT")).toEqual(BUILT_IN_PROJECT_CONTENT.map((p) => p.slug).sort());
   });
 
   it("gives the preview each item's photograph and none for an item without", () => {

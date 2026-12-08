@@ -23,6 +23,8 @@ vi.mock("@/lib/api/catalogue", () => ({
 }));
 vi.mock("@/lib/api/academy", () => ({ fetchClassesPublic: () => fetchClassesPublic() }));
 vi.mock("@/lib/api/blog", () => ({ fetchPosts: () => fetchPosts() }));
+// Project records (SP-3): none here; tests/showcase-projects.test.tsx covers them.
+vi.mock("@/lib/api/showcase", () => ({ fetchShowcaseList: async () => [] }));
 
 const robots = (await import("@/app/robots")).default;
 const sitemap = (await import("@/app/sitemap")).default;
