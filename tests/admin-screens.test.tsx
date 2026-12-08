@@ -838,8 +838,11 @@ describe("delivery dispatch", () => {
 });
 
 describe("the driver's round", () => {
+  // Today on the farm (Lagos), as the API dates rounds: toISOString() gives
+  // the UTC date, a day behind from midnight to 1 am there.
+  const farmToday = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" }).format(new Date());
   const run = {
-    id: "r1", driver: "d1", driver_name: "Musa", scheduled_for: new Date().toISOString().slice(0, 10),
+    id: "r1", driver: "d1", driver_name: "Musa", scheduled_for: farmToday,
     status: "OUT" as const, started_at: null, completed_at: null, notes: "", stop_count: 1,
     stops: [{ id: "st1", order_number: "KF-1", sequence: 0, status: "PENDING" as const,
       recipient_name: "Ada Okoro", address: "22 Awolowo Road", phone: "08039876543",
@@ -951,6 +954,30 @@ describe("the driver's round", () => {
 
     expect(await screen.findByText(/round finished/i)).toBeInTheDocument();
     expect(screen.getByText(/received by ada okoro/i)).toBeInTheDocument();
+  });
+
+  it("keeps today's finished round by the farm's date, Lagos time, not UTC (step 7)", async () => {
+    // 00:30 on 9 December in Lagos is still 8 December in UTC. Taking "today"
+    // from toISOString() hid the round the driver had just finished and showed
+    // yesterday's, for the first hour of every day.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-08T23:30:00Z"));
+    try {
+      const done = { status: "DELIVERED" as const, received_by: "Ada Okoro" };
+      admin.myRuns.mockResolvedValue([
+        { ...run, id: "today", status: "COMPLETED" as const, scheduled_for: "2026-12-09",
+          stops: [{ ...run.stops[0]!, ...done, order_number: "KF-TODAY" }] },
+        { ...run, id: "yesterday", status: "COMPLETED" as const, scheduled_for: "2026-12-08",
+          stops: [{ ...run.stops[0]!, ...done, order_number: "KF-YESTERDAY" }] },
+      ]);
+      render(<DriverClient />);
+
+      expect(await screen.findByText(/KF-TODAY/)).toBeInTheDocument();
+      expect(screen.queryByText(/KF-YESTERDAY/)).not.toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: "Wednesday, 9 December" })).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

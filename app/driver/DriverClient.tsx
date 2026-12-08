@@ -149,7 +149,7 @@ export default function DriverClient() {
    * A completed run stays until the day rolls over, which is also the answer
    * to "what did I deliver this morning?".
    */
-  const today = new Date().toISOString().slice(0, 10);
+  const today = farmToday();
   const active = runs.filter(
     (run) =>
       run.status === "OUT" ||
@@ -193,7 +193,10 @@ export default function DriverClient() {
               <section key={run.id} className="space-y-3">
                 <div className="flex items-baseline justify-between gap-3">
                   <h2 className="text-lead font-semibold text-ink">
+                    {/* A date with no time is read as UTC midnight: format it in UTC
+                        too, or a phone west of UTC shows the day before. */}
                     {new Date(run.scheduled_for).toLocaleDateString("en-NG", {
+                      timeZone: "UTC",
                       weekday: "long",
                       day: "numeric",
                       month: "long",
@@ -329,4 +332,20 @@ export default function DriverClient() {
       </div>
     </main>
   );
+}
+
+/**
+ * Today's date on the farm, as `YYYY-MM-DD`: the calendar rounds are
+ * scheduled in (the API's `TIME_ZONE` is Africa/Lagos). `toISOString()` gives
+ * the UTC date, a day behind from midnight to 1 am in Lagos.
+ */
+function farmToday(): string {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Africa/Lagos",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const part = (type: string) => parts.find((p) => p.type === type)!.value;
+  return `${part("year")}-${part("month")}-${part("day")}`;
 }
