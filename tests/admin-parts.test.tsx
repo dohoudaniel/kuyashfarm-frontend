@@ -6,7 +6,7 @@ import { AdminTable } from "@/components/admin/AdminTable";
 import { DataScreen, ScrollableTable, StatusPill } from "@/components/admin/DataScreen";
 import { FilterBar } from "@/components/admin/FilterBar";
 import { FormSection } from "@/components/admin/FormSection";
-import { Panel, Stat } from "@/components/admin/Stat";
+import { Columns, Panel, Stat } from "@/components/admin/Stat";
 import { Field, Input } from "@/components/ui/Field";
 import { STATUS_TONES, statusText } from "@/components/ui/status";
 
@@ -256,6 +256,15 @@ describe("a form section", () => {
     expect(group).toHaveAccessibleDescription("What a customer pays per state.");
     expect(within(group).getByRole("textbox", { name: "Base fee" })).toBeInTheDocument();
     expectTokensOnly(container);
+  });
+});
+
+describe("monthly columns", () => {
+  it("are a named region a keyboard can scroll (VR-2)", () => {
+    // Twelve months are wider than a phone; axe found the row could not be
+    // scrolled from the keyboard (scrollable-region-focusable).
+    render(<Columns label="Registrations per month" points={[{ label: "Jan", value: 3 }]} />);
+    expect(screen.getByRole("region", { name: "Registrations per month" })).toHaveAttribute("tabindex", "0");
   });
 });
 

@@ -130,16 +130,26 @@ export function Bar({
  * visible as a gap, and rendering nothing would undo that.
  */
 export function Columns({
+  label,
   points,
   money = false,
 }: {
+  /** The region's name: twelve months scroll sideways on a phone. */
+  label: string;
   points: { label: string; value: number; caption?: string }[];
   money?: boolean;
 }) {
   const peak = Math.max(...points.map((point) => point.value), 0);
 
   return (
-    <div className="flex items-end gap-1.5 overflow-x-auto pb-1" style={{ minHeight: 140 }}>
+    // A named region in the tab order, so a keyboard can scroll it (VR-2).
+    <div
+      role="region"
+      aria-label={label}
+      tabIndex={0}
+      className="flex items-end gap-1.5 overflow-x-auto rounded-input pb-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
+      style={{ minHeight: 140 }}
+    >
       {points.map((point) => {
         const height = peak > 0 ? Math.max(2, Math.round((point.value / peak) * 110)) : 2;
         return (

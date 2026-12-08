@@ -233,7 +233,13 @@ export default function DesignSystemPage() {
           title="Colour roles"
           intro="Measured from globals.css when this page is built. Text needs 4.5:1, borders 3:1."
         >
-          <div className="overflow-x-auto">
+          {/* A named region in the tab order, so a keyboard can scroll it (VR-2). */}
+          <div
+            role="region"
+            aria-label="Colour roles and their contrast"
+            tabIndex={0}
+            className="overflow-x-auto rounded-input focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
+          >
             <table className="w-full min-w-[40rem] text-left text-small">
               <thead>
                 <tr className="border-b border-border text-ink">
@@ -470,11 +476,11 @@ export default function DesignSystemPage() {
 
           <Specimen name="StatusPill" note="Every order, payment, application, project, academy booking, published and stock status, from STATUS_TONES (shared with the back office).">
             <OnSurfaces>
-              {() => (
+              {({ dark }) => (
                 <div className="space-y-3">
                   {(Object.keys(STATUS_TONES) as StatusKind[]).map((kind) => (
                     <div key={kind}>
-                      <p className="mb-1 text-caption text-body capitalize">{kind}</p>
+                      <p className={`mb-1 text-caption capitalize ${dark ? "text-on-dark-body" : "text-body"}`}>{kind}</p>
                       <div className="flex flex-wrap gap-2">
                         {Object.keys(STATUS_TONES[kind]).map((status) => (
                           // The cast is safe: `status` is a key of this kind's map.
