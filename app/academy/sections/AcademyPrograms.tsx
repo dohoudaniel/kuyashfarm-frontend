@@ -143,7 +143,7 @@ export function AcademyPrograms({ programs }: { programs: Program[] }) {
                   hardcoded array of eight, so the heading was wrong before the
                   data even moved — and would have gone on being wrong every
                   time staff added or retired one. */}
-              {programs.length} {programs.length === 1 ? "programme" : "programmes"}. One
+              {programs.length} {programs.length === 1 ? "program" : "programs"}. One
               destination:
               <br />
               <span className="text-primary">agricultural mastery.</span>

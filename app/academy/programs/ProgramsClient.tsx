@@ -248,7 +248,7 @@ export function ProgramsClient({ programs: apiPrograms }: { programs: Program[] 
               </h1>
               {programs.length > 0 && (
                 <p className="mt-1.5 text-gray-500 text-sm font-sans">
-                  {programs.length} {programs.length === 1 ? "programme" : "programmes"}
+                  {programs.length} {programs.length === 1 ? "program" : "programs"}
                   {categoryCount > 0 && ` across ${categoryCount} ${categoryCount === 1 ? "category" : "categories"}`}
                 </p>
               )}
@@ -265,8 +265,8 @@ export function ProgramsClient({ programs: apiPrograms }: { programs: Program[] 
                   type="text"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search programmes, e.g. poultry, fish, soil"
-                  aria-label="Search programmes"
+                  placeholder="Search programs, e.g. poultry, fish, soil"
+                  aria-label="Search programs"
                   className="w-full bg-cream border border-gray-200 rounded-xl pl-11 pr-12 py-3.5 text-sm font-sans text-ink placeholder:text-gray-500 focus:outline-none focus:border-primary focus:bg-white transition-all duration-200"
                 />
                 {query && (
@@ -335,7 +335,7 @@ export function ProgramsClient({ programs: apiPrograms }: { programs: Program[] 
             // No programme from the API, whether none is published or the API
             // could not be reached. Nothing is invented to fill the space.
             <div className="text-center py-24 bg-white rounded-3xl border border-gray-100">
-              <h2 className="font-serif text-lg font-bold text-gray-700 mb-2">No programmes are listed right now.</h2>
+              <h2 className="font-serif text-lg font-bold text-gray-700 mb-2">No programs are listed right now.</h2>
               <Link href="/academy" className="text-sm font-semibold text-primary hover:underline">Back to the academy</Link>
             </div>
           ) : (
