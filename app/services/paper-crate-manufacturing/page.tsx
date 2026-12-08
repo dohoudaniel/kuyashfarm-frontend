@@ -378,6 +378,11 @@ export default function PaperCrateManufacturingPage() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-60px" }}
                 transition={{ duration: 0.6, delay: 0.1, ease: EASE }}
+                // Scrolls sideways on phones; focusable and named so a keyboard
+                // can scroll it (axe scrollable-region-focusable).
+                tabIndex={0}
+                role="region"
+                aria-label="Production process steps"
                 className="flex items-center gap-2 overflow-x-auto pb-2"
               >
                 {processSteps.map((step, i) => (

@@ -233,7 +233,14 @@ export default function WaterFactoryPage() {
               </h2>
             </motion.div>
 
-            <motion.div {...fadeUp(0.1)} className="overflow-x-auto rounded-2xl border border-border">
+            {/* Scrolls sideways on phones; focusable and named so a keyboard can scroll it (axe scrollable-region-focusable). */}
+            <motion.div
+              {...fadeUp(0.1)}
+              tabIndex={0}
+              role="region"
+              aria-label="Available sizes and formats"
+              className="overflow-x-auto rounded-2xl border border-border"
+            >
               <table className="w-full text-sm font-sans min-w-[520px]">
                 <thead>
                   <tr className="bg-dark2 text-white">
