@@ -331,6 +331,21 @@ export interface StoreConfig {
   registration_number: string;
   /** When the farm delivers, e.g. "Tuesdays and Fridays" (SH-2). "" until set. */
   delivery_days: string;
+  /** Digits with an optional + (HN-2). "" until set; shown as a wa.me link. */
+  whatsapp_number: string;
+  /** An https map link for directions (HN-2). "" until set. */
+  map_url: string;
+  /** The farm's own numbers (HN-1). Read them through `lib/facts.ts`, never directly. */
+  farm_facts: FarmFacts;
+}
+
+/** Each value is null until the owner sets it, and a null fact is shown nowhere. */
+export interface FarmFacts {
+  /** Decimal string, e.g. "56.00". */
+  farm_size_hectares: string | null;
+  area_in_use_hectares: string | null;
+  team_size: number | null;
+  screen_houses: number | null;
 }
 
 /** One state the farm delivers to, from the active shipping rules (SH-2). */
