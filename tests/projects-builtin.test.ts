@@ -53,8 +53,8 @@ describe("the built-in projects", () => {
 
   it("carry no figure, no customer claim and none of the banned words", () => {
     for (const project of BUILT_IN_PROJECT_CONTENT) {
-      const { photos: _photos, ...words } = project;
-      const text = JSON.stringify(words);
+      // Photo place keys are addresses, not words on the page.
+      const text = JSON.stringify({ ...project, photos: undefined });
       expect(text, project.slug).not.toMatch(/\d/);
       expect(text, project.slug).not.toMatch(BANNED);
     }
