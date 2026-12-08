@@ -8003,6 +8003,43 @@ paths:
                 - data
                 - errors
           description: ''
+  /api/v1/delivery/:
+    get:
+      operationId: delivery_retrieve
+      description: |-
+        Where the farm delivers, what it costs and when (Phase 7, SH-2).
+
+        Built from the active shipping rules by the same matching the checkout
+        quote uses, so the price a buyer reads on a product page is the price
+        checkout charges.
+      summary: Delivery areas, rates and days
+      tags:
+      - delivery
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: OK
+                  data:
+                    $ref: '#/components/schemas/DeliveryInfo'
+                  errors:
+                    type: array
+                    items: {}
+                    example: []
+                required:
+                - success
+                - message
+                - data
+                - errors
+          description: ''
   /api/v1/cart/:
     get:
       operationId: cart_retrieve
@@ -8651,6 +8688,24 @@ paths:
         description: Number of results to return per page.
         schema:
           type: integer
+      - in: query
+        name: status
+        schema:
+          type: array
+          items:
+            type: string
+            enum:
+            - CANCELLED
+            - CONFIRMED
+            - DELIVERED
+            - PACKED
+            - PENDING
+            - PROCESSING
+            - REFUNDED
+            - SHIPPED
+        description: 'Only orders in these statuses (Phase 7, SH-3): comma-separated
+          or repeated, e.g. PENDING,CONFIRMED. An unknown status is a 400.'
+        explode: true
       tags:
       - orders
       security:
@@ -15448,6 +15503,45 @@ components:
           maxLength: 1000
       required:
       - received_by
+    DeliveryArea:
+      type: object
+      properties:
+        name:
+          type: string
+        state:
+          type: string
+          description: Empty for the nationwide fallback.
+        flat_rate:
+          type: string
+          description: Decimal string, NGN.
+        free_threshold:
+          type: string
+          description: Orders at or above this (decimal string) deliver free.
+      required:
+      - flat_rate
+      - free_threshold
+      - name
+      - state
+    DeliveryInfo:
+      type: object
+      properties:
+        areas:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeliveryArea'
+        everywhere_else:
+          allOf:
+          - $ref: '#/components/schemas/DeliveryArea'
+          nullable: true
+        free_shipping_threshold:
+          type: string
+        delivery_days:
+          type: string
+      required:
+      - areas
+      - delivery_days
+      - everywhere_else
+      - free_shipping_threshold
     DeliveryRun:
       type: object
       description: One vehicle, one day, an ordered list of stops.
@@ -16839,6 +16933,12 @@ components:
           type: string
           description: 'Shown in the footer, e.g. Mon - Fri: 8:00 AM - 6:00 PM.'
           maxLength: 120
+        delivery_days:
+          type: string
+          description: 'When the farm delivers, e.g. Tuesdays and Fridays, 9am to
+            5pm. Shown on product pages, the cart and checkout. Empty: nothing is
+            shown.'
+          maxLength: 200
         registration_number:
           type: string
           description: 'The company''s CAC registration (RC) number, shown in the
@@ -17100,6 +17200,23 @@ components:
         long_description:
           type: string
           title: Full description
+        origin:
+          type: string
+          description: Where it comes from, e.g. Our ponds, Uke Karu.
+          maxLength: 120
+        size:
+          type: string
+          title: Size or weight
+          description: e.g. 1.2 to 1.5 kg each.
+          maxLength: 120
+        freshness:
+          type: string
+          description: e.g. Harvested the day before delivery.
+          maxLength: 160
+        storage:
+          type: string
+          description: e.g. Refrigerate; use within 3 days.
+          maxLength: 200
         unit:
           type: string
           minLength: 1
@@ -17532,6 +17649,23 @@ components:
         long_description:
           type: string
           title: Full description
+        origin:
+          type: string
+          description: Where it comes from, e.g. Our ponds, Uke Karu.
+          maxLength: 120
+        size:
+          type: string
+          title: Size or weight
+          description: e.g. 1.2 to 1.5 kg each.
+          maxLength: 120
+        freshness:
+          type: string
+          description: e.g. Harvested the day before delivery.
+          maxLength: 160
+        storage:
+          type: string
+          description: e.g. Refrigerate; use within 3 days.
+          maxLength: 200
         images:
           type: array
           items:
@@ -18526,6 +18660,12 @@ components:
           type: string
           description: 'Shown in the footer, e.g. Mon - Fri: 8:00 AM - 6:00 PM.'
           maxLength: 120
+        delivery_days:
+          type: string
+          description: 'When the farm delivers, e.g. Tuesdays and Fridays, 9am to
+            5pm. Shown on product pages, the cart and checkout. Empty: nothing is
+            shown.'
+          maxLength: 200
         registration_number:
           type: string
           description: 'The company''s CAC registration (RC) number, shown in the
@@ -18596,6 +18736,12 @@ components:
           type: string
           description: 'Shown in the footer, e.g. Mon - Fri: 8:00 AM - 6:00 PM.'
           maxLength: 120
+        delivery_days:
+          type: string
+          description: 'When the farm delivers, e.g. Tuesdays and Fridays, 9am to
+            5pm. Shown on product pages, the cart and checkout. Empty: nothing is
+            shown.'
+          maxLength: 200
         registration_number:
           type: string
           description: 'The company''s CAC registration (RC) number, shown in the
@@ -19490,6 +19636,23 @@ components:
         long_description:
           type: string
           title: Full description
+        origin:
+          type: string
+          description: Where it comes from, e.g. Our ponds, Uke Karu.
+          maxLength: 120
+        size:
+          type: string
+          title: Size or weight
+          description: e.g. 1.2 to 1.5 kg each.
+          maxLength: 120
+        freshness:
+          type: string
+          description: e.g. Harvested the day before delivery.
+          maxLength: 160
+        storage:
+          type: string
+          description: e.g. Refrigerate; use within 3 days.
+          maxLength: 200
         unit:
           type: string
           description: per kg, per dozen, per litre
@@ -19553,6 +19716,23 @@ components:
         long_description:
           type: string
           title: Full description
+        origin:
+          type: string
+          description: Where it comes from, e.g. Our ponds, Uke Karu.
+          maxLength: 120
+        size:
+          type: string
+          title: Size or weight
+          description: e.g. 1.2 to 1.5 kg each.
+          maxLength: 120
+        freshness:
+          type: string
+          description: e.g. Harvested the day before delivery.
+          maxLength: 160
+        storage:
+          type: string
+          description: e.g. Refrigerate; use within 3 days.
+          maxLength: 200
         unit:
           type: string
           minLength: 1
@@ -20256,6 +20436,9 @@ components:
           type: string
         opening_hours:
           type: string
+        delivery_days:
+          type: string
+          description: When the farm delivers; empty until the owner sets it.
         registration_number:
           type: string
           description: The company's RC number; empty until the owner sets it.
@@ -20263,6 +20446,7 @@ components:
       - address
       - cod_enabled
       - currency
+      - delivery_days
       - free_shipping_threshold
       - guest_checkout_enabled
       - opening_hours

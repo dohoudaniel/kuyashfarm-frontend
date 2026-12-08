@@ -1226,6 +1226,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/delivery/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Delivery areas, rates and days
+         * @description Where the farm delivers, what it costs and when (Phase 7, SH-2).
+         *
+         *     Built from the active shipping rules by the same matching the checkout
+         *     quote uses, so the price a buyer reads on a product page is the price
+         *     checkout charges.
+         */
+        get: operations["delivery_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/delivery/my-runs/": {
         parameters: {
             query?: never;
@@ -4248,6 +4272,21 @@ export interface components {
             notes: string;
             received_by: string;
         };
+        DeliveryArea: {
+            /** @description Decimal string, NGN. */
+            flat_rate: string;
+            /** @description Orders at or above this (decimal string) deliver free. */
+            free_threshold: string;
+            name: string;
+            /** @description Empty for the nationwide fallback. */
+            state: string;
+        };
+        DeliveryInfo: {
+            areas: components["schemas"]["DeliveryArea"][];
+            delivery_days: string;
+            everywhere_else: components["schemas"]["DeliveryArea"] | null;
+            free_shipping_threshold: string;
+        };
         /** @description One vehicle, one day, an ordered list of stops. */
         DeliveryRun: {
             /**
@@ -5017,6 +5056,8 @@ export interface components {
             cod_enabled?: boolean;
             /** Currency */
             default_currency?: string;
+            /** @description When the farm delivers, e.g. Tuesdays and Fridays, 9am to 5pm. Shown on product pages, the cart and checkout. Empty: nothing is shown. */
+            delivery_days?: string;
             /**
              * Format: decimal
              * @description Orders at or above this subtotal ship free.
@@ -5198,12 +5239,23 @@ export interface components {
             category?: string;
             /** Short description */
             description?: string;
+            /** @description e.g. Harvested the day before delivery. */
+            freshness?: string;
             /** Active */
             is_active?: boolean;
             /** Full description */
             long_description?: string;
             name?: string;
+            /** @description Where it comes from, e.g. Our ponds, Uke Karu. */
+            origin?: string;
+            /**
+             * Size or weight
+             * @description e.g. 1.2 to 1.5 kg each.
+             */
+            size?: string;
             sku?: string;
+            /** @description e.g. Refrigerate; use within 3 days. */
+            storage?: string;
             /** @description per kg, per dozen, per litre */
             unit?: string;
         };
@@ -5407,6 +5459,8 @@ export interface components {
             readonly category_slug: string;
             /** Short description */
             description?: string;
+            /** @description e.g. Harvested the day before delivery. */
+            freshness?: string;
             /** @description Whether *this* caller has tiers available, not whether any exist. */
             readonly has_bulk_pricing: boolean;
             /** Format: uuid */
@@ -5415,6 +5469,8 @@ export interface components {
             /** Full description */
             long_description?: string;
             name: string;
+            /** @description Where it comes from, e.g. Our ponds, Uke Karu. */
+            origin?: string;
             /**
              * @description An absolute URL, not a path.
              *
@@ -5431,9 +5487,16 @@ export interface components {
              *     the site. See `core.storage.signed_url`.
              */
             readonly primary_image: string | null;
+            /**
+             * Size or weight
+             * @description e.g. 1.2 to 1.5 kg each.
+             */
+            size?: string;
             sku: string;
             slug: string;
             readonly stock_status: string;
+            /** @description e.g. Refrigerate; use within 3 days. */
+            storage?: string;
             /** @description per kg, per dozen, per litre */
             unit: string;
             /**
@@ -5914,6 +5977,8 @@ export interface components {
             cod_enabled?: boolean;
             /** Currency */
             default_currency?: string;
+            /** @description When the farm delivers, e.g. Tuesdays and Fridays, 9am to 5pm. Shown on product pages, the cart and checkout. Empty: nothing is shown. */
+            delivery_days?: string;
             /**
              * Format: decimal
              * @description Orders at or above this subtotal ship free.
@@ -5955,6 +6020,8 @@ export interface components {
             cod_enabled?: boolean;
             /** Currency */
             default_currency?: string;
+            /** @description When the farm delivers, e.g. Tuesdays and Fridays, 9am to 5pm. Shown on product pages, the cart and checkout. Empty: nothing is shown. */
+            delivery_days?: string;
             /**
              * Format: decimal
              * @description Orders at or above this subtotal ship free.
@@ -6441,6 +6508,8 @@ export interface components {
             readonly created_at: string;
             /** Short description */
             description?: string;
+            /** @description e.g. Harvested the day before delivery. */
+            freshness?: string;
             readonly has_image: boolean;
             /** Format: uuid */
             readonly id: string;
@@ -6449,10 +6518,19 @@ export interface components {
             /** Full description */
             long_description?: string;
             name: string;
+            /** @description Where it comes from, e.g. Our ponds, Uke Karu. */
+            origin?: string;
             /** @description Shown, never written. Read-only here on purpose — see the docstring. */
             readonly quantity_on_hand: number;
+            /**
+             * Size or weight
+             * @description e.g. 1.2 to 1.5 kg each.
+             */
+            size?: string;
             sku: string;
             readonly slug: string;
+            /** @description e.g. Refrigerate; use within 3 days. */
+            storage?: string;
             /** @description per kg, per dozen, per litre */
             unit: string;
         };
@@ -6474,12 +6552,23 @@ export interface components {
             category: string;
             /** Short description */
             description?: string;
+            /** @description e.g. Harvested the day before delivery. */
+            freshness?: string;
             /** Active */
             is_active?: boolean;
             /** Full description */
             long_description?: string;
             name: string;
+            /** @description Where it comes from, e.g. Our ponds, Uke Karu. */
+            origin?: string;
+            /**
+             * Size or weight
+             * @description e.g. 1.2 to 1.5 kg each.
+             */
+            size?: string;
             sku: string;
+            /** @description e.g. Refrigerate; use within 3 days. */
+            storage?: string;
             /** @description per kg, per dozen, per litre */
             unit: string;
         };
@@ -6798,6 +6887,8 @@ export interface components {
             address: string;
             cod_enabled: boolean;
             currency: string;
+            /** @description When the farm delivers; empty until the owner sets it. */
+            delivery_days: string;
             /** @description Decimal string. Never a float — ₦0.10 has no exact float. */
             free_shipping_threshold: string;
             guest_checkout_enabled: boolean;
@@ -10315,6 +10406,33 @@ export interface operations {
             };
         };
     };
+    delivery_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DeliveryInfo"];
+                        /** @example [] */
+                        errors: unknown[];
+                        /** @example OK */
+                        message: string;
+                        /** @example true */
+                        success: boolean;
+                    };
+                };
+            };
+        };
+    };
     delivery_my_runs_list: {
         parameters: {
             query?: never;
@@ -10874,6 +10992,8 @@ export interface operations {
                 page?: number;
                 /** @description Number of results to return per page. */
                 page_size?: number;
+                /** @description Only orders in these statuses (Phase 7, SH-3): comma-separated or repeated, e.g. PENDING,CONFIRMED. An unknown status is a 400. */
+                status?: ("CANCELLED" | "CONFIRMED" | "DELIVERED" | "PACKED" | "PENDING" | "PROCESSING" | "REFUNDED" | "SHIPPED")[];
             };
             header?: never;
             path?: never;
