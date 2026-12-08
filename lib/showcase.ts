@@ -20,7 +20,6 @@ import type {
   ShowcaseItem,
   ShowcaseKind,
   ShowcaseRecord,
-  ShowcaseStat,
   ShowcaseStep,
   ShowcaseSummary,
 } from "@/lib/api/showcase";

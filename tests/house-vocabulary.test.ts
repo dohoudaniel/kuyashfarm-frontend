@@ -22,10 +22,6 @@ const BANNED = /\b(premium|world-class|ecosystems?|thriving|cutting-edge|ai-powe
  * (the last test fails on an entry that no longer matches anything).
  */
 const ALLOWED: { file: string; why: string }[] = [
-  // projects: SP-6 (other agent)
-  { file: "app/projects/slaughter-house/page.tsx", why: "projects: SP-6 (other agent)" },
-  { file: "app/projects/soap-tissue-factory/page.tsx", why: "projects: SP-6 (other agent)" },
-  { file: "app/projects/water-factory/page.tsx", why: "projects: SP-6 (other agent)" },
   // academy/about: step 5
   { file: "app/about/AboutClient.tsx", why: "academy/about: step 5" },
   { file: "app/academy/sections/LearningExperience.tsx", why: "academy/about: step 5" },
