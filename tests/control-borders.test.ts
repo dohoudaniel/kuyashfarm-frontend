@@ -81,8 +81,15 @@ function controls(): { where: string; classes: string }[] {
 }
 
 describe("control borders", () => {
+  // Pinned to controls that must always be found, rather than a count: the
+  // back office's redesign (BO-3 to BO-5) moved many raw fields onto the
+  // shared Input, which the guard checks once, through `controlClasses`.
   it("finds the raw controls it is meant to check", () => {
-    expect(controls().length).toBeGreaterThan(50);
+    const where = controls().map((control) => control.where);
+    const fieldControls = where.filter((path) => path.startsWith("components/ui/Field.tsx:"));
+    expect(fieldControls).toHaveLength(3);
+    expect(where.some((path) => path.startsWith("app/contact/"))).toBe(true);
+    expect(where.length).toBeGreaterThan(20);
   });
 
   it("rests every raw text field on border-control", () => {
