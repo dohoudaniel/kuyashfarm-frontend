@@ -455,7 +455,7 @@ export function ApplicationForm({ applicationType }: Props) {
                 type="button"
                 onClick={() => toggle(specialties, item, setSpecialties)}
                 aria-pressed={specialties.includes(item)}
-                className={`rounded-full border px-4 py-2 text-sm transition-colors ${
+                className={`min-h-11 rounded-full border px-4 py-2 text-sm transition-colors ${
                   specialties.includes(item)
                     ? "border-primary bg-primary text-white"
                     : "border-gray-200 text-gray-600 hover:border-gray-300"
@@ -567,7 +567,7 @@ export function ApplicationForm({ applicationType }: Props) {
                           type="button"
                           onClick={() => toggle(selectedStates, state.id, setSelectedStates)}
                           aria-pressed={selectedStates.includes(state.id)}
-                          className={`rounded-full border px-3 py-1.5 text-sm transition-colors ${
+                          className={`min-h-11 rounded-full border px-3 py-1.5 text-sm transition-colors ${
                             selectedStates.includes(state.id)
                               ? "border-primary bg-primary text-white"
                               : "border-gray-200 text-gray-600 hover:border-gray-300"
