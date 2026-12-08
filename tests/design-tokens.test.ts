@@ -83,6 +83,10 @@ describe("colour roles meet contrast", () => {
     ["control border on cream", () => token("--color-control"), CREAM, NON_TEXT],
     ["control border on dark2", () => token("--color-control-on-dark"), DARK2, NON_TEXT],
     ["error border on white", () => token("--color-error-border"), () => WHITE, NON_TEXT],
+    // The back office's page background (BO-1): its text and labels sit on it.
+    ["secondary text on canvas", () => token("--color-body"), () => token("--color-canvas"), TEXT],
+    ["label on canvas", () => token("--color-label"), () => token("--color-canvas"), TEXT],
+    ["control border on canvas", () => token("--color-control"), () => token("--color-canvas"), NON_TEXT],
   ];
 
   it.each(pairs)("%s", (_name, fg, bg, minimum) => {
