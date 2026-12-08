@@ -13,6 +13,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { Loader2, X } from "lucide-react";
 
+import { Button } from "@/components/ui/Button";
+
 import { ApiError } from "@/lib/api/client";
 import {
   checkLedger,
@@ -70,34 +72,34 @@ export function LedgerPanel({ row, onClose }: { row: InventoryRow; onClose: () =
   }, [loadPage, row.product_slug]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4">
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="ledger-heading"
-        className="flex max-h-[85vh] w-full max-w-3xl flex-col rounded-2xl bg-white shadow-xl"
+        className="flex max-h-[85vh] w-full max-w-3xl flex-col rounded-card bg-white shadow-dropdown"
       >
-        <div className="flex items-start justify-between gap-4 border-b border-gray-200 p-5">
+        <div className="flex items-start justify-between gap-4 border-b border-border p-5">
           <div>
-            <h2 id="ledger-heading" className="text-lg font-bold text-gray-900">
+            <h2 id="ledger-heading" className="text-lead font-semibold text-ink">
               Stock history: {row.product_name}
             </h2>
-            <p className="text-sm text-gray-600">Newest first. On hand now: {row.quantity_on_hand}.</p>
+            <p className="text-small text-body">Newest first. On hand now: {row.quantity_on_hand}.</p>
           </div>
           <button type="button" onClick={onClose} aria-label="Close stock history"
-            className="rounded-lg p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-900">
-            <X className="h-5 w-5" />
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-input text-body hover:bg-canvas hover:text-ink">
+            <X aria-hidden className="h-5 w-5" />
           </button>
         </div>
 
         <div className="space-y-4 overflow-y-auto p-5">
           {check &&
             (check.reconciles ? (
-              <p className="rounded-lg bg-green-50 px-4 py-3 text-sm text-green-800">
+              <p className="rounded-input bg-tone-success-bg px-4 py-3 text-small text-tone-success">
                 The ledger adds up to {check.ledger_total}, the count on hand.
               </p>
             ) : (
-              <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">
+              <p role="alert" className="rounded-input bg-tone-danger-bg px-4 py-3 text-small text-tone-danger">
                 The ledger does not add up: its movements total {check.ledger_total}, but{" "}
                 {check.quantity_on_hand} are on hand. Something changed the count without a ledger
                 entry. Do not correct it with a stocktake until you know what.
@@ -105,13 +107,13 @@ export function LedgerPanel({ row, onClose }: { row: InventoryRow; onClose: () =
             ))}
 
           {error ? (
-            <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">{error}</p>
+            <p className="rounded-input bg-tone-danger-bg px-4 py-3 text-small text-tone-danger">{error}</p>
           ) : !loading && movements.length === 0 ? (
-            <p className="text-sm text-gray-600">No movements recorded for this product yet.</p>
+            <p className="text-small text-body">No movements recorded for this product yet.</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead className="border-b border-gray-200 text-left text-xs uppercase tracking-wide text-gray-500">
+              <table className="w-full text-small text-ink">
+                <thead className="border-b border-border text-left text-caption font-semibold text-label">
                   <tr>
                     <th className="px-3 py-2">When</th>
                     <th className="px-3 py-2">What</th>
@@ -121,10 +123,10 @@ export function LedgerPanel({ row, onClose }: { row: InventoryRow; onClose: () =
                     <th className="px-3 py-2">Note</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
+                <tbody className="divide-y divide-border">
                   {movements.map((m) => (
                     <tr key={m.id}>
-                      <td className="whitespace-nowrap px-3 py-2 text-gray-600">
+                      <td className="whitespace-nowrap px-3 py-2 text-body">
                         {new Date(m.created_at).toLocaleString("en-NG", {
                           dateStyle: "medium",
                           timeStyle: "short",
@@ -132,16 +134,16 @@ export function LedgerPanel({ row, onClose }: { row: InventoryRow; onClose: () =
                         })}
                       </td>
                       <td className="px-3 py-2">{TYPE_LABEL[m.movement_type] ?? m.movement_type}</td>
-                      <td className={`px-3 py-2 text-right font-medium ${m.quantity_delta < 0 ? "text-red-700" : "text-green-700"}`}>
+                      <td className={`px-3 py-2 text-right font-medium ${m.quantity_delta < 0 ? "text-tone-danger" : "text-tone-success"}`}>
                         {signed(m.quantity_delta)}
                       </td>
-                      <td className="whitespace-nowrap px-3 py-2 text-right text-gray-600">
+                      <td className="whitespace-nowrap px-3 py-2 text-right text-body">
                         {m.quantity_before} → {m.quantity_after}
                       </td>
-                      <td className="px-3 py-2 text-gray-600">
+                      <td className="px-3 py-2 text-body">
                         {m.performed_by_email || (m.reference_type ? `${m.reference_type} (automatic)` : "System")}
                       </td>
-                      <td className="px-3 py-2 text-gray-600">{m.notes}</td>
+                      <td className="px-3 py-2 text-body">{m.notes}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -150,15 +152,14 @@ export function LedgerPanel({ row, onClose }: { row: InventoryRow; onClose: () =
           )}
 
           {loading && (
-            <p className="flex items-center gap-2 text-sm text-gray-500">
+            <p className="flex items-center gap-2 text-small text-body">
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Loading…
             </p>
           )}
           {hasMore && !loading && !error && (
-            <button type="button" onClick={() => void loadPage(page + 1)}
-              className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm hover:bg-gray-50">
+            <Button variant="secondary" size="sm" onClick={() => void loadPage(page + 1)}>
               Show older movements
-            </button>
+            </Button>
           )}
         </div>
       </div>
