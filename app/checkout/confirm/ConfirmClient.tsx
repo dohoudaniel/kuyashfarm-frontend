@@ -18,9 +18,11 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import type { LucideIcon } from "lucide-react";
 import { AlertCircle, CheckCircle2, Clock, Loader2 } from "lucide-react";
+
+import { Button, Card, TONE_CLASSES, cx, type Tone } from "@/components/ui";
 
 import { ApiError } from "@/lib/api/client";
 import { verifyPayment } from "@/lib/api/orders";
@@ -109,20 +111,20 @@ export default function ConfirmClient() {
   }, [reference, check]);
 
   return (
-    <>
-      <main className="flex min-h-screen items-center justify-center bg-gray-50 px-4 pt-24 pb-16">
-        <div className="w-full max-w-lg rounded-2xl bg-white p-8 text-center shadow-sm">
+    <main className="flex min-h-screen items-center justify-center bg-cream px-4 pt-24 pb-section-sm">
+      <Card className="w-full max-w-lg p-8 text-center">
+        {/* One live region for every outcome, so a screen reader hears the
+            check finish without moving focus. */}
+        <div role="status">
           {outcome === "checking" && (
             <>
-              <Loader2 className="mx-auto mb-4 h-12 w-12 animate-spin text-primary" />
-              <h1 className="mb-2 font-serif text-2xl font-bold text-gray-900">
-                Confirming your payment
-              </h1>
-              <p className="text-gray-600">
+              <Loader2 className="mx-auto mb-4 h-12 w-12 animate-spin text-label" aria-hidden />
+              <h1 className={TITLE}>Confirming your payment</h1>
+              <p className="text-base text-body">
                 Please don&apos;t close this page or press back.
               </p>
               {attempt > 1 && (
-                <p className="mt-3 text-sm text-gray-500">
+                <p className="mt-3 text-small text-body">
                   Still checking with Paystack ({attempt} of {ATTEMPTS})…
                 </p>
               )}
@@ -131,84 +133,75 @@ export default function ConfirmClient() {
 
           {outcome === "paid" && (
             <>
-              <CheckCircle2 className="mx-auto mb-4 h-14 w-14 text-green-600" />
-              <h1 className="mb-2 font-serif text-2xl font-bold text-gray-900">
-                Payment received
-              </h1>
-              <p className="mb-1 text-gray-600">Thank you — your order is confirmed.</p>
-              <p className="mb-6 font-code text-sm text-gray-500">{orderNumber}</p>
-              <p className="mb-6 text-sm text-gray-600">
+              <Badge tone="success" icon={CheckCircle2} />
+              <h1 className={TITLE}>Payment received</h1>
+              <p className="mb-1 text-base text-body">Thank you — your order is confirmed.</p>
+              <p className="mb-6 font-code text-small text-ink">{orderNumber}</p>
+              <p className="mb-6 text-small text-body">
                 A receipt is on its way to your email. We&apos;ll let you know as soon as it
                 leaves the farm.
               </p>
-              <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
-                <Link
-                  href={`/orders/${orderNumber}`}
-                  className="rounded-full bg-primary px-6 py-3 font-semibold text-white hover:bg-secondary"
-                >
-                  View your order
-                </Link>
-                <Link
-                  href="/categories"
-                  className="rounded-full border border-gray-300 px-6 py-3 font-semibold text-gray-700 hover:bg-gray-50"
-                >
-                  Keep shopping
-                </Link>
-              </div>
             </>
           )}
 
           {outcome === "pending" && (
             <>
-              <Clock className="mx-auto mb-4 h-14 w-14 text-amber-500" />
-              <h1 className="mb-2 font-serif text-2xl font-bold text-gray-900">
-                Almost there
-              </h1>
-              <p className="mb-4 text-gray-600">
+              <Badge tone="warning" icon={Clock} />
+              <h1 className={TITLE}>Almost there</h1>
+              <p className="mb-4 text-base text-body">
                 Your bank is still confirming this payment. Your order is placed and held —
                 nothing is lost, and you will not be charged twice.
               </p>
-              <p className="mb-6 font-code text-sm text-gray-500">{orderNumber}</p>
-              <p className="mb-6 text-sm text-gray-600">
+              <p className="mb-6 font-code text-small text-ink">{orderNumber}</p>
+              <p className="mb-6 text-small text-body">
                 We&apos;ll email you the moment it clears, usually within a few minutes.
               </p>
-              <Link
-                href={`/orders/${orderNumber}`}
-                className="inline-block rounded-full bg-primary px-6 py-3 font-semibold text-white hover:bg-secondary"
-              >
-                Check your order
-              </Link>
             </>
           )}
 
           {outcome === "failed" && (
             <>
-              <AlertCircle className="mx-auto mb-4 h-14 w-14 text-red-500" />
-              <h1 className="mb-2 font-serif text-2xl font-bold text-gray-900">
-                We couldn&apos;t confirm this payment
-              </h1>
-              <p className="mb-4 text-gray-600">{message}</p>
+              <Badge tone="danger" icon={AlertCircle} />
+              <h1 className={TITLE}>We couldn&apos;t confirm this payment</h1>
+              <p className="mb-4 text-base text-body">{message}</p>
               {reference && (
-                <p className="mb-6 font-code text-sm text-gray-500">Reference: {reference}</p>
+                <p className="mb-6 text-small text-body">
+                  Reference: <span className="font-code text-ink">{reference}</span>
+                </p>
               )}
-              <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
-                <Link
-                  href="/checkout"
-                  className="rounded-full bg-primary px-6 py-3 font-semibold text-white hover:bg-secondary"
-                >
-                  Back to checkout
-                </Link>
-                <Link
-                  href="/"
-                  className="rounded-full border border-gray-300 px-6 py-3 font-semibold text-gray-700 hover:bg-gray-50"
-                >
-                  Back to home
-                </Link>
-              </div>
             </>
           )}
         </div>
-      </main>
-    </>
+
+        {outcome === "paid" && (
+          <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
+            <Button href={`/orders/${orderNumber}`}>View your order</Button>
+            <Button href="/categories" variant="secondary">Keep shopping</Button>
+          </div>
+        )}
+
+        {outcome === "pending" && (
+          <Button href={`/orders/${orderNumber}`}>Check your order</Button>
+        )}
+
+        {outcome === "failed" && (
+          <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
+            <Button href="/checkout">Back to checkout</Button>
+            <Button href="/" variant="secondary">Back to home</Button>
+          </div>
+        )}
+      </Card>
+    </main>
+  );
+}
+
+const TITLE = "mb-2 font-serif text-h3 font-bold text-ink";
+
+/** The outcome's icon on its status tone. */
+function Badge({ tone, icon: Icon }: { tone: Tone; icon: LucideIcon }) {
+  return (
+    <span className={cx("mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-pill", TONE_CLASSES[tone])}>
+      <Icon className="h-8 w-8" aria-hidden />
+    </span>
   );
 }

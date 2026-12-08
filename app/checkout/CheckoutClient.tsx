@@ -13,26 +13,36 @@
  *
  * 2. **No arithmetic.** Every figure comes from `/checkout/quote/`. The
  *    prototype rendered line items at retail price while totalling at bulk
- *    price, so a wholesale customer's own basket did not add up (audit §3.7),
+ *    price, so a wholesale customer's own cart did not add up (audit §3.7),
  *    and it hardcoded a free-shipping threshold that contradicted the one the
  *    chatbot quoted.
  */
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Banknote, Loader2, Lock, Wallet } from "lucide-react";
+import {
+  ArrowLeft,
+  Banknote,
+  Check,
+  ChevronRight,
+  Loader2,
+  Lock,
+  ShoppingBag,
+  ShoppingBasket,
+  Truck,
+  Wallet,
+} from "lucide-react";
 
-import { FormField } from "@/components/ui/FormField";
-import { FormSelect } from "@/components/ui/FormSelect";
-import { FormTextarea } from "@/components/ui/FormTextarea";
+import { Button, Card, EmptyState, Field, Input, SectionHeader, Select, Textarea, cx } from "@/components/ui";
 import { ApiError } from "@/lib/api/client";
 import { getQuote, getStoreConfig, placeOrder } from "@/lib/api/cart";
 import { startPayment } from "@/lib/api/orders";
 import { rememberGuestOrder } from "@/lib/api/guest-order";
 import { useAuth } from "@/lib/context/AuthContext";
 import { useCartStore } from "@/lib/store/useCartStore";
-import type { CheckoutQuote, PaymentMethod, StoreConfig } from "@/lib/api/types";
+import type { CheckoutQuote, DeliveryInfo, PaymentMethod, StoreConfig } from "@/lib/api/types";
 import { formatPrice } from "@/lib/utils";
 import { randomUUID } from "@/lib/uuid";
 import { listStates, type State } from "@/lib/api/applications";
@@ -81,7 +91,7 @@ const EMPTY_ADDRESS = {
   phone: "",
 };
 
-export default function CheckoutClient() {
+export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | null }) {
   const router = useRouter();
   const { user, isAuthenticated } = useAuth();
   const { cart, load: loadCart } = useCartStore();
@@ -296,245 +306,384 @@ export default function CheckoutClient() {
 
   if (items.length === 0) {
     return (
-      <>
-        <main className="min-h-screen bg-gray-50 pt-24 pb-16">
-          <div className="mx-auto max-w-3xl px-4 text-center">
-            <h1 className="mb-4 text-3xl font-bold text-gray-900">Your cart is empty</h1>
-            <p className="mb-8 text-gray-600">Add something before checking out.</p>
-            <Link href="/categories" className="rounded-full bg-primary px-6 py-3 font-semibold text-white hover:bg-secondary">
-              Browse products
-            </Link>
-          </div>
-        </main>
-      </>
+      <main className="min-h-screen bg-cream pt-24 pb-section-sm">
+        <div className="content-container max-w-3xl">
+          <h1 className="mb-8 text-center font-serif text-h2 font-bold text-ink md:text-h1">Your cart is empty</h1>
+          <EmptyState
+            icon={ShoppingBag}
+            title="Add something to your cart before checking out."
+            description="Everything for sale, with today's prices, is in the shop."
+            action={{ label: "Browse the shop", href: "/categories" }}
+          />
+        </div>
+      </main>
     );
   }
 
+  // Photos come from the cart; the quote lines carry no image of their own.
+  const photos = new Map(items.map((item) => [item.product_slug, item.image]));
+
+  // The step indicator follows the form. Delivery is done once every field
+  // it asks for has something in it; payment always has a method chosen, so
+  // the customer is then at the review and the button.
+  const deliveryFilled =
+    [address.recipient_name, address.street, address.city, address.state, address.phone].every((value) =>
+      value.trim(),
+    ) && (isAuthenticated || email.trim() !== "");
+  const steps = [
+    { id: "checkout-delivery", label: "Delivery details", done: deliveryFilled },
+    { id: "checkout-payment", label: "Payment", done: deliveryFilled },
+    { id: "checkout-review", label: "Review and place order", done: false },
+  ];
+  const currentStep = deliveryFilled ? 2 : 0;
+
+  const deliveryDays = delivery?.delivery_days || config?.delivery_days || "";
+  const areas = delivery?.areas ?? [];
+  const everywhereElse = delivery?.everywhere_else ?? null;
+  const areaCount = areas.length + (everywhereElse ? 1 : 0);
+
   return (
-    <>
-      <main className="min-h-screen bg-gray-50 pt-24 pb-16">
-        <div className="mx-auto max-w-7xl 2xl:max-w-[1536px] px-4 sm:px-6 lg:px-8">
-          <Link href="/categories" className="mb-8 inline-flex items-center gap-2 text-gray-600 hover:text-gray-900">
-            <ArrowLeft className="h-5 w-5" /> Continue shopping
-          </Link>
+    <main className="min-h-screen bg-cream pt-24 pb-section-sm">
+      <div className="content-container">
+        <Link
+          href="/categories"
+          className="mb-6 inline-flex min-h-11 items-center gap-2 text-small font-semibold text-label hover:underline"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden /> Continue shopping
+        </Link>
 
-          <h1 className="mb-8 text-3xl font-bold text-gray-900 sm:text-4xl">Checkout</h1>
+        <SectionHeader as="h1" title="Checkout" className="mb-6" />
 
-          {error && (
-            <div role="alert" className="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-              {error}
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-            <div className="space-y-6 lg:col-span-2">
-              <section className="rounded-2xl bg-white p-6 shadow-sm">
-                <h2 className="mb-6 text-xl font-bold text-gray-900">Delivery</h2>
-
-                {saved.length > 0 && (
-                  <div className="mb-4 flex flex-wrap gap-2">
-                    <span className="w-full text-sm font-medium text-gray-700">
-                      Use a saved address
+        <nav aria-label="Checkout steps" className="mb-8">
+          <ol className="flex flex-wrap items-center gap-x-2 gap-y-2">
+            {steps.map((step, index) => {
+              const current = index === currentStep;
+              return (
+                <li key={step.id} className="inline-flex items-center gap-2">
+                  {index > 0 && <ChevronRight className="h-4 w-4 text-body" aria-hidden />}
+                  <a
+                    href={`#${step.id}`}
+                    aria-current={current ? "step" : undefined}
+                    className={cx(
+                      "inline-flex min-h-11 items-center gap-2 rounded-pill px-3 text-small font-semibold",
+                      current ? "bg-action text-white" : "text-ink hover:bg-white",
+                    )}
+                  >
+                    <span
+                      aria-hidden
+                      className={cx(
+                        "flex h-6 w-6 items-center justify-center rounded-pill text-caption",
+                        current ? "bg-white text-label" : step.done ? "bg-tone-success-bg text-tone-success" : "border border-control text-body",
+                      )}
+                    >
+                      {step.done ? <Check className="h-3.5 w-3.5" /> : index + 1}
                     </span>
-                    {saved.map((entry) => (
-                      <button
-                        key={entry.id}
-                        type="button"
-                        onClick={() => {
-                          setAddress(toFormAddress(entry));
-                          setFieldErrors({});
-                        }}
-                        className="rounded-full border border-gray-300 px-3 py-1.5 text-sm hover:border-primary hover:text-primary"
-                      >
-                        {entry.label}
-                      </button>
-                    ))}
-                  </div>
-                )}
+                    {step.label}
+                    {step.done && <span className="sr-only">(done)</span>}
+                  </a>
+                </li>
+              );
+            })}
+          </ol>
+        </nav>
 
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <FormField label="Recipient name" name="recipient_name" value={address.recipient_name}
+        {(deliveryDays || areaCount > 0) && (
+          <section aria-labelledby="delivery-info-heading" className="mb-8">
+            <Card className="p-6">
+              <h2 id="delivery-info-heading" className="mb-3 flex items-center gap-2 text-h4 font-semibold text-ink">
+                <Truck className="h-5 w-5 text-label" aria-hidden /> When and where we deliver
+              </h2>
+              {deliveryDays && (
+                <p className="text-base text-ink">
+                  <span className="font-semibold">Delivery days: </span>
+                  <span>{deliveryDays}</span>
+                </p>
+              )}
+              {areaCount > 0 && (
+                <details open={areaCount <= 6} className="mt-4">
+                  <summary className="min-h-11 cursor-pointer py-2 text-small font-semibold text-label">
+                    Areas and delivery fees ({areaCount})
+                  </summary>
+                  <div className="overflow-x-auto">
+                    <table className="mt-2 w-full text-left text-small">
+                      <thead>
+                        <tr className="border-b border-border text-body">
+                          <th scope="col" className="py-2 pr-4 font-semibold">Area</th>
+                          <th scope="col" className="py-2 pr-4 font-semibold">Delivery fee</th>
+                          <th scope="col" className="py-2 font-semibold">Free from</th>
+                        </tr>
+                      </thead>
+                      <tbody className="text-ink">
+                        {areas.map((area) => (
+                          <tr key={`${area.state}-${area.name}`} className="border-b border-border">
+                            <th scope="row" className="py-2 pr-4 font-medium">{area.state || area.name}</th>
+                            <td className="py-2 pr-4">{formatPrice(area.flat_rate)}</td>
+                            <td className="py-2">{formatPrice(area.free_threshold)}</td>
+                          </tr>
+                        ))}
+                        {everywhereElse && (
+                          <tr>
+                            <th scope="row" className="py-2 pr-4 font-medium">Everywhere else</th>
+                            <td className="py-2 pr-4">{formatPrice(everywhereElse.flat_rate)}</td>
+                            <td className="py-2">{formatPrice(everywhereElse.free_threshold)}</td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </details>
+              )}
+            </Card>
+          </section>
+        )}
+
+        {error && (
+          <div role="alert" className="mb-6 rounded-input bg-tone-danger-bg p-4 text-small text-tone-danger">
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+          <div className="space-y-6 lg:col-span-2">
+            <section className={PANEL}>
+              <h2 id="checkout-delivery" className="mb-6 scroll-mt-28 text-h4 font-semibold text-ink">Delivery details</h2>
+
+              {saved.length > 0 && (
+                <div className="mb-4 flex flex-wrap gap-2">
+                  <span className="w-full text-small font-medium text-ink">
+                    Use a saved address
+                  </span>
+                  {saved.map((entry) => (
+                    <button
+                      key={entry.id}
+                      type="button"
+                      onClick={() => {
+                        setAddress(toFormAddress(entry));
+                        setFieldErrors({});
+                      }}
+                      className="min-h-11 rounded-pill border border-control px-4 text-small text-ink hover:border-action hover:text-label"
+                    >
+                      {entry.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <Field label="Recipient name" id="recipient_name" error={fieldErrors.recipient_name} required className="md:col-span-2">
+                  <Input name="recipient_name" value={address.recipient_name}
                     onChange={(e) => { setAddress({ ...address, recipient_name: e.target.value }); clearFieldError("recipient_name"); }}
                     onBlur={() => validateOnBlur("recipient_name", address.recipient_name)}
-                    error={fieldErrors.recipient_name} required className="md:col-span-2"
                     autoComplete="name" placeholder="e.g. Adaeze Okonkwo" />
+                </Field>
 
-                  <FormField label="Email" name="email" type="email" value={email}
+                <Field label="Email" id="email" error={fieldErrors.email} required disabled={isAuthenticated} className="md:col-span-2">
+                  <Input name="email" type="email" value={email}
                     onChange={(e) => { setEmail(e.target.value); clearFieldError("email"); }}
                     onBlur={() => validateOnBlur("email", email)}
-                    error={fieldErrors.email}
-                    required disabled={isAuthenticated} className="md:col-span-2"
                     autoComplete="email" placeholder="e.g. adaeze@gmail.com" />
+                </Field>
 
-                  <FormField label="Street address" name="street" value={address.street}
+                <Field label="Street address" id="street" error={fieldErrors.street} required className="md:col-span-2">
+                  <Input name="street" value={address.street}
                     onChange={(e) => { setAddress({ ...address, street: e.target.value }); clearFieldError("street"); }}
                     onBlur={() => validateOnBlur("street", address.street)}
-                    error={fieldErrors.street} required className="md:col-span-2"
                     autoComplete="street-address" placeholder="e.g. 12 Awolowo Road, Ikoyi" />
+                </Field>
 
-                  <FormField label="City" name="city" value={address.city}
+                <Field label="City" id="city" error={fieldErrors.city} required>
+                  <Input name="city" value={address.city}
                     onChange={(e) => { setAddress({ ...address, city: e.target.value }); clearFieldError("city"); }}
                     onBlur={() => validateOnBlur("city", address.city)}
-                    error={fieldErrors.city} required autoComplete="address-level2"
-                    placeholder="e.g. Ikeja" />
+                    autoComplete="address-level2" placeholder="e.g. Ikeja" />
+                </Field>
 
-                  {/* A select, not a text box: shipping is looked up by exact
-                      state name, so a typo silently quotes the wrong fee. The
-                      text fallback keeps checkout usable if /states/ fails. */}
+                {/* A select, not a text box: shipping is looked up by exact
+                    state name, so a typo silently quotes the wrong fee. The
+                    text fallback keeps checkout usable if /states/ fails. */}
+                <Field label="State" id="state" error={fieldErrors.state} required>
                   {states.length > 0 ? (
-                    <FormSelect label="State" name="state" value={address.state}
+                    <Select name="state" value={address.state}
                       onChange={(e) => { setAddress({ ...address, state: e.target.value }); clearFieldError("state"); }}
                       options={[
                         { value: "", label: "Choose a state" },
                         ...states.map((entry) => ({ value: entry.name, label: entry.name })),
-                      ]}
-                      error={fieldErrors.state} required />
+                      ]} />
                   ) : (
-                    <FormField label="State" name="state" value={address.state}
+                    <Input name="state" value={address.state}
                       onChange={(e) => { setAddress({ ...address, state: e.target.value }); clearFieldError("state"); }}
-                      error={fieldErrors.state} required autoComplete="address-level1"
-                      placeholder="e.g. Lagos" />
+                      autoComplete="address-level1" placeholder="e.g. Lagos" />
                   )}
+                </Field>
 
-                  <FormField label="Postal code (optional)" name="postal_code" value={address.postal_code}
+                <Field label="Postal code (optional)" id="postal_code" error={fieldErrors.postal_code}>
+                  <Input name="postal_code" value={address.postal_code}
                     onChange={(e) => { setAddress({ ...address, postal_code: e.target.value }); clearFieldError("postal_code"); }}
                     onBlur={() => validateOnBlur("postal_code", address.postal_code)}
-                    error={fieldErrors.postal_code}
                     autoComplete="postal-code" placeholder="e.g. 100001 (optional)" />
+                </Field>
 
-                  <FormField label="Phone" name="phone" type="tel" value={address.phone}
+                <Field label="Phone" id="phone" error={fieldErrors.phone} required>
+                  <Input name="phone" type="tel" value={address.phone}
                     onChange={(e) => { setAddress({ ...address, phone: e.target.value }); clearFieldError("phone"); }}
                     onBlur={() => validateOnBlur("phone", address.phone)}
-                    error={fieldErrors.phone} required autoComplete="tel"
-                    placeholder="e.g. 08039876543" />
-                </div>
-              </section>
+                    autoComplete="tel" placeholder="e.g. 08039876543" />
+                </Field>
+              </div>
+            </section>
 
-              <section className="rounded-2xl bg-white p-6 shadow-sm">
-                <h2 className="mb-6 text-xl font-bold text-gray-900">Payment</h2>
+            <section className={PANEL}>
+              <h2 id="checkout-payment" className="mb-6 scroll-mt-28 text-h4 font-semibold text-ink">Payment</h2>
 
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <button type="button" onClick={() => setPaymentMethod("PAYSTACK")}
-                    className={`rounded-lg border-2 p-4 text-left transition-all ${paymentMethod === "PAYSTACK" ? "border-green-500 bg-green-50" : "border-gray-200 hover:border-gray-300"}`}>
-                    <Wallet className={`mb-2 h-6 w-6 ${paymentMethod === "PAYSTACK" ? "text-green-600" : "text-gray-500"}`} />
-                    <p className="font-semibold">Card or transfer</p>
-                    <p className="text-xs text-gray-600">Secured by Paystack</p>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <button type="button" onClick={() => setPaymentMethod("PAYSTACK")}
+                  aria-pressed={paymentMethod === "PAYSTACK"}
+                  className={paymentOptionClasses(paymentMethod === "PAYSTACK")}>
+                  <Wallet className={cx("mb-2 h-6 w-6", paymentMethod === "PAYSTACK" ? "text-label" : "text-body")} aria-hidden />
+                  <p className="font-semibold text-ink">Card or transfer</p>
+                  <p className="text-caption text-body">Secured by Paystack</p>
+                </button>
+
+                {config?.cod_enabled && (
+                  <button type="button" onClick={() => setPaymentMethod("COD")}
+                    aria-pressed={paymentMethod === "COD"}
+                    className={paymentOptionClasses(paymentMethod === "COD")}>
+                    <Banknote className={cx("mb-2 h-6 w-6", paymentMethod === "COD" ? "text-label" : "text-body")} aria-hidden />
+                    <p className="font-semibold text-ink">Cash on delivery</p>
+                    <p className="text-caption text-body">Pay when it arrives</p>
                   </button>
-
-                  {config?.cod_enabled && (
-                    <button type="button" onClick={() => setPaymentMethod("COD")}
-                      className={`rounded-lg border-2 p-4 text-left transition-all ${paymentMethod === "COD" ? "border-green-500 bg-green-50" : "border-gray-200 hover:border-gray-300"}`}>
-                      <Banknote className={`mb-2 h-6 w-6 ${paymentMethod === "COD" ? "text-green-600" : "text-gray-500"}`} />
-                      <p className="font-semibold">Cash on delivery</p>
-                      <p className="text-xs text-gray-600">Pay when it arrives</p>
-                    </button>
-                  )}
-                </div>
-
-                {paymentMethod === "PAYSTACK" && (
-                  <p className="mt-4 flex items-start gap-2 rounded-lg bg-blue-50 p-4 text-sm text-blue-800">
-                    <Lock className="mt-0.5 h-4 w-4 shrink-0" />
-                    You will be taken to Paystack to pay. Your card details are entered there and
-                    never reach Kuyash Integrated Farm.
-                  </p>
                 )}
-              </section>
+              </div>
 
-              <section className="rounded-2xl bg-white p-6 shadow-sm">
-                <FormTextarea label="Order notes (optional)" name="notes" value={notes}
+              {paymentMethod === "PAYSTACK" && (
+                <p className="mt-4 flex items-start gap-2 rounded-input bg-tone-info-bg p-4 text-small text-tone-info">
+                  <Lock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+                  You will be taken to Paystack to pay. Your card details are entered there and
+                  never reach Kuyash Integrated Farm.
+                </p>
+              )}
+            </section>
+
+            <section className={PANEL}>
+              <Field label="Order notes (optional)" id="notes">
+                <Textarea name="notes" value={notes}
                   onChange={(e) => setNotes(e.target.value)} rows={3} maxLength={500}
                   placeholder="e.g. Call when you reach the estate gate — blue gate opposite the pharmacy." />
-              </section>
-            </div>
+              </Field>
+            </section>
+          </div>
 
-            <aside className="lg:col-span-1">
-              <div className="sticky top-24 rounded-2xl bg-white p-6 shadow-sm">
-                <h2 className="mb-6 text-xl font-bold text-gray-900">Order summary</h2>
+          <aside aria-labelledby="checkout-review" className="lg:col-span-1">
+            <Card className="sticky top-24 p-6">
+              <h2 id="checkout-review" className="mb-6 scroll-mt-28 text-h4 font-semibold text-ink">Order summary</h2>
 
-                <ul className="mb-6 max-h-64 space-y-3 overflow-y-auto">
-                  {(quote?.lines ?? []).map((line) => (
-                    <li key={line.product_slug} className="flex justify-between gap-3 text-sm">
-                      <span className="min-w-0">
-                        <span className="block truncate font-medium text-gray-900">{line.product_name}</span>
-                        <span className="text-xs text-gray-500">
+              <ul className="mb-6 max-h-72 space-y-3 overflow-y-auto">
+                {(quote?.lines ?? []).map((line) => {
+                  const photo = photos.get(line.product_slug);
+                  return (
+                    <li key={line.product_slug} className="flex items-center gap-3 text-small">
+                      <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-input bg-mist">
+                        {photo ? (
+                          <Image src={photo} alt="" fill sizes="48px" className="object-cover" />
+                        ) : (
+                          <span className="flex h-full w-full items-center justify-center text-label">
+                            <ShoppingBasket className="h-5 w-5" aria-hidden />
+                          </span>
+                        )}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-medium text-ink">{line.product_name}</span>
+                        <span className="text-caption text-body">
                           {line.quantity} × {formatPrice(line.unit_price)}
                         </span>
                       </span>
-                      <span className="font-semibold">{formatPrice(line.line_total)}</span>
+                      <span className="font-semibold text-ink">{formatPrice(line.line_total)}</span>
                     </li>
-                  ))}
-                </ul>
+                  );
+                })}
+              </ul>
 
-                {quote ? (
-                  <>
-                    <dl className="space-y-3 border-b pb-4 text-sm">
-                      <div className="flex justify-between">
-                        <dt className="text-gray-600">Subtotal</dt>
-                        <dd className="font-semibold">{formatPrice(quote.subtotal)}</dd>
-                      </div>
-                      <div className="flex flex-wrap justify-between gap-y-3">
-                        <dt className="text-gray-600">Delivery</dt>
-                        <dd className="font-semibold">
-                          {Number(quote.shipping_total) === 0 ? (
-                            <span className="text-green-700">FREE</span>
-                          ) : (
-                            formatPrice(quote.shipping_total)
-                          )}
-                        </dd>
-                        {/* A <dl> may hold only dt/dd groups, so the hint is a
-                            second description of the delivery line. */}
-                        {Number(quote.amount_to_free_shipping) > 0 && (
-                          <dd className="w-full text-xs text-amber-700">
-                            Add {formatPrice(quote.amount_to_free_shipping)} more for free delivery.
-                          </dd>
+              {quote ? (
+                <>
+                  <dl className="space-y-3 border-b border-border pb-4 text-small">
+                    <div className="flex justify-between">
+                      <dt className="text-body">Subtotal</dt>
+                      <dd className="font-semibold text-ink">{formatPrice(quote.subtotal)}</dd>
+                    </div>
+                    <div className="flex flex-wrap justify-between gap-y-3">
+                      <dt className="text-body">Delivery</dt>
+                      <dd className="font-semibold text-ink">
+                        {Number(quote.shipping_total) === 0 ? (
+                          <span className="text-tone-success">Free</span>
+                        ) : (
+                          formatPrice(quote.shipping_total)
                         )}
-                      </div>
+                      </dd>
+                      {/* A <dl> may hold only dt/dd groups, so the hint is a
+                          second description of the delivery line. */}
+                      {Number(quote.amount_to_free_shipping) > 0 && (
+                        <dd className="w-full text-caption text-tone-warning">
+                          Add {formatPrice(quote.amount_to_free_shipping)} more for free delivery.
+                        </dd>
+                      )}
+                    </div>
+                    {/* No VAT is charged at 0 %, so there is no line for it (D-26). */}
+                    {Number(quote.tax_rate) > 0 && (
                       <div className="flex justify-between">
-                        <dt className="text-gray-600">
+                        <dt className="text-body">
                           VAT ({(Number(quote.tax_rate) * 100).toFixed(1)}%)
                         </dt>
-                        <dd className="font-semibold">{formatPrice(quote.tax_total)}</dd>
+                        <dd className="font-semibold text-ink">{formatPrice(quote.tax_total)}</dd>
                       </div>
-                    </dl>
+                    )}
+                  </dl>
 
-                    <div className="mb-6 flex items-center justify-between pt-4">
-                      <span className="text-lg font-bold text-gray-900">Total</span>
-                      <span className="text-2xl font-bold text-green-700">
-                        {formatPrice(quote.grand_total)}
-                      </span>
-                    </div>
-                  </>
-                ) : (
-                  <p className="mb-6 flex items-center gap-2 text-sm text-gray-500">
-                    <Loader2 className="h-4 w-4 animate-spin" /> Calculating…
-                  </p>
-                )}
-
-                <div className="mb-4">
-                  <AcceptTermsField
-                    checked={acceptTerms}
-                    onChange={(checked) => {
-                      setAcceptTerms(checked);
-                      if (checked) clearFieldError("accept_terms");
-                    }}
-                    error={fieldErrors.accept_terms}
-                  />
-                </div>
-
-                <button type="submit" disabled={submitting || quoting || !quote}
-                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary py-3 font-semibold text-white hover:bg-secondary disabled:opacity-60">
-                  {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-                  {submitting ? "Placing order…" : paymentMethod === "COD" ? "Place order" : "Pay with Paystack"}
-                </button>
-
-                <p className="mt-4 text-center text-xs text-gray-500">
-                  Totals are calculated by Kuyash Integrated Farm and confirmed before payment.
+                  <div className="mb-6 flex items-center justify-between pt-4">
+                    <span className="text-lead font-semibold text-ink">Total</span>
+                    <span className="text-h4 font-bold text-label">
+                      {formatPrice(quote.grand_total)}
+                    </span>
+                  </div>
+                </>
+              ) : (
+                <p className="mb-6 flex items-center gap-2 text-small text-body">
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Calculating…
                 </p>
+              )}
+
+              <div className="mb-4">
+                <AcceptTermsField
+                  checked={acceptTerms}
+                  onChange={(checked) => {
+                    setAcceptTerms(checked);
+                    if (checked) clearFieldError("accept_terms");
+                  }}
+                  error={fieldErrors.accept_terms}
+                />
               </div>
-            </aside>
-          </form>
-        </div>
-      </main>
-    </>
+
+              <Button type="submit" size="lg" className="w-full" loading={submitting} disabled={quoting || !quote}>
+                {submitting ? "Placing order…" : paymentMethod === "COD" ? "Place order" : "Pay with Paystack"}
+              </Button>
+
+              <p className="mt-4 text-center text-caption text-body">
+                Totals are calculated by Kuyash Integrated Farm and confirmed before payment.
+              </p>
+            </Card>
+          </aside>
+        </form>
+      </div>
+    </main>
+  );
+}
+
+/** A form panel: the Card surface, as a `section`. */
+const PANEL = "rounded-card border border-border bg-white p-6";
+
+/** A payment method: a pressed button, outlined in the action colour when chosen. */
+function paymentOptionClasses(selected: boolean): string {
+  return cx(
+    "rounded-card border-2 p-4 text-left transition-colors",
+    selected ? "border-action bg-tone-success-bg" : "border-control bg-white hover:border-action",
   );
 }

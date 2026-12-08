@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Basket button with a live item count.
+ * Cart button with a live item count.
  *
  * The count comes from the zustand store, which caches the *server* cart — so
  * the badge is a fast paint of authoritative data, never a local tally.
@@ -11,7 +11,7 @@
  * worked: tapping "Add" on a product card changes one small number at the
  * opposite corner of the screen, which on a phone is nowhere near where the
  * thumb was looking. A number that silently increments is a number nobody
- * sees, and "did that work?" is the moment people abandon a basket.
+ * sees, and "did that work?" is the moment people abandon a cart.
  *
  * The animation is driven by `key={count}` rather than by an effect watching
  * for changes. React replaces a keyed element when its key changes, which
@@ -50,7 +50,7 @@ export function CartButton({ onClick }: { onClick: () => void }) {
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: DURATION.base, ease: EASE.back }}
-            className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1 text-xs font-bold tabular-nums text-white"
+            className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1 text-caption font-bold tabular-nums text-white"
           >
             {count > 99 ? "99+" : count}
           </motion.span>
@@ -63,7 +63,7 @@ export function CartButton({ onClick }: { onClick: () => void }) {
         who cannot see a badge appear.
       */}
       <span aria-live="polite" className="sr-only">
-        {count > 0 ? `${count} items in your basket` : ""}
+        {count > 0 ? `${count} items in your cart` : ""}
       </span>
     </button>
   );
