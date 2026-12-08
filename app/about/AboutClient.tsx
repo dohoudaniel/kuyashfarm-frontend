@@ -125,7 +125,7 @@ export function AboutClient({ facts, divisions }: { facts: FarmFactPhrases; divi
                     href="/#services"
                     className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full text-sm font-semibold text-dark bg-gold transition-opacity hover:opacity-90"
                   >
-                    Explore Our Work <ArrowRight className="h-4 w-4" />
+                    See what we grow <ArrowRight className="h-4 w-4" />
                   </Link>
                   <Link
                     href="#story"
