@@ -7,6 +7,7 @@ import path from "node:path";
 import { ApiError } from "@/lib/api/client";
 import { BUILT_IN_SERVICE_PAGES } from "@/lib/data/services-builtin";
 import type { StaffShowcase } from "@/lib/api/admin";
+import type { ShowcaseRecord } from "@/lib/api/showcase";
 
 /**
  * Services and projects in the back office (Phase 6, CMS-7).
@@ -458,5 +459,20 @@ describe("the record form's kind-specific fields (SP-7)", () => {
     expect(await within(preview).findByText("Open")).toBeInTheDocument();
     expect(within(preview).getByText("Target: Now selling")).toBeInTheDocument();
     expect(admin.updateShowcase).not.toHaveBeenCalled();
+  });
+});
+
+describe("the preview of a service (SP-3)", () => {
+  it("draws a service record with a new address through the one template", async () => {
+    const { ShowcasePreview } = await import("@/app/admin/showcase/ShowcasePreview");
+    const draft = {
+      ...record({ slug: "honey", title: "Honey", summary: "Honey from our hives. More to come." }),
+      shop_category: null,
+    } as unknown as ShowcaseRecord;
+    render(<ShowcasePreview record={draft} />);
+
+    const preview = screen.getByRole("region", { name: /^preview$/i });
+    expect(await within(preview).findByRole("heading", { level: 1, name: "Honey" })).toBeInTheDocument();
+    expect(screen.queryByText(/has no preview/i)).not.toBeInTheDocument();
   });
 });
