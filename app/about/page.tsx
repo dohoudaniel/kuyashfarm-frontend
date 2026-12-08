@@ -1,17 +1,14 @@
 /**
- * /about. The page itself is a Client Component (`AboutClient`, for its
- * motion); this server wrapper hands it the farm facts and the division count
- * (HN-5), so its figures come from the settings and the division list rather
- * than from literals. Both degrade to "not shown" when the API is unreachable.
+ * /about (AB-7). This server wrapper hands the body the store settings: the
+ * farm facts name the farm's size in the story (HN-5), and the contact
+ * details fill the visit and contact block. Both degrade to "not shown" when
+ * the API is unreachable.
  */
 
-import { fetchShowcaseList } from "@/lib/api/showcase";
 import { storeConfig } from "@/lib/api/store-config";
-import { divisionCount, farmFacts } from "@/lib/facts";
 
 import { AboutClient } from "./AboutClient";
 
 export default async function AboutPage() {
-  const [config, showcase] = await Promise.all([storeConfig(), fetchShowcaseList()]);
-  return <AboutClient facts={farmFacts(config)} divisions={divisionCount(showcase)} />;
+  return <AboutClient config={await storeConfig()} />;
 }
