@@ -21,6 +21,8 @@ const FILES = [
   // Phase 7 step 5 (AB-8): the academy, About and the business pages.
   "app/academy", "components/academy", "app/about", "app/become-distributor", "app/become-wholesaler",
   "components/applications",
+  // Phase 7 step 6 (BO-6): the back office and the driver's screen.
+  "app/admin", "app/driver", "components/admin",
 ];
 
 /** Always capitalised: places, the company, products and brands. */
@@ -30,6 +32,10 @@ const PROPER = new Set([
   "X", "YouTube", "TikTok", "RC", "CAC", "NGN", "I", "Academy",
   // Step 5: the academy's partners and examining body, a place and a sample name in form hints.
   "NABTEB", "IITA", "University", "Ibadan", "Bank", "Agriculture", "Ikeja", "Adaeze", "Okonkwo",
+  // Step 6: the back office. Nigeria's six zones, a courier and a sample name
+  // in form hints, weekdays, an image format, and the About page by name.
+  "North", "South", "East", "West", "Central", "GIG", "Logistics", "Dr", "Chukwuemeka", "Obi",
+  "Mon", "Fri", "Tuesdays", "Fridays", "WebP", "About",
 ]);
 
 function sourceFiles(): { path: string; text: string }[] {
@@ -55,7 +61,8 @@ export function texts(line: string): string[] {
   // A template's \${…} is code, not text a visitor reads.
   const quoted = [...line.matchAll(/"([^"\n]*)"|`([^`\n]*)`/g)].map((m) => (m[1] ?? m[2] ?? "").replace(/\$\{[^}]*\}+/g, " "));
   const jsx = [...line.matchAll(/>([^<>{}]+)</g)].map((m) => m[1]!);
-  const bare = /^\s*[A-Z][^=(){};<>"'`]*$/.test(line) ? [line] : [];
+  // A line of a multi-line import (`Image as ImageIcon,`) is code too.
+  const bare = /^\s*[A-Z][^=(){};<>"'`]*$/.test(line) && !/^\s*\w+ as \w+,?\s*$/.test(line) ? [line] : [];
   return [...quoted, ...jsx, ...bare];
 }
 
@@ -69,7 +76,7 @@ export function titleCased(text: string): boolean {
   });
 }
 
-describe("sentence case on home, header, footer and 404", () => {
+describe("sentence case on the site and in the back office", () => {
   it("has no Title Case text", () => {
     const found: string[] = [];
     for (const { path, text } of sourceFiles()) {
@@ -95,5 +102,8 @@ describe("sentence case on home, header, footer and 404", () => {
   it("reads the text of a template, not the code inside it", () => {
     expect(texts("  `Payment of ${formatPrice(Number(cls.price))} is made on arrival.`").some(titleCased)).toBe(false);
     expect(texts("  `Get In Touch with ${name}`").some(titleCased)).toBe(true);
+    // A line of a multi-line import is code, not text (BO-6).
+    expect(texts("  Image as ImageIcon,")).toEqual([]);
+    expect(texts("  Get In Touch")).toEqual(["  Get In Touch"]);
   });
 });

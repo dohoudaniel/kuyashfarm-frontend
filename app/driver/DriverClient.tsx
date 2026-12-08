@@ -15,7 +15,8 @@
  *    cannot look an order up;
  *  * the phone number is a `tel:` link, since "call ahead" is the single most
  *    common action after "arrived";
- *  * both buttons ask one question each and nothing more.
+ *  * both buttons ask one question each and nothing more, in a form that
+ *    opens under them (BO-3; it was a browser prompt) with large targets.
  *
  * `received_by` is required by the server, and this screen does not try to be
  * clever about it. "Delivered" with nobody's name against it is the answer
@@ -29,6 +30,14 @@ import { CheckCircle2, Loader2, MapPin, Phone, Truck, XCircle } from "lucide-rea
 import { ApiError } from "@/lib/api/client";
 import { markDelivered, markFailed, myRuns, type DeliveryRun } from "@/lib/api/admin";
 import { useAuth } from "@/lib/context/AuthContext";
+import { StatusPill } from "@/components/admin/DataScreen";
+import { Button } from "@/components/ui/Button";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Field, Input } from "@/components/ui/Field";
+import { InlineForm } from "@/components/admin/InlineForm";
+
+/** The stop whose question is open, and which question. */
+type Asking = { stopId: string; kind: "deliver" | "fail" } | null;
 
 export default function DriverClient() {
   const { isLoading: authLoading, isAuthenticated } = useAuth();
@@ -38,6 +47,9 @@ export default function DriverClient() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [busyStop, setBusyStop] = useState("");
+  const [asking, setAsking] = useState<Asking>(null);
+  const [answer, setAnswer] = useState("");
+  const [answerError, setAnswerError] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -60,14 +72,30 @@ export default function DriverClient() {
     void load();
   }, [authLoading, isAuthenticated, load]);
 
+  function ask(stopId: string, kind: "deliver" | "fail") {
+    setAsking({ stopId, kind });
+    setAnswer("");
+    setAnswerError("");
+  }
+
+  function closeQuestion() {
+    setAsking(null);
+    setAnswer("");
+    setAnswerError("");
+  }
+
   async function deliver(stopId: string, orderNumber: string) {
-    const receivedBy = prompt(`Who took ${orderNumber}?`);
-    if (!receivedBy?.trim()) return;
+    const receivedBy = answer.trim();
+    if (!receivedBy) {
+      setAnswerError("Enter the name of whoever took it.");
+      return;
+    }
+    closeQuestion();
 
     setBusyStop(stopId);
     setError("");
     try {
-      await markDelivered(stopId, receivedBy.trim());
+      await markDelivered(stopId, receivedBy);
       setMessage(`${orderNumber} delivered.`);
       void load();
     } catch (caught) {
@@ -78,13 +106,17 @@ export default function DriverClient() {
   }
 
   async function fail(stopId: string, orderNumber: string) {
-    const reason = prompt(`Why could ${orderNumber} not be delivered?`);
-    if (!reason?.trim()) return;
+    const reason = answer.trim();
+    if (!reason) {
+      setAnswerError("Say what happened, so the office can rebook it.");
+      return;
+    }
+    closeQuestion();
 
     setBusyStop(stopId);
     setError("");
     try {
-      await markFailed(stopId, reason.trim());
+      await markFailed(stopId, reason);
       // Said plainly, because a driver reasonably assumes "failed" means the
       // order is finished with. It is not — it goes back on a van.
       setMessage(`${orderNumber} recorded as not delivered. The office will rebook it.`);
@@ -98,8 +130,9 @@ export default function DriverClient() {
 
   if (authLoading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-gray-50">
-        <Loader2 className="h-6 w-6 animate-spin text-gray-500" />
+      <main className="flex min-h-screen items-center justify-center bg-canvas">
+        <Loader2 aria-hidden className="h-6 w-6 animate-spin text-body" />
+        <span className="sr-only">Loading</span>
       </main>
     );
   }
@@ -125,31 +158,32 @@ export default function DriverClient() {
   );
 
   return (
-    <main className="min-h-screen bg-gray-50 pb-16">
-      <header className="sticky top-0 z-10 bg-primary-dark px-4 py-3 text-white">
-        <h1 className="flex items-center gap-2 font-serif text-lg font-bold">
-          <Truck className="h-5 w-5" /> My round
+    <main className="min-h-screen bg-canvas pb-16">
+      <header className="sticky top-0 z-10 bg-ink px-4 py-3 text-white">
+        <h1 className="flex items-center gap-2 text-lead font-semibold">
+          <Truck aria-hidden className="h-5 w-5" /> My round
         </h1>
       </header>
 
       <div className="mx-auto max-w-xl space-y-4 p-4">
         {error && (
-          <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">
+          <p role="alert" className="rounded-input bg-tone-danger-bg px-4 py-3 text-base text-tone-danger">
             {error}
           </p>
         )}
         {message && (
-          <p className="rounded-lg bg-green-50 px-4 py-3 text-sm text-green-800">{message}</p>
+          <p role="status" className="rounded-input bg-tone-success-bg px-4 py-3 text-base text-tone-success">
+            {message}
+          </p>
         )}
 
         {loading ? (
-          <p className="py-16 text-center">
-            <Loader2 className="mx-auto h-6 w-6 animate-spin text-gray-500" />
+          <p role="status" className="py-16 text-center">
+            <Loader2 aria-hidden className="mx-auto h-6 w-6 animate-spin text-body" />
+            <span className="sr-only">Loading</span>
           </p>
         ) : active.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-gray-300 bg-white py-16 text-center text-sm text-gray-500">
-            Nothing to deliver right now.
-          </p>
+          <EmptyState title="Nothing to deliver right now." />
         ) : (
           active.map((run) => {
             const stops = [...run.stops].sort((a, b) => a.sequence - b.sequence);
@@ -157,56 +191,58 @@ export default function DriverClient() {
 
             return (
               <section key={run.id} className="space-y-3">
-                <div className="flex items-baseline justify-between">
-                  <h2 className="font-semibold text-gray-900">
+                <div className="flex items-baseline justify-between gap-3">
+                  <h2 className="text-lead font-semibold text-ink">
                     {new Date(run.scheduled_for).toLocaleDateString("en-NG", {
                       weekday: "long",
                       day: "numeric",
                       month: "long",
                     })}
                   </h2>
-                  <p className="text-sm text-gray-600">
+                  <p className="text-small text-body">
                     {remaining.length} of {stops.length} left
                   </p>
                 </div>
 
                 {run.status === "PLANNED" && (
-                  <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800">
+                  <p className="rounded-input bg-tone-warning-bg px-4 py-3 text-base text-tone-warning">
                     This run has not been started at the farm yet.
                   </p>
                 )}
 
                 {run.status === "COMPLETED" && (
-                  <p className="rounded-lg bg-green-50 px-4 py-3 text-sm text-green-800">
+                  <p className="rounded-input bg-tone-success-bg px-4 py-3 text-base text-tone-success">
                     Round finished. Nothing left to deliver.
                   </p>
                 )}
 
                 {stops.map((stop, index) => {
                   const done = stop.status !== "PENDING";
+                  const question = asking?.stopId === stop.id ? asking.kind : null;
+                  const prompt =
+                    question === "deliver"
+                      ? `Who took ${stop.order_number}?`
+                      : `Why could ${stop.order_number} not be delivered?`;
 
                   return (
                     <article
                       key={stop.id}
-                      className={`rounded-2xl bg-white p-4 shadow-sm ${done ? "opacity-60" : ""}`}
+                      // Done is said by the status pill and a canvas surface, not
+                      // by fading: opacity-60 failed contrast (BO-8).
+                      className={`rounded-card p-4 shadow-card ${done ? "bg-canvas" : "bg-white"}`}
                     >
                       <div className="mb-2 flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="text-xs text-gray-500">
-                            Stop {index + 1} · {stop.order_number}
+                          <p className="text-small text-body">
+                            Stop {index + 1} · <span className="font-code">{stop.order_number}</span>
                           </p>
-                          <p className="font-semibold text-gray-900">{stop.recipient_name}</p>
+                          <p className="text-lead font-semibold text-ink">{stop.recipient_name}</p>
                         </div>
-                        {stop.status === "DELIVERED" && (
-                          <CheckCircle2 className="h-5 w-5 shrink-0 text-green-600" />
-                        )}
-                        {stop.status === "FAILED" && (
-                          <XCircle className="h-5 w-5 shrink-0 text-red-500" />
-                        )}
+                        {done && <StatusPill status={stop.status} />}
                       </div>
 
-                      <p className="mb-1 flex items-start gap-2 text-sm text-gray-700">
-                        <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-gray-500" />
+                      <p className="mb-1 flex items-start gap-2 text-base text-ink">
+                        <MapPin aria-hidden className="mt-1 h-4 w-4 shrink-0 text-body" />
                         {stop.address}
                       </p>
 
@@ -216,45 +252,72 @@ export default function DriverClient() {
                       {stop.phone && (
                         <a
                           href={`tel:${stop.phone}`}
-                          className="mb-3 inline-flex items-center gap-2 text-sm font-medium text-primary"
+                          className="mb-3 inline-flex min-h-12 items-center gap-2 text-base font-semibold text-action hover:underline"
                         >
-                          <Phone className="h-4 w-4" /> {stop.phone}
+                          <Phone aria-hidden className="h-5 w-5" /> {stop.phone}
                         </a>
                       )}
 
                       {stop.status === "DELIVERED" && (
-                        <p className="text-sm text-green-700">Received by {stop.received_by}</p>
+                        <p className="flex items-center gap-2 text-base text-tone-success">
+                          <CheckCircle2 aria-hidden className="h-5 w-5 shrink-0" />
+                          Received by {stop.received_by}
+                        </p>
                       )}
                       {stop.status === "FAILED" && (
-                        <p className="text-sm text-red-600">
+                        <p className="flex items-start gap-2 text-base text-tone-danger">
+                          <XCircle aria-hidden className="mt-0.5 h-5 w-5 shrink-0" />
                           Not delivered: {stop.failure_reason}. The office will rebook it.
                         </p>
                       )}
 
                       {!done && run.status === "OUT" && (
                         <div className="mt-3 flex gap-2">
-                          <button
-                            type="button"
-                            disabled={busyStop === stop.id}
-                            onClick={() => void deliver(stop.id, stop.order_number)}
-                            className="flex flex-1 items-center justify-center gap-2 rounded-full bg-primary py-3 font-semibold text-white disabled:opacity-60"
+                          <Button
+                            size="lg"
+                            className="flex-1"
+                            loading={busyStop === stop.id}
+                            aria-expanded={question === "deliver"}
+                            onClick={() => ask(stop.id, "deliver")}
                           >
-                            {busyStop === stop.id ? (
-                              <Loader2 className="h-4 w-4 animate-spin" />
-                            ) : (
-                              <CheckCircle2 className="h-4 w-4" />
-                            )}
+                            {busyStop !== stop.id && <CheckCircle2 aria-hidden className="h-5 w-5" />}
                             Delivered
-                          </button>
-                          <button
-                            type="button"
+                          </Button>
+                          <Button
+                            variant="secondary"
+                            size="lg"
                             disabled={busyStop === stop.id}
-                            onClick={() => void fail(stop.id, stop.order_number)}
-                            className="rounded-full border border-gray-300 px-4 py-3 text-sm font-semibold text-gray-700 disabled:opacity-60"
+                            aria-expanded={question === "fail"}
+                            onClick={() => ask(stop.id, "fail")}
                           >
                             Couldn&apos;t deliver
-                          </button>
+                          </Button>
                         </div>
+                      )}
+
+                      {question && (
+                        <InlineForm
+                          label={prompt}
+                          submitLabel={question === "deliver" ? "Mark as delivered" : "Mark as failed"}
+                          destructive={question === "fail"}
+                          large
+                          onSubmit={() =>
+                            void (question === "deliver"
+                              ? deliver(stop.id, stop.order_number)
+                              : fail(stop.id, stop.order_number))
+                          }
+                          onCancel={closeQuestion}
+                          className="mt-3 bg-canvas p-3 shadow-none"
+                        >
+                          <Field label={prompt} error={answerError || undefined} required>
+                            <Input
+                              value={answer}
+                              onChange={(event) => setAnswer(event.target.value)}
+                              autoComplete="off"
+                              className="min-h-12"
+                            />
+                          </Field>
+                        </InlineForm>
                       )}
                     </article>
                   );

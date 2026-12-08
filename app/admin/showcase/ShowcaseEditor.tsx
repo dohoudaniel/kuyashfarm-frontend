@@ -12,10 +12,11 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { ArrowDown, ArrowUp, Eye, EyeOff, Loader2, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Eye, EyeOff, Plus, Trash2 } from "lucide-react";
 
 import { listStaffCategories, type ShowcaseInput, type StaffShowcase } from "@/lib/api/admin";
 import type { ProjectStatus } from "@/lib/api/showcase";
+import { Button } from "@/components/ui/Button";
 import { Field, Input, Select } from "@/components/ui/Field";
 import { FormField } from "@/components/ui/FormField";
 import { FormTextarea } from "@/components/ui/FormTextarea";
@@ -24,6 +25,13 @@ import { SHOWCASE_PAGES, blocksFor, previewRecord, type BlockName } from "./cata
 import { ShowcasePreview } from "./ShowcasePreview";
 
 type Row = Record<string, string | undefined>;
+
+const FILE_INPUT =
+  "block min-h-11 text-small text-body file:mr-3 file:min-h-11 file:rounded-input file:border file:border-control file:bg-white file:px-4 file:text-small file:font-medium file:text-ink";
+const ICON_BUTTON =
+  "inline-flex min-h-11 min-w-11 items-center justify-center rounded-input text-body hover:bg-canvas hover:text-ink disabled:opacity-30";
+const LABEL = "mb-2 block text-small font-medium text-ink";
+const CHECKBOX_LABEL = "flex min-h-11 items-center gap-2 text-small text-ink";
 
 interface FieldSpec {
   key: string;
@@ -244,10 +252,10 @@ export function ShowcaseEditor({
       <form
         aria-label={`Edit ${record.title}`}
         onSubmit={submit}
-        className="space-y-5 rounded-xl border border-gray-200 bg-gray-50 p-4"
+        className="space-y-5 rounded-input border border-border bg-canvas p-4"
       >
         <fieldset className="space-y-4">
-          <legend className="mb-2 text-sm font-semibold text-gray-900">Top of the page</legend>
+          <legend className="mb-2 text-base font-semibold text-ink">Top of the page</legend>
           <FormField
             label="Title"
             name={`${prefix}-title`}
@@ -266,13 +274,13 @@ export function ShowcaseEditor({
           <div>
             <label
               htmlFor={`${prefix}-hero`}
-              className="mb-2 block text-sm font-medium text-gray-700"
+              className={LABEL}
             >
               Main photograph {record.hero_image ? "(replaces the current one)" : ""}
             </label>
             <div className="flex flex-wrap items-center gap-3">
               {record.hero_image && !removeHero && (
-                <span className="relative h-14 w-20 overflow-hidden rounded-lg bg-gray-100">
+                <span className="relative h-14 w-20 overflow-hidden rounded-input bg-white">
                   <Image src={record.hero_image} alt="" fill sizes="80px" className="object-cover" />
                 </span>
               )}
@@ -281,12 +289,13 @@ export function ShowcaseEditor({
                 type="file"
                 accept={PHOTO_ACCEPT}
                 onChange={(e) => setHero(e.target.files?.[0])}
-                className="block text-sm text-gray-700 file:mr-3 file:rounded-full file:border-0 file:bg-white file:px-4 file:py-2 file:text-sm file:font-medium file:text-gray-800 file:shadow-sm"
+                className={FILE_INPUT}
               />
               {record.hero_image && (
-                <label className="flex items-center gap-2 text-sm text-gray-700">
+                <label className={CHECKBOX_LABEL}>
                   <input
                     type="checkbox"
+                    className="h-4 w-4 accent-action"
                     checked={removeHero}
                     onChange={(e) => setRemoveHero(e.target.checked)}
                   />
@@ -294,7 +303,7 @@ export function ShowcaseEditor({
                 </label>
               )}
             </div>
-            <p className="mt-1 text-xs text-gray-500">JPEG, PNG, WebP or AVIF, up to 10 MB.</p>
+            <p className="mt-1 text-caption text-body">JPEG, PNG, WebP or AVIF, up to 10 MB.</p>
           </div>
           <div className="flex flex-wrap items-end gap-4">
             <div>
@@ -305,12 +314,12 @@ export function ShowcaseEditor({
                 value={position}
                 onChange={(e) => setPosition(e.target.value)}
               />
-              <p className="mt-1 text-xs text-gray-500">
+              <p className="mt-1 text-caption text-body">
                 Built-in order: {builtInOrder(record.kind)}.
               </p>
             </div>
-            <label className="flex min-h-11 items-center gap-2 text-sm text-gray-700">
-              <input type="checkbox" checked={inNav} onChange={(e) => setInNav(e.target.checked)} />
+            <label className={CHECKBOX_LABEL}>
+              <input type="checkbox" className="h-4 w-4 accent-action" checked={inNav} onChange={(e) => setInNav(e.target.checked)} />
               In the header menu
             </label>
           </div>
@@ -332,7 +341,7 @@ export function ShowcaseEditor({
               <Field
                 label="Status"
                 id={`${prefix}-status`}
-                hint="Not set uses the page's built-in stage. Product links show only when Open."
+                hint="Not set uses the page's built-in stage. Product links show only when the status is open."
               >
                 <Select
                   value={status}
@@ -343,7 +352,7 @@ export function ShowcaseEditor({
               <Field
                 label="Target"
                 id={`${prefix}-target`}
-                hint="Optional, in words, such as Late 2027."
+                hint="Optional, in words, such as late 2027."
                 counter={`${target.length}/${TARGET_MAX}`}
               >
                 <Input value={target} maxLength={TARGET_MAX} onChange={(e) => setTarget(e.target.value)} />
@@ -363,7 +372,7 @@ export function ShowcaseEditor({
           />
         ))}
         {shown.length < 4 && (
-          <p className="text-xs text-gray-500">
+          <p className="text-small text-body">
             This page has no{" "}
             {(["stats", "steps", "items", "faqs"] as BlockName[])
               .filter((name) => !shown.includes(name))
@@ -374,20 +383,16 @@ export function ShowcaseEditor({
         )}
 
         <div className="flex flex-wrap gap-3">
-          <button
-            type="submit"
-            disabled={busy}
-            className="flex items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-secondary disabled:opacity-50"
-          >
-            {busy && <Loader2 className="h-4 w-4 animate-spin" />} Save
-          </button>
+          <Button type="submit" size="sm" loading={busy}>
+            Save
+          </Button>
           <button
             type="button"
             aria-pressed={previewing}
             onClick={() => setPreviewing((on) => !on)}
-            className="flex items-center gap-1.5 rounded-full border border-gray-300 bg-white px-5 py-2.5 text-sm font-semibold text-gray-800 hover:bg-gray-100"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-pill border-2 border-action bg-white px-5 text-small font-semibold text-label hover:bg-action hover:text-white"
           >
-            {previewing ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            {previewing ? <EyeOff aria-hidden className="h-4 w-4" /> : <Eye aria-hidden className="h-4 w-4" />}
             {previewing ? "Hide preview" : "Preview"}
           </button>
         </div>
@@ -406,7 +411,7 @@ export function ShowcaseEditor({
 
       {previewing && (
         <div className="space-y-2">
-          <p className="text-xs text-gray-500">
+          <p className="text-small text-body">
             The public page with these changes, before saving. A new main photograph shows after
             you save it.
           </p>
@@ -444,9 +449,9 @@ function BlockList({
   const blank = Object.fromEntries(spec.fields.map((field) => [field.key, ""]));
 
   return (
-    <fieldset className="space-y-3 border-t border-gray-200 pt-4">
-      <legend className="text-sm font-semibold text-gray-900">{spec.legend}</legend>
-      <p className="text-xs text-gray-500">
+    <fieldset className="space-y-3 border-t border-border pt-4">
+      <legend className="text-base font-semibold text-ink">{spec.legend}</legend>
+      <p className="text-small text-body">
         {spec.hint} Left empty, the page keeps its built-in {spec.legend.toLowerCase()}.
       </p>
       <ol className="space-y-3">
@@ -454,7 +459,7 @@ function BlockList({
           const n = index + 1;
           const id = `${prefix}-${name}-${index}`;
           return (
-            <li key={index} className="rounded-lg border border-gray-200 bg-white p-3">
+            <li key={index} className="rounded-input border border-border bg-white p-3">
               <div className="grid gap-3 sm:grid-cols-2">
                 {spec.fields.map((field) =>
                   field.long ? (
@@ -469,36 +474,20 @@ function BlockList({
                       className="sm:col-span-2"
                     />
                   ) : (
-                    <div key={field.key}>
-                      <label
-                        htmlFor={`${id}-${field.key}`}
-                        className="mb-2 block text-sm font-medium text-gray-700"
-                      >
-                        {field.label} {n}
-                      </label>
-                      <input
-                        id={`${id}-${field.key}`}
+                    <Field key={field.key} label={`${field.label} ${n}`} id={`${id}-${field.key}`}>
+                      <Input
                         value={row[field.key] ?? ""}
                         maxLength={field.max}
                         onChange={(e) => edit(index, field.key, e.target.value)}
-                        className="w-full rounded-lg border border-control px-3 py-2 text-sm"
                       />
-                    </div>
+                    </Field>
                   ),
                 )}
                 {images && (
-                  <div>
-                    <label
-                      htmlFor={`${id}-image`}
-                      className="mb-2 block text-sm font-medium text-gray-700"
-                    >
-                      Photograph {n}
-                    </label>
-                    <select
-                      id={`${id}-image`}
+                  <Field label={`Photograph ${n}`} id={`${id}-image`}>
+                    <Select
                       value={row.image_id ?? ""}
                       onChange={(e) => edit(index, "image_id", e.target.value)}
-                      className="w-full rounded-lg border border-control px-3 py-2 text-sm"
                     >
                       <option value="">Built-in photograph</option>
                       {images.map((image, i) => (
@@ -506,8 +495,8 @@ function BlockList({
                           Uploaded photograph {i + 1}
                         </option>
                       ))}
-                    </select>
-                  </div>
+                    </Select>
+                  </Field>
                 )}
               </div>
               <div className="mt-2 flex gap-1">
@@ -516,40 +505,40 @@ function BlockList({
                   aria-label={`Move ${spec.noun} ${n} up`}
                   disabled={index === 0}
                   onClick={() => move(index, -1)}
-                  className="rounded-lg p-1.5 text-gray-500 hover:bg-gray-100 disabled:opacity-30"
+                  className={ICON_BUTTON}
                 >
-                  <ArrowUp className="h-4 w-4" />
+                  <ArrowUp aria-hidden className="h-4 w-4" />
                 </button>
                 <button
                   type="button"
                   aria-label={`Move ${spec.noun} ${n} down`}
                   disabled={index === rows.length - 1}
                   onClick={() => move(index, 1)}
-                  className="rounded-lg p-1.5 text-gray-500 hover:bg-gray-100 disabled:opacity-30"
+                  className={ICON_BUTTON}
                 >
-                  <ArrowDown className="h-4 w-4" />
+                  <ArrowDown aria-hidden className="h-4 w-4" />
                 </button>
                 <button
                   type="button"
                   aria-label={`Remove ${spec.noun} ${n}`}
                   onClick={() => onChange(rows.filter((_, i) => i !== index))}
-                  className="rounded-lg p-1.5 text-gray-500 hover:bg-gray-100 hover:text-red-600"
+                  className={`${ICON_BUTTON} hover:text-tone-danger`}
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash2 aria-hidden className="h-4 w-4" />
                 </button>
               </div>
             </li>
           );
         })}
       </ol>
-      <button
-        type="button"
+      <Button
+        variant="secondary"
+        size="sm"
         disabled={rows.length >= spec.limit}
         onClick={() => onChange([...rows, { ...blank }])}
-        className="flex items-center gap-1.5 rounded-full border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-100 disabled:opacity-50"
       >
-        <Plus className="h-4 w-4" /> Add {spec.noun}
-      </button>
+        <Plus aria-hidden className="h-4 w-4" /> Add {spec.noun}
+      </Button>
     </fieldset>
   );
 }
@@ -572,18 +561,18 @@ function ItemPhotographs({
   return (
     <section
       aria-label="Product photographs"
-      className="space-y-3 rounded-xl border border-gray-200 bg-white p-4"
+      className="space-y-3 rounded-input border border-border bg-white p-4"
     >
-      <h3 className="text-sm font-semibold text-gray-900">Product photographs</h3>
-      <p className="text-xs text-gray-500">
+      <h3 className="text-base font-semibold text-ink">Product photographs</h3>
+      <p className="text-small text-body">
         Upload here, then choose one for each product above. A photograph a product uses cannot
         be deleted. Uploading saves the photograph at once, not your other changes.
       </p>
       {record.images.length > 0 && (
         <ul className="flex flex-wrap gap-3">
           {record.images.map((image, i) => (
-            <li key={image.id} className="flex flex-col items-center gap-1 text-xs text-gray-600">
-              <span className="relative h-16 w-16 overflow-hidden rounded-lg bg-gray-100">
+            <li key={image.id} className="flex flex-col items-center gap-1 text-caption text-body">
+              <span className="relative h-16 w-16 overflow-hidden rounded-input bg-canvas">
                 {image.image && (
                   <Image src={image.image} alt="" fill sizes="64px" className="object-cover" />
                 )}
@@ -594,16 +583,16 @@ function ItemPhotographs({
                 disabled={busy}
                 aria-label={`Delete uploaded photograph ${i + 1}`}
                 onClick={() => void onDeleteImage(image.id)}
-                className="text-gray-500 hover:text-red-600 disabled:opacity-50"
+                className={`${ICON_BUTTON} hover:text-tone-danger`}
               >
-                <Trash2 className="h-3.5 w-3.5" />
+                <Trash2 aria-hidden className="h-4 w-4" />
               </button>
             </li>
           ))}
         </ul>
       )}
       <div>
-        <label htmlFor={`${prefix}-upload`} className="mb-2 block text-sm font-medium text-gray-700">
+        <label htmlFor={`${prefix}-upload`} className={LABEL}>
           Add a photograph
         </label>
         <input
@@ -619,7 +608,7 @@ function ItemPhotographs({
             if (problem) return onInvalid(problem);
             void onUpload(file);
           }}
-          className="block text-sm text-gray-700 file:mr-3 file:rounded-full file:border-0 file:bg-gray-100 file:px-4 file:py-2 file:text-sm file:font-medium file:text-gray-800"
+          className={FILE_INPUT}
         />
       </div>
     </section>

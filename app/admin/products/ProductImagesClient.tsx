@@ -36,6 +36,11 @@ import {
   type StaffCategory,
   type StaffProduct,
 } from "@/lib/api/admin";
+import { DataScreen } from "@/components/admin/DataScreen";
+import { Button, buttonClasses } from "@/components/ui/Button";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { Field, Input } from "@/components/ui/Field";
 import { ProductForm } from "./ProductForm";
 import { BulkTiers } from "./BulkTiers";
 import { cn } from "@/lib/utils";
@@ -57,6 +62,8 @@ export default function ProductImagesClient() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  // What the delete dialog is asking about: one photograph, or the product.
+  const [deleting, setDeleting] = useState<{ image: ProductImage } | "product" | null>(null);
 
   const fileInput = useRef<HTMLInputElement>(null);
   // A new product needs a price, and prices are an administrator's (AZ-1).
@@ -154,7 +161,6 @@ export default function ProductImagesClient() {
 
   async function onDelete(image: ProductImage) {
     if (!selected) return;
-    if (!confirm("Delete this photograph?")) return;
 
     setBusy(true);
     try {
@@ -169,75 +175,70 @@ export default function ProductImagesClient() {
     }
   }
 
+  async function onDeleteProduct(product: StaffProduct) {
+    try {
+      await deleteProduct(product.slug);
+      setSelected(null);
+      setMessage("Product deleted.");
+      void loadProducts();
+    } catch (caught) {
+      // The server refuses once it has been ordered, and names
+      // the alternative. Show that rather than a generic error.
+      setError(caught instanceof ApiError ? caught.message : "Could not delete that.");
+    }
+  }
+
   return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Products</h1>
-          <p className="mt-1 text-sm text-gray-600">
-            Add and edit what you sell. The first photograph you upload becomes the product card
-            image.
-          </p>
-        </div>
-        {canCreate && (
-          <button
-            type="button"
+    <DataScreen
+      title="Products"
+      description="Add and edit what you sell. The first photograph you upload becomes the product card image."
+      loading={false}
+      error={error}
+      message={message}
+      toolbar={
+        canCreate && (
+          <Button
+            size="sm"
             onClick={() => {
               setEditing("new");
               setSelected(null);
             }}
-            className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-secondary"
           >
             New product
-          </button>
-        )}
-      </header>
-
-      {error && (
-        <div
-          role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
-        >
-          {error}
-        </div>
-      )}
-      {message && (
-        <div className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
-          {message}
-        </div>
-      )}
-
+          </Button>
+        )
+      }
+    >
       <div className="grid gap-6 lg:grid-cols-[20rem_1fr]">
-        <section className="rounded-2xl bg-white p-4 shadow-sm">
-          <label htmlFor="product-search" className="mb-2 block text-sm font-medium text-gray-700">
-            Find a product
-          </label>
-          <input
-            id="product-search"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search: Tomatoes or DRY-013"
-            className="mb-3 w-full rounded-lg border border-control px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-green-500"
-          />
+        <section className="rounded-card bg-white p-4 shadow-card">
+          <Field label="Find a product" id="product-search" className="mb-3">
+            <Input
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search: Tomatoes or DRY-013"
+            />
+          </Field>
 
           {loading ? (
-            <p className="py-6 text-center text-sm text-gray-500">
-              <Loader2 className="mx-auto h-5 w-5 animate-spin" />
+            <p role="status" className="py-6 text-center text-small text-body">
+              <Loader2 aria-hidden className="mx-auto h-5 w-5 animate-spin" />
+              <span className="sr-only">Loading</span>
             </p>
           ) : products.length === 0 ? (
-            <p className="py-6 text-center text-sm text-gray-500">No products match that.</p>
+            <p className="py-6 text-center text-small text-body">No products match that.</p>
           ) : (
             <ul className="max-h-[28rem] space-y-1 overflow-y-auto">
               {products.map((product) => (
                 <li key={product.id}>
                   <button
                     type="button"
+                    aria-current={selected?.id === product.id || undefined}
                     onClick={() => void openProduct(product)}
                     className={cn(
-                      "flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm",
+                      "flex min-h-11 w-full items-center justify-between gap-2 rounded-input px-3 py-2 text-left text-small",
                       selected?.id === product.id
-                        ? "bg-primary-dark text-white"
-                        : "hover:bg-gray-100",
+                        ? "bg-action font-medium text-white"
+                        : "text-ink hover:bg-canvas",
                     )}
                   >
                     <span className="truncate">{product.name}</span>
@@ -246,10 +247,10 @@ export default function ProductImagesClient() {
                     {!product.has_image && (
                       <span
                         className={cn(
-                          "shrink-0 rounded-full px-2 py-0.5 text-caption",
+                          "shrink-0 rounded-pill px-2 py-0.5 text-caption",
                           selected?.id === product.id
                             ? "bg-white/20"
-                            : "bg-amber-100 text-amber-800",
+                            : "bg-tone-warning-bg text-tone-warning",
                         )}
                       >
                         no photo
@@ -262,7 +263,7 @@ export default function ProductImagesClient() {
           )}
         </section>
 
-        <section className="rounded-2xl bg-white p-6 shadow-sm">
+        <section className="rounded-card bg-white p-5 shadow-card">
           {editing ? (
             <ProductForm
               /* Remounts when the target changes, so nothing carries over
@@ -286,86 +287,72 @@ export default function ProductImagesClient() {
               }}
             />
           ) : !selected ? (
-            <p className="py-16 text-center text-sm text-gray-500">
+            <p className="py-16 text-center text-small text-body">
               Choose a product to edit it, or add a new one.
             </p>
           ) : (
             <>
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-lg font-bold text-gray-900">{selected.name}</h2>
-                  <p className="text-xs text-gray-500">SKU {selected.sku}</p>
+                  <h2 className="text-lead font-semibold text-ink">{selected.name}</h2>
+                  <p className="text-caption text-body">
+                    SKU <span className="font-code">{selected.sku}</span>
+                  </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setEditing(selected)}
-                  className="rounded-full border border-gray-300 px-4 py-2 text-sm font-medium hover:bg-gray-50"
-                >
-                  Edit details
-                </button>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    if (!confirm(`Delete ${selected.name}?`)) return;
-                    try {
-                      await deleteProduct(selected.slug);
-                      setSelected(null);
-                      setMessage("Product deleted.");
-                      void loadProducts();
-                    } catch (caught) {
-                      // The server refuses once it has been ordered, and names
-                      // the alternative. Show that rather than a generic error.
-                      setError(
-                        caught instanceof ApiError ? caught.message : "Could not delete that.",
-                      );
-                    }
-                  }}
-                  className="rounded-full border border-red-300 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50"
-                >
-                  Delete
-                </button>
-                <label
-                  className={cn(
-                    "flex cursor-pointer items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-secondary",
-                    busy && "cursor-not-allowed opacity-60",
-                  )}
-                >
-                  {busy ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <Upload className="h-4 w-4" />
-                  )}
-                  {busy ? "Uploading…" : "Upload photographs"}
-                  <input
-                    ref={fileInput}
-                    type="file"
-                    accept={ACCEPTED}
-                    multiple
-                    disabled={busy}
-                    onChange={(event) => void onFiles(event.target.files)}
-                    className="sr-only"
-                  />
-                </label>
+                  <Button variant="secondary" size="sm" onClick={() => setEditing(selected)}>
+                    Edit details
+                  </Button>
+                  <Button
+                    variant="quiet"
+                    size="sm"
+                    onClick={() => setDeleting("product")}
+                    className="text-tone-danger"
+                  >
+                    Delete
+                  </Button>
+                  <label
+                    className={buttonClasses({
+                      size: "sm",
+                      className: cn("cursor-pointer focus-within:ring-2 focus-within:ring-action focus-within:ring-offset-2", busy && "cursor-not-allowed opacity-60"),
+                    })}
+                  >
+                    {busy ? (
+                      <Loader2 aria-hidden className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Upload aria-hidden className="h-4 w-4" />
+                    )}
+                    {busy ? "Uploading…" : "Upload photographs"}
+                    <input
+                      ref={fileInput}
+                      type="file"
+                      accept={ACCEPTED}
+                      multiple
+                      disabled={busy}
+                      onChange={(event) => void onFiles(event.target.files)}
+                      className="sr-only"
+                    />
+                  </label>
                 </div>
               </div>
 
               {images.length === 0 ? (
-                <p className="rounded-lg border border-dashed border-gray-300 py-16 text-center text-sm text-gray-500">
-                  No photographs yet. The first one you upload becomes the product card image.
-                </p>
+                <EmptyState
+                  title="No photographs yet."
+                  description="The first one you upload becomes the product card image."
+                />
               ) : (
                 <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
                   {images.map((image) => (
                     <li
                       key={image.id}
                       className={cn(
-                        "overflow-hidden rounded-xl border",
-                        image.is_primary ? "border-green-500 ring-1 ring-green-500" : "border-gray-200",
+                        "overflow-hidden rounded-card border",
+                        image.is_primary ? "border-action ring-1 ring-action" : "border-border",
                       )}
                     >
-                      <div className="relative aspect-square bg-gray-100">
+                      <div className="relative aspect-square bg-canvas">
                         <Image
                           src={image.image}
                           alt={image.alt_text || selected.name}
@@ -374,29 +361,29 @@ export default function ProductImagesClient() {
                           className="object-cover"
                         />
                       </div>
-                      <div className="flex items-center justify-between gap-1 p-2">
+                      <div className="flex items-center justify-between gap-1 px-2">
                         {image.is_primary ? (
-                          <span className="flex items-center gap-1 text-xs font-semibold text-green-700">
-                            <Star className="h-3.5 w-3.5 fill-current" /> On the card
+                          <span className="flex min-h-11 items-center gap-1 text-caption font-semibold text-action">
+                            <Star aria-hidden className="h-4 w-4 fill-current" /> On the card
                           </span>
                         ) : (
                           <button
                             type="button"
                             disabled={busy}
                             onClick={() => void onSetPrimary(image)}
-                            className="flex items-center gap-1 text-xs text-gray-600 hover:text-gray-900 disabled:opacity-50"
+                            className="flex min-h-11 items-center gap-1 text-caption font-medium text-body hover:text-ink disabled:opacity-50"
                           >
-                            <Star className="h-3.5 w-3.5" /> Use on card
+                            <Star aria-hidden className="h-4 w-4" /> Use on card
                           </button>
                         )}
                         <button
                           type="button"
                           disabled={busy}
-                          onClick={() => void onDelete(image)}
+                          onClick={() => setDeleting({ image })}
                           aria-label="Delete photograph"
-                          className="text-gray-500 hover:text-red-600 disabled:opacity-50"
+                          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-input text-body hover:bg-canvas hover:text-tone-danger disabled:opacity-50"
                         >
-                          <Trash2 className="h-4 w-4" />
+                          <Trash2 aria-hidden className="h-4 w-4" />
                         </button>
                       </div>
                     </li>
@@ -412,6 +399,27 @@ export default function ProductImagesClient() {
           )}
         </section>
       </div>
-    </div>
+
+      <ConfirmDialog
+        open={deleting !== null}
+        title={deleting === "product" ? "Delete product" : "Delete photograph"}
+        description={
+          deleting === "product" ? `Delete ${selected?.name ?? "this product"}?` : "Delete this photograph?"
+        }
+        confirmLabel={deleting === "product" ? "Delete product" : "Delete photograph"}
+        destructive
+        busy={busy}
+        onCancel={() => setDeleting(null)}
+        onConfirm={() => {
+          const target = deleting;
+          setDeleting(null);
+          if (target === "product") {
+            if (selected) void onDeleteProduct(selected);
+          } else if (target) {
+            void onDelete(target.image);
+          }
+        }}
+      />
+    </DataScreen>
   );
 }

@@ -167,9 +167,14 @@ describe("the catalogue of pages", () => {
 });
 
 describe("the services and projects screen", () => {
+  it("is headed with its name in the navigation, in words (BO-6)", async () => {
+    render(<ShowcaseClient />);
+    expect(await screen.findByRole("heading", { level: 1, name: "Services and projects" })).toBeInTheDocument();
+  });
+
   it("is in the menu for staff", () => {
     render(<AdminShell>page</AdminShell>);
-    expect(screen.getAllByRole("link", { name: /services & projects/i })[0]).toHaveAttribute(
+    expect(screen.getAllByRole("link", { name: /services and projects/i })[0]).toHaveAttribute(
       "href",
       "/admin/showcase",
     );
@@ -191,8 +196,10 @@ describe("the services and projects screen", () => {
     render(<ShowcaseClient />);
 
     const water = (await screen.findByText("Water Factory")).closest("li")!;
-    expect(water).toHaveTextContent(/published · position 3 · not in the menu/i);
-    expect(screen.getByText("Poultry").closest("li")).toHaveTextContent(/draft/i);
+    // The state is a status pill now (BO-4), then the position and menu.
+    expect(within(water).getByText("Published")).toBeInTheDocument();
+    expect(water).toHaveTextContent(/published position 3 · not in the menu/i);
+    expect(within(screen.getByText("Poultry").closest("li")!).getByText("Draft")).toBeInTheDocument();
   });
 
   it("says a record is merged into the lists, not a replacement for them", async () => {
@@ -355,17 +362,23 @@ describe("the services and projects screen", () => {
     );
   });
 
-  it("deletes a record only after confirming", async () => {
-    const confirm = vi.spyOn(window, "confirm").mockReturnValueOnce(false).mockReturnValueOnce(true);
+  it("deletes a record only after confirming in a dialog; Cancel deletes nothing", async () => {
     render(<ShowcaseClient />);
     const button = await screen.findByRole("button", { name: /delete poultry/i });
 
     await userEvent.click(button);
+    let dialog = screen.getByRole("dialog", { name: "Delete record" });
+    expect(dialog).toHaveTextContent(
+      /Its words and photographs are lost and the page goes back to its built-in content\./,
+    );
+    await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(admin.deleteShowcase).not.toHaveBeenCalled();
 
     await userEvent.click(button);
+    dialog = screen.getByRole("dialog", { name: "Delete record" });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Delete record" }));
     await waitFor(() => expect(admin.deleteShowcase).toHaveBeenCalledWith("poultry"));
-    confirm.mockRestore();
   });
 });
 

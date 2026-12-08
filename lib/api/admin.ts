@@ -82,8 +82,13 @@ export function reorderProductImages(slug: string, imageIds: string[]): Promise<
 // Inventory
 // ─────────────────────────────────────────────────────────────────────────────
 
+/**
+ * One row of `GET /staff/inventory/` (schema `Inventory`). It is keyed by
+ * `id`: there is no `product` field. `product_slug` addresses the product in
+ * restock, adjust and the ledger.
+ */
 export interface InventoryRow {
-  product: string;
+  id: string;
   product_name: string;
   product_slug: string;
   sku: string;

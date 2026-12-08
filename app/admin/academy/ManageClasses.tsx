@@ -21,7 +21,7 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
-import { Loader2, Pencil, Plus, Trash2 } from "lucide-react";
+import { AlertCircle, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 
 import { ApiError } from "@/lib/api/client";
 import {
@@ -42,8 +42,12 @@ import {
 } from "@/lib/api/admin";
 import { ClassPageEditor, InstructorEditor } from "./ContentEditors";
 import { ManagePrograms } from "./ManagePrograms";
+import { Button, buttonClasses } from "@/components/ui/Button";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { FormField } from "@/components/ui/FormField";
 import { FormSelect } from "@/components/ui/FormSelect";
+import { StatusPill } from "@/components/ui/StatusPill";
+import { publishedStatus } from "@/components/ui/status";
 import { formatPrice } from "@/lib/utils";
 
 const EMPTY = {
@@ -67,6 +71,8 @@ export function ManageClasses() {
   /** Which class page or instructor profile is open for editing, if any. */
   const [editingClass, setEditingClass] = useState<string | null>(null);
   const [editingPerson, setEditingPerson] = useState<string | null>(null);
+  /** The class the delete dialog is asking about. */
+  const [deleting, setDeleting] = useState<StaffAcademyClass | null>(null);
 
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -122,8 +128,9 @@ export function ManageClasses() {
 
   if (loading) {
     return (
-      <p className="py-16 text-center">
-        <Loader2 className="mx-auto h-6 w-6 animate-spin text-gray-500" />
+      <p role="status" className="py-16 text-center">
+        <Loader2 aria-hidden className="mx-auto h-6 w-6 animate-spin text-body" />
+        <span className="sr-only">Loading</span>
       </p>
     );
   }
@@ -131,19 +138,25 @@ export function ManageClasses() {
   return (
     <div className="space-y-6">
       {error && (
-        <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">
-          {error}
-        </p>
+        <div
+          role="alert"
+          className="flex items-start gap-2 rounded-input bg-tone-danger-bg px-4 py-3 text-small text-tone-danger"
+        >
+          <AlertCircle aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{error}</span>
+        </div>
       )}
       {message && (
-        <p className="rounded-lg bg-green-50 px-4 py-3 text-sm text-green-800">{message}</p>
+        <p role="status" className="rounded-input bg-tone-success-bg px-4 py-3 text-small text-tone-success">
+          {message}
+        </p>
       )}
 
-      <section aria-labelledby="schedule-heading" className="rounded-2xl bg-white p-6 shadow-sm">
-        <h2 id="schedule-heading" className="mb-4 font-semibold text-gray-900">Schedule a class</h2>
+      <section aria-labelledby="schedule-heading" className="rounded-card bg-white p-6 shadow-card">
+        <h2 id="schedule-heading" className="mb-4 text-lead font-semibold text-ink">Schedule a class</h2>
 
         {instructors.length === 0 ? (
-          <p className="text-sm text-gray-600">Add an instructor first — a class needs one.</p>
+          <p className="text-small text-body">Add an instructor first — a class needs one.</p>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField label="Title" name="title" value={form.title}
@@ -190,11 +203,11 @@ export function ManageClasses() {
 
         {instructors.length > 0 && (
           <>
-            <p className="mt-2 text-xs text-gray-500">
+            <p className="mt-2 text-caption text-body">
               A price of zero makes the class free, which confirms bookings straight away instead
               of holding them for payment.
             </p>
-            <button type="button" disabled={busy}
+            <Button size="sm" className="mt-4" disabled={busy}
               onClick={() =>
                 void run(async () => {
                   await createClass({
@@ -207,33 +220,32 @@ export function ManageClasses() {
                   });
                   setForm(EMPTY);
                 }, "Class scheduled.")
-              }
-              className="mt-4 flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-secondary disabled:opacity-60">
-              <Plus className="h-4 w-4" /> Schedule
-            </button>
+              }>
+              <Plus className="h-4 w-4" aria-hidden /> Schedule
+            </Button>
           </>
         )}
       </section>
 
-      <section className="rounded-2xl bg-white p-6 shadow-sm">
-        <h2 className="mb-4 font-semibold text-gray-900">Classes</h2>
+      <section aria-labelledby="classes-heading" className="rounded-card bg-white p-6 shadow-card">
+        <h2 id="classes-heading" className="mb-4 text-lead font-semibold text-ink">Classes</h2>
 
         {classes.length === 0 ? (
-          <p className="text-sm text-gray-500">Nothing scheduled.</p>
+          <p className="text-small text-body">Nothing scheduled.</p>
         ) : (
-          <ul className="divide-y divide-gray-100">
+          <ul className="divide-y divide-border">
             {classes.map((entry) => (
               <li key={entry.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <div className="min-w-0">
-                  <p className="font-medium text-gray-900">
+                  <p className="flex flex-wrap items-center gap-2 font-medium text-ink">
                     {entry.title}
-                    {!entry.is_active && (
-                      <span className="ml-2 rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600">
-                        hidden
-                      </span>
-                    )}
+                    <StatusPill
+                      kind="published"
+                      status={publishedStatus(entry.is_active)}
+                      label={entry.is_active ? undefined : "Hidden"}
+                    />
                   </p>
-                  <p className="text-xs text-gray-500">
+                  <p className="text-caption text-body">
                     {new Date(entry.scheduled_date).toLocaleString("en-NG", {
                       day: "numeric", month: "short", year: "numeric", hour: "numeric",
                       minute: "2-digit",
@@ -241,24 +253,26 @@ export function ManageClasses() {
                     · {formatPrice(entry.price)} ·{" "}
                     {/* The figure that makes "you cannot shrink this" obvious
                         before somebody tries it. */}
-                    <strong>
+                    <strong className="font-semibold text-ink">
                       {entry.seats_taken} of {entry.total_seats} booked
                     </strong>
                   </p>
                 </div>
 
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
+                  {/* A native button: Button has no aria-expanded. */}
                   <button type="button"
                     aria-label={`Edit the page for ${entry.title}`}
                     aria-expanded={editingClass === entry.slug}
                     onClick={() =>
                       setEditingClass((open) => (open === entry.slug ? null : entry.slug))
                     }
-                    className="flex items-center gap-1 rounded-lg border border-gray-300 px-3 py-1.5 text-xs hover:bg-gray-50">
-                    <Pencil className="h-3.5 w-3.5" /> Page
+                    className={buttonClasses({ variant: "secondary", size: "sm" })}
+                  >
+                    <Pencil className="h-4 w-4" aria-hidden /> Page
                   </button>
                   {/* Does the counter match the bookings that hold seats? */}
-                  <button type="button" disabled={busy}
+                  <Button variant="secondary" size="sm" disabled={busy}
                     aria-label={`Check seats for ${entry.title}`}
                     onClick={() =>
                       void run(async () => {
@@ -266,28 +280,25 @@ export function ManageClasses() {
                         setSeatChecks((prev) => ({ ...prev, [entry.slug]: result }));
                       }, "")
                     }
-                    className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs hover:bg-gray-50">
+                  >
                     Check seats
-                  </button>
-                  <button type="button" disabled={busy}
+                  </Button>
+                  <Button variant="secondary" size="sm" disabled={busy}
                     onClick={() =>
                       void run(
                         () => updateClass(entry.slug, { is_active: !entry.is_active }),
                         entry.is_active ? "Hidden from the site." : "Published.",
                       )
                     }
-                    className="rounded-lg border border-gray-300 px-3 py-1.5 text-xs hover:bg-gray-50">
+                  >
                     {entry.is_active ? "Hide" : "Publish"}
-                  </button>
-                  <button type="button" disabled={busy}
+                  </Button>
+                  <Button variant="quiet" size="sm" disabled={busy}
                     aria-label={`Delete ${entry.title}`}
-                    onClick={() => {
-                      if (!confirm(`Delete ${entry.title}?`)) return;
-                      void run(() => deleteClass(entry.slug), "Class deleted.");
-                    }}
-                    className="rounded-lg border border-red-300 px-3 py-1.5 text-xs text-red-700 hover:bg-red-50">
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
+                    onClick={() => setDeleting(entry)}
+                    className="px-3 text-tone-danger">
+                    <Trash2 className="h-4 w-4" aria-hidden />
+                  </Button>
                 </div>
                 {seatChecks[entry.slug] && (
                   <SeatCheckResult check={seatChecks[entry.slug]!} />
@@ -313,31 +324,31 @@ export function ManageClasses() {
 
       <ManagePrograms programs={programs} busy={busy} run={run} />
 
-      <section className="rounded-2xl bg-white p-6 shadow-sm">
-        <h2 className="mb-4 font-semibold text-gray-900">Instructors</h2>
+      <section aria-labelledby="instructors-heading" className="rounded-card bg-white p-6 shadow-card">
+        <h2 id="instructors-heading" className="mb-4 text-lead font-semibold text-ink">Instructors</h2>
 
-        <ul className="mb-4 divide-y divide-gray-100">
+        <ul className="mb-4 divide-y divide-border">
           {instructors.map((person) => (
-            <li key={person.id} className="flex flex-wrap items-center justify-between gap-3 py-2 text-sm">
+            <li key={person.id} className="flex flex-wrap items-center justify-between gap-3 py-2 text-small">
               <span>
-                <strong>{person.name}</strong>{" "}
-                <span className="text-gray-500">{person.title}</span>
-                {!person.is_active && <span className="text-gray-500"> · inactive</span>}
+                <strong className="font-semibold text-ink">{person.name}</strong>{" "}
+                <span className="text-body">{person.title}</span>
+                {!person.is_active && <span className="text-body"> · inactive</span>}
               </span>
-              <span className="flex items-center gap-2">
+              <span className="flex items-center gap-1">
                 <button type="button" aria-label={`Edit ${person.name}`}
                   aria-expanded={editingPerson === person.id}
                   onClick={() =>
                     setEditingPerson((open) => (open === person.id ? null : person.id))
                   }
-                  className="text-gray-500 hover:text-gray-900">
-                  <Pencil className="h-4 w-4" />
+                  className={buttonClasses({ variant: "quiet", size: "sm", className: "px-3" })}
+                >
+                  <Pencil className="h-4 w-4" aria-hidden />
                 </button>
-                <button type="button" aria-label={`Delete ${person.name}`}
-                  onClick={() => void run(() => deleteInstructor(person.id), "Instructor removed.")}
-                  className="text-gray-500 hover:text-red-600">
-                  <Trash2 className="h-4 w-4" />
-                </button>
+                <Button variant="quiet" size="sm" className="px-3 text-tone-danger" aria-label={`Delete ${person.name}`}
+                  onClick={() => void run(() => deleteInstructor(person.id), "Instructor removed.")}>
+                  <Trash2 className="h-4 w-4" aria-hidden />
+                </Button>
               </span>
               {editingPerson === person.id && (
                 <InstructorEditor
@@ -355,7 +366,7 @@ export function ManageClasses() {
             </li>
           ))}
           {instructors.length === 0 && (
-            <li className="py-2 text-sm text-gray-500">Nobody yet.</li>
+            <li className="py-2 text-small text-body">Nobody yet.</li>
           )}
         </ul>
 
@@ -365,19 +376,33 @@ export function ManageClasses() {
             placeholder="e.g. Dr. Chukwuemeka Obi" />
           <FormField label="Title" name="instructor_title" value={newInstructor.title}
             onChange={(e) => setNewInstructor({ ...newInstructor, title: e.target.value })}
-            placeholder="e.g. Soil Scientist" />
-          <button type="button" disabled={busy || newInstructor.name.trim().length < 2}
+            placeholder="e.g. Soil scientist" />
+          <Button size="sm" disabled={busy || newInstructor.name.trim().length < 2}
             onClick={() =>
               void run(async () => {
                 await createInstructor(newInstructor);
                 setNewInstructor({ name: "", title: "" });
               }, "Instructor added.")
-            }
-            className="flex items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-secondary disabled:opacity-50">
-            <Plus className="h-4 w-4" /> Add
-          </button>
+            }>
+            <Plus className="h-4 w-4" aria-hidden /> Add
+          </Button>
         </div>
       </section>
+
+      <ConfirmDialog
+        open={deleting !== null}
+        title="Delete this class?"
+        description={deleting && `Delete ${deleting.title}?`}
+        confirmLabel="Delete class"
+        destructive
+        busy={busy}
+        onConfirm={() => {
+          const target = deleting;
+          if (!target) return;
+          void run(() => deleteClass(target.slug), "Class deleted.").finally(() => setDeleting(null));
+        }}
+        onCancel={() => setDeleting(null)}
+      />
     </div>
   );
 }
@@ -386,13 +411,13 @@ export function ManageClasses() {
 function SeatCheckResult({ check }: { check: SeatCheck }) {
   if (check.reconciles) {
     return (
-      <p className="w-full text-xs text-green-800">
+      <p className="w-full text-caption text-tone-success">
         {check.seats_taken} seats taken, matching {check.registrations_holding_seats} bookings.
       </p>
     );
   }
   return (
-    <p role="alert" className="w-full rounded-lg bg-red-50 px-3 py-2 text-xs text-red-800">
+    <p role="alert" className="w-full rounded-input bg-tone-danger-bg px-3 py-2 text-caption text-tone-danger">
       The seat count does not match: {check.seats_taken} seats are counted as taken, but{" "}
       {check.registrations_holding_seats} bookings hold seats. Report this before taking more
       bookings for this class.

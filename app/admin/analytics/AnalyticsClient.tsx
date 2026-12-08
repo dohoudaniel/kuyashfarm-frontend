@@ -32,6 +32,8 @@ import {
   type PlatformSnapshot,
 } from "@/lib/api/admin";
 import { Bar, Columns, Panel, Stat } from "@/components/admin/Stat";
+import { Button } from "@/components/ui/Button";
+import { Price } from "@/components/ui/Price";
 import { formatPrice } from "@/lib/utils";
 
 /** `2026-08` → `Aug`. The year is on the axis label only when it changes. */
@@ -87,9 +89,10 @@ export default function AnalyticsClient() {
 
   if (loading) {
     return (
-      <div className="flex min-h-64 items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-primary" />
-      </div>
+      <p role="status" className="flex min-h-64 items-center justify-center">
+        <Loader2 aria-hidden className="h-6 w-6 animate-spin text-body" />
+        <span className="sr-only">Loading</span>
+      </p>
     );
   }
 
@@ -97,9 +100,9 @@ export default function AnalyticsClient() {
     return (
       <div
         role="alert"
-        className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+        className="flex items-start gap-2 rounded-input bg-tone-danger-bg px-4 py-3 text-small text-tone-danger"
       >
-        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+        <AlertCircle aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
         <span>{error}</span>
       </div>
     );
@@ -130,16 +133,16 @@ export default function AnalyticsClient() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Analytics</h1>
-          <p className="mt-1 text-sm text-gray-600">
+          <h1 className="text-h3 font-semibold text-ink">Analytics</h1>
+          <p className="mt-1 text-small text-body">
             Everything on the platform. Figures are computed at most once a minute.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           {/* Cached or not, and how old. A dashboard that cannot show the age
               of what it displays invites acting on a stale number. */}
-          <p className="text-xs text-gray-500">
+          <p className="text-caption text-body">
             {snapshot.cached ? "Cached · computed" : "Computed"}{" "}
             {new Date(snapshot.computed_at).toLocaleTimeString("en-NG", {
               hour: "2-digit",
@@ -147,21 +150,16 @@ export default function AnalyticsClient() {
               second: "2-digit",
             })}
           </p>
-          <button
-            type="button"
-            onClick={() => void recompute()}
-            disabled={busy}
-            className="flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm transition-colors duration-200 hover:bg-gray-50 disabled:opacity-60"
-          >
-            <RefreshCw className={busy ? "h-4 w-4 animate-spin" : "h-4 w-4"} /> Recompute
-          </button>
+          <Button variant="secondary" size="sm" onClick={() => void recompute()} disabled={busy}>
+            <RefreshCw aria-hidden className={busy ? "h-4 w-4 animate-spin" : "h-4 w-4"} /> Recompute
+          </Button>
         </div>
       </header>
 
       {error && (
         <div
           role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+          className="rounded-input bg-tone-danger-bg px-4 py-3 text-small text-tone-danger"
         >
           {error}
         </div>
@@ -241,7 +239,7 @@ export default function AnalyticsClient() {
           action={
             <Link
               href="/admin/users"
-              className="text-xs font-semibold text-primary hover:underline"
+              className="inline-flex min-h-11 items-center text-small font-semibold text-action hover:underline"
             >
               Open the directory →
             </Link>
@@ -290,18 +288,18 @@ export default function AnalyticsClient() {
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-3 border-t border-edge/50 pt-4 text-center">
+            <div className="grid grid-cols-3 gap-3 border-t border-border pt-4 text-center">
               <div>
-                <p className="font-serif text-xl font-bold text-ink">{people.verified_rate}%</p>
-                <p className="text-xs text-gray-500">Email verified</p>
+                <p className="text-lead font-semibold text-ink">{people.verified_rate}%</p>
+                <p className="text-caption text-body">Email verified</p>
               </div>
               <div>
-                <p className="font-serif text-xl font-bold text-ink">{people.have_ordered}</p>
-                <p className="text-xs text-gray-500">Have ordered</p>
+                <p className="text-lead font-semibold text-ink">{people.have_ordered}</p>
+                <p className="text-caption text-body">Have ordered</p>
               </div>
               <div>
-                <p className="font-serif text-xl font-bold text-ink">{people.joined_last_7_days}</p>
-                <p className="text-xs text-gray-500">Joined this week</p>
+                <p className="text-lead font-semibold text-ink">{people.joined_last_7_days}</p>
+                <p className="text-caption text-body">Joined this week</p>
               </div>
             </div>
           </div>
@@ -319,7 +317,7 @@ export default function AnalyticsClient() {
               caption: `${point.month}: ${point.joined} joined, ${point.total} total`,
             }))}
           />
-          <p className="mt-3 border-t border-edge/50 pt-3 text-xs text-gray-500">
+          <p className="mt-3 border-t border-border pt-3 text-caption text-body">
             {user_growth.at(-1)?.total ?? 0} registered in total.
           </p>
         </Panel>
@@ -334,18 +332,18 @@ export default function AnalyticsClient() {
             }))}
             money
           />
-          <dl className="mt-4 grid grid-cols-3 gap-3 border-t border-edge/50 pt-4 text-center">
+          <dl className="mt-4 grid grid-cols-3 gap-3 border-t border-border pt-4 text-center">
             <div>
-              <dt className="text-xs text-gray-500">Gross</dt>
-              <dd className="font-medium text-ink">{formatPrice(commerce.gross_revenue)}</dd>
+              <dt className="text-caption text-body">Gross</dt>
+              <dd><Price amount={commerce.gross_revenue} size="sm" /></dd>
             </div>
             <div>
-              <dt className="text-xs text-gray-500">Refunds</dt>
-              <dd className="font-medium text-red-700">{formatPrice(commerce.refunds)}</dd>
+              <dt className="text-caption text-body">Refunds</dt>
+              <dd className="font-semibold text-tone-danger">{formatPrice(commerce.refunds)}</dd>
             </div>
             <div>
-              <dt className="text-xs text-gray-500">Net</dt>
-              <dd className="font-medium text-primary">{formatPrice(commerce.net_revenue)}</dd>
+              <dt className="text-caption text-body">Net</dt>
+              <dd><Price amount={commerce.net_revenue} size="sm" /></dd>
             </div>
           </dl>
         </Panel>
@@ -393,7 +391,7 @@ export default function AnalyticsClient() {
         </Panel>
 
         {/* ── Catalogue ──────────────────────────────────────────────────── */}
-        <Panel title="Catalogue & stock">
+        <Panel title="Catalogue and stock">
           <div className="grid grid-cols-2 gap-3">
             <Stat label="Products" value={catalogue.products.total} hint={`${catalogue.categories} categories`} />
             <Stat label="Listed" value={catalogue.products.listed} hint={`${catalogue.products.unlisted} hidden`} />
@@ -405,17 +403,17 @@ export default function AnalyticsClient() {
             />
             <Stat label="Units on hand" value={catalogue.inventory.units_on_hand.toLocaleString("en-NG")} hint={`${catalogue.inventory.units_reserved} reserved`} />
           </div>
-          <div className="mt-3 rounded-xl bg-mist/50 p-4">
+          <div className="mt-3 rounded-input bg-canvas p-4">
             <p className="eyebrow text-label">
               Stock value at retail
             </p>
-            <p className="mt-1 font-serif text-2xl font-bold text-ink">
+            <p className="mt-1 text-h4 font-semibold text-ink">
               {formatPrice(catalogue.stock_value_at_retail)}
             </p>
             {/* Said plainly, because the number is large and inviting. There is
                 no cost price in this system, so this is what the shelf would
                 fetch, not what it earned. */}
-            <p className="mt-1 text-xs text-gray-500">
+            <p className="mt-1 text-caption text-body">
               What the shelf would sell for. Not profit — no cost price is recorded.
             </p>
           </div>
@@ -424,18 +422,18 @@ export default function AnalyticsClient() {
         {/* ── Best sellers ───────────────────────────────────────────────── */}
         <Panel title="Best sellers" description="By revenue on paid orders.">
           {top_products.length === 0 ? (
-            <p className="py-8 text-center text-sm text-gray-500">Nothing has sold yet.</p>
+            <p className="py-8 text-center text-small text-body">Nothing has sold yet.</p>
           ) : (
             <ol className="space-y-2.5">
               {top_products.map((row, index) => (
-                <li key={row.sku} className="flex items-baseline justify-between gap-3 text-sm">
-                  <span className="truncate text-gray-700">
-                    <span className="mr-2 text-xs text-body">{index + 1}</span>
+                <li key={row.sku} className="flex items-baseline justify-between gap-3 text-small">
+                  <span className="truncate text-ink">
+                    <span className="mr-2 text-caption text-body">{index + 1}</span>
                     {row.name}
                   </span>
                   <span className="shrink-0 font-medium text-ink">
                     {formatPrice(row.revenue)}
-                    <span className="ml-2 text-xs font-normal text-gray-500">×{row.quantity}</span>
+                    <span className="ml-2 text-caption font-normal text-body">×{row.quantity}</span>
                   </span>
                 </li>
               ))}
@@ -449,15 +447,15 @@ export default function AnalyticsClient() {
           description="Whether the wholesale programme is actually bringing in money."
         >
           {segments.length === 0 ? (
-            <p className="py-8 text-center text-sm text-gray-500">No paid orders yet.</p>
+            <p className="py-8 text-center text-small text-body">No paid orders yet.</p>
           ) : (
             <ul className="space-y-2.5">
               {segments.map((row) => (
-                <li key={row.account_type} className="flex items-baseline justify-between gap-3 text-sm">
-                  <span className="text-gray-700">{humanise(row.account_type)}</span>
+                <li key={row.account_type} className="flex items-baseline justify-between gap-3 text-small">
+                  <span className="text-ink">{humanise(row.account_type)}</span>
                   <span className="shrink-0 font-medium text-ink">
                     {formatPrice(row.revenue)}
-                    <span className="ml-2 text-xs font-normal text-gray-500">
+                    <span className="ml-2 text-caption font-normal text-body">
                       {row.orders} order{row.orders === 1 ? "" : "s"}
                     </span>
                   </span>
@@ -473,20 +471,20 @@ export default function AnalyticsClient() {
           description="Registered accounts only — a guest cannot be contacted or offered a tier."
         >
           {top_customers.length === 0 ? (
-            <p className="py-8 text-center text-sm text-gray-500">No paid orders yet.</p>
+            <p className="py-8 text-center text-small text-body">No paid orders yet.</p>
           ) : (
             <ul className="space-y-2.5">
               {top_customers.map((row) => (
-                <li key={row.id} className="flex items-baseline justify-between gap-3 text-sm">
+                <li key={row.id} className="flex items-baseline justify-between gap-3 text-small">
                   <Link
                     href={`/admin/users?search=${encodeURIComponent(row.email)}`}
-                    className="min-w-0 truncate text-gray-700 hover:text-primary hover:underline"
+                    className="min-w-0 truncate text-ink hover:text-action hover:underline"
                   >
                     {row.full_name || row.email}
                   </Link>
                   <span className="shrink-0 font-medium text-ink">
                     {formatPrice(row.revenue)}
-                    <span className="ml-2 text-xs font-normal text-gray-500">
+                    <span className="ml-2 text-caption font-normal text-body">
                       {row.orders} order{row.orders === 1 ? "" : "s"}
                     </span>
                   </span>
@@ -517,7 +515,7 @@ export default function AnalyticsClient() {
           </div>
           {/* The gap between the two is cash taken at the farm. Showing one
               number would hide it entirely. */}
-          <div className="mt-4 space-y-2 border-t border-edge/50 pt-4">
+          <div className="mt-4 space-y-2 border-t border-border pt-4">
             {Object.entries(academy.registrations)
               .filter(([key]) => key !== "total")
               .map(([key, value]) => (
@@ -530,7 +528,7 @@ export default function AnalyticsClient() {
                 />
               ))}
           </div>
-          <p className="mt-4 border-t border-edge/50 pt-3 text-xs text-gray-500">
+          <p className="mt-4 border-t border-border pt-3 text-caption text-body">
             {academy.programmes} programmes · {academy.classes} classes · {academy.instructors}{" "}
             instructors
           </p>
@@ -538,7 +536,7 @@ export default function AnalyticsClient() {
 
         {/* ── Content ────────────────────────────────────────────────────── */}
         <Panel
-          title="Content & mailing list"
+          title="Content and mailing list"
           description="The list is double opt-in, so pending addresses must not be mailed."
         >
           <div className="grid grid-cols-2 gap-3">
@@ -571,7 +569,7 @@ export default function AnalyticsClient() {
               tone={(delivery.stops.failed ?? 0) > 0 ? "warn" : "default"}
             />
           </div>
-          <p className="mt-3 text-xs text-gray-500">{delivery.drivers} active drivers.</p>
+          <p className="mt-3 text-caption text-body">{delivery.drivers} active drivers.</p>
         </Panel>
 
         {/* ── Applications ───────────────────────────────────────────────── */}
@@ -587,12 +585,12 @@ export default function AnalyticsClient() {
         {/* ── Categories ─────────────────────────────────────────────────── */}
         <Panel title="Revenue by category">
           {categories.length === 0 ? (
-            <p className="py-8 text-center text-sm text-gray-500">Nothing has sold yet.</p>
+            <p className="py-8 text-center text-small text-body">Nothing has sold yet.</p>
           ) : (
             <ul className="space-y-2.5">
               {categories.map((row) => (
-                <li key={row.name} className="flex items-baseline justify-between gap-3 text-sm">
-                  <span className="truncate text-gray-700">{row.name}</span>
+                <li key={row.name} className="flex items-baseline justify-between gap-3 text-small">
+                  <span className="truncate text-ink">{row.name}</span>
                   <span className="shrink-0 font-medium text-ink">{formatPrice(row.revenue)}</span>
                 </li>
               ))}

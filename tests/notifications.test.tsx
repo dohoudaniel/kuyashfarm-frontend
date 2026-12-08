@@ -71,6 +71,21 @@ describe("the badge", () => {
     expect(screen.getByText("9+")).toBeInTheDocument();
   });
 
+  it("names itself in words that hold everything it shows, at 44 px (BO-8)", async () => {
+    // With an aria-label of "247 unread" and a visible "9+", the visible text
+    // was not in the name (axe label-content-name-mismatch), so a voice user
+    // saying "click 9+" reached nothing. The name is screen-reader text now,
+    // and the capped badge is decoration beside it.
+    unreadCount.mockResolvedValue({ unread: 247 });
+
+    render(<NotificationBell />);
+
+    const bell = await screen.findByRole("button", { name: "Notifications, 247 unread" });
+    expect(bell).not.toHaveAttribute("aria-label");
+    expect(screen.getByText("9+")).toHaveAttribute("aria-hidden", "true");
+    expect(bell).toHaveClass("min-h-11", "min-w-11");
+  });
+
   it("polls the count endpoint, not the list", async () => {
     // Fetching a page of notifications every thirty seconds to render one
     // number wastes a mobile data allowance, and the warehouse runs this on
@@ -209,7 +224,7 @@ describe("the badge costs nothing to keep current", () => {
     apiClient.onUnreadCount?.(4);
 
     await waitFor(() =>
-      expect(screen.getByLabelText("Notifications, 4 unread")).toBeInTheDocument(),
+      expect(screen.getByRole("button", { name: "Notifications, 4 unread" })).toBeInTheDocument(),
     );
     expect(unreadCount).toHaveBeenCalledTimes(1);
   });

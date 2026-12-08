@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { ApiError } from "@/lib/api/client";
@@ -260,6 +260,32 @@ describe("orders", () => {
     await screen.findByText("KF-1");
     expect(screen.queryByText(/invalid date/i)).not.toBeInTheDocument();
   });
+
+  it("shows order and payment statuses in their shared tones", async () => {
+    // STATUS_TONES is the one map: a packed order is "info", a partly
+    // refunded payment "neutral". The free-form guess read the first as
+    // neutral and the second as a success, because it contains "paid".
+    admin.listStaffOrders.mockResolvedValue({
+      results: [
+        {
+          id: "o1",
+          order_number: "KF-1",
+          status: "PACKED",
+          payment_status: "PARTIALLY_REFUNDED",
+          currency: "NGN",
+          grand_total: "7500.00",
+          item_count: 1,
+          placed_at: new Date("2026-08-05T10:00:00Z").toISOString(),
+        },
+      ],
+      count: 1,
+    });
+
+    render(<OrdersClient />);
+
+    expect(await screen.findByText("Packed", { selector: "span" })).toHaveClass("bg-tone-info-bg");
+    expect(screen.getByText("Partially refunded", { selector: "span" })).toHaveClass("bg-tone-neutral-bg");
+  });
 });
 
 describe("applications", () => {
@@ -292,29 +318,88 @@ describe("applications", () => {
     // the API stores the reason in `review_notes` and emails it to them. It has
     // no internal field on rejection, so the screen asks for one thing, says
     // who reads it, and sends only that (tests/application-review.test.tsx
-    // checks the request body itself).
+    // checks the request body itself). BO-3: an inline form, not prompt().
     admin.listStaffApplications.mockResolvedValue({ results: [application], count: 1 });
     admin.rejectApplication.mockResolvedValue(application);
 
-    const prompts = vi.spyOn(window, "prompt").mockReturnValueOnce("Not enough coverage");
-
     render(<ApplicationsClient />);
-    await userEvent.click(await screen.findByRole("button", { name: /reject/i }));
+    await userEvent.click(await screen.findByRole("button", { name: /^reject$/i }));
+
+    const form = screen.getByRole("form", { name: /reject kuyash foods/i });
+    // One field only, and it is the first thing focused.
+    expect(within(form).getAllByRole("textbox")).toHaveLength(1);
+    expect(within(form).getByRole("textbox")).toHaveFocus();
+    await userEvent.type(within(form).getByLabelText(/reason/i), "Not enough coverage");
+    await userEvent.click(within(form).getByRole("button", { name: "Reject application" }));
 
     await waitFor(() => expect(admin.rejectApplication).toHaveBeenCalledWith("a1", "Not enough coverage"));
-    expect(prompts).toHaveBeenCalledTimes(1);
-    prompts.mockRestore();
+    expect(admin.rejectApplication).toHaveBeenCalledTimes(1);
   });
 
   it("does not reject when no reason is given", async () => {
     admin.listStaffApplications.mockResolvedValue({ results: [application], count: 1 });
-    const prompts = vi.spyOn(window, "prompt").mockReturnValue(null);
 
     render(<ApplicationsClient />);
-    await userEvent.click(await screen.findByRole("button", { name: /reject/i }));
+    await userEvent.click(await screen.findByRole("button", { name: /^reject$/i }));
+    const form = screen.getByRole("form", { name: /reject kuyash foods/i });
+    await userEvent.type(within(form).getByLabelText(/reason/i), "   ");
+    await userEvent.click(within(form).getByRole("button", { name: "Reject application" }));
 
     expect(admin.rejectApplication).not.toHaveBeenCalled();
-    prompts.mockRestore();
+  });
+
+  it("sends nothing when the rejection is cancelled, and gives focus back", async () => {
+    admin.listStaffApplications.mockResolvedValue({ results: [application], count: 1 });
+
+    render(<ApplicationsClient />);
+    const opener = await screen.findByRole("button", { name: /^reject$/i });
+    await userEvent.click(opener);
+    await userEvent.type(screen.getByLabelText(/reason/i), "Changed my mind");
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+
+    expect(screen.queryByRole("form", { name: /reject kuyash foods/i })).toBeNull();
+    expect(opener).toHaveFocus();
+    expect(admin.rejectApplication).not.toHaveBeenCalled();
+  });
+
+  it("closes the form on Escape without sending anything", async () => {
+    admin.listStaffApplications.mockResolvedValue({ results: [application], count: 1 });
+
+    render(<ApplicationsClient />);
+    const opener = await screen.findByRole("button", { name: /^approve$/i });
+    await userEvent.click(opener);
+    expect(screen.getByRole("form", { name: /approve kuyash foods/i })).toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+
+    expect(screen.queryByRole("form", { name: /approve kuyash foods/i })).toBeNull();
+    expect(opener).toHaveFocus();
+    expect(admin.approveApplication).not.toHaveBeenCalled();
+  });
+
+  it("approves with an optional internal note, empty when none is written", async () => {
+    admin.listStaffApplications.mockResolvedValue({ results: [application], count: 1 });
+    admin.approveApplication.mockResolvedValue(application);
+
+    render(<ApplicationsClient />);
+    await userEvent.click(await screen.findByRole("button", { name: /^approve$/i }));
+    const form = screen.getByRole("form", { name: /approve kuyash foods/i });
+    expect(within(form).getByLabelText(/internal note/i)).toHaveFocus();
+    await userEvent.click(within(form).getByRole("button", { name: "Approve application" }));
+
+    await waitFor(() => expect(admin.approveApplication).toHaveBeenCalledWith("a1", ""));
+  });
+
+  it("shows the status in its shared tone", async () => {
+    // UNDER_REVIEW is "info" in STATUS_TONES; the old free-form guess
+    // painted anything with "review" in it as a warning.
+    admin.listStaffApplications.mockResolvedValue({
+      results: [{ ...application, status: "UNDER_REVIEW" }],
+      count: 1,
+    });
+
+    render(<ApplicationsClient />);
+
+    expect(await screen.findByText("Under review", { selector: "span" })).toHaveClass("bg-tone-info-bg", "text-tone-info");
   });
 });
 
@@ -454,6 +539,43 @@ describe("the blog's three states come from one date", () => {
       "/blog/visible",
     );
     expect(screen.queryByRole("link", { name: /view draft one on the site/i })).toBeNull();
+  });
+
+  it("deletes a post only after confirming in a dialog; Cancel deletes nothing (BO-4)", async () => {
+    admin.deletePost.mockResolvedValue(undefined);
+    admin.listStaffPosts.mockResolvedValue({
+      count: 1,
+      results: [{ ...base, title: "Live one", published_at: new Date(Date.now() - 864e5).toISOString() }],
+    });
+    render(<BlogAdminClient />);
+    const button = await screen.findByRole("button", { name: "Delete Live one" });
+
+    await userEvent.click(button);
+    let dialog = screen.getByRole("dialog", { name: "Delete post" });
+    // A published post's warning says what breaks, as the old confirm() did.
+    expect(dialog).toHaveTextContent(
+      "Delete “Live one”? It is published, so any link to it will stop working. " +
+        "Turning it back into a draft hides it without breaking those links.",
+    );
+    await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(admin.deletePost).not.toHaveBeenCalled();
+
+    await userEvent.click(button);
+    dialog = screen.getByRole("dialog", { name: "Delete post" });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Delete post" }));
+    await waitFor(() => expect(admin.deletePost).toHaveBeenCalledWith("a-post"));
+  });
+
+  it("asks more briefly before deleting a draft", async () => {
+    admin.listStaffPosts.mockResolvedValue({
+      count: 1,
+      results: [{ ...base, title: "Draft one", published_at: null }],
+    });
+    render(<BlogAdminClient />);
+
+    await userEvent.click(await screen.findByRole("button", { name: "Delete Draft one" }));
+    expect(screen.getByRole("dialog", { name: "Delete post" })).toHaveTextContent("Delete the draft “Draft one”?");
   });
 
   it("reads the paginated envelope rather than a bare array", async () => {

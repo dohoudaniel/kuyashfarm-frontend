@@ -25,8 +25,9 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { Loader2 } from "lucide-react";
 
+import { Button } from "@/components/ui/Button";
+import { Field, Input } from "@/components/ui/Field";
 import { FormField } from "@/components/ui/FormField";
 import { FormSelect } from "@/components/ui/FormSelect";
 import { FormTextarea } from "@/components/ui/FormTextarea";
@@ -178,13 +179,13 @@ export function PostForm({ post, onSaved, onCancel }: Props) {
   const isLive = Boolean(form.published_at) && new Date(form.published_at!).getTime() <= Date.now();
 
   return (
-    <form onSubmit={(event) => void submit(event)} className="space-y-4 rounded-2xl bg-white p-6 shadow-sm">
-      <h2 className="text-lg font-bold text-gray-900">
+    <form onSubmit={(event) => void submit(event)} className="space-y-4 rounded-card bg-white p-5 shadow-card">
+      <h2 className="text-h4 font-semibold text-ink">
         {post ? `Edit “${post.title}”` : "New post"}
       </h2>
 
       {error && (
-        <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">
+        <p role="alert" className="rounded-input bg-tone-danger-bg px-4 py-3 text-small text-tone-danger">
           {error}
         </p>
       )}
@@ -201,8 +202,8 @@ export function PostForm({ post, onSaved, onCancel }: Props) {
 
       {post && (
         // Shown, not editable — see the note on `slug` in lib/api/admin.ts.
-        <p className="text-xs text-gray-500">
-          Address: <code className="rounded bg-gray-100 px-1.5 py-0.5">/blog/{post.slug}</code> —
+        <p className="text-small text-body">
+          Address: <code className="font-code rounded-input bg-canvas px-1.5 py-0.5">/blog/{post.slug}</code> —
           fixed when the post was created, so links already shared keep working.
         </p>
       )}
@@ -260,17 +261,17 @@ export function PostForm({ post, onSaved, onCancel }: Props) {
           name="author_role"
           value={form.author_role}
           onChange={(event) => set("author_role", event.target.value)}
-          placeholder="e.g. Head of Poultry"
+          placeholder="e.g. Head of poultry"
         />
       </div>
 
       <div>
-        <label htmlFor="cover_photo" className="mb-2 block text-sm font-medium text-gray-700">
+        <label htmlFor="cover_photo" className="mb-2 block text-small font-medium text-ink">
           Cover photograph{post?.cover_url ? " (replaces the current one)" : ""}
         </label>
         <div className="flex flex-wrap items-center gap-4">
           {post?.cover_url && (
-            <span className="relative h-16 w-24 shrink-0 overflow-hidden rounded-lg bg-gray-100">
+            <span className="relative h-16 w-24 shrink-0 overflow-hidden rounded-input bg-canvas">
               <Image src={post.cover_url} alt="" fill sizes="96px" className="object-cover" />
             </span>
           )}
@@ -279,10 +280,10 @@ export function PostForm({ post, onSaved, onCancel }: Props) {
             type="file"
             accept={PHOTO_ACCEPT}
             onChange={(event) => setCover(event.target.files?.[0])}
-            className="block text-sm text-gray-700 file:mr-3 file:rounded-full file:border-0 file:bg-gray-100 file:px-4 file:py-2 file:text-sm file:font-medium file:text-gray-800"
+            className="block min-h-11 text-small text-body file:mr-3 file:min-h-11 file:rounded-input file:border file:border-control file:bg-white file:px-4 file:text-small file:font-medium file:text-ink"
           />
         </div>
-        <p className="mt-1 text-xs text-gray-500">
+        <p className="mt-1 text-caption text-body">
           JPEG, PNG, WebP or AVIF, up to 10 MB. Without one, the card shows a placeholder.
         </p>
       </div>
@@ -300,86 +301,60 @@ export function PostForm({ post, onSaved, onCancel }: Props) {
             value={form.cover_image}
             onChange={(event) => set("cover_image", event.target.value)}
           />
-          <p className="-mt-2 text-xs text-gray-500">
+          <p className="-mt-2 text-caption text-body">
             Only hosts listed in{" "}
-            <code className="rounded bg-gray-100 px-1 py-0.5">next.config.ts</code> will load.
+            <code className="font-code rounded-input bg-canvas px-1 py-0.5">next.config.ts</code> will load.
             Uploading a photograph above replaces this.
           </p>
         </>
       )}
 
-      <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
-        <label
-          htmlFor="published_at"
-          className="mb-2 block text-sm font-medium text-gray-700"
-        >
-          Publish date
-        </label>
-        <input
-          id="published_at"
-          type="datetime-local"
-          value={publishAt}
-          onChange={(event) => setPublishAt(event.target.value)}
-          className="rounded-lg border border-control px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-green-500"
-        />
-        <p className="mt-2 text-xs text-gray-600">{scheduleLabel()}</p>
+      <div className="rounded-input border border-border bg-canvas p-4">
+        <Field label="Publish date" id="published_at" className="max-w-xs">
+          <Input type="datetime-local" value={publishAt} onChange={(event) => setPublishAt(event.target.value)} />
+        </Field>
+        <p className="mt-2 text-small text-body">{scheduleLabel()}</p>
         {publishAt && (
-          <button
-            type="button"
-            onClick={() => setPublishAt("")}
-            className="mt-2 text-xs font-medium text-gray-600 underline hover:text-gray-900"
-          >
+          <Button variant="quiet" size="sm" className="mt-1 px-0 underline" onClick={() => setPublishAt("")}>
             Clear the date and keep it as a draft
-          </button>
+          </Button>
         )}
       </div>
 
-      <label className="flex items-center gap-2 text-sm text-gray-700">
+      <label className="flex min-h-11 items-center gap-2 text-small text-ink">
         <input
           type="checkbox"
+          className="h-4 w-4 accent-action"
           checked={form.is_featured}
           onChange={(event) => set("is_featured", event.target.checked)}
         />
         Feature this at the top of the blog
       </label>
 
-      <label className="flex items-center gap-2 text-sm text-gray-700">
+      <label className="flex min-h-11 items-center gap-2 text-small text-ink">
         <input
           type="checkbox"
+          className="h-4 w-4 accent-action"
           checked={form.is_popular}
           onChange={(event) => set("is_popular", event.target.checked)}
         />
-        List this under Popular Articles
+        List this among the popular articles
       </label>
 
       <div className="flex flex-wrap gap-2 pt-2">
-        <button
-          type="submit"
-          disabled={busy}
-          className="flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-secondary disabled:opacity-60"
-        >
-          {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+        <Button type="submit" size="sm" loading={busy}>
           {post ? "Save changes" : "Save"}
-        </button>
+        </Button>
 
         {!isLive && (
-          <button
-            type="button"
-            disabled={busy}
-            onClick={(event) => void submit(event, true)}
-            className="rounded-full border border-primary px-5 py-2.5 text-sm font-semibold text-primary hover:bg-primary/5 disabled:opacity-60"
-          >
+          <Button variant="secondary" size="sm" disabled={busy} onClick={(event) => void submit(event, true)}>
             Save and publish now
-          </button>
+          </Button>
         )}
 
-        <button
-          type="button"
-          onClick={onCancel}
-          className="rounded-full px-5 py-2.5 text-sm font-medium text-gray-600 hover:text-gray-900"
-        >
+        <Button variant="quiet" size="sm" onClick={onCancel}>
           Cancel
-        </button>
+        </Button>
       </div>
     </form>
   );

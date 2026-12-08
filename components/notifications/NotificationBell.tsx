@@ -161,13 +161,16 @@ export function NotificationBell() {
       <button
         type="button"
         onClick={toggle}
-        aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
         aria-expanded={open}
-        className="relative rounded-full p-2 text-current transition-colors hover:bg-black/5"
+        className="relative flex min-h-11 min-w-11 items-center justify-center rounded-full text-current transition-colors hover:bg-black/5"
       >
-        <Bell className="h-5 w-5" />
+        <Bell aria-hidden className="h-5 w-5" />
+        {/* The name, as text rather than aria-label: the capped badge beside
+            it is decoration, and an aria-label that did not contain "9+"
+            failed label-content-name-mismatch (BO-8). */}
+        <span className="sr-only">{unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}</span>
         {unread > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-caption font-bold text-white">
+          <span aria-hidden="true" className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-caption font-bold text-white">
             {/* Capped, because a badge reading "247" is a number nobody acts on. */}
             {unread > 9 ? "9+" : unread}
           </span>

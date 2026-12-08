@@ -66,6 +66,11 @@ beforeEach(() => {
 });
 
 describe("the library", () => {
+  it("is headed with its name in the navigation, Site photos (BO-6)", async () => {
+    render(<PhotosClient />);
+    expect(await screen.findByRole("heading", { level: 1, name: "Site photos" })).toBeInTheDocument();
+  });
+
   it("uploads a photograph with its alt text and label", async () => {
     admin.uploadSitePhoto.mockResolvedValue(GOATS);
     render(<PhotosClient />);
@@ -119,14 +124,34 @@ describe("the library", () => {
     expect(screen.getByText(new RegExp(`Used in 1 place: ${PLACE.key.replace(/\./g, "\\.")}`))).toBeInTheDocument();
   });
 
+  it("deletes a photograph only after confirming in a dialog; Cancel deletes nothing", async () => {
+    admin.deleteSitePhoto.mockResolvedValue(undefined);
+    render(<PhotosClient />);
+    const user = userEvent.setup();
+    const button = await screen.findByRole("button", { name: "Delete Goats" });
+
+    await user.click(button);
+    let dialog = screen.getByRole("dialog", { name: "Delete photo" });
+    expect(dialog).toHaveTextContent("Delete “Goats” from the library?");
+    await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(admin.deleteSitePhoto).not.toHaveBeenCalled();
+
+    await user.click(button);
+    dialog = screen.getByRole("dialog", { name: "Delete photo" });
+    await user.click(within(dialog).getByRole("button", { name: "Delete photo" }));
+    await waitFor(() => expect(admin.deleteSitePhoto).toHaveBeenCalledWith(GOATS.id));
+  });
+
   it("shows the server's refusal when a delete is refused", async () => {
-    vi.spyOn(window, "confirm").mockReturnValue(true);
     admin.deleteSitePhoto.mockRejectedValue(
       new ApiError("This photograph is used by about.hero.", 400),
     );
     render(<PhotosClient />);
+    const user = userEvent.setup();
 
-    await userEvent.setup().click(await screen.findByRole("button", { name: "Delete Goats" }));
+    await user.click(await screen.findByRole("button", { name: "Delete Goats" }));
+    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Delete photo" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("used by about.hero");
   });

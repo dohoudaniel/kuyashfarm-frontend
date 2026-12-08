@@ -15,7 +15,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
-import { Loader2, Pencil, Plus, Trash2 } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 
 import { ApiError } from "@/lib/api/client";
 import {
@@ -26,9 +26,14 @@ import {
   type StaffCategory,
 } from "@/lib/api/admin";
 import { DataScreen } from "@/components/admin/DataScreen";
+import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
+import { StatusPill } from "@/components/ui/StatusPill";
 import { FormTextarea } from "@/components/ui/FormTextarea";
 import { PHOTO_ACCEPT, photoProblem } from "@/lib/photo-upload";
+
+const ICON_BUTTON =
+  "inline-flex min-h-11 min-w-11 items-center justify-center rounded-input text-body hover:bg-canvas hover:text-ink disabled:opacity-50";
 
 function describe(caught: unknown, fallback: string): string {
   return caught instanceof ApiError ? caught.message : fallback;
@@ -85,17 +90,17 @@ export default function CategoriesClient() {
       error={error}
       message={message}
     >
-      <section className="rounded-2xl bg-white p-6 shadow-sm">
-        <p className="mb-4 text-sm text-gray-600">
+      <section className="rounded-card bg-white p-5 shadow-card">
+        <p className="mb-4 text-small text-body">
           A category with products in it cannot be deleted. Move them first, or hide it.
         </p>
 
-        <ul className="mb-6 divide-y divide-gray-100">
+        <ul className="mb-6 divide-y divide-border">
           {categories.map((category) => (
-            <li key={category.id} className="py-3 text-sm">
+            <li key={category.id} className="py-2 text-small text-ink">
               <div className="flex items-center justify-between gap-3">
                 <span className="flex min-w-0 items-center gap-3">
-                  <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-gray-100">
+                  <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-input bg-canvas">
                     {category.image && (
                       <Image
                         src={category.image}
@@ -107,19 +112,24 @@ export default function CategoriesClient() {
                     )}
                   </span>
                   <span className="min-w-0">
-                    <strong>{category.name}</strong>{" "}
-                    <span className="text-gray-500">
+                    <strong className="font-semibold">{category.name}</strong>{" "}
+                    <span className="text-body">
                       {category.product_count} product{category.product_count === 1 ? "" : "s"}
                       {" · position "}
                       {category.sort_order}
-                      {!category.is_active && " · hidden"}
                     </span>
+                    {!category.is_active && (
+                      <>
+                        {" "}
+                        <StatusPill kind="published" status="DRAFT" label="Hidden" />
+                      </>
+                    )}
                     {category.description && (
-                      <span className="block truncate text-gray-500">{category.description}</span>
+                      <span className="block truncate text-body">{category.description}</span>
                     )}
                   </span>
                 </span>
-                <span className="flex shrink-0 items-center gap-2">
+                <span className="flex shrink-0 items-center gap-1">
                   <button
                     type="button"
                     aria-label={`Edit ${category.name}`}
@@ -127,13 +137,15 @@ export default function CategoriesClient() {
                     onClick={() =>
                       setEditing((current) => (current === category.slug ? null : category.slug))
                     }
-                    className="rounded-lg p-1 text-gray-500 hover:bg-gray-100 hover:text-gray-900"
+                    className={ICON_BUTTON}
                   >
-                    <Pencil className="h-4 w-4" />
+                    <Pencil aria-hidden className="h-4 w-4" />
                   </button>
-                  <button
-                    type="button"
+                  <Button
+                    variant="quiet"
+                    size="sm"
                     disabled={busy}
+                    className="px-3"
                     onClick={() =>
                       void run(
                         () => updateCategory(category.slug, { is_active: !category.is_active }),
@@ -142,10 +154,9 @@ export default function CategoriesClient() {
                           : `${category.name} is back in the shop.`,
                       )
                     }
-                    className="rounded-lg px-2 py-1 text-xs font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 disabled:opacity-50"
                   >
                     {category.is_active ? "Hide" : "Show"}
-                  </button>
+                  </Button>
                   <button
                     type="button"
                     disabled={busy}
@@ -153,9 +164,9 @@ export default function CategoriesClient() {
                     onClick={() =>
                       void run(() => deleteCategory(category.slug), `${category.name} removed.`)
                     }
-                    className="text-gray-500 hover:text-red-600 disabled:opacity-50"
+                    className={`${ICON_BUTTON} hover:text-tone-danger`}
                   >
-                    <Trash2 className="h-4 w-4" />
+                    <Trash2 aria-hidden className="h-4 w-4" />
                   </button>
                 </span>
               </div>
@@ -187,10 +198,10 @@ export default function CategoriesClient() {
             name="category_name"
             value={newCategory}
             onChange={(e) => setNewCategory(e.target.value)}
-            placeholder="e.g. Herbs & spices"
+            placeholder="e.g. Herbs and spices"
           />
-          <button
-            type="button"
+          <Button
+            size="sm"
             disabled={busy || newCategory.trim().length < 2}
             onClick={() =>
               void run(async () => {
@@ -198,10 +209,9 @@ export default function CategoriesClient() {
                 setNewCategory("");
               }, "Category added.")
             }
-            className="flex items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-secondary disabled:opacity-50"
           >
-            <Plus className="h-4 w-4" /> Add
-          </button>
+            <Plus aria-hidden className="h-4 w-4" /> Add
+          </Button>
         </div>
       </section>
     </DataScreen>
@@ -245,7 +255,7 @@ function CategoryEditor({
     <form
       aria-label={`Edit ${category.name}`}
       onSubmit={submit}
-      className="mt-3 space-y-4 rounded-xl border border-gray-200 bg-gray-50 p-4"
+      className="mt-3 space-y-4 rounded-input border border-border bg-canvas p-4"
     >
       <FormTextarea
         label="Description"
@@ -266,7 +276,7 @@ function CategoryEditor({
         <div>
           <label
             htmlFor={`${prefix}-image`}
-            className="mb-2 block text-sm font-medium text-gray-700"
+            className="mb-2 block text-small font-medium text-ink"
           >
             Photograph {category.image ? "(replaces the current one)" : ""}
           </label>
@@ -275,18 +285,14 @@ function CategoryEditor({
             type="file"
             accept={PHOTO_ACCEPT}
             onChange={(e) => setImage(e.target.files?.[0])}
-            className="block text-sm text-gray-700 file:mr-3 file:rounded-full file:border-0 file:bg-white file:px-4 file:py-2 file:text-sm file:font-medium file:text-gray-800 file:shadow-sm"
+            className="block min-h-11 text-small text-body file:mr-3 file:min-h-11 file:rounded-input file:border file:border-control file:bg-white file:px-4 file:text-small file:font-medium file:text-ink"
           />
-          <p className="mt-1 text-xs text-gray-500">JPEG, PNG, WebP or AVIF, up to 10 MB.</p>
+          <p className="mt-1 text-caption text-body">JPEG, PNG, WebP or AVIF, up to 10 MB.</p>
         </div>
       </div>
-      <button
-        type="submit"
-        disabled={busy}
-        className="flex items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-secondary disabled:opacity-50"
-      >
-        {busy && <Loader2 className="h-4 w-4 animate-spin" />} Save
-      </button>
+      <Button type="submit" size="sm" loading={busy}>
+        Save
+      </Button>
     </form>
   );
 }

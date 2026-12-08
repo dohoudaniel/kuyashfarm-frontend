@@ -14,9 +14,8 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { Loader2 } from "lucide-react";
-
 import type { ClassInput, StaffAcademyClass, StaffInstructor } from "@/lib/api/admin";
+import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import { FormSelect } from "@/components/ui/FormSelect";
 import { FormTextarea } from "@/components/ui/FormTextarea";
@@ -55,13 +54,13 @@ function PhotoInput({
 }) {
   return (
     <div>
-      <label htmlFor={id} className="mb-2 block text-sm font-medium text-gray-700">
+      <label htmlFor={id} className="mb-2 block text-small font-medium text-ink">
         {label}
         {current ? " (replaces the current one)" : ""}
       </label>
       <div className="flex flex-wrap items-center gap-4">
         {current && (
-          <span className="relative h-16 w-24 shrink-0 overflow-hidden rounded-lg bg-gray-100">
+          <span className="relative h-16 w-24 shrink-0 overflow-hidden rounded-input bg-canvas">
             <Image src={current} alt="" fill sizes="96px" className="object-cover" />
           </span>
         )}
@@ -70,23 +69,19 @@ function PhotoInput({
           type="file"
           accept={PHOTO_ACCEPT}
           onChange={(event) => onChange(event.target.files?.[0])}
-          className="block text-sm text-gray-700 file:mr-3 file:rounded-full file:border-0 file:bg-white file:px-4 file:py-2 file:text-sm file:font-medium file:text-gray-800 file:shadow-sm"
+          className="block min-h-11 text-small text-body file:mr-3 file:min-h-11 file:rounded-pill file:border file:border-control file:bg-white file:px-4 file:py-2 file:text-small file:font-medium file:text-ink"
         />
       </div>
-      <p className="mt-1 text-xs text-gray-500">JPEG, PNG, WebP or AVIF, up to 10 MB.</p>
+      <p className="mt-1 text-caption text-body">JPEG, PNG, WebP or AVIF, up to 10 MB.</p>
     </div>
   );
 }
 
 function SaveButton({ busy, children }: { busy: boolean; children: React.ReactNode }) {
   return (
-    <button
-      type="submit"
-      disabled={busy}
-      className="flex items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-secondary disabled:opacity-50"
-    >
-      {busy && <Loader2 className="h-4 w-4 animate-spin" />} {children}
-    </button>
+    <Button type="submit" size="sm" loading={busy}>
+      {children}
+    </Button>
   );
 }
 
@@ -134,7 +129,7 @@ export function ClassPageEditor({
     <form
       aria-label={`Page for ${entry.title}`}
       onSubmit={submit}
-      className="mt-3 w-full space-y-4 rounded-xl border border-gray-200 bg-gray-50 p-4"
+      className="mt-3 w-full space-y-4 rounded-card border border-border bg-canvas p-4"
     >
       <PhotoInput
         id={`${id}-photo`}
@@ -237,13 +232,13 @@ export function InstructorEditor({
     <form
       aria-label={`Profile of ${person.name}`}
       onSubmit={submit}
-      className="mt-3 w-full space-y-4 rounded-xl border border-gray-200 bg-gray-50 p-4"
+      className="mt-3 w-full space-y-4 rounded-card border border-border bg-canvas p-4"
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField label="Name" name={`${id}-name`} value={name}
           onChange={(e) => setName(e.target.value)} required />
         <FormField label="Title" name={`${id}-title`} value={title}
-          onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Soil Scientist" />
+          onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Soil scientist" />
       </div>
       <FormTextarea
         label="Bio"

@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 
 import { hydrated } from "./hydrated";
+import { ADMIN, DRIVER, signIn } from "./staff";
 import { verifyByEmail } from "./verify-email";
 
 /**
@@ -201,6 +202,75 @@ for (const viewport of WIDTHS) {
           await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 15_000 });
           await audit(page, `${path}, signed in`);
         }
+      });
+    });
+
+    // The back office (Phase 7 step 6, BO-8), signed in as the e2e
+    // administrator, and the driver's screen as the e2e driver.
+    test.describe("accessibility: the back office", () => {
+      // There is no page per order; an order is worked on in its dialogs, so
+      // "an order" is the refund or shipment dialog when the queue offers one.
+      const SCREENS = [
+        "/admin",
+        "/admin/orders",
+        "/admin/delivery",
+        "/admin/categories",
+        "/admin/inventory",
+        "/admin/users",
+        "/admin/applications",
+        "/admin/academy",
+        "/admin/showcase",
+        "/admin/blog",
+        "/admin/settings",
+        "/admin/system",
+      ];
+
+      test("its screens have none", async ({ page }) => {
+        test.setTimeout(360_000);
+        await signIn(page, ADMIN, "/admin");
+        for (const path of SCREENS) {
+          await page.goto(path);
+          await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 20_000 });
+          await audit(page, `${path}, administrator`);
+        }
+      });
+
+      test("an order's dialog and a product's photographs have none", async ({ page }) => {
+        test.setTimeout(180_000);
+        await signIn(page, ADMIN, "/admin/orders");
+        await expect(page.getByRole("heading", { level: 1, name: "Orders" })).toBeVisible({ timeout: 20_000 });
+        const action = page.getByRole("button", { name: /^Ship |^Refund/ }).first();
+        if (await action.isVisible().catch(() => false)) {
+          await action.click();
+          await expect(page.getByRole("dialog")).toBeVisible();
+          await audit(page, "an order's dialog");
+          await page.keyboard.press("Escape");
+        }
+
+        await page.goto("/admin/products");
+        await expect(page.getByRole("heading", { level: 1, name: "Products" })).toBeVisible({ timeout: 20_000 });
+        await audit(page, "/admin/products");
+        // The list under "Find a product": the first product in it.
+        const product = page.getByRole("main").getByRole("listitem").getByRole("button").first();
+        await product.click();
+        await expect(product).toHaveAttribute("aria-current", "true");
+        await audit(page, "a product's photographs");
+      });
+
+      if (viewport.width < 1024) {
+        test("the More sheet has none", async ({ page }) => {
+          await signIn(page, ADMIN, "/admin");
+          await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 20_000 });
+          await page.getByRole("navigation", { name: "Back office tabs" }).getByRole("button", { name: "More" }).click();
+          await expect(page.getByRole("dialog", { name: "All screens" })).toBeVisible();
+          await audit(page, "the More sheet");
+        });
+      }
+
+      test("the driver's screen has none", async ({ page }) => {
+        await signIn(page, DRIVER, "/driver");
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 20_000 });
+        await audit(page, "/driver");
       });
     });
 

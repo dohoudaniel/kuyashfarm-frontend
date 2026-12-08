@@ -1,146 +1,214 @@
 "use client";
 
 /**
- * The back-office frame: navigation, identity, and the sign-out.
+ * The back-office frame: navigation, identity, and the sign-out
+ * (Phase 7 step 6, BO-1; `product-docs/14_BACK_OFFICE_SPEC.md`).
  *
  * Deliberately not the storefront `Navbar` and `Footer`. The two audiences
  * want opposite things — a customer wants the shop, a warehouse hand wants the
  * order queue — and sharing the chrome means every change to one has to be
  * checked against the other. It also keeps the back office visually distinct,
  * so nobody edits live stock believing they are browsing.
+ *
+ * A quiet work tool: white panels on the canvas, Inter, brand green only for
+ * actions and the current link. On a computer, a sidebar of headed groups; on
+ * a phone, four tabs and "More", which opens every group in a sheet (D-19:
+ * it used to be all 17 links in a sideways-scrolling bar).
  */
 
+import { useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import {
-  Activity,
-  BarChart3,
-  Boxes,
-  Briefcase,
-  ClipboardList,
-  GraduationCap,
-  Image as ImageIcon,
-  LogOut,
-  Mail,
-  Map as MapIcon,
-  Package,
-  PenLine,
-  SlidersHorizontal,
-  Tags,
-  TrendingUp,
-  Truck,
-  UserCog,
-  Users,
-} from "lucide-react";
+import { LogOut, Menu, X } from "lucide-react";
 
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { useAuth } from "@/lib/context/AuthContext";
 import { cn } from "@/lib/utils";
 
-interface NavItem {
-  href: string;
-  label: string;
-  icon: typeof Package;
-  /** Administrator-only, mirroring what the API enforces. */
-  adminOnly?: boolean;
-}
+import { PHONE_TABS, isCurrent, navFor, type AdminNavGroup } from "./nav";
 
-const NAV: NavItem[] = [
-  { href: "/admin", label: "Overview", icon: BarChart3 },
-  { href: "/admin/analytics", label: "Analytics", icon: TrendingUp },
-  { href: "/admin/orders", label: "Orders", icon: ClipboardList },
-  { href: "/admin/products", label: "Products & photos", icon: ImageIcon },
-  { href: "/admin/categories", label: "Categories", icon: Tags },
-  { href: "/admin/inventory", label: "Inventory", icon: Boxes },
-  { href: "/admin/delivery", label: "Delivery", icon: Truck },
-  { href: "/admin/applications", label: "Applications", icon: Package },
-  { href: "/admin/academy", label: "Academy", icon: GraduationCap },
-  { href: "/admin/showcase", label: "Services & projects", icon: Briefcase },
-  { href: "/admin/photos", label: "Photos", icon: ImageIcon },
-  { href: "/admin/blog", label: "Blog", icon: PenLine },
-  { href: "/admin/subscribers", label: "Newsletter", icon: Mail },
-  // Read-only, so staff as well as administrators. It shows nothing the order
-  // screen does not already show about a customer.
-  { href: "/admin/users", label: "Users", icon: Users },
-  { href: "/admin/staff", label: "Staff", icon: UserCog, adminOnly: true },
-  { href: "/admin/distribution", label: "Tiers & states", icon: MapIcon, adminOnly: true },
-  { href: "/admin/settings", label: "Settings", icon: SlidersHorizontal, adminOnly: true },
-  { href: "/admin/system", label: "System", icon: Activity, adminOnly: true },
-];
+const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-export function AdminShell({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
-  const { user, logout } = useAuth();
-
-  const isAdministrator = user?.role === "ADMIN";
-  // Hiding a link the API would refuse anyway. Not a control — see AdminGuard.
-  const items = NAV.filter((item) => !item.adminOnly || isAdministrator);
-
+/** The grouped links, for the sidebar and for the phone's sheet. */
+function GroupedLinks({
+  groups,
+  pathname,
+  onFollow,
+}: {
+  groups: AdminNavGroup[];
+  pathname: string;
+  onFollow?: () => void;
+}) {
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="sticky top-0 z-40 border-b border-gray-200 bg-primary-dark">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 2xl:max-w-[1720px]">
-          <Link href="/admin" className="font-serif text-lg font-bold text-white">
-            Kuyash Integrated Farm{" "}
-            <span className="font-sans text-xs font-normal text-white/60">back office</span>
-          </Link>
-
-          <div className="flex items-center gap-4">
-            <span className="hidden text-sm text-white/70 sm:inline">
-              {user?.full_name || user?.email}
-              <span className="ml-2 rounded-full bg-white/10 px-2 py-0.5 text-xs">
-                {user?.role === "ADMIN" ? "Administrator" : "Staff"}
-              </span>
-            </span>
-            {/* Where the low-stock warnings, new-application alerts and
-                failed-delivery notices actually surface. Until this existed
-                they were written to a table only Django Admin could read —
-                and Django Admin is off in production. */}
-            <NotificationBell />
-            {/* Back to the shop, because staff are customers too and the
-                alternative is retyping the URL. */}
-            <Link href="/" className="text-sm text-white/70 hover:text-white">
-              View shop
-            </Link>
-            <button
-              type="button"
-              onClick={() => void logout()}
-              className="flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-sm text-white hover:bg-white/20"
-            >
-              <LogOut className="h-4 w-4" /> Sign out
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <div className="mx-auto flex max-w-7xl gap-6 px-4 py-6 sm:px-6 2xl:max-w-[1720px] 2xl:gap-8">
-        <nav className="hidden w-56 shrink-0 lg:block" aria-label="Back office">
-          <ul className="space-y-1">
-            {items.map((item) => {
-              // `startsWith` for sections, exact for the overview — otherwise
-              // "Overview" stays highlighted on every page under /admin.
-              const active =
-                item.href === "/admin" ? pathname === "/admin" : pathname.startsWith(item.href);
-
+    <div className="space-y-6">
+      {groups.map((group) => (
+        <section key={group.title} aria-labelledby={`admin-nav-${group.title}`}>
+          <h2 id={`admin-nav-${group.title}`} className="eyebrow mb-2 px-3 text-label">
+            {group.title}
+          </h2>
+          <ul className="space-y-0.5">
+            {group.items.map((item) => {
+              const current = isCurrent(pathname, item.href);
               return (
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    aria-current={active ? "page" : undefined}
+                    onClick={onFollow}
+                    aria-current={current ? "page" : undefined}
                     className={cn(
-                      "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors",
-                      active
-                        ? "bg-white font-semibold text-primary-dark shadow-sm"
-                        : "text-gray-600 hover:bg-white/60 hover:text-gray-900",
+                      "flex min-h-11 items-center gap-3 rounded-input px-3 text-small transition-colors",
+                      current
+                        ? "bg-white font-semibold text-action shadow-card"
+                        : "text-body hover:bg-white hover:text-ink",
                     )}
                   >
-                    <item.icon className="h-4 w-4" />
+                    <item.icon aria-hidden className="h-4 w-4 shrink-0" />
                     {item.label}
                   </Link>
                 </li>
               );
             })}
           </ul>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+/** "More" on a phone: every group in a sheet, a modal dialog. */
+function MoreSheet({
+  groups,
+  pathname,
+  onClose,
+}: {
+  groups: AdminNavGroup[];
+  pathname: string;
+  onClose: () => void;
+}) {
+  const titleId = useId();
+  const panelRef = useRef<HTMLDivElement>(null);
+  const latest = useRef(onClose);
+  useEffect(() => {
+    latest.current = onClose;
+  });
+
+  useEffect(() => {
+    panelRef.current?.querySelector<HTMLElement>(FOCUSABLE)?.focus();
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        latest.current();
+        return;
+      }
+      if (event.key !== "Tab" || !panelRef.current) return;
+      const focusable = Array.from(panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE));
+      if (focusable.length === 0) return;
+      const first = focusable[0]!;
+      const last = focusable[focusable.length - 1]!;
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, []);
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end lg:hidden">
+      <div className="absolute inset-0 bg-ink/60" aria-hidden onClick={onClose} />
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="relative max-h-[85vh] w-full animate-rise-in overflow-y-auto rounded-t-card bg-canvas px-4 pb-8 pt-4 shadow-dropdown"
+      >
+        <div className="mb-4 flex items-center justify-between">
+          <h2 id={titleId} className="text-lead font-semibold text-ink">
+            All screens
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="flex h-11 w-11 items-center justify-center rounded-pill text-body hover:bg-white hover:text-ink"
+          >
+            <X aria-hidden className="h-5 w-5" />
+          </button>
+        </div>
+        <GroupedLinks groups={groups} pathname={pathname} onFollow={onClose} />
+      </div>
+    </div>
+  );
+}
+
+export function AdminShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname() ?? "/admin";
+  const { user, logout } = useAuth();
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreRef = useRef<HTMLButtonElement>(null);
+
+  const isAdministrator = user?.role === "ADMIN";
+  // Hiding a link the API would refuse anyway. Not a control — see AdminGuard.
+  const groups = navFor(isAdministrator);
+  const onTab = PHONE_TABS.some((tab) => isCurrent(pathname, tab.href));
+
+  function closeMore() {
+    setMoreOpen(false);
+    moreRef.current?.focus();
+  }
+
+  return (
+    <div className="min-h-screen bg-canvas">
+      <header className="sticky top-0 z-40 bg-dark2">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 2xl:max-w-[1720px]">
+          <Link href="/admin" className="flex min-h-11 items-center gap-2 font-serif text-lead font-bold text-white">
+            Kuyash
+            <span className="font-sans text-caption font-normal text-on-dark-body">back office</span>
+          </Link>
+
+          <div className="flex items-center gap-3 sm:gap-4">
+            <span className="hidden items-center gap-2 text-small text-on-dark-body sm:flex">
+              <span>{user?.full_name || user?.email}</span>
+              <span className="rounded-pill bg-white/10 px-2 py-0.5 text-caption text-white">
+                {isAdministrator ? "Administrator" : "Staff"}
+              </span>
+            </span>
+            {/* Where the low-stock warnings, new-application alerts and
+                failed-delivery notices actually surface. */}
+            <NotificationBell />
+            {/* Back to the site, because staff are customers too. */}
+            <Link
+              href="/"
+              className="flex min-h-11 items-center text-small text-on-dark-body hover:text-white"
+            >
+              View site
+            </Link>
+            <button
+              type="button"
+              onClick={() => void logout()}
+              className="flex min-h-11 items-center gap-1.5 rounded-pill bg-white/10 px-3 text-small text-white hover:bg-white/20"
+            >
+              <LogOut aria-hidden className="h-4 w-4" /> Sign out
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div className="mx-auto flex max-w-7xl gap-6 px-4 pb-28 pt-6 sm:px-6 lg:pb-10 2xl:max-w-[1720px] 2xl:gap-8">
+        <nav className="hidden w-60 shrink-0 lg:block" aria-label="Back office">
+          <GroupedLinks groups={groups} pathname={pathname} />
         </nav>
 
         {/* Scrolls horizontally on its own rather than pushing the page wide:
@@ -148,31 +216,51 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         <main className="min-w-0 flex-1">{children}</main>
       </div>
 
-      {/* The same nav as a bottom bar on small screens, because the warehouse
-          runs this on a phone. */}
+      {/* A phone in the warehouse: four tabs and More (D-19). */}
       <nav
-        aria-label="Back office"
-        className="sticky bottom-0 z-40 flex overflow-x-auto border-t border-gray-200 bg-white lg:hidden"
+        aria-label="Back office tabs"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white lg:hidden"
       >
-        {items.map((item) => {
-          const active =
-            item.href === "/admin" ? pathname === "/admin" : pathname.startsWith(item.href);
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={active ? "page" : undefined}
+        <ul className="grid grid-cols-5">
+          {PHONE_TABS.map((tab) => {
+            const current = isCurrent(pathname, tab.href);
+            return (
+              <li key={tab.href}>
+                <Link
+                  href={tab.href}
+                  aria-current={current ? "page" : undefined}
+                  className={cn(
+                    "flex min-h-14 flex-col items-center justify-center gap-1 px-1 text-caption",
+                    current ? "font-semibold text-action" : "text-body",
+                  )}
+                >
+                  <tab.icon aria-hidden className="h-5 w-5" />
+                  {tab.label}
+                </Link>
+              </li>
+            );
+          })}
+          <li>
+            <button
+              ref={moreRef}
+              type="button"
+              onClick={() => setMoreOpen(true)}
+              aria-expanded={moreOpen}
+              aria-haspopup="dialog"
+              aria-current={onTab ? undefined : "page"}
               className={cn(
-                "flex min-w-[5rem] flex-col items-center gap-1 px-3 py-2 text-caption",
-                active ? "font-semibold text-primary-dark" : "text-gray-500",
+                "flex min-h-14 w-full flex-col items-center justify-center gap-1 px-1 text-caption",
+                onTab ? "text-body" : "font-semibold text-action",
               )}
             >
-              <item.icon className="h-4 w-4" />
-              {item.label.split(" ")[0]}
-            </Link>
-          );
-        })}
+              <Menu aria-hidden className="h-5 w-5" />
+              More
+            </button>
+          </li>
+        </ul>
       </nav>
+
+      {moreOpen && <MoreSheet groups={groups} pathname={pathname} onClose={closeMore} />}
     </div>
   );
 }

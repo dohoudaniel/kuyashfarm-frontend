@@ -141,6 +141,12 @@ beforeEach(() => {
 });
 
 describe("the analytics page", () => {
+  it("writes its panel titles in words, not with an ampersand (BO-6)", async () => {
+    render(<AnalyticsClient />);
+    await screen.findByRole("heading", { name: "Analytics" });
+    expect(screen.queryAllByRole("heading").map((h) => h.textContent).filter((t) => t?.includes("&"))).toEqual([]);
+  });
+
   it("renders an entirely empty deployment rather than dividing by zero", async () => {
     // `n / 0` is Infinity in JavaScript, not an error, so an unguarded bar
     // would render `Infinity%` wide and collapse the layout — which reads as
@@ -212,6 +218,18 @@ describe("the user directory", () => {
 
     expect(await screen.findByText("Ada Okafor")).toBeInTheDocument();
     expect(screen.getByText(/10,500\.00/)).toBeInTheDocument();
+  });
+
+  it("opens a user from the keyboard, not only with a click on the row (BO-8)", async () => {
+    // A row with an onClick is not focusable: keyboard users could not open
+    // anybody (WCAG 2.1.1). The name is a button now.
+    render(<UsersClient />);
+    const name = await screen.findByRole("button", { name: /Ada Okafor/ });
+
+    name.focus();
+    await userEvent.keyboard("{Enter}");
+
+    await waitFor(() => expect(admin.getStaffUser).toHaveBeenCalledTimes(1));
   });
 
   it("names the account type rather than showing the enum", async () => {

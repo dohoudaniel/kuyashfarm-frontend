@@ -16,19 +16,16 @@
  */
 
 import { useState } from "react";
-import { Loader2 } from "lucide-react";
-
 import { ApiError } from "@/lib/api/client";
 import { recordShipment, setOrderStatus, type StaffOrder } from "@/lib/api/admin";
+import { Button } from "@/components/ui/Button";
+import { Field, Input } from "@/components/ui/Field";
 
 interface Props {
   order: StaffOrder;
   onDone: (message: string) => void;
   onCancel: () => void;
 }
-
-const FIELD =
-  "w-full rounded-lg border border-control px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-green-500";
 
 export function ShipmentDialog({ order, onDone, onCancel }: Props) {
   const [carrier, setCarrier] = useState("");
@@ -75,68 +72,52 @@ export function ShipmentDialog({ order, onDone, onCancel }: Props) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/60 p-4 sm:items-center">
       <form
         onSubmit={(event) => void submit(event)}
         noValidate
         role="dialog"
         aria-modal="true"
         aria-labelledby="shipment-heading"
-        className="w-full max-w-md space-y-4 rounded-2xl bg-white p-6 shadow-xl"
+        className="max-h-[90vh] w-full max-w-md space-y-4 overflow-y-auto rounded-card bg-white p-6 shadow-dropdown"
       >
-        <h2 id="shipment-heading" className="text-lg font-bold text-gray-900">
-          Ship {order.order_number}
+        <h2 id="shipment-heading" className="text-h4 font-semibold text-ink">
+          Ship <span className="font-code">{order.order_number}</span>
         </h2>
-        <p className="text-sm text-gray-600">
+        <p className="text-small text-body">
           For a courier. The customer is emailed the carrier and tracking number when the order is
           marked shipped.
         </p>
 
         {error && (
-          <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">
+          <p role="alert" className="rounded-input bg-tone-danger-bg px-4 py-3 text-small text-tone-danger">
             {error}
           </p>
         )}
 
-        <div>
-          <label htmlFor="shipment-carrier" className="mb-2 block text-sm font-medium text-gray-700">
-            Carrier <span className="text-red-600">*</span>
-          </label>
-          <input id="shipment-carrier" value={carrier} onChange={(e) => setCarrier(e.target.value)}
-            maxLength={100} required placeholder="e.g. GIG Logistics" className={FIELD} />
-        </div>
-        <div>
-          <label htmlFor="shipment-tracking" className="mb-2 block text-sm font-medium text-gray-700">
-            Tracking number <span className="text-red-600">*</span>
-          </label>
-          <input id="shipment-tracking" value={trackingNumber} onChange={(e) => setTrackingNumber(e.target.value)}
-            maxLength={100} required placeholder="As printed on the waybill" className={FIELD} />
-        </div>
-        <div>
-          <label htmlFor="shipment-url" className="mb-2 block text-sm font-medium text-gray-700">
-            Tracking link (optional)
-          </label>
-          <input id="shipment-url" type="url" value={trackingUrl} onChange={(e) => setTrackingUrl(e.target.value)}
-            placeholder="https://…" className={FIELD} />
-        </div>
-        <div>
-          <label htmlFor="shipment-eta" className="mb-2 block text-sm font-medium text-gray-700">
-            Expected delivery (optional)
-          </label>
-          <input id="shipment-eta" type="date" value={estimated} onChange={(e) => setEstimated(e.target.value)}
-            className={FIELD} />
-        </div>
+        <Field label="Carrier" id="shipment-carrier" required>
+          <Input value={carrier} onChange={(e) => setCarrier(e.target.value)}
+            maxLength={100} required placeholder="e.g. GIG Logistics" />
+        </Field>
+        <Field label="Tracking number" id="shipment-tracking" required>
+          <Input value={trackingNumber} onChange={(e) => setTrackingNumber(e.target.value)}
+            maxLength={100} required placeholder="As printed on the waybill" />
+        </Field>
+        <Field label="Tracking link (optional)" id="shipment-url">
+          <Input type="url" value={trackingUrl} onChange={(e) => setTrackingUrl(e.target.value)}
+            placeholder="https://…" />
+        </Field>
+        <Field label="Expected delivery (optional)" id="shipment-eta">
+          <Input type="date" value={estimated} onChange={(e) => setEstimated(e.target.value)} />
+        </Field>
 
-        <div className="flex gap-2 pt-2">
-          <button type="submit" disabled={busy}
-            className="flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-secondary disabled:opacity-60">
-            {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+        <div className="flex flex-wrap gap-2 pt-2">
+          <Button type="submit" size="sm" loading={busy}>
             Record and mark shipped
-          </button>
-          <button type="button" onClick={onCancel}
-            className="rounded-full px-5 py-2.5 text-sm font-medium text-gray-600 hover:text-gray-900">
+          </Button>
+          <Button variant="secondary" size="sm" onClick={onCancel}>
             Cancel
-          </button>
+          </Button>
         </div>
       </form>
     </div>

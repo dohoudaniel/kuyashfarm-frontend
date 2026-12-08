@@ -30,6 +30,8 @@ import { ApiError } from "@/lib/api/client";
 import { useAuth } from "@/lib/context/AuthContext";
 import { createTier, deleteTier, listTiers, type BulkTier } from "@/lib/api/admin";
 import { formatPrice } from "@/lib/utils";
+import { Button } from "@/components/ui/Button";
+import { Field, Input, Select } from "@/components/ui/Field";
 
 /** `PricingAudience`, copied from `catalog.models`. */
 const AUDIENCES = [
@@ -119,33 +121,33 @@ export function BulkTiers({ slug, unit }: { slug: string; unit: string }) {
   }
 
   return (
-    <section className="mt-8 border-t border-gray-200 pt-6">
-      <h3 className="text-sm font-bold text-gray-900">Bulk pricing</h3>
-      <p className="mt-1 text-xs text-gray-500">
+    <section className="mt-8 border-t border-border pt-6">
+      <h3 className="text-base font-semibold text-ink">Bulk pricing</h3>
+      <p className="mt-1 text-small text-body">
         What approved wholesale and distributor accounts pay at quantity. Retail customers are never
         affected by these.
       </p>
 
       {error && (
-        <p role="alert" className="mt-3 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-800">
+        <p role="alert" className="mt-3 rounded-input bg-tone-danger-bg px-4 py-3 text-small text-tone-danger">
           {error}
         </p>
       )}
 
       {loading ? (
-        <Loader2 className="mt-4 h-5 w-5 animate-spin text-gray-500" />
+        <Loader2 aria-label="Loading" className="mt-4 h-5 w-5 animate-spin text-body" />
       ) : tiers.length === 0 ? (
-        <p className="mt-4 rounded-lg border border-dashed border-gray-300 py-6 text-center text-xs text-gray-500">
+        <p className="mt-4 rounded-input border border-dashed border-control py-6 text-center text-small text-body">
           No bulk pricing. Wholesale accounts pay the base price for this product.
         </p>
       ) : (
-        <ul className="mt-4 divide-y divide-gray-100 rounded-xl border border-gray-200">
+        <ul className="mt-4 divide-y divide-border rounded-input border border-border">
           {tiers.map((tier) => (
-            <li key={tier.id} className="flex items-center justify-between gap-3 px-4 py-2.5">
-              <span className="text-sm text-gray-700">
+            <li key={tier.id} className="flex items-center justify-between gap-3 px-4 py-1.5">
+              <span className="text-small text-ink">
                 <strong className="font-semibold">{tier.min_quantity}+</strong> {unit || "units"} —{" "}
                 {formatPrice(tier.price_per_unit)} each
-                <span className="block text-xs text-gray-500">
+                <span className="block text-caption text-body">
                   {audienceLabel(tier.applies_to)}
                 </span>
               </span>
@@ -155,9 +157,9 @@ export function BulkTiers({ slug, unit }: { slug: string; unit: string }) {
                   disabled={busy}
                   onClick={() => void remove(tier)}
                   aria-label={`Remove the ${tier.min_quantity}+ tier`}
-                  className="text-gray-500 hover:text-red-600 disabled:opacity-50"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-input text-body hover:bg-canvas hover:text-tone-danger disabled:opacity-50"
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash2 aria-hidden className="h-4 w-4" />
                 </button>
               )}
             </li>
@@ -167,59 +169,31 @@ export function BulkTiers({ slug, unit }: { slug: string; unit: string }) {
 
       {canEdit ? (
         <form onSubmit={(event) => void add(event)} className="mt-4 flex flex-wrap items-end gap-2">
-          <div>
-            <label htmlFor="tier-quantity" className="mb-1 block text-xs font-medium text-gray-700">
-              From quantity
-            </label>
-            <input
-              id="tier-quantity"
+          <Field label="From quantity" id="tier-quantity" className="w-28">
+            <Input
               value={quantity}
               onChange={(event) => setQuantity(event.target.value)}
               inputMode="numeric"
               placeholder="e.g. 10"
-              className="w-28 rounded-lg border border-control px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-green-500"
             />
-          </div>
-          <div>
-            <label htmlFor="tier-price" className="mb-1 block text-xs font-medium text-gray-700">
-              Price each (₦)
-            </label>
-            <input
-              id="tier-price"
+          </Field>
+          <Field label="Price each (₦)" id="tier-price" className="w-36">
+            <Input
               value={price}
               onChange={(event) => setPrice(event.target.value)}
               inputMode="decimal"
               placeholder="e.g. 3200.00"
-              className="w-32 rounded-lg border border-control px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-green-500"
             />
-          </div>
-          <div>
-            <label htmlFor="tier-audience" className="mb-1 block text-xs font-medium text-gray-700">
-              Applies to
-            </label>
-            <select
-              id="tier-audience"
-              value={audience}
-              onChange={(event) => setAudience(event.target.value)}
-              className="rounded-lg border border-control bg-white px-3 py-2 text-sm"
-            >
-              {AUDIENCES.map((entry) => (
-                <option key={entry.value} value={entry.value}>
-                  {entry.label}
-                </option>
-              ))}
-            </select>
-          </div>
-          <button
-            type="submit"
-            disabled={busy}
-            className="flex items-center gap-1.5 rounded-full border border-primary px-4 py-2 text-sm font-semibold text-primary hover:bg-primary/5 disabled:opacity-60"
-          >
-            <Plus className="h-4 w-4" /> Add tier
-          </button>
+          </Field>
+          <Field label="Applies to" id="tier-audience">
+            <Select value={audience} onChange={(event) => setAudience(event.target.value)} options={AUDIENCES} />
+          </Field>
+          <Button type="submit" variant="secondary" size="sm" disabled={busy}>
+            <Plus aria-hidden className="h-4 w-4" /> Add tier
+          </Button>
         </form>
       ) : (
-        <p className="mt-4 text-xs text-gray-500">Only an administrator can change bulk prices.</p>
+        <p className="mt-4 text-small text-body">Only an administrator can change bulk prices.</p>
       )}
     </section>
   );

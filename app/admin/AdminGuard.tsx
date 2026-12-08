@@ -19,9 +19,9 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, ShieldAlert, ShieldCheck } from "lucide-react";
-import Link from "next/link";
 
 import { TwoFactorSection } from "@/components/account/TwoFactorSection";
+import { Button } from "@/components/ui/Button";
 import { getTwoFactorStatus, type TwoFactorStatus } from "@/lib/api/auth";
 import { useAuth } from "@/lib/context/AuthContext";
 
@@ -38,8 +38,9 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gray-50">
-        <Loader2 className="h-6 w-6 animate-spin text-gray-500" />
+      <div className="flex min-h-screen items-center justify-center bg-canvas">
+        <Loader2 aria-hidden className="h-6 w-6 animate-spin text-body" />
+        <span className="sr-only">Loading</span>
       </div>
     );
   }
@@ -56,22 +57,17 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
     // from a colleague. Saying so plainly is more useful and reveals nothing
     // — `is_back_office` is already on their own /auth/me/ response.
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4">
-        <div className="w-full max-w-md rounded-2xl bg-white p-8 text-center shadow-sm">
-          <ShieldAlert className="mx-auto mb-4 h-12 w-12 text-gray-500" />
-          <h1 className="mb-2 font-serif text-2xl font-bold text-gray-900">
+      <div className="flex min-h-screen items-center justify-center bg-canvas px-4">
+        <div className="w-full max-w-md rounded-card bg-white p-8 text-center shadow-card">
+          <ShieldAlert aria-hidden className="mx-auto mb-4 h-12 w-12 text-body" />
+          <h1 className="mb-2 text-h4 font-semibold text-ink">
             This area is for staff
           </h1>
-          <p className="mb-6 text-gray-600">
+          <p className="mb-6 text-base text-body">
             Your account does not have back-office access. If it should, ask an administrator to
             invite you.
           </p>
-          <Link
-            href="/"
-            className="inline-block rounded-full bg-primary px-6 py-3 font-semibold text-white hover:bg-secondary"
-          >
-            Back to the shop
-          </Link>
+          <Button href="/">Back to the shop</Button>
         </div>
       </div>
     );
@@ -109,8 +105,9 @@ function SecondFactorGate({ children }: { children: React.ReactNode }) {
 
   if (status === null) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gray-50">
-        <Loader2 className="h-6 w-6 animate-spin text-gray-500" />
+      <div className="flex min-h-screen items-center justify-center bg-canvas">
+        <Loader2 aria-hidden className="h-6 w-6 animate-spin text-body" />
+        <span className="sr-only">Loading</span>
       </div>
     );
   }
@@ -119,14 +116,14 @@ function SecondFactorGate({ children }: { children: React.ReactNode }) {
 
   const enabled = status.enabled;
   return (
-    <div className="min-h-screen bg-gray-50 px-4 py-16">
+    <div className="min-h-screen bg-canvas px-4 py-16">
       <div className="mx-auto w-full max-w-xl space-y-6">
-        <div className="rounded-2xl bg-white p-8 shadow-sm">
-          <ShieldCheck className="mb-4 h-10 w-10 text-primary" />
-          <h1 className="mb-2 font-serif text-2xl font-bold text-gray-900">
+        <div className="rounded-card bg-white p-8 shadow-card">
+          <ShieldCheck aria-hidden className="mb-4 h-10 w-10 text-action" />
+          <h1 className="mb-2 text-h4 font-semibold text-ink">
             Turn on two-factor sign-in
           </h1>
-          <p className="text-gray-600">
+          <p className="text-base text-body">
             Back-office accounts can see every customer&apos;s name, address and order, so they
             sign in with a code from an authenticator app as well as a password. Set it up below
             to use the back office.
@@ -136,13 +133,9 @@ function SecondFactorGate({ children }: { children: React.ReactNode }) {
         <TwoFactorSection onStatus={setStatus} />
 
         {enabled && (
-          <button
-            type="button"
-            onClick={() => setCleared(true)}
-            className="w-full rounded-full bg-primary px-6 py-3 font-semibold text-white hover:bg-secondary"
-          >
+          <Button onClick={() => setCleared(true)} className="w-full">
             Continue to the back office
-          </button>
+          </Button>
         )}
       </div>
     </div>

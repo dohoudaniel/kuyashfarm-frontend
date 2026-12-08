@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -86,20 +86,23 @@ describe("the requests", () => {
 
 describe("the screen", () => {
   it("asks once for the reason, which the applicant reads, and sends it", async () => {
-    const prompts = vi.spyOn(window, "prompt").mockReturnValue("We need three states.");
-
     render(<ApplicationsClient />);
-    await userEvent.click(await screen.findByRole("button", { name: /reject/i }));
+    await userEvent.click(await screen.findByRole("button", { name: /^reject$/i }));
+
+    // One field, and it says the applicant reads it. No second, "internal"
+    // field: the API has nowhere to keep it. (BO-3: an inline form, not prompt().)
+    const form = screen.getByRole("form", { name: /reject/i });
+    const fields = within(form).getAllByRole("textbox");
+    expect(fields).toHaveLength(1);
+    expect(form.textContent).toMatch(/applicant/i);
+    await userEvent.type(fields[0]!, "We need three states.");
+    await userEvent.click(within(form).getByRole("button", { name: "Reject application" }));
 
     await waitFor(() =>
       expect(post).toHaveBeenCalledWith("/staff/applications/a1/reject/", {
         reason: "We need three states.",
       }),
     );
-    // No second, "internal" prompt: the API has nowhere to keep it.
-    expect(prompts).toHaveBeenCalledTimes(1);
-    expect(prompts.mock.calls[0]![0]).toMatch(/applicant/i);
-    prompts.mockRestore();
   });
 
   it("shows the submission date the API sends", async () => {

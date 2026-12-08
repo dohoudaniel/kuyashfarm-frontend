@@ -97,7 +97,7 @@ beforeEach(() => {
 describe("the tiers and states screen", () => {
   it("is in the menu for administrators only", () => {
     const { unmount } = render(<AdminShell>page</AdminShell>);
-    expect(screen.getAllByRole("link", { name: /tiers & states/i })[0]).toHaveAttribute(
+    expect(screen.getAllByRole("link", { name: /tiers and states/i })[0]).toHaveAttribute(
       "href",
       "/admin/distribution",
     );
@@ -105,7 +105,7 @@ describe("the tiers and states screen", () => {
 
     role = "STAFF";
     render(<AdminShell>page</AdminShell>);
-    expect(screen.queryByRole("link", { name: /tiers & states/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /tiers and states/i })).not.toBeInTheDocument();
   });
 
   it("tells staff it is for administrators instead of offering controls", async () => {
