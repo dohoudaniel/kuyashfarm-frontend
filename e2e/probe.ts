@@ -68,7 +68,11 @@ export async function probe(page: Page): Promise<ProbeResult> {
         el.tagName === "INPUT" && (input.type === "checkbox" || input.type === "radio")
           ? (input.labels?.[0] ?? el)
           : el;
-      const box = target.getBoundingClientRect();
+      // A stretched link (`after:absolute after:inset-0`) is as big as the
+      // card it covers: measure that, not its line of text.
+      const after = getComputedStyle(target, "::after");
+      const stretched = after.content !== "none" && after.position === "absolute";
+      const box = (stretched ? (target as HTMLElement).offsetParent ?? target : target).getBoundingClientRect();
       if (Math.round(box.width) < MIN_TARGET || Math.round(box.height) < MIN_TARGET) {
         targets.push(`${name(el)} is ${Math.round(box.width)}×${Math.round(box.height)}`);
       }

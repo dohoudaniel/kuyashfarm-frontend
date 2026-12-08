@@ -56,12 +56,16 @@ test.describe("the probe itself", () => {
     expect(result.headings).toEqual([expect.stringContaining("h2 →")]);
   });
 
-  test("passes a page that has none, and lets a link in a sentence be small", async ({ page }) => {
+  test("passes a page that has none; a link in a sentence or a stretched link may be small", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.setContent(`
       <main><h1>Title</h1><h2>Part</h2>
         <p>Read the <a href="/terms">terms</a> first.</p>
         <button style="width: 44px; height: 44px">Go</button>
+        <article style="position: relative; width: 200px; height: 120px">
+          <a href="/card" class="stretched" style="font-size: 14px">Card</a>
+        </article>
+        <style>.stretched::after { content: ""; position: absolute; inset: 0; }</style>
         <span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);font-size:8px">hidden</span>
       </main>
     `);
