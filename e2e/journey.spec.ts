@@ -115,10 +115,10 @@ test.describe("a new customer's journey", () => {
     await expect(page.getByText(orderNumber).first()).toBeVisible({ timeout: 15_000 });
 
     // They change their mind. A confirmed order not yet shipped can still be
-    // cancelled from its page; the browser asks first.
+    // cancelled from its page, which asks first in its own dialog (D-18).
     await page.goto(orderPath);
-    page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("button", { name: "Cancel order" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Yes, cancel order" }).click();
 
     await expect(page.getByText(/cancelled · unpaid/i)).toBeVisible({ timeout: 15_000 });
     await expect(page.getByRole("button", { name: "Cancel order" })).toHaveCount(0);
