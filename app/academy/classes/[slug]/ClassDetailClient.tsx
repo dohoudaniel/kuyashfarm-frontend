@@ -12,29 +12,26 @@
  * Now the seat is claimed through the API under a row lock, so the last seat in
  * the room can only be sold once, and the booking exists somewhere the farm can
  * actually read it.
+ *
+ * Layout (AB-4): breadcrumb, the `h1`, date, time, format and place, the price
+ * with seats left and "Book a seat", what you will learn, the instructor and
+ * questions. The booking form and its behaviour are as they were.
  */
 
 import { useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  Award,
-  ArrowLeft,
-  Calendar,
-  CheckCircle2,
-  Clock,
-  Loader2,
-  MapPin,
-  Users,
-} from "lucide-react";
+import { CalendarDays, CheckCircle2, Clock, MapPin, Monitor, Users } from "lucide-react";
 
-import { Container } from "@/components/ui/Container";
+import { Breadcrumb, Button, Field, Input, Price, Select } from "@/components/ui";
+import { ServiceFaq } from "@/components/showcase/service/ServiceFaq";
+import { dateText, formatText, levelText, timeText } from "@/components/academy/format";
 import { ApiError } from "@/lib/api/client";
 import { registerForClass, type AcademyClassDetail } from "@/lib/api/academy";
 import { rememberRegistration } from "@/lib/api/guest-registration";
 import { useAuth } from "@/lib/context/AuthContext";
-import { formatPrice, levelLabel } from "@/lib/utils";
+import { ACADEMY_FAQS } from "@/lib/data/academy";
+import { formatPrice, initials } from "@/lib/utils";
 import {
   fromApiFieldErrors,
   isValid,
@@ -45,13 +42,6 @@ import {
   validatePhone,
 } from "@/lib/validation";
 
-const LEVEL_STYLES: Record<string, string> = {
-  BEGINNER: "bg-green-100 text-green-800",
-  INTERMEDIATE: "bg-amber-100 text-amber-800",
-  ADVANCED: "bg-red-100 text-red-800",
-  ALL_LEVELS: "bg-blue-100 text-blue-800",
-};
-
 const EXPERIENCE_OPTIONS = [
   { value: "none", label: "No experience" },
   { value: "beginner", label: "Less than 1 year" },
@@ -60,17 +50,10 @@ const EXPERIENCE_OPTIONS = [
   { value: "expert", label: "5+ years" },
 ];
 
+const H2 = "font-serif text-h3 font-bold text-ink";
+
 function formatWhen(iso: string): { date: string; time: string } {
-  const when = new Date(iso);
-  return {
-    date: when.toLocaleDateString("en-NG", {
-      weekday: "long",
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    }),
-    time: when.toLocaleTimeString("en-NG", { hour: "numeric", minute: "2-digit" }),
-  };
+  return { date: dateText(iso, true), time: timeText(iso) };
 }
 
 export function ClassDetailClient({ cls }: { cls: AcademyClassDetail }) {
@@ -92,7 +75,7 @@ export function ClassDetailClient({ cls }: { cls: AcademyClassDetail }) {
   const [submitting, setSubmitting] = useState(false);
 
   const { date, time } = formatWhen(cls.scheduled_date);
-  const isFree = Number(cls.price) === 0;
+  const free = Number(cls.price) === 0;
 
   function change(
     event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>,
@@ -189,355 +172,256 @@ export function ClassDetailClient({ cls }: { cls: AcademyClassDetail }) {
     }
   }
 
-  const fieldClass = (name: string) =>
-    `w-full border rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/30 ${
-      errors[name] ? "border-red-400" : "border-control"
-    }`;
+
+  /** The first message for a field, for `Field`'s `error`. */
+  const errorFor = (name: string) => errors[name]?.[0];
+
+  const facts = [
+    { icon: CalendarDays, label: "Date", value: date },
+    { icon: Clock, label: "Starts", value: `${time} · ${cls.duration}` },
+    { icon: Monitor, label: "Format", value: formatText(cls.format) },
+    // The class's own place, as staff entered it (A3 §6).
+    { icon: MapPin, label: "Place", value: cls.location || "Kuyash Integrated Farm" },
+  ];
 
   return (
-    <>
-      <main className="min-h-screen bg-cream">
-        {/* Hero */}
-        <div className="relative h-72 w-full overflow-hidden md:h-96">
-          {/*
-            The solid block is the fallback for *two* cases, not one: a class
-            with no photograph, and a photograph that will not load.
+    <main className="min-h-screen bg-cream pb-section pt-28">
+      <div className="content-container">
+        <Breadcrumb items={[{ label: "Academy", href: "/academy" }, { label: cls.title }]} />
 
-            The second is not hypothetical. A class image is whatever URL is in
-            the database, and `next/image` refuses any host outside
-            `remotePatterns` with a 400 — correctly, since that list is what
-            stops the optimiser being pointed at arbitrary origins. Seeded
-            Unsplash URLs did exactly that in production after the images were
-            localised, and a failed `fill` image does not fail quietly: the
-            browser paints the alt text across the whole container, so the
-            class title sprawled over the hero and the page looked broken in a
-            way that suggested it had rendered twice.
+        <div className="mt-4 grid grid-cols-1 gap-10 lg:grid-cols-3">
+          <div className="space-y-10 lg:col-span-2">
+            <header>
+              {cls.level && <p className="eyebrow text-label">{levelText(cls.level)}</p>}
+              <h1 className="mt-2 font-serif text-h2 font-bold text-ink md:text-h1">{cls.title}</h1>
+              {cls.description && <p className="mt-4 text-lead text-body">{cls.description}</p>}
 
-            Degrading to the block that already exists costs nothing and keeps
-            the title legible over it.
-          */}
-          {cls.image && !heroFailed ? (
-            <Image
-              src={cls.image}
-              alt={cls.title}
-              fill
-              priority
-              sizes="100vw"
-              className="object-cover"
-              onError={() => setHeroFailed(true)}
-            />
-          ) : (
-            <div className="absolute inset-0 bg-primary-dark" />
-          )}
-          <div className="absolute inset-0 bg-gradient-to-t from-primary-dark/80 via-primary-dark/40 to-transparent" />
-          <div className="absolute inset-0 flex flex-col justify-end pb-8">
-            <Container>
-              <Link
-                href="/academy"
-                className="mb-4 inline-flex items-center gap-2 text-sm text-white/80 transition-colors hover:text-white"
-              >
-                <ArrowLeft className="h-4 w-4" /> Back to Academy
-              </Link>
-              <span
-                className={`mb-3 inline-block rounded-full px-3 py-1 text-xs font-semibold ${
-                  LEVEL_STYLES[cls.level] ?? "bg-blue-100 text-blue-800"
-                }`}
-              >
-                {levelLabel(cls.level)}
-              </span>
-              <h1 className="font-serif text-3xl font-bold text-white md:text-5xl">{cls.title}</h1>
-            </Container>
-          </div>
-        </div>
-
-        <Container>
-          <div className="grid grid-cols-1 gap-10 py-12 lg:grid-cols-3">
-            <div className="space-y-8 lg:col-span-2">
-              {/* Every figure here comes from the database, including seats. */}
-              <div className="grid grid-cols-2 gap-6 rounded-2xl bg-white p-6 md:grid-cols-4">
-                {[
-                  { icon: Calendar, label: "Date", value: date },
-                  { icon: Clock, label: "Starts", value: `${time} · ${cls.duration}` },
-                  { icon: MapPin, label: "Location", value: cls.location || "Kuyash Integrated Farm" },
-                  {
-                    icon: Users,
-                    label: "Seats left",
-                    value: `${cls.seats_left} of ${cls.total_seats}`,
-                  },
-                ].map(({ icon: Icon, label, value }) => (
-                  <div key={label}>
-                    <div className="mb-1 flex items-center gap-2 text-xs text-gray-500">
-                      <Icon className="h-5 w-5 text-primary" /> {label}
-                    </div>
-                    <p className="text-sm font-semibold text-primary-dark">{value}</p>
-                  </div>
+              {/* Every figure here comes from the database. */}
+              <ul aria-label="When and where" className="mt-6 grid grid-cols-1 gap-4 rounded-card border border-border bg-white p-6 sm:grid-cols-2">
+                {facts.map(({ icon: Icon, label, value }) => (
+                  <li key={label} className="flex items-start gap-3">
+                    <Icon className="mt-0.5 h-5 w-5 shrink-0 text-label" aria-hidden />
+                    <span>
+                      <span className="block text-small text-body">{label}</span>
+                      <span className="block text-base font-semibold text-ink">{value}</span>
+                    </span>
+                  </li>
                 ))}
+              </ul>
+            </header>
+
+            {/*
+              The photo is a fallback for two cases, not one: a class with no
+              photograph, and one that will not load. A class image is
+              whatever URL is in the database, and `next/image` refuses any
+              host outside `remotePatterns` with a 400. A failed image then
+              shows nothing rather than its alt text sprawled over the page.
+              Decorative: the heading already names the class.
+            */}
+            {cls.image && !heroFailed && (
+              <div className="relative aspect-video overflow-hidden rounded-card bg-tone-neutral-bg">
+                <Image
+                  src={cls.image}
+                  alt=""
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 66vw"
+                  className="object-cover"
+                  onError={() => setHeroFailed(true)}
+                />
               </div>
+            )}
 
-              {cls.long_description && (
-                <div className="rounded-2xl bg-white p-6">
-                  <h2 className="mb-3 font-serif text-xl font-bold text-primary-dark">
-                    About this class
-                  </h2>
-                  <p className="leading-relaxed text-gray-500">{cls.long_description}</p>
-                </div>
-              )}
-
-              {cls.topics.length > 0 && (
-                <div className="rounded-2xl bg-white p-6">
-                  <h2 className="mb-4 font-serif text-xl font-bold text-primary-dark">
-                    What you will cover
-                  </h2>
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {(cls.long_description || cls.topics.length > 0 || cls.includes.length > 0) && (
+              <section aria-labelledby="learn-heading" className="rounded-card border border-border bg-white p-6">
+                <h2 id="learn-heading" className={H2}>
+                  What you will learn
+                </h2>
+                {cls.long_description && <p className="mt-4 text-base text-body">{cls.long_description}</p>}
+                {cls.topics.length > 0 && (
+                  <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                     {cls.topics.map((topic) => (
-                      <div key={topic} className="flex items-center gap-3">
-                        <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-mist">
-                          <CheckCircle2 className="h-3 w-3 text-primary" />
-                        </div>
-                        <span className="text-sm text-gray-700">{topic}</span>
-                      </div>
+                      <li key={topic} className="flex items-start gap-3 text-base text-ink">
+                        <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-label" aria-hidden />
+                        {topic}
+                      </li>
                     ))}
-                  </div>
-                </div>
-              )}
+                  </ul>
+                )}
+                {cls.includes.length > 0 && (
+                  <>
+                    <h3 className="mt-6 text-h4 font-semibold text-ink">What the fee covers</h3>
+                    <ul className="mt-3 list-disc space-y-1 pl-5 text-base text-body">
+                      {cls.includes.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </section>
+            )}
 
-              {cls.includes.length > 0 && (
-                <div className="rounded-2xl bg-white p-6">
-                  <h2 className="mb-4 font-serif text-xl font-bold text-primary-dark">
-                    What&apos;s included
-                  </h2>
-                  <div className="space-y-2">
-                    {cls.includes.map((item) => (
-                      <div key={item} className="flex items-center gap-3">
-                        <Award className="h-4 w-4 shrink-0 text-wheat" />
-                        <span className="text-sm text-gray-700">{item}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {cls.instructor && (
-                <div className="flex items-center gap-5 rounded-2xl bg-white p-6">
-                  <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-mist">
+            {cls.instructor && (
+              <section aria-labelledby="instructor-heading" className="rounded-card border border-border bg-white p-6">
+                <h2 id="instructor-heading" className={H2}>
+                  Your instructor
+                </h2>
+                <div className="mt-4 flex items-center gap-4">
+                  <div className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-pill bg-tone-neutral-bg font-serif text-lead font-bold text-ink">
                     {cls.instructor.photo ? (
                       <Image
                         src={cls.instructor.photo}
-                        alt={cls.instructor.name}
-                        width={56}
-                        height={56}
-                        className="h-full w-full object-cover"
+                        alt={`Portrait of ${cls.instructor.name}`}
+                        fill
+                        sizes="56px"
+                        className="object-cover"
                       />
                     ) : (
-                      <span className="text-2xl">👨‍🌾</span>
+                      <span aria-hidden>{initials(cls.instructor.name)}</span>
                     )}
                   </div>
                   <div>
-                    <p className="mb-1 text-xs uppercase tracking-wider text-gray-500">
-                      Your instructor
-                    </p>
-                    <p className="font-serif font-bold text-primary-dark">{cls.instructor.name}</p>
-                    <p className="text-sm text-gray-500">{cls.instructor.title}</p>
+                    <p className="text-base font-semibold text-ink">{cls.instructor.name}</p>
+                    {cls.instructor.title && <p className="text-small text-body">{cls.instructor.title}</p>}
                   </div>
                 </div>
-              )}
-            </div>
+                {cls.instructor.bio && <p className="mt-4 text-base text-body">{cls.instructor.bio}</p>}
+              </section>
+            )}
 
-            {/* Booking */}
-            <div className="lg:col-span-1">
-              <div className="sticky top-24 rounded-2xl bg-white p-6 shadow-sm">
-                <div className="mb-6 border-b border-gray-100 pb-6">
-                  <p className="font-serif text-4xl font-bold text-primary-dark">
-                    {isFree ? "Free" : formatPrice(Number(cls.price))}
-                  </p>
-                  <p className="mt-1 text-xs text-gray-500">
-                    per person{isFree ? "" : " · payment on arrival"}
-                  </p>
-                  {!cls.is_full && cls.seats_left <= 8 && (
-                    <p className="mt-2 text-xs font-semibold text-red-500">
-                      Only {cls.seats_left} {cls.seats_left === 1 ? "seat" : "seats"} remaining
-                    </p>
-                  )}
-                </div>
+            <section aria-labelledby="class-questions-heading">
+              <h2 id="class-questions-heading" className={`${H2} mb-6`}>
+                Questions
+              </h2>
+              <ServiceFaq faqs={ACADEMY_FAQS} />
+            </section>
+          </div>
 
-                {!cls.is_open_for_registration ? (
-                  <div className="text-center">
-                    <p className="mb-2 font-semibold text-primary-dark">
-                      {cls.is_full ? "This class is full" : "Registration is closed"}
-                    </p>
-                    <p className="mb-6 text-sm text-gray-500">
-                      {cls.is_full
-                        ? "Every seat has been taken. We run this class regularly — check back for the next date."
-                        : "This date has passed or is no longer accepting bookings."}
-                    </p>
-                    <Link
-                      href="/academy"
-                      className="inline-block rounded-full bg-primary px-6 py-3 font-semibold text-white transition-colors hover:bg-primary-dark"
-                    >
-                      See other classes
-                    </Link>
-                  </div>
+          {/* Price, seats and booking */}
+          <aside className="lg:col-span-1">
+            <div className="rounded-card border border-border bg-white p-6 lg:sticky lg:top-24">
+              <div className="border-b border-border pb-6">
+                {free ? (
+                  <p className="text-h3 font-semibold text-ink">Free</p>
                 ) : (
-                  <form onSubmit={onSubmit} className="space-y-4">
-                    <h3 className="font-serif text-lg font-bold text-primary-dark">
-                      Register for this class
-                    </h3>
-
-                    {formError && (
-                      <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-                        {formError}
-                      </div>
-                    )}
-
-                    <div>
-                      <label
-                        htmlFor="full_name"
-                        className="mb-1 block text-xs font-medium text-gray-600"
-                      >
-                        Full name *
-                      </label>
-                      <input
-                        id="full_name"
-                        name="full_name"
-                        value={form.full_name}
-                        onChange={change}
-                        onBlur={() => blur("full_name")}
-                        required
-                        placeholder="e.g. Adaeze Okonkwo"
-                        aria-invalid={!!errors.full_name?.length}
-                        className={fieldClass("full_name")}
-                      />
-                      {errors.full_name?.map((problem) => (
-                        <p key={problem} className="mt-1 text-xs text-red-500">
-                          {problem}
-                        </p>
-                      ))}
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="email"
-                        className="mb-1 block text-xs font-medium text-gray-600"
-                      >
-                        Email address {isAuthenticated ? "" : "*"}
-                      </label>
-                      <input
-                        id="email"
-                        name="email"
-                        type="email"
-                        value={form.email}
-                        onChange={change}
-                        onBlur={() => blur("email")}
-                        required={!isAuthenticated}
-                        aria-invalid={!!errors.email?.length}
-                        placeholder={user?.email ?? "e.g. adaeze.okonkwo@gmail.com"}
-                        className={fieldClass("email")}
-                      />
-                      {isAuthenticated && (
-                        <p className="mt-1 text-xs text-gray-500">
-                          Leave blank to use {user?.email}.
-                        </p>
-                      )}
-                      {errors.email?.map((problem) => (
-                        <p key={problem} className="mt-1 text-xs text-red-500">
-                          {problem}
-                        </p>
-                      ))}
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="phone"
-                        className="mb-1 block text-xs font-medium text-gray-600"
-                      >
-                        Phone number *
-                      </label>
-                      <input
-                        id="phone"
-                        name="phone"
-                        value={form.phone}
-                        onChange={change}
-                        onBlur={() => blur("phone")}
-                        required
-                        placeholder="e.g. 08039876543 or +2348039876543"
-                        aria-invalid={!!errors.phone?.length}
-                        className={fieldClass("phone")}
-                      />
-                      {errors.phone?.map((problem) => (
-                        <p key={problem} className="mt-1 text-xs text-red-500">
-                          {problem}
-                        </p>
-                      ))}
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="occupation"
-                        className="mb-1 block text-xs font-medium text-gray-600"
-                      >
-                        Occupation
-                      </label>
-                      <input
-                        id="occupation"
-                        name="occupation"
-                        value={form.occupation}
-                        onChange={change}
-                        onBlur={() => blur("occupation")}
-                        placeholder="e.g. Poultry farmer, Student, Shop owner"
-                        aria-invalid={!!errors.occupation?.length}
-                        className={fieldClass("occupation")}
-                      />
-                      {errors.occupation?.map((problem) => (
-                        <p key={problem} role="alert" className="mt-1 text-xs text-red-500">
-                          {problem}
-                        </p>
-                      ))}
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="farming_experience"
-                        className="mb-1 block text-xs font-medium text-gray-600"
-                      >
-                        Farming experience
-                      </label>
-                      <select
-                        id="farming_experience"
-                        name="farming_experience"
-                        value={form.farming_experience}
-                        onChange={change}
-                        className={`${fieldClass("farming_experience")} bg-white`}
-                      >
-                        <option value="">Select experience</option>
-                        {EXPERIENCE_OPTIONS.map((option) => (
-                          <option key={option.value} value={option.value}>
-                            {option.label}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <button
-                      type="submit"
-                      disabled={submitting}
-                      className="flex w-full items-center justify-center gap-2 rounded-full bg-primary py-4 font-semibold text-white transition-colors duration-200 hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                      {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-                      {submitting ? "Reserving your seat…" : "Confirm registration"}
-                    </button>
-
-                    <p className="text-center text-xs text-gray-500">
-                      {isFree
-                        ? "This class is free. Your seat is confirmed straight away."
-                        : `Payment of ${formatPrice(Number(cls.price))} is made on arrival at the farm.`}
-                    </p>
-                  </form>
+                  <Price amount={cls.price} size="lg" />
+                )}
+                <p className="mt-1 text-small text-body">per person{free ? "" : " · payment on arrival"}</p>
+                <p className="mt-4 flex items-center gap-2 text-small text-body">
+                  <Users className="h-4 w-4 shrink-0 text-label" aria-hidden />
+                  Seats left: <span className="font-semibold text-ink">{`${cls.seats_left} of ${cls.total_seats}`}</span>
+                </p>
+                {!cls.is_full && cls.seats_left <= 8 && (
+                  <p className="mt-2 text-small font-semibold text-tone-warning">
+                    Only {cls.seats_left} {cls.seats_left === 1 ? "seat" : "seats"} remaining
+                  </p>
+                )}
+                {cls.is_open_for_registration && (
+                  <Button href="#book" className="mt-4 w-full">
+                    Book a seat
+                  </Button>
                 )}
               </div>
+
+              {!cls.is_open_for_registration ? (
+                <div className="pt-6 text-center">
+                  <p className="mb-2 text-base font-semibold text-ink">
+                    {cls.is_full ? "This class is full" : "Registration is closed"}
+                  </p>
+                  <p className="mb-6 text-small text-body">
+                    {cls.is_full
+                      ? "Every seat has been taken. We run this class regularly, so check back for the next date."
+                      : "This date has passed or is no longer accepting bookings."}
+                  </p>
+                  <Button href="/academy#classes" variant="secondary">
+                    See other classes
+                  </Button>
+                </div>
+              ) : (
+                <form id="book" onSubmit={onSubmit} noValidate className="scroll-mt-28 space-y-4 pt-6">
+                  <h2 className="text-h4 font-semibold text-ink">Register for this class</h2>
+
+                  {formError && (
+                    <p role="alert" className="rounded-input border border-error-border bg-tone-danger-bg px-3 py-2 text-small text-tone-danger">
+                      {formError}
+                    </p>
+                  )}
+
+                  <Field id="full_name" label="Full name" error={errorFor("full_name")} required>
+                    <Input
+                      name="full_name"
+                      autoComplete="name"
+                      value={form.full_name}
+                      onChange={change}
+                      onBlur={() => blur("full_name")}
+                      placeholder="e.g. Adaeze Okonkwo"
+                    />
+                  </Field>
+
+                  <Field
+                    id="email"
+                    label="Email address"
+                    error={errorFor("email")}
+                    required={!isAuthenticated}
+                    hint={isAuthenticated ? `Leave blank to use ${user?.email}.` : undefined}
+                  >
+                    <Input
+                      name="email"
+                      type="email"
+                      autoComplete="email"
+                      value={form.email}
+                      onChange={change}
+                      onBlur={() => blur("email")}
+                      placeholder={user?.email ?? "e.g. adaeze.okonkwo@gmail.com"}
+                    />
+                  </Field>
+
+                  <Field id="phone" label="Phone number" error={errorFor("phone")} required>
+                    <Input
+                      name="phone"
+                      type="tel"
+                      autoComplete="tel"
+                      value={form.phone}
+                      onChange={change}
+                      onBlur={() => blur("phone")}
+                      placeholder="e.g. 08039876543 or +2348039876543"
+                    />
+                  </Field>
+
+                  <Field id="occupation" label="Occupation" error={errorFor("occupation")}>
+                    <Input
+                      name="occupation"
+                      value={form.occupation}
+                      onChange={change}
+                      onBlur={() => blur("occupation")}
+                      placeholder="e.g. Poultry farmer, student, shop owner"
+                    />
+                  </Field>
+
+                  <Field id="farming_experience" label="Farming experience">
+                    <Select
+                      name="farming_experience"
+                      value={form.farming_experience}
+                      onChange={change}
+                      options={[{ value: "", label: "Select experience" }, ...EXPERIENCE_OPTIONS]}
+                    />
+                  </Field>
+
+                  <Button type="submit" loading={submitting} className="w-full">
+                    {submitting ? "Reserving your seat…" : "Confirm registration"}
+                  </Button>
+
+                  <p className="text-center text-small text-body">
+                    {free
+                      ? "This class is free. Your seat is confirmed straight away."
+                      : `Payment of ${formatPrice(Number(cls.price))} is made on arrival at the farm.`}
+                  </p>
+                </form>
+              )}
             </div>
-          </div>
-        </Container>
-      </main>
-    </>
+          </aside>
+        </div>
+      </div>
+    </main>
   );
 }

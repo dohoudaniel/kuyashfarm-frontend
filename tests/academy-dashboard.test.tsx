@@ -85,6 +85,8 @@ describe("groupRegistrations", () => {
 describe("the dashboard page", () => {
   it("asks a signed-out visitor to sign in and fetches nothing", () => {
     render(<DashboardClient />);
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Sign in to see your dashboard");
     expect(screen.getByRole("link", { name: /sign in/i })).toHaveAttribute(
       "href",
       "/login?next=/academy/dashboard",
@@ -106,6 +108,28 @@ describe("the dashboard page", () => {
     for (const link of payLinks) {
       expect(link).toHaveAttribute("href", "/academy/registrations/UNPAID-1");
     }
+  });
+
+  it("shows each status as a pill from the shared tones, under sentence-case headings (AB-5)", async () => {
+    auth.value = { user: { full_name: "Chidi Nwosu" }, isAuthenticated: true, isLoading: false };
+    academyApi.myRegistrations.mockResolvedValue([
+      registration({ reference: "UNPAID-1", status: "PENDING_PAYMENT", scheduled_date: "2099-01-10" }),
+      registration({ reference: "OFF-1", status: "CANCELLED", scheduled_date: "2099-02-10" }),
+    ]);
+
+    render(<DashboardClient />);
+
+    await screen.findByRole("heading", { name: /welcome back, chidi/i });
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual([
+      "Upcoming classes",
+      "Awaiting payment",
+      "Registration history",
+    ]);
+    for (const pill of screen.getAllByText("Awaiting payment", { selector: "span" })) {
+      expect(pill).toHaveClass("text-tone-warning", "rounded-pill");
+    }
+    expect(screen.getByText("Cancelled", { selector: "span" })).toHaveClass("text-tone-danger");
   });
 
   it("says so when the registrations cannot be loaded, instead of claiming there are none", async () => {

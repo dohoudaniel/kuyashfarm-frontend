@@ -22,9 +22,7 @@ const BANNED = /\b(premium|world-class|ecosystems?|thriving|cutting-edge|ai-powe
  * (the last test fails on an entry that no longer matches anything).
  */
 const ALLOWED: { file: string; why: string }[] = [
-  // academy/about: step 5
-  { file: "app/academy/sections/LearningExperience.tsx", why: "academy/about: step 5" },
-  { file: "app/academy/sections/WhyAcademy.tsx", why: "academy/about: step 5" },
+  // Empty since Phase 7 step 5 (AB-8): the guard covers every file.
 ];
 
 function sourceFiles(): { path: string; text: string }[] {

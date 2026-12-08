@@ -1,180 +1,89 @@
-"use client";
-
 /**
- * Upcoming classes.
+ * Next classes (AB-2), from the API.
  *
- * Rendered from the API, passed down by the page's Server Component. The
- * prototype mapped over a hardcoded `ACADEMY_CLASSES` array whose `seatsLeft`
- * values — "8 seats left", "5 seats left" — were string literals that never
- * changed no matter how many people booked. A sold-out class advertised seats,
- * and a class added through the admin never appeared at all.
+ * The prototype mapped over a hardcoded array whose "8 seats left" never
+ * moved, however many people booked. Every field here is the class's own:
+ * the date, the place staff entered (no town the API did not give, A3 §6),
+ * the seats left counted from real bookings, and the price.
+ *
+ * With none scheduled, an empty state whose next step is the newsletter.
  */
 
-import { motion } from "framer-motion";
 import Image from "next/image";
-import Link from "next/link";
-import { Calendar, MapPin, ArrowRight } from "lucide-react";
-import { Container } from "@/components/ui";
+import { CalendarDays, MapPin, Users } from "lucide-react";
 
+import { Button, EmptyState, Price, SectionHeader } from "@/components/ui";
+import { dateText, formatText, isFree, seatsText } from "@/components/academy/format";
 import type { AcademyClass } from "@/lib/api/academy";
-import { formatPrice, levelLabel } from "@/lib/utils";
-
-const LEVEL_COLORS: Record<string, string> = {
-  BEGINNER: "bg-green-100 text-green-700",
-  INTERMEDIATE: "bg-amber-100 text-amber-700",
-  ADVANCED: "bg-red-100 text-red-700",
-  ALL_LEVELS: "bg-blue-100 text-blue-700",
-};
-
-function when(iso: string): string {
-  const date = new Date(iso);
-  return `${date.toLocaleDateString("en-NG", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  })} · ${date.toLocaleTimeString("en-NG", { hour: "numeric", minute: "2-digit" })}`;
-}
 
 export function UpcomingClasses({ classes }: { classes: AcademyClass[] }) {
   return (
-    <section id="classes" className="bg-white py-28 md:py-36">
-      <Container>
-        {/* Header */}
-        <div className="mb-16 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
-          <div>
-            <motion.p
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="mb-4 eyebrow text-label"
-            >
-              Upcoming Classes
-            </motion.p>
-            <motion.h2
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.1 }}
-              className="font-serif text-4xl font-bold leading-tight text-ink md:text-5xl"
-            >
-              Book your spot.
-              <br />
-              <span className="text-primary">Seats fill fast.</span>
-            </motion.h2>
-          </div>
-          <motion.p
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.2 }}
-            className="max-w-xs font-sans text-sm leading-relaxed text-gray-500"
-          >
-            All classes are held on our working farm. Register early to secure your seat.
-          </motion.p>
-        </div>
+    <section id="classes" aria-labelledby="classes-heading" className="scroll-mt-24 bg-cream py-section">
+      <div className="content-container">
+        <SectionHeader
+          id="classes-heading"
+          eyebrow="Book a seat"
+          title="Next classes"
+          lead="Classes are held on the farm unless a class says otherwise."
+        />
 
         {classes.length === 0 ? (
-          <div className="rounded-3xl border border-gray-100 bg-cream py-20 text-center">
-            <p className="mb-2 font-serif text-xl font-bold text-primary-dark">
-              No classes scheduled just yet
-            </p>
-            <p className="mx-auto max-w-md text-sm text-gray-500">
-              We&apos;re planning the next intake. Leave your email below and we&apos;ll tell you
-              the moment dates are announced.
-            </p>
-          </div>
+          <EmptyState
+            className="mt-10"
+            icon={CalendarDays}
+            title="No classes are scheduled right now."
+            description="We are planning the next dates. Leave your email and we will tell you when they are announced."
+            action={{ label: "Hear about new classes", href: "#newsletter" }}
+          />
         ) : (
-          <div className="grid grid-cols-1 gap-7 md:grid-cols-2">
-            {classes.map((cls, index) => (
-              <motion.div
-                key={cls.id}
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                className="duration-400 group flex flex-col overflow-hidden rounded-3xl border border-gray-100 bg-white transition-all hover:border-gray-200 hover:shadow-2xl"
-              >
-                <div className="relative h-52 w-full overflow-hidden">
-                  {cls.image ? (
-                    <Image
-                      src={cls.image}
-                      alt={cls.title}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 50vw"
-                      className="object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                  ) : (
-                    <div className="absolute inset-0 bg-primary-dark" />
-                  )}
-                  <div className="absolute inset-0 bg-linear-to-t from-black/60 to-transparent" />
-
-                  <span
-                    className={`absolute left-4 top-4 rounded-full px-3 py-1.5 text-xs font-semibold ${
-                      LEVEL_COLORS[cls.level] ?? "bg-blue-100 text-blue-700"
-                    }`}
-                  >
-                    {levelLabel(cls.level)}
-                  </span>
-
-                  {/* Real seat counts, derived from real bookings. */}
-                  {cls.is_full ? (
-                    <span className="absolute right-4 top-4 rounded-full bg-gray-900/80 px-3 py-1.5 text-xs font-semibold text-white">
-                      Sold out
-                    </span>
-                  ) : cls.seats_left <= 8 ? (
-                    <span className="absolute right-4 top-4 rounded-full bg-red-100 px-3 py-1.5 text-xs font-semibold text-red-700">
-                      {cls.seats_left} {cls.seats_left === 1 ? "seat" : "seats"} left
-                    </span>
-                  ) : null}
-                </div>
-
-                <div className="flex flex-1 flex-col p-7">
-                  <h3 className="mb-2 font-serif text-xl font-bold leading-tight text-ink">
-                    {cls.title}
-                  </h3>
-                  <p className="mb-5 font-sans text-sm leading-relaxed text-gray-500">
-                    {cls.description}
-                  </p>
-
-                  <div className="mb-6 space-y-2.5 border-t border-gray-50 pt-5 text-sm text-gray-500">
-                    <div className="flex items-center gap-2">
-                      <Calendar className="h-4 w-4 shrink-0 text-primary" />
-                      <span>{when(cls.scheduled_date)}</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <MapPin className="h-4 w-4 shrink-0 text-primary" />
-                      <span>{cls.location || "Kuyash Integrated Farm"}</span>
-                    </div>
+          <ul className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
+            {classes.map((cls) => (
+              <li key={cls.id} className="flex flex-col overflow-hidden rounded-card border border-border bg-white">
+                {cls.image && (
+                  <div className="relative aspect-video bg-tone-neutral-bg">
+                    {/* Decorative: the title below names the class. */}
+                    <Image src={cls.image} alt="" fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" />
                   </div>
-
-                  <div className="mt-auto flex items-center justify-between">
-                    <div>
-                      <p className="font-serif text-2xl font-bold text-ink">
-                        {Number(cls.price) === 0 ? "Free" : formatPrice(Number(cls.price))}
-                      </p>
-                      <p className="font-sans text-xs text-gray-500">per person</p>
-                    </div>
-
-                    {!cls.is_open_for_registration ? (
-                      <span className="inline-flex cursor-not-allowed items-center gap-2 rounded-full bg-gray-100 px-6 py-3 text-sm font-semibold text-gray-600">
-                        {cls.is_full ? "Sold out" : "Closed"}
-                      </span>
+                )}
+                <div className="flex flex-1 flex-col gap-3 p-6">
+                  <h3 className="text-h4 font-semibold text-ink">{cls.title}</h3>
+                  {cls.description && <p className="text-small text-body">{cls.description}</p>}
+                  <ul className="flex flex-col gap-1.5 text-small text-body">
+                    <li className="flex items-center gap-2">
+                      <CalendarDays className="h-4 w-4 shrink-0 text-label" aria-hidden />
+                      {dateText(cls.scheduled_date)}
+                    </li>
+                    {(cls.location || cls.format) && (
+                      <li className="flex items-center gap-2">
+                        <MapPin className="h-4 w-4 shrink-0 text-label" aria-hidden />
+                        {cls.location || formatText(cls.format)}
+                      </li>
+                    )}
+                    <li className="flex items-center gap-2">
+                      <Users className="h-4 w-4 shrink-0 text-label" aria-hidden />
+                      {cls.is_full ? "Sold out" : seatsText(cls.seats_left)}
+                    </li>
+                  </ul>
+                  <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+                    {isFree(cls.price) ? (
+                      <span className="text-lead font-semibold text-ink">Free</span>
                     ) : (
-                      <Link
-                        href={`/academy/classes/${cls.slug}`}
-                        className="group/btn inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white transition-colors duration-200 hover:bg-primary-dark"
-                      >
+                      <Price amount={cls.price} unit="per person" size="lg" />
+                    )}
+                    {cls.is_open_for_registration ? (
+                      <Button href={`/academy/classes/${cls.slug}`} size="sm" aria-label={`Register for ${cls.title}`}>
                         Register
-                        <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover/btn:translate-x-0.5" />
-                      </Link>
+                      </Button>
+                    ) : (
+                      <span className="text-small font-semibold text-body">{cls.is_full ? "Sold out" : "Closed"}</span>
                     )}
                   </div>
                 </div>
-              </motion.div>
+              </li>
             ))}
-          </div>
+          </ul>
         )}
-      </Container>
+      </div>
     </section>
   );
 }
