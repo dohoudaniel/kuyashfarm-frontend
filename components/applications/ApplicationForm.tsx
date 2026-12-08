@@ -20,12 +20,19 @@
  *    let the applicant pick their own tier.
  *  * **Documents upload after submission**, so a rejected 8 MB PDF never
  *    discards a completed form.
+ *
+ * The page's `h1` and what the account is for live in `BusinessLanding`
+ * (AB-6), which renders this under its "Apply" heading; so the headings here
+ * start at h3, and the confirmation's at h2. Each field error is tied to its
+ * field with `aria-describedby` (D-22).
  */
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertCircle, CheckCircle2, FileUp, Loader2, Lock, X } from "lucide-react";
+import { AlertCircle, CheckCircle2, FileUp, Loader2, X } from "lucide-react";
+
+import { Button } from "@/components/ui";
+import { withNext } from "@/lib/safe-redirect";
 
 import { ApiError } from "@/lib/api/client";
 import {
@@ -77,11 +84,12 @@ const DOCUMENT_LABELS: Record<DocumentType, string> = {
 
 interface Props {
   applicationType: ApplicationType;
-  title: string;
-  intro: string;
 }
 
-export function ApplicationForm({ applicationType, title, intro }: Props) {
+/** The id of a field's error text, for `aria-describedby`. */
+const errorId = (name: string) => `${name}-error`;
+
+export function ApplicationForm({ applicationType }: Props) {
   const router = useRouter();
   const { user, isAuthenticated, isLoading: authLoading } = useAuth();
 
@@ -284,29 +292,19 @@ export function ApplicationForm({ applicationType, title, intro }: Props) {
   // An approval writes to a user row. Without one there is nothing to approve —
   // this is the exact hole that made every prototype approval a no-op.
   if (!isAuthenticated) {
+    const page = isDistributor ? "/become-distributor" : "/become-wholesaler";
     return (
-      <div className="mx-auto max-w-md rounded-2xl bg-white p-8 text-center shadow-sm">
-        <Lock className="mx-auto mb-4 h-10 w-10 text-primary" />
-        <h2 className="mb-2 font-serif text-2xl font-bold text-primary-dark">
-          Sign in to apply
-        </h2>
-        <p className="mb-6 text-sm text-gray-500">
-          Approval upgrades your account to {isDistributor ? "distributor" : "wholesale"}{" "}
-          pricing, so it has to be attached to an account.
+      <div className="max-w-2xl">
+        <p className="text-base text-body">
+          Approval upgrades your account to {isDistributor ? "distributor" : "wholesale"} prices,
+          so an application belongs to an account. Sign in, or create one; either way you come
+          back here.
         </p>
-        <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
-          <Link
-            href={`/login?next=${encodeURIComponent(isDistributor ? "/become-distributor" : "/become-wholesaler")}`}
-            className="rounded-full bg-primary px-6 py-3 font-semibold text-white hover:bg-primary-dark"
-          >
-            Sign in
-          </Link>
-          <Link
-            href="/register"
-            className="rounded-full border border-gray-300 px-6 py-3 font-semibold text-gray-700 hover:bg-gray-50"
-          >
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+          <Button href={withNext("/login", page)}>Sign in to apply</Button>
+          <Button href={withNext("/register", page)} variant="secondary">
             Create an account
-          </Link>
+          </Button>
         </div>
       </div>
     );
@@ -321,22 +319,25 @@ export function ApplicationForm({ applicationType, title, intro }: Props) {
       errors[name] ? "border-red-400" : "border-control"
     }`;
 
-  const FieldErrors = ({ name }: { name: string }) => (
-    <>
-      {errors[name]?.map((problem) => (
-        <p key={problem} className="mt-1 text-xs text-red-500">
-          {problem}
-        </p>
-      ))}
-    </>
-  );
+  const FieldErrors = ({ name }: { name: string }) =>
+    errors[name]?.length ? (
+      <div id={errorId(name)}>
+        {errors[name].map((problem) => (
+          <p key={problem} className="mt-1 text-xs text-red-500">
+            {problem}
+          </p>
+        ))}
+      </div>
+    ) : null;
+
+  /** `aria-invalid` and `aria-describedby` for a field, from its errors. */
+  const invalid = (name: string) => {
+    const has = Boolean(errors[name]?.length);
+    return { "aria-invalid": has, "aria-describedby": has ? errorId(name) : undefined };
+  };
 
   return (
-    <div className="mx-auto max-w-3xl">
-      <div className="mb-8">
-        <h1 className="mb-3 font-serif text-3xl font-bold text-primary-dark md:text-4xl">{title}</h1>
-        <p className="text-gray-500">{intro}</p>
-      </div>
+    <div className="max-w-3xl">
 
       {formError && (
         <div className="mb-6 flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
@@ -347,7 +348,7 @@ export function ApplicationForm({ applicationType, title, intro }: Props) {
 
       <form onSubmit={onSubmit} className="space-y-8">
         <section className="rounded-2xl bg-white p-6 shadow-sm">
-          <h2 className="mb-5 font-serif text-lg font-bold text-primary-dark">Your business</h2>
+          <h3 className="mb-5 font-serif text-lg font-bold text-primary-dark">Your business</h3>
           <div className="space-y-4">
             <div>
               <label htmlFor="business_name" className="mb-1 block text-sm font-medium text-gray-700">
@@ -359,7 +360,7 @@ export function ApplicationForm({ applicationType, title, intro }: Props) {
                 value={form.business_name}
                 onChange={change}
                 onBlur={() => blur("business_name")}
-                aria-invalid={!!errors.business_name?.length}
+                {...invalid("business_name")}
                 required
                 className={fieldClass("business_name")}
               />
@@ -376,7 +377,7 @@ export function ApplicationForm({ applicationType, title, intro }: Props) {
                 value={form.business_address}
                 onChange={change}
                 onBlur={() => blur("business_address")}
-                aria-invalid={!!errors.business_address?.length}
+                {...invalid("business_address")}
                 required
                 rows={2}
                 className={`${fieldClass("business_address")} resize-none`}
@@ -395,7 +396,7 @@ export function ApplicationForm({ applicationType, title, intro }: Props) {
                   value={form.cac_number}
                   onChange={change}
                   onBlur={() => blur("cac_number")}
-                  aria-invalid={!!errors.cac_number?.length}
+                  {...invalid("cac_number")}
                   placeholder="e.g. RC1234567"
                   className={fieldClass("cac_number")}
                 />
@@ -411,7 +412,7 @@ export function ApplicationForm({ applicationType, title, intro }: Props) {
                   value={form.tax_id}
                   onChange={change}
                   onBlur={() => blur("tax_id")}
-                  aria-invalid={!!errors.tax_id?.length}
+                  {...invalid("tax_id")}
                   className={fieldClass("tax_id")}
                 />
                 <FieldErrors name="tax_id" />
@@ -432,7 +433,7 @@ export function ApplicationForm({ applicationType, title, intro }: Props) {
                   value={form.years_in_business}
                   onChange={change}
                   onBlur={() => blur("years_in_business")}
-                  aria-invalid={!!errors.years_in_business?.length}
+                  {...invalid("years_in_business")}
                   className={fieldClass("years_in_business")}
                 />
                 <FieldErrors name="years_in_business" />
@@ -442,9 +443,9 @@ export function ApplicationForm({ applicationType, title, intro }: Props) {
         </section>
 
         <section className="rounded-2xl bg-white p-6 shadow-sm">
-          <h2 className="mb-5 font-serif text-lg font-bold text-primary-dark">
+          <h3 className="mb-5 font-serif text-lg font-bold text-primary-dark">
             What you handle
-          </h2>
+          </h3>
 
           <p className="mb-3 text-sm font-medium text-gray-700">Product areas</p>
           <div className="mb-6 flex flex-wrap gap-2">
@@ -479,7 +480,7 @@ export function ApplicationForm({ applicationType, title, intro }: Props) {
                 value={form.monthly_volume_capacity}
                 onChange={change}
                 onBlur={() => blur("monthly_volume_capacity")}
-                aria-invalid={!!errors.monthly_volume_capacity?.length}
+                {...invalid("monthly_volume_capacity")}
                 required={isDistributor}
                 className={`${fieldClass("monthly_volume_capacity")} bg-white`}
               >
@@ -508,7 +509,7 @@ export function ApplicationForm({ applicationType, title, intro }: Props) {
                 value={form.retail_network_size}
                 onChange={change}
                 onBlur={() => blur("retail_network_size")}
-                aria-invalid={!!errors.retail_network_size?.length}
+                {...invalid("retail_network_size")}
                 className={fieldClass("retail_network_size")}
               />
               <FieldErrors name="retail_network_size" />
@@ -524,6 +525,7 @@ export function ApplicationForm({ applicationType, title, intro }: Props) {
               name="warehouse_info"
               value={form.warehouse_info}
               onChange={change}
+              {...invalid("warehouse_info")}
               rows={2}
               placeholder="e.g. 200 sqm dry store in Ikeja, one 5-tonne cold room, two refrigerated vans."
               className={`${fieldClass("warehouse_info")} resize-none`}
@@ -534,9 +536,9 @@ export function ApplicationForm({ applicationType, title, intro }: Props) {
 
         {isDistributor && (
           <section className="rounded-2xl bg-white p-6 shadow-sm">
-            <h2 className="mb-2 font-serif text-lg font-bold text-primary-dark">
+            <h3 id="coverage-heading" className="mb-2 font-serif text-lg font-bold text-primary-dark">
               Coverage area *
-            </h2>
+            </h3>
             <p className="mb-5 text-sm text-gray-500">
               Select every state you can distribute in. Your tier is set from this — we work it
               out, you don&apos;t choose it.
@@ -545,7 +547,14 @@ export function ApplicationForm({ applicationType, title, intro }: Props) {
             {states.length === 0 ? (
               <p className="text-sm text-gray-500">Loading states…</p>
             ) : (
-              <div className="space-y-5">
+              <div
+                id="state_ids"
+                role="group"
+                aria-labelledby="coverage-heading"
+                tabIndex={-1}
+                {...invalid("state_ids")}
+                className="space-y-5"
+              >
                 {statesByZone.map(([zone, zoneStates]) => (
                   <div key={zone}>
                     <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-500">
@@ -593,7 +602,7 @@ export function ApplicationForm({ applicationType, title, intro }: Props) {
         )}
 
         <section className="rounded-2xl bg-white p-6 shadow-sm">
-          <h2 className="mb-5 font-serif text-lg font-bold text-primary-dark">Contact</h2>
+          <h3 className="mb-5 font-serif text-lg font-bold text-primary-dark">Contact</h3>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
               <label htmlFor="contact_person" className="mb-1 block text-sm font-medium text-gray-700">
@@ -605,7 +614,7 @@ export function ApplicationForm({ applicationType, title, intro }: Props) {
                 value={form.contact_person}
                 onChange={change}
                 onBlur={() => blur("contact_person")}
-                aria-invalid={!!errors.contact_person?.length}
+                {...invalid("contact_person")}
                 required
                 className={fieldClass("contact_person")}
               />
@@ -622,7 +631,7 @@ export function ApplicationForm({ applicationType, title, intro }: Props) {
                 value={form.contact_email}
                 onChange={change}
                 onBlur={() => blur("contact_email")}
-                aria-invalid={!!errors.contact_email?.length}
+                {...invalid("contact_email")}
                 required
                 className={fieldClass("contact_email")}
               />
@@ -638,7 +647,7 @@ export function ApplicationForm({ applicationType, title, intro }: Props) {
                 value={form.contact_phone}
                 onChange={change}
                 onBlur={() => blur("contact_phone")}
-                aria-invalid={!!errors.contact_phone?.length}
+                {...invalid("contact_phone")}
                 required
                 className={fieldClass("contact_phone")}
               />
@@ -655,6 +664,7 @@ export function ApplicationForm({ applicationType, title, intro }: Props) {
               name="trade_references"
               value={form.trade_references}
               onChange={change}
+              {...invalid("trade_references")}
               rows={3}
               placeholder="e.g. Adaeze Okonkwo, Green Harvest Foods, 08039876543 — buys from us weekly."
               className={`${fieldClass("trade_references")} resize-none`}
@@ -719,10 +729,10 @@ export function SubmittedPanel({
   }
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="max-w-2xl">
       <div className="mb-6 rounded-2xl bg-white p-8 text-center shadow-sm">
         <CheckCircle2 className="mx-auto mb-4 h-14 w-14 text-green-600" />
-        <h1 className="mb-2 font-serif text-2xl font-bold text-primary-dark">Application received</h1>
+        <h2 className="mb-2 font-serif text-2xl font-bold text-primary-dark">Application received</h2>
         <p className="mb-1 text-gray-500">
           {application.business_name} — we usually review within two business days.
         </p>
@@ -732,9 +742,9 @@ export function SubmittedPanel({
       </div>
 
       <div className="rounded-2xl bg-white p-6 shadow-sm">
-        <h2 className="mb-1 font-serif text-lg font-bold text-primary-dark">
+        <h3 className="mb-1 font-serif text-lg font-bold text-primary-dark">
           Supporting documents
-        </h2>
+        </h3>
         <p className="mb-5 text-sm text-gray-500">
           Optional, but they speed up review. PDF or image, up to 10 MB. These are stored
           privately — they are not served publicly.
