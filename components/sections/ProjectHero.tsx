@@ -34,7 +34,7 @@ export function ProjectHero({
   headline,
   body,
   ctas,
-  backHref = "/#projects",
+  backHref = "/projects",
   overlayColor = "#1a3d2b",
   statusBadge,
 }: ProjectHeroProps) {
