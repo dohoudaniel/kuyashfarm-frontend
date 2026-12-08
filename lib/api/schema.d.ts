@@ -4435,6 +4435,14 @@ export interface components {
         FailedRequest: {
             reason: string;
         };
+        FarmFacts: {
+            /** @description Decimal string, or null when unset. */
+            area_in_use_hectares: string | null;
+            /** @description Decimal string, or null when unset. */
+            farm_size_hectares: string | null;
+            screen_houses: number | null;
+            team_size: number | null;
+        };
         /** @description One field's validation failures, ready to render beside an input. */
         FieldError: {
             /** @example email */
@@ -5052,6 +5060,12 @@ export interface components {
         PatchedSiteSettingRequest: {
             /** @description Shown in the footer. Where customers can actually find the farm. */
             address?: string;
+            /**
+             * Area in use (hectares)
+             * Format: decimal
+             * @description The part being farmed now. Cannot exceed the farm size.
+             */
+            area_in_use_hectares?: string | null;
             /** Cash on delivery */
             cod_enabled?: boolean;
             /** Currency */
@@ -5059,12 +5073,23 @@ export interface components {
             /** @description When the farm delivers, e.g. Tuesdays and Fridays, 9am to 5pm. Shown on product pages, the cart and checkout. Empty: nothing is shown. */
             delivery_days?: string;
             /**
+             * Farm size (hectares)
+             * Format: decimal
+             * @description The whole farm site. Empty: no farm size is shown anywhere.
+             */
+            farm_size_hectares?: string | null;
+            /**
              * Format: decimal
              * @description Orders at or above this subtotal ship free.
              */
             free_shipping_threshold?: string;
             /** Guest checkout */
             guest_checkout_enabled?: boolean;
+            /**
+             * Map link
+             * @description A map link for directions, e.g. from Google Maps. Empty: not shown.
+             */
+            map_url?: string;
             /** @description Shown in the footer, e.g. Mon - Fri: 8:00 AM - 6:00 PM. */
             opening_hours?: string;
             /** @description Receives the daily Paystack reconciliation report, clean days included. Empty: nobody is emailed. */
@@ -5076,9 +5101,15 @@ export interface components {
              * @description Unpaid orders release their stock after this many minutes.
              */
             reservation_minutes?: number;
+            /** @description Greenhouse units in use. */
+            screen_houses?: number | null;
             /** Format: email */
             support_email?: string;
             support_phone?: string;
+            /** @description People working on the farm. */
+            team_size?: number | null;
+            /** @description Shown as a wa.me link. Empty: no WhatsApp link anywhere. */
+            whatsapp_number?: string;
         };
         /**
          * @description A dated class with a finite room.
@@ -5973,12 +6004,24 @@ export interface components {
         SiteSetting: {
             /** @description Shown in the footer. Where customers can actually find the farm. */
             address?: string;
+            /**
+             * Area in use (hectares)
+             * Format: decimal
+             * @description The part being farmed now. Cannot exceed the farm size.
+             */
+            area_in_use_hectares?: string | null;
             /** Cash on delivery */
             cod_enabled?: boolean;
             /** Currency */
             default_currency?: string;
             /** @description When the farm delivers, e.g. Tuesdays and Fridays, 9am to 5pm. Shown on product pages, the cart and checkout. Empty: nothing is shown. */
             delivery_days?: string;
+            /**
+             * Farm size (hectares)
+             * Format: decimal
+             * @description The whole farm site. Empty: no farm size is shown anywhere.
+             */
+            farm_size_hectares?: string | null;
             /**
              * Format: decimal
              * @description Orders at or above this subtotal ship free.
@@ -5988,6 +6031,11 @@ export interface components {
             guest_checkout_enabled?: boolean;
             /** Format: uuid */
             readonly id: string;
+            /**
+             * Map link
+             * @description A map link for directions, e.g. from Google Maps. Empty: not shown.
+             */
+            map_url?: string;
             /** @description Shown in the footer, e.g. Mon - Fri: 8:00 AM - 6:00 PM. */
             opening_hours?: string;
             /** @description Receives the daily Paystack reconciliation report, clean days included. Empty: nobody is emailed. */
@@ -5999,11 +6047,17 @@ export interface components {
              * @description Unpaid orders release their stock after this many minutes.
              */
             reservation_minutes?: number;
+            /** @description Greenhouse units in use. */
+            screen_houses?: number | null;
             /** Format: email */
             support_email?: string;
             support_phone?: string;
+            /** @description People working on the farm. */
+            team_size?: number | null;
             /** Format: date-time */
             readonly updated_at: string;
+            /** @description Shown as a wa.me link. Empty: no WhatsApp link anywhere. */
+            whatsapp_number?: string;
         };
         /**
          * @description The store-wide settings. One row, edited in place.
@@ -6016,6 +6070,12 @@ export interface components {
         SiteSettingRequest: {
             /** @description Shown in the footer. Where customers can actually find the farm. */
             address?: string;
+            /**
+             * Area in use (hectares)
+             * Format: decimal
+             * @description The part being farmed now. Cannot exceed the farm size.
+             */
+            area_in_use_hectares?: string | null;
             /** Cash on delivery */
             cod_enabled?: boolean;
             /** Currency */
@@ -6023,12 +6083,23 @@ export interface components {
             /** @description When the farm delivers, e.g. Tuesdays and Fridays, 9am to 5pm. Shown on product pages, the cart and checkout. Empty: nothing is shown. */
             delivery_days?: string;
             /**
+             * Farm size (hectares)
+             * Format: decimal
+             * @description The whole farm site. Empty: no farm size is shown anywhere.
+             */
+            farm_size_hectares?: string | null;
+            /**
              * Format: decimal
              * @description Orders at or above this subtotal ship free.
              */
             free_shipping_threshold?: string;
             /** Guest checkout */
             guest_checkout_enabled?: boolean;
+            /**
+             * Map link
+             * @description A map link for directions, e.g. from Google Maps. Empty: not shown.
+             */
+            map_url?: string;
             /** @description Shown in the footer, e.g. Mon - Fri: 8:00 AM - 6:00 PM. */
             opening_hours?: string;
             /** @description Receives the daily Paystack reconciliation report, clean days included. Empty: nobody is emailed. */
@@ -6040,9 +6111,15 @@ export interface components {
              * @description Unpaid orders release their stock after this many minutes.
              */
             reservation_minutes?: number;
+            /** @description Greenhouse units in use. */
+            screen_houses?: number | null;
             /** Format: email */
             support_email?: string;
             support_phone?: string;
+            /** @description People working on the farm. */
+            team_size?: number | null;
+            /** @description Shown as a wa.me link. Empty: no WhatsApp link anywhere. */
+            whatsapp_number?: string;
         };
         /**
          * @description A dated class with a finite room.
@@ -6889,15 +6966,21 @@ export interface components {
             currency: string;
             /** @description When the farm delivers; empty until the owner sets it. */
             delivery_days: string;
+            /** @description The farm's own numbers (HN-1). Null: not shown anywhere. */
+            farm_facts: components["schemas"]["FarmFacts"];
             /** @description Decimal string. Never a float — ₦0.10 has no exact float. */
             free_shipping_threshold: string;
             guest_checkout_enabled: boolean;
+            /** @description An https map link for directions; empty until set. */
+            map_url: string;
             opening_hours: string;
             /** @description The company's RC number; empty until the owner sets it. */
             registration_number: string;
             /** Format: email */
             support_email: string;
             support_phone: string;
+            /** @description Digits with an optional +; empty until the owner sets it. */
+            whatsapp_number: string;
         };
         /**
          * @description A submitted application.
