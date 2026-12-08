@@ -1,26 +1,31 @@
 "use client";
 
 /**
- * Product detail, interactive parts.
+ * Product detail, interactive parts (SH-6).
  *
  * The bulk-pricing ladder shown here is the caller's own — the server only
  * returns tiers they are entitled to, so a retail shopper sees none and a
  * verified distributor sees theirs. The quantity selector asks the server what
  * that quantity would cost rather than multiplying locally.
+ *
+ * Adding to the cart shows the button's state, the header's cart badge bumps
+ * (it reads the cart store), and an "Added to cart" toast offers "View cart",
+ * which opens the cart drawer. A sold-out item says so, its add button is
+ * disabled, and it offers the existing restock alert instead.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
-import Link from "next/link";
-import { ArrowLeft, Loader2, ShoppingCart } from "lucide-react";
-import { motion } from "framer-motion";
+import { Check, Leaf, ShoppingCart } from "lucide-react";
 
-import { StockBadge } from "@/components/ui/StockBadge";
-import { remember } from "@/lib/recently-viewed";
+import { NotifyMeButton } from "@/components/shop/NotifyMeButton";
+import { SaveButton } from "@/components/shop/SaveButton";
 import { StickyAddBar } from "@/components/shop/StickyAddBar";
-import { tap } from "@/lib/motion";
+import { Button, Field, Input, PILL_CLASSES, Price, StockBadge, TONE_CLASSES, cx, showToast } from "@/components/ui";
+import { remember } from "@/lib/recently-viewed";
 import { getProduct, quoteProduct } from "@/lib/api/catalogue";
 import { useAuth } from "@/lib/context/AuthContext";
+import { useCartDrawer } from "@/lib/store/useCartDrawer";
 import { useCartStore } from "@/lib/store/useCartStore";
 import type { PriceQuote, ProductDetail } from "@/lib/api/types";
 import { formatPrice } from "@/lib/utils";
@@ -28,9 +33,69 @@ import { formatPrice } from "@/lib/utils";
 interface Props {
   initialProduct: ProductDetail;
   categorySlug: string;
+  /** The delivery block, rendered on the server (`DeliveryInfoBlock`). */
+  delivery?: ReactNode;
 }
 
-export function ProductDetailClient({ initialProduct, categorySlug }: Props) {
+/** The buyer facts (SH-1), in the order they are listed. Only filled ones show. */
+const FACTS = [
+  ["origin", "Origin"],
+  ["size", "Size"],
+  ["freshness", "Freshness"],
+  ["storage", "Storage"],
+] as const;
+
+function Gallery({ product }: { product: ProductDetail }) {
+  const images =
+    product.images.length > 0
+      ? product.images.map((image) => ({ src: image.image, alt: image.alt_text || product.name }))
+      : product.primary_image
+        ? [{ src: product.primary_image, alt: product.name }]
+        : [];
+  const [index, setIndex] = useState(0);
+  const current = images[index] ?? images[0];
+
+  return (
+    <div>
+      <div className="relative aspect-square overflow-hidden rounded-card bg-tone-neutral-bg">
+        {current ? (
+          <Image src={current.src} alt={current.alt} fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" priority />
+        ) : (
+          <div
+            role="img"
+            aria-label={`No photo of ${product.name}`}
+            className="flex h-full flex-col items-center justify-center gap-2 text-small text-tone-neutral"
+          >
+            <Leaf className="h-8 w-8" aria-hidden />
+            <span aria-hidden>No photograph yet</span>
+          </div>
+        )}
+      </div>
+      {images.length > 1 && (
+        <ul className="mt-3 flex flex-wrap gap-3" aria-label="Photos">
+          {images.map((image, i) => (
+            <li key={image.src}>
+              <button
+                type="button"
+                onClick={() => setIndex(i)}
+                aria-pressed={i === index}
+                aria-label={`Show photo ${i + 1} of ${images.length}`}
+                className={cx(
+                  "relative block h-16 w-16 overflow-hidden rounded-input border-2 transition-colors",
+                  i === index ? "border-action" : "border-transparent hover:border-control",
+                )}
+              >
+                <Image src={image.src} alt="" fill sizes="64px" className="object-cover" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+export function ProductDetailClient({ initialProduct, categorySlug, delivery }: Props) {
   const [product, setProduct] = useState(initialProduct);
   const [quantity, setQuantity] = useState(1);
   const [quote, setQuote] = useState<PriceQuote | null>(null);
@@ -39,9 +104,10 @@ export function ProductDetailClient({ initialProduct, categorySlug }: Props) {
 
   const { getsBulkPricing } = useAuth();
   const addToCart = useCartStore((state) => state.add);
-  // Watched by the sticky bar: it appears exactly when this leaves the screen.
-  const addButtonRef = useRef<HTMLButtonElement>(null);
   const cartError = useCartStore((state) => state.error);
+  const openCart = useCartDrawer((state) => state.open);
+  // Watched by the sticky bar: it appears exactly when this leaves the screen.
+  const addButtonRef = useRef<HTMLDivElement>(null);
 
   /**
    * Record the view for the "pick up where you left off" strip.
@@ -88,136 +154,136 @@ export function ProductDetailClient({ initialProduct, categorySlug }: Props) {
     };
   }, [product.slug, quantity]);
 
-  const outOfStock = product.available_stock <= 0;
+  const soldOut = product.available_stock <= 0 || product.stock_status === "OUT_OF_STOCK";
+  const facts = FACTS.filter(([key]) => product[key]?.trim());
 
   async function handleAdd() {
+    if (soldOut) return;
     setBusy(true);
     const ok = await addToCart(product.slug, quantity);
     setBusy(false);
     if (ok) {
       setAdded(true);
       setTimeout(() => setAdded(false), 2500);
+      showToast({
+        tone: "success",
+        title: "Added to cart",
+        message: `${quantity} × ${product.name}`,
+        action: { label: "View cart", onClick: openCart },
+      });
     }
   }
 
   return (
     <div>
-      <Link
-        href={`/shop/${categorySlug}`}
-        className="mb-8 inline-flex items-center gap-2 text-sm text-gray-600 hover:text-gray-900"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        Back to {product.category_name}
-      </Link>
-
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
-        <div className="relative aspect-square overflow-hidden rounded-2xl bg-gray-100">
-          {product.primary_image ? (
-            <Image
-              src={product.primary_image}
-              alt={product.name}
-              fill
-              sizes="(max-width: 1024px) 100vw, 50vw"
-              className="object-cover"
-              priority
-            />
-          ) : (
-            <div className="flex h-full items-center justify-center text-gray-600">
-              No photograph yet
-            </div>
-          )}
-        </div>
+        <Gallery product={product} />
 
         <div>
-          <h1 className="font-serif text-3xl font-bold text-gray-900">{product.name}</h1>
-          <p className="mt-1 text-sm text-gray-500">SKU {product.sku}</p>
+          <div className="flex items-start justify-between gap-4">
+            <h1 className="font-serif text-h2 font-bold text-ink md:text-h1">{product.name}</h1>
+            <SaveButton slug={product.slug} productName={product.name} className="shrink-0 border border-border" />
+          </div>
+          <p className="mt-1 text-small text-body">
+            SKU <span className="font-code">{product.sku}</span>
+          </p>
 
-          <div className="mt-4">
-            <StockBadge status={product.stock_status} available={product.available_stock} />
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <Price amount={product.unit_price} unit={product.unit} size="lg" />
+            {soldOut ? (
+              <span className={cx(PILL_CLASSES, TONE_CLASSES.danger)}>Sold out</span>
+            ) : (
+              <StockBadge status={product.stock_status} available={product.available_stock} />
+            )}
           </div>
 
-          <p className="mt-4 text-gray-700">{product.description}</p>
-          {product.long_description && (
-            <p className="mt-3 whitespace-pre-line text-sm text-gray-600">
-              {product.long_description}
-            </p>
-          )}
-
-          <div className="mt-6">
-            <span className="text-3xl font-bold text-gray-900">
-              {formatPrice(product.unit_price)}
-            </span>
-            <span className="ml-1 text-gray-500">{product.unit}</span>
-          </div>
+          {product.description && <p className="mt-5 text-lead text-body">{product.description}</p>}
 
           {product.bulk_tiers.length > 0 && (
-            <div className="mt-6 rounded-lg border border-green-200 bg-green-50 p-4">
-              <p className="text-sm font-semibold text-green-900">Your bulk pricing</p>
-              <ul className="mt-2 space-y-1 text-sm text-green-800">
+            <div className="mt-6 rounded-card border border-brand-border bg-brand-bg p-4">
+              <p className="text-small font-semibold text-ink">Your bulk pricing</p>
+              <ul className="mt-2 space-y-1 text-small text-ink">
                 {product.bulk_tiers.map((tier) => (
                   <li key={tier.min_quantity}>
-                    {tier.min_quantity}+ {product.unit} —{" "}
-                    <strong>{formatPrice(tier.price_per_unit)}</strong>{" "}
-                    <span className="text-green-700">
-                      (save {formatPrice(tier.saving_per_unit)} each)
-                    </span>
+                    {tier.min_quantity}+ {product.unit}: <strong>{formatPrice(tier.price_per_unit)}</strong>{" "}
+                    <span className="text-label">(save {formatPrice(tier.saving_per_unit)} each)</span>
                   </li>
                 ))}
               </ul>
             </div>
           )}
 
-          {!outOfStock && (
-            <div className="mt-6 flex flex-wrap items-end gap-4">
-              <label className="block">
-                <span className="mb-1 block text-sm font-medium text-gray-700">Quantity</span>
-                <input
+          <div className="mt-6 flex flex-wrap items-end gap-4">
+            {!soldOut && (
+              <Field label="Quantity" className="w-28">
+                <Input
                   type="number"
                   min={1}
                   max={product.available_stock}
                   value={quantity}
                   onChange={(event) =>
-                    setQuantity(
-                      Math.max(
-                        1,
-                        Math.min(product.available_stock, Number(event.target.value) || 1),
-                      ),
-                    )
+                    setQuantity(Math.max(1, Math.min(product.available_stock, Number(event.target.value) || 1)))
                   }
-                  className="w-28 rounded-lg border border-control px-3 py-2 focus:border-green-600 focus:outline-none"
                 />
-              </label>
-
-              <motion.button
-                ref={addButtonRef}
-                type="button"
-                onClick={handleAdd}
-                disabled={busy}
-                whileTap={tap}
-                className="flex min-h-11 items-center gap-2 rounded-lg bg-primary px-6 py-2.5 font-semibold text-white transition-colors hover:bg-secondary disabled:opacity-60"
-              >
-                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShoppingCart className="h-4 w-4" />}
+              </Field>
+            )}
+            <div ref={addButtonRef}>
+              <Button onClick={handleAdd} loading={busy} disabled={soldOut} size="lg">
+                {!busy && (added ? <Check className="h-4 w-4" aria-hidden /> : <ShoppingCart className="h-4 w-4" aria-hidden />)}
                 {added ? "Added to cart" : "Add to cart"}
-              </motion.button>
+              </Button>
+            </div>
+          </div>
+
+          {soldOut && (
+            <div className="mt-4 rounded-card border border-border bg-white p-4">
+              <p className="text-small text-body">
+                This item is sold out for now. We can email you when it is back in stock.
+              </p>
+              <div className="mt-3">
+                <NotifyMeButton slug={product.slug} name={product.name} label="Notify me when it's back" size="md" />
+              </div>
             </div>
           )}
 
-          {quote && quantity > 1 && (
-            <p className="mt-4 text-sm text-gray-700">
-              {quantity} × {formatPrice(quote.unit_price)} ={" "}
-              <strong>{formatPrice(quote.line_total)}</strong>
+          {quote && quantity > 1 && !soldOut && (
+            <p className="mt-4 text-small text-ink">
+              {quantity} × {formatPrice(quote.unit_price)} = <strong>{formatPrice(quote.line_total)}</strong>
               {Number(quote.saving) > 0 && (
-                <span className="ml-2 font-medium text-green-700">
-                  You save {formatPrice(quote.saving)}
-                </span>
+                <span className="ml-2 font-medium text-label">You save {formatPrice(quote.saving)}</span>
               )}
             </p>
           )}
 
           {cartError && (
-            <p role="alert" className="mt-4 text-sm text-amber-700">
+            <p role="alert" className="mt-4 text-small text-error">
               {cartError}
             </p>
+          )}
+
+          {delivery && <div className="mt-8">{delivery}</div>}
+
+          {facts.length > 0 && (
+            <section aria-labelledby="facts-heading" className="mt-8">
+              <h2 id="facts-heading" className="text-base font-semibold text-ink">
+                About this product
+              </h2>
+              <ul aria-labelledby="facts-heading" className="mt-3 divide-y divide-border border-y border-border">
+                {facts.map(([key, label]) => (
+                  <li key={key} className="grid grid-cols-3 gap-4 py-3 text-small">
+                    <span className="font-medium text-ink">{label}</span>
+                    <span className="col-span-2 text-body">{product[key]}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {product.long_description && (
+            <div className="mt-8">
+              <h2 className="text-base font-semibold text-ink">Description</h2>
+              <p className="mt-3 whitespace-pre-line text-base text-body">{product.long_description}</p>
+            </div>
           )}
         </div>
       </div>
@@ -230,7 +296,7 @@ export function ProductDetailClient({ initialProduct, categorySlug }: Props) {
         onAdd={handleAdd}
         busy={busy}
         added={added}
-        disabled={product.available_stock <= 0}
+        disabled={soldOut}
       />
     </div>
   );

@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * A basket bar pinned to the bottom of the screen, on phones only.
+ * A cart bar pinned to the bottom of the screen, on phones only.
  *
  * **The problem it solves.** On a product page the "Add to cart" button sits
  * partway down, above the description, the bulk-price ladder and the delivery
@@ -22,11 +22,11 @@
  */
 
 import { useEffect, useState } from "react";
-import { Loader2, ShoppingCart } from "lucide-react";
+import { Check, ShoppingCart } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
-import { DURATION, EASE, tap } from "@/lib/motion";
-import { formatPrice } from "@/lib/utils";
+import { Button, Price } from "@/components/ui";
+import { DURATION, EASE } from "@/lib/motion";
 
 interface Props {
   /** The element to watch. The bar shows when this scrolls out of view. */
@@ -74,31 +74,21 @@ export function StickyAddBar({
           animate={reduced ? { opacity: 1 } : { y: 0 }}
           exit={reduced ? { opacity: 0 } : { y: "100%" }}
           transition={{ duration: DURATION.base, ease: EASE.out }}
-          className="fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white/95 backdrop-blur-sm md:hidden"
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white/95 backdrop-blur-sm md:hidden"
           // Respects the home-indicator area on modern phones, so the button
           // is not half-covered by the system gesture bar.
           style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
         >
           <div className="flex items-center gap-3 px-4 py-3">
             <div className="min-w-0 flex-1">
-              <p className="truncate text-xs text-body">{productName}</p>
-              <p className="font-semibold text-ink">{formatPrice(price)}</p>
+              <p className="truncate text-caption text-body">{productName}</p>
+              <Price amount={price} />
             </div>
 
-            <motion.button
-              type="button"
-              onClick={onAdd}
-              disabled={busy || disabled}
-              whileTap={tap}
-              className="flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-primary px-6 font-semibold text-white transition-colors hover:bg-secondary disabled:opacity-60"
-            >
-              {busy ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <ShoppingCart className="h-4 w-4" />
-              )}
+            <Button onClick={onAdd} loading={busy} disabled={disabled} className="shrink-0">
+              {!busy && (added ? <Check className="h-4 w-4" aria-hidden /> : <ShoppingCart className="h-4 w-4" aria-hidden />)}
               {added ? "Added" : "Add"}
-            </motion.button>
+            </Button>
           </div>
         </motion.div>
       )}

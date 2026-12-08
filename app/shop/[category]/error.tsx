@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect } from "react";
-import { ShoppingBasket, RotateCcw } from "lucide-react";
+import { RotateCcw, ShoppingCart } from "lucide-react";
+
+import { Button } from "@/components/ui";
 
 export default function ShopError({
   error,
@@ -15,33 +17,25 @@ export default function ShopError({
   }, [error]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-cream px-4 pt-20">
+    <main className="flex min-h-screen items-center justify-center bg-cream px-4 pt-20">
       <div className="max-w-md text-center">
-        <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-brand/10">
-          <ShoppingBasket className="h-7 w-7 text-brand" />
+        <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-pill bg-brand-bg">
+          <ShoppingCart className="h-7 w-7 text-brand" aria-hidden />
         </div>
-        <h2 className="mb-3 font-serif text-2xl font-bold text-gray-900">
-          Couldn&apos;t load products
-        </h2>
-        <p className="mb-8 font-sans text-sm leading-relaxed text-gray-500">
-          We had trouble loading this category. Please try again or browse our other products.
+        <h1 className="mb-3 font-serif text-h3 font-bold text-ink">Couldn&apos;t load products</h1>
+        <p className="mb-8 text-base text-body">
+          We had trouble loading this part of the shop. Please try again, or browse the other categories.
         </p>
         <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-          <button
-            onClick={reset}
-            className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-2.5 font-sans text-sm font-semibold text-white transition-colors hover:bg-brand-hover"
-          >
-            <RotateCcw className="h-4 w-4" />
+          <Button onClick={reset}>
+            <RotateCcw className="h-4 w-4" aria-hidden />
             Try again
-          </button>
-          <a
-            href="/categories"
-            className="inline-flex items-center gap-2 rounded-full border border-gray-200 px-6 py-2.5 font-sans text-sm font-semibold text-gray-700 transition-colors hover:border-brand hover:text-brand"
-          >
-            All Categories
-          </a>
+          </Button>
+          <Button href="/categories" variant="secondary">
+            All categories
+          </Button>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

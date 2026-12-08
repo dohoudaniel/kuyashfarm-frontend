@@ -43,9 +43,9 @@ export function RecentlyViewed({
   if (items.length === 0) return null;
 
   return (
-    <section aria-label="Recently viewed" className="border-t border-gray-100 bg-white py-12">
-      <div className="mx-auto max-w-7xl 2xl:max-w-[1536px] px-4 sm:px-6 lg:px-8">
-        <h2 className="display-sm mb-6 font-serif font-bold text-ink">{title}</h2>
+    <section aria-label="Recently viewed" className="border-t border-border bg-white py-section-sm">
+      <div className="content-container">
+        <h2 className="mb-6 font-serif text-h3 font-bold text-ink">{title}</h2>
 
         <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           {items.map((item, index) => (
@@ -64,7 +64,7 @@ export function RecentlyViewed({
               <motion.div whileHover={lift}>
                 <Link
                   href={`/shop/${item.category}/${item.slug}`}
-                  className="group block overflow-hidden rounded-xl bg-cream"
+                  className="group block overflow-hidden rounded-card bg-cream"
                 >
                   <div className="relative aspect-square overflow-hidden bg-mist">
                     {item.image ? (
@@ -77,7 +77,7 @@ export function RecentlyViewed({
                       />
                     ) : null}
                   </div>
-                  <p className="truncate px-3 py-2.5 text-sm font-medium text-ink">{item.name}</p>
+                  <p className="truncate px-3 py-2.5 text-small font-medium text-ink">{item.name}</p>
                 </Link>
               </motion.div>
             </motion.li>
