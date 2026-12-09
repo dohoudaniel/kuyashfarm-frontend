@@ -337,6 +337,35 @@ describe("applications", () => {
     submitted_at: new Date().toISOString(),
   };
 
+  it("is on AdminTable, with the decision form in the application's own row group (BF-3)", async () => {
+    admin.listStaffApplications.mockResolvedValue({ results: [application], count: 1 });
+    render(<ApplicationsClient />);
+
+    const table = await expectOnAdminTable("Applications", [
+      "Business",
+      "Type",
+      "Contact",
+      "Tier",
+      "Status",
+      "Actions",
+    ]);
+    expect(within(table).getAllByRole("row")).toHaveLength(2);
+
+    await userEvent.click(within(table).getByRole("button", { name: /reject/i }));
+    const form = within(table).getByRole("form", { name: "Reject Kuyash Foods" });
+    // A full-width row under the application, inside the same group (the
+    // card on a phone), so it is announced as that application's.
+    const detail = form.closest('[role="row"]')!;
+    expect(within(detail as HTMLElement).getAllByRole("cell")[0]).toHaveAttribute("colspan", "6");
+    const group = detail.closest('[role="rowgroup"]') as HTMLElement;
+    expect(group).toHaveAccessibleName(/^Kuyash Foods/);
+    expect(within(group).getAllByRole("row")).toHaveLength(2);
+
+    await userEvent.click(within(form).getByRole("button", { name: "Cancel" }));
+    expect(within(table).queryByRole("form")).not.toBeInTheDocument();
+    expect(admin.rejectApplication).not.toHaveBeenCalled();
+  });
+
   it("renders the tier as a name, not an object", async () => {
     // `computed_tier` is a nested object. Rendering it directly throws
     // "Objects are not valid as a React child" and takes the screen down.
