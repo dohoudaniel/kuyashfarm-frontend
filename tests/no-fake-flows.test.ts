@@ -111,10 +111,15 @@ describe("no prototype data layer", () => {
       "components/applications/ApplicationForm.tsx",
       "app/checkout/CheckoutClient.tsx",
       "app/become-distributor/page.tsx",
-      "app/academy/sections/AcademyPrograms.tsx",
       "app/academy/classes/[slug]/ClassDetailClient.tsx",
       "app/shop/[category]/page.tsx",
     ];
     expect(offenders(/localStorage/, ALLOWED)).toEqual([]);
+    // An entry whose file no longer mentions localStorage is stale: it would
+    // let the file start using it again unnoticed.
+    const stale = ALLOWED.filter(
+      (path) => !files.some((file) => file.path === path && /localStorage/.test(file.text)),
+    );
+    expect(stale).toEqual([]);
   });
 });
