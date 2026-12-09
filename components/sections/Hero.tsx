@@ -175,8 +175,11 @@ export function Hero() {
             </div>
           ))}
 
-        {/* Directional gradient — dark left where text lives, opens right */}
-        <div className="absolute inset-0 bg-linear-to-r from-dark/90 via-dark/55 to-dark/20" />
+        {/* Directional gradient — dark left where text lives, opens right.
+            On a phone the text spans the whole width, so the shade stays deep
+            across it: the intro paragraph measured 3.73:1 on slide 4 at 390 px
+            under the lighter shade (spec 19). */}
+        <div className="absolute inset-0 bg-linear-to-r from-dark/90 via-dark/75 to-dark/65 md:via-dark/55 md:to-dark/20" />
         {/* Bottom fade for scroll cue area */}
         <div className="absolute inset-x-0 bottom-0 h-40 bg-linear-to-t from-dark/60 to-transparent" />
       </div>
