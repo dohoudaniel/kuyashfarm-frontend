@@ -55,20 +55,20 @@ export default function NewsletterConfirmClient() {
 
   return (
     <>
-      <main className="flex min-h-screen items-center justify-center bg-gray-50 px-4 pt-24 pb-16">
+      <main className="flex min-h-screen items-center justify-center bg-canvas px-4 pt-24 pb-16">
         <div className="w-full max-w-md rounded-2xl bg-white p-8 text-center shadow-sm">
           {state === "working" ? (
             <>
-              <Loader2 className="mx-auto mb-4 h-10 w-10 animate-spin text-gray-500" />
-              <p className="text-gray-600">Confirming your subscription…</p>
+              <Loader2 className="mx-auto mb-4 h-10 w-10 animate-spin text-body" />
+              <p className="text-body">Confirming your subscription…</p>
             </>
           ) : state === "done" ? (
             <>
-              <CheckCircle2 className="mx-auto mb-4 h-12 w-12 text-green-600" />
-              <h1 className="mb-2 font-serif text-2xl font-bold text-gray-900">
+              <CheckCircle2 className="mx-auto mb-4 h-12 w-12 text-tone-success" />
+              <h1 className="mb-2 font-serif text-2xl font-bold text-ink">
                 You&apos;re subscribed
               </h1>
-              <p className="mb-6 text-gray-600">
+              <p className="mb-6 text-body">
                 Seasonal produce, academy dates and what&apos;s coming out of the ground. Every
                 email we send carries an unsubscribe link.
               </p>
@@ -81,11 +81,11 @@ export default function NewsletterConfirmClient() {
             </>
           ) : (
             <>
-              <MailX className="mx-auto mb-4 h-12 w-12 text-gray-500" />
-              <h1 className="mb-2 font-serif text-2xl font-bold text-gray-900">
+              <MailX className="mx-auto mb-4 h-12 w-12 text-body" />
+              <h1 className="mb-2 font-serif text-2xl font-bold text-ink">
                 That link didn&apos;t work
               </h1>
-              <p className="mb-6 text-gray-600">{message}</p>
+              <p className="mb-6 text-body">{message}</p>
               {/* Confirmation links expire after three days, so the useful
                   next step is a fresh one — not a retry of a dead token. */}
               <Link

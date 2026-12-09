@@ -58,15 +58,15 @@ export default function NewsletterUnsubscribeClient() {
 
   return (
     <>
-      <main className="flex min-h-screen items-center justify-center bg-gray-50 px-4 pt-24 pb-16">
+      <main className="flex min-h-screen items-center justify-center bg-canvas px-4 pt-24 pb-16">
         <div className="w-full max-w-md rounded-2xl bg-white p-8 text-center shadow-sm">
           {done ? (
             <>
-              <CheckCircle2 className="mx-auto mb-4 h-12 w-12 text-green-600" />
-              <h1 className="mb-2 font-serif text-2xl font-bold text-gray-900">
+              <CheckCircle2 className="mx-auto mb-4 h-12 w-12 text-tone-success" />
+              <h1 className="mb-2 font-serif text-2xl font-bold text-ink">
                 You&apos;ve been unsubscribed
               </h1>
-              <p className="mb-6 text-gray-600">
+              <p className="mb-6 text-body">
                 You won&apos;t receive the newsletter again. Order confirmations and other messages
                 about things you&apos;ve bought are separate and will still reach you.
               </p>
@@ -79,20 +79,20 @@ export default function NewsletterUnsubscribeClient() {
             </>
           ) : !token ? (
             <>
-              <MailX className="mx-auto mb-4 h-12 w-12 text-gray-500" />
-              <h1 className="mb-2 font-serif text-2xl font-bold text-gray-900">Incomplete link</h1>
-              <p className="text-gray-600">
+              <MailX className="mx-auto mb-4 h-12 w-12 text-body" />
+              <h1 className="mb-2 font-serif text-2xl font-bold text-ink">Incomplete link</h1>
+              <p className="text-body">
                 That unsubscribe link is missing part of its address. Copy the whole link from your
                 email, or reply to any message from us and we&apos;ll take you off by hand.
               </p>
             </>
           ) : (
             <>
-              <MailX className="mx-auto mb-4 h-12 w-12 text-gray-500" />
-              <h1 className="mb-2 font-serif text-2xl font-bold text-gray-900">
+              <MailX className="mx-auto mb-4 h-12 w-12 text-body" />
+              <h1 className="mb-2 font-serif text-2xl font-bold text-ink">
                 Unsubscribe from the newsletter?
               </h1>
-              <p className="mb-6 text-gray-600">
+              <p className="mb-6 text-body">
                 We&apos;ll stop sending it. This does not affect order confirmations or anything
                 else about a purchase.
               </p>
@@ -100,7 +100,7 @@ export default function NewsletterUnsubscribeClient() {
               {error && (
                 <div
                   role="alert"
-                  className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+                  className="mb-4 rounded-lg border border-tone-danger/20 bg-tone-danger-bg px-4 py-3 text-sm text-tone-danger"
                 >
                   {error}
                 </div>
@@ -117,7 +117,7 @@ export default function NewsletterUnsubscribeClient() {
               </button>
               <Link
                 href="/"
-                className="mt-3 inline-block text-sm font-semibold text-gray-500 hover:text-gray-700"
+                className="mt-3 inline-block text-sm font-semibold text-body hover:text-ink"
               >
                 No, keep me subscribed
               </Link>
