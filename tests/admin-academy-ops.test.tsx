@@ -19,6 +19,7 @@ import { ApiError } from "@/lib/api/client";
 const admin = {
   listRegistrations: vi.fn(),
   markAttended: vi.fn(),
+  recordClassPayment: vi.fn(),
   releaseHold: vi.fn(),
   listStaffClasses: vi.fn(),
   listInstructors: vi.fn(),
@@ -151,6 +152,79 @@ describe("releasing an unpaid hold", () => {
     await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: /^release seat$/i }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(/booking is paid/i);
+  });
+});
+
+describe("paying at the farm (spec 18 AP-3)", () => {
+  beforeEach(() => {
+    admin.listRegistrations.mockResolvedValue(
+      page([registration("PENDING_PAYMENT"), registration("CONFIRMED"), registration("CANCELLED")]),
+    );
+    admin.recordClassPayment.mockResolvedValue({});
+    admin.markAttended.mockResolvedValue({});
+  });
+
+  it("offers only what the API would accept for each booking", async () => {
+    render(<AcademyClient />);
+
+    const pending = (await screen.findByText("KFA-PENDING_PAYMENT")).closest("tr")!;
+    expect(within(pending).getByRole("button", { name: /^record payment/i })).toBeInTheDocument();
+    expect(within(pending).getByRole("button", { name: /^paid and attended/i })).toBeInTheDocument();
+    expect(within(pending).queryByRole("button", { name: /^mark attended/i })).toBeNull();
+
+    const confirmed = screen.getByText("KFA-CONFIRMED").closest("tr")!;
+    expect(within(confirmed).getByRole("button", { name: /^mark attended/i })).toBeInTheDocument();
+    expect(within(confirmed).queryByRole("button", { name: /^record payment/i })).toBeNull();
+
+    const cancelled = screen.getByText("KFA-CANCELLED").closest("tr")!;
+    expect(within(cancelled).queryByRole("button")).toBeNull();
+  });
+
+  it("records a payment with its method and reference", async () => {
+    render(<AcademyClient />);
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: /^record payment for KFA-PENDING_PAYMENT/i }),
+    );
+    const form = screen.getByRole("form", { name: /payment for KFA-PENDING_PAYMENT/i });
+    await userEvent.selectOptions(within(form).getByRole("combobox", { name: /paid by/i }), "Bank transfer");
+    await userEvent.type(within(form).getByRole("textbox", { name: /reference/i }), "TRF-0091");
+    await userEvent.click(within(form).getByRole("button", { name: "Record payment" }));
+
+    await waitFor(() =>
+      expect(admin.recordClassPayment).toHaveBeenCalledWith("KFA-PENDING_PAYMENT", {
+        method: "TRANSFER",
+        reference: "TRF-0091",
+      }),
+    );
+    expect(admin.markAttended).not.toHaveBeenCalled();
+    expect(await screen.findByText(/payment recorded for ada obi/i)).toBeInTheDocument();
+  });
+
+  it("pays and checks in at once, cash by default", async () => {
+    render(<AcademyClient />);
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: /^paid and attended: KFA-PENDING_PAYMENT/i }),
+    );
+    const form = screen.getByRole("form", { name: /payment for KFA-PENDING_PAYMENT/i });
+    await userEvent.click(within(form).getByRole("button", { name: "Record payment and mark attended" }));
+
+    await waitFor(() =>
+      expect(admin.markAttended).toHaveBeenCalledWith("KFA-PENDING_PAYMENT", {
+        method: "CASH",
+        reference: "",
+      }),
+    );
+    expect(admin.recordClassPayment).not.toHaveBeenCalled();
+  });
+
+  it("marks a confirmed booking attended with nothing else", async () => {
+    render(<AcademyClient />);
+
+    await userEvent.click(await screen.findByRole("button", { name: /^mark attended/i }));
+
+    await waitFor(() => expect(admin.markAttended).toHaveBeenCalledWith("KFA-CONFIRMED"));
   });
 });
 

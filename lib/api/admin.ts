@@ -384,9 +384,32 @@ export function listRegistrations(params?: {
   return apiClient.get<Paginated<StaffRegistration>>(`/staff/academy/registrations/${suffix}`);
 }
 
-export function markAttended(reference: string): Promise<StaffRegistration> {
+/** How a class was paid at the farm (spec 18 AP-1). */
+export type OfflinePayment = { method: "CASH" | "TRANSFER" | "POS"; reference: string };
+
+/**
+ * Mark someone present. A confirmed booking needs nothing else; an unpaid one
+ * is accepted only with the payment taken at the gate, which records both at
+ * once (AP-2).
+ */
+export function markAttended(
+  reference: string,
+  payment?: OfflinePayment,
+): Promise<StaffRegistration> {
   return apiClient.post<StaffRegistration>(
     `/staff/academy/registrations/${reference}/attended/`,
+    payment,
+  );
+}
+
+/** A class paid at the farm: confirms a booking awaiting payment (AP-1). */
+export function recordClassPayment(
+  reference: string,
+  payment: OfflinePayment,
+): Promise<StaffRegistration> {
+  return apiClient.post<StaffRegistration>(
+    `/staff/academy/registrations/${reference}/record-payment/`,
+    payment,
   );
 }
 

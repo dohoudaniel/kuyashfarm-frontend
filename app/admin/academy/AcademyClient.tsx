@@ -10,17 +10,25 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
-import { CheckCircle2, RefreshCw } from "lucide-react";
+import { Banknote, CheckCircle2, RefreshCw } from "lucide-react";
 
 import { ApiError } from "@/lib/api/client";
-import { listRegistrations, markAttended, releaseHold, type StaffRegistration } from "@/lib/api/admin";
+import {
+  listRegistrations,
+  markAttended,
+  recordClassPayment,
+  releaseHold,
+  type OfflinePayment,
+  type StaffRegistration,
+} from "@/lib/api/admin";
 import type { RegistrationStatus } from "@/lib/api/academy";
 import { AdminTable } from "@/components/admin/AdminTable";
 import { DataScreen } from "@/components/admin/DataScreen";
 import { FilterBar } from "@/components/admin/FilterBar";
+import { InlineForm } from "@/components/admin/InlineForm";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { Select } from "@/components/ui/Field";
+import { Field, Input, Select } from "@/components/ui/Field";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { cx } from "@/components/ui/cx";
 import { statusText } from "@/components/ui/status";
@@ -54,6 +62,15 @@ function Tabs({
   );
 }
 
+const METHODS: { value: OfflinePayment["method"]; label: string }[] = [
+  { value: "CASH", label: "Cash" },
+  { value: "TRANSFER", label: "Bank transfer" },
+  { value: "POS", label: "Card machine (POS)" },
+];
+
+/** The booking whose payment form is open, and whether it also checks them in. */
+type Paying = { id: string; attend: boolean } | null;
+
 const STATUSES: RegistrationStatus[] = ["PENDING_PAYMENT", "CONFIRMED", "ATTENDED", "CANCELLED", "NO_SHOW"];
 
 export default function AcademyClient() {
@@ -75,6 +92,10 @@ export default function AcademyClient() {
   /** The booking whose held seat is about to be released, while the dialog asks. */
   const [releasing, setReleasing] = useState<StaffRegistration | null>(null);
   const [busy, setBusy] = useState(false);
+  const [paying, setPaying] = useState<Paying>(null);
+  const [method, setMethod] = useState<OfflinePayment["method"]>("CASH");
+  const [paymentRef, setPaymentRef] = useState("");
+  const [payBusy, setPayBusy] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -126,6 +147,37 @@ export default function AcademyClient() {
       void load();
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : "Could not mark that.");
+    }
+  }
+
+  function openPayment(row: StaffRegistration, attend: boolean) {
+    setPaying({ id: row.id, attend });
+    setMethod("CASH");
+    setPaymentRef("");
+  }
+
+  /**
+   * A guest paid at the farm (spec 18 AP-3): record it, or record it and
+   * check them in at once, which is the usual case at the gate.
+   */
+  async function pay(row: StaffRegistration, attend: boolean) {
+    setMessage("");
+    setPayBusy(true);
+    const payment = { method, reference: paymentRef.trim() };
+    try {
+      if (attend) {
+        await markAttended(row.reference, payment);
+        setMessage(`Payment recorded and ${row.full_name} marked as attended.`);
+      } else {
+        await recordClassPayment(row.reference, payment);
+        setMessage(`Payment recorded for ${row.full_name}. The booking is confirmed.`);
+      }
+      setPaying(null);
+      void load();
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : "Could not record that payment.");
+    } finally {
+      setPayBusy(false);
     }
   }
 
@@ -189,6 +241,40 @@ export default function AcademyClient() {
             rows={rows}
             rowKey={(row) => row.id}
             emptyMessage="No bookings match that."
+            detail={(row) =>
+              paying?.id === row.id && row.status === "PENDING_PAYMENT" ? (
+                <InlineForm
+                  label={`Payment for ${row.reference}`}
+                  submitLabel={paying.attend ? "Record payment and mark attended" : "Record payment"}
+                  busy={payBusy}
+                  onSubmit={() => void pay(row, paying.attend)}
+                  onCancel={() => setPaying(null)}
+                >
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <Field label="Paid by">
+                      <Select
+                        value={method}
+                        onChange={(event) => setMethod(event.target.value as OfflinePayment["method"])}
+                      >
+                        {METHODS.map((option) => (
+                          <option key={option.value} value={option.value}>
+                            {option.label}
+                          </option>
+                        ))}
+                      </Select>
+                    </Field>
+                    <Field label="Reference" hint="Transfer or receipt number, if there is one.">
+                      <Input
+                        value={paymentRef}
+                        maxLength={120}
+                        onChange={(event) => setPaymentRef(event.target.value)}
+                        autoComplete="off"
+                      />
+                    </Field>
+                  </div>
+                </InlineForm>
+              ) : null
+            }
             columns={[
               {
                 key: "attendee",
@@ -215,26 +301,48 @@ export default function AcademyClient() {
               {
                 key: "register",
                 header: "Register",
+                // Only what the API accepts for this booking (AP-3): attendance
+                // alone on a confirmed one; payment, or payment and attendance,
+                // on one awaiting payment; nothing once cancelled.
                 cell: (row) =>
                   row.status === "ATTENDED" ? (
                     <span className="text-caption text-body">Attended</span>
-                  ) : (
+                  ) : row.status === "CONFIRMED" ? (
+                    <Button variant="secondary" size="sm" onClick={() => void attend(row)}>
+                      <CheckCircle2 className="h-4 w-4" aria-hidden /> Mark attended
+                    </Button>
+                  ) : row.status === "PENDING_PAYMENT" ? (
                     <div className="flex flex-wrap justify-end gap-2 md:justify-start">
-                      <Button variant="secondary" size="sm" onClick={() => void attend(row)}>
-                        <CheckCircle2 className="h-4 w-4" aria-hidden /> Mark attended
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => openPayment(row, true)}
+                        aria-expanded={paying?.id === row.id && paying.attend}
+                        aria-label={`Paid and attended: ${row.reference}`}
+                      >
+                        <CheckCircle2 className="h-4 w-4" aria-hidden /> Paid and attended
                       </Button>
-                      {row.status === "PENDING_PAYMENT" && (
-                        <Button
-                          variant="quiet"
-                          size="sm"
-                          onClick={() => setReleasing(row)}
-                          aria-label={`Release seat held by ${row.reference}`}
-                          className="text-tone-danger"
-                        >
-                          Release seat
-                        </Button>
-                      )}
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => openPayment(row, false)}
+                        aria-expanded={paying?.id === row.id && !paying.attend}
+                        aria-label={`Record payment for ${row.reference}`}
+                      >
+                        <Banknote className="h-4 w-4" aria-hidden /> Record payment
+                      </Button>
+                      <Button
+                        variant="quiet"
+                        size="sm"
+                        onClick={() => setReleasing(row)}
+                        aria-label={`Release seat held by ${row.reference}`}
+                        className="text-tone-danger"
+                      >
+                        Release seat
+                      </Button>
                     </div>
+                  ) : (
+                    <span className="text-caption text-body">—</span>
                   ),
               },
             ]}
