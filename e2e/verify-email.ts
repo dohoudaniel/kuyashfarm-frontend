@@ -21,7 +21,14 @@ function unfold(raw: string): string {
   return raw.replace(/=\r?\n/g, "").replace(/=3D/gi, "=");
 }
 
-function findLink(dir: string, email: string): { uid: string; token: string } | null {
+interface Link {
+  uid: string;
+  token: string;
+  /** Encoded, as in the email; only when the link carries one (spec 17). */
+  next?: string;
+}
+
+function findLink(dir: string, email: string): Link | null {
   const files = readdirSync(dir)
     .map((name) => join(dir, name))
     .sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs);
@@ -30,8 +37,10 @@ function findLink(dir: string, email: string): { uid: string; token: string } | 
     // One file can hold several messages; take the one addressed to `email`.
     for (const message of text.split(/^-{70,}$/m).reverse()) {
       if (!new RegExp(`^To: ${email.replace(/[.+]/g, "\\$&")}$`, "mi").test(message)) continue;
-      const match = message.match(/\/verify-email\?uid=([\w-]+)&(?:amp;)?token=([\w-]+)/);
-      if (match) return { uid: match[1]!, token: match[2]! };
+      const match = message.match(
+        /\/verify-email\?uid=([\w-]+)&(?:amp;)?token=([\w-]+)(?:&(?:amp;)?next=([^\s"'<>&]+))?/,
+      );
+      if (match) return { uid: match[1]!, token: match[2]!, ...(match[3] && { next: match[3] }) };
     }
   }
   return null;
@@ -40,14 +49,15 @@ function findLink(dir: string, email: string): { uid: string; token: string } | 
 /** The newest verification link sent to `email`, as the path a customer opens. */
 export async function verificationLink(email: string): Promise<string> {
   const dir = mailDir();
-  let link: { uid: string; token: string } | null = null;
+  let link: Link | null = null;
   await expect
     .poll(() => (link = findLink(dir, email)), {
       message: `a verification email to ${email}`,
       timeout: 10_000,
     })
     .not.toBeNull();
-  return `/verify-email?uid=${link!.uid}&token=${link!.token}`;
+  const { uid, token, next } = link!;
+  return `/verify-email?uid=${uid}&token=${token}${next ? `&next=${next}` : ""}`;
 }
 
 function mailDir(): string {
@@ -65,7 +75,7 @@ function mailDir(): string {
 export async function verifyByEmail(request: APIRequestContext, email: string): Promise<void> {
   const dir = mailDir();
 
-  let link: { uid: string; token: string } | null = null;
+  let link: Link | null = null;
   await expect
     .poll(() => (link = findLink(dir, email)), {
       message: `a verification email to ${email}`,
@@ -73,7 +83,8 @@ export async function verifyByEmail(request: APIRequestContext, email: string): 
     })
     .not.toBeNull();
 
-  const verified = await request.post(`${API}/auth/verify-email/`, { data: link! });
+  const { uid, token } = link!;
+  const verified = await request.post(`${API}/auth/verify-email/`, { data: { uid, token } });
   expect(verified.status()).toBe(200);
 }
 
