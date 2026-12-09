@@ -21,8 +21,14 @@ const SLIDES = [
   { place: "home.hero.5", position: "center" },
 ];
 
-/** Draft for the owner's approval (spec 11, HN-6). */
-export const HERO_SENTENCE = "Fresh food from our farm in Uke Karu, Nasarawa State, delivered to you.";
+/**
+ * The original intro, back by the owner's decision (spec 19, 9 December 2026),
+ * in place of HN-6's draft sentence. Plain white throughout: the old gold
+ * gradient on "farming" would fail the text-on-photo contrast check.
+ */
+export const HERO_SENTENCE = "The future of farming starts here.";
+export const HERO_INTRO =
+  "Rooted in Nasarawa, Kuyash grows food with care, develops people through agriculture, and works to build a stronger future from the land.";
 
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
@@ -188,6 +194,15 @@ export function Hero() {
           >
             {HERO_SENTENCE}
           </motion.h1>
+
+          <motion.p
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.22, delay: 0.05, ease: EASE }}
+            className="mt-6 max-w-xl text-lead text-on-dark-body"
+          >
+            {HERO_INTRO}
+          </motion.p>
 
           <motion.div
             initial={{ opacity: 0, y: 10 }}

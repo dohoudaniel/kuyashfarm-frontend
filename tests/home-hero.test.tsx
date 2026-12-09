@@ -5,8 +5,10 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
- * The home hero (HN-6): the slideshow stays, with one fixed sentence and two
- * actions in place of a tagline per slide, and no stat strip.
+ * The home hero (HN-6): the slideshow stays, with one fixed heading and two
+ * actions in place of a tagline per slide, and no stat strip. Since spec 19
+ * (owner decision, 9 December 2026) the heading is the original intro again,
+ * with its paragraph.
  *
  * The strip said "56 Hectares" and "6 Divisions" while other pages said
  * "40-acre" and "seven businesses" (audit D-02); the five taglines repeated
@@ -15,7 +17,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { Hero } = await import("@/components/sections/Hero");
 
-const SENTENCE = "Fresh food from our farm in Uke Karu, Nasarawa State, delivered to you.";
+const SENTENCE = "The future of farming starts here.";
+const INTRO =
+  "Rooted in Nasarawa, Kuyash grows food with care, develops people through agriculture, and works to build a stronger future from the land.";
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -40,7 +44,21 @@ describe("the home hero", () => {
     render(<Hero />);
     const headings = screen.getAllByRole("heading", { level: 1 });
     expect(headings).toHaveLength(1);
-    expect(headings[0]).toHaveTextContent(SENTENCE);
+    expect(headings[0]!.textContent).toBe(SENTENCE);
+  });
+
+  it("follows the heading with the intro paragraph (spec 19, HI-2)", () => {
+    render(<Hero />);
+    const intro = screen.getByText(INTRO);
+    expect(intro.tagName).toBe("P");
+  });
+
+  it("keeps the whole heading plain white, with no gradient (owner decision)", () => {
+    // Text over photographs must pass photo-contrast.spec.ts on every slide;
+    // the old gold gradient on "farming" would not on the brighter ones.
+    render(<Hero />);
+    const heading = screen.getByRole("heading", { level: 1 });
+    expect(heading.innerHTML).not.toMatch(/gradient|bg-clip-text|<br/);
   });
 
   it("keeps the same sentence on every slide", () => {
