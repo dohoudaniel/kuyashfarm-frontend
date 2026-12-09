@@ -37,7 +37,7 @@ test.describe("keyboard only", () => {
   test("a guest puts something in the basket and places an order", async ({ page }) => {
     await page.goto("/shop/vegetables");
 
-    const add = page.getByRole("button", { name: "Add", exact: true }).first();
+    const add = page.getByRole("button", { name: /^Add .+ to cart$/ }).first();
     const card = page.locator("article").filter({ has: add }).first();
     const product = (await card.getByRole("heading").first().innerText()).trim();
 

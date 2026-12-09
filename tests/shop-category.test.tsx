@@ -159,14 +159,23 @@ describe("category grid controls", () => {
     expect(screen.getByRole("link", { name: /browse other categories/i })).toHaveAttribute("href", "/categories");
   });
 
+  it("names each add button after its product, so a screen reader can tell them apart (VR-6)", () => {
+    // Every card's button used to be called just "Add": in a screen reader's
+    // list of buttons, eight identical entries. The visible word stays "Add".
+    grid();
+    const mangoes = screen.getByRole("heading", { name: "Mangoes" }).closest("article")!;
+    const button = within(mangoes).getByRole("button", { name: "Add Mangoes to cart" });
+    expect(button).toHaveTextContent(/^Add$/);
+  });
+
   it("adds an in-stock item to the cart and offers 'Notify me' on a sold-out one", async () => {
     grid();
     const mangoes = screen.getByRole("heading", { name: "Mangoes" }).closest("article")!;
-    fireEvent.click(within(mangoes).getByRole("button", { name: "Add" }));
+    fireEvent.click(within(mangoes).getByRole("button", { name: "Add Mangoes to cart" }));
     expect(add).toHaveBeenCalledWith("mangoes", 1);
 
     const bananas = screen.getByRole("heading", { name: "Bananas" }).closest("article")!;
-    expect(within(bananas).queryByRole("button", { name: "Add" })).toBeNull();
+    expect(within(bananas).queryByRole("button", { name: /^Add / })).toBeNull();
     // Signed out: the restock alert needs an account, so it asks for one.
     expect(within(bananas).getByRole("link", { name: /notify me/i }).getAttribute("href")).toMatch(/^\/login\?next=/);
   });

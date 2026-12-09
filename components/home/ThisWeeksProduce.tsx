@@ -50,7 +50,7 @@ export function ThisWeeksProduce({ products, deliveryDays }: { products: Product
                   <ProductCard
                     product={product}
                     className="h-full"
-                    action={<AddToCartButton slug={product.slug} />}
+                    action={<AddToCartButton slug={product.slug} name={product.name} />}
                   />
                 </li>
               ))}

@@ -24,7 +24,7 @@ export function AcademyHero() {
       <SitePhoto place="academy.hero" fill priority decorative sizes="100vw" className="-z-20 object-cover" />
       {/* A top shade keeps the transparent header readable (D-03). */}
       <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-40 bg-linear-to-b from-dark/70 to-transparent" />
-      <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-ink/90 via-ink/60 to-ink/30" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-ink/90 via-ink/80 to-ink/55" />
       <div className="content-container pb-section-sm pt-32 md:pb-section">
         <p className="eyebrow mb-4 text-on-dark-label">Kuyash Farm Academy</p>
         <h1 className="max-w-3xl font-serif text-h2 font-bold text-white md:text-h1">

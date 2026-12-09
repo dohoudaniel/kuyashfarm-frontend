@@ -63,3 +63,12 @@ describe("Supporting documents", () => {
     expect(container.querySelectorAll('input[type="file"]')).toHaveLength(3);
   });
 });
+
+describe("Application received", () => {
+  // The panel replaces a long form. On a phone the page stayed scrolled where
+  // the submit button was, and showed the footer (step 7, VR-4).
+  it("takes focus when it appears, so it is on screen and announced", () => {
+    render(<SubmittedPanel application={APPLICATION} onDone={() => {}} />);
+    expect(screen.getByRole("heading", { name: "Application received" })).toHaveFocus();
+  });
+});

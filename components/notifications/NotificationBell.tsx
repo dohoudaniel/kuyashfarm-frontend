@@ -162,7 +162,7 @@ export function NotificationBell() {
         type="button"
         onClick={toggle}
         aria-expanded={open}
-        className="relative flex min-h-11 min-w-11 items-center justify-center rounded-full text-current transition-colors hover:bg-black/5"
+        className="relative flex min-h-11 min-w-11 items-center justify-center rounded-pill text-current transition-colors hover:bg-black/5"
       >
         <Bell aria-hidden className="h-5 w-5" />
         {/* The name, as text rather than aria-label: the capped badge beside
@@ -170,7 +170,7 @@ export function NotificationBell() {
             failed label-content-name-mismatch (BO-8). */}
         <span className="sr-only">{unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}</span>
         {unread > 0 && (
-          <span aria-hidden="true" className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-caption font-bold text-white">
+          <span aria-hidden="true" className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-pill bg-tone-danger px-1 text-caption font-bold text-white">
             {/* Capped, because a badge reading "247" is a number nobody acts on. */}
             {unread > 9 ? "9+" : unread}
           </span>
@@ -181,42 +181,43 @@ export function NotificationBell() {
         <div
           role="dialog"
           aria-label="Notifications"
-          className="absolute right-0 z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-gray-200 bg-white text-gray-900 shadow-lg"
+          className="absolute right-0 z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-card border border-border bg-white text-ink shadow-dropdown"
         >
-          <div className="flex items-center justify-between border-b border-gray-100 px-4 py-2.5">
-            <h2 className="text-sm font-semibold">Notifications</h2>
+          <div className="flex items-center justify-between border-b border-border px-4 py-1.5">
+            <h2 className="text-small font-semibold">Notifications</h2>
             {items.some((item) => !item.is_read) && (
               <button
                 type="button"
                 onClick={clearAll}
-                className="flex items-center gap-1 text-xs font-medium text-gray-500 hover:text-gray-900"
+                className="flex min-h-11 items-center gap-1 rounded-input px-2 text-caption font-medium text-action hover:bg-canvas"
               >
-                <CheckCheck className="h-3.5 w-3.5" /> Mark all read
+                <CheckCheck aria-hidden className="h-3.5 w-3.5" /> Mark all read
               </button>
             )}
           </div>
 
           {loading ? (
-            <p className="py-10 text-center">
-              <Loader2 className="mx-auto h-5 w-5 animate-spin text-gray-500" />
+            <p role="status" className="py-10 text-center">
+              <Loader2 aria-hidden className="mx-auto h-5 w-5 animate-spin text-body" />
+              <span className="sr-only">Loading</span>
             </p>
           ) : items.length === 0 ? (
-            <p className="px-4 py-10 text-center text-sm text-gray-500">Nothing yet.</p>
+            <p className="px-4 py-10 text-center text-small text-body">Nothing yet.</p>
           ) : (
-            <ul className="max-h-96 divide-y divide-gray-100 overflow-y-auto">
+            <ul className="max-h-96 divide-y divide-border overflow-y-auto">
               {items.map((item) => {
                 const body = (
                   <>
                     <p
                       className={cn(
-                        "text-sm",
-                        item.is_read ? "text-gray-600" : "font-semibold text-gray-900",
+                        "text-small",
+                        item.is_read ? "text-body" : "font-semibold text-ink",
                       )}
                     >
                       {item.title}
                     </p>
-                    <p className="mt-0.5 text-xs text-gray-500">{item.message}</p>
-                    <p className="mt-1 text-caption text-gray-500">
+                    <p className="mt-0.5 text-caption text-body">{item.message}</p>
+                    <p className="mt-1 text-caption text-label">
                       {new Date(item.created_at).toLocaleString("en-NG", {
                         day: "numeric",
                         month: "short",
@@ -228,7 +229,7 @@ export function NotificationBell() {
                 );
 
                 return (
-                  <li key={item.id} className={cn(!item.is_read && "bg-green-50/40")}>
+                  <li key={item.id} className={cn(!item.is_read && "bg-tone-success-bg/40")}>
                     {/* A link when there is somewhere to go, a button when
                         there is not — rather than an anchor to nowhere, which
                         a keyboard user cannot tell is inert. */}
@@ -236,7 +237,7 @@ export function NotificationBell() {
                       <Link
                         href={item.link}
                         onClick={() => void openOne(item)}
-                        className="block px-4 py-3 hover:bg-gray-50"
+                        className="block px-4 py-3 hover:bg-canvas"
                       >
                         {body}
                       </Link>
@@ -244,7 +245,7 @@ export function NotificationBell() {
                       <button
                         type="button"
                         onClick={() => void openOne(item)}
-                        className="block w-full px-4 py-3 text-left hover:bg-gray-50"
+                        className="block w-full px-4 py-3 text-left hover:bg-canvas"
                       >
                         {body}
                       </button>

@@ -273,7 +273,7 @@ export default function LoginClient() {
               action={
                 <Link
                   href="/forgot-password"
-                  className="text-sm font-medium text-primary transition-colors duration-200 hover:text-secondary"
+                  className="inline-flex min-h-11 items-center text-small font-medium text-action transition-colors duration-200 hover:underline"
                 >
                   Forgot password?
                 </Link>

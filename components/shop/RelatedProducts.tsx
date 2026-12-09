@@ -37,7 +37,7 @@ export function RelatedProductsList({ products, categoryName, soldOut }: Props) 
               className="h-full"
               action={
                 product.available_stock > 0 ? (
-                  <AddToCartButton slug={product.slug} />
+                  <AddToCartButton slug={product.slug} name={product.name} />
                 ) : (
                   <NotifyMeButton slug={product.slug} name={product.name} />
                 )

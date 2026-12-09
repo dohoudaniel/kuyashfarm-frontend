@@ -36,6 +36,13 @@ const COMPONENTS = [
 ];
 
 describe("the style page", () => {
+  it("puts the wide colour table in a named region a keyboard can scroll (VR-2)", () => {
+    render(<DesignSystemPage />);
+    const region = screen.getByRole("region", { name: "Colour roles and their contrast" });
+    expect(region).toHaveAttribute("tabindex", "0");
+    expect(region.querySelector("table")).not.toBeNull();
+  });
+
   it.each(COMPONENTS)("shows %s", (name) => {
     render(<DesignSystemPage />);
     expect(screen.getByRole("heading", { name })).toBeInTheDocument();

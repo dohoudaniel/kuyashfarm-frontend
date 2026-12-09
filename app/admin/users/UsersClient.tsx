@@ -256,7 +256,7 @@ export default function UsersClient() {
                           event.stopPropagation();
                           void open(user);
                         }}
-                        className="rounded-input text-left hover:text-action hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
+                        className="inline-flex min-h-11 items-center rounded-input text-left hover:text-action hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
                       >
                         {user.full_name || user.email}
                       </button>

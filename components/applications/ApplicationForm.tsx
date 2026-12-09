@@ -27,7 +27,7 @@
  * field with `aria-describedby` (D-22).
  */
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertCircle, CheckCircle2, FileUp, Loader2, X } from "lucide-react";
 
@@ -455,7 +455,7 @@ export function ApplicationForm({ applicationType }: Props) {
                 type="button"
                 onClick={() => toggle(specialties, item, setSpecialties)}
                 aria-pressed={specialties.includes(item)}
-                className={`rounded-full border px-4 py-2 text-sm transition-colors ${
+                className={`min-h-11 rounded-full border px-4 py-2 text-sm transition-colors ${
                   specialties.includes(item)
                     ? "border-primary bg-primary text-white"
                     : "border-gray-200 text-gray-600 hover:border-gray-300"
@@ -567,7 +567,7 @@ export function ApplicationForm({ applicationType }: Props) {
                           type="button"
                           onClick={() => toggle(selectedStates, state.id, setSelectedStates)}
                           aria-pressed={selectedStates.includes(state.id)}
-                          className={`rounded-full border px-3 py-1.5 text-sm transition-colors ${
+                          className={`min-h-11 rounded-full border px-3 py-1.5 text-sm transition-colors ${
                             selectedStates.includes(state.id)
                               ? "border-primary bg-primary text-white"
                               : "border-gray-200 text-gray-600 hover:border-gray-300"
@@ -709,6 +709,12 @@ export function SubmittedPanel({
   const [documents, setDocuments] = useState(application.documents);
   const [uploading, setUploading] = useState<DocumentType | null>(null);
   const [uploadError, setUploadError] = useState("");
+  // The panel replaces a long form: take the visitor to it, or a phone stays
+  // scrolled where the submit button was, on the footer (step 7, VR-4).
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    heading.current?.focus();
+  }, []);
 
   async function onPick(type: DocumentType, file: File | undefined) {
     if (!file) return;
@@ -732,7 +738,9 @@ export function SubmittedPanel({
     <div className="max-w-2xl">
       <div className="mb-6 rounded-2xl bg-white p-8 text-center shadow-sm">
         <CheckCircle2 className="mx-auto mb-4 h-14 w-14 text-green-600" />
-        <h2 className="mb-2 font-serif text-2xl font-bold text-primary-dark">Application received</h2>
+        <h2 ref={heading} tabIndex={-1} className="mb-2 scroll-mt-24 font-serif text-2xl font-bold text-primary-dark focus:outline-none">
+          Application received
+        </h2>
         <p className="mb-1 text-gray-500">
           {application.business_name} — we usually review within two business days.
         </p>

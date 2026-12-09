@@ -156,7 +156,7 @@ export default function ContactPage() {
                       <div>
                         <p className="mb-1 font-sans text-[15px] font-semibold text-dark">{label}</p>
                         {href ? (
-                          <a href={href} className="block font-sans text-sm text-gray-500 hover:text-brand transition-colors">{value}</a>
+                          <a href={href} className="inline-flex min-h-11 items-center font-sans text-small text-body transition-colors hover:text-action">{value}</a>
                         ) : (
                           <p className="font-sans text-sm leading-relaxed text-gray-500">{value}</p>
                         )}

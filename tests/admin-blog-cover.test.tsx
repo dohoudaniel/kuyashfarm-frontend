@@ -52,6 +52,18 @@ beforeEach(() => {
   createPost.mockResolvedValue(EXISTING);
 });
 
+describe("the post form's heading (VR-6)", () => {
+  // While a post is written the form is the whole screen, so its heading is
+  // the page's h1; it was an h2 under no h1.
+  it("is the page's h1, for a new post and for an edit", () => {
+    const { unmount } = render(<PostForm onSaved={vi.fn()} onCancel={vi.fn()} />);
+    expect(screen.getByRole("heading", { level: 1, name: "New post" })).toBeInTheDocument();
+    unmount();
+    render(<PostForm post={EXISTING} onSaved={vi.fn()} onCancel={vi.fn()} />);
+    expect(screen.getByRole("heading", { level: 1, name: /^Edit/ })).toBeInTheDocument();
+  });
+});
+
 describe("the post form's cover", () => {
   it("uploads a photograph with the save", async () => {
     render(<PostForm post={EXISTING} onSaved={vi.fn()} onCancel={vi.fn()} />);

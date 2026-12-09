@@ -68,7 +68,7 @@ function contactLines(config: StoreConfig | null) {
 }
 
 const LINK_CLASSES =
-  "group inline-flex min-h-11 items-center gap-1.5 py-1.5 font-sans text-small text-white/70 transition-colors duration-200 hover:text-white";
+  "group inline-flex min-h-11 min-w-11 items-center gap-1.5 py-1.5 font-sans text-small text-white/70 transition-colors duration-200 hover:text-white";
 
 function FooterLink({ link }: { link: NavLink }) {
   return (
@@ -228,7 +228,7 @@ export function Footer({
                     <a
                       href={href}
                       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                      className="font-sans text-small leading-snug text-white/70 transition-colors hover:text-accent"
+                      className="inline-flex min-h-11 items-center font-sans text-small leading-snug text-white/70 transition-colors hover:text-accent"
                     >
                       {prefix && <span className="sr-only">{prefix}</span>}
                       {text}

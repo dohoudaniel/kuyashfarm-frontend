@@ -132,7 +132,7 @@ export function ServiceTemplate({ view, products }: { view: ServiceView; product
               <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
                 {inStock.map((product) => (
                   <li key={product.id}>
-                    <ProductCard product={product} className="h-full" action={<AddToCartButton slug={product.slug} />} />
+                    <ProductCard product={product} className="h-full" action={<AddToCartButton slug={product.slug} name={product.name} />} />
                   </li>
                 ))}
               </ul>

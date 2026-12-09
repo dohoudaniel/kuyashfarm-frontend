@@ -4504,6 +4504,7 @@ export interface components {
             low_stock_threshold?: number;
             readonly needs_reorder: boolean;
             readonly product_name: string;
+            readonly product_slug: string;
             readonly quantity_available: number;
             /** On hand */
             quantity_on_hand?: number;

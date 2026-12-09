@@ -311,6 +311,7 @@ export default function AnalyticsClient() {
           description="New accounts per month. The running total includes everyone who predates the window."
         >
           <Columns
+            label="Registrations per month"
             points={user_growth.map((point) => ({
               label: monthLabel(point.month),
               value: point.joined,
@@ -325,6 +326,7 @@ export default function AnalyticsClient() {
         {/* ── Revenue ────────────────────────────────────────────────────── */}
         <Panel title="Revenue" description="Paid orders only, refunds subtracted. Last 12 months.">
           <Columns
+            label="Revenue per month"
             points={sales.map((point) => ({
               label: monthLabel(point.month),
               value: Number(point.revenue),

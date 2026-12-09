@@ -79,7 +79,7 @@ export function AuthShell({ eyebrow, headline, highlight, points, children }: Au
             <div className="pointer-events-none absolute -bottom-16 -right-16 h-64 w-64 rounded-full bg-secondary/20 blur-[80px]" />
 
             <div className="relative z-10">
-              <Link href="/" className="inline-flex items-center gap-2.5">
+              <Link href="/" className="inline-flex min-h-11 items-center gap-2.5">
                 <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-white">
                   <Leaf className="h-5 w-5" />
                 </span>

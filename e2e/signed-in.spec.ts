@@ -62,7 +62,7 @@ test.describe("signed in", () => {
 
     // Fill a basket while anonymous.
     await page.goto("/shop/vegetables");
-    const add = page.getByRole("button", { name: "Add", exact: true });
+    const add = page.getByRole("button", { name: /^Add .+ to cart$/ });
     await expect(add.first()).toBeVisible();
 
     const card = page.locator("article").filter({ has: add.first() }).first();
@@ -92,7 +92,7 @@ test.describe("signed in", () => {
     await signIn(page, email);
 
     await page.goto("/shop/vegetables");
-    const add = page.getByRole("button", { name: "Add", exact: true });
+    const add = page.getByRole("button", { name: /^Add .+ to cart$/ });
     await expect(add.first()).toBeVisible();
     await add.first().click();
     await expect(page.getByRole("button", { name: /^Cart, [1-9]/ })).toBeVisible();

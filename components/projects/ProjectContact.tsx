@@ -10,7 +10,7 @@ import { Button } from "@/components/ui";
 import { EmailLink, PhoneLink } from "@/components/contact/ContactLink";
 import { useStoreConfig } from "@/components/contact/StoreConfigContext";
 
-const LINK = "text-white underline-offset-4 hover:underline";
+const LINK = "inline-flex min-h-11 items-center text-white underline-offset-4 hover:underline";
 
 export function ProjectContact({ open }: { open: boolean }) {
   const config = useStoreConfig();
