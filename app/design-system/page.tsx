@@ -146,7 +146,7 @@ const RADII = [
   { token: "rounded-pill", note: "Fully round. Buttons, badges, pills.", className: "rounded-pill" },
 ];
 
-const VARIANTS: ButtonVariant[] = ["primary", "secondary", "quiet", "destructive"];
+const VARIANTS: ButtonVariant[] = ["primary", "secondary", "quiet", "destructive", "danger-outline"];
 
 /** A sample product. Specimen data for this page only; the shop reads the API. */
 const SPECIMEN = {
@@ -318,7 +318,7 @@ export default function DesignSystemPage() {
         </Section>
 
         <Section title="Components" intro="Every component in components/ui, in each state, on light and dark surfaces.">
-          <Specimen name="Button" note="Primary, secondary, quiet and destructive; sm, md and lg; loading and disabled; as a link with href. 44 px minimum target.">
+          <Specimen name="Button" note="Primary, secondary, quiet, destructive and danger outline; sm, md and lg; loading and disabled; as a link with href. 44 px minimum target.">
             <OnSurfaces>
               {({ dark }) => (
                 <div className="space-y-4">

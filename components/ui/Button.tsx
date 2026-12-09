@@ -1,8 +1,9 @@
 /**
  * Button (DS-5).
  *
- * Four design-system variants (primary, secondary, quiet, destructive) in three
- * sizes, each at least 44 px tall and wide. `onDark` swaps to the dark-surface
+ * Five design-system variants (primary, secondary, quiet, destructive and
+ * danger-outline, a danger border and text on white for a step towards a
+ * destructive act, BF-4) in three sizes, each at least 44 px tall and wide. `onDark` swaps to the dark-surface
  * colours. With `href` it renders as a link. `loading` disables it and sets
  * `aria-busy`.
  *
@@ -21,6 +22,7 @@ export type ButtonVariant =
   | "secondary"
   | "quiet"
   | "destructive"
+  | "danger-outline"
   | "outline"
   | "ghost"
   | "gold";
@@ -42,6 +44,8 @@ export interface ButtonProps {
   /** Use the colours for ink and dark2 surfaces. */
   onDark?: boolean;
   "aria-label"?: string;
+  /** For a button that opens a panel: whether it is open. */
+  "aria-expanded"?: boolean;
 }
 
 const LIGHT: Record<ButtonVariant, string> = {
@@ -49,6 +53,7 @@ const LIGHT: Record<ButtonVariant, string> = {
   secondary: "border-2 border-action bg-white text-label hover:bg-action hover:text-white",
   quiet: "text-label underline-offset-4 hover:underline",
   destructive: "bg-tone-danger text-white hover:opacity-90",
+  "danger-outline": "border border-tone-danger bg-white text-tone-danger hover:bg-tone-danger-bg",
   outline: "border border-white/30 text-white hover:bg-white hover:text-brand",
   ghost: "text-brand hover:bg-brand-bg",
   gold: "bg-gold text-dark hover:opacity-90",
@@ -94,6 +99,7 @@ export function Button({
   loading = false,
   onDark = false,
   "aria-label": ariaLabel,
+  "aria-expanded": ariaExpanded,
 }: ButtonProps) {
   const classes = buttonClasses({ variant, size, onDark, className });
 
@@ -119,6 +125,7 @@ export function Button({
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       aria-label={ariaLabel}
+      aria-expanded={ariaExpanded}
       className={classes}
     >
       {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}

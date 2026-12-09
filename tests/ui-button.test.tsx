@@ -45,6 +45,27 @@ describe("Button", () => {
     expect(screen.getByRole("button", { name: "On dark" })).toHaveClass("bg-action-on-dark", "text-ink");
   });
 
+  it("has a danger outline: danger border and text on white (BF-4)", () => {
+    render(<Button variant="danger-outline">Deactivate account</Button>);
+    const button = screen.getByRole("button", { name: "Deactivate account" });
+    expect(button).toHaveClass("border", "border-tone-danger", "bg-white", "text-tone-danger", "hover:bg-tone-danger-bg");
+    expect(button.className).toMatch(/\bmin-h-11\b/);
+    expect(button).toHaveClass("min-w-11");
+  });
+
+  it("says whether the panel it opens is open", () => {
+    render(
+      <>
+        <Button aria-expanded>Open</Button>
+        <Button aria-expanded={false}>Closed</Button>
+        <Button>Plain</Button>
+      </>,
+    );
+    expect(screen.getByRole("button", { name: "Open" })).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("button", { name: "Closed" })).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByRole("button", { name: "Plain" })).not.toHaveAttribute("aria-expanded");
+  });
+
   it.each(["sm", "md", "lg"] as const)("gives the %s size a 44 px minimum target", (size) => {
     render(<Button size={size}>Go</Button>);
     const button = screen.getByRole("button", { name: "Go" });

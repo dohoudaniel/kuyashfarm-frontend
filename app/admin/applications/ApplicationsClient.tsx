@@ -42,12 +42,10 @@ const STATUSES = ["PENDING", "UNDER_REVIEW", "APPROVED", "REJECTED", "WITHDRAWN"
  * Semantic green and red, not brand green, and deliberately so: approve and
  * reject are a pair, and the pair has to read as go/stop. Brand green here
  * would make "approve" look like every other button on the page at the one
- * moment where it must not.
+ * moment where it must not. Reject is Button's danger outline.
  */
 const APPROVE =
   "inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-pill bg-tone-success px-4 text-small font-semibold text-white transition-opacity hover:opacity-90";
-const REJECT =
-  "inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-pill border border-tone-danger bg-white px-4 text-small font-semibold text-tone-danger transition-colors hover:bg-tone-danger-bg";
 
 /** Which decision is being written, and for which application. */
 type Deciding = { id: string; kind: "approve" | "reject" } | null;
@@ -232,14 +230,15 @@ export default function ApplicationsClient() {
                   >
                     <Check aria-hidden className="h-4 w-4" /> Approve
                   </button>
-                  <button
-                    type="button"
+                  <Button
+                    variant="danger-outline"
+                    size="sm"
+                    className="px-4"
                     aria-expanded={open === "reject"}
                     onClick={() => openForm(row.id, "reject")}
-                    className={REJECT}
                   >
                     <X aria-hidden className="h-4 w-4" /> Reject
-                  </button>
+                  </Button>
                 </div>
               );
             },

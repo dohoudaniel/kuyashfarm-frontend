@@ -56,6 +56,11 @@ describe("the style page", () => {
     expect(screen.getByRole("textbox", { name: "Counted how many?" })).toHaveFocus();
   });
 
+  it("shows the danger outline button among the variants (BF-4)", () => {
+    render(<DesignSystemPage />);
+    expect(screen.getAllByRole("button", { name: "Small danger-outline" }).length).toBeGreaterThan(0);
+  });
+
   it("shows every status kind, academy bookings included (AB-5)", () => {
     render(<DesignSystemPage />);
     for (const kind of ["order", "payment", "application", "project", "registration"]) {

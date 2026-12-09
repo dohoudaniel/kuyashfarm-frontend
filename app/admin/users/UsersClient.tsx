@@ -580,13 +580,9 @@ function AdminActions({
             </div>
           </div>
         ) : (
-          <button
-            type="button"
-            onClick={() => setConfirming(true)}
-            className="inline-flex min-h-11 items-center rounded-pill border border-tone-danger bg-white px-5 text-small font-semibold text-tone-danger transition-colors hover:bg-tone-danger-bg"
-          >
+          <Button variant="danger-outline" size="sm" onClick={() => setConfirming(true)}>
             Deactivate account
-          </button>
+          </Button>
         )
       ) : (
         <Button
