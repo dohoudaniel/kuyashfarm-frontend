@@ -182,6 +182,8 @@ export interface StaffOrder {
   order_number: string;
   status: string;
   payment_status: string;
+  /** How the customer chose to pay: `PAYSTACK` or `COD` (spec 18 CD-1). */
+  payment_method: string;
   currency: string;
   grand_total: string;
   item_count: number;
@@ -190,16 +192,31 @@ export interface StaffOrder {
 
 export function listStaffOrders(params?: {
   status?: string;
+  paymentStatus?: string;
+  /** Unpaid cash orders that are out or delivered: cash still owed (CD-3). */
+  cashDue?: boolean;
   search?: string;
   page?: number;
 }): Promise<Paginated<StaffOrder>> {
   const query = new URLSearchParams();
   if (params?.status) query.set("status", params.status);
+  if (params?.paymentStatus) query.set("payment_status", params.paymentStatus);
+  if (params?.cashDue) query.set("cash_due", "true");
   if (params?.search) query.set("search", params.search);
   if (params?.page) query.set("page", String(params.page));
 
   const suffix = query.toString() ? `?${query}` : "";
   return apiClient.get<Paginated<StaffOrder>>(`/staff/orders/${suffix}`);
+}
+
+/**
+ * Cash for a cash-on-delivery order reached the farm some other way.
+ *
+ * The full total only; the server refuses any other amount, and any order
+ * that is not an unpaid cash order (spec 18 CD-3). Audited server-side.
+ */
+export function recordCash(orderNumber: string, amount: string): Promise<unknown> {
+  return apiClient.post(`/staff/orders/${orderNumber}/record-cash/`, { amount });
 }
 
 export function getStaffOrder(orderNumber: string): Promise<Record<string, unknown>> {

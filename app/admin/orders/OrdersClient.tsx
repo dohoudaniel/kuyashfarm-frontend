@@ -15,16 +15,18 @@ import Link from "next/link";
 import { RefreshCw, Search } from "lucide-react";
 
 import { ApiError } from "@/lib/api/client";
-import { listStaffOrders, setOrderStatus, type StaffOrder } from "@/lib/api/admin";
+import { listStaffOrders, recordCash, setOrderStatus, type StaffOrder } from "@/lib/api/admin";
 import type { OrderStatus, PaymentStatus } from "@/lib/api/types";
 import { AdminTable } from "@/components/admin/AdminTable";
 import { DataScreen } from "@/components/admin/DataScreen";
 import { Button } from "@/components/ui/Button";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Input, Select } from "@/components/ui/Field";
 import { Price } from "@/components/ui/Price";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { statusLabel } from "@/components/ui/status";
 import { useAuth } from "@/lib/context/AuthContext";
+import { formatPrice } from "@/lib/utils";
 import { RefundDialog } from "./RefundDialog";
 import { ShipmentDialog } from "./ShipmentDialog";
 
@@ -51,6 +53,28 @@ import { ShipmentDialog } from "./ShipmentDialog";
  */
 const REFUNDABLE = new Set(["PAID", "PARTIALLY_REFUNDED"]);
 
+/**
+ * An unpaid cash order in one of these is owed cash, and the server accepts
+ * cash recorded against it (`CASH_DUE_STATUSES` in `orders.services`).
+ */
+const CASH_DUE_STATUSES = new Set(["CONFIRMED", "PROCESSING", "PACKED", "SHIPPED", "DELIVERED"]);
+
+function owesCash(order: StaffOrder): boolean {
+  return (
+    order.payment_method === "COD" &&
+    order.payment_status === "UNPAID" &&
+    CASH_DUE_STATUSES.has(order.status)
+  );
+}
+
+/** The payment filter. "Cash due" is its own server filter, not a status. */
+const PAYMENT_FILTERS = [
+  { value: "", label: "All payments" },
+  { value: "UNPAID", label: "Unpaid" },
+  { value: "PAID", label: "Paid" },
+  { value: "CASH_DUE", label: "Cash due" },
+];
+
 const STATUSES = [
   "PENDING",
   "CONFIRMED",
@@ -65,6 +89,9 @@ const STATUSES = [
 export default function OrdersClient() {
   const [orders, setOrders] = useState<StaffOrder[]>([]);
   const [status, setStatus] = useState("");
+  const [payment, setPayment] = useState("");
+  const [collecting, setCollecting] = useState<StaffOrder | null>(null);
+  const [collectBusy, setCollectBusy] = useState(false);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -89,6 +116,8 @@ export default function OrdersClient() {
     try {
       const page = await listStaffOrders({
         status: status || undefined,
+        paymentStatus: payment && payment !== "CASH_DUE" ? payment : undefined,
+        cashDue: payment === "CASH_DUE" || undefined,
         search: search.trim() || undefined,
       });
       setOrders(page.results);
@@ -98,7 +127,7 @@ export default function OrdersClient() {
     } finally {
       setLoading(false);
     }
-  }, [status, search]);
+  }, [status, payment, search]);
 
   useEffect(() => {
     const timer = setTimeout(() => void load(), 300);
@@ -114,6 +143,21 @@ export default function OrdersClient() {
     } catch (caught) {
       // The server owns the state machine, so its refusal is the explanation.
       setError(caught instanceof ApiError ? caught.message : "Could not update that order.");
+    }
+  }
+
+  async function collect(order: StaffOrder) {
+    setCollectBusy(true);
+    setMessage("");
+    try {
+      await recordCash(order.order_number, order.grand_total);
+      setMessage(`${order.order_number} is paid: ${formatPrice(order.grand_total)} cash recorded.`);
+      void load();
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : "Could not record that cash.");
+    } finally {
+      setCollectBusy(false);
+      setCollecting(null);
     }
   }
 
@@ -150,6 +194,20 @@ export default function OrdersClient() {
               {STATUSES.map((value) => (
                 <option key={value} value={value}>
                   {statusLabel(value)}
+                </option>
+              ))}
+            </Select>
+          </div>
+          <div className="min-w-40">
+            <Select
+              value={payment}
+              onChange={(event) => setPayment(event.target.value)}
+              aria-label="Filter by payment"
+              className="text-small"
+            >
+              {PAYMENT_FILTERS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
                 </option>
               ))}
             </Select>
@@ -201,7 +259,14 @@ export default function OrdersClient() {
           {
             key: "payment",
             header: "Payment",
-            cell: (order) => <StatusPill kind="payment" status={order.payment_status as PaymentStatus} />,
+            cell: (order) => (
+              <>
+                <StatusPill kind="payment" status={order.payment_status as PaymentStatus} />
+                {order.payment_method === "COD" && (
+                  <div className="mt-1 text-caption text-body">Cash on delivery</div>
+                )}
+              </>
+            ),
           },
           {
             key: "status",
@@ -231,6 +296,18 @@ export default function OrdersClient() {
                 {/* A packed order goes to a courier through this, or onto a
                     van through Delivery. The API refuses SHIPPED until a
                     shipment with a tracking number exists. */}
+                {/* Cash that reached the farm some other way: paid at the
+                    gate, or a driver who could not tick it (CD-5). */}
+                {owesCash(order) && (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => setCollecting(order)}
+                    aria-label={`Record cash received for ${order.order_number}`}
+                  >
+                    Record cash…
+                  </Button>
+                )}
                 {order.status === "PACKED" && (
                   <Button
                     variant="secondary"
@@ -277,6 +354,19 @@ export default function OrdersClient() {
               ]
             : []),
         ]}
+      />
+
+      <ConfirmDialog
+        open={collecting !== null}
+        title="Record cash received?"
+        description={
+          collecting &&
+          `Record ${formatPrice(collecting.grand_total)} in cash for ${collecting.order_number}? The order becomes paid and its stock is taken. Only do this once the cash is in hand.`
+        }
+        confirmLabel={collecting ? `Record ${formatPrice(collecting.grand_total)}` : "Record"}
+        busy={collectBusy}
+        onConfirm={() => collecting && void collect(collecting)}
+        onCancel={() => setCollecting(null)}
       />
 
       {shipping && (

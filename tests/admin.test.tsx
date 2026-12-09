@@ -30,6 +30,7 @@ const admin = {
   listStaffOrders: vi.fn(),
   setOrderStatus: vi.fn(),
   refundOrder: vi.fn(),
+  recordCash: vi.fn(),
   listStaffPosts: vi.fn(),
   createPost: vi.fn(),
   updatePost: vi.fn(),
@@ -53,6 +54,7 @@ vi.mock("@/lib/api/admin", () => ({
   listStaffOrders: (...a: unknown[]) => admin.listStaffOrders(...a),
   setOrderStatus: (...a: unknown[]) => admin.setOrderStatus(...a),
   refundOrder: (...a: unknown[]) => admin.refundOrder(...a),
+  recordCash: (...a: unknown[]) => admin.recordCash(...a),
   listStaffPosts: (...a: unknown[]) => admin.listStaffPosts(...a),
   createPost: (...a: unknown[]) => admin.createPost(...a),
   updatePost: (...a: unknown[]) => admin.updatePost(...a),
@@ -321,6 +323,68 @@ describe("orders", () => {
     expect(within(table).getByRole("combobox", { name: "Change status of KF-1" })).toBeInTheDocument();
     expect(within(table).getByRole("button", { name: "Ship KF-1 by courier" })).toBeInTheDocument();
     expect(within(table).getByRole("button", { name: "Refund…" })).toBeInTheDocument();
+  });
+});
+
+describe("cash owed on cash-on-delivery orders (spec 18 CD-5)", () => {
+  const cashOrder = {
+    id: "o1",
+    order_number: "KF-CASH",
+    status: "DELIVERED",
+    payment_status: "UNPAID",
+    payment_method: "COD",
+    currency: "NGN",
+    grand_total: "15000.00",
+    item_count: 2,
+    placed_at: new Date("2026-12-09T10:00:00Z").toISOString(),
+  };
+
+  it("filters to the cash still owed", async () => {
+    render(<OrdersClient />);
+    await waitFor(() => expect(admin.listStaffOrders).toHaveBeenCalled());
+
+    await userEvent.selectOptions(
+      screen.getByRole("combobox", { name: /filter by payment/i }),
+      "Cash due",
+    );
+
+    await waitFor(() =>
+      expect(admin.listStaffOrders).toHaveBeenLastCalledWith(
+        expect.objectContaining({ cashDue: true }),
+      ),
+    );
+  });
+
+  it("records cash received after confirming the amount", async () => {
+    admin.listStaffOrders.mockResolvedValue({ results: [cashOrder], count: 1 });
+    admin.recordCash.mockResolvedValue({});
+    render(<OrdersClient />);
+
+    expect(await screen.findByText("Cash on delivery")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /record cash received for KF-CASH/i }));
+
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toHaveTextContent("₦15,000.00");
+    expect(admin.recordCash).not.toHaveBeenCalled();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Record ₦15,000.00" }));
+
+    await waitFor(() => expect(admin.recordCash).toHaveBeenCalledWith("KF-CASH", "15000.00"));
+    expect(await screen.findByText(/KF-CASH is paid/i)).toBeInTheDocument();
+  });
+
+  it("offers nothing on a paid order or a card order", async () => {
+    admin.listStaffOrders.mockResolvedValue({
+      results: [
+        { ...cashOrder, id: "o2", order_number: "KF-PAID", payment_status: "PAID" },
+        { ...cashOrder, id: "o3", order_number: "KF-CARD", payment_method: "PAYSTACK" },
+        { ...cashOrder, id: "o4", order_number: "KF-GONE", status: "CANCELLED" },
+      ],
+      count: 3,
+    });
+    render(<OrdersClient />);
+
+    await screen.findByText("KF-PAID");
+    expect(screen.queryByRole("button", { name: /record cash/i })).toBeNull();
   });
 });
 
