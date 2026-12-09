@@ -172,7 +172,7 @@ export default function OrdersClient() {
               <>
                 <Link
                   href={`/orders/${order.order_number}`}
-                  className="font-code font-medium text-action hover:underline"
+                  className="inline-flex min-h-11 items-center font-code font-medium text-action hover:underline"
                 >
                   {order.order_number}
                 </Link>

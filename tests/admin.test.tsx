@@ -316,6 +316,8 @@ describe("orders", () => {
       "Refund",
     ]);
     expect(within(table).getByRole("link", { name: "KF-1" })).toHaveAttribute("href", "/orders/KF-1");
+    // On a phone the order number is a 44 px tap target, not a 21 px line of text.
+    expect(within(table).getByRole("link", { name: "KF-1" })).toHaveClass("min-h-11");
     expect(within(table).getByRole("combobox", { name: "Change status of KF-1" })).toBeInTheDocument();
     expect(within(table).getByRole("button", { name: "Ship KF-1 by courier" })).toBeInTheDocument();
     expect(within(table).getByRole("button", { name: "Refund…" })).toBeInTheDocument();
