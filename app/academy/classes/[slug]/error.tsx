@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import Link from "next/link";
 import { BookOpen, RotateCcw } from "lucide-react";
 
 export default function ClassError({
@@ -34,12 +35,12 @@ export default function ClassError({
             <RotateCcw className="h-4 w-4" />
             Try again
           </button>
-          <a
+          <Link
             href="/academy"
             className="inline-flex items-center gap-2 rounded-full border border-border px-6 py-2.5 font-sans text-sm font-semibold text-ink transition-colors hover:border-brand hover:text-brand"
           >
             Back to Academy
-          </a>
+          </Link>
         </div>
       </div>
     </div>
