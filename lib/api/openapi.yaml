@@ -18279,6 +18279,12 @@ components:
           maxLength: 30
         accept_terms:
           type: boolean
+        next:
+          type: string
+          default: ''
+          description: Optional page on this site to return to after verifying, e.g.
+            `/become-distributor`. Carried on the emailed link; anything that is not
+            a path on this site (or is over 200 characters) is silently dropped.
       required:
       - accept_terms
       - email
@@ -18415,6 +18421,12 @@ components:
           type: string
           format: email
           minLength: 1
+        next:
+          type: string
+          default: ''
+          description: Optional page on this site to return to after verifying, e.g.
+            `/become-distributor`. Carried on the emailed link; anything that is not
+            a path on this site (or is over 200 characters) is silently dropped.
     RestockRequest:
       type: object
       description: A delivery arriving. Quantity plus a note explaining it.

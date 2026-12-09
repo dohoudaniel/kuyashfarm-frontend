@@ -5803,6 +5803,11 @@ export interface components {
             email: string;
             /** @default  */
             full_name: string;
+            /**
+             * @description Optional page on this site to return to after verifying, e.g. `/become-distributor`. Carried on the emailed link; anything that is not a path on this site (or is over 200 characters) is silently dropped.
+             * @default
+             */
+            next: string;
             password: string;
             password_confirm: string;
             /** @default  */
@@ -5871,6 +5876,11 @@ export interface components {
         ResendVerificationRequestRequest: {
             /** Format: email */
             email?: string;
+            /**
+             * @description Optional page on this site to return to after verifying, e.g. `/become-distributor`. Carried on the emailed link; anything that is not a path on this site (or is over 200 characters) is silently dropped.
+             * @default
+             */
+            next: string;
         };
         /** @description A delivery arriving. Quantity plus a note explaining it. */
         RestockRequest: {
