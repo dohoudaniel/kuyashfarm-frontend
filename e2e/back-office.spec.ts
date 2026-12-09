@@ -168,6 +168,23 @@ test.describe("delivery, end to end", () => {
       expect(moved.status(), await moved.text()).toBe(200);
     }
 
+    // The stock as it stands with this order reserved: delivery with the cash
+    // collected must take it off the shelf for good (spec 18 CD-1).
+    const stock = async () => {
+      const response = await request.get(`${API}/staff/inventory/?search=${product.slug}`, {
+        headers: asStaff,
+      });
+      const body = (await response.json()).data;
+      const rows = (Array.isArray(body) ? body : body.results) as Array<{
+        product_slug: string;
+        quantity_on_hand: number;
+        quantity_reserved: number;
+      }>;
+      const row = rows.find((r) => r.product_slug === product.slug)!;
+      return { onHand: row.quantity_on_hand, reserved: row.quantity_reserved };
+    };
+    const reservedStock = await stock();
+
     // ── Dispatch: plan a run, load it, send it out ──────────────────────────
     //
     // Signed in *to* the screen rather than navigating there afterwards. A
@@ -219,16 +236,34 @@ test.describe("delivery, end to end", () => {
     // The address is on the card: a driver at the wheel cannot look an order up.
     await expect(stop.getByText(/22 Awolowo Road/)).toBeVisible();
 
-    // An inline form since BO-3, not a browser prompt.
+    // A cash order: the card says how much to collect (spec 18 CD-4).
+    await expect(stop.getByText(/^Collect ₦[\d,]+\.\d{2} cash$/)).toBeVisible();
+
+    // An inline form since BO-3, not a browser prompt. Without the tick that
+    // the cash was collected, nothing is sent.
     await stop.getByRole("button", { name: /^delivered$/i }).click();
     const received = stop.getByRole("form", { name: /who took/i });
     await received.getByRole("textbox").fill("Ada Okoro");
     await received.getByRole("button", { name: "Mark as delivered" }).click();
-    await expect(stop.getByText(/received by ada okoro/i)).toBeVisible();
+    await expect(received.getByText(/tick that you collected/i)).toBeVisible();
 
-    // ── And the order is delivered, because the stop said so ────────────────
+    await received.getByRole("checkbox", { name: /^I collected ₦/ }).check();
+    await received.getByRole("button", { name: "Mark as delivered" }).click();
+    await expect(stop.getByText(/received by ada okoro/i)).toBeVisible();
+    // Earlier local runs can leave rounds of their own on screen.
+    await expect(page.getByText(/^Cash collected: ₦/).first()).toBeVisible();
+
+    // ── Delivered and paid, because the stop said so ────────────────────────
     const delivered = await request.get(`${API}/orders/${orderNumber}/?email=${email}`);
-    expect((await delivered.json()).data.status).toBe("DELIVERED");
+    const order = (await delivered.json()).data;
+    expect(order.status).toBe("DELIVERED");
+    expect(order.payment_status).toBe("PAID");
+
+    // The stock left for good: on hand down by one, nothing still held for it.
+    expect(await stock()).toEqual({
+      onHand: reservedStock.onHand - 1,
+      reserved: reservedStock.reserved - 1,
+    });
   });
 
   test("a driver cannot reach dispatch", async ({ page }) => {

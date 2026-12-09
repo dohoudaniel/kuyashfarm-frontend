@@ -30,6 +30,7 @@ const admin = {
   listStaffOrders: vi.fn(),
   setOrderStatus: vi.fn(),
   refundOrder: vi.fn(),
+  recordCash: vi.fn(),
   listStaffPosts: vi.fn(),
   createPost: vi.fn(),
   updatePost: vi.fn(),
@@ -38,6 +39,7 @@ const admin = {
   approveApplication: vi.fn(),
   rejectApplication: vi.fn(),
   claimApplication: vi.fn(),
+  downloadApplicationDocument: vi.fn(),
 };
 
 // Listed explicitly rather than proxied. A catch-all `get` also answers the
@@ -53,6 +55,7 @@ vi.mock("@/lib/api/admin", () => ({
   listStaffOrders: (...a: unknown[]) => admin.listStaffOrders(...a),
   setOrderStatus: (...a: unknown[]) => admin.setOrderStatus(...a),
   refundOrder: (...a: unknown[]) => admin.refundOrder(...a),
+  recordCash: (...a: unknown[]) => admin.recordCash(...a),
   listStaffPosts: (...a: unknown[]) => admin.listStaffPosts(...a),
   createPost: (...a: unknown[]) => admin.createPost(...a),
   updatePost: (...a: unknown[]) => admin.updatePost(...a),
@@ -65,6 +68,7 @@ vi.mock("@/lib/api/admin", () => ({
   approveApplication: (...a: unknown[]) => admin.approveApplication(...a),
   rejectApplication: (...a: unknown[]) => admin.rejectApplication(...a),
   claimApplication: (...a: unknown[]) => admin.claimApplication(...a),
+  downloadApplicationDocument: (...a: unknown[]) => admin.downloadApplicationDocument(...a),
 }));
 
 let auth = { isLoading: false, isAuthenticated: true, isBackOffice: true, user: { role: "ADMIN" } };
@@ -324,6 +328,68 @@ describe("orders", () => {
   });
 });
 
+describe("cash owed on cash-on-delivery orders (spec 18 CD-5)", () => {
+  const cashOrder = {
+    id: "o1",
+    order_number: "KF-CASH",
+    status: "DELIVERED",
+    payment_status: "UNPAID",
+    payment_method: "COD",
+    currency: "NGN",
+    grand_total: "15000.00",
+    item_count: 2,
+    placed_at: new Date("2026-12-09T10:00:00Z").toISOString(),
+  };
+
+  it("filters to the cash still owed", async () => {
+    render(<OrdersClient />);
+    await waitFor(() => expect(admin.listStaffOrders).toHaveBeenCalled());
+
+    await userEvent.selectOptions(
+      screen.getByRole("combobox", { name: /filter by payment/i }),
+      "Cash due",
+    );
+
+    await waitFor(() =>
+      expect(admin.listStaffOrders).toHaveBeenLastCalledWith(
+        expect.objectContaining({ cashDue: true }),
+      ),
+    );
+  });
+
+  it("records cash received after confirming the amount", async () => {
+    admin.listStaffOrders.mockResolvedValue({ results: [cashOrder], count: 1 });
+    admin.recordCash.mockResolvedValue({});
+    render(<OrdersClient />);
+
+    expect(await screen.findByText("Cash on delivery")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /record cash received for KF-CASH/i }));
+
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toHaveTextContent("₦15,000.00");
+    expect(admin.recordCash).not.toHaveBeenCalled();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Record ₦15,000.00" }));
+
+    await waitFor(() => expect(admin.recordCash).toHaveBeenCalledWith("KF-CASH", "15000.00"));
+    expect(await screen.findByText(/KF-CASH is paid/i)).toBeInTheDocument();
+  });
+
+  it("offers nothing on a paid order or a card order", async () => {
+    admin.listStaffOrders.mockResolvedValue({
+      results: [
+        { ...cashOrder, id: "o2", order_number: "KF-PAID", payment_status: "PAID" },
+        { ...cashOrder, id: "o3", order_number: "KF-CARD", payment_method: "PAYSTACK" },
+        { ...cashOrder, id: "o4", order_number: "KF-GONE", status: "CANCELLED" },
+      ],
+      count: 3,
+    });
+    render(<OrdersClient />);
+
+    await screen.findByText("KF-PAID");
+    expect(screen.queryByRole("button", { name: /record cash/i })).toBeNull();
+  });
+});
+
 describe("applications", () => {
   const application = {
     id: "a1",
@@ -465,6 +531,133 @@ describe("applications", () => {
     render(<ApplicationsClient />);
 
     expect(await screen.findByText("Under review", { selector: "span" })).toHaveClass("bg-tone-info-bg", "text-tone-info");
+  });
+});
+
+describe("reviewing an application in full (spec 18 AR-2, AR-3)", () => {
+  const full = {
+    id: "a1",
+    application_type: "DISTRIBUTOR",
+    status: "PENDING",
+    business_name: "Kuyash Foods",
+    business_address: "12 Market Road, Lafia",
+    years_in_business: 6,
+    contact_person: "Ada Okoro",
+    contact_email: "ada@example.com",
+    contact_phone: "08039876543",
+    applicant_email: "ada@example.com",
+    computed_tier: { code: "TIER_2", name: "Tier 2", min_states: 2 },
+    states: [
+      { id: "s1", code: "NA", name: "Nasarawa", zone: "NORTH_CENTRAL" },
+      { id: "s2", code: "PL", name: "Plateau", zone: "NORTH_CENTRAL" },
+      { id: "s3", code: "LA", name: "Lagos", zone: "SOUTH_WEST" },
+    ],
+    specialty_areas: ["Poultry", "Grains"],
+    monthly_volume_capacity: "20 tonnes",
+    retail_network_size: 40,
+    warehouse_info: "Cold room, 200 m²",
+    trade_references: "Lafia Grains Ltd",
+    has_cac_number: true,
+    has_tax_id: false,
+    documents: [
+      { id: "d1", document_type: "CAC_CERTIFICATE", original_filename: "cac.pdf", uploaded_at: "2026-12-09T10:00:00Z" },
+    ],
+    review_notes: "",
+    reviewed_by_email: "",
+    reviewed_at: null,
+    decision_reason: "",
+    submitted_at: "2026-12-09T09:00:00Z",
+  };
+
+  function withAuthEmail(email: string) {
+    auth = { ...auth, user: { role: "STAFF", email } as typeof auth.user };
+  }
+
+  it("shows everything the applicant entered, never the CAC or tax values", async () => {
+    admin.listStaffApplications.mockResolvedValue({ results: [full], count: 1 });
+    render(<ApplicationsClient />);
+
+    await userEvent.click(await screen.findByRole("button", { name: "Details for Kuyash Foods" }));
+    const details = screen.getByRole("region", { name: "Kuyash Foods in full" });
+
+    for (const text of [
+      "12 Market Road, Lafia",
+      "6 years",
+      "North Central: Nasarawa, Plateau",
+      "South West: Lagos",
+      "Poultry, Grains",
+      "20 tonnes",
+      "40",
+      "Cold room, 200 m²",
+      "Lafia Grains Ltd",
+    ]) {
+      expect(within(details).getByText(text)).toBeInTheDocument();
+    }
+    expect(within(details).getByText(/3 states: tier 2/i)).toBeInTheDocument();
+    expect(within(details).getByText("CAC number").nextSibling).toHaveTextContent("Provided");
+    expect(within(details).getByText("Tax ID").nextSibling).toHaveTextContent("Not provided");
+  });
+
+  it("downloads a document through the signed-in session", async () => {
+    admin.listStaffApplications.mockResolvedValue({ results: [full], count: 1 });
+    admin.downloadApplicationDocument.mockResolvedValue(undefined);
+    render(<ApplicationsClient />);
+
+    await userEvent.click(await screen.findByRole("button", { name: "Details for Kuyash Foods" }));
+    await userEvent.click(screen.getByRole("button", { name: "Download CAC certificate (cac.pdf)" }));
+
+    expect(admin.downloadApplicationDocument).toHaveBeenCalledWith("a1", "d1", "cac.pdf");
+  });
+
+  it("offers claim, approve and reject on a pending application", async () => {
+    admin.listStaffApplications.mockResolvedValue({ results: [full], count: 1 });
+    render(<ApplicationsClient />);
+
+    expect(await screen.findByRole("button", { name: /^claim$/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^approve$/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^reject$/i })).toBeInTheDocument();
+  });
+
+  it("leaves another reviewer's application alone", async () => {
+    withAuthEmail("me@kuyash.example");
+    admin.listStaffApplications.mockResolvedValue({
+      results: [{ ...full, status: "UNDER_REVIEW", reviewed_by_email: "bola@kuyash.example" }],
+      count: 1,
+    });
+    render(<ApplicationsClient />);
+
+    expect(await screen.findByText(/being reviewed by bola@kuyash.example/i)).toBeInTheDocument();
+    for (const name of [/^claim$/i, /^approve$/i, /^reject$/i]) {
+      expect(screen.queryByRole("button", { name })).toBeNull();
+    }
+  });
+
+  it("lets the reviewer who claimed it decide, without claiming again", async () => {
+    withAuthEmail("me@kuyash.example");
+    admin.listStaffApplications.mockResolvedValue({
+      results: [{ ...full, status: "UNDER_REVIEW", reviewed_by_email: "me@kuyash.example" }],
+      count: 1,
+    });
+    render(<ApplicationsClient />);
+
+    expect(await screen.findByRole("button", { name: /^approve$/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^reject$/i })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^claim$/i })).toBeNull();
+  });
+
+  it("shows the decision, not the actions, once decided", async () => {
+    admin.listStaffApplications.mockResolvedValue({
+      results: [{ ...full, status: "APPROVED", reviewed_by_email: "bola@kuyash.example",
+        reviewed_at: "2026-12-09T12:00:00Z" }],
+      count: 1,
+    });
+    render(<ApplicationsClient />);
+
+    expect(await screen.findByText(/approved by bola@kuyash.example on 9 dec 2026/i)).toBeInTheDocument();
+    for (const name of [/^claim$/i, /^approve$/i, /^reject$/i]) {
+      expect(screen.queryByRole("button", { name })).toBeNull();
+    }
+    expect(screen.getByRole("button", { name: "Details for Kuyash Foods" })).toBeInTheDocument();
   });
 });
 

@@ -182,6 +182,8 @@ export interface StaffOrder {
   order_number: string;
   status: string;
   payment_status: string;
+  /** How the customer chose to pay: `PAYSTACK` or `COD` (spec 18 CD-1). */
+  payment_method: string;
   currency: string;
   grand_total: string;
   item_count: number;
@@ -190,16 +192,31 @@ export interface StaffOrder {
 
 export function listStaffOrders(params?: {
   status?: string;
+  paymentStatus?: string;
+  /** Unpaid cash orders that are out or delivered: cash still owed (CD-3). */
+  cashDue?: boolean;
   search?: string;
   page?: number;
 }): Promise<Paginated<StaffOrder>> {
   const query = new URLSearchParams();
   if (params?.status) query.set("status", params.status);
+  if (params?.paymentStatus) query.set("payment_status", params.paymentStatus);
+  if (params?.cashDue) query.set("cash_due", "true");
   if (params?.search) query.set("search", params.search);
   if (params?.page) query.set("page", String(params.page));
 
   const suffix = query.toString() ? `?${query}` : "";
   return apiClient.get<Paginated<StaffOrder>>(`/staff/orders/${suffix}`);
+}
+
+/**
+ * Cash for a cash-on-delivery order reached the farm some other way.
+ *
+ * The full total only; the server refuses any other amount, and any order
+ * that is not an unpaid cash order (spec 18 CD-3). Audited server-side.
+ */
+export function recordCash(orderNumber: string, amount: string): Promise<unknown> {
+  return apiClient.post(`/staff/orders/${orderNumber}/record-cash/`, { amount });
 }
 
 export function getStaffOrder(orderNumber: string): Promise<Record<string, unknown>> {
@@ -310,6 +327,33 @@ export function getStaffApplication(id: string): Promise<StaffApplication> {
   return apiClient.get<StaffApplication>(`/staff/applications/${id}/`);
 }
 
+/**
+ * Save one of an applicant's documents (spec 18 AR-1). Staff only; every
+ * opening is audited server-side. Fetched with the session, then saved under
+ * the applicant's filename.
+ */
+export async function downloadApplicationDocument(
+  applicationId: string,
+  documentId: string,
+  filename: string,
+): Promise<void> {
+  const blob = await apiClient.getBlob(
+    `/staff/applications/${applicationId}/documents/${documentId}/`,
+  );
+  const url = URL.createObjectURL(blob);
+  try {
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename || "document";
+    document.body.append(link);
+    link.click();
+    link.remove();
+  } finally {
+    // After the click has handed the file over; revoking at once can cancel it.
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+}
+
 /** Take ownership, so two reviewers do not work the same application. */
 export function claimApplication(id: string): Promise<StaffApplication> {
   return apiClient.post<StaffApplication>(`/staff/applications/${id}/claim/`);
@@ -367,9 +411,32 @@ export function listRegistrations(params?: {
   return apiClient.get<Paginated<StaffRegistration>>(`/staff/academy/registrations/${suffix}`);
 }
 
-export function markAttended(reference: string): Promise<StaffRegistration> {
+/** How a class was paid at the farm (spec 18 AP-1). */
+export type OfflinePayment = { method: "CASH" | "TRANSFER" | "POS"; reference: string };
+
+/**
+ * Mark someone present. A confirmed booking needs nothing else; an unpaid one
+ * is accepted only with the payment taken at the gate, which records both at
+ * once (AP-2).
+ */
+export function markAttended(
+  reference: string,
+  payment?: OfflinePayment,
+): Promise<StaffRegistration> {
   return apiClient.post<StaffRegistration>(
     `/staff/academy/registrations/${reference}/attended/`,
+    payment,
+  );
+}
+
+/** A class paid at the farm: confirms a booking awaiting payment (AP-1). */
+export function recordClassPayment(
+  reference: string,
+  payment: OfflinePayment,
+): Promise<StaffRegistration> {
+  return apiClient.post<StaffRegistration>(
+    `/staff/academy/registrations/${reference}/record-payment/`,
+    payment,
   );
 }
 
@@ -780,6 +847,10 @@ export interface DeliveryStop {
   recipient_name: string;
   address: string;
   phone: string;
+  /** Cash owed on an unpaid cash order, as a decimal string; null otherwise (CD-2). */
+  amount_to_collect: string | null;
+  /** Cash the driver took at this stop; null if none (CD-4). */
+  cash_collected: string | null;
   delivered_at: string | null;
   received_by: string;
   failure_reason: string;
@@ -867,16 +938,20 @@ export function myRuns(): Promise<DeliveryRun[]> {
  *
  * `receivedBy` is required by the server: "delivered" with nobody's name
  * against it is the answer that cannot be checked when a customer says it
- * never arrived.
+ * never arrived. On a cash order the driver also sends the full total
+ * collected, which pays the order.
  */
 export function markDelivered(
   stopId: string,
   receivedBy: string,
-  notes = "",
+  options: { notes?: string; cashCollected?: string } = {},
 ): Promise<DeliveryStop> {
+  // `cash_collected` only on a cash stop: the server refuses cash offered on
+  // an order that owes none (spec 18 CD-1).
   return apiClient.post<DeliveryStop>(`/delivery/stops/${stopId}/delivered/`, {
     received_by: receivedBy,
-    notes,
+    notes: options.notes ?? "",
+    ...(options.cashCollected ? { cash_collected: options.cashCollected } : {}),
   });
 }
 

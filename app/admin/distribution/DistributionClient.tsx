@@ -38,17 +38,8 @@ import { FormField } from "@/components/ui/FormField";
 import { FormSelect } from "@/components/ui/FormSelect";
 import { FormTextarea } from "@/components/ui/FormTextarea";
 import { useAuth } from "@/lib/context/AuthContext";
+import { ZONES, zoneLabel } from "@/lib/zones";
 
-const ZONES = [
-  { value: "NORTH_CENTRAL", label: "North Central" },
-  { value: "NORTH_EAST", label: "North East" },
-  { value: "NORTH_WEST", label: "North West" },
-  { value: "SOUTH_EAST", label: "South East" },
-  { value: "SOUTH_SOUTH", label: "South South" },
-  { value: "SOUTH_WEST", label: "South West" },
-];
-
-const zoneLabel = (zone: string) => ZONES.find((z) => z.value === zone)?.label ?? zone;
 
 function band(tier: Pick<StaffTier, "min_states" | "max_states">): string {
   if (tier.max_states === null) return `${tier.min_states} or more states`;

@@ -891,8 +891,10 @@ describe("the driver's round", () => {
     status: "OUT" as const, started_at: null, completed_at: null, notes: "", stop_count: 1,
     stops: [{ id: "st1", order_number: "KF-1", sequence: 0, status: "PENDING" as const,
       recipient_name: "Ada Okoro", address: "22 Awolowo Road", phone: "08039876543",
-      delivered_at: null, received_by: "", failure_reason: "", notes: "" }],
+      delivered_at: null, received_by: "", failure_reason: "", notes: "",
+      amount_to_collect: null as string | null, cash_collected: null as string | null }],
   };
+  const cashStop = { ...run.stops[0]!, amount_to_collect: "15000.00" };
 
   it("puts the address and a callable number on the card", async () => {
     // A driver at the wheel cannot look an order up, and retyping a number is
@@ -986,6 +988,58 @@ describe("the driver's round", () => {
 
     expect(await screen.findByRole("button", { name: /^delivered$/i })).toHaveClass("min-h-12");
     expect(screen.getByRole("button", { name: /couldn.t deliver/i })).toHaveClass("min-h-12");
+  });
+
+  it("tells the driver how much cash to collect (spec 18 CD-4)", async () => {
+    admin.myRuns.mockResolvedValue([{ ...run, stops: [cashStop] }]);
+    render(<DriverClient />);
+
+    expect(await screen.findByText("Collect ₦15,000.00 cash")).toBeInTheDocument();
+  });
+
+  it("will not deliver a cash order until the cash is ticked as collected", async () => {
+    admin.myRuns.mockResolvedValue([{ ...run, stops: [cashStop] }]);
+    admin.markDelivered.mockResolvedValue({});
+    render(<DriverClient />);
+
+    await userEvent.click(await screen.findByRole("button", { name: /^delivered$/i }));
+    const form = screen.getByRole("form", { name: /who took KF-1/i });
+    await userEvent.type(within(form).getByRole("textbox"), "Ada Okoro");
+    await userEvent.click(within(form).getByRole("button", { name: "Mark as delivered" }));
+    expect(admin.markDelivered).not.toHaveBeenCalled();
+    expect(within(form).getByText(/tick that you collected/i)).toBeInTheDocument();
+
+    await userEvent.click(within(form).getByRole("checkbox", { name: "I collected ₦15,000.00" }));
+    await userEvent.click(within(form).getByRole("button", { name: "Mark as delivered" }));
+    await waitFor(() =>
+      expect(admin.markDelivered).toHaveBeenCalledWith("st1", "Ada Okoro", {
+        cashCollected: "15000.00",
+      }),
+    );
+  });
+
+  it("asks nothing about cash on a paid order", async () => {
+    admin.myRuns.mockResolvedValue([run]);
+    render(<DriverClient />);
+
+    await userEvent.click(await screen.findByRole("button", { name: /^delivered$/i }));
+    expect(screen.queryByRole("checkbox")).toBeNull();
+    expect(screen.queryByText(/collect ₦/i)).toBeNull();
+  });
+
+  it("adds up the cash collected on the round, to hand in", async () => {
+    // Summed in kobo: 15,000.00 + 5,000.50 must not come out as a float.
+    const done = { status: "DELIVERED" as const, received_by: "Ada" };
+    admin.myRuns.mockResolvedValue([
+      { ...run, stops: [
+        { ...run.stops[0]!, ...done, cash_collected: "15000.00" },
+        { ...run.stops[0]!, ...done, id: "st2", sequence: 1, cash_collected: "5000.50" },
+        { ...run.stops[0]!, ...done, id: "st3", sequence: 2 },
+      ] },
+    ]);
+    render(<DriverClient />);
+
+    expect(await screen.findByText("Cash collected: ₦20,000.50")).toBeInTheDocument();
   });
 
   it("keeps a finished round on screen", async () => {

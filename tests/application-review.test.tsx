@@ -32,6 +32,12 @@ vi.mock("@/lib/api/client", async (original) => ({
   },
 }));
 
+// The signed-in reviewer, who claimed the application below (AR-3: only the
+// reviewer who claimed one may decide it).
+vi.mock("@/lib/context/AuthContext", () => ({
+  useAuth: () => ({ user: { role: "STAFF", email: "reviewer@kuyash.example" } }),
+}));
+
 const { approveApplication, rejectApplication } = await import("@/lib/api/admin");
 const ApplicationsClient = (await import("@/app/admin/applications/ApplicationsClient")).default;
 
@@ -48,7 +54,7 @@ const application = {
   computed_tier: { code: "TIER_2", name: "Tier 2" },
   decision_reason: "",
   review_notes: "",
-  reviewed_by_email: "",
+  reviewed_by_email: "reviewer@kuyash.example",
   submitted_at: "2026-12-05T10:00:00Z",
   reviewed_at: null,
   states: [],

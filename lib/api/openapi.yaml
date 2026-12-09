@@ -8984,6 +8984,11 @@ paths:
       summary: All orders (staff)
       parameters:
       - in: query
+        name: cash_due
+        schema:
+          type: boolean
+        description: Cash orders still owed their cash (spec 18 CD-5).
+      - in: query
         name: customer
         schema:
           type: string
@@ -9313,6 +9318,89 @@ paths:
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/RefundRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: OK
+                  data:
+                    $ref: '#/components/schemas/StaffOrderDetail'
+                  errors:
+                    type: array
+                    items: {}
+                    example: []
+                required:
+                - success
+                - message
+                - data
+                - errors
+          description: ''
+        '400':
+          description: Validation failed. `errors` names the offending fields.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: No credentials, or an expired access token. Refresh via `POST
+            /auth/refresh/` and replay the request once.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: Authenticated, but not allowed to do this.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: No such object — or one that exists but is not yours to see.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/v1/staff/orders/{order_number}/record-cash/:
+    post:
+      operationId: staff_orders_record_cash_create
+      description: |-
+        Cash for a cash-on-delivery order that reached the farm some other way.
+
+        A customer who pays at the gate, or a run where the driver could not tick
+        "collected" (spec 18 CD-3). The order must be a cash order that is unpaid
+        and not cancelled, and the amount its full total. It records the same COD
+        payment the driver's tick does, and an audit entry naming who took it.
+      summary: Record cash received for a cash order
+      parameters:
+      - in: path
+        name: order_number
+        schema:
+          type: string
+        required: true
+      tags:
+      - staff
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecordCashRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RecordCashRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RecordCashRequest'
         required: true
       security:
       - jwtAuth: []
@@ -9874,7 +9962,7 @@ paths:
       description: |-
         `received_by` is required. 'Delivered' with nobody's name against it is the answer that cannot be checked when a customer says it never arrived — and the driver is the only person who can supply it.
 
-        This is what moves the order to DELIVERED.
+        This is what moves the order to DELIVERED. On an unpaid cash order the driver also sends `cash_collected`, the full total; that pays the order (spec 18 CD-1).
       summary: Mark a stop delivered
       parameters:
       - in: path
@@ -11149,6 +11237,84 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorEnvelope'
+  /api/v1/staff/applications/{id}/documents/{document_id}/:
+    get:
+      operationId: staff_applications_documents_retrieve
+      description: |-
+        One supporting document, to staff only, as a download (spec 18 AR-1).
+
+        The files sit in private storage and have no public address; this is the
+        only way to them. Each opening is audited, because a CAC certificate or a
+        tax clearance is somebody's business record. `attachment` and `nosniff`
+        keep the browser from rendering it in the site's origin, and `no-store`
+        keeps it out of shared caches.
+      summary: Download an application document (staff)
+      parameters:
+      - in: path
+        name: document_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - staff
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: OK
+                  data:
+                    nullable: true
+                    example: null
+                  errors:
+                    type: array
+                    items: {}
+                    example: []
+                required:
+                - success
+                - message
+                - data
+                - errors
+          description: ''
+        '401':
+          description: No credentials, or an expired access token. Refresh via `POST
+            /auth/refresh/` and replay the request once.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: Authenticated, but not allowed to do this.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: No such object — or one that exists but is not yours to see.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
   /api/v1/staff/applications/{id}/claim/:
     post:
       operationId: staff_applications_claim_create
@@ -11916,7 +12082,10 @@ paths:
   /api/v1/staff/academy/registrations/{reference}/attended/:
     post:
       operationId: staff_academy_registrations_attended_create
-      description: Record that somebody turned up. Staff only.
+      description: 'A confirmed booking needs no body. An unpaid one is refused unless
+        the payment taken at the gate is sent with it (`method`, optional `reference`):
+        that records the payment and the attendance together. 409 if a payment is
+        sent for a booking that is not awaiting one.'
       summary: Mark an attendee present
       parameters:
       - in: path
@@ -11926,6 +12095,94 @@ paths:
         required: true
       tags:
       - staff
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AttendedRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AttendedRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AttendedRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: OK
+                  data:
+                    $ref: '#/components/schemas/Registration'
+                  errors:
+                    type: array
+                    items: {}
+                    example: []
+                required:
+                - success
+                - message
+                - data
+                - errors
+          description: ''
+        '400':
+          description: Validation failed. `errors` names the offending fields.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: No credentials, or an expired access token. Refresh via `POST
+            /auth/refresh/` and replay the request once.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: Authenticated, but not allowed to do this.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: No such object — or one that exists but is not yours to see.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/v1/staff/academy/registrations/{reference}/record-payment/:
+    post:
+      operationId: staff_academy_registrations_record_payment_create
+      description: Confirms a booking awaiting payment. 409 for any other booking.
+      summary: Record a payment taken at the farm
+      parameters:
+      - in: path
+        name: reference
+        schema:
+          type: string
+        required: true
+      tags:
+      - staff
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OfflinePaymentRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/OfflinePaymentRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/OfflinePaymentRequest'
+        required: true
       security:
       - jwtAuth: []
       responses:
@@ -14790,6 +15047,17 @@ components:
         * `WHOLESALE` - Wholesale only
         * `DISTRIBUTOR` - Distributor only
         * `BOTH` - Wholesale and distributor
+    AttendedRequest:
+      type: object
+      description: Optionally, the payment taken at the gate, for a booking not yet
+        paid.
+      properties:
+        method:
+          $ref: '#/components/schemas/MethodEnum'
+        reference:
+          type: string
+          default: ''
+          maxLength: 120
     AvatarUploadRequest:
       type: object
       description: |-
@@ -15504,6 +15772,13 @@ components:
           type: string
           default: ''
           maxLength: 1000
+        cash_collected:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+          description: The cash the driver collected. Required, and must equal the
+            order total, when the stop's `amount_to_collect` is set; refused otherwise.
       required:
       - received_by
     DeliveryArea:
@@ -15616,9 +15891,9 @@ components:
         A stop, with what the driver needs to find it and hand it over.
 
         The shipping address is included because a driver at the wheel cannot look
-        an order up. Nothing about payment is: the parcel is either paid for
-        already or is cash on delivery, and the amount lives on the order the
-        driver is handed on paper.
+        an order up. `amount_to_collect` is the cash owed on an unpaid cash order
+        and null otherwise (spec 18 CD-2). It replaced an amount the driver was
+        meant to carry on paper, which left delivered cash orders unpaid for good.
       properties:
         id:
           type: string
@@ -15643,6 +15918,18 @@ components:
         phone:
           type: string
           readOnly: true
+        amount_to_collect:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+          readOnly: true
+        cash_collected:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+          nullable: true
         delivered_at:
           type: string
           format: date-time
@@ -15659,6 +15946,8 @@ components:
           readOnly: true
       required:
       - address
+      - amount_to_collect
+      - cash_collected
       - delivered_at
       - failure_reason
       - id
@@ -16037,6 +16326,16 @@ components:
           maxLength: 64
       required:
       - session_key
+    MethodEnum:
+      enum:
+      - CASH
+      - TRANSFER
+      - POS
+      type: string
+      description: |-
+        * `CASH` - CASH
+        * `TRANSFER` - TRANSFER
+        * `POS` - POS
     MovementTypeEnum:
       enum:
       - RESTOCK
@@ -16185,6 +16484,19 @@ components:
       - message
       - title
       - type
+    OfflinePaymentRequest:
+      type: object
+      description: A payment taken at the farm. The reference is the transfer or terminal
+        slip, if any.
+      properties:
+        method:
+          $ref: '#/components/schemas/MethodEnum'
+        reference:
+          type: string
+          default: ''
+          maxLength: 120
+      required:
+      - method
     OrderDetail:
       type: object
       description: 'The full order: lines, timeline, shipment and payments.'
@@ -16204,6 +16516,8 @@ components:
           $ref: '#/components/schemas/OrderStatusEnum'
         payment_status:
           $ref: '#/components/schemas/PaymentStatusEnum'
+        payment_method:
+          $ref: '#/components/schemas/PaymentMethodEnum'
         subtotal:
           type: string
           format: decimal
@@ -16346,6 +16660,8 @@ components:
           $ref: '#/components/schemas/OrderStatusEnum'
         payment_status:
           $ref: '#/components/schemas/PaymentStatusEnum'
+        payment_method:
+          $ref: '#/components/schemas/PaymentMethodEnum'
         grand_total:
           type: string
           format: decimal
@@ -18211,6 +18527,17 @@ components:
       required:
       - day
       - updated_at
+    RecordCashRequest:
+      type: object
+      description: 'The cash received. It must be the full order total: there are
+        no part payments.'
+      properties:
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+      required:
+      - amount
     RecoveryCodes:
       type: object
       properties:
@@ -19305,6 +19632,12 @@ components:
           type: string
           readOnly: true
           default: ''
+        has_cac_number:
+          type: boolean
+          readOnly: true
+        has_tax_id:
+          type: boolean
+          readOnly: true
       required:
       - applicant_email
       - application_type
@@ -19316,6 +19649,8 @@ components:
       - contact_phone
       - decision_reason
       - documents
+      - has_cac_number
+      - has_tax_id
       - id
       - monthly_volume_capacity
       - retail_network_size
@@ -19734,6 +20069,8 @@ components:
           $ref: '#/components/schemas/OrderStatusEnum'
         payment_status:
           $ref: '#/components/schemas/PaymentStatusEnum'
+        payment_method:
+          $ref: '#/components/schemas/PaymentMethodEnum'
         subtotal:
           type: string
           format: decimal

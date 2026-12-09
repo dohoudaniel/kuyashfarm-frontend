@@ -470,6 +470,34 @@ export class ApiClient {
     return this.unwrap<T>(response);
   }
 
+  /**
+   * Fetch a file as a Blob, with the session's token.
+   *
+   * A plain link cannot carry the bearer token, which lives in memory, so a
+   * private file (an applicant's documents) is fetched here and handed to
+   * the browser to save. Refreshes on 401 like every other call; a refusal
+   * comes back as the usual JSON envelope and is thrown as an ApiError.
+   */
+  async getBlob(path: string, retrying = false): Promise<Blob> {
+    const headers: Record<string, string> = {};
+    if (this.accessToken) headers["Authorization"] = `Bearer ${this.accessToken}`;
+
+    let response: Response;
+    try {
+      response = await fetch(this.buildUrl(path), { headers, credentials: "include" });
+    } catch {
+      throw new NetworkError();
+    }
+
+    if (response.status === 401 && !retrying) {
+      if (await this.refreshAccessToken()) return this.getBlob(path, true);
+      this.accessToken = null;
+      this.onUnauthenticated?.();
+    }
+    if (!response.ok) return this.unwrap<never>(response);
+    return response.blob();
+  }
+
   /** The common case. */
   postForm<T>(path: string, body: FormData): Promise<T> {
     return this.sendForm<T>(path, body, { method: "POST" });

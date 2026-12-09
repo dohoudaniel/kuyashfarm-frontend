@@ -1286,7 +1286,7 @@ export interface paths {
          * Mark a stop delivered
          * @description `received_by` is required. 'Delivered' with nobody's name against it is the answer that cannot be checked when a customer says it never arrived — and the driver is the only person who can supply it.
          *
-         *     This is what moves the order to DELIVERED.
+         *     This is what moves the order to DELIVERED. On an unpaid cash order the driver also sends `cash_collected`, the full total; that pays the order (spec 18 CD-1).
          */
         post: operations["delivery_stops_delivered_create"];
         delete?: never;
@@ -2097,9 +2097,29 @@ export interface paths {
         put?: never;
         /**
          * Mark an attendee present
-         * @description Record that somebody turned up. Staff only.
+         * @description A confirmed booking needs no body. An unpaid one is refused unless the payment taken at the gate is sent with it (`method`, optional `reference`): that records the payment and the attendance together. 409 if a payment is sent for a booking that is not awaiting one.
          */
         post: operations["staff_academy_registrations_attended_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/academy/registrations/{reference}/record-payment/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record a payment taken at the farm
+         * @description Confirms a booking awaiting payment. 409 for any other booking.
+         */
+        post: operations["staff_academy_registrations_record_payment_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2371,6 +2391,32 @@ export interface paths {
          *     not work the same one.
          */
         post: operations["staff_applications_claim_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/applications/{id}/documents/{document_id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download an application document (staff)
+         * @description One supporting document, to staff only, as a download (spec 18 AR-1).
+         *
+         *     The files sit in private storage and have no public address; this is the
+         *     only way to them. Each opening is audited, because a CAC certificate or a
+         *     tax clearance is somebody's business record. `attachment` and `nosniff`
+         *     keep the browser from rendering it in the site's origin, and `no-store`
+         *     keeps it out of shared caches.
+         */
+        get: operations["staff_applications_documents_retrieve"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3012,6 +3058,31 @@ export interface paths {
         get: operations["staff_orders_retrieve"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/orders/{order_number}/record-cash/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record cash received for a cash order
+         * @description Cash for a cash-on-delivery order that reached the farm some other way.
+         *
+         *     A customer who pays at the gate, or a run where the driver could not tick
+         *     "collected" (spec 18 CD-3). The order must be a cash order that is unpaid
+         *     and not cancelled, and the amount its full total. It records the same COD
+         *     payment the driver's tick does, and an audit entry naming who took it.
+         */
+        post: operations["staff_orders_record_cash_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3948,6 +4019,12 @@ export interface components {
          * @enum {string}
          */
         AppliesToEnum: "WHOLESALE" | "DISTRIBUTOR" | "BOTH";
+        /** @description Optionally, the payment taken at the gate, for a booking not yet paid. */
+        AttendedRequest: {
+            method?: components["schemas"]["MethodEnum"];
+            /** @default  */
+            reference: string;
+        };
         /**
          * @description One photograph, bounded and allow-listed.
          *
@@ -4270,6 +4347,11 @@ export interface components {
         };
         /** @description Who signed for it. Recorded because "delivered" is a claim until somebody is named. */
         DeliveredRequest: {
+            /**
+             * Format: decimal
+             * @description The cash the driver collected. Required, and must equal the order total, when the stop's `amount_to_collect` is set; refused otherwise.
+             */
+            cash_collected?: string | null;
             /** @default  */
             notes: string;
             received_by: string;
@@ -4325,12 +4407,16 @@ export interface components {
          * @description A stop, with what the driver needs to find it and hand it over.
          *
          *     The shipping address is included because a driver at the wheel cannot look
-         *     an order up. Nothing about payment is: the parcel is either paid for
-         *     already or is cash on delivery, and the amount lives on the order the
-         *     driver is handed on paper.
+         *     an order up. `amount_to_collect` is the cash owed on an unpaid cash order
+         *     and null otherwise (spec 18 CD-2). It replaced an amount the driver was
+         *     meant to carry on paper, which left delivered cash orders unpaid for good.
          */
         DeliveryStop: {
             readonly address: string;
+            /** Format: decimal */
+            readonly amount_to_collect: string | null;
+            /** Format: decimal */
+            readonly cash_collected: string | null;
             /** Format: date-time */
             readonly delivered_at: string | null;
             readonly failure_reason: string;
@@ -4550,6 +4636,13 @@ export interface components {
             session_key: string;
         };
         /**
+         * @description * `CASH` - CASH
+         *     * `TRANSFER` - TRANSFER
+         *     * `POS` - POS
+         * @enum {string}
+         */
+        MethodEnum: "CASH" | "TRANSFER" | "POS";
+        /**
          * @description * `RESTOCK` - Restock
          *     * `SALE` - Sale
          *     * `RESERVATION` - Reservation
@@ -4632,6 +4725,12 @@ export interface components {
             readonly title: string;
             readonly type: components["schemas"]["TypeEnum"];
         };
+        /** @description A payment taken at the farm. The reference is the transfer or terminal slip, if any. */
+        OfflinePaymentRequest: {
+            method: components["schemas"]["MethodEnum"];
+            /** @default  */
+            reference: string;
+        };
         /** @description The full order: lines, timeline, shipment and payments. */
         OrderDetail: {
             billing_address?: unknown;
@@ -4654,6 +4753,7 @@ export interface components {
             readonly is_cancellable: boolean;
             readonly items: components["schemas"]["OrderItem"][];
             order_number: string;
+            payment_method?: components["schemas"]["PaymentMethodEnum"];
             payment_status?: components["schemas"]["PaymentStatusEnum"];
             /** Format: date-time */
             readonly placed_at: string;
@@ -4715,6 +4815,7 @@ export interface components {
             readonly id: string;
             readonly item_count: number;
             order_number: string;
+            payment_method?: components["schemas"]["PaymentMethodEnum"];
             payment_status?: components["schemas"]["PaymentStatusEnum"];
             /** Format: date-time */
             readonly placed_at: string;
@@ -5771,6 +5872,11 @@ export interface components {
             /** Format: date-time */
             readonly updated_at: string;
         };
+        /** @description The cash received. It must be the full order total: there are no part payments. */
+        RecordCashRequest: {
+            /** Format: decimal */
+            amount: string;
+        };
         RecoveryCodes: {
             recovery_codes: string[];
         };
@@ -6318,6 +6424,8 @@ export interface components {
             readonly contact_phone: string;
             readonly decision_reason: string;
             readonly documents: components["schemas"]["ApplicationDocument"][];
+            readonly has_cac_number: boolean;
+            readonly has_tax_id: boolean;
             /** Format: uuid */
             readonly id: string;
             readonly monthly_volume_capacity: string;
@@ -6588,6 +6696,7 @@ export interface components {
             readonly is_cancellable: boolean;
             readonly items: components["schemas"]["OrderItem"][];
             order_number: string;
+            payment_method?: components["schemas"]["PaymentMethodEnum"];
             payment_status?: components["schemas"]["PaymentStatusEnum"];
             readonly payments: components["schemas"]["StaffPayment"][];
             /** Format: date-time */
@@ -13011,7 +13120,84 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["AttendedRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AttendedRequest"];
+                "multipart/form-data": components["schemas"]["AttendedRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Registration"];
+                        /** @example [] */
+                        errors: unknown[];
+                        /** @example OK */
+                        message: string;
+                        /** @example true */
+                        success: boolean;
+                    };
+                };
+            };
+            /** @description Validation failed. `errors` names the offending fields. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No credentials, or an expired access token. Refresh via `POST /auth/refresh/` and replay the request once. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Authenticated, but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No such object — or one that exists but is not yours to see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    staff_academy_registrations_record_payment_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                reference: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfflinePaymentRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["OfflinePaymentRequest"];
+                "multipart/form-data": components["schemas"]["OfflinePaymentRequest"];
+            };
+        };
         responses: {
             200: {
                 headers: {
@@ -13731,6 +13917,65 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No credentials, or an expired access token. Refresh via `POST /auth/refresh/` and replay the request once. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Authenticated, but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No such object — or one that exists but is not yours to see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    staff_applications_documents_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example null */
+                        data: unknown;
+                        /** @example [] */
+                        errors: unknown[];
+                        /** @example OK */
+                        message: string;
+                        /** @example true */
+                        success: boolean;
+                    };
+                    "application/octet-stream": string;
                 };
             };
             /** @description No credentials, or an expired access token. Refresh via `POST /auth/refresh/` and replay the request once. */
@@ -16359,6 +16604,8 @@ export interface operations {
     staff_orders_list: {
         parameters: {
             query?: {
+                /** @description Cash orders still owed their cash (spec 18 CD-5). */
+                cash_due?: boolean;
                 customer?: string;
                 /** @description Which field to use when ordering the results. */
                 ordering?: string;
@@ -16440,6 +16687,77 @@ export interface operations {
                         /** @example true */
                         success: boolean;
                     };
+                };
+            };
+            /** @description No credentials, or an expired access token. Refresh via `POST /auth/refresh/` and replay the request once. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Authenticated, but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No such object — or one that exists but is not yours to see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    staff_orders_record_cash_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_number: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordCashRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RecordCashRequest"];
+                "multipart/form-data": components["schemas"]["RecordCashRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["StaffOrderDetail"];
+                        /** @example [] */
+                        errors: unknown[];
+                        /** @example OK */
+                        message: string;
+                        /** @example true */
+                        success: boolean;
+                    };
+                };
+            };
+            /** @description Validation failed. `errors` names the offending fields. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
             /** @description No credentials, or an expired access token. Refresh via `POST /auth/refresh/` and replay the request once. */
