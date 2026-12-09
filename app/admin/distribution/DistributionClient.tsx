@@ -31,7 +31,9 @@ import {
   type TierInput,
 } from "@/lib/api/admin";
 import { DataScreen } from "@/components/admin/DataScreen";
-import { Button, buttonClasses } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
+import { IconButton } from "@/components/ui/IconButton";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { FormField } from "@/components/ui/FormField";
 import { FormSelect } from "@/components/ui/FormSelect";
 import { FormTextarea } from "@/components/ui/FormTextarea";
@@ -66,6 +68,10 @@ export default function DistributionClient() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [editingTier, setEditingTier] = useState<string | null>(null);
+  /** The tier or state the delete dialog is asking about. */
+  const [deleting, setDeleting] = useState<
+    { kind: "tier"; tier: StaffTier } | { kind: "state"; state: StaffState } | null
+  >(null);
 
   const load = useCallback(async () => {
     try {
@@ -141,12 +147,12 @@ export default function DistributionClient() {
                   </span>
                 </span>
                 <span className="flex items-center gap-1">
-                  <button type="button" aria-label={`Edit ${tier.name}`}
+                  <IconButton
+                    icon={Pencil}
+                    label={`Edit ${tier.name}`}
                     aria-expanded={editingTier === tier.id}
                     onClick={() => setEditingTier((open) => (open === tier.id ? null : tier.id))}
-                    className={buttonClasses({ variant: "quiet", size: "sm", className: "px-3" })}>
-                    <Pencil className="h-4 w-4" aria-hidden />
-                  </button>
+                  />
                   <Button variant="quiet" size="sm" className="px-3" disabled={busy}
                     aria-label={`${tier.is_active ? "Hide" : "Show"} ${tier.name}`}
                     onClick={() =>
@@ -158,11 +164,13 @@ export default function DistributionClient() {
                   >
                     {tier.is_active ? "Hide" : "Show"}
                   </Button>
-                  <Button variant="quiet" size="sm" className="px-3 text-tone-danger" disabled={busy}
-                    aria-label={`Delete ${tier.name}`}
-                    onClick={() => void run(() => deleteDistributorTier(tier.id), `${tier.name} deleted.`)}>
-                    <Trash2 className="h-4 w-4" aria-hidden />
-                  </Button>
+                  <IconButton
+                    icon={Trash2}
+                    label={`Delete ${tier.name}`}
+                    tone="danger"
+                    disabled={busy}
+                    onClick={() => setDeleting({ kind: "tier", tier })}
+                  />
                 </span>
               </div>
               {editingTier === tier.id && (
@@ -224,11 +232,13 @@ export default function DistributionClient() {
                 >
                   {state.is_active ? "Hide" : "Show"}
                 </Button>
-                <Button variant="quiet" size="sm" className="px-3 text-tone-danger" disabled={busy}
-                  aria-label={`Delete ${state.name}`}
-                  onClick={() => void run(() => deleteState(state.id), `${state.name} deleted.`)}>
-                  <Trash2 className="h-4 w-4" aria-hidden />
-                </Button>
+                <IconButton
+                  icon={Trash2}
+                  label={`Delete ${state.name}`}
+                  tone="danger"
+                  disabled={busy}
+                  onClick={() => setDeleting({ kind: "state", state })}
+                />
               </span>
             </li>
           ))}
@@ -243,6 +253,32 @@ export default function DistributionClient() {
           }
         />
       </section>
+
+      <ConfirmDialog
+        open={deleting !== null}
+        title={deleting?.kind === "state" ? "Delete this state?" : "Delete this tier?"}
+        description={
+          deleting?.kind === "tier"
+            ? `Delete ${deleting.tier.name}? A tier applications already have cannot be deleted; hide it instead.`
+            : deleting?.kind === "state"
+              ? `Delete ${deleting.state.name}? A state applications cover, or a delivery rule names, cannot be deleted; hide it instead.`
+              : undefined
+        }
+        confirmLabel={deleting?.kind === "state" ? "Delete state" : "Delete tier"}
+        destructive
+        busy={busy}
+        onConfirm={() => {
+          const target = deleting;
+          if (!target) return;
+          const done = () => setDeleting(null);
+          if (target.kind === "tier") {
+            void run(() => deleteDistributorTier(target.tier.id), `${target.tier.name} deleted.`).finally(done);
+          } else {
+            void run(() => deleteState(target.state.id), `${target.state.name} deleted.`).finally(done);
+          }
+        }}
+        onCancel={() => setDeleting(null)}
+      />
     </DataScreen>
   );
 }

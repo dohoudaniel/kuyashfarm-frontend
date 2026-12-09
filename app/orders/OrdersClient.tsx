@@ -20,7 +20,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Loader2, Package, ShoppingCart } from "lucide-react";
 
-import { Tabs, tabPanelProps } from "@/components/account/Tabs";
+import { Tabs, tabPanelProps } from "@/components/ui/Tabs";
 import { Button, Card, EmptyState, Price, SectionHeader, StatusPill } from "@/components/ui";
 import { hasSessionHint } from "@/lib/api/client";
 import { listOrders } from "@/lib/api/orders";

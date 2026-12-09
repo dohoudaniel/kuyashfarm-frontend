@@ -48,7 +48,7 @@ import {
   type Tone,
 } from "@/components/ui";
 import { FormField } from "@/components/ui/FormField";
-import { Tabs, tabPanelProps } from "@/components/account/Tabs";
+import { Tabs, tabPanelProps } from "@/components/ui/Tabs";
 import { AvatarUploader } from "@/components/account/AvatarUploader";
 import { TwoFactorSection } from "@/components/account/TwoFactorSection";
 import { YourDataSection } from "@/components/account/YourDataSection";

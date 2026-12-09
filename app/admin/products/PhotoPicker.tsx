@@ -23,9 +23,10 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ImagePlus, Star, X } from "lucide-react";
+import { Star, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { FileInput } from "@/components/ui/FileInput";
 
 /** Mirrors `ALLOWED_IMAGE_TYPES` in `core/uploads.py`. SVG is deliberately absent. */
 export const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"];
@@ -195,25 +196,16 @@ export function PhotoPicker({
           </ul>
         )}
 
-        <label
-          htmlFor="new-product-photos"
-          className={cn(
-            "flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-input border border-control bg-white px-4 py-3 text-small font-medium text-ink transition-colors hover:bg-canvas focus-within:ring-2 focus-within:ring-action",
-            disabled && "cursor-not-allowed opacity-60",
-          )}
-        >
-          <ImagePlus aria-hidden className="h-4 w-4" />
-          {photos.length === 0 ? "Choose photographs" : "Add more"}
-        </label>
-        <input
+        {/* The thumbnails above show what was chosen; the input is cleared after each choice. */}
+        <FileInput
           ref={input}
           id="new-product-photos"
-          type="file"
+          buttonLabel={photos.length === 0 ? "Choose photographs" : "Add more"}
           multiple
           accept={ACCEPTED_TYPES.join(",")}
           disabled={disabled}
+          showName={false}
           onChange={(event) => add(event.target.files)}
-          className="sr-only"
         />
 
         <p className="mt-2 text-caption text-body">

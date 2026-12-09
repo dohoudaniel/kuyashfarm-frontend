@@ -28,8 +28,10 @@ import {
 } from "@/lib/api/admin";
 import { DataScreen } from "@/components/admin/DataScreen";
 import { Button } from "@/components/ui/Button";
+import { IconButton } from "@/components/ui/IconButton";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Field, Input } from "@/components/ui/Field";
+import { FileInput } from "@/components/ui/FileInput";
 import { PHOTO_ACCEPT, photoProblem } from "@/lib/photo-upload";
 import { placesByPage } from "@/lib/site-photos/registry";
 
@@ -38,9 +40,6 @@ function describe(caught: unknown, fallback: string): string {
 }
 
 const PANEL = "rounded-card bg-white p-5 shadow-card";
-const ICON_BUTTON =
-  "inline-flex min-h-11 min-w-11 items-center justify-center rounded-input text-body hover:bg-canvas hover:text-ink disabled:cursor-not-allowed disabled:opacity-40";
-
 function photoName(photo: StaffSitePhoto): string {
   return photo.label || photo.alt_text;
 }
@@ -133,13 +132,12 @@ export default function PhotosClient() {
 
         <form onSubmit={upload} className="mb-6 grid gap-3 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end">
           <Field label="Photograph" id="library-photo-file">
-            <input
+            <FileInput
               id="library-photo-file"
               key={fileKey}
-              type="file"
+              buttonLabel="Choose a photograph"
               accept={PHOTO_ACCEPT}
               onChange={(event) => setFile(event.target.files?.[0] ?? null)}
-              className="block min-h-11 w-full text-small text-body file:mr-3 file:min-h-11 file:rounded-input file:border file:border-control file:bg-white file:px-3 file:text-small file:font-medium file:text-ink"
             />
           </Field>
           <Field label="Alt text (what it shows)">
@@ -332,26 +330,21 @@ function LibraryCard({
         </Button>
         <span className="flex items-center gap-1">
           {photo.url && (
-            <a
+            <IconButton
+              icon={ExternalLink}
+              label={`Open ${photoName(photo)} full size`}
+              newTab
               href={photo.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`Open ${photoName(photo)} full size`}
-              className={ICON_BUTTON}
-            >
-              <ExternalLink aria-hidden className="h-4 w-4" />
-            </a>
+            />
           )}
-          <button
-            type="button"
+          <IconButton
+            icon={Trash2}
+            label={`Delete ${photoName(photo)}`}
+            tone="danger"
             disabled={busy || inUse}
             title={inUse ? "Choose another photograph for its places first" : undefined}
-            aria-label={`Delete ${photoName(photo)}`}
             onClick={onDelete}
-            className={`${ICON_BUTTON} hover:text-tone-danger`}
-          >
-            <Trash2 aria-hidden className="h-4 w-4" />
-          </button>
+          />
         </span>
       </div>
     </li>

@@ -17,19 +17,18 @@ import { ArrowDown, ArrowUp, Eye, EyeOff, Plus, Trash2 } from "lucide-react";
 import { listStaffCategories, type ShowcaseInput, type StaffShowcase } from "@/lib/api/admin";
 import type { ProjectStatus } from "@/lib/api/showcase";
 import { Button } from "@/components/ui/Button";
+import { IconButton } from "@/components/ui/IconButton";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Field, Input, Select } from "@/components/ui/Field";
 import { FormField } from "@/components/ui/FormField";
 import { FormTextarea } from "@/components/ui/FormTextarea";
+import { FileInput } from "@/components/ui/FileInput";
 import { PHOTO_ACCEPT, photoProblem } from "@/lib/photo-upload";
 import { SHOWCASE_PAGES, blocksFor, previewRecord, type BlockName } from "./catalogue";
 import { ShowcasePreview } from "./ShowcasePreview";
 
 type Row = Record<string, string | undefined>;
 
-const FILE_INPUT =
-  "block min-h-11 text-small text-body file:mr-3 file:min-h-11 file:rounded-input file:border file:border-control file:bg-white file:px-4 file:text-small file:font-medium file:text-ink";
-const ICON_BUTTON =
-  "inline-flex min-h-11 min-w-11 items-center justify-center rounded-input text-body hover:bg-canvas hover:text-ink disabled:opacity-30";
 const LABEL = "mb-2 block text-small font-medium text-ink";
 const CHECKBOX_LABEL = "flex min-h-11 items-center gap-2 text-small text-ink";
 
@@ -284,12 +283,11 @@ export function ShowcaseEditor({
                   <Image src={record.hero_image} alt="" fill sizes="80px" className="object-cover" />
                 </span>
               )}
-              <input
+              <FileInput
                 id={`${prefix}-hero`}
-                type="file"
+                buttonLabel="Choose a photograph"
                 accept={PHOTO_ACCEPT}
                 onChange={(e) => setHero(e.target.files?.[0])}
-                className={FILE_INPUT}
               />
               {record.hero_image && (
                 <label className={CHECKBOX_LABEL}>
@@ -500,32 +498,24 @@ function BlockList({
                 )}
               </div>
               <div className="mt-2 flex gap-1">
-                <button
-                  type="button"
-                  aria-label={`Move ${spec.noun} ${n} up`}
+                <IconButton
+                  icon={ArrowUp}
+                  label={`Move ${spec.noun} ${n} up`}
                   disabled={index === 0}
                   onClick={() => move(index, -1)}
-                  className={ICON_BUTTON}
-                >
-                  <ArrowUp aria-hidden className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  aria-label={`Move ${spec.noun} ${n} down`}
+                />
+                <IconButton
+                  icon={ArrowDown}
+                  label={`Move ${spec.noun} ${n} down`}
                   disabled={index === rows.length - 1}
                   onClick={() => move(index, 1)}
-                  className={ICON_BUTTON}
-                >
-                  <ArrowDown aria-hidden className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  aria-label={`Remove ${spec.noun} ${n}`}
+                />
+                <IconButton
+                  icon={Trash2}
+                  label={`Remove ${spec.noun} ${n}`}
+                  tone="danger"
                   onClick={() => onChange(rows.filter((_, i) => i !== index))}
-                  className={`${ICON_BUTTON} hover:text-tone-danger`}
-                >
-                  <Trash2 aria-hidden className="h-4 w-4" />
-                </button>
+                />
               </div>
             </li>
           );
@@ -558,6 +548,9 @@ function ItemPhotographs({
   onUpload: (file: File) => Promise<void>;
   onDeleteImage: (id: string) => Promise<void>;
 }) {
+  /** The photograph the delete dialog is asking about, with its place in the list. */
+  const [deleting, setDeleting] = useState<{ id: string; number: number } | null>(null);
+
   return (
     <section
       aria-label="Product photographs"
@@ -578,15 +571,13 @@ function ItemPhotographs({
                 )}
               </span>
               Uploaded photograph {i + 1}
-              <button
-                type="button"
+              <IconButton
+                icon={Trash2}
+                label={`Delete uploaded photograph ${i + 1}`}
+                tone="danger"
                 disabled={busy}
-                aria-label={`Delete uploaded photograph ${i + 1}`}
-                onClick={() => void onDeleteImage(image.id)}
-                className={`${ICON_BUTTON} hover:text-tone-danger`}
-              >
-                <Trash2 aria-hidden className="h-4 w-4" />
-              </button>
+                onClick={() => setDeleting({ id: image.id, number: i + 1 })}
+              />
             </li>
           ))}
         </ul>
@@ -595,11 +586,13 @@ function ItemPhotographs({
         <label htmlFor={`${prefix}-upload`} className={LABEL}>
           Add a photograph
         </label>
-        <input
+        <FileInput
           id={`${prefix}-upload`}
-          type="file"
+          buttonLabel="Choose a photograph"
           accept={PHOTO_ACCEPT}
           disabled={busy}
+          // It uploads at once, and the photograph joins the list above.
+          showName={false}
           onChange={(e) => {
             const file = e.target.files?.[0];
             e.target.value = "";
@@ -608,9 +601,26 @@ function ItemPhotographs({
             if (problem) return onInvalid(problem);
             void onUpload(file);
           }}
-          className={FILE_INPUT}
         />
       </div>
+
+      <ConfirmDialog
+        open={deleting !== null}
+        title="Delete this photograph?"
+        description={
+          deleting &&
+          `Delete uploaded photograph ${deleting.number}? A photograph a product uses cannot be deleted; choose another for that product first.`
+        }
+        confirmLabel="Delete photograph"
+        destructive
+        busy={busy}
+        onConfirm={() => {
+          const target = deleting;
+          if (!target) return;
+          void onDeleteImage(target.id).finally(() => setDeleting(null));
+        }}
+        onCancel={() => setDeleting(null)}
+      />
     </section>
   );
 }

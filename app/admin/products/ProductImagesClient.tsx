@@ -37,7 +37,9 @@ import {
   type StaffProduct,
 } from "@/lib/api/admin";
 import { DataScreen } from "@/components/admin/DataScreen";
-import { Button, buttonClasses } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
+import { IconButton } from "@/components/ui/IconButton";
+import { FileInput } from "@/components/ui/FileInput";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Field, Input } from "@/components/ui/Field";
@@ -312,28 +314,18 @@ export default function ProductImagesClient() {
                   >
                     Delete
                   </Button>
-                  <label
-                    className={buttonClasses({
-                      size: "sm",
-                      className: cn("cursor-pointer focus-within:ring-2 focus-within:ring-action focus-within:ring-offset-2", busy && "cursor-not-allowed opacity-60"),
-                    })}
-                  >
-                    {busy ? (
-                      <Loader2 aria-hidden className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <Upload aria-hidden className="h-4 w-4" />
-                    )}
-                    {busy ? "Uploading…" : "Upload photographs"}
-                    <input
-                      ref={fileInput}
-                      type="file"
-                      accept={ACCEPTED}
-                      multiple
-                      disabled={busy}
-                      onChange={(event) => void onFiles(event.target.files)}
-                      className="sr-only"
-                    />
-                  </label>
+                  {/* The uploaded list below shows what was chosen; the input is cleared after each upload. */}
+                  <FileInput
+                    ref={fileInput}
+                    buttonLabel={busy ? "Uploading…" : "Upload photographs"}
+                    variant="primary"
+                    icon={Upload}
+                    loading={busy}
+                    accept={ACCEPTED}
+                    multiple
+                    showName={false}
+                    onChange={(event) => void onFiles(event.target.files)}
+                  />
                 </div>
               </div>
 
@@ -376,15 +368,13 @@ export default function ProductImagesClient() {
                             <Star aria-hidden className="h-4 w-4" /> Use on card
                           </button>
                         )}
-                        <button
-                          type="button"
+                        <IconButton
+                          icon={Trash2}
+                          label="Delete photograph"
+                          tone="danger"
                           disabled={busy}
                           onClick={() => setDeleting({ image })}
-                          aria-label="Delete photograph"
-                          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-input text-body hover:bg-canvas hover:text-tone-danger disabled:opacity-50"
-                        >
-                          <Trash2 aria-hidden className="h-4 w-4" />
-                        </button>
+                        />
                       </div>
                     </li>
                   ))}

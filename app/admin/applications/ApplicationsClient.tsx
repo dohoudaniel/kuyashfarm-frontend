@@ -16,7 +16,7 @@
  *    editable. The prototype let applicants pick their own.
  */
 
-import { Fragment, useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Check, RefreshCw, UserCheck, X } from "lucide-react";
 
 import { ApiError } from "@/lib/api/client";
@@ -28,7 +28,8 @@ import {
   type StaffApplication,
 } from "@/lib/api/admin";
 import type { ApplicationStatus } from "@/lib/api/applications";
-import { DataScreen, ScrollableTable } from "@/components/admin/DataScreen";
+import { AdminTable } from "@/components/admin/AdminTable";
+import { DataScreen } from "@/components/admin/DataScreen";
 import { Button } from "@/components/ui/Button";
 import { Field, Select, Textarea } from "@/components/ui/Field";
 import { StatusPill } from "@/components/ui/StatusPill";
@@ -41,12 +42,10 @@ const STATUSES = ["PENDING", "UNDER_REVIEW", "APPROVED", "REJECTED", "WITHDRAWN"
  * Semantic green and red, not brand green, and deliberately so: approve and
  * reject are a pair, and the pair has to read as go/stop. Brand green here
  * would make "approve" look like every other button on the page at the one
- * moment where it must not.
+ * moment where it must not. Reject is Button's danger outline.
  */
 const APPROVE =
   "inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-pill bg-tone-success px-4 text-small font-semibold text-white transition-opacity hover:opacity-90";
-const REJECT =
-  "inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-pill border border-tone-danger bg-white px-4 text-small font-semibold text-tone-danger transition-colors hover:bg-tone-danger-bg";
 
 /** Which decision is being written, and for which application. */
 type Deciding = { id: string; kind: "approve" | "reject" } | null;
@@ -145,120 +144,138 @@ export default function ApplicationsClient() {
         </>
       }
     >
-      <ScrollableTable label="Applications">
-        <thead className="border-b border-border text-left text-caption font-semibold text-label">
-          <tr>
-            <th className="px-4 py-2.5">Business</th>
-            <th className="px-4 py-2.5">Type</th>
-            <th className="px-4 py-2.5">Contact</th>
-            <th className="px-4 py-2.5">Tier</th>
-            <th className="px-4 py-2.5">Status</th>
-            <th className="px-4 py-2.5">Actions</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-border">
-          {rows.map((row) => {
-            const open = deciding?.id === row.id ? deciding.kind : null;
-            return (
-              <Fragment key={row.id}>
-                <tr className="align-top hover:bg-canvas">
-                  <td className="px-4 py-2.5">
-                    <div className="font-medium text-ink">{row.business_name}</div>
-                    <div className="text-caption text-body">
-                      {new Date(row.submitted_at).toLocaleDateString("en-NG")}
-                    </div>
-                    {row.review_notes && (
-                      <div className="mt-1 rounded-input bg-canvas px-2 py-1 text-caption text-body">
-                        {row.status === "REJECTED" ? "Reason sent to the applicant: " : "Internal: "}
-                        {row.review_notes}
-                      </div>
-                    )}
-                  </td>
-                  <td className="px-4 py-2.5 text-body">
-                    {statusLabel(row.application_type)}
-                  </td>
-                  <td className="px-4 py-2.5">
-                    <div className="text-ink">{row.contact_person}</div>
-                    <div className="text-caption text-body">{row.contact_email}</div>
-                    <div className="text-caption text-body">{row.contact_phone}</div>
-                  </td>
-                  <td className="px-4 py-2.5 text-body">
-                    {/* An object, not a string — rendering it directly would throw
-                        "Objects are not valid as a React child". */}
-                    {row.computed_tier ? row.computed_tier.name : "—"}
-                  </td>
-                  <td className="px-4 py-2.5">
-                    <StatusPill kind="application" status={row.status as ApplicationStatus} />
-                    {row.reviewed_by_email && (
-                      <div className="mt-1 text-caption text-body">{row.reviewed_by_email}</div>
-                    )}
-                  </td>
-                  <td className="px-4 py-2.5">
-                    <div className="flex flex-wrap gap-2">
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => void run(() => claimApplication(row.id), "Application claimed.")}
-                      >
-                        <UserCheck aria-hidden className="h-4 w-4" /> Claim
-                      </Button>
-                      <button
-                        type="button"
-                        aria-expanded={open === "approve"}
-                        onClick={() => openForm(row.id, "approve")}
-                        className={APPROVE}
-                      >
-                        <Check aria-hidden className="h-4 w-4" /> Approve
-                      </button>
-                      <button
-                        type="button"
-                        aria-expanded={open === "reject"}
-                        onClick={() => openForm(row.id, "reject")}
-                        className={REJECT}
-                      >
-                        <X aria-hidden className="h-4 w-4" /> Reject
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-                {open && (
-                  <tr>
-                    <td colSpan={6} className="bg-canvas px-4 py-3">
-                      <InlineForm
-                        label={`${open === "approve" ? "Approve" : "Reject"} ${row.business_name}`}
-                        submitLabel={open === "approve" ? "Approve application" : "Reject application"}
-                        destructive={open === "reject"}
-                        onSubmit={() => submit(row, open)}
-                        onCancel={closeForm}
-                        className="max-w-xl"
-                      >
-                        {open === "approve" ? (
-                          <Field label="Internal note (optional)" hint="Never shown to the applicant.">
-                            <Textarea rows={2} value={answer} onChange={(event) => setAnswer(event.target.value)} />
-                          </Field>
-                        ) : (
-                          <Field
-                            label="Reason for rejecting"
-                            hint="The applicant will be emailed this and will see it."
-                            error={answerError || undefined}
-                            required
-                          >
-                            <Textarea
-                              rows={3}
-                              value={answer}
-                              onChange={(event) => setAnswer(event.target.value)}
-                            />
-                          </Field>
-                        )}
-                      </InlineForm>
-                    </td>
-                  </tr>
+      <AdminTable
+        label="Applications"
+        rows={rows}
+        rowKey={(row) => row.id}
+        columns={[
+          {
+            key: "business",
+            header: "Business",
+            className: "md:align-top",
+            cell: (row) => (
+              <div className="text-left">
+                <div className="font-medium text-ink">{row.business_name}</div>
+                <div className="text-caption text-body">
+                  {new Date(row.submitted_at).toLocaleDateString("en-NG")}
+                </div>
+                {row.review_notes && (
+                  <div className="mt-1 rounded-input bg-canvas px-2 py-1 text-caption text-body">
+                    {row.status === "REJECTED" ? "Reason sent to the applicant: " : "Internal: "}
+                    {row.review_notes}
+                  </div>
                 )}
-              </Fragment>
-            );
-          })}
-        </tbody>
-      </ScrollableTable>
+              </div>
+            ),
+          },
+          {
+            key: "type",
+            header: "Type",
+            className: "text-body md:align-top",
+            cell: (row) => statusLabel(row.application_type),
+          },
+          {
+            key: "contact",
+            header: "Contact",
+            className: "md:align-top",
+            cell: (row) => (
+              <div>
+                <div className="text-ink">{row.contact_person}</div>
+                <div className="text-caption text-body">{row.contact_email}</div>
+                <div className="text-caption text-body">{row.contact_phone}</div>
+              </div>
+            ),
+          },
+          {
+            key: "tier",
+            header: "Tier",
+            className: "text-body md:align-top",
+            // An object, not a string — rendering it directly would throw
+            // "Objects are not valid as a React child".
+            cell: (row) => (row.computed_tier ? row.computed_tier.name : "—"),
+          },
+          {
+            key: "status",
+            header: "Status",
+            className: "md:align-top",
+            cell: (row) => (
+              <div>
+                <StatusPill kind="application" status={row.status as ApplicationStatus} />
+                {row.reviewed_by_email && (
+                  <div className="mt-1 text-caption text-body">{row.reviewed_by_email}</div>
+                )}
+              </div>
+            ),
+          },
+          {
+            key: "actions",
+            header: "Actions",
+            className: "md:align-top",
+            cell: (row) => {
+              const open = deciding?.id === row.id ? deciding.kind : null;
+              return (
+                <div className="flex flex-wrap justify-end gap-2 md:justify-start">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => void run(() => claimApplication(row.id), "Application claimed.")}
+                  >
+                    <UserCheck aria-hidden className="h-4 w-4" /> Claim
+                  </Button>
+                  <button
+                    type="button"
+                    aria-expanded={open === "approve"}
+                    onClick={() => openForm(row.id, "approve")}
+                    className={APPROVE}
+                  >
+                    <Check aria-hidden className="h-4 w-4" /> Approve
+                  </button>
+                  <Button
+                    variant="danger-outline"
+                    size="sm"
+                    className="px-4"
+                    aria-expanded={open === "reject"}
+                    onClick={() => openForm(row.id, "reject")}
+                  >
+                    <X aria-hidden className="h-4 w-4" /> Reject
+                  </Button>
+                </div>
+              );
+            },
+          },
+        ]}
+        detail={(row) => {
+          const open = deciding?.id === row.id ? deciding.kind : null;
+          if (!open) return null;
+          return (
+            <div className="rounded-input bg-canvas px-4 py-3">
+              <InlineForm
+                label={`${open === "approve" ? "Approve" : "Reject"} ${row.business_name}`}
+                submitLabel={open === "approve" ? "Approve application" : "Reject application"}
+                destructive={open === "reject"}
+                onSubmit={() => submit(row, open)}
+                onCancel={closeForm}
+                className="max-w-xl"
+              >
+                {open === "approve" ? (
+                  <Field label="Internal note (optional)" hint="Never shown to the applicant.">
+                    <Textarea rows={2} value={answer} onChange={(event) => setAnswer(event.target.value)} />
+                  </Field>
+                ) : (
+                  <Field
+                    label="Reason for rejecting"
+                    hint="The applicant will be emailed this and will see it."
+                    error={answerError || undefined}
+                    required
+                  >
+                    <Textarea rows={3} value={answer} onChange={(event) => setAnswer(event.target.value)} />
+                  </Field>
+                )}
+              </InlineForm>
+            </div>
+          );
+        }}
+      />
     </DataScreen>
   );
 }

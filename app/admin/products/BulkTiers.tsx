@@ -31,6 +31,8 @@ import { useAuth } from "@/lib/context/AuthContext";
 import { createTier, deleteTier, listTiers, type BulkTier } from "@/lib/api/admin";
 import { formatPrice } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
+import { IconButton } from "@/components/ui/IconButton";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Field, Input, Select } from "@/components/ui/Field";
 
 /** `PricingAudience`, copied from `catalog.models`. */
@@ -49,6 +51,8 @@ export function BulkTiers({ slug, unit }: { slug: string; unit: string }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  /** The tier the delete dialog is asking about. */
+  const [removing, setRemoving] = useState<BulkTier | null>(null);
 
   const [quantity, setQuantity] = useState("");
   const [price, setPrice] = useState("");
@@ -152,15 +156,13 @@ export function BulkTiers({ slug, unit }: { slug: string; unit: string }) {
                 </span>
               </span>
               {canEdit && (
-                <button
-                  type="button"
+                <IconButton
+                  icon={Trash2}
+                  label={`Remove the ${tier.min_quantity}+ tier`}
+                  tone="danger"
                   disabled={busy}
-                  onClick={() => void remove(tier)}
-                  aria-label={`Remove the ${tier.min_quantity}+ tier`}
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-input text-body hover:bg-canvas hover:text-tone-danger disabled:opacity-50"
-                >
-                  <Trash2 aria-hidden className="h-4 w-4" />
-                </button>
+                  onClick={() => setRemoving(tier)}
+                />
               )}
             </li>
           ))}
@@ -195,6 +197,24 @@ export function BulkTiers({ slug, unit }: { slug: string; unit: string }) {
       ) : (
         <p className="mt-4 text-small text-body">Only an administrator can change bulk prices.</p>
       )}
+
+      <ConfirmDialog
+        open={removing !== null}
+        title="Remove this tier?"
+        description={
+          removing &&
+          `Remove the ${removing.min_quantity}+ tier at ${formatPrice(removing.price_per_unit)} each (${audienceLabel(removing.applies_to).toLowerCase()})?`
+        }
+        confirmLabel="Remove tier"
+        destructive
+        busy={busy}
+        onConfirm={() => {
+          const target = removing;
+          if (!target) return;
+          void remove(target).finally(() => setRemoving(null));
+        }}
+        onCancel={() => setRemoving(null)}
+      />
     </section>
   );
 }

@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
+import { expectAsksFirst } from "./confirm-delete";
+
 /**
  * AZ-1: prices, bulk tiers, tax, shipping and store settings are an
  * administrator's. The API refuses staff with a 403; the screens should not
@@ -117,5 +119,20 @@ describe("administrators", () => {
   it("manage bulk tiers", async () => {
     render(<BulkTiers slug="plantain" unit="per bunch" />);
     expect(await screen.findByRole("button", { name: /add tier/i })).toBeInTheDocument();
+  });
+
+  it("are asked before a tier is removed, and Cancel or Escape send nothing (BF-1)", async () => {
+    admin.deleteTier.mockResolvedValue(null);
+    render(<BulkTiers slug="plantain" unit="per bunch" />);
+    const button = await screen.findByRole("button", { name: /remove the 10\+ tier/i });
+
+    await expectAsksFirst({
+      open: () => userEvent.click(button),
+      title: /remove this tier/i,
+      says: [/remove the 10\+ tier at .*3,000.* each \(wholesale and distributor\)\?/i],
+      confirm: /^remove tier$/i,
+      call: admin.deleteTier,
+      args: ["plantain", "t1"],
+    });
   });
 });

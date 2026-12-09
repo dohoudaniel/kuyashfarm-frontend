@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import { FormSelect } from "@/components/ui/FormSelect";
 import { FormTextarea } from "@/components/ui/FormTextarea";
+import { FileInput } from "@/components/ui/FileInput";
 import { PHOTO_ACCEPT, photoProblem } from "@/lib/photo-upload";
 
 const FORMATS = [
@@ -64,12 +65,11 @@ function PhotoInput({
             <Image src={current} alt="" fill sizes="96px" className="object-cover" />
           </span>
         )}
-        <input
+        <FileInput
           id={id}
-          type="file"
+          buttonLabel="Choose a photograph"
           accept={PHOTO_ACCEPT}
           onChange={(event) => onChange(event.target.files?.[0])}
-          className="block min-h-11 text-small text-body file:mr-3 file:min-h-11 file:rounded-pill file:border file:border-control file:bg-white file:px-4 file:py-2 file:text-small file:font-medium file:text-ink"
         />
       </div>
       <p className="mt-1 text-caption text-body">JPEG, PNG, WebP or AVIF, up to 10 MB.</p>

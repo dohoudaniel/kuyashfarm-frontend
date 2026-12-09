@@ -14,6 +14,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { ArrowUp, ExternalLink, Pencil, Trash2, X } from "lucide-react";
 
 import {
   Breadcrumb,
@@ -21,6 +22,7 @@ import {
   Card,
   EmptyState,
   Field,
+  IconButton,
   Input,
   Price,
   ProductCard,
@@ -37,7 +39,7 @@ import {
 import { contrast, cssTokens } from "@/lib/contrast";
 import { placeFor } from "@/lib/site-photos/registry";
 
-import { DialogDemo, EmptyStateActionDemo, ToastDemo } from "./Demos";
+import { DialogDemo, EmptyStateActionDemo, FileInputDemo, InputRefDemo, TabsDemo, ToastDemo } from "./Demos";
 
 export const metadata: Metadata = {
   title: "Design system",
@@ -146,7 +148,7 @@ const RADII = [
   { token: "rounded-pill", note: "Fully round. Buttons, badges, pills.", className: "rounded-pill" },
 ];
 
-const VARIANTS: ButtonVariant[] = ["primary", "secondary", "quiet", "destructive"];
+const VARIANTS: ButtonVariant[] = ["primary", "secondary", "quiet", "destructive", "danger-outline"];
 
 /** A sample product. Specimen data for this page only; the shop reads the API. */
 const SPECIMEN = {
@@ -318,7 +320,7 @@ export default function DesignSystemPage() {
         </Section>
 
         <Section title="Components" intro="Every component in components/ui, in each state, on light and dark surfaces.">
-          <Specimen name="Button" note="Primary, secondary, quiet and destructive; sm, md and lg; loading and disabled; as a link with href. 44 px minimum target.">
+          <Specimen name="Button" note="Primary, secondary, quiet, destructive and danger outline; sm, md and lg; loading and disabled; as a link with href. 44 px minimum target.">
             <OnSurfaces>
               {({ dark }) => (
                 <div className="space-y-4">
@@ -377,6 +379,28 @@ export default function DesignSystemPage() {
                 </Field>
               )}
             </OnSurfaces>
+          </Specimen>
+
+          <Specimen name="Input with a ref" note="Input takes a ref (React 19 passes it as a prop): here a button focuses the field through it.">
+            <InputRefDemo />
+          </Specimen>
+
+          <Specimen name="IconButton" note="An icon-only button: a required accessible name, a 44 px target, a danger tone for destructive acts, a larger icon at md, disabled, and as a link opening a new tab.">
+            <div className="flex flex-wrap items-center gap-2 rounded-card border border-border bg-white p-6">
+              <IconButton icon={Pencil} label="Edit specimen" />
+              <IconButton icon={Trash2} label="Delete specimen" tone="danger" />
+              <IconButton icon={X} label="Close specimen" size="md" />
+              <IconButton icon={ArrowUp} label="Move specimen up" disabled />
+              <IconButton icon={ExternalLink} label="Open the specimen page" href="/design-system" newTab />
+            </div>
+          </Specimen>
+
+          <Specimen name="FileInput" note="A labelled button that opens the file picker, keeps the accept list, and names the file chosen; a field label elsewhere names the input too. Disabled with a spinner while uploading.">
+            <FileInputDemo />
+          </Specimen>
+
+          <Specimen name="Tabs" note="A tablist with automatic activation: one tab stop, the arrow keys move and select (wrapping), Home and End; 44 px tabs. The order history and account pages use it.">
+            <TabsDemo />
           </Specimen>
 
           <Specimen name="Select">

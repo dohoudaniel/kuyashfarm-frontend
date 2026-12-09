@@ -22,6 +22,7 @@ import {
   type StaffProgram,
 } from "@/lib/api/admin";
 import { Button } from "@/components/ui/Button";
+import { IconButton } from "@/components/ui/IconButton";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Field, Textarea } from "@/components/ui/Field";
 import { FormField } from "@/components/ui/FormField";
@@ -115,12 +116,13 @@ export function ManagePrograms({ programs, busy, run }: Props) {
                   }>
                   {program.is_active ? "Hide" : "Publish"}
                 </Button>
-                <Button variant="quiet" size="sm" disabled={busy}
-                  aria-label={`Delete ${program.title}`}
+                <IconButton
+                  icon={Trash2}
+                  label={`Delete ${program.title}`}
+                  tone="danger"
+                  disabled={busy}
                   onClick={() => setDeleting(program)}
-                  className="px-3 text-tone-danger">
-                  <Trash2 className="h-4 w-4" aria-hidden />
-                </Button>
+                />
               </div>
             </li>
           ))}

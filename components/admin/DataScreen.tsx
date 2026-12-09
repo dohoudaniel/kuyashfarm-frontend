@@ -93,31 +93,6 @@ export function DataScreen({
 }
 
 /**
- * A table that scrolls inside itself.
- *
- * These screens run on a phone in the warehouse, and order tables are
- * genuinely wider than one. Without the wrapper the *page* scrolls sideways,
- * which drags the navigation off screen with it. New tables use `AdminTable`,
- * which stacks rows as cards on a phone instead.
- */
-export function ScrollableTable({ label, children }: { label: string; children: React.ReactNode }) {
-  // A named region in the tab order, so a keyboard can scroll it even when
-  // nothing inside is focusable (axe scrollable-region-focusable, BO-8).
-  return (
-    <div
-      role="region"
-      aria-label={label}
-      tabIndex={0}
-      className="overflow-x-auto rounded-card bg-white shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
-    >
-      <table aria-label={label} className="w-full min-w-[40rem] text-small text-ink">
-        {children}
-      </table>
-    </div>
-  );
-}
-
-/**
  * A free-form API status as a pill, for the statuses without a kind in
  * `STATUS_TONES` (staff, delivery stops, subscribers). A status that has a
  * kind should use `<StatusPill kind=… />` from `components/ui` instead.

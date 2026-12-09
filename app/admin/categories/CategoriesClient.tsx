@@ -27,13 +27,13 @@ import {
 } from "@/lib/api/admin";
 import { DataScreen } from "@/components/admin/DataScreen";
 import { Button } from "@/components/ui/Button";
+import { IconButton } from "@/components/ui/IconButton";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { FormField } from "@/components/ui/FormField";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { FormTextarea } from "@/components/ui/FormTextarea";
+import { FileInput } from "@/components/ui/FileInput";
 import { PHOTO_ACCEPT, photoProblem } from "@/lib/photo-upload";
-
-const ICON_BUTTON =
-  "inline-flex min-h-11 min-w-11 items-center justify-center rounded-input text-body hover:bg-canvas hover:text-ink disabled:opacity-50";
 
 function describe(caught: unknown, fallback: string): string {
   return caught instanceof ApiError ? caught.message : fallback;
@@ -47,6 +47,8 @@ export default function CategoriesClient() {
   const [message, setMessage] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
   const [newCategory, setNewCategory] = useState("");
+  /** The category the delete dialog is asking about. */
+  const [deleting, setDeleting] = useState<StaffCategory | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -130,17 +132,12 @@ export default function CategoriesClient() {
                   </span>
                 </span>
                 <span className="flex shrink-0 items-center gap-1">
-                  <button
-                    type="button"
-                    aria-label={`Edit ${category.name}`}
+                  <IconButton
+                    icon={Pencil}
+                    label={`Edit ${category.name}`}
                     aria-expanded={editing === category.slug}
-                    onClick={() =>
-                      setEditing((current) => (current === category.slug ? null : category.slug))
-                    }
-                    className={ICON_BUTTON}
-                  >
-                    <Pencil aria-hidden className="h-4 w-4" />
-                  </button>
+                    onClick={() => setEditing((current) => (current === category.slug ? null : category.slug))}
+                  />
                   <Button
                     variant="quiet"
                     size="sm"
@@ -157,17 +154,13 @@ export default function CategoriesClient() {
                   >
                     {category.is_active ? "Hide" : "Show"}
                   </Button>
-                  <button
-                    type="button"
+                  <IconButton
+                    icon={Trash2}
+                    label={`Delete ${category.name}`}
+                    tone="danger"
                     disabled={busy}
-                    aria-label={`Delete ${category.name}`}
-                    onClick={() =>
-                      void run(() => deleteCategory(category.slug), `${category.name} removed.`)
-                    }
-                    className={`${ICON_BUTTON} hover:text-tone-danger`}
-                  >
-                    <Trash2 aria-hidden className="h-4 w-4" />
-                  </button>
+                    onClick={() => setDeleting(category)}
+                  />
                 </span>
               </div>
 
@@ -214,6 +207,24 @@ export default function CategoriesClient() {
           </Button>
         </div>
       </section>
+
+      <ConfirmDialog
+        open={deleting !== null}
+        title="Delete this category?"
+        description={
+          deleting &&
+          `Delete ${deleting.name}? A category that still has products cannot be deleted; move them first, or hide it instead.`
+        }
+        confirmLabel="Delete category"
+        destructive
+        busy={busy}
+        onConfirm={() => {
+          const target = deleting;
+          if (!target) return;
+          void run(() => deleteCategory(target.slug), `${target.name} removed.`).finally(() => setDeleting(null));
+        }}
+        onCancel={() => setDeleting(null)}
+      />
     </DataScreen>
   );
 }
@@ -280,12 +291,11 @@ function CategoryEditor({
           >
             Photograph {category.image ? "(replaces the current one)" : ""}
           </label>
-          <input
+          <FileInput
             id={`${prefix}-image`}
-            type="file"
+            buttonLabel="Choose a photograph"
             accept={PHOTO_ACCEPT}
             onChange={(e) => setImage(e.target.files?.[0])}
-            className="block min-h-11 text-small text-body file:mr-3 file:min-h-11 file:rounded-input file:border file:border-control file:bg-white file:px-4 file:text-small file:font-medium file:text-ink"
           />
           <p className="mt-1 text-caption text-body">JPEG, PNG, WebP or AVIF, up to 10 MB.</p>
         </div>

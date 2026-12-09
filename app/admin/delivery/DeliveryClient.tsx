@@ -30,6 +30,7 @@ import {
 } from "@/lib/api/admin";
 import { DataScreen, StatusPill } from "@/components/admin/DataScreen";
 import { Button } from "@/components/ui/Button";
+import { IconButton } from "@/components/ui/IconButton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Field, Input, Select } from "@/components/ui/Field";
 import { validatePersonName, validatePhone } from "@/lib/validation";
@@ -337,24 +338,20 @@ export default function DeliveryClient() {
 
                         {entry.status === "PLANNED" && (
                           <div className="flex gap-1">
-                            <button
-                              type="button"
-                              aria-label={`Move ${stop.order_number} earlier`}
+                            <IconButton
+                              icon={ArrowUp}
+                              label={`Move ${stop.order_number} earlier`}
                               disabled={index === 0}
                               onClick={() => void move(entry, index, -1)}
-                              className="inline-flex h-11 w-11 items-center justify-center rounded-input border border-control text-ink hover:bg-canvas disabled:opacity-30"
-                            >
-                              <ArrowUp aria-hidden className="h-4 w-4" />
-                            </button>
-                            <button
-                              type="button"
-                              aria-label={`Move ${stop.order_number} later`}
+                              className="border border-control text-ink"
+                            />
+                            <IconButton
+                              icon={ArrowDown}
+                              label={`Move ${stop.order_number} later`}
                               disabled={index === ordered.length - 1}
                               onClick={() => void move(entry, index, 1)}
-                              className="inline-flex h-11 w-11 items-center justify-center rounded-input border border-control text-ink hover:bg-canvas disabled:opacity-30"
-                            >
-                              <ArrowDown aria-hidden className="h-4 w-4" />
-                            </button>
+                              className="border border-control text-ink"
+                            />
                           </div>
                         )}
                       </li>

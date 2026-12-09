@@ -3,6 +3,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { ApiError } from "@/lib/api/client";
+import { expectOnAdminTable } from "./admin-table";
 
 /**
  * The back-office screens that had no tests.
@@ -492,6 +493,34 @@ describe("inventory", () => {
     expect(screen.getAllByRole("button", { name: /restock/i })[1]).toHaveAttribute("aria-expanded", "false");
   });
 
+  it("is on AdminTable, with the stock form in the product's own row group (BF-3)", async () => {
+    const eggs = { ...row, id: "inv-2", product_name: "Eggs", product_slug: "eggs", sku: "EGG-1" };
+    admin.listInventory.mockResolvedValue({ results: [row, eggs], count: 2 });
+    render(<InventoryClient />);
+
+    const table = await expectOnAdminTable("Stock levels", [
+      "Product",
+      "On hand",
+      "Reserved",
+      "Available",
+      "Status",
+      "Actions",
+    ]);
+    await userEvent.click(within(table).getAllByRole("button", { name: /adjust/i })[1]!);
+    const form = within(table).getByRole("form", { name: "Adjust stock: Eggs" });
+    // A full-width row under Eggs on a computer, inside Eggs' card on a
+    // phone: one group, named by the product.
+    const detail = form.closest('[role="row"]') as HTMLElement;
+    expect(within(detail).getAllByRole("cell")[0]).toHaveAttribute("colspan", "6");
+    const group = detail.closest('[role="rowgroup"]') as HTMLElement;
+    expect(group).toHaveAccessibleName(/^Eggs/);
+    expect(within(group).queryByText("Tomatoes")).not.toBeInTheDocument();
+
+    await userEvent.keyboard("{Escape}");
+    expect(within(table).queryByRole("form")).not.toBeInTheDocument();
+    expect(admin.adjustStock).not.toHaveBeenCalled();
+  });
+
   it("keeps restock and adjust as different actions", async () => {
     // Restock adds a delivery; adjust sets an absolute figure after a
     // stocktake. Collapsing them is how a ledger stops explaining anything.
@@ -713,6 +742,22 @@ describe("subscribers", () => {
     // up and matches every ancestor whose textContent happens to contain it.
     const summary = screen.getByText(/confirmed of/i, { selector: "p" });
     expect(summary.textContent).toMatch(/1\s*confirmed of\s*2/);
+  });
+
+  it("is on AdminTable, each address a card on a phone (BF-3)", async () => {
+    admin.listSubscribers.mockResolvedValue({
+      results: [
+        { id: "s1", email: "yes@example.com", status: "SUBSCRIBED", source: "",
+          confirmed_at: null, unsubscribed_at: null, created_at: "" },
+      ],
+      count: 1,
+    });
+    render(<SubscribersClient />);
+
+    const table = await expectOnAdminTable("Subscribers", ["Email", "Status", "Signed up via", "Confirmed"]);
+    expect(within(table).getByRole("cell", { name: "yes@example.com" })).toBeInTheDocument();
+    expect(within(table).getByRole("cell", { name: "Not yet" })).toBeInTheDocument();
+    expect(within(table).getByRole("cell", { name: "—" })).toBeInTheDocument();
   });
 });
 

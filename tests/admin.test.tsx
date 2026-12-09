@@ -3,6 +3,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { ApiError } from "@/lib/api/client";
+import { expectOnAdminTable } from "./admin-table";
 
 /**
  * The back office.
@@ -286,6 +287,41 @@ describe("orders", () => {
     expect(await screen.findByText("Packed", { selector: "span" })).toHaveClass("bg-tone-info-bg");
     expect(screen.getByText("Partially refunded", { selector: "span" })).toHaveClass("bg-tone-neutral-bg");
   });
+
+  it("is on AdminTable: each order a card on a phone, with its select and refund (BF-3)", async () => {
+    admin.listStaffOrders.mockResolvedValue({
+      results: [
+        {
+          id: "o1",
+          order_number: "KF-1",
+          status: "PACKED",
+          payment_status: "PAID",
+          currency: "NGN",
+          grand_total: "7500.00",
+          item_count: 1,
+          placed_at: new Date("2026-08-05T10:00:00Z").toISOString(),
+        },
+      ],
+      count: 1,
+    });
+    render(<OrdersClient />);
+
+    const table = await expectOnAdminTable("Orders", [
+      "Order",
+      "Items",
+      "Total",
+      "Payment",
+      "Status",
+      "Move to",
+      "Refund",
+    ]);
+    expect(within(table).getByRole("link", { name: "KF-1" })).toHaveAttribute("href", "/orders/KF-1");
+    // On a phone the order number is a 44 px tap target, not a 21 px line of text.
+    expect(within(table).getByRole("link", { name: "KF-1" })).toHaveClass("min-h-11");
+    expect(within(table).getByRole("combobox", { name: "Change status of KF-1" })).toBeInTheDocument();
+    expect(within(table).getByRole("button", { name: "Ship KF-1 by courier" })).toBeInTheDocument();
+    expect(within(table).getByRole("button", { name: "Refund…" })).toBeInTheDocument();
+  });
 });
 
 describe("applications", () => {
@@ -302,6 +338,35 @@ describe("applications", () => {
     reviewed_by_email: "",
     submitted_at: new Date().toISOString(),
   };
+
+  it("is on AdminTable, with the decision form in the application's own row group (BF-3)", async () => {
+    admin.listStaffApplications.mockResolvedValue({ results: [application], count: 1 });
+    render(<ApplicationsClient />);
+
+    const table = await expectOnAdminTable("Applications", [
+      "Business",
+      "Type",
+      "Contact",
+      "Tier",
+      "Status",
+      "Actions",
+    ]);
+    expect(within(table).getAllByRole("row")).toHaveLength(2);
+
+    await userEvent.click(within(table).getByRole("button", { name: /reject/i }));
+    const form = within(table).getByRole("form", { name: "Reject Kuyash Foods" });
+    // A full-width row under the application, inside the same group (the
+    // card on a phone), so it is announced as that application's.
+    const detail = form.closest('[role="row"]')!;
+    expect(within(detail as HTMLElement).getAllByRole("cell")[0]).toHaveAttribute("colspan", "6");
+    const group = detail.closest('[role="rowgroup"]') as HTMLElement;
+    expect(group).toHaveAccessibleName(/^Kuyash Foods/);
+    expect(within(group).getAllByRole("row")).toHaveLength(2);
+
+    await userEvent.click(within(form).getByRole("button", { name: "Cancel" }));
+    expect(within(table).queryByRole("form")).not.toBeInTheDocument();
+    expect(admin.rejectApplication).not.toHaveBeenCalled();
+  });
 
   it("renders the tier as a name, not an object", async () => {
     // `computed_tier` is a nested object. Rendering it directly throws
@@ -513,6 +578,19 @@ describe("the blog's three states come from one date", () => {
     expect(screen.getByText("Draft")).toBeInTheDocument();
     expect(screen.getByText("Scheduled")).toBeInTheDocument();
     expect(screen.getByText("Live")).toBeInTheDocument();
+  });
+
+  it("is on AdminTable, each post a card on a phone with its actions (BF-3)", async () => {
+    admin.listStaffPosts.mockResolvedValue({
+      count: 1,
+      results: [{ ...base, published_at: new Date(Date.now() - 864e5).toISOString() }],
+    });
+    render(<BlogAdminClient />);
+
+    const table = await expectOnAdminTable("Posts", ["Title", "Category", "Author", "State", "Date", "Actions"]);
+    for (const name of ["View A post on the site", "Unpublish", "Edit A post", "Delete A post"]) {
+      expect(within(table).getByRole(name.startsWith("View") ? "link" : "button", { name })).toBeInTheDocument();
+    }
   });
 
   it("only links to the public page for a post the public can reach", async () => {

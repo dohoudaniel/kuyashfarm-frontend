@@ -3,6 +3,7 @@ import { join, relative } from "node:path";
 
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 
 import DesignSystemPage, { metadata } from "@/app/design-system/page";
 import { contrast, cssTokens } from "@/lib/contrast";
@@ -33,6 +34,10 @@ const COMPONENTS = [
   "ConfirmDialog",
   "EmptyState",
   "Toast",
+  "Input with a ref",
+  "IconButton",
+  "FileInput",
+  "Tabs",
 ];
 
 describe("the style page", () => {
@@ -46,6 +51,45 @@ describe("the style page", () => {
   it.each(COMPONENTS)("shows %s", (name) => {
     render(<DesignSystemPage />);
     expect(screen.getByRole("heading", { name })).toBeInTheDocument();
+  });
+
+  it("shows an Input focused through its ref (BF-4)", async () => {
+    render(<DesignSystemPage />);
+    await userEvent.click(screen.getByRole("button", { name: "Focus the field" }));
+    expect(screen.getByRole("textbox", { name: "Counted how many?" })).toHaveFocus();
+  });
+
+  it("shows the danger outline button among the variants (BF-4)", () => {
+    render(<DesignSystemPage />);
+    expect(screen.getAllByRole("button", { name: "Small danger-outline" }).length).toBeGreaterThan(0);
+  });
+
+  it("shows icon buttons, each with a name (BF-4)", () => {
+    render(<DesignSystemPage />);
+    for (const name of ["Edit specimen", "Delete specimen", "Close specimen", "Move specimen up"]) {
+      expect(screen.getByRole("button", { name })).toBeInTheDocument();
+    }
+    expect(screen.getByRole("button", { name: "Move specimen up" })).toBeDisabled();
+    expect(screen.getByRole("link", { name: "Open the specimen page" })).toHaveAttribute("target", "_blank");
+  });
+
+  it("shows a file input naming the file chosen (BF-4)", async () => {
+    render(<DesignSystemPage />);
+    const input = screen.getByLabelText("Choose a photograph", { selector: "#specimen-file" });
+    expect(screen.getAllByText("No file chosen").length).toBeGreaterThan(0);
+    await userEvent.upload(input, new File([new Uint8Array(4)], "hens.png", { type: "image/png" }));
+    expect(screen.getByText("hens.png")).toBeInTheDocument();
+    expect(screen.getByLabelText("Uploading…")).toBeDisabled();
+  });
+
+  it("shows tabs that move with the arrow keys (BF-4)", async () => {
+    render(<DesignSystemPage />);
+    const list = screen.getByRole("tablist", { name: "Specimen order status" });
+    expect(list).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("tab", { name: "All" }));
+    await userEvent.keyboard("{ArrowRight}");
+    expect(screen.getByRole("tab", { name: "Being prepared" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tabpanel", { name: "Being prepared" })).toBeInTheDocument();
   });
 
   it("shows every status kind, academy bookings included (AB-5)", () => {

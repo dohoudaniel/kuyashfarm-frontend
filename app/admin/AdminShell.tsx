@@ -22,6 +22,7 @@ import Link from "next/link";
 import { LogOut, Menu, X } from "lucide-react";
 
 import { NotificationBell } from "@/components/notifications/NotificationBell";
+import { IconButton } from "@/components/ui/IconButton";
 import { useAuth } from "@/lib/context/AuthContext";
 import { cn } from "@/lib/utils";
 
@@ -138,14 +139,13 @@ function MoreSheet({
           <h2 id={titleId} className="text-lead font-semibold text-ink">
             All screens
           </h2>
-          <button
-            type="button"
+          <IconButton
+            icon={X}
+            label="Close"
+            size="md"
             onClick={onClose}
-            aria-label="Close"
-            className="flex h-11 w-11 items-center justify-center rounded-pill text-body hover:bg-white hover:text-ink"
-          >
-            <X aria-hidden className="h-5 w-5" />
-          </button>
+            className="rounded-pill hover:bg-white"
+          />
         </div>
         <GroupedLinks groups={groups} pathname={pathname} onFollow={onClose} />
       </div>

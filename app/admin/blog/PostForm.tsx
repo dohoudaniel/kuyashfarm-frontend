@@ -31,6 +31,7 @@ import { Field, Input } from "@/components/ui/Field";
 import { FormField } from "@/components/ui/FormField";
 import { FormSelect } from "@/components/ui/FormSelect";
 import { FormTextarea } from "@/components/ui/FormTextarea";
+import { FileInput } from "@/components/ui/FileInput";
 import { ApiError } from "@/lib/api/client";
 import { PHOTO_ACCEPT, photoProblem } from "@/lib/photo-upload";
 import {
@@ -276,12 +277,11 @@ export function PostForm({ post, onSaved, onCancel }: Props) {
               <Image src={post.cover_url} alt="" fill sizes="96px" className="object-cover" />
             </span>
           )}
-          <input
+          <FileInput
             id="cover_photo"
-            type="file"
+            buttonLabel="Choose a photograph"
             accept={PHOTO_ACCEPT}
             onChange={(event) => setCover(event.target.files?.[0])}
-            className="block min-h-11 text-small text-body file:mr-3 file:min-h-11 file:rounded-input file:border file:border-control file:bg-white file:px-4 file:text-small file:font-medium file:text-ink"
           />
         </div>
         <p className="mt-1 text-caption text-body">

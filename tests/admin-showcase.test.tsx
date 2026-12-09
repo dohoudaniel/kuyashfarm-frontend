@@ -5,6 +5,7 @@ import { readdirSync } from "node:fs";
 import path from "node:path";
 
 import { ApiError } from "@/lib/api/client";
+import { expectAsksFirst } from "./confirm-delete";
 import { BUILT_IN_SERVICE_PAGES } from "@/lib/data/services-builtin";
 import type { StaffShowcase } from "@/lib/api/admin";
 import type { ShowcaseRecord } from "@/lib/api/showcase";
@@ -321,8 +322,27 @@ describe("the services and projects screen", () => {
     await openEditor();
 
     await userEvent.click(screen.getByRole("button", { name: /delete uploaded photograph 1/i }));
+    await userEvent.click(await screen.findByRole("button", { name: "Delete photograph" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(/change the item first/i);
+  });
+
+  it("asks before deleting a product photograph, and Cancel or Escape send nothing (BF-1)", async () => {
+    admin.listStaffShowcase.mockResolvedValue([record({ images: [{ id: IMAGE_ID, image: null }] })]);
+    admin.deleteShowcaseImage.mockResolvedValue(null);
+    await openEditor();
+    const button = screen.getByRole("button", { name: /delete uploaded photograph 1/i });
+
+    await expectAsksFirst({
+      open: () => userEvent.click(button),
+      title: /delete this photograph/i,
+      says: [/delete uploaded photograph 1\? a photograph a product uses cannot be deleted/i],
+      confirm: /^delete photograph$/i,
+      call: admin.deleteShowcaseImage,
+      args: ["poultry", IMAGE_ID],
+    });
+    expect(admin.deleteShowcase).not.toHaveBeenCalled();
+    expect(admin.updateShowcase).not.toHaveBeenCalled();
   });
 
   it("offers only the blocks the page shows", async () => {
