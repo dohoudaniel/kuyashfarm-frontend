@@ -199,7 +199,9 @@ export function Hero() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.22, delay: 0.05, ease: EASE }}
-            className="mt-6 max-w-xl text-lead text-on-dark-body"
+            // White, like the heading: the softer on-dark body colour measured
+            // 3.92:1 on the first slide at 390 px, under the 4.5:1 needed.
+            className="mt-6 max-w-xl text-lead text-white"
           >
             {HERO_INTRO}
           </motion.p>
