@@ -60,3 +60,11 @@ describe("the back office uses the shared parts (BF-4)", () => {
     expect(offenders(/type=["{]["`]?file\b/)).toEqual([]);
   });
 });
+
+describe("Tabs live in components/ui (BF-4)", () => {
+  it("is imported from components/ui everywhere, and the old file is gone", () => {
+    const everywhere = files(["app", "components"]).map((path) => readFileSync(path, "utf8"));
+    expect(everywhere.filter((source) => /from ["']@\/components\/account\/Tabs["']/.test(source))).toEqual([]);
+    expect(() => statSync(join(ROOT, "components/account/Tabs.tsx"))).toThrow();
+  });
+});

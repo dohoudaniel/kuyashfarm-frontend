@@ -37,6 +37,7 @@ const COMPONENTS = [
   "Input with a ref",
   "IconButton",
   "FileInput",
+  "Tabs",
 ];
 
 describe("the style page", () => {
@@ -79,6 +80,16 @@ describe("the style page", () => {
     await userEvent.upload(input, new File([new Uint8Array(4)], "hens.png", { type: "image/png" }));
     expect(screen.getByText("hens.png")).toBeInTheDocument();
     expect(screen.getByLabelText("Uploading…")).toBeDisabled();
+  });
+
+  it("shows tabs that move with the arrow keys (BF-4)", async () => {
+    render(<DesignSystemPage />);
+    const list = screen.getByRole("tablist", { name: "Specimen order status" });
+    expect(list).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("tab", { name: "All" }));
+    await userEvent.keyboard("{ArrowRight}");
+    expect(screen.getByRole("tab", { name: "Being prepared" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tabpanel", { name: "Being prepared" })).toBeInTheDocument();
   });
 
   it("shows every status kind, academy bookings included (AB-5)", () => {

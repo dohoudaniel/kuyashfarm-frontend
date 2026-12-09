@@ -39,3 +39,5 @@ export type { ConfirmDialogProps } from "./ConfirmDialog";
 export { Toast, Toaster, showToast } from "./Toast";
 export type { ToastAction, ToastInput, ToastProps, ToastTone } from "./Toast";
 export { NotificationToast } from "./NotificationToast";
+export { Tabs, panelId, tabId, tabPanelProps } from "./Tabs";
+export type { TabItem, TabsProps } from "./Tabs";

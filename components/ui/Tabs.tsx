@@ -2,7 +2,8 @@
 
 /**
  * A WAI-ARIA tablist with automatic activation, shared by the order history's
- * status tabs and the account sections.
+ * status tabs and the account sections. In components/ui since BF-4 (it was
+ * components/account/Tabs).
  *
  * - One stop in the tab order (roving `tabIndex`): Tab moves past the list,
  *   and the arrow keys move inside it, wrapping at the ends. Home and End go
@@ -16,7 +17,7 @@
 
 import { useRef, type KeyboardEvent, type ReactNode } from "react";
 
-import { cx } from "@/components/ui/cx";
+import { cx } from "./cx";
 
 export interface TabItem<T extends string> {
   id: T;

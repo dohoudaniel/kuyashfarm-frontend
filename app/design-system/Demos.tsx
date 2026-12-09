@@ -17,6 +17,8 @@ import {
   Input,
   Toast,
   showToast,
+  Tabs,
+  tabPanelProps,
   type ToastTone,
 } from "@/components/ui";
 
@@ -150,6 +152,33 @@ export function FileInputDemo() {
         <FileInput id="specimen-file" buttonLabel="Choose a photograph" accept="image/jpeg,image/png" onChange={() => {}} />
       </div>
       <FileInput buttonLabel="Uploading…" variant="primary" loading showName={false} onChange={() => {}} />
+    </div>
+  );
+}
+
+const SPECIMEN_TABS = [
+  { id: "all", label: "All" },
+  { id: "preparing", label: "Being prepared" },
+  { id: "delivered", label: "Delivered" },
+] as const;
+
+/** Tabs, as the order history uses them: arrow keys, Home and End (BF-4). */
+export function TabsDemo() {
+  const [tab, setTab] = useState<(typeof SPECIMEN_TABS)[number]["id"]>("all");
+
+  return (
+    <div className="rounded-card border border-border bg-white p-6">
+      <Tabs
+        items={SPECIMEN_TABS}
+        value={tab}
+        onChange={setTab}
+        idPrefix="specimen-tabs"
+        label="Specimen order status"
+        className="flex flex-wrap gap-2"
+      />
+      <div {...tabPanelProps("specimen-tabs", tab)} className="mt-4 text-small text-body">
+        The orders that are {SPECIMEN_TABS.find((entry) => entry.id === tab)!.label.toLowerCase()}.
+      </div>
     </div>
   );
 }
