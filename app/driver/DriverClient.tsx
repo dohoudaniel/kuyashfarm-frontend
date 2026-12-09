@@ -102,10 +102,10 @@ export default function DriverClient() {
       return;
     }
     // The order is paid on this tick (owner decision, spec 18), so it is
-    // asked for, never assumed. No cash, no delivery: use "Couldn't deliver".
+    // asked for, never assumed. No cash, no delivery: it is a failed stop.
     if (due && !collected) {
       setAnswerError(
-        `Tick that you collected ${formatPrice(due)}. If they cannot pay, use "Couldn't deliver".`,
+        `Tick that you collected ${formatPrice(due)}. If they cannot pay, record it as not delivered.`,
       );
       return;
     }
