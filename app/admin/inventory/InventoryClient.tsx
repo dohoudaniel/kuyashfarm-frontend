@@ -18,12 +18,13 @@
  * without anything being wrong — those units are in baskets mid-checkout.
  */
 
-import { Fragment, useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { History, PackagePlus, RefreshCw, SlidersHorizontal } from "lucide-react";
 
 import { ApiError } from "@/lib/api/client";
 import { adjustStock, listInventory, restock, type InventoryRow } from "@/lib/api/admin";
-import { DataScreen, ScrollableTable } from "@/components/admin/DataScreen";
+import { AdminTable } from "@/components/admin/AdminTable";
+import { DataScreen } from "@/components/admin/DataScreen";
 import { FilterBar } from "@/components/admin/FilterBar";
 import { Button } from "@/components/ui/Button";
 import { Field, Input } from "@/components/ui/Field";
@@ -141,80 +142,84 @@ export default function InventoryClient() {
         </label>
       </FilterBar>
 
-      <ScrollableTable label="Stock levels">
-        <thead className="border-b border-border text-left text-caption font-semibold text-label">
-          <tr>
-            <th className="px-4 py-2.5">Product</th>
-            <th className="px-4 py-2.5">On hand</th>
-            <th className="px-4 py-2.5">Reserved</th>
-            <th className="px-4 py-2.5">Available</th>
-            <th className="px-4 py-2.5">Status</th>
-            <th className="px-4 py-2.5">Actions</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-border">
-          {rows.map((row) => (
-            <Fragment key={row.id}>
-              <tr className="hover:bg-canvas">
-                <td className="px-4 py-2.5">
-                  <div className="font-medium text-ink">{row.product_name}</div>
-                  <div className="font-code text-caption text-body">{row.sku}</div>
-                </td>
-                <td className="px-4 py-2.5">{row.quantity_on_hand}</td>
-                {/* Not a discrepancy: these units are in baskets mid-checkout. */}
-                <td className="px-4 py-2.5 text-body">{row.quantity_reserved}</td>
-                <td className="px-4 py-2.5 font-medium">{row.quantity_available}</td>
-                <td className="px-4 py-2.5">
-                  <StatusPill kind="stock" status={row.stock_status as StockStatus} />
-                </td>
-                <td className="px-4 py-2.5">
-                  <div className="flex gap-1.5">
-                    <button
-                      type="button"
-                      aria-expanded={open?.row.id === row.id && open.action === "restock"}
-                      onClick={(event) => openForm(row, "restock", event.currentTarget)}
-                      className={ROW_BUTTON}
-                    >
-                      <PackagePlus aria-hidden className="h-4 w-4" /> Restock
-                    </button>
-                    <button
-                      type="button"
-                      aria-expanded={open?.row.id === row.id && open.action === "adjust"}
-                      onClick={(event) => openForm(row, "adjust", event.currentTarget)}
-                      className={ROW_BUTTON}
-                    >
-                      <SlidersHorizontal aria-hidden className="h-4 w-4" /> Adjust
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setHistory(row)}
-                      aria-label={`History of ${row.product_name}`}
-                      className={ROW_BUTTON}
-                    >
-                      <History aria-hidden className="h-4 w-4" /> History
-                    </button>
-                  </div>
-                </td>
-              </tr>
-              {open?.row.id === row.id && (
-                <tr className="bg-canvas">
-                  <td colSpan={6} className="px-4 py-3">
-                    <StockForm
-                      key={open.action}
-                      row={row}
-                      action={open.action}
-                      onCancel={closeForm}
-                      onSend={(quantity) =>
-                        open.action === "restock" ? onRestock(row, quantity) : onAdjust(row, quantity)
-                      }
-                    />
-                  </td>
-                </tr>
-              )}
-            </Fragment>
-          ))}
-        </tbody>
-      </ScrollableTable>
+      <AdminTable
+        label="Stock levels"
+        rows={rows}
+        rowKey={(row) => row.id}
+        columns={[
+          {
+            key: "product",
+            header: "Product",
+            cell: (row) => (
+              <div className="text-left">
+                <div className="font-medium text-ink">{row.product_name}</div>
+                <div className="font-code text-caption text-body">{row.sku}</div>
+              </div>
+            ),
+          },
+          { key: "on-hand", header: "On hand", cell: (row) => row.quantity_on_hand },
+          {
+            // Not a discrepancy: these units are in baskets mid-checkout.
+            key: "reserved",
+            header: "Reserved",
+            className: "text-body",
+            cell: (row) => row.quantity_reserved,
+          },
+          { key: "available", header: "Available", className: "font-medium", cell: (row) => row.quantity_available },
+          {
+            key: "status",
+            header: "Status",
+            cell: (row) => <StatusPill kind="stock" status={row.stock_status as StockStatus} />,
+          },
+          {
+            key: "actions",
+            header: "Actions",
+            cell: (row) => (
+              <div className="flex flex-wrap justify-end gap-1.5 md:justify-start">
+                <button
+                  type="button"
+                  aria-expanded={open?.row.id === row.id && open.action === "restock"}
+                  onClick={(event) => openForm(row, "restock", event.currentTarget)}
+                  className={ROW_BUTTON}
+                >
+                  <PackagePlus aria-hidden className="h-4 w-4" /> Restock
+                </button>
+                <button
+                  type="button"
+                  aria-expanded={open?.row.id === row.id && open.action === "adjust"}
+                  onClick={(event) => openForm(row, "adjust", event.currentTarget)}
+                  className={ROW_BUTTON}
+                >
+                  <SlidersHorizontal aria-hidden className="h-4 w-4" /> Adjust
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setHistory(row)}
+                  aria-label={`History of ${row.product_name}`}
+                  className={ROW_BUTTON}
+                >
+                  <History aria-hidden className="h-4 w-4" /> History
+                </button>
+              </div>
+            ),
+          },
+        ]}
+        detail={(row) =>
+          open?.row.id === row.id ? (
+            <div className="rounded-input bg-canvas px-4 py-3">
+              <StockForm
+                key={open.action}
+                row={row}
+                action={open.action}
+                onCancel={closeForm}
+                onSend={(quantity) =>
+                  open.action === "restock" ? onRestock(row, quantity) : onAdjust(row, quantity)
+                }
+              />
+            </div>
+          ) : null
+        }
+      />
       {history && <LedgerPanel row={history} onClose={() => setHistory(null)} />}
     </DataScreen>
   );
