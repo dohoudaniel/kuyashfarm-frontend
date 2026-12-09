@@ -133,7 +133,7 @@ function MobilePanel({
               <button
                 type="button"
                 onClick={() => { onLogout(); onClose(); }}
-                className="flex min-h-11 items-center gap-2.5 px-2 text-small text-red-400 hover:text-red-300 transition-colors mt-1"
+                className="flex min-h-11 items-center gap-2.5 px-2 text-small text-error-on-dark/80 hover:text-error-on-dark transition-colors mt-1"
               >
                 <LogOut className="w-4 h-4" aria-hidden />
                 <span>Sign out</span>

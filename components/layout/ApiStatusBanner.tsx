@@ -138,13 +138,13 @@ export function ApiStatusBanner({ initiallyDown }: { initiallyDown: boolean }) {
       ref={bannerRef}
       role="status"
       aria-live="polite"
-      className="sticky top-0 z-[60] flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-amber-50 px-4 py-2 text-center text-xs text-amber-900"
+      className="sticky top-0 z-[60] flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-tone-warning-bg px-4 py-2 text-center text-xs text-tone-warning"
     >
       <span className="flex items-center gap-1.5 font-medium">
         <CloudOff className="h-3.5 w-3.5 shrink-0" aria-hidden />
         Live data is unavailable at the moment.
       </span>
-      <span className="text-amber-800">
+      <span className="text-tone-warning">
         Prices and stock may be out of date. Everything else works normally.
       </span>
       <button

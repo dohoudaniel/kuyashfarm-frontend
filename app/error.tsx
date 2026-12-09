@@ -24,10 +24,10 @@ export default function Error({
         <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-brand/10">
           <AlertTriangle className="h-7 w-7 text-brand" />
         </div>
-        <h1 className="mb-3 font-serif text-2xl font-bold text-gray-900">
+        <h1 className="mb-3 font-serif text-2xl font-bold text-ink">
           Something went wrong
         </h1>
-        <p className="mb-8 font-sans text-sm leading-relaxed text-gray-500">
+        <p className="mb-8 font-sans text-sm leading-relaxed text-body">
           An unexpected error occurred. Our team has been notified. Please try
           again or return to the homepage.
         </p>
@@ -41,7 +41,7 @@ export default function Error({
           </button>
           <Link
             href="/"
-            className="inline-flex items-center gap-2 rounded-full border border-gray-200 px-6 py-2.5 font-sans text-sm font-semibold text-gray-700 transition-colors hover:border-brand hover:text-brand"
+            className="inline-flex items-center gap-2 rounded-full border border-border px-6 py-2.5 font-sans text-sm font-semibold text-ink transition-colors hover:border-brand hover:text-brand"
           >
             Go home
           </Link>

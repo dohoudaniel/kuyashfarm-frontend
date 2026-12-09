@@ -23,7 +23,7 @@ function DropdownLink({
       onClick={onClick}
       className={cn(
         "flex items-center gap-2.5 px-4 py-2 text-sm transition-colors duration-150",
-        accent ? "text-brand hover:bg-brand-bg" : "text-gray-600 hover:bg-gray-50"
+        accent ? "text-brand hover:bg-brand-bg" : "text-body hover:bg-canvas"
       )}
     >
       <Icon className="w-4 h-4 shrink-0" />
@@ -77,11 +77,11 @@ export function NavUserMenu({ user, isBackOffice, onLogout }: NavUserMenuProps) 
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.97 }}
             transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
-            className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden py-1.5 z-50"
+            className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-border overflow-hidden py-1.5 z-50"
           >
-            <div className="px-4 py-3 border-b border-gray-50">
-              <p className="text-xs font-semibold text-dark truncate">{user.full_name || "Your account"}</p>
-              <p className="text-caption text-gray-500 truncate mt-0.5">{user.email}</p>
+            <div className="px-4 py-3 border-b border-border">
+              <p className="text-xs font-semibold text-ink truncate">{user.full_name || "Your account"}</p>
+              <p className="text-caption text-body truncate mt-0.5">{user.email}</p>
             </div>
 
             <div className="py-1">
@@ -93,7 +93,7 @@ export function NavUserMenu({ user, isBackOffice, onLogout }: NavUserMenuProps) 
 
             {!isDistributor && (
               <>
-                <div className="h-px bg-gray-50 mx-3" />
+                <div className="h-px bg-border mx-3" />
                 <div className="py-1">
                   <DropdownLink href="/become-distributor" icon={Truck} label="Become a distributor" onClick={() => setIsOpen(false)} accent />
                 </div>
@@ -112,7 +112,7 @@ export function NavUserMenu({ user, isBackOffice, onLogout }: NavUserMenuProps) 
               </div>
             )}
 
-            <div className="h-px bg-gray-50 mx-3" />
+            <div className="h-px bg-border mx-3" />
             <div className="py-1">
               {/*
                 The back-office path is served from /auth/me/ as `admin_url`
@@ -126,7 +126,7 @@ export function NavUserMenu({ user, isBackOffice, onLogout }: NavUserMenuProps) 
               <button
                 type="button"
                 onClick={() => { onLogout(); setIsOpen(false); }}
-                className="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-red-500 hover:bg-red-50 transition-colors duration-150"
+                className="w-full flex items-center gap-2.5 px-4 py-2 text-sm text-tone-danger hover:bg-tone-danger-bg transition-colors duration-150"
               >
                 <LogOut className="w-4 h-4 shrink-0" />
                 <span>Sign out</span>

@@ -85,48 +85,14 @@ describe("no browser pop-ups (BO-7)", () => {
   });
 });
 
-/**
- * Files still on palette colours, moved one group per commit in
- * `product-docs/16_FINDINGS_SPEC.md`, PR A (PT-2 to PT-8). The list only
- * shrinks: a file that is clean must come off it, and nothing new goes on.
- */
-const NOT_YET_MOVED = [
-  // PT-8: the rest.
-  "app/academy/classes/[slug]/error.tsx",
-  "app/academy/classes/[slug]/loading.tsx",
-  "app/academy/dashboard/error.tsx",
-  "app/academy/error.tsx",
-  "app/academy/loading.tsx",
-  "app/error.tsx",
-  "app/loading.tsx",
-  "components/ErrorBoundary.tsx",
-  "components/layout/ApiStatusBanner.tsx",
-  "components/layout/navbar/NavMobileMenu.tsx",
-  "components/layout/navbar/NavUserMenu.tsx",
-  "components/legal/LegalPage.tsx",
-  "components/ui/BeforeAfterSlider.tsx",
-];
-
 describe("only tokens for colour (BO-7, PT-1)", () => {
   // Began with the back office (app/admin, app/driver, components/admin and
-  // components/notifications); covers the whole site since PT-1.
-  it("in app/ and components/, outside the files not yet moved", () => {
-    const found = files(["app", "components"])
-      .filter((path) => !NOT_YET_MOVED.includes(relative(ROOT, path)))
-      .flatMap((path) =>
-        rawColours(readFileSync(path, "utf8")).map((utility) => `${relative(ROOT, path)}: ${utility}`),
-      );
+  // components/notifications); covers the whole site since PR A of
+  // product-docs/16_FINDINGS_SPEC.md (PT-1 to PT-8).
+  it("in app/ and components/", () => {
+    const found = files(["app", "components"]).flatMap((path) =>
+      rawColours(readFileSync(path, "utf8")).map((utility) => `${relative(ROOT, path)}: ${utility}`),
+    );
     expect(found).toEqual([]);
-  });
-
-  it("with no file on the not-yet-moved list that is already clean", () => {
-    const clean = NOT_YET_MOVED.filter((path) => {
-      try {
-        return rawColours(readFileSync(join(ROOT, path), "utf8")).length === 0;
-      } catch {
-        return true;
-      }
-    });
-    expect(clean).toEqual([]);
   });
 });

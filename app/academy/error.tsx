@@ -21,10 +21,10 @@ export default function AcademyError({
         <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-brand/10">
           <BookOpen className="h-7 w-7 text-brand" />
         </div>
-        <h2 className="mb-3 font-serif text-2xl font-bold text-gray-900">
+        <h2 className="mb-3 font-serif text-2xl font-bold text-ink">
           Couldn&apos;t load the Academy
         </h2>
-        <p className="mb-8 font-sans text-sm leading-relaxed text-gray-500">
+        <p className="mb-8 font-sans text-sm leading-relaxed text-body">
           We had trouble loading the course content. Please try again.
         </p>
         <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
@@ -37,7 +37,7 @@ export default function AcademyError({
           </button>
           <Link
             href="/"
-            className="inline-flex items-center gap-2 rounded-full border border-gray-200 px-6 py-2.5 font-sans text-sm font-semibold text-gray-700 transition-colors hover:border-brand hover:text-brand"
+            className="inline-flex items-center gap-2 rounded-full border border-border px-6 py-2.5 font-sans text-sm font-semibold text-ink transition-colors hover:border-brand hover:text-brand"
           >
             Go home
           </Link>
