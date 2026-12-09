@@ -36,6 +36,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   searchParams.set("uid", "abc");
   searchParams.set("token", "tok");
+  searchParams.delete("next");
 });
 
 describe("the verification landing page", () => {
@@ -87,5 +88,60 @@ describe("the verification landing page", () => {
 
     expect(await screen.findByText(/link didn't work/i)).toBeInTheDocument();
     expect(screen.queryByText(/you're all set/i)).not.toBeInTheDocument();
+  });
+});
+
+describe("carrying on where you were (NV-6)", () => {
+  it("continues to the page the link carries, once signed in", async () => {
+    completeEmailVerification.mockResolvedValue(true);
+    searchParams.set("next", "/become-distributor");
+
+    render(<VerifyEmailClient />);
+
+    expect(await screen.findByText(/you're all set/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^continue$/i })).toHaveAttribute(
+      "href",
+      "/become-distributor",
+    );
+    expect(screen.queryByRole("link", { name: /start shopping/i })).not.toBeInTheDocument();
+  });
+
+  it("sends a spent link's visitor to sign in, which returns them there", async () => {
+    completeEmailVerification.mockResolvedValue(false);
+    searchParams.set("next", "/become-distributor");
+
+    render(<VerifyEmailClient />);
+
+    expect(await screen.findByText(/email verified/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /sign in/i })).toHaveAttribute(
+      "href",
+      "/login?next=%2Fbecome-distributor",
+    );
+  });
+
+  it.each(["https://evil.example", "//evil.example", "/\\evil.example", "javascript:alert(1)", "/"])(
+    "ignores the next %j",
+    async (next) => {
+      completeEmailVerification.mockResolvedValue(true);
+      searchParams.set("next", next);
+
+      render(<VerifyEmailClient />);
+
+      expect(await screen.findByRole("link", { name: /start shopping/i })).toHaveAttribute(
+        "href",
+        "/categories",
+      );
+      expect(screen.queryByRole("link", { name: /^continue$/i })).not.toBeInTheDocument();
+    },
+  );
+
+  it("never leaves the page by itself", async () => {
+    completeEmailVerification.mockResolvedValue(true);
+    searchParams.set("next", "/become-distributor");
+
+    render(<VerifyEmailClient />);
+
+    expect(await screen.findByText(/you're all set/i)).toBeInTheDocument();
+    expect(window.location.pathname).not.toBe("/become-distributor");
   });
 });

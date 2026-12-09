@@ -6,11 +6,11 @@ import userEvent from "@testing-library/user-event";
  * `/register?next=` (AB-6, D-09 and D-20): "Create an account" on a business
  * page returns the visitor to that page.
  *
- * Registration ends at "check your email": the API signs nobody in, and the
- * verification link it emails carries no `next` (the backend builds it, and
- * `RegisterRequest` has no field for one). So `next` rides on every link to
- * sign-in this page shows, and sign-in follows it. An outside `next` is refused
- * by the same check sign-in uses (`safeNext`).
+ * Registration ends at "check your email": the API signs nobody in. So `next`
+ * rides on every link to sign-in this page shows, and sign-in follows it; and
+ * since spec 17 (NV-4) it is also sent with the registration, so the emailed
+ * verification link carries it too. An outside `next` is refused by the same
+ * check sign-in uses (`safeNext`) and never sent.
  */
 
 const register = vi.fn();
@@ -75,6 +75,29 @@ describe("where registration sends you", () => {
   it("links to plain sign-in without a next", async () => {
     await register_(null);
     expect(screen.getByRole("link", { name: /^sign in$/i })).toHaveAttribute("href", "/login");
+  });
+});
+
+describe("next on the verification link (NV-4)", () => {
+  it("sends a path on this site to the API, which puts it on the emailed link", async () => {
+    await register_("/become-distributor");
+    await submit();
+    expect(register).toHaveBeenCalledWith(expect.objectContaining({ next: "/become-distributor" }));
+  });
+
+  it.each(["https://evil.example/login", "//evil.example", "/\\evil.example", "javascript:alert(1)"])(
+    "sends no next for the outside address %j",
+    async (next) => {
+      await register_(next);
+      await submit();
+      expect(register.mock.calls[0][0]).not.toHaveProperty("next");
+    },
+  );
+
+  it("sends no next without one, or for home", async () => {
+    await register_(null);
+    await submit();
+    expect(register.mock.calls[0][0]).not.toHaveProperty("next");
   });
 });
 

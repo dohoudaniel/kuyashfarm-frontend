@@ -16,6 +16,7 @@ import { CheckCircle2, Loader2, XCircle } from "lucide-react";
 
 import { ApiError } from "@/lib/api/client";
 import { useAuth } from "@/lib/context/AuthContext";
+import { safeNext, withNext } from "@/lib/safe-redirect";
 
 type State = "working" | "done" | "failed" | "missing";
 
@@ -25,6 +26,11 @@ export default function VerifyEmailClient() {
 
   const uid = params.get("uid");
   const token = params.get("token");
+  // The page the person registered from, carried on the link (spec 17,
+  // NV-6). Offered as "Continue", never followed by itself: they see that
+  // verification worked first. Home or anything safeNext refuses is ignored.
+  const next = safeNext(params.get("next"));
+  const hasNext = next !== "/";
   // Derived during render, not set from an effect: whether the link is
   // complete is a pure function of the URL, and setting it in an effect causes
   // a cascading render for something already known on the first pass.
@@ -84,10 +90,10 @@ export default function VerifyEmailClient() {
                   : "Your address is already confirmed. Sign in to pick up where you left off."}
               </p>
               <Link
-                href={signedIn ? "/categories" : "/login"}
+                href={signedIn ? (hasNext ? next : "/categories") : withNext("/login", next)}
                 className="inline-block rounded-full bg-primary px-6 py-3 font-semibold text-white hover:bg-secondary"
               >
-                {signedIn ? "Start shopping" : "Sign in"}
+                {signedIn ? (hasNext ? "Continue" : "Start shopping") : "Sign in"}
               </Link>
             </>
           )}

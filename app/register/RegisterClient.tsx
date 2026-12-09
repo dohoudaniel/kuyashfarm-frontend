@@ -12,15 +12,15 @@
  * this is a split panel and why the panel disappears below 1024px.
  *
  * `?next=` (AB-6): a business page sends "Create an account" here with its
- * own address. Registration signs nobody in, and the emailed verification
- * link is built by the API with no room for `next`, so it rides on this
- * page's links to sign-in, which follows it. Only a path on this site is
- * kept (`withNext` uses sign-in's `safeNext`).
+ * own address. Registration signs nobody in, so `next` rides on this page's
+ * links to sign-in, which follows it, and is sent with the registration so
+ * the emailed verification link carries it too (spec 17, NV-4). Only a path
+ * on this site is kept (`withNext` uses sign-in's `safeNext`).
  */
 import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { withNext } from "@/lib/safe-redirect";
+import { safeNext, withNext } from "@/lib/safe-redirect";
 import { useAuth } from "@/lib/context/AuthContext";
 import { Mail, Lock, User, Phone, AlertCircle, ArrowRight, Check } from "lucide-react";
 import { ApiError } from "@/lib/api/client";
@@ -57,7 +57,11 @@ export default function RegisterClient() {
   // The farm's size from the facts (HN-5); "working farm" alone when unset.
   const farm = sizedFarm(farmFacts(useStoreConfig()), "working farm");
   const { register } = useAuth();
-  const signInHref = withNext("/login", useSearchParams().get("next"));
+  const rawNext = useSearchParams().get("next");
+  const signInHref = withNext("/login", rawNext);
+  // Sent with the registration so the emailed link carries it too (NV-4);
+  // home or anything safeNext refuses is not sent at all.
+  const next = safeNext(rawNext);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -130,6 +134,7 @@ export default function RegisterClient() {
         full_name: formData.name,
         phone: formData.phone || undefined,
         accept_terms: acceptTerms,
+        ...(next !== "/" && { next }),
       });
       setSubmitted(true);
     } catch (err: unknown) {

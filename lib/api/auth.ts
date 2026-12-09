@@ -18,6 +18,11 @@ export interface RegisterInput {
   phone?: string;
   /** Must be true. The server records the versions in force (F9). */
   accept_terms: boolean;
+  /**
+   * The page to return to after verifying (spec 17, NV-4): a path on this
+   * site, carried on the emailed link. Never stored by the API.
+   */
+  next?: string;
 }
 
 /**
@@ -164,9 +169,14 @@ export async function verifyEmail(uid: string, token: string): Promise<VerifyEma
 /**
  * Ask for another verification link. Signed out, pass the address: an
  * unverified account cannot sign in, so there is no session to name it.
+ * `next`, a path on this site, rides on the new link (spec 17, NV-5); the
+ * caller checks it with `safeNext` first, and the API checks it again.
  */
-export function resendVerification(email?: string): Promise<null> {
-  return apiClient.post<null>("/auth/resend-verification/", email ? { email } : {});
+export function resendVerification(email?: string, next?: string): Promise<null> {
+  return apiClient.post<null>("/auth/resend-verification/", {
+    ...(email && { email }),
+    ...(next && { next }),
+  });
 }
 
 export function requestPasswordReset(email: string): Promise<null> {
