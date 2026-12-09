@@ -116,7 +116,10 @@ export default function LoginClient() {
   const handleResend = async () => {
     setResendState("sending");
     try {
-      await resendVerification(formData.email);
+      // The page sign-in would return to rides on the new link too (NV-5).
+      await (next === "/"
+        ? resendVerification(formData.email)
+        : resendVerification(formData.email, next));
     } catch {
       // The answer is the same either way; a throttled or failed request is
       // not worth a second error on a page that already shows one.
