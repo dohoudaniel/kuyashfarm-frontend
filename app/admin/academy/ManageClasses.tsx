@@ -73,6 +73,8 @@ export function ManageClasses() {
   const [editingPerson, setEditingPerson] = useState<string | null>(null);
   /** The class the delete dialog is asking about. */
   const [deleting, setDeleting] = useState<StaffAcademyClass | null>(null);
+  /** The instructor the delete dialog is asking about. */
+  const [deletingPerson, setDeletingPerson] = useState<StaffInstructor | null>(null);
 
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -346,7 +348,7 @@ export function ManageClasses() {
                   <Pencil className="h-4 w-4" aria-hidden />
                 </button>
                 <Button variant="quiet" size="sm" className="px-3 text-tone-danger" aria-label={`Delete ${person.name}`}
-                  onClick={() => void run(() => deleteInstructor(person.id), "Instructor removed.")}>
+                  onClick={() => setDeletingPerson(person)}>
                   <Trash2 className="h-4 w-4" aria-hidden />
                 </Button>
               </span>
@@ -402,6 +404,24 @@ export function ManageClasses() {
           void run(() => deleteClass(target.slug), "Class deleted.").finally(() => setDeleting(null));
         }}
         onCancel={() => setDeleting(null)}
+      />
+
+      <ConfirmDialog
+        open={deletingPerson !== null}
+        title="Delete this instructor?"
+        description={
+          deletingPerson &&
+          `Delete ${deletingPerson.name}? An instructor named on a class cannot be deleted, so the record of what they taught stays whole.`
+        }
+        confirmLabel="Delete instructor"
+        destructive
+        busy={busy}
+        onConfirm={() => {
+          const target = deletingPerson;
+          if (!target) return;
+          void run(() => deleteInstructor(target.id), "Instructor removed.").finally(() => setDeletingPerson(null));
+        }}
+        onCancel={() => setDeletingPerson(null)}
       />
     </div>
   );

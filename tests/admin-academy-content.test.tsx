@@ -3,6 +3,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { ApiError } from "@/lib/api/client";
+import { expectAsksFirst } from "./confirm-delete";
 
 /**
  * Class pages and instructor profiles in the back office (Phase 6, CMS-4).
@@ -157,6 +158,23 @@ describe("a class page", () => {
 });
 
 describe("an instructor's profile", () => {
+  it("asks before deleting an instructor, and Cancel or Escape send nothing (BF-1)", async () => {
+    admin.deleteInstructor.mockResolvedValue(null);
+    render(<ManageClasses />);
+    const button = await screen.findByRole("button", { name: /^delete ejiro$/i });
+
+    await expectAsksFirst({
+      open: () => userEvent.click(button),
+      title: /delete this instructor/i,
+      says: [/delete ejiro\? an instructor named on a class cannot be deleted/i],
+      confirm: /delete instructor/i,
+      call: admin.deleteInstructor,
+      args: ["i1"],
+    });
+    expect(admin.deleteClass).not.toHaveBeenCalled();
+    expect(await screen.findByText(/instructor removed/i)).toBeInTheDocument();
+  });
+
   it("saves the name, title, bio and specialties", async () => {
     const form = await openInstructorEditor();
     const f = within(form);

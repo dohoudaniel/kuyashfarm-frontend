@@ -17,6 +17,7 @@ import { ArrowDown, ArrowUp, Eye, EyeOff, Plus, Trash2 } from "lucide-react";
 import { listStaffCategories, type ShowcaseInput, type StaffShowcase } from "@/lib/api/admin";
 import type { ProjectStatus } from "@/lib/api/showcase";
 import { Button } from "@/components/ui/Button";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Field, Input, Select } from "@/components/ui/Field";
 import { FormField } from "@/components/ui/FormField";
 import { FormTextarea } from "@/components/ui/FormTextarea";
@@ -558,6 +559,9 @@ function ItemPhotographs({
   onUpload: (file: File) => Promise<void>;
   onDeleteImage: (id: string) => Promise<void>;
 }) {
+  /** The photograph the delete dialog is asking about, with its place in the list. */
+  const [deleting, setDeleting] = useState<{ id: string; number: number } | null>(null);
+
   return (
     <section
       aria-label="Product photographs"
@@ -582,7 +586,7 @@ function ItemPhotographs({
                 type="button"
                 disabled={busy}
                 aria-label={`Delete uploaded photograph ${i + 1}`}
-                onClick={() => void onDeleteImage(image.id)}
+                onClick={() => setDeleting({ id: image.id, number: i + 1 })}
                 className={`${ICON_BUTTON} hover:text-tone-danger`}
               >
                 <Trash2 aria-hidden className="h-4 w-4" />
@@ -611,6 +615,24 @@ function ItemPhotographs({
           className={FILE_INPUT}
         />
       </div>
+
+      <ConfirmDialog
+        open={deleting !== null}
+        title="Delete this photograph?"
+        description={
+          deleting &&
+          `Delete uploaded photograph ${deleting.number}? A photograph a product uses cannot be deleted; choose another for that product first.`
+        }
+        confirmLabel="Delete photograph"
+        destructive
+        busy={busy}
+        onConfirm={() => {
+          const target = deleting;
+          if (!target) return;
+          void onDeleteImage(target.id).finally(() => setDeleting(null));
+        }}
+        onCancel={() => setDeleting(null)}
+      />
     </section>
   );
 }

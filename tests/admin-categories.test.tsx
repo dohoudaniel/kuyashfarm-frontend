@@ -3,6 +3,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { ApiError } from "@/lib/api/client";
+import { expectAsksFirst } from "./confirm-delete";
 
 /**
  * The categories screen (Phase 6, CMS-2).
@@ -159,8 +160,25 @@ describe("the categories screen", () => {
     render(<CategoriesClient />);
 
     await userEvent.click(await screen.findByRole("button", { name: /delete vegetables/i }));
+    await userEvent.click(await screen.findByRole("button", { name: "Delete category" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(/still in this category/i);
+  });
+
+  it("asks before deleting a category, and Cancel or Escape send nothing (BF-1)", async () => {
+    admin.deleteCategory.mockResolvedValue(null);
+    render(<CategoriesClient />);
+    const button = await screen.findByRole("button", { name: /delete vegetables/i });
+
+    await expectAsksFirst({
+      open: () => userEvent.click(button),
+      title: /delete this category/i,
+      says: [/delete vegetables\? a category that still has products cannot be deleted/i],
+      confirm: /delete category/i,
+      call: admin.deleteCategory,
+      args: ["vegetables"],
+    });
+    expect(await screen.findByText(/vegetables removed/i)).toBeInTheDocument();
   });
 
   it("adds a category by name", async () => {

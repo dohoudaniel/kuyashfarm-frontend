@@ -27,6 +27,7 @@ import {
 } from "@/lib/api/admin";
 import { DataScreen } from "@/components/admin/DataScreen";
 import { Button } from "@/components/ui/Button";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { FormField } from "@/components/ui/FormField";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { FormTextarea } from "@/components/ui/FormTextarea";
@@ -47,6 +48,8 @@ export default function CategoriesClient() {
   const [message, setMessage] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
   const [newCategory, setNewCategory] = useState("");
+  /** The category the delete dialog is asking about. */
+  const [deleting, setDeleting] = useState<StaffCategory | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -161,9 +164,7 @@ export default function CategoriesClient() {
                     type="button"
                     disabled={busy}
                     aria-label={`Delete ${category.name}`}
-                    onClick={() =>
-                      void run(() => deleteCategory(category.slug), `${category.name} removed.`)
-                    }
+                    onClick={() => setDeleting(category)}
                     className={`${ICON_BUTTON} hover:text-tone-danger`}
                   >
                     <Trash2 aria-hidden className="h-4 w-4" />
@@ -214,6 +215,24 @@ export default function CategoriesClient() {
           </Button>
         </div>
       </section>
+
+      <ConfirmDialog
+        open={deleting !== null}
+        title="Delete this category?"
+        description={
+          deleting &&
+          `Delete ${deleting.name}? A category that still has products cannot be deleted; move them first, or hide it instead.`
+        }
+        confirmLabel="Delete category"
+        destructive
+        busy={busy}
+        onConfirm={() => {
+          const target = deleting;
+          if (!target) return;
+          void run(() => deleteCategory(target.slug), `${target.name} removed.`).finally(() => setDeleting(null));
+        }}
+        onCancel={() => setDeleting(null)}
+      />
     </DataScreen>
   );
 }

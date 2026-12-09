@@ -43,6 +43,7 @@ import { listStates, type State } from "@/lib/api/applications";
 import { DataScreen } from "@/components/admin/DataScreen";
 import { FormSection } from "@/components/admin/FormSection";
 import { Button, buttonClasses } from "@/components/ui/Button";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Field, Input } from "@/components/ui/Field";
 import { FormField } from "@/components/ui/FormField";
 import { FormSelect } from "@/components/ui/FormSelect";
@@ -139,6 +140,8 @@ export default function SettingsClient() {
   const [newTax, setNewTax] = useState({ name: "", rate: "", effective_from: "" });
   /** The tax rate whose end-date form is open, and the buttons that open them. */
   const [ending, setEnding] = useState<string | null>(null);
+  /** The delivery-fee rule the delete dialog is asking about. */
+  const [deleting, setDeleting] = useState<ShippingRule | null>(null);
   const endButtons = useRef<Record<string, HTMLButtonElement | null>>({});
 
   function closeEnding(id: string) {
@@ -441,7 +444,7 @@ export default function SettingsClient() {
                   size="sm"
                   className="px-3 text-tone-danger"
                   aria-label={`Delete ${rule.name}`}
-                  onClick={() => void run(() => deleteShippingRule(rule.id), "Rule removed.")}
+                  onClick={() => setDeleting(rule)}
                 >
                   <Trash2 className="h-4 w-4" aria-hidden />
                 </Button>
@@ -601,6 +604,24 @@ export default function SettingsClient() {
           </div>
         </Section>
       </div>
+
+      <ConfirmDialog
+        open={deleting !== null}
+        title="Delete this delivery fee?"
+        description={
+          deleting &&
+          `Delete ${deleting.name} (${deleting.state || "nationwide"}, ${formatPrice(deleting.flat_rate)})? Orders already placed keep the fee they were charged.`
+        }
+        confirmLabel="Delete rule"
+        destructive
+        busy={busy}
+        onConfirm={() => {
+          const target = deleting;
+          if (!target) return;
+          void run(() => deleteShippingRule(target.id), "Rule removed.").finally(() => setDeleting(null));
+        }}
+        onCancel={() => setDeleting(null)}
+      />
     </DataScreen>
   );
 }

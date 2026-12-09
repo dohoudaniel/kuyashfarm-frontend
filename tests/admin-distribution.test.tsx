@@ -3,6 +3,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { ApiError } from "@/lib/api/client";
+import { expectAsksFirst } from "./confirm-delete";
 
 /**
  * Distributor tiers and states (Phase 6, CMS-5), and the cash-on-delivery
@@ -169,7 +170,40 @@ describe("the tiers and states screen", () => {
     await waitFor(() => expect(admin.updateDistributorTier).toHaveBeenCalledWith("t1", { is_active: false }));
 
     await userEvent.click(screen.getByRole("button", { name: /delete local/i }));
+    await userEvent.click(await screen.findByRole("button", { name: "Delete tier" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(/deactivate it instead/i);
+  });
+
+  it("asks before deleting a tier, and Cancel or Escape send nothing (BF-1)", async () => {
+    admin.deleteDistributorTier.mockResolvedValue(null);
+    render(<DistributionClient />);
+    const button = await screen.findByRole("button", { name: /delete local/i });
+
+    await expectAsksFirst({
+      open: () => userEvent.click(button),
+      title: /delete this tier/i,
+      says: [/delete local\? a tier applications already have cannot be deleted; hide it instead/i],
+      confirm: /delete tier/i,
+      call: admin.deleteDistributorTier,
+      args: ["t1"],
+    });
+    expect(admin.deleteState).not.toHaveBeenCalled();
+  });
+
+  it("asks before deleting a state, and Cancel or Escape send nothing (BF-1)", async () => {
+    admin.deleteState.mockResolvedValue(null);
+    render(<DistributionClient />);
+    const button = await screen.findByRole("button", { name: /delete lagos/i });
+
+    await expectAsksFirst({
+      open: () => userEvent.click(button),
+      title: /delete this state/i,
+      says: [/delete lagos\? a state applications cover, or a delivery rule names, cannot be deleted/i],
+      confirm: /delete state/i,
+      call: admin.deleteState,
+      args: ["s1"],
+    });
+    expect(admin.deleteDistributorTier).not.toHaveBeenCalled();
   });
 
   it("adds and hides a state", async () => {
@@ -226,6 +260,25 @@ describe("the cash-on-delivery switch", () => {
     const warning = await screen.findByRole("note", { name: /cash on delivery/i });
     expect(warning).toHaveTextContent(/cash collection is not built/i);
     expect(warning).toHaveTextContent(/stock stays reserved/i);
+  });
+
+  it("asks before deleting a delivery fee, and Cancel or Escape send nothing (BF-1)", async () => {
+    admin.listShippingRules.mockResolvedValue([
+      { id: "r1", name: "Lagos rate", state: "Lagos", flat_rate: "2500.00" },
+    ]);
+    admin.deleteShippingRule.mockResolvedValue(null);
+    render(<SettingsClient />);
+    const button = await screen.findByRole("button", { name: /delete lagos rate/i });
+
+    await expectAsksFirst({
+      open: () => userEvent.click(button),
+      title: /delete this delivery fee/i,
+      says: [/delete lagos rate \(lagos, .*2,500.*\)\? orders already placed keep the fee/i],
+      confirm: /delete rule/i,
+      call: admin.deleteShippingRule,
+      args: ["r1"],
+    });
+    expect(await screen.findByText(/rule removed/i)).toBeInTheDocument();
   });
 
   it("keeps warning while it is on", async () => {
