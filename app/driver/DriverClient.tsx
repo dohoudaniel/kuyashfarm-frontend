@@ -25,10 +25,17 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
-import { CheckCircle2, Loader2, MapPin, Phone, Truck, XCircle } from "lucide-react";
+import { Banknote, CheckCircle2, Loader2, MapPin, Phone, Truck, XCircle } from "lucide-react";
 
 import { ApiError } from "@/lib/api/client";
-import { markDelivered, markFailed, myRuns, type DeliveryRun } from "@/lib/api/admin";
+import {
+  markDelivered,
+  markFailed,
+  myRuns,
+  type DeliveryRun,
+  type DeliveryStop,
+} from "@/lib/api/admin";
+import { formatPrice } from "@/lib/utils";
 import { useAuth } from "@/lib/context/AuthContext";
 import { StatusPill } from "@/components/admin/DataScreen";
 import { Button } from "@/components/ui/Button";
@@ -50,6 +57,7 @@ export default function DriverClient() {
   const [asking, setAsking] = useState<Asking>(null);
   const [answer, setAnswer] = useState("");
   const [answerError, setAnswerError] = useState("");
+  const [collected, setCollected] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -76,18 +84,29 @@ export default function DriverClient() {
     setAsking({ stopId, kind });
     setAnswer("");
     setAnswerError("");
+    setCollected(false);
   }
 
   function closeQuestion() {
     setAsking(null);
     setAnswer("");
     setAnswerError("");
+    setCollected(false);
   }
 
-  async function deliver(stopId: string, orderNumber: string) {
+  async function deliver(stop: DeliveryStop) {
+    const { id: stopId, order_number: orderNumber, amount_to_collect: due } = stop;
     const receivedBy = answer.trim();
     if (!receivedBy) {
       setAnswerError("Enter the name of whoever took it.");
+      return;
+    }
+    // The order is paid on this tick (owner decision, spec 18), so it is
+    // asked for, never assumed. No cash, no delivery: use "Couldn't deliver".
+    if (due && !collected) {
+      setAnswerError(
+        `Tick that you collected ${formatPrice(due)}. If they cannot pay, use "Couldn't deliver".`,
+      );
       return;
     }
     closeQuestion();
@@ -95,8 +114,12 @@ export default function DriverClient() {
     setBusyStop(stopId);
     setError("");
     try {
-      await markDelivered(stopId, receivedBy);
-      setMessage(`${orderNumber} delivered.`);
+      await (due
+        ? markDelivered(stopId, receivedBy, { cashCollected: due })
+        : markDelivered(stopId, receivedBy));
+      setMessage(
+        due ? `${orderNumber} delivered and ${formatPrice(due)} collected.` : `${orderNumber} delivered.`,
+      );
       void load();
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : "Could not record that.");
@@ -188,6 +211,7 @@ export default function DriverClient() {
           active.map((run) => {
             const stops = [...run.stops].sort((a, b) => a.sequence - b.sequence);
             const remaining = stops.filter((stop) => stop.status === "PENDING");
+            const cashKobo = stops.reduce((sum, stop) => sum + toKobo(stop.cash_collected), 0);
 
             return (
               <section key={run.id} className="space-y-3">
@@ -206,6 +230,14 @@ export default function DriverClient() {
                     {remaining.length} of {stops.length} left
                   </p>
                 </div>
+
+                {/* What to hand in at the farm at the end of the day. */}
+                {cashKobo > 0 && (
+                  <p className="flex items-center gap-2 rounded-input bg-white px-4 py-3 text-base font-semibold text-ink shadow-card">
+                    <Banknote aria-hidden className="h-5 w-5 text-body" />
+                    {`Cash collected: ${formatPrice(cashKobo / 100)}`}
+                  </p>
+                )}
 
                 {run.status === "PLANNED" && (
                   <p className="rounded-input bg-tone-warning-bg px-4 py-3 text-base text-tone-warning">
@@ -261,6 +293,13 @@ export default function DriverClient() {
                         </a>
                       )}
 
+                      {!done && stop.amount_to_collect && (
+                        <p className="mb-2 flex items-center gap-2 rounded-input bg-tone-warning-bg px-3 py-2 text-base font-semibold text-tone-warning">
+                          <Banknote aria-hidden className="h-5 w-5 shrink-0" />
+                          {`Collect ${formatPrice(stop.amount_to_collect)} cash`}
+                        </p>
+                      )}
+
                       {stop.status === "DELIVERED" && (
                         <p className="flex items-center gap-2 text-base text-tone-success">
                           <CheckCircle2 aria-hidden className="h-5 w-5 shrink-0" />
@@ -306,7 +345,7 @@ export default function DriverClient() {
                           large
                           onSubmit={() =>
                             void (question === "deliver"
-                              ? deliver(stop.id, stop.order_number)
+                              ? deliver(stop)
                               : fail(stop.id, stop.order_number))
                           }
                           onCancel={closeQuestion}
@@ -320,6 +359,17 @@ export default function DriverClient() {
                               className="min-h-12"
                             />
                           </Field>
+                          {question === "deliver" && stop.amount_to_collect && (
+                            <label className="mt-3 flex min-h-12 items-center gap-3 text-base font-semibold text-ink">
+                              <input
+                                type="checkbox"
+                                className="h-6 w-6 accent-action"
+                                checked={collected}
+                                onChange={(event) => setCollected(event.target.checked)}
+                              />
+                              {`I collected ${formatPrice(stop.amount_to_collect)}`}
+                            </label>
+                          )}
                         </InlineForm>
                       )}
                     </article>
@@ -332,6 +382,16 @@ export default function DriverClient() {
       </div>
     </main>
   );
+}
+
+/**
+ * A money string ("5000.50") in kobo, exactly. Adding the day's cash as
+ * floats would drift; integers do not.
+ */
+function toKobo(amount: string | null): number {
+  if (!amount) return 0;
+  const [naira = "0", kobo = ""] = amount.split(".");
+  return Number(naira) * 100 + Number(kobo.padEnd(2, "0").slice(0, 2));
 }
 
 /**

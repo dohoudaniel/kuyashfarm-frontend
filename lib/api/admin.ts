@@ -780,6 +780,10 @@ export interface DeliveryStop {
   recipient_name: string;
   address: string;
   phone: string;
+  /** Cash owed on an unpaid cash order, as a decimal string; null otherwise (CD-2). */
+  amount_to_collect: string | null;
+  /** Cash the driver took at this stop; null if none (CD-4). */
+  cash_collected: string | null;
   delivered_at: string | null;
   received_by: string;
   failure_reason: string;
@@ -867,16 +871,20 @@ export function myRuns(): Promise<DeliveryRun[]> {
  *
  * `receivedBy` is required by the server: "delivered" with nobody's name
  * against it is the answer that cannot be checked when a customer says it
- * never arrived.
+ * never arrived. On a cash order the driver also sends the full total
+ * collected, which pays the order.
  */
 export function markDelivered(
   stopId: string,
   receivedBy: string,
-  notes = "",
+  options: { notes?: string; cashCollected?: string } = {},
 ): Promise<DeliveryStop> {
+  // `cash_collected` only on a cash stop: the server refuses cash offered on
+  // an order that owes none (spec 18 CD-1).
   return apiClient.post<DeliveryStop>(`/delivery/stops/${stopId}/delivered/`, {
     received_by: receivedBy,
-    notes,
+    notes: options.notes ?? "",
+    ...(options.cashCollected ? { cash_collected: options.cashCollected } : {}),
   });
 }
 
