@@ -3,6 +3,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { ApiError } from "@/lib/api/client";
+import { expectOnAdminTable } from "./admin-table";
 
 /**
  * The back-office screens that had no tests.
@@ -713,6 +714,22 @@ describe("subscribers", () => {
     // up and matches every ancestor whose textContent happens to contain it.
     const summary = screen.getByText(/confirmed of/i, { selector: "p" });
     expect(summary.textContent).toMatch(/1\s*confirmed of\s*2/);
+  });
+
+  it("is on AdminTable, each address a card on a phone (BF-3)", async () => {
+    admin.listSubscribers.mockResolvedValue({
+      results: [
+        { id: "s1", email: "yes@example.com", status: "SUBSCRIBED", source: "",
+          confirmed_at: null, unsubscribed_at: null, created_at: "" },
+      ],
+      count: 1,
+    });
+    render(<SubscribersClient />);
+
+    const table = await expectOnAdminTable("Subscribers", ["Email", "Status", "Signed up via", "Confirmed"]);
+    expect(within(table).getByRole("cell", { name: "yes@example.com" })).toBeInTheDocument();
+    expect(within(table).getByRole("cell", { name: "Not yet" })).toBeInTheDocument();
+    expect(within(table).getByRole("cell", { name: "—" })).toBeInTheDocument();
   });
 });
 

@@ -18,7 +18,8 @@ import { RefreshCw, Search } from "lucide-react";
 
 import { ApiError } from "@/lib/api/client";
 import { listSubscribers, type Subscriber } from "@/lib/api/admin";
-import { DataScreen, ScrollableTable, StatusPill } from "@/components/admin/DataScreen";
+import { AdminTable } from "@/components/admin/AdminTable";
+import { DataScreen, StatusPill } from "@/components/admin/DataScreen";
 import { Button } from "@/components/ui/Button";
 import { Input, Select } from "@/components/ui/Field";
 
@@ -96,32 +97,23 @@ export default function SubscribersClient() {
         <p className="mb-3 text-small text-body">
           <strong className="font-semibold text-ink">{confirmed}</strong> confirmed of {rows.length} shown.
         </p>
-        <ScrollableTable label="Subscribers">
-          <thead className="border-b border-border text-left text-caption font-semibold text-label">
-            <tr>
-              <th className="px-4 py-2.5">Email</th>
-              <th className="px-4 py-2.5">Status</th>
-              <th className="px-4 py-2.5">Signed up via</th>
-              <th className="px-4 py-2.5">Confirmed</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {rows.map((row) => (
-              <tr key={row.id} className="hover:bg-canvas">
-                <td className="px-4 py-2.5">{row.email}</td>
-                <td className="px-4 py-2.5">
-                  <StatusPill status={row.status} />
-                </td>
-                <td className="px-4 py-2.5 text-body">{row.source || "—"}</td>
-                <td className="px-4 py-2.5 text-body">
-                  {row.confirmed_at
-                    ? new Date(row.confirmed_at).toLocaleDateString("en-NG")
-                    : "Not yet"}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </ScrollableTable>
+        <AdminTable
+          label="Subscribers"
+          rows={rows}
+          rowKey={(row) => row.id}
+          columns={[
+            { key: "email", header: "Email", cell: (row) => row.email },
+            { key: "status", header: "Status", cell: (row) => <StatusPill status={row.status} /> },
+            { key: "source", header: "Signed up via", className: "text-body", cell: (row) => row.source || "—" },
+            {
+              key: "confirmed",
+              header: "Confirmed",
+              className: "text-body",
+              cell: (row) =>
+                row.confirmed_at ? new Date(row.confirmed_at).toLocaleDateString("en-NG") : "Not yet",
+            },
+          ]}
+        />
       </>
     </DataScreen>
   );
