@@ -118,7 +118,7 @@ function ArticleCard({ post, index }: { post: BlogPost; index: number }) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.97 }}
       transition={{ duration: 0.3, delay: index * 0.05 }}
-      className="group bg-white border border-gray-100 hover:border-edge hover:shadow-lg rounded-2xl overflow-hidden transition-all duration-300 flex flex-col"
+      className="group bg-white border border-border hover:border-edge hover:shadow-lg rounded-2xl overflow-hidden transition-all duration-300 flex flex-col"
     >
       {/* Image */}
       <div className="relative h-52 overflow-hidden shrink-0">
@@ -138,20 +138,20 @@ function ArticleCard({ post, index }: { post: BlogPost; index: number }) {
         <h3 className="font-serif text-lg font-bold text-ink leading-tight mb-2 group-hover:text-primary transition-colors duration-200">
           {post.title}
         </h3>
-        <p className="text-gray-500 text-sm leading-relaxed font-sans mb-4 flex-1 line-clamp-3">
+        <p className="text-body text-sm leading-relaxed font-sans mb-4 flex-1 line-clamp-3">
           {post.excerpt}
         </p>
 
         {/* Meta */}
-        <div className="flex items-center justify-between pt-4 border-t border-gray-50">
+        <div className="flex items-center justify-between pt-4 border-t border-border">
           <div className="flex items-center gap-2">
             <AuthorAvatar initials={post.authorInitials} />
             <div>
-              <p className="text-caption font-semibold text-gray-700 leading-none">{post.author}</p>
-              <p className="text-caption text-gray-500 mt-0.5">{post.date}</p>
+              <p className="text-caption font-semibold text-ink leading-none">{post.author}</p>
+              <p className="text-caption text-body mt-0.5">{post.date}</p>
             </div>
           </div>
-          <div className="flex items-center gap-1 text-caption text-gray-500 font-sans">
+          <div className="flex items-center gap-1 text-caption text-body font-sans">
             <Clock className="w-3 h-3" />
             {post.readTime}
           </div>
@@ -293,7 +293,7 @@ export function BlogClient({
               transition={{ duration: 0.6, delay: 0.3 }}
               className="relative max-w-lg"
             >
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-body" />
               <input
                 value={search}
                 onChange={e => setSearch(e.target.value)}
@@ -334,7 +334,7 @@ export function BlogClient({
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5 }}
-                  className="group grid grid-cols-1 md:grid-cols-2 gap-0 bg-white border border-gray-100 hover:border-edge hover:shadow-xl rounded-2xl overflow-hidden transition-all duration-300"
+                  className="group grid grid-cols-1 md:grid-cols-2 gap-0 bg-white border border-border hover:border-edge hover:shadow-xl rounded-2xl overflow-hidden transition-all duration-300"
                 >
                   {/* Image */}
                   <div className="relative h-64 md:h-full min-h-[280px] overflow-hidden">
@@ -353,14 +353,14 @@ export function BlogClient({
                     <h2 className="font-serif text-2xl md:text-3xl font-bold text-ink leading-tight mt-4 mb-3 group-hover:text-primary transition-colors duration-200">
                       {featuredPost.title}
                     </h2>
-                    <p className="text-gray-500 text-sm leading-relaxed font-sans mb-6 line-clamp-3">
+                    <p className="text-body text-sm leading-relaxed font-sans mb-6 line-clamp-3">
                       {featuredPost.excerpt}
                     </p>
                     <div className="flex items-center gap-3 mb-6">
                       <AuthorAvatar initials={featuredPost.authorInitials} />
                       <div>
-                        <p className="text-xs font-semibold text-gray-700">{featuredPost.author}</p>
-                        <p className="text-caption text-gray-500">{featuredPost.date} · {featuredPost.readTime}</p>
+                        <p className="text-xs font-semibold text-ink">{featuredPost.author}</p>
+                        <p className="text-caption text-body">{featuredPost.date} · {featuredPost.readTime}</p>
                       </div>
                     </div>
                     <Link
@@ -392,10 +392,10 @@ export function BlogClient({
                 ) : (
                   <motion.div
                     initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-                    className="text-center py-16 bg-white rounded-2xl border border-gray-100"
+                    className="text-center py-16 bg-white rounded-2xl border border-border"
                   >
-                    <p className="font-serif text-lg font-bold text-gray-900 mb-2">No articles found</p>
-                    <p className="text-sm text-gray-500 font-sans">Try a different search term or category.</p>
+                    <p className="font-serif text-lg font-bold text-ink mb-2">No articles found</p>
+                    <p className="text-sm text-body font-sans">Try a different search term or category.</p>
                     <button onClick={() => { setSearch(""); setActiveCategory("All"); }}
                       className="mt-5 text-sm font-semibold text-primary border border-edge px-4 py-2 rounded-full hover:bg-mist transition-colors">
                       Clear filters
@@ -411,7 +411,7 @@ export function BlogClient({
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
                   {BLOG_GUIDE_SECTIONS.map((section) => (
                     <div key={section.title}
-                      className="group relative rounded-2xl overflow-hidden border border-gray-100 hover:border-edge hover:shadow-lg transition-all duration-300 bg-white">
+                      className="group relative rounded-2xl overflow-hidden border border-border hover:border-edge hover:shadow-lg transition-all duration-300 bg-white">
                       {/* Image */}
                       <div className="relative h-36 overflow-hidden">
                         <Image src={section.image} alt={section.title} fill
@@ -423,7 +423,7 @@ export function BlogClient({
                       {/* Content */}
                       <div className="p-5">
                         <h3 className="font-serif font-bold text-ink text-sm mb-2">{section.title}</h3>
-                        <p className="text-xs text-gray-500 font-sans leading-relaxed mb-4">{section.description}</p>
+                        <p className="text-xs text-body font-sans leading-relaxed mb-4">{section.description}</p>
                         <Link href={section.href}
                           className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary border border-edge px-3 py-1.5 rounded-full hover:bg-mist transition-colors">
                           {section.cta} <ArrowRight className="w-3 h-3" />
@@ -440,22 +440,22 @@ export function BlogClient({
           <aside className="space-y-8 lg:sticky lg:top-20 lg:self-start lg:max-h-[calc(100vh-5rem)] lg:overflow-y-auto">
 
             {/* BROWSE CATEGORIES */}
-            <div className="bg-white border border-gray-100 rounded-2xl overflow-hidden">
-              <div className="px-5 py-4 border-b border-gray-50">
+            <div className="bg-white border border-border rounded-2xl overflow-hidden">
+              <div className="px-5 py-4 border-b border-border">
                 <p className="eyebrow text-label">
                   Browse categories
                 </p>
               </div>
-              <div className="divide-y divide-gray-50">
+              <div className="divide-y divide-border">
                 <button
                   onClick={() => setActiveCategory("All")}
-                  className={`w-full flex items-center justify-between px-5 py-3 text-sm font-sans transition-colors duration-150 ${activeCategory === "All" ? "bg-mist text-primary font-semibold" : "text-gray-600 hover:bg-gray-50"}`}
+                  className={`w-full flex items-center justify-between px-5 py-3 text-sm font-sans transition-colors duration-150 ${activeCategory === "All" ? "bg-mist text-primary font-semibold" : "text-body hover:bg-canvas"}`}
                 >
                   <span className="flex items-center gap-3">
                     <Leaf className="w-4 h-4 text-accent" />
                     All articles
                   </span>
-                  <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${activeCategory === "All" ? "bg-primary text-white" : "bg-gray-100 text-gray-500"}`}>
+                  <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${activeCategory === "All" ? "bg-primary text-white" : "bg-canvas text-body"}`}>
                     {BLOG_POSTS.length}
                   </span>
                 </button>
@@ -466,13 +466,13 @@ export function BlogClient({
                     <button
                       key={cat.key}
                       onClick={() => setActiveCategory(isActive ? "All" : cat.name)}
-                      className={`w-full flex items-center justify-between px-5 py-3 text-sm font-sans transition-colors duration-150 ${isActive ? "bg-mist text-primary font-semibold" : "text-gray-600 hover:bg-gray-50"}`}
+                      className={`w-full flex items-center justify-between px-5 py-3 text-sm font-sans transition-colors duration-150 ${isActive ? "bg-mist text-primary font-semibold" : "text-body hover:bg-canvas"}`}
                     >
                       <span className="flex items-center gap-3">
                         <Icon className={`w-4 h-4 ${isActive ? "text-primary" : "text-accent"}`} />
                         {cat.name}
                       </span>
-                      <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${isActive ? "bg-primary text-white" : "bg-gray-100 text-gray-500"}`}>
+                      <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${isActive ? "bg-primary text-white" : "bg-canvas text-body"}`}>
                         {cat.count}
                       </span>
                     </button>
@@ -485,16 +485,16 @@ export function BlogClient({
             <BlogNewsletter />
 
             {/* POPULAR ARTICLES */}
-            <div className="bg-white border border-gray-100 rounded-2xl overflow-hidden">
-              <div className="px-5 py-4 border-b border-gray-50">
+            <div className="bg-white border border-border rounded-2xl overflow-hidden">
+              <div className="px-5 py-4 border-b border-border">
                 <p className="eyebrow text-label">
                   Popular articles
                 </p>
               </div>
-              <div className="divide-y divide-gray-50">
+              <div className="divide-y divide-border">
                 {popularPosts.map((post) => (
                   <Link key={post.id} href={`/blog/${post.slug}`}
-                    className="group flex items-start gap-3 px-5 py-4 hover:bg-gray-50/50 transition-colors">
+                    className="group flex items-start gap-3 px-5 py-4 hover:bg-canvas/50 transition-colors">
                     <div className="relative w-14 h-14 rounded-xl overflow-hidden shrink-0">
                       <Image src={post.image} alt={post.title} fill className="object-cover" sizes="56px" />
                     </div>
@@ -502,9 +502,9 @@ export function BlogClient({
                       <p className="text-xs font-semibold text-ink leading-snug group-hover:text-primary transition-colors line-clamp-2 mb-1">
                         {post.title}
                       </p>
-                      <p className="text-caption text-gray-500 font-sans">{post.date}</p>
+                      <p className="text-caption text-body font-sans">{post.date}</p>
                     </div>
-                    <ChevronRight className="w-3.5 h-3.5 text-gray-500 group-hover:text-primary shrink-0 mt-1 transition-colors" />
+                    <ChevronRight className="w-3.5 h-3.5 text-body group-hover:text-primary shrink-0 mt-1 transition-colors" />
                   </Link>
                 ))}
               </div>

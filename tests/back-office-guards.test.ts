@@ -91,12 +91,6 @@ describe("no browser pop-ups (BO-7)", () => {
  * shrinks: a file that is clean must come off it, and nothing new goes on.
  */
 const NOT_YET_MOVED = [
-  // PT-5: the blog.
-  "app/blog/BlogClient.tsx",
-  "app/blog/BlogNewsletter.tsx",
-  "app/blog/[slug]/ArticleClient.tsx",
-  "app/blog/error.tsx",
-  "app/blog/loading.tsx",
   // PT-6: the newsletter pages.
   "app/newsletter/confirm/NewsletterConfirmClient.tsx",
   "app/newsletter/unsubscribe/NewsletterUnsubscribeClient.tsx",

@@ -129,19 +129,19 @@ export function ArticleClient({ post, live }: { post: BlogPost; live: boolean })
             {blocks.map((block, index) => (
               <p
                 key={index}
-                className="text-base leading-[1.8] text-gray-700 md:text-[17px]"
+                className="text-base leading-[1.8] text-body md:text-[17px]"
               >
                 {block}
               </p>
             ))}
           </div>
         ) : (
-          <p className="rounded-2xl border border-dashed border-gray-300 py-12 text-center text-sm text-gray-500">
+          <p className="rounded-2xl border border-dashed border-border py-12 text-center text-sm text-body">
             This piece has no body yet.
           </p>
         )}
 
-        <footer className="mt-16 border-t border-gray-200 pt-8">
+        <footer className="mt-16 border-t border-border pt-8">
           <Link
             href="/blog"
             className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
