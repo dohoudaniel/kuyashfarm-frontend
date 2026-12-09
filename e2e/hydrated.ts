@@ -17,15 +17,17 @@ import { expect, type Locator } from "@playwright/test";
 export async function hydrated(element: Locator): Promise<Locator> {
   const visible = element.filter({ visible: true });
   await expect(visible).toHaveCount(1);
-  await visible.evaluate(
-    (el) =>
-      new Promise<void>((resolve) => {
-        const check = () =>
-          Object.keys(el).some((key) => key.startsWith("__reactProps"))
-            ? resolve()
-            : requestAnimationFrame(check);
-        check();
-      }),
-  );
+  // The element is looked up again on every check. Waiting on the first one
+  // found hung forever when React swapped it for a new node as the page
+  // streamed in: the old node is never taken over (WebKit, /academy).
+  await expect
+    .poll(
+      () =>
+        visible.evaluate((el) => Object.keys(el).some((key) => key.startsWith("__reactProps")), undefined, {
+          timeout: 2_000,
+        }).catch(() => false),
+      { message: "React to take the element over", timeout: 20_000 },
+    )
+    .toBe(true);
   return visible;
 }
