@@ -114,7 +114,7 @@ export function GoogleSignInButton({ next = "/", onTwoFactorRequired }: Props) {
   return (
     <div className="space-y-2">
       {error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-error">
           {error}
         </p>
       )}
@@ -122,7 +122,7 @@ export function GoogleSignInButton({ next = "/", onTwoFactorRequired }: Props) {
         type="button"
         onClick={start}
         disabled={busy}
-        className="flex w-full items-center justify-center gap-3 rounded-lg border border-gray-300 bg-white px-4 py-3 font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:opacity-60"
+        className="flex w-full items-center justify-center gap-3 rounded-lg border border-control bg-white px-4 py-3 font-medium text-ink transition-colors hover:bg-canvas disabled:opacity-60"
       >
         {busy ? (
           <Loader2 className="h-5 w-5 animate-spin" />

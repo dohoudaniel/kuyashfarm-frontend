@@ -24,10 +24,10 @@ export default function DashboardError({
         <p className="eyebrow text-label mb-2">
           Dashboard error
         </p>
-        <h2 className="font-serif text-2xl font-bold text-gray-900 mb-3">
+        <h2 className="font-serif text-2xl font-bold text-ink mb-3">
           Something went wrong
         </h2>
-        <p className="text-sm text-gray-500 font-sans leading-relaxed mb-8">
+        <p className="text-sm text-body font-sans leading-relaxed mb-8">
           We couldn&apos;t load your dashboard. Please try again or contact the academy if the problem persists.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -39,7 +39,7 @@ export default function DashboardError({
           </button>
           <Link
             href="/academy"
-            className="inline-flex items-center justify-center gap-2 border border-gray-200 text-gray-700 font-semibold text-sm px-6 py-2.5 rounded-full hover:border-brand-border hover:text-brand transition-colors"
+            className="inline-flex items-center justify-center gap-2 border border-border text-ink font-semibold text-sm px-6 py-2.5 rounded-full hover:border-brand-border hover:text-brand transition-colors"
           >
             Back to Academy
           </Link>

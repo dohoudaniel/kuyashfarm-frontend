@@ -151,7 +151,7 @@ export function ChatWidget() {
 
       {/* Chat Window */}
       {isOpen && (
-        <div className="fixed inset-x-4 bottom-4 sm:inset-x-auto sm:bottom-6 sm:right-6 z-50 w-auto sm:w-96 h-[calc(100vh-2rem)] sm:h-[600px] max-h-[700px] bg-white rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-gray-200">
+        <div className="fixed inset-x-4 bottom-4 sm:inset-x-auto sm:bottom-6 sm:right-6 z-50 w-auto sm:w-96 h-[calc(100vh-2rem)] sm:h-[600px] max-h-[700px] bg-white rounded-2xl shadow-2xl flex flex-col overflow-hidden border border-border">
           {/* Header */}
           <div className="bg-gradient-to-r from-primary to-secondary text-white p-4 flex items-center justify-between">
             <div className="flex items-center gap-3">
@@ -173,7 +173,7 @@ export function ChatWidget() {
           </div>
 
           {/* Messages */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50">
+          <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-canvas">
             {messages.map((message) => (
               <div
                 key={message.id}
@@ -191,13 +191,13 @@ export function ChatWidget() {
                   className={`max-w-[75%] rounded-2xl px-4 py-2 ${
                     message.sender === "user"
                       ? "bg-primary text-white rounded-br-sm"
-                      : "bg-white text-gray-800 rounded-bl-sm shadow-sm"
+                      : "bg-white text-ink rounded-bl-sm shadow-sm"
                   }`}
                 >
                   <p className="text-sm whitespace-pre-wrap">{message.text}</p>
                   <p
                     className={`text-xs mt-1 ${
-                      message.sender === "user" ? "text-white/70" : "text-gray-500"
+                      message.sender === "user" ? "text-white/70" : "text-body"
                     }`}
                   >
                     {message.timestamp.toLocaleTimeString([], {
@@ -207,8 +207,8 @@ export function ChatWidget() {
                   </p>
                 </div>
                 {message.sender === "user" && (
-                  <div className="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center flex-shrink-0">
-                    <UserIcon className="w-5 h-5 text-gray-600" />
+                  <div className="w-8 h-8 bg-border rounded-full flex items-center justify-center flex-shrink-0">
+                    <UserIcon className="w-5 h-5 text-body" />
                   </div>
                 )}
               </div>
@@ -218,7 +218,7 @@ export function ChatWidget() {
           </div>
 
           {/* A person, always one tap away. */}
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-gray-200 bg-white px-4 py-2 text-xs text-gray-600">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border bg-white px-4 py-2 text-xs text-body">
             <span>Need a person?</span>
             <Link href="/contact" className="font-semibold text-primary underline underline-offset-2">
               Contact us
@@ -232,13 +232,13 @@ export function ChatWidget() {
           </div>
 
           {/* Quick Actions */}
-          <div className="px-4 py-2 bg-white border-t border-gray-200">
+          <div className="px-4 py-2 bg-white border-t border-border">
             <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
               {quickActions.map((action) => (
                 <button
                   key={action.id}
                   onClick={() => setInputMessage(action.text)}
-                  className="flex-shrink-0 px-3 py-1.5 text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-full transition-colors"
+                  className="flex-shrink-0 px-3 py-1.5 text-xs bg-canvas hover:bg-border text-ink rounded-full transition-colors"
                 >
                   {action.label}
                 </button>
@@ -247,7 +247,7 @@ export function ChatWidget() {
           </div>
 
           {/* Input */}
-          <div className="p-4 bg-white border-t border-gray-200">
+          <div className="p-4 bg-white border-t border-border">
             <div className="flex gap-2">
               <input
                 type="text"

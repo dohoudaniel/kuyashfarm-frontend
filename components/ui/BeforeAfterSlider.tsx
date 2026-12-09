@@ -23,7 +23,7 @@ export function BeforeAfterSlider({ before, after, title, description }: BeforeA
     <div className="mx-auto max-w-5xl">
       <div className="mb-8 text-center">
         <h3 className="mb-4 font-serif text-3xl font-bold text-brand md:text-4xl">{title}</h3>
-        <p className="font-sans text-lg text-gray-600">{description}</p>
+        <p className="font-sans text-lg text-body">{description}</p>
       </div>
 
       <div
@@ -45,7 +45,7 @@ export function BeforeAfterSlider({ before, after, title, description }: BeforeA
 
         <div className="absolute inset-0 overflow-hidden" style={{ clipPath: `inset(0 ${100 - sliderPosition}% 0 0)` }}>
           <Image src={before} alt="Before" fill sizes="(max-width: 1280px) 100vw, 1280px" className="object-cover" />
-          <div className="absolute bottom-4 left-4 rounded-full bg-white/90 px-4 py-2 font-sans text-sm font-semibold text-gray-700 backdrop-blur-sm">
+          <div className="absolute bottom-4 left-4 rounded-full bg-white/90 px-4 py-2 font-sans text-sm font-semibold text-ink backdrop-blur-sm">
             Before
           </div>
         </div>

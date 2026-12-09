@@ -55,23 +55,23 @@ export class ErrorBoundary extends Component<Props, State> {
 
       // Default fallback UI
       return (
-        <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
+        <div className="min-h-screen flex items-center justify-center bg-canvas px-4">
           <div className="max-w-md w-full bg-white rounded-lg shadow-lg p-8">
-            <div className="flex items-center justify-center w-16 h-16 mx-auto bg-red-100 rounded-full mb-4">
-              <AlertTriangle className="w-8 h-8 text-red-600" />
+            <div className="flex items-center justify-center w-16 h-16 mx-auto bg-tone-danger-bg rounded-full mb-4">
+              <AlertTriangle className="w-8 h-8 text-tone-danger" />
             </div>
 
-            <h1 className="text-2xl font-bold text-gray-900 text-center mb-2">
+            <h1 className="text-2xl font-bold text-ink text-center mb-2">
               Oops! Something went wrong
             </h1>
 
-            <p className="text-gray-600 text-center mb-6">
+            <p className="text-body text-center mb-6">
               We encountered an unexpected error. Please try refreshing the page.
             </p>
 
             {process.env.NODE_ENV === "development" && this.state.error && (
-              <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-md">
-                <p className="text-sm font-code text-red-800 break-all">
+              <div className="mb-6 p-4 bg-tone-danger-bg border border-tone-danger/20 rounded-md">
+                <p className="text-sm font-code text-tone-danger break-all">
                   {this.state.error.toString()}
                 </p>
               </div>
@@ -86,7 +86,7 @@ export class ErrorBoundary extends Component<Props, State> {
               </button>
               <button
                 onClick={() => window.location.href = "/"}
-                className="flex-1 px-4 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 transition-colors"
+                className="flex-1 px-4 py-2 bg-border text-ink rounded-md hover:bg-edge transition-colors"
               >
                 Go Home
               </button>

@@ -146,7 +146,7 @@ export function AuthHeading({ title, children }: { title: string; children?: Rea
   return (
     <div className="mb-8">
       <h1 className="font-serif text-3xl font-bold text-ink">{title}</h1>
-      {children && <p className="mt-2 text-sm text-gray-600">{children}</p>}
+      {children && <p className="mt-2 text-sm text-body">{children}</p>}
     </div>
   );
 }
@@ -187,14 +187,14 @@ export function AuthField({
   return (
     <div>
       <div className="mb-2 flex items-baseline justify-between gap-3">
-        <label htmlFor={id} className="block text-sm font-medium text-gray-700">
+        <label htmlFor={id} className="block text-sm font-medium text-ink">
           {label}
         </label>
         {action}
       </div>
       <div className="relative">
         {Icon && (
-          <Icon className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-500" />
+          <Icon className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-body" />
         )}
         <input
           id={id}
@@ -209,7 +209,7 @@ export function AuthField({
             Icon ? "pl-11" : "pl-4"
           } ${isPassword ? "pr-11" : "pr-4"} ${
             error
-              ? "border-red-400 focus:ring-red-500"
+              ? "border-error-border focus:ring-error-border"
               : "border-control hover:border-accent focus:ring-primary"
           }`}
         />
@@ -218,7 +218,7 @@ export function AuthField({
         )}
       </div>
       {error && (
-        <p id={`${id}-error`} role="alert" className="mt-1.5 text-sm text-red-600">
+        <p id={`${id}-error`} role="alert" className="mt-1.5 text-sm text-error">
           {error}
         </p>
       )}

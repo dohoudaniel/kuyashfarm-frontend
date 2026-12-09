@@ -59,7 +59,7 @@ export function AcceptTermsField({
         <p
           id={`${id}-error`}
           role="alert"
-          className="mt-1.5 text-sm text-red-600"
+          className="mt-1.5 text-sm text-error"
         >
           {error}
         </p>

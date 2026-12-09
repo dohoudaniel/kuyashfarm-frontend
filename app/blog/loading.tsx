@@ -20,45 +20,45 @@ export default function BlogLoading() {
           {/* Left */}
           <div className="space-y-8">
             {/* Featured */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-0 bg-white rounded-2xl overflow-hidden border border-gray-100">
-              <div className="h-64 bg-gray-100 animate-pulse" />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-0 bg-white rounded-2xl overflow-hidden border border-border">
+              <div className="h-64 bg-canvas animate-pulse" />
               <div className="p-8 space-y-4">
-                <div className="w-24 h-5 bg-gray-100 rounded-full animate-pulse" />
+                <div className="w-24 h-5 bg-canvas rounded-full animate-pulse" />
                 <div className="space-y-2">
-                  <div className="w-full h-6 bg-gray-100 rounded animate-pulse" />
-                  <div className="w-4/5 h-6 bg-gray-100 rounded animate-pulse" />
+                  <div className="w-full h-6 bg-canvas rounded animate-pulse" />
+                  <div className="w-4/5 h-6 bg-canvas rounded animate-pulse" />
                 </div>
                 <div className="space-y-1.5">
-                  <div className="w-full h-3 bg-gray-100 rounded animate-pulse" />
-                  <div className="w-full h-3 bg-gray-100 rounded animate-pulse" />
-                  <div className="w-2/3 h-3 bg-gray-100 rounded animate-pulse" />
+                  <div className="w-full h-3 bg-canvas rounded animate-pulse" />
+                  <div className="w-full h-3 bg-canvas rounded animate-pulse" />
+                  <div className="w-2/3 h-3 bg-canvas rounded animate-pulse" />
                 </div>
-                <div className="w-28 h-10 bg-gray-100 rounded-full animate-pulse" />
+                <div className="w-28 h-10 bg-canvas rounded-full animate-pulse" />
               </div>
             </div>
 
             {/* Article grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               {Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="bg-white border border-gray-100 rounded-2xl overflow-hidden">
-                  <div className="h-48 bg-gray-100 animate-pulse" />
+                <div key={i} className="bg-white border border-border rounded-2xl overflow-hidden">
+                  <div className="h-48 bg-canvas animate-pulse" />
                   <div className="p-5 space-y-3">
-                    <div className="w-20 h-4 bg-gray-100 rounded-full animate-pulse" />
+                    <div className="w-20 h-4 bg-canvas rounded-full animate-pulse" />
                     <div className="space-y-1.5">
-                      <div className="w-full h-4 bg-gray-100 rounded animate-pulse" />
-                      <div className="w-5/6 h-4 bg-gray-100 rounded animate-pulse" />
+                      <div className="w-full h-4 bg-canvas rounded animate-pulse" />
+                      <div className="w-5/6 h-4 bg-canvas rounded animate-pulse" />
                     </div>
                     <div className="space-y-1">
                       {[1, 2, 3].map(j => (
-                        <div key={j} className="w-full h-3 bg-gray-100 rounded animate-pulse" />
+                        <div key={j} className="w-full h-3 bg-canvas rounded animate-pulse" />
                       ))}
                     </div>
-                    <div className="pt-3 border-t border-gray-50 flex items-center justify-between">
+                    <div className="pt-3 border-t border-border flex items-center justify-between">
                       <div className="flex gap-2 items-center">
-                        <div className="w-7 h-7 rounded-full bg-gray-100 animate-pulse" />
-                        <div className="w-24 h-3 bg-gray-100 rounded animate-pulse" />
+                        <div className="w-7 h-7 rounded-full bg-canvas animate-pulse" />
+                        <div className="w-24 h-3 bg-canvas rounded animate-pulse" />
                       </div>
-                      <div className="w-16 h-3 bg-gray-100 rounded animate-pulse" />
+                      <div className="w-16 h-3 bg-canvas rounded animate-pulse" />
                     </div>
                   </div>
                 </div>
@@ -68,17 +68,17 @@ export default function BlogLoading() {
 
           {/* Right */}
           <aside className="space-y-6">
-            <div className="bg-white border border-gray-100 rounded-2xl overflow-hidden">
-              <div className="px-5 py-4 border-b border-gray-50">
-                <div className="w-36 h-3 bg-gray-100 rounded animate-pulse" />
+            <div className="bg-white border border-border rounded-2xl overflow-hidden">
+              <div className="px-5 py-4 border-b border-border">
+                <div className="w-36 h-3 bg-canvas rounded animate-pulse" />
               </div>
               {Array.from({ length: 7 }).map((_, i) => (
-                <div key={i} className="flex items-center justify-between px-5 py-3 border-b border-gray-50">
+                <div key={i} className="flex items-center justify-between px-5 py-3 border-b border-border">
                   <div className="flex gap-3 items-center">
-                    <div className="w-4 h-4 bg-gray-100 rounded animate-pulse" />
-                    <div className="w-28 h-3 bg-gray-100 rounded animate-pulse" />
+                    <div className="w-4 h-4 bg-canvas rounded animate-pulse" />
+                    <div className="w-28 h-3 bg-canvas rounded animate-pulse" />
                   </div>
-                  <div className="w-8 h-5 bg-gray-100 rounded-full animate-pulse" />
+                  <div className="w-8 h-5 bg-canvas rounded-full animate-pulse" />
                 </div>
               ))}
             </div>

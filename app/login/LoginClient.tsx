@@ -170,11 +170,11 @@ export default function LoginClient() {
 
           <form onSubmit={handleTwoFactor} className="space-y-6">
             <div>
-              <label htmlFor="code" className="mb-2 block text-sm font-medium text-gray-700">
+              <label htmlFor="code" className="mb-2 block text-sm font-medium text-ink">
                 Authentication code
               </label>
               <div className="relative">
-                <ShieldCheck className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-500" />
+                <ShieldCheck className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-body" />
                 <input
                   id="code"
                   name="code"
@@ -190,7 +190,7 @@ export default function LoginClient() {
                   className="block w-full rounded-xl border border-control bg-white py-3 pl-11 pr-4 text-center text-lg tracking-[0.4em] transition-colors duration-200 hover:border-accent focus:border-transparent focus:ring-2 focus:ring-primary focus:outline-none"
                 />
               </div>
-              <p className="mt-2 text-xs text-gray-500">
+              <p className="mt-2 text-xs text-body">
                 Lost your phone? Enter one of your recovery codes instead — they work in this
                 same box.
               </p>
@@ -207,7 +207,7 @@ export default function LoginClient() {
                 setCode("");
                 setError("");
               }}
-              className="w-full text-sm font-medium text-gray-500 transition-colors duration-200 hover:text-primary"
+              className="w-full text-sm font-medium text-body transition-colors duration-200 hover:text-primary"
             >
               Use a different account
             </button>
@@ -298,7 +298,7 @@ export default function LoginClient() {
               rather than one that fails when pressed. */}
           <GoogleSignInButton next={next} onTwoFactorRequired={setChallengeToken} />
 
-          <p className="mt-8 text-center text-sm text-gray-600">
+          <p className="mt-8 text-center text-sm text-body">
             Don&apos;t have an account?{" "}
             <Link
               href={withNext("/register", next)}
@@ -317,10 +317,10 @@ function ErrorNote({ children }: { children: React.ReactNode }) {
   return (
     <div
       role="alert"
-      className="mb-6 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4"
+      className="mb-6 flex items-start gap-3 rounded-xl border border-tone-danger/20 bg-tone-danger-bg p-4"
     >
-      <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
-      <p className="text-sm text-red-800">{children}</p>
+      <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-tone-danger" />
+      <p className="text-sm text-tone-danger">{children}</p>
     </div>
   );
 }

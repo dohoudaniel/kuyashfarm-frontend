@@ -88,20 +88,20 @@ export default function ResetPasswordClient() {
 
   return (
     <>
-      <main className="flex min-h-screen items-center justify-center bg-gray-50 px-4 pt-24 pb-16">
+      <main className="flex min-h-screen items-center justify-center bg-canvas px-4 pt-24 pb-16">
         <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-sm">
           {done ? (
             <div className="text-center">
-              <CheckCircle2 className="mx-auto mb-4 h-12 w-12 text-green-600" />
-              <h1 className="mb-2 text-2xl font-bold text-gray-900">Password changed</h1>
-              <p className="text-gray-600">
+              <CheckCircle2 className="mx-auto mb-4 h-12 w-12 text-tone-success" />
+              <h1 className="mb-2 text-2xl font-bold text-ink">Password changed</h1>
+              <p className="text-body">
                 For your safety we signed out every other device. Taking you to sign in…
               </p>
             </div>
           ) : !linkComplete ? (
             <div className="text-center">
-              <h1 className="mb-2 text-2xl font-bold text-gray-900">Incomplete link</h1>
-              <p className="mb-6 text-gray-600">
+              <h1 className="mb-2 text-2xl font-bold text-ink">Incomplete link</h1>
+              <p className="mb-6 text-body">
                 That reset link is missing part of its address. Copy the whole link from your
                 email, or ask for a new one.
               </p>
@@ -111,22 +111,22 @@ export default function ResetPasswordClient() {
             </div>
           ) : (
             <>
-              <h1 className="mb-2 font-serif text-2xl font-bold text-gray-900">
+              <h1 className="mb-2 font-serif text-2xl font-bold text-ink">
                 Choose a new password
               </h1>
-              <p className="mb-6 text-sm text-gray-600">
+              <p className="mb-6 text-sm text-body">
                 Reset links expire after an hour and work only once.
               </p>
 
               {error && (
-                <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                <div className="mb-4 rounded-lg border border-tone-danger/20 bg-tone-danger-bg px-4 py-3 text-sm text-tone-danger">
                   {error}
                 </div>
               )}
 
               <form onSubmit={onSubmit} className="space-y-4">
                 <div>
-                  <label htmlFor="password" className="mb-1 block text-sm font-medium text-gray-700">
+                  <label htmlFor="password" className="mb-1 block text-sm font-medium text-ink">
                     New password
                   </label>
                   <div className="relative">
@@ -155,7 +155,7 @@ export default function ResetPasswordClient() {
                       aria-describedby={fieldErrors.new_password ? "password-error" : undefined}
                       className={`w-full rounded-lg border px-4 py-3 pr-11 focus:ring-1 ${
                         fieldErrors.new_password
-                          ? "border-red-500 focus:border-red-500 focus:ring-red-500"
+                          ? "border-error-border focus:border-error-border focus:ring-error-border"
                           : "border-control focus:border-primary focus:ring-primary"
                       }`}
                     />
@@ -165,17 +165,17 @@ export default function ResetPasswordClient() {
                     />
                   </div>
                   {fieldErrors.new_password && (
-                    <p id="password-error" role="alert" className="mt-1 text-xs text-red-600">
+                    <p id="password-error" role="alert" className="mt-1 text-xs text-error">
                       {fieldErrors.new_password}
                     </p>
                   )}
-                  <p className="mt-1 text-xs text-gray-500">
+                  <p className="mt-1 text-xs text-body">
                     At least 8 characters, not all numbers, and not a password everyone uses.
                   </p>
                 </div>
 
                 <div>
-                  <label htmlFor="confirm" className="mb-1 block text-sm font-medium text-gray-700">
+                  <label htmlFor="confirm" className="mb-1 block text-sm font-medium text-ink">
                     Confirm new password
                   </label>
                   <input
@@ -201,12 +201,12 @@ export default function ResetPasswordClient() {
                     }
                     className={`w-full rounded-lg border px-4 py-3 focus:ring-1 ${
                       fieldErrors.new_password_confirm
-                        ? "border-red-500 focus:border-red-500 focus:ring-red-500"
+                        ? "border-error-border focus:border-error-border focus:ring-error-border"
                         : "border-control focus:border-primary focus:ring-primary"
                     }`}
                   />
                   {fieldErrors.new_password_confirm && (
-                    <p id="confirm-error" role="alert" className="mt-1 text-xs text-red-600">
+                    <p id="confirm-error" role="alert" className="mt-1 text-xs text-error">
                       {fieldErrors.new_password_confirm}
                     </p>
                   )}

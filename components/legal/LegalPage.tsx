@@ -32,11 +32,11 @@ export function LegalPage({
     <main className="min-h-screen bg-white pb-24 pt-28">
       <div className="mx-auto max-w-3xl px-6">
         <h1 className="font-serif text-4xl font-bold text-ink md:text-5xl">{title}</h1>
-        <p className="mt-3 text-sm text-gray-500">Last updated {updated}</p>
+        <p className="mt-3 text-sm text-body">Last updated {updated}</p>
 
         <div
           role="note"
-          className="mt-8 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"
+          className="mt-8 rounded-xl border border-tone-warning/20 bg-tone-warning-bg p-4 text-sm text-tone-warning"
         >
           <strong className="font-semibold">Awaiting legal review.</strong> This page describes
           accurately how the Kuyash Integrated Farm platform handles your information, and it is
@@ -45,7 +45,7 @@ export function LegalPage({
           information with us, please contact us first.
         </div>
 
-        <div className="legal mt-10 space-y-8 text-gray-700">{children}</div>
+        <div className="legal mt-10 space-y-8 text-body">{children}</div>
       </div>
     </main>
   );

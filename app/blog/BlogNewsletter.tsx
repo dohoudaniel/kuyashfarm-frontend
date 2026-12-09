@@ -82,7 +82,7 @@ export function BlogNewsletter({ className }: { className?: string }) {
               className="w-full bg-white/10 border border-control-on-dark text-white placeholder:text-white/60 rounded-xl px-4 py-3 text-sm font-sans outline-none focus:border-accent transition-all"
             />
             {subscribeError && (
-              <p role="alert" className="text-caption font-sans text-red-300">{subscribeError}</p>
+              <p role="alert" className="text-caption font-sans text-error-on-dark">{subscribeError}</p>
             )}
             <button type="submit" disabled={subscribing}
               className="w-full bg-primary hover:bg-secondary text-white font-semibold text-sm py-3 rounded-xl transition-colors duration-200 disabled:opacity-60">

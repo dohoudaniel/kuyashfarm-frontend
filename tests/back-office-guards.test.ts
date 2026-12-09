@@ -10,9 +10,10 @@ import { describe, expect, it } from "vitest";
  *    styled, read the page's origin aloud instead of its name, and are
  *    suppressed by some browsers after the first (audit D-18). ConfirmDialog
  *    replaces them.
- * 2. No Tailwind grey or raw colour utilities in the back office. It used to
+ * 2. No Tailwind grey or raw colour utilities. The back office used to
  *    speak a second visual language of `gray-*` and `green-*` (audit D-14);
- *    the tokens are the only colours now.
+ *    the tokens are the only colours now, and since PT-1
+ *    (`product-docs/16_FINDINGS_SPEC.md`) the guard covers the whole site.
  *
  * The type floor, no monospace and control borders already cover `app/` and
  * `components/` in their own guards.
@@ -84,11 +85,12 @@ describe("no browser pop-ups (BO-7)", () => {
   });
 });
 
-describe("only tokens for colour in the back office (BO-7)", () => {
-  // The notification panel opens over the back office and the shop alike
-  // (step 7, VR-6).
-  it("in app/admin, app/driver, components/admin and components/notifications", () => {
-    const found = files(["app/admin", "app/driver", "components/admin", "components/notifications"]).flatMap((path) =>
+describe("only tokens for colour (BO-7, PT-1)", () => {
+  // Began with the back office (app/admin, app/driver, components/admin and
+  // components/notifications); covers the whole site since PR A of
+  // product-docs/16_FINDINGS_SPEC.md (PT-1 to PT-8).
+  it("in app/ and components/", () => {
+    const found = files(["app", "components"]).flatMap((path) =>
       rawColours(readFileSync(path, "utf8")).map((utility) => `${relative(ROOT, path)}: ${utility}`),
     );
     expect(found).toEqual([]);
