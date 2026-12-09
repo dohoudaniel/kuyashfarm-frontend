@@ -38,6 +38,7 @@ import {
 } from "@/lib/api/admin";
 import { DataScreen } from "@/components/admin/DataScreen";
 import { Button, buttonClasses } from "@/components/ui/Button";
+import { IconButton } from "@/components/ui/IconButton";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Field, Input } from "@/components/ui/Field";
@@ -376,15 +377,13 @@ export default function ProductImagesClient() {
                             <Star aria-hidden className="h-4 w-4" /> Use on card
                           </button>
                         )}
-                        <button
-                          type="button"
+                        <IconButton
+                          icon={Trash2}
+                          label="Delete photograph"
+                          tone="danger"
                           disabled={busy}
                           onClick={() => setDeleting({ image })}
-                          aria-label="Delete photograph"
-                          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-input text-body hover:bg-canvas hover:text-tone-danger disabled:opacity-50"
-                        >
-                          <Trash2 aria-hidden className="h-4 w-4" />
-                        </button>
+                        />
                       </div>
                     </li>
                   ))}

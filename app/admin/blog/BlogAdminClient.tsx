@@ -16,7 +16,6 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
 import { ExternalLink, Pencil, Plus, RefreshCw, Star, Trash2 } from "lucide-react";
 
 import { AdminTable } from "@/components/admin/AdminTable";
@@ -30,12 +29,10 @@ import {
   type StaffPost,
 } from "@/lib/api/admin";
 import { Button } from "@/components/ui/Button";
+import { IconButton } from "@/components/ui/IconButton";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { PILL_CLASSES, TONE_CLASSES, type Tone } from "@/components/ui/tones";
 import { PostForm } from "./PostForm";
-
-const ICON_BUTTON =
-  "inline-flex min-h-11 min-w-11 items-center justify-center rounded-input text-body hover:bg-canvas hover:text-ink";
 
 /** Draft, scheduled or live — derived from the one date, never stored twice. */
 function state(post: StaffPost): { label: string; tone: Tone } {
@@ -212,34 +209,23 @@ export default function BlogAdminClient() {
                   {/* Only offered for a post the public can actually reach —
                       a link to a draft is a 404, which reads as a bug. */}
                   {live && (
-                    <Link
+                    <IconButton
+                      icon={ExternalLink}
+                      label={`View ${post.title} on the site`}
+                      newTab
                       href={`/blog/${post.slug}`}
-                      target="_blank"
-                      aria-label={`View ${post.title} on the site`}
-                      className={ICON_BUTTON}
-                    >
-                      <ExternalLink aria-hidden className="h-4 w-4" />
-                    </Link>
+                    />
                   )}
                   <Button variant="quiet" size="sm" className="px-3" onClick={() => void togglePublished(post)}>
                     {live ? "Unpublish" : "Publish"}
                   </Button>
-                  <button
-                    type="button"
-                    onClick={() => setEditing(post)}
-                    aria-label={`Edit ${post.title}`}
-                    className={ICON_BUTTON}
-                  >
-                    <Pencil aria-hidden className="h-4 w-4" />
-                  </button>
-                  <button
-                    type="button"
+                  <IconButton icon={Pencil} label={`Edit ${post.title}`} onClick={() => setEditing(post)} />
+                  <IconButton
+                    icon={Trash2}
+                    label={`Delete ${post.title}`}
+                    tone="danger"
                     onClick={() => setDeleting(post)}
-                    aria-label={`Delete ${post.title}`}
-                    className={`${ICON_BUTTON} hover:text-tone-danger`}
-                  >
-                    <Trash2 aria-hidden className="h-4 w-4" />
-                  </button>
+                  />
                 </div>
               );
             },

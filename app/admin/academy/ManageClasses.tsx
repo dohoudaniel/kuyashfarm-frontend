@@ -43,6 +43,7 @@ import {
 import { ClassPageEditor, InstructorEditor } from "./ContentEditors";
 import { ManagePrograms } from "./ManagePrograms";
 import { Button, buttonClasses } from "@/components/ui/Button";
+import { IconButton } from "@/components/ui/IconButton";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { FormField } from "@/components/ui/FormField";
 import { FormSelect } from "@/components/ui/FormSelect";
@@ -295,12 +296,13 @@ export function ManageClasses() {
                   >
                     {entry.is_active ? "Hide" : "Publish"}
                   </Button>
-                  <Button variant="quiet" size="sm" disabled={busy}
-                    aria-label={`Delete ${entry.title}`}
+                  <IconButton
+                    icon={Trash2}
+                    label={`Delete ${entry.title}`}
+                    tone="danger"
+                    disabled={busy}
                     onClick={() => setDeleting(entry)}
-                    className="px-3 text-tone-danger">
-                    <Trash2 className="h-4 w-4" aria-hidden />
-                  </Button>
+                  />
                 </div>
                 {seatChecks[entry.slug] && (
                   <SeatCheckResult check={seatChecks[entry.slug]!} />
@@ -338,19 +340,18 @@ export function ManageClasses() {
                 {!person.is_active && <span className="text-body"> · inactive</span>}
               </span>
               <span className="flex items-center gap-1">
-                <button type="button" aria-label={`Edit ${person.name}`}
+                <IconButton
+                  icon={Pencil}
+                  label={`Edit ${person.name}`}
                   aria-expanded={editingPerson === person.id}
-                  onClick={() =>
-                    setEditingPerson((open) => (open === person.id ? null : person.id))
-                  }
-                  className={buttonClasses({ variant: "quiet", size: "sm", className: "px-3" })}
-                >
-                  <Pencil className="h-4 w-4" aria-hidden />
-                </button>
-                <Button variant="quiet" size="sm" className="px-3 text-tone-danger" aria-label={`Delete ${person.name}`}
-                  onClick={() => setDeletingPerson(person)}>
-                  <Trash2 className="h-4 w-4" aria-hidden />
-                </Button>
+                  onClick={() => setEditingPerson((open) => (open === person.id ? null : person.id))}
+                />
+                <IconButton
+                  icon={Trash2}
+                  label={`Delete ${person.name}`}
+                  tone="danger"
+                  onClick={() => setDeletingPerson(person)}
+                />
               </span>
               {editingPerson === person.id && (
                 <InstructorEditor

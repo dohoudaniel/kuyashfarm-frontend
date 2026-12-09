@@ -43,6 +43,7 @@ import { listStates, type State } from "@/lib/api/applications";
 import { DataScreen } from "@/components/admin/DataScreen";
 import { FormSection } from "@/components/admin/FormSection";
 import { Button, buttonClasses } from "@/components/ui/Button";
+import { IconButton } from "@/components/ui/IconButton";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Field, Input } from "@/components/ui/Field";
 import { FormField } from "@/components/ui/FormField";
@@ -439,15 +440,12 @@ export default function SettingsClient() {
                     {rule.state || "nationwide"} · {formatPrice(rule.flat_rate)}
                   </span>
                 </span>
-                <Button
-                  variant="quiet"
-                  size="sm"
-                  className="px-3 text-tone-danger"
-                  aria-label={`Delete ${rule.name}`}
+                <IconButton
+                  icon={Trash2}
+                  label={`Delete ${rule.name}`}
+                  tone="danger"
                   onClick={() => setDeleting(rule)}
-                >
-                  <Trash2 className="h-4 w-4" aria-hidden />
-                </Button>
+                />
               </li>
             ))}
             {rules.length === 0 && (

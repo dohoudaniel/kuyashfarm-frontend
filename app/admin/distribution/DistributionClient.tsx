@@ -31,7 +31,8 @@ import {
   type TierInput,
 } from "@/lib/api/admin";
 import { DataScreen } from "@/components/admin/DataScreen";
-import { Button, buttonClasses } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
+import { IconButton } from "@/components/ui/IconButton";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { FormField } from "@/components/ui/FormField";
 import { FormSelect } from "@/components/ui/FormSelect";
@@ -146,12 +147,12 @@ export default function DistributionClient() {
                   </span>
                 </span>
                 <span className="flex items-center gap-1">
-                  <button type="button" aria-label={`Edit ${tier.name}`}
+                  <IconButton
+                    icon={Pencil}
+                    label={`Edit ${tier.name}`}
                     aria-expanded={editingTier === tier.id}
                     onClick={() => setEditingTier((open) => (open === tier.id ? null : tier.id))}
-                    className={buttonClasses({ variant: "quiet", size: "sm", className: "px-3" })}>
-                    <Pencil className="h-4 w-4" aria-hidden />
-                  </button>
+                  />
                   <Button variant="quiet" size="sm" className="px-3" disabled={busy}
                     aria-label={`${tier.is_active ? "Hide" : "Show"} ${tier.name}`}
                     onClick={() =>
@@ -163,11 +164,13 @@ export default function DistributionClient() {
                   >
                     {tier.is_active ? "Hide" : "Show"}
                   </Button>
-                  <Button variant="quiet" size="sm" className="px-3 text-tone-danger" disabled={busy}
-                    aria-label={`Delete ${tier.name}`}
-                    onClick={() => setDeleting({ kind: "tier", tier })}>
-                    <Trash2 className="h-4 w-4" aria-hidden />
-                  </Button>
+                  <IconButton
+                    icon={Trash2}
+                    label={`Delete ${tier.name}`}
+                    tone="danger"
+                    disabled={busy}
+                    onClick={() => setDeleting({ kind: "tier", tier })}
+                  />
                 </span>
               </div>
               {editingTier === tier.id && (
@@ -229,11 +232,13 @@ export default function DistributionClient() {
                 >
                   {state.is_active ? "Hide" : "Show"}
                 </Button>
-                <Button variant="quiet" size="sm" className="px-3 text-tone-danger" disabled={busy}
-                  aria-label={`Delete ${state.name}`}
-                  onClick={() => setDeleting({ kind: "state", state })}>
-                  <Trash2 className="h-4 w-4" aria-hidden />
-                </Button>
+                <IconButton
+                  icon={Trash2}
+                  label={`Delete ${state.name}`}
+                  tone="danger"
+                  disabled={busy}
+                  onClick={() => setDeleting({ kind: "state", state })}
+                />
               </span>
             </li>
           ))}

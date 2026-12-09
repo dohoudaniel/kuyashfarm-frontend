@@ -47,6 +47,7 @@ import { AdminTable } from "@/components/admin/AdminTable";
 import { DataScreen } from "@/components/admin/DataScreen";
 import { Avatar } from "@/components/account/Avatar";
 import { Button } from "@/components/ui/Button";
+import { IconButton } from "@/components/ui/IconButton";
 import { Field, Input, Select } from "@/components/ui/Field";
 import { Price } from "@/components/ui/Price";
 import { StatusPill } from "@/components/ui/StatusPill";
@@ -382,14 +383,7 @@ function Detail({
               <p className="truncate text-small text-body">{user.email}</p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-pill text-body hover:bg-canvas hover:text-ink"
-          >
-            <X aria-hidden className="h-5 w-5" />
-          </button>
+          <IconButton icon={X} label="Close" size="md" onClick={onClose} className="rounded-pill" />
         </div>
 
         <div className="mb-5 flex flex-wrap gap-2">

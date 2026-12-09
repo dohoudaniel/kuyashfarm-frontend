@@ -14,6 +14,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Loader2, X } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
+import { IconButton } from "@/components/ui/IconButton";
 
 import { ApiError } from "@/lib/api/client";
 import {
@@ -86,10 +87,7 @@ export function LedgerPanel({ row, onClose }: { row: InventoryRow; onClose: () =
             </h2>
             <p className="text-small text-body">Newest first. On hand now: {row.quantity_on_hand}.</p>
           </div>
-          <button type="button" onClick={onClose} aria-label="Close stock history"
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-input text-body hover:bg-canvas hover:text-ink">
-            <X aria-hidden className="h-5 w-5" />
-          </button>
+          <IconButton icon={X} label="Close stock history" size="md" onClick={onClose} />
         </div>
 
         <div className="space-y-4 overflow-y-auto p-5">

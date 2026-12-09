@@ -25,6 +25,7 @@ import {
 } from "@/lib/api/admin";
 import { DataScreen } from "@/components/admin/DataScreen";
 import { Button } from "@/components/ui/Button";
+import { IconButton } from "@/components/ui/IconButton";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Field, Select } from "@/components/ui/Field";
 import { StatusPill } from "@/components/ui/StatusPill";
@@ -32,9 +33,6 @@ import { publishedStatus } from "@/components/ui/status";
 import { builtInPosition } from "@/lib/showcase";
 import { SHOWCASE_PAGES, pageInfo } from "./catalogue";
 import { ShowcaseEditor } from "./ShowcaseEditor";
-
-const ICON_BUTTON =
-  "inline-flex min-h-11 min-w-11 items-center justify-center rounded-input text-body hover:bg-canvas hover:text-ink disabled:opacity-50";
 
 function describe(caught: unknown, fallback: string): string {
   return caught instanceof ApiError ? caught.message : fallback;
@@ -129,29 +127,19 @@ export default function ShowcaseClient() {
                         </span>
                         <span className="flex shrink-0 items-center gap-1">
                           {page && (
-                            <a
+                            <IconButton
+                              icon={ExternalLink}
+                              label={`Open the ${record.title} page`}
+                              newTab
                               href={page.href}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              aria-label={`Open the ${record.title} page`}
-                              className={ICON_BUTTON}
-                            >
-                              <ExternalLink aria-hidden className="h-4 w-4" />
-                            </a>
+                            />
                           )}
-                          <button
-                            type="button"
-                            aria-label={`Edit ${record.title}`}
+                          <IconButton
+                            icon={Pencil}
+                            label={`Edit ${record.title}`}
                             aria-expanded={editing === record.slug}
-                            onClick={() =>
-                              setEditing((current) =>
-                                current === record.slug ? null : record.slug,
-                              )
-                            }
-                            className={ICON_BUTTON}
-                          >
-                            <Pencil aria-hidden className="h-4 w-4" />
-                          </button>
+                            onClick={() => setEditing((current) => current === record.slug ? null : record.slug,)}
+                          />
                           <Button
                             variant="quiet"
                             size="sm"
@@ -171,15 +159,13 @@ export default function ShowcaseClient() {
                           >
                             {record.is_published ? "Unpublish" : "Publish"}
                           </Button>
-                          <button
-                            type="button"
+                          <IconButton
+                            icon={Trash2}
+                            label={`Delete ${record.title}`}
+                            tone="danger"
                             disabled={busy}
-                            aria-label={`Delete ${record.title}`}
                             onClick={() => setDeleting(record)}
-                            className={`${ICON_BUTTON} hover:text-tone-danger`}
-                          >
-                            <Trash2 aria-hidden className="h-4 w-4" />
-                          </button>
+                          />
                         </span>
                       </div>
 

@@ -35,6 +35,7 @@ const COMPONENTS = [
   "EmptyState",
   "Toast",
   "Input with a ref",
+  "IconButton",
 ];
 
 describe("the style page", () => {
@@ -59,6 +60,15 @@ describe("the style page", () => {
   it("shows the danger outline button among the variants (BF-4)", () => {
     render(<DesignSystemPage />);
     expect(screen.getAllByRole("button", { name: "Small danger-outline" }).length).toBeGreaterThan(0);
+  });
+
+  it("shows icon buttons, each with a name (BF-4)", () => {
+    render(<DesignSystemPage />);
+    for (const name of ["Edit specimen", "Delete specimen", "Close specimen", "Move specimen up"]) {
+      expect(screen.getByRole("button", { name })).toBeInTheDocument();
+    }
+    expect(screen.getByRole("button", { name: "Move specimen up" })).toBeDisabled();
+    expect(screen.getByRole("link", { name: "Open the specimen page" })).toHaveAttribute("target", "_blank");
   });
 
   it("shows every status kind, academy bookings included (AB-5)", () => {

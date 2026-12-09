@@ -27,14 +27,12 @@ import {
 } from "@/lib/api/admin";
 import { DataScreen } from "@/components/admin/DataScreen";
 import { Button } from "@/components/ui/Button";
+import { IconButton } from "@/components/ui/IconButton";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { FormField } from "@/components/ui/FormField";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { FormTextarea } from "@/components/ui/FormTextarea";
 import { PHOTO_ACCEPT, photoProblem } from "@/lib/photo-upload";
-
-const ICON_BUTTON =
-  "inline-flex min-h-11 min-w-11 items-center justify-center rounded-input text-body hover:bg-canvas hover:text-ink disabled:opacity-50";
 
 function describe(caught: unknown, fallback: string): string {
   return caught instanceof ApiError ? caught.message : fallback;
@@ -133,17 +131,12 @@ export default function CategoriesClient() {
                   </span>
                 </span>
                 <span className="flex shrink-0 items-center gap-1">
-                  <button
-                    type="button"
-                    aria-label={`Edit ${category.name}`}
+                  <IconButton
+                    icon={Pencil}
+                    label={`Edit ${category.name}`}
                     aria-expanded={editing === category.slug}
-                    onClick={() =>
-                      setEditing((current) => (current === category.slug ? null : category.slug))
-                    }
-                    className={ICON_BUTTON}
-                  >
-                    <Pencil aria-hidden className="h-4 w-4" />
-                  </button>
+                    onClick={() => setEditing((current) => (current === category.slug ? null : category.slug))}
+                  />
                   <Button
                     variant="quiet"
                     size="sm"
@@ -160,15 +153,13 @@ export default function CategoriesClient() {
                   >
                     {category.is_active ? "Hide" : "Show"}
                   </Button>
-                  <button
-                    type="button"
+                  <IconButton
+                    icon={Trash2}
+                    label={`Delete ${category.name}`}
+                    tone="danger"
                     disabled={busy}
-                    aria-label={`Delete ${category.name}`}
                     onClick={() => setDeleting(category)}
-                    className={`${ICON_BUTTON} hover:text-tone-danger`}
-                  >
-                    <Trash2 aria-hidden className="h-4 w-4" />
-                  </button>
+                  />
                 </span>
               </div>
 

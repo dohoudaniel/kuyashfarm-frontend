@@ -31,6 +31,7 @@ import { useAuth } from "@/lib/context/AuthContext";
 import { createTier, deleteTier, listTiers, type BulkTier } from "@/lib/api/admin";
 import { formatPrice } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
+import { IconButton } from "@/components/ui/IconButton";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Field, Input, Select } from "@/components/ui/Field";
 
@@ -155,15 +156,13 @@ export function BulkTiers({ slug, unit }: { slug: string; unit: string }) {
                 </span>
               </span>
               {canEdit && (
-                <button
-                  type="button"
+                <IconButton
+                  icon={Trash2}
+                  label={`Remove the ${tier.min_quantity}+ tier`}
+                  tone="danger"
                   disabled={busy}
                   onClick={() => setRemoving(tier)}
-                  aria-label={`Remove the ${tier.min_quantity}+ tier`}
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-input text-body hover:bg-canvas hover:text-tone-danger disabled:opacity-50"
-                >
-                  <Trash2 aria-hidden className="h-4 w-4" />
-                </button>
+                />
               )}
             </li>
           ))}

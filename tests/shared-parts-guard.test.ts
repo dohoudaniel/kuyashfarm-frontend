@@ -22,9 +22,12 @@ function files(dirs: string[]): string[] {
   return found;
 }
 
-/** Source without comments. */
+/** Source without comments; each becomes spaces, so line numbers hold. */
 function code(source: string): string {
-  return source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:\\])\/\/.*$/gm, "$1");
+  const blank = (text: string) => text.replace(/[^\n]/g, " ");
+  return source
+    .replace(/\/\*[\s\S]*?\*\//g, blank)
+    .replace(/(^|[^:\\])(\/\/.*)$/gm, (_, before: string, comment: string) => before + blank(comment));
 }
 
 const BACK_OFFICE = files(["app/admin", "components/admin"]).map((path) => ({
@@ -41,5 +44,15 @@ describe("the back office uses the shared parts (BF-4)", () => {
   it("draws a danger outline with Button variant=\"danger-outline\", not by hand", () => {
     // A danger border on white: the two hand-made ones were on users and applications.
     expect(offenders(/border-tone-danger[^"`]*bg-white|bg-white[^"`]*border-tone-danger/)).toEqual([]);
+  });
+
+  it("draws an icon-only button with IconButton, not by hand", () => {
+    // A <button>, <Button>, <a> or <Link> whose only child is an icon.
+    const iconOnly =
+      /<(button|Button|Link|a)\b(?:[^<>]|=>|\{[^{}]*\})*?>\s*(?:\{[^{}]*\}\s*)?<[A-Z]\w*\b[^<>]*?\/>\s*<\/\1>/g;
+    const found = BACK_OFFICE.flatMap(({ path, source }) =>
+      Array.from(source.matchAll(iconOnly), (match) => `${path}:${source.slice(0, match.index).split("\n").length}`),
+    );
+    expect(found).toEqual([]);
   });
 });

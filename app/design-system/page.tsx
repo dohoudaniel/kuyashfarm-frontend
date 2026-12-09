@@ -14,6 +14,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { ArrowUp, ExternalLink, Pencil, Trash2, X } from "lucide-react";
 
 import {
   Breadcrumb,
@@ -21,6 +22,7 @@ import {
   Card,
   EmptyState,
   Field,
+  IconButton,
   Input,
   Price,
   ProductCard,
@@ -381,6 +383,16 @@ export default function DesignSystemPage() {
 
           <Specimen name="Input with a ref" note="Input takes a ref (React 19 passes it as a prop): here a button focuses the field through it.">
             <InputRefDemo />
+          </Specimen>
+
+          <Specimen name="IconButton" note="An icon-only button: a required accessible name, a 44 px target, a danger tone for destructive acts, a larger icon at md, disabled, and as a link opening a new tab.">
+            <div className="flex flex-wrap items-center gap-2 rounded-card border border-border bg-white p-6">
+              <IconButton icon={Pencil} label="Edit specimen" />
+              <IconButton icon={Trash2} label="Delete specimen" tone="danger" />
+              <IconButton icon={X} label="Close specimen" size="md" />
+              <IconButton icon={ArrowUp} label="Move specimen up" disabled />
+              <IconButton icon={ExternalLink} label="Open the specimen page" href="/design-system" newTab />
+            </div>
           </Specimen>
 
           <Specimen name="Select">

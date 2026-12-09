@@ -1,6 +1,8 @@
 export { BrandLeaf } from "./BrandLeaf";
 export { Button, buttonClasses } from "./Button";
 export type { ButtonProps, ButtonSize, ButtonVariant } from "./Button";
+export { IconButton, iconButtonClasses } from "./IconButton";
+export type { IconButtonProps } from "./IconButton";
 export { cx } from "./cx";
 export { Card } from "./Card";
 export type { CardProps } from "./Card";
