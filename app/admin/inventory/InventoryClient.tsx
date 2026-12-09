@@ -245,11 +245,10 @@ function StockForm({
   const [answer, setAnswer] = useState(restocking ? "" : String(row.quantity_on_hand));
   const [problem, setProblem] = useState("");
   const [sending, setSending] = useState(false);
-  // Input takes no ref, so the field is found through its form.
-  const form = useRef<HTMLFormElement>(null);
+  const field = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    form.current?.querySelector("input")?.focus();
+    field.current?.focus();
   }, []);
 
   async function submit(event: FormEvent) {
@@ -280,7 +279,6 @@ function StockForm({
 
   return (
     <form
-      ref={form}
       aria-label={`${restocking ? "Restock" : "Adjust stock"}: ${row.product_name}`}
       onSubmit={submit}
       onKeyDown={onKeyDown}
@@ -293,6 +291,7 @@ function StockForm({
         className="min-w-48 flex-1"
       >
         <Input
+          ref={field}
           inputMode="numeric"
           value={answer}
           onChange={(event) => setAnswer(event.target.value)}

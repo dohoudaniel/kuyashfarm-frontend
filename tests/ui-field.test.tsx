@@ -1,3 +1,4 @@
+import { createRef } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -96,6 +97,26 @@ describe("Field", () => {
     const notes = screen.getByLabelText("Notes");
     expect(notes.tagName).toBe("TEXTAREA");
     expect(document.getElementById(notes.getAttribute("aria-describedby")!)).toHaveTextContent("Optional");
+  });
+});
+
+describe("Input takes a ref (BF-4)", () => {
+  it("hands the native input to a ref, as React 19 passes it as a prop", () => {
+    const ref = createRef<HTMLInputElement>();
+    render(
+      <Field label="Quantity">
+        <Input ref={ref} name="quantity" />
+      </Field>,
+    );
+    expect(ref.current).toBe(screen.getByRole("textbox", { name: "Quantity" }));
+    ref.current?.focus();
+    expect(screen.getByRole("textbox", { name: "Quantity" })).toHaveFocus();
+  });
+
+  it("takes a callback ref too", () => {
+    let found: HTMLInputElement | null = null;
+    render(<Input aria-label="Search" ref={(node: HTMLInputElement | null) => { found = node; }} />);
+    expect(found).toBe(screen.getByRole("textbox", { name: "Search" }));
   });
 });
 

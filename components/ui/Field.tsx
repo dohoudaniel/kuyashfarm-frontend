@@ -25,6 +25,7 @@ import {
   useState,
   type InputHTMLAttributes,
   type ReactNode,
+  type Ref,
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from "react";
@@ -151,10 +152,12 @@ function iconClasses(onDark: boolean) {
 
 export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "size"> {
   icon?: LucideIcon;
+  /** The native input. React 19 passes `ref` to a function component as a prop. */
+  ref?: Ref<HTMLInputElement>;
 }
 
 /** A text input. Password inputs get a show/hide control automatically. */
-export function Input({ icon: Icon, type = "text", className, ...props }: InputProps) {
+export function Input({ icon: Icon, type = "text", className, ref, ...props }: InputProps) {
   const { invalid, onDark, ...wiring } = useControl(props);
   const [revealed, setRevealed] = useState(false);
   const isPassword = type === "password";
@@ -165,6 +168,7 @@ export function Input({ icon: Icon, type = "text", className, ...props }: InputP
       <input
         {...props}
         {...wiring}
+        ref={ref}
         type={isPassword && revealed ? "text" : type}
         className={cx(
           controlClasses({ invalid, onDark, disabled: wiring.disabled }),

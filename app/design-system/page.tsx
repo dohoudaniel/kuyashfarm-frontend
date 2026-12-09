@@ -37,7 +37,7 @@ import {
 import { contrast, cssTokens } from "@/lib/contrast";
 import { placeFor } from "@/lib/site-photos/registry";
 
-import { DialogDemo, EmptyStateActionDemo, ToastDemo } from "./Demos";
+import { DialogDemo, EmptyStateActionDemo, InputRefDemo, ToastDemo } from "./Demos";
 
 export const metadata: Metadata = {
   title: "Design system",
@@ -377,6 +377,10 @@ export default function DesignSystemPage() {
                 </Field>
               )}
             </OnSurfaces>
+          </Specimen>
+
+          <Specimen name="Input with a ref" note="Input takes a ref (React 19 passes it as a prop): here a button focuses the field through it.">
+            <InputRefDemo />
           </Specimen>
 
           <Specimen name="Select">

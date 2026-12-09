@@ -5,10 +5,19 @@
  * toasts and an empty state with an action. Nothing here talks to the API.
  */
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { SearchX } from "lucide-react";
 
-import { Button, ConfirmDialog, EmptyState, Toast, showToast, type ToastTone } from "@/components/ui";
+import {
+  Button,
+  ConfirmDialog,
+  EmptyState,
+  Field,
+  Input,
+  Toast,
+  showToast,
+  type ToastTone,
+} from "@/components/ui";
 
 const TONES: ToastTone[] = ["success", "info", "warning", "error"];
 
@@ -110,5 +119,21 @@ export function EmptyStateActionDemo({ surface }: { surface: "white" | "cream" }
       title={cleared ? "Filters cleared." : "No products match these filters."}
       action={{ label: "Clear filters", onClick: () => setCleared(true) }}
     />
+  );
+}
+
+/** An Input handed a ref, the way the stocktake form focuses its field (BF-4). */
+export function InputRefDemo() {
+  const field = useRef<HTMLInputElement>(null);
+
+  return (
+    <div className="flex flex-wrap items-end gap-3 rounded-card border border-border bg-white p-6">
+      <Field label="Counted how many?" className="min-w-48 flex-1">
+        <Input ref={field} name="specimen-count" inputMode="numeric" defaultValue="" />
+      </Field>
+      <Button variant="secondary" size="sm" onClick={() => field.current?.focus()}>
+        Focus the field
+      </Button>
+    </div>
   );
 }

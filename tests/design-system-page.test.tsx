@@ -3,6 +3,7 @@ import { join, relative } from "node:path";
 
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 
 import DesignSystemPage, { metadata } from "@/app/design-system/page";
 import { contrast, cssTokens } from "@/lib/contrast";
@@ -33,6 +34,7 @@ const COMPONENTS = [
   "ConfirmDialog",
   "EmptyState",
   "Toast",
+  "Input with a ref",
 ];
 
 describe("the style page", () => {
@@ -46,6 +48,12 @@ describe("the style page", () => {
   it.each(COMPONENTS)("shows %s", (name) => {
     render(<DesignSystemPage />);
     expect(screen.getByRole("heading", { name })).toBeInTheDocument();
+  });
+
+  it("shows an Input focused through its ref (BF-4)", async () => {
+    render(<DesignSystemPage />);
+    await userEvent.click(screen.getByRole("button", { name: "Focus the field" }));
+    expect(screen.getByRole("textbox", { name: "Counted how many?" })).toHaveFocus();
   });
 
   it("shows every status kind, academy bookings included (AB-5)", () => {
