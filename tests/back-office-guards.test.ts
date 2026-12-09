@@ -91,8 +91,6 @@ describe("no browser pop-ups (BO-7)", () => {
  * shrinks: a file that is clean must come off it, and nothing new goes on.
  */
 const NOT_YET_MOVED = [
-  // PT-7: the chat widget.
-  "components/chat/ChatWidget.tsx",
   // PT-8: the rest.
   "app/academy/classes/[slug]/error.tsx",
   "app/academy/classes/[slug]/loading.tsx",
