@@ -134,11 +134,11 @@ export default function ContactPage() {
                   Contact Us
                 </p>
 
-                <h1 className="mb-5 font-serif font-bold leading-tight text-dark" style={{ fontSize: "clamp(2rem, 5vw, 3.75rem)" }}>
+                <h1 className="mb-5 font-serif font-bold leading-tight text-ink" style={{ fontSize: "clamp(2rem, 5vw, 3.75rem)" }}>
                   We&apos;d Love to<br />Hear From You
                 </h1>
 
-                <p className="mb-10 font-sans text-[15px] leading-relaxed text-gray-500 max-w-sm">
+                <p className="mb-10 font-sans text-[15px] leading-relaxed text-body max-w-sm">
                   Whether you have a question, want to partner with us, or just want to learn more about Kuyash Integrated Farm, we&apos;re here to help.
                 </p>
 
@@ -154,11 +154,11 @@ export default function ContactPage() {
                         <Icon className="h-5 w-5 text-brand" />
                       </div>
                       <div>
-                        <p className="mb-1 font-sans text-[15px] font-semibold text-dark">{label}</p>
+                        <p className="mb-1 font-sans text-[15px] font-semibold text-ink">{label}</p>
                         {href ? (
                           <a href={href} className="inline-flex min-h-11 items-center font-sans text-small text-body transition-colors hover:text-action">{value}</a>
                         ) : (
-                          <p className="font-sans text-sm leading-relaxed text-gray-500">{value}</p>
+                          <p className="font-sans text-sm leading-relaxed text-body">{value}</p>
                         )}
                       </div>
                     </div>
@@ -170,7 +170,7 @@ export default function ContactPage() {
                     footer. */}
                 {socials.length > 0 && (
                 <div className="mt-10 pt-8 border-t border-border">
-                  <p className="mb-4 font-sans text-[15px] font-semibold text-dark">Follow Us</p>
+                  <p className="mb-4 font-sans text-[15px] font-semibold text-ink">Follow Us</p>
                   <div className="flex items-center gap-3">
                     {socials.map(({ label, d, href }) => (
                       <a
@@ -209,8 +209,8 @@ export default function ContactPage() {
                         className="flex flex-col items-center py-12 text-center"
                       >
                         <CheckCircle2 className="mb-5 h-14 w-14 text-brand" />
-                        <h3 className="mb-2 font-serif text-2xl font-bold text-dark">Message Sent!</h3>
-                        <p className="mb-8 max-w-xs font-sans text-sm leading-relaxed text-gray-500">
+                        <h3 className="mb-2 font-serif text-2xl font-bold text-ink">Message Sent!</h3>
+                        <p className="mb-8 max-w-xs font-sans text-sm leading-relaxed text-body">
                           Thank you for reaching out. We&apos;ll get back to you as soon as possible.
                         </p>
                         <button
@@ -235,15 +235,15 @@ export default function ContactPage() {
                         <p className="mb-1 font-sans text-xs font-bold uppercase tracking-[0.2em] text-brand">
                           Send Us a Message
                         </p>
-                        <h2 className="mb-1.5 font-serif text-3xl font-bold text-dark">
+                        <h2 className="mb-1.5 font-serif text-3xl font-bold text-ink">
                           Get In Touch
                         </h2>
-                        <p className="mb-8 font-sans text-sm leading-relaxed text-gray-500">
+                        <p className="mb-8 font-sans text-sm leading-relaxed text-body">
                           Fill out the form below and we&apos;ll get back to you as soon as possible.
                         </p>
 
                         {error && (
-                          <p role="alert" className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 font-sans text-sm text-red-800">
+                          <p role="alert" className="mb-5 rounded-xl border border-tone-danger/20 bg-tone-danger-bg px-4 py-3 font-sans text-sm text-tone-danger">
                             {error}
                           </p>
                         )}
@@ -259,56 +259,56 @@ export default function ContactPage() {
                           </div>
                           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                             <div>
-                              <label htmlFor="contact-name" className="mb-1.5 block font-sans text-sm font-medium text-dark">
-                                Full Name <span className="text-red-500">*</span>
+                              <label htmlFor="contact-name" className="mb-1.5 block font-sans text-sm font-medium text-ink">
+                                Full Name <span className="text-error">*</span>
                               </label>
                               <input
                                 id="contact-name" type="text" name="name" value={form.name}
                                 onChange={handleChange} required placeholder="Your name"
-                                className="w-full rounded-lg border border-control bg-gray-50 px-4 py-3 font-sans text-sm text-gray-900 placeholder:text-gray-500 outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/10"
+                                className="w-full rounded-lg border border-control bg-canvas px-4 py-3 font-sans text-sm text-ink placeholder:text-body outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/10"
                               />
                             </div>
                             <div>
-                              <label htmlFor="contact-email" className="mb-1.5 block font-sans text-sm font-medium text-dark">
-                                Email Address <span className="text-red-500">*</span>
+                              <label htmlFor="contact-email" className="mb-1.5 block font-sans text-sm font-medium text-ink">
+                                Email Address <span className="text-error">*</span>
                               </label>
                               <input
                                 id="contact-email" type="email" name="email" value={form.email}
                                 onChange={handleChange} required placeholder="you@example.com"
-                                className="w-full rounded-lg border border-control bg-gray-50 px-4 py-3 font-sans text-sm text-gray-900 placeholder:text-gray-500 outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/10"
+                                className="w-full rounded-lg border border-control bg-canvas px-4 py-3 font-sans text-sm text-ink placeholder:text-body outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/10"
                               />
                             </div>
                           </div>
 
                           <div>
-                            <label htmlFor="contact-subject" className="mb-1.5 block font-sans text-sm font-medium text-dark">
-                              Subject <span className="text-red-500">*</span>
+                            <label htmlFor="contact-subject" className="mb-1.5 block font-sans text-sm font-medium text-ink">
+                              Subject <span className="text-error">*</span>
                             </label>
                             <div className="relative">
                               <select
                                 id="contact-subject" name="subject" value={form.subject}
                                 onChange={handleChange} required
-                                className="w-full appearance-none rounded-lg border border-control bg-gray-50 px-4 py-3 font-sans text-sm outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/10"
+                                className="w-full appearance-none rounded-lg border border-control bg-canvas px-4 py-3 font-sans text-sm outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/10"
                                 style={{ color: form.subject ? "#111827" : "#4a5565" }}
                               >
                                 <option value="" disabled>Select a topic</option>
                                 {TOPICS.map(t => <option key={t} value={t} style={{ color: "#111827" }}>{t}</option>)}
                               </select>
-                              <svg className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                              <svg className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-body" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" />
                               </svg>
                             </div>
                           </div>
 
                           <div>
-                            <label htmlFor="contact-message" className="mb-1.5 block font-sans text-sm font-medium text-dark">
-                              Message <span className="text-red-500">*</span>
+                            <label htmlFor="contact-message" className="mb-1.5 block font-sans text-sm font-medium text-ink">
+                              Message <span className="text-error">*</span>
                             </label>
                             <textarea
                               id="contact-message" name="message" value={form.message}
                               onChange={handleChange} required rows={6}
                               placeholder="How can we help you?"
-                              className="w-full rounded-lg border border-control bg-gray-50 px-4 py-3 font-sans text-sm text-gray-900 placeholder:text-gray-500 outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/10 resize-none"
+                              className="w-full rounded-lg border border-control bg-canvas px-4 py-3 font-sans text-sm text-ink placeholder:text-body outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/10 resize-none"
                             />
                           </div>
 
