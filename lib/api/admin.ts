@@ -327,6 +327,33 @@ export function getStaffApplication(id: string): Promise<StaffApplication> {
   return apiClient.get<StaffApplication>(`/staff/applications/${id}/`);
 }
 
+/**
+ * Save one of an applicant's documents (spec 18 AR-1). Staff only; every
+ * opening is audited server-side. Fetched with the session, then saved under
+ * the applicant's filename.
+ */
+export async function downloadApplicationDocument(
+  applicationId: string,
+  documentId: string,
+  filename: string,
+): Promise<void> {
+  const blob = await apiClient.getBlob(
+    `/staff/applications/${applicationId}/documents/${documentId}/`,
+  );
+  const url = URL.createObjectURL(blob);
+  try {
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename || "document";
+    document.body.append(link);
+    link.click();
+    link.remove();
+  } finally {
+    // After the click has handed the file over; revoking at once can cancel it.
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+}
+
 /** Take ownership, so two reviewers do not work the same application. */
 export function claimApplication(id: string): Promise<StaffApplication> {
   return apiClient.post<StaffApplication>(`/staff/applications/${id}/claim/`);

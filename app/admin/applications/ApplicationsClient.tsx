@@ -17,12 +17,13 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
-import { Check, RefreshCw, UserCheck, X } from "lucide-react";
+import { Check, ChevronDown, Download, RefreshCw, UserCheck, X } from "lucide-react";
 
 import { ApiError } from "@/lib/api/client";
 import {
   approveApplication,
   claimApplication,
+  downloadApplicationDocument,
   listStaffApplications,
   rejectApplication,
   type StaffApplication,
@@ -35,6 +36,8 @@ import { Field, Select, Textarea } from "@/components/ui/Field";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { statusLabel } from "@/components/ui/status";
 import { InlineForm } from "@/components/admin/InlineForm";
+import { useAuth } from "@/lib/context/AuthContext";
+import { zoneLabel } from "@/lib/zones";
 
 const STATUSES = ["PENDING", "UNDER_REVIEW", "APPROVED", "REJECTED", "WITHDRAWN"];
 
@@ -46,6 +49,118 @@ const STATUSES = ["PENDING", "UNDER_REVIEW", "APPROVED", "REJECTED", "WITHDRAWN"
  */
 const APPROVE =
   "inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-pill bg-tone-success px-4 text-small font-semibold text-white transition-opacity hover:opacity-90";
+
+const DOCUMENT_TYPES: Record<string, string> = {
+  CAC_CERTIFICATE: "CAC certificate",
+  TAX_CLEARANCE: "Tax clearance",
+  UTILITY_BILL: "Utility bill",
+  OTHER: "Other document",
+};
+
+const shortDate = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+
+/** A value the applicant may have left out. */
+const given = (value: string | number | null | undefined) =>
+  value === null || value === undefined || value === "" ? "Not given" : String(value);
+
+/** Covered states by zone, in the order the API lists them. */
+function byZone(states: StaffApplication["states"]): [string, string[]][] {
+  const zones = new Map<string, string[]>();
+  for (const state of states) {
+    zones.set(state.zone, [...(zones.get(state.zone) ?? []), state.name]);
+  }
+  return [...zones.entries()];
+}
+
+/** One line of the detail: a term and its value. */
+function Item({ term, children }: { term: string; children: React.ReactNode }) {
+  return (
+    <div className="grid gap-1 sm:grid-cols-[12rem_1fr]">
+      <dt className="text-small font-medium text-body">{term}</dt>
+      <dd className="text-small text-ink">{children}</dd>
+    </div>
+  );
+}
+
+/**
+ * Everything the applicant entered (spec 18 AR-2). Reviewers approved on the
+ * business name alone before this. The CAC number and tax ID are write-only
+ * and never reach the browser: only whether each was given.
+ */
+function ApplicationDetails({ row }: { row: StaffApplication }) {
+  const [downloadError, setDownloadError] = useState("");
+
+  async function download(document: StaffApplication["documents"][number]) {
+    setDownloadError("");
+    try {
+      await downloadApplicationDocument(row.id, document.id, document.original_filename);
+    } catch (caught) {
+      setDownloadError(caught instanceof ApiError ? caught.message : "Could not download that document.");
+    }
+  }
+
+  return (
+    <section aria-label={`${row.business_name} in full`} className="space-y-3">
+      <dl className="space-y-3">
+        <Item term="Business address">{given(row.business_address)}</Item>
+        <Item term="Years trading">
+          {row.years_in_business === null ? "Not given" : `${row.years_in_business} years`}
+        </Item>
+        <Item term="States covered">
+          <ul className="space-y-1">
+            {byZone(row.states).map(([zone, names]) => (
+              <li key={zone}>{`${zoneLabel(zone)}: ${names.join(", ")}`}</li>
+            ))}
+          </ul>
+          <p className="mt-1 text-body">
+            {`${row.states.length} state${row.states.length === 1 ? "" : "s"}: ${row.computed_tier ? row.computed_tier.name : "no tier"}`}
+          </p>
+        </Item>
+        <Item term="Product areas">
+          {row.specialty_areas.length ? row.specialty_areas.join(", ") : "Not given"}
+        </Item>
+        <Item term="Monthly volume">{given(row.monthly_volume_capacity)}</Item>
+        <Item term="Retail outlets">{given(row.retail_network_size)}</Item>
+        <Item term="Storage">{given(row.warehouse_info)}</Item>
+        <Item term="Contact">
+          {row.contact_person} · {row.contact_email} · {row.contact_phone}
+        </Item>
+        <Item term="Trade references">{given(row.trade_references)}</Item>
+        <Item term="CAC number">{row.has_cac_number ? "Provided" : "Not provided"}</Item>
+        <Item term="Tax ID">{row.has_tax_id ? "Provided" : "Not provided"}</Item>
+        <Item term="Documents">
+          {row.documents.length === 0 ? (
+            "None uploaded"
+          ) : (
+            <ul className="space-y-1">
+              {row.documents.map((document) => {
+                const label = `${DOCUMENT_TYPES[document.document_type] ?? "Document"} (${document.original_filename || "file"})`;
+                return (
+                  <li key={document.id}>
+                    <button
+                      type="button"
+                      onClick={() => void download(document)}
+                      className="inline-flex min-h-11 items-center gap-2 font-medium text-action hover:underline"
+                    >
+                      <Download aria-hidden className="h-4 w-4" />
+                      {`Download ${label}`}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Item>
+      </dl>
+      {downloadError && (
+        <p role="alert" className="text-small text-tone-danger">
+          {downloadError}
+        </p>
+      )}
+    </section>
+  );
+}
 
 /** Which decision is being written, and for which application. */
 type Deciding = { id: string; kind: "approve" | "reject" } | null;
@@ -59,6 +174,10 @@ export default function ApplicationsClient() {
   const [deciding, setDeciding] = useState<Deciding>(null);
   const [answer, setAnswer] = useState("");
   const [answerError, setAnswerError] = useState("");
+  /** The application whose full detail is open. */
+  const [expanded, setExpanded] = useState<string | null>(null);
+  const { user } = useAuth();
+  const me = user?.email ?? "";
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -211,17 +330,47 @@ export default function ApplicationsClient() {
             key: "actions",
             header: "Actions",
             className: "md:align-top",
+            // Actions follow the status (AR-3), so nothing is offered that the
+            // API would refuse: claim only while pending; decide while pending
+            // or once you have claimed it; after a decision, say who and when.
             cell: (row) => {
               const open = deciding?.id === row.id ? deciding.kind : null;
+              const mine = row.status === "UNDER_REVIEW" && !!me && row.reviewed_by_email === me;
+              const canDecide = row.status === "PENDING" || mine;
+              const details = (
+                <Button
+                  variant="quiet"
+                  size="sm"
+                  aria-expanded={expanded === row.id}
+                  aria-label={`Details for ${row.business_name}`}
+                  onClick={() => setExpanded(expanded === row.id ? null : row.id)}
+                >
+                  Details
+                  <ChevronDown
+                    aria-hidden
+                    className={`h-4 w-4 transition-transform ${expanded === row.id ? "rotate-180" : ""}`}
+                  />
+                </Button>
+              );
+              if (!canDecide) {
+                return (
+                  <div className="flex flex-wrap items-center justify-end gap-2 md:justify-start">
+                    <span className="text-caption text-body">{decisionText(row)}</span>
+                    {details}
+                  </div>
+                );
+              }
               return (
                 <div className="flex flex-wrap justify-end gap-2 md:justify-start">
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => void run(() => claimApplication(row.id), "Application claimed.")}
-                  >
-                    <UserCheck aria-hidden className="h-4 w-4" /> Claim
-                  </Button>
+                  {row.status === "PENDING" && (
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => void run(() => claimApplication(row.id), "Application claimed.")}
+                    >
+                      <UserCheck aria-hidden className="h-4 w-4" /> Claim
+                    </Button>
+                  )}
                   <button
                     type="button"
                     aria-expanded={open === "approve"}
@@ -239,6 +388,7 @@ export default function ApplicationsClient() {
                   >
                     <X aria-hidden className="h-4 w-4" /> Reject
                   </Button>
+                  {details}
                 </div>
               );
             },
@@ -246,9 +396,12 @@ export default function ApplicationsClient() {
         ]}
         detail={(row) => {
           const open = deciding?.id === row.id ? deciding.kind : null;
-          if (!open) return null;
+          const showDetails = expanded === row.id;
+          if (!open && !showDetails) return null;
           return (
-            <div className="rounded-input bg-canvas px-4 py-3">
+            <div className="space-y-4 rounded-input bg-canvas px-4 py-3">
+              {showDetails && <ApplicationDetails row={row} />}
+              {open && (
               <InlineForm
                 label={`${open === "approve" ? "Approve" : "Reject"} ${row.business_name}`}
                 submitLabel={open === "approve" ? "Approve application" : "Reject application"}
@@ -272,10 +425,27 @@ export default function ApplicationsClient() {
                   </Field>
                 )}
               </InlineForm>
+              )}
             </div>
           );
         }}
       />
     </DataScreen>
   );
+}
+
+/** Who has it, or what was decided, by whom and when. */
+function decisionText(row: StaffApplication): string {
+  const by = row.reviewed_by_email || "a reviewer";
+  const on = row.reviewed_at ? ` on ${shortDate(row.reviewed_at)}` : "";
+  switch (row.status) {
+    case "UNDER_REVIEW":
+      return `Being reviewed by ${by}`;
+    case "APPROVED":
+      return `Approved by ${by}${on}`;
+    case "REJECTED":
+      return `Rejected by ${by}${on}`;
+    default:
+      return statusLabel(row.status);
+  }
 }
