@@ -130,9 +130,15 @@ export function AdminTable<T>({
   if (rows.length === 0) return <EmptyState title={emptyMessage} />;
 
   return (
+    // A named region in the tab order, so a keyboard can scroll it even when
+    // nothing inside is focusable (axe scrollable-region-focusable, BO-8).
     <div
+      role="region"
+      aria-label={label}
+      tabIndex={0}
       className={cx(
         "md:max-h-[calc(100vh-14rem)] md:overflow-auto md:rounded-card md:bg-white md:shadow-card",
+        "rounded-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action",
         className,
       )}
     >
