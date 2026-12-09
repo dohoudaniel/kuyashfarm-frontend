@@ -210,6 +210,76 @@ describe("the back office's table (AdminTable)", () => {
   });
 });
 
+describe("a detail row under a row (AdminTable detail, BF-2)", () => {
+  function renderWithDetail(open: number | null) {
+    return render(
+      <AdminTable
+        label="Stock levels"
+        rows={ROWS}
+        rowKey={(row) => row.id}
+        columns={[
+          { key: "name", header: "Product", cell: (row) => row.name },
+          { key: "quantity", header: "Quantity", cell: (row) => row.quantity, align: "end" },
+        ]}
+        detail={(row) => (row.id === open ? <form aria-label={`Restock ${row.name}`}>Restock form</form> : null)}
+      />,
+    );
+  }
+
+  it("renders nothing extra while the screen keeps it closed", () => {
+    renderWithDetail(null);
+    const table = screen.getByRole("table", { name: "Stock levels" });
+    expect(within(table).getAllByRole("row")).toHaveLength(3);
+    expect(screen.queryByText("Restock form")).not.toBeInTheDocument();
+  });
+
+  it("opens a full-width row under its row on a computer", () => {
+    const { container } = renderWithDetail(2);
+    const table = screen.getByRole("table", { name: "Stock levels" });
+    const rows = within(table).getAllByRole("row");
+    expect(rows).toHaveLength(4);
+
+    // Header, Eggs, Catfish, then Catfish's detail: directly under it.
+    expect(rows[2]).toHaveTextContent("Catfish");
+    const detail = rows[3]!;
+    const cells = within(detail).getAllByRole("cell");
+    expect(cells).toHaveLength(1);
+    expect(cells[0]).toHaveAttribute("colspan", "2");
+    expect(within(cells[0]!).getByRole("form", { name: "Restock Catfish" })).toBeInTheDocument();
+    // Not a value under a column's name: no data-label to show on a phone.
+    expect(cells[0]).not.toHaveAttribute("data-label");
+    expectTokensOnly(container);
+  });
+
+  it("is one DOM for both layouts: inside the row's card on a phone", () => {
+    renderWithDetail(2);
+    // Rendered once, never a second copy for the other layout.
+    expect(screen.getAllByText("Restock form")).toHaveLength(1);
+
+    const detail = screen.getByRole("form", { name: "Restock Catfish" }).closest('[role="row"]')!;
+    const group = detail.closest('[role="rowgroup"]')!;
+    // Below md the row's group is the card, so the detail sits inside it.
+    expect(group.className).toMatch(/max-md:block/);
+    expect(group.className).toMatch(/max-md:rounded-card/);
+    expect(group.className).toMatch(/max-md:shadow-card/);
+    expect(detail.className).toMatch(/max-md:block/);
+  });
+
+  it("is announced as part of its row's group", () => {
+    renderWithDetail(2);
+    const detail = screen.getByRole("form", { name: "Restock Catfish" }).closest('[role="row"]')!;
+    const group = detail.closest('[role="rowgroup"]') as HTMLElement;
+
+    // The group holds the row and its detail, and nothing else.
+    const rows = within(group).getAllByRole("row");
+    expect(rows).toHaveLength(2);
+    expect(within(rows[0]!).getByRole("cell", { name: "Catfish" })).toBeInTheDocument();
+    expect(within(group).queryByRole("cell", { name: "Eggs" })).not.toBeInTheDocument();
+    // Named by its row, so a screen reader entering the detail hears whose it is.
+    expect(group).toHaveAccessibleName("Catfish");
+  });
+});
+
 describe("the filter bar", () => {
   it("has a labelled search, the screen's own selects and a clear button when a filter is on", async () => {
     const onSearch = vi.fn();
