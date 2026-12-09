@@ -15924,6 +15924,12 @@ components:
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
           nullable: true
           readOnly: true
+        cash_collected:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+          nullable: true
         delivered_at:
           type: string
           format: date-time
@@ -15941,6 +15947,7 @@ components:
       required:
       - address
       - amount_to_collect
+      - cash_collected
       - delivered_at
       - failure_reason
       - id

@@ -4415,6 +4415,8 @@ export interface components {
             readonly address: string;
             /** Format: decimal */
             readonly amount_to_collect: string | null;
+            /** Format: decimal */
+            readonly cash_collected: string | null;
             /** Format: date-time */
             readonly delivered_at: string | null;
             readonly failure_reason: string;
