@@ -17,7 +17,8 @@ import { RefreshCw, Search } from "lucide-react";
 import { ApiError } from "@/lib/api/client";
 import { listStaffOrders, setOrderStatus, type StaffOrder } from "@/lib/api/admin";
 import type { OrderStatus, PaymentStatus } from "@/lib/api/types";
-import { DataScreen, ScrollableTable } from "@/components/admin/DataScreen";
+import { AdminTable } from "@/components/admin/AdminTable";
+import { DataScreen } from "@/components/admin/DataScreen";
 import { Button } from "@/components/ui/Button";
 import { Input, Select } from "@/components/ui/Field";
 import { Price } from "@/components/ui/Price";
@@ -159,22 +160,16 @@ export default function OrdersClient() {
         </>
       }
     >
-      <ScrollableTable label="Orders">
-        <thead className="border-b border-border text-left text-caption font-semibold text-label">
-          <tr>
-            <th className="px-4 py-2.5">Order</th>
-            <th className="px-4 py-2.5">Items</th>
-            <th className="px-4 py-2.5">Total</th>
-            <th className="px-4 py-2.5">Payment</th>
-            <th className="px-4 py-2.5">Status</th>
-            <th className="px-4 py-2.5">Move to</th>
-            {canRefund && <th className="px-4 py-2.5 text-right">Refund</th>}
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-border">
-          {orders.map((order) => (
-            <tr key={order.id} className="hover:bg-canvas">
-              <td className="px-4 py-2.5">
+      <AdminTable
+        label="Orders"
+        rows={orders}
+        rowKey={(order) => order.id}
+        columns={[
+          {
+            key: "order",
+            header: "Order",
+            cell: (order) => (
+              <>
                 <Link
                   href={`/orders/${order.order_number}`}
                   className="font-code font-medium text-action hover:underline"
@@ -184,86 +179,105 @@ export default function OrdersClient() {
                 <div className="text-caption text-body">
                   {new Date(order.placed_at).toLocaleDateString("en-NG")}
                 </div>
-              </td>
-              {/* The list endpoint does not return the customer's email, and
-                  it should not: this table is a queue, not a mailing list.
-                  Open the order to see who placed it. */}
-              <td className="px-4 py-2.5 text-body">
-                {order.item_count} item{order.item_count === 1 ? "" : "s"}
-              </td>
-              {/* Money is a decimal string from the API and is never turned
-                  into a Number — Price takes the string as it came. */}
-              <td className="px-4 py-2.5">
-                <Price amount={order.grand_total} size="sm" />
-              </td>
-              <td className="px-4 py-2.5">
-                <StatusPill kind="payment" status={order.payment_status as PaymentStatus} />
-              </td>
-              <td className="px-4 py-2.5">
-                <StatusPill kind="order" status={order.status as OrderStatus} />
-              </td>
-              <td className="px-4 py-2.5">
-                <div className="flex flex-wrap items-center gap-2">
-                  <div className="min-w-36">
-                    <Select
-                      value=""
-                      onChange={(event) => event.target.value && void advance(order, event.target.value)}
-                      aria-label={`Change status of ${order.order_number}`}
-                      className="text-small"
-                    >
-                      <option value="">Change…</option>
-                      {STATUSES.filter((value) => value !== order.status).map((value) => (
-                        <option key={value} value={value}>
-                          {statusLabel(value)}
-                        </option>
-                      ))}
-                    </Select>
-                  </div>
-                  {/* A packed order goes to a courier through this, or onto a
-                      van through Delivery. The API refuses SHIPPED until a
-                      shipment with a tracking number exists. */}
-                  {order.status === "PACKED" && (
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={() => setShipping(order)}
-                      aria-label={`Ship ${order.order_number} by courier`}
-                    >
-                      Ship…
-                    </Button>
-                  )}
+              </>
+            ),
+          },
+          {
+            // The list endpoint does not return the customer's email, and it
+            // should not: this table is a queue, not a mailing list. Open the
+            // order to see who placed it.
+            key: "items",
+            header: "Items",
+            className: "text-body",
+            cell: (order) => `${order.item_count} item${order.item_count === 1 ? "" : "s"}`,
+          },
+          {
+            // Money is a decimal string from the API and is never turned into
+            // a Number — Price takes the string as it came.
+            key: "total",
+            header: "Total",
+            cell: (order) => <Price amount={order.grand_total} size="sm" />,
+          },
+          {
+            key: "payment",
+            header: "Payment",
+            cell: (order) => <StatusPill kind="payment" status={order.payment_status as PaymentStatus} />,
+          },
+          {
+            key: "status",
+            header: "Status",
+            cell: (order) => <StatusPill kind="order" status={order.status as OrderStatus} />,
+          },
+          {
+            key: "move",
+            header: "Move to",
+            cell: (order) => (
+              <div className="flex flex-wrap items-center justify-end gap-2 md:justify-start">
+                <div className="min-w-36">
+                  <Select
+                    value=""
+                    onChange={(event) => event.target.value && void advance(order, event.target.value)}
+                    aria-label={`Change status of ${order.order_number}`}
+                    className="text-small"
+                  >
+                    <option value="">Change…</option>
+                    {STATUSES.filter((value) => value !== order.status).map((value) => (
+                      <option key={value} value={value}>
+                        {statusLabel(value)}
+                      </option>
+                    ))}
+                  </Select>
                 </div>
-              </td>
-              {canRefund && (
-                <td className="px-4 py-2.5 text-right">
-                  {/* Only for an order that has actually taken money. Offering
-                      it on an unpaid one invites a refusal that reads as a
-                      bug rather than as the obvious truth it is.
-
-                      Exact membership, not a pattern. This was written as
-                      `/paid|part/i.test(...)` and offered a refund on every
-                      order in the queue, because **"UNPAID" contains "paid"**.
-                      A substring test against a status enum is a trap
-                      wherever one value is a negation of another, and it fails
-                      in the expensive direction: the button appeared on
-                      seventeen orders that had never taken a naira. */}
-                  {REFUNDABLE.has(order.payment_status) ? (
-                    <button
-                      type="button"
-                      onClick={() => setRefunding(order)}
-                      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-pill px-4 text-small font-semibold text-tone-danger hover:bg-tone-danger-bg"
-                    >
-                      Refund…
-                    </button>
-                  ) : (
-                    <span className="text-body">—</span>
-                  )}
-                </td>
-              )}
-            </tr>
-          ))}
-        </tbody>
-      </ScrollableTable>
+                {/* A packed order goes to a courier through this, or onto a
+                    van through Delivery. The API refuses SHIPPED until a
+                    shipment with a tracking number exists. */}
+                {order.status === "PACKED" && (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => setShipping(order)}
+                    aria-label={`Ship ${order.order_number} by courier`}
+                  >
+                    Ship…
+                  </Button>
+                )}
+              </div>
+            ),
+          },
+          ...(canRefund
+            ? [
+                {
+                  key: "refund",
+                  header: "Refund",
+                  align: "end" as const,
+                  // Only for an order that has actually taken money. Offering
+                  // it on an unpaid one invites a refusal that reads as a bug
+                  // rather than as the obvious truth it is.
+                  //
+                  // Exact membership, not a pattern. This was written as
+                  // `/paid|part/i.test(...)` and offered a refund on every
+                  // order in the queue, because **"UNPAID" contains "paid"**.
+                  // A substring test against a status enum is a trap wherever
+                  // one value is a negation of another, and it fails in the
+                  // expensive direction: the button appeared on seventeen
+                  // orders that had never taken a naira.
+                  cell: (order: StaffOrder) =>
+                    REFUNDABLE.has(order.payment_status) ? (
+                      <button
+                        type="button"
+                        onClick={() => setRefunding(order)}
+                        className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-pill px-4 text-small font-semibold text-tone-danger hover:bg-tone-danger-bg"
+                      >
+                        Refund…
+                      </button>
+                    ) : (
+                      <span className="text-body">—</span>
+                    ),
+                },
+              ]
+            : []),
+        ]}
+      />
 
       {shipping && (
         <ShipmentDialog

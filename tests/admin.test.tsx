@@ -3,6 +3,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { ApiError } from "@/lib/api/client";
+import { expectOnAdminTable } from "./admin-table";
 
 /**
  * The back office.
@@ -285,6 +286,39 @@ describe("orders", () => {
 
     expect(await screen.findByText("Packed", { selector: "span" })).toHaveClass("bg-tone-info-bg");
     expect(screen.getByText("Partially refunded", { selector: "span" })).toHaveClass("bg-tone-neutral-bg");
+  });
+
+  it("is on AdminTable: each order a card on a phone, with its select and refund (BF-3)", async () => {
+    admin.listStaffOrders.mockResolvedValue({
+      results: [
+        {
+          id: "o1",
+          order_number: "KF-1",
+          status: "PACKED",
+          payment_status: "PAID",
+          currency: "NGN",
+          grand_total: "7500.00",
+          item_count: 1,
+          placed_at: new Date("2026-08-05T10:00:00Z").toISOString(),
+        },
+      ],
+      count: 1,
+    });
+    render(<OrdersClient />);
+
+    const table = await expectOnAdminTable("Orders", [
+      "Order",
+      "Items",
+      "Total",
+      "Payment",
+      "Status",
+      "Move to",
+      "Refund",
+    ]);
+    expect(within(table).getByRole("link", { name: "KF-1" })).toHaveAttribute("href", "/orders/KF-1");
+    expect(within(table).getByRole("combobox", { name: "Change status of KF-1" })).toBeInTheDocument();
+    expect(within(table).getByRole("button", { name: "Ship KF-1 by courier" })).toBeInTheDocument();
+    expect(within(table).getByRole("button", { name: "Refund…" })).toBeInTheDocument();
   });
 });
 
