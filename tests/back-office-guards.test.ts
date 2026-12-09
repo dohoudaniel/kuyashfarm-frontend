@@ -91,16 +91,6 @@ describe("no browser pop-ups (BO-7)", () => {
  * shrinks: a file that is clean must come off it, and nothing new goes on.
  */
 const NOT_YET_MOVED = [
-  // PT-4: sign-in, sign-up and the password pages.
-  "app/accept-invitation/AcceptInvitationClient.tsx",
-  "app/forgot-password/ForgotPasswordClient.tsx",
-  "app/login/LoginClient.tsx",
-  "app/register/RegisterClient.tsx",
-  "app/reset-password/ResetPasswordClient.tsx",
-  "app/verify-email/VerifyEmailClient.tsx",
-  "components/auth/AuthShell.tsx",
-  "components/auth/GoogleSignInButton.tsx",
-  "components/ui/AcceptTermsField.tsx",
   // PT-5: the blog.
   "app/blog/BlogClient.tsx",
   "app/blog/BlogNewsletter.tsx",

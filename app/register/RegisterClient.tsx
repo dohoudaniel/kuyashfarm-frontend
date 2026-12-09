@@ -190,12 +190,12 @@ export default function RegisterClient() {
             <Mail className="h-8 w-8" />
           </div>
           <h1 className="font-serif text-3xl font-bold text-ink">Check your email</h1>
-          <p className="mt-3 text-sm leading-relaxed text-gray-600">
+          <p className="mt-3 text-sm leading-relaxed text-body">
             We&apos;ve sent a message to{" "}
             <span className="font-semibold text-ink">{formData.email}</span>. Open the link
             inside to confirm your address, then sign in.
           </p>
-          <p className="mt-4 rounded-xl bg-mist/50 p-3 text-xs leading-relaxed text-gray-600">
+          <p className="mt-4 rounded-xl bg-mist/50 p-3 text-xs leading-relaxed text-body">
             Nothing arrived? Check your spam folder. If you already had an account with us, the
             email explains how to get back in.
           </p>
@@ -219,10 +219,10 @@ export default function RegisterClient() {
       {error && (
         <div
           role="alert"
-          className="mb-6 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4"
+          className="mb-6 flex items-start gap-3 rounded-xl border border-tone-danger/20 bg-tone-danger-bg p-4"
         >
-          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
-          <p className="text-sm text-red-800">{error}</p>
+          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-tone-danger" />
+          <p className="text-sm text-tone-danger">{error}</p>
         </div>
       )}
 
@@ -269,7 +269,7 @@ export default function RegisterClient() {
           onBlur={() => handleBlur("phone")}
           error={fieldErrors.phone}
           placeholder="e.g. 08039876543"
-          action={<span className="text-xs text-gray-500">Optional</span>}
+          action={<span className="text-xs text-body">Optional</span>}
         />
 
         <AuthField
@@ -304,7 +304,7 @@ export default function RegisterClient() {
 
         <ul className="grid gap-1.5 rounded-xl bg-mist/50 p-4 sm:grid-cols-2">
           {PASSWORD_RULES.map((rule) => (
-            <li key={rule} className="flex items-center gap-2 text-xs text-gray-600">
+            <li key={rule} className="flex items-center gap-2 text-xs text-body">
               <Check className="h-3 w-3 shrink-0 text-primary" />
               {rule}
             </li>
@@ -335,7 +335,7 @@ export default function RegisterClient() {
         </button>
       </form>
 
-      <p className="mt-8 text-center text-sm text-gray-600">
+      <p className="mt-8 text-center text-sm text-body">
         Already have an account?{" "}
         <Link
           href={signInHref}

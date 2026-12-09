@@ -63,22 +63,22 @@ export default function VerifyEmailClient() {
 
   return (
     <>
-      <main className="flex min-h-screen items-center justify-center bg-gray-50 px-4 pt-24 pb-16">
+      <main className="flex min-h-screen items-center justify-center bg-canvas px-4 pt-24 pb-16">
         <div className="w-full max-w-md rounded-2xl bg-white p-8 text-center shadow-sm">
           {state === "working" && (
             <>
-              <Loader2 className="mx-auto mb-4 h-10 w-10 animate-spin text-gray-500" />
-              <p className="text-gray-600">Verifying your email address…</p>
+              <Loader2 className="mx-auto mb-4 h-10 w-10 animate-spin text-body" />
+              <p className="text-body">Verifying your email address…</p>
             </>
           )}
 
           {state === "done" && (
             <>
-              <CheckCircle2 className="mx-auto mb-4 h-12 w-12 text-green-600" />
-              <h1 className="mb-2 text-2xl font-bold text-gray-900">
+              <CheckCircle2 className="mx-auto mb-4 h-12 w-12 text-tone-success" />
+              <h1 className="mb-2 text-2xl font-bold text-ink">
                 {signedIn ? "You're all set" : "Email verified"}
               </h1>
-              <p className="mb-6 text-gray-600">
+              <p className="mb-6 text-body">
                 {signedIn
                   ? "Your address is confirmed and you are signed in. We have sent a confirmation to your inbox."
                   : "Your address is already confirmed. Sign in to pick up where you left off."}
@@ -94,16 +94,16 @@ export default function VerifyEmailClient() {
 
           {(state === "failed" || state === "missing") && (
             <>
-              <XCircle className="mx-auto mb-4 h-12 w-12 text-red-500" />
-              <h1 className="mb-2 text-2xl font-bold text-gray-900">
+              <XCircle className="mx-auto mb-4 h-12 w-12 text-tone-danger" />
+              <h1 className="mb-2 text-2xl font-bold text-ink">
                 {state === "missing" ? "Incomplete link" : "Link didn't work"}
               </h1>
-              <p className="mb-6 text-gray-600">
+              <p className="mb-6 text-body">
                 {state === "missing"
                   ? "That link is missing part of its address. Copy it again from your email."
                   : message}
               </p>
-              <p className="mb-6 text-sm text-gray-500">
+              <p className="mb-6 text-sm text-body">
                 Verification links expire after three days, and each one works once.
               </p>
               <Link href="/profile" className="inline-block rounded-full bg-primary px-6 py-3 font-semibold text-white hover:bg-secondary">

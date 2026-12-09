@@ -98,15 +98,15 @@ export default function AcceptInvitationClient() {
 
   return (
     <>
-      <main className="flex min-h-screen items-center justify-center bg-gray-50 px-4 pt-24 pb-16">
+      <main className="flex min-h-screen items-center justify-center bg-canvas px-4 pt-24 pb-16">
         <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-sm">
           {done ? (
             <div className="text-center">
-              <CheckCircle2 className="mx-auto mb-4 h-12 w-12 text-green-600" />
-              <h1 className="mb-2 font-serif text-2xl font-bold text-gray-900">
+              <CheckCircle2 className="mx-auto mb-4 h-12 w-12 text-tone-success" />
+              <h1 className="mb-2 font-serif text-2xl font-bold text-ink">
                 Your account is ready
               </h1>
-              <p className="mb-6 text-gray-600">
+              <p className="mb-6 text-body">
                 Sign in to reach the back office. We recommend turning on two-factor
                 authentication from your account settings straight away.
               </p>
@@ -119,9 +119,9 @@ export default function AcceptInvitationClient() {
             </div>
           ) : !token ? (
             <div className="text-center">
-              <ShieldX className="mx-auto mb-4 h-12 w-12 text-gray-500" />
-              <h1 className="mb-2 font-serif text-2xl font-bold text-gray-900">Incomplete link</h1>
-              <p className="text-gray-600">
+              <ShieldX className="mx-auto mb-4 h-12 w-12 text-body" />
+              <h1 className="mb-2 font-serif text-2xl font-bold text-ink">Incomplete link</h1>
+              <p className="text-body">
                 That invitation link is missing part of its address. Copy the whole link from your
                 email, or ask for a new invitation.
               </p>
@@ -130,10 +130,10 @@ export default function AcceptInvitationClient() {
             <>
               <div className="mb-6 text-center">
                 <ShieldCheck className="mx-auto mb-3 h-10 w-10 text-primary" />
-                <h1 className="font-serif text-2xl font-bold text-gray-900">
+                <h1 className="font-serif text-2xl font-bold text-ink">
                   Set up your back-office account
                 </h1>
-                <p className="mt-1 text-sm text-gray-600">
+                <p className="mt-1 text-sm text-body">
                   Your email address is already confirmed — the link reached your inbox.
                 </p>
               </div>
@@ -141,7 +141,7 @@ export default function AcceptInvitationClient() {
               {error && (
                 <div
                   role="alert"
-                  className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+                  className="mb-4 rounded-lg border border-tone-danger/20 bg-tone-danger-bg px-4 py-3 text-sm text-tone-danger"
                 >
                   {error}
                   {needsSignIn && (
@@ -157,7 +157,7 @@ export default function AcceptInvitationClient() {
 
               <form onSubmit={onSubmit} className="space-y-4">
                 <div>
-                  <label htmlFor="full_name" className="mb-1 block text-sm font-medium text-gray-700">
+                  <label htmlFor="full_name" className="mb-1 block text-sm font-medium text-ink">
                     Your name
                   </label>
                   <input
@@ -179,19 +179,19 @@ export default function AcceptInvitationClient() {
                     aria-invalid={!!fieldErrors.full_name}
                     className={`w-full rounded-lg border px-4 py-3 focus:ring-1 ${
                       fieldErrors.full_name
-                        ? "border-red-500 focus:border-red-500 focus:ring-red-500"
+                        ? "border-error-border focus:border-error-border focus:ring-error-border"
                         : "border-control focus:border-primary focus:ring-primary"
                     }`}
                   />
                   {fieldErrors.full_name && (
-                    <p role="alert" className="mt-1 text-sm text-red-600">
+                    <p role="alert" className="mt-1 text-sm text-error">
                       {fieldErrors.full_name}
                     </p>
                   )}
                 </div>
 
                 <div>
-                  <label htmlFor="password" className="mb-1 block text-sm font-medium text-gray-700">
+                  <label htmlFor="password" className="mb-1 block text-sm font-medium text-ink">
                     Choose a password
                   </label>
                   <div className="relative">
@@ -216,7 +216,7 @@ export default function AcceptInvitationClient() {
                       aria-invalid={!!fieldErrors.password}
                       className={`w-full rounded-lg border py-3 pl-4 pr-11 focus:ring-1 ${
                         fieldErrors.password
-                          ? "border-red-500 focus:border-red-500 focus:ring-red-500"
+                          ? "border-error-border focus:border-error-border focus:ring-error-border"
                           : "border-control focus:border-primary focus:ring-primary"
                       }`}
                     />
@@ -226,17 +226,17 @@ export default function AcceptInvitationClient() {
                     />
                   </div>
                   {fieldErrors.password && (
-                    <p role="alert" className="mt-1 text-sm text-red-600">
+                    <p role="alert" className="mt-1 text-sm text-error">
                       {fieldErrors.password}
                     </p>
                   )}
-                  <p className="mt-1 text-xs text-gray-500">
+                  <p className="mt-1 text-xs text-body">
                     At least 8 characters, not all numbers, and not a password everyone uses.
                   </p>
                 </div>
 
                 <div>
-                  <label htmlFor="confirm" className="mb-1 block text-sm font-medium text-gray-700">
+                  <label htmlFor="confirm" className="mb-1 block text-sm font-medium text-ink">
                     Confirm password
                   </label>
                   <div className="relative">
@@ -260,7 +260,7 @@ export default function AcceptInvitationClient() {
                       aria-invalid={!!fieldErrors.confirm}
                       className={`w-full rounded-lg border py-3 pl-4 pr-11 focus:ring-1 ${
                         fieldErrors.confirm
-                          ? "border-red-500 focus:border-red-500 focus:ring-red-500"
+                          ? "border-error-border focus:border-error-border focus:ring-error-border"
                           : "border-control focus:border-primary focus:ring-primary"
                       }`}
                     />
@@ -270,7 +270,7 @@ export default function AcceptInvitationClient() {
                     />
                   </div>
                   {fieldErrors.confirm && (
-                    <p role="alert" className="mt-1 text-sm text-red-600">
+                    <p role="alert" className="mt-1 text-sm text-error">
                       {fieldErrors.confirm}
                     </p>
                   )}

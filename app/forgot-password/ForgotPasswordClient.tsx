@@ -57,13 +57,13 @@ export default function ForgotPasswordClient() {
 
   return (
     <>
-      <main className="flex min-h-screen items-center justify-center bg-gray-50 px-4 pt-24 pb-16">
+      <main className="flex min-h-screen items-center justify-center bg-canvas px-4 pt-24 pb-16">
         <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-sm">
           {sent ? (
             <div className="text-center">
               <MailCheck className="mx-auto mb-4 h-12 w-12 text-primary" />
-              <h1 className="mb-2 font-serif text-2xl font-bold text-gray-900">Check your email</h1>
-              <p className="mb-6 text-gray-600">
+              <h1 className="mb-2 font-serif text-2xl font-bold text-ink">Check your email</h1>
+              <p className="mb-6 text-body">
                 If <span className="font-medium">{email}</span> has an account with us, a reset
                 link is on its way. It expires in three days and can be used once.
               </p>
@@ -73,22 +73,22 @@ export default function ForgotPasswordClient() {
             </div>
           ) : (
             <>
-              <h1 className="mb-2 font-serif text-2xl font-bold text-gray-900">
+              <h1 className="mb-2 font-serif text-2xl font-bold text-ink">
                 Reset your password
               </h1>
-              <p className="mb-6 text-sm text-gray-600">
+              <p className="mb-6 text-sm text-body">
                 Enter the email on your account and we&apos;ll send you a link.
               </p>
 
               {error && (
-                <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                <div className="mb-4 rounded-lg border border-tone-danger/20 bg-tone-danger-bg px-4 py-3 text-sm text-tone-danger">
                   {error}
                 </div>
               )}
 
               <form onSubmit={onSubmit} className="space-y-4">
                 <div>
-                  <label htmlFor="email" className="mb-1 block text-sm font-medium text-gray-700">
+                  <label htmlFor="email" className="mb-1 block text-sm font-medium text-ink">
                     Email address
                   </label>
                   <input
@@ -107,12 +107,12 @@ export default function ForgotPasswordClient() {
                     aria-describedby={emailError ? "email-error" : undefined}
                     className={`w-full rounded-lg border px-4 py-3 focus:ring-1 ${
                       emailError
-                        ? "border-red-500 focus:border-red-500 focus:ring-red-500"
+                        ? "border-error-border focus:border-error-border focus:ring-error-border"
                         : "border-control focus:border-primary focus:ring-primary"
                     }`}
                   />
                   {emailError && (
-                    <p id="email-error" role="alert" className="mt-1 text-sm text-red-600">
+                    <p id="email-error" role="alert" className="mt-1 text-sm text-error">
                       {emailError}
                     </p>
                   )}
@@ -127,7 +127,7 @@ export default function ForgotPasswordClient() {
                 </button>
               </form>
 
-              <p className="mt-6 text-center text-sm text-gray-600">
+              <p className="mt-6 text-center text-sm text-body">
                 Remembered it?{" "}
                 <Link href="/login" className="font-semibold text-primary hover:underline">
                   Sign in
