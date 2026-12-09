@@ -19,7 +19,8 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ExternalLink, Pencil, Plus, RefreshCw, Star, Trash2 } from "lucide-react";
 
-import { DataScreen, ScrollableTable } from "@/components/admin/DataScreen";
+import { AdminTable } from "@/components/admin/AdminTable";
+import { DataScreen } from "@/components/admin/DataScreen";
 import { ApiError } from "@/lib/api/client";
 import {
   deletePost,
@@ -154,93 +155,97 @@ export default function BlogAdminClient() {
         </>
       }
     >
-      <ScrollableTable label="Posts">
-        <thead className="border-b border-border text-left text-caption font-semibold text-label">
-          <tr>
-            <th className="px-4 py-3">Title</th>
-            <th className="px-4 py-3">Category</th>
-            <th className="px-4 py-3">Author</th>
-            <th className="px-4 py-3">State</th>
-            <th className="px-4 py-3">Date</th>
-            <th className="px-4 py-3 text-right">Actions</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-border">
-          {posts.map((post) => {
-            const shown = state(post);
-            const live = shown.label === "Live";
-
-            return (
-              <tr key={post.id} className="hover:bg-canvas">
-                <td className="px-4 py-3">
-                  <span className="flex items-center gap-1.5 font-medium text-ink">
-                    {post.is_featured && (
-                      <Star
-                        className="h-4 w-4 shrink-0 fill-current text-accent-strong"
-                        aria-label="Featured"
-                      />
-                    )}
-                    {post.title}
-                  </span>
-                  <span className="line-clamp-1 text-caption text-body">{post.excerpt}</span>
-                </td>
-                <td className="px-4 py-3 text-body">{categoryLabel(post.category)}</td>
-                <td className="px-4 py-3 text-body">
-                  {post.author_name}
-                  {post.author_role && (
-                    <span className="block text-caption text-body">{post.author_role}</span>
+      <AdminTable
+        label="Posts"
+        rows={posts}
+        rowKey={(post) => post.id}
+        columns={[
+          {
+            key: "title",
+            header: "Title",
+            cell: (post) => (
+              <div className="min-w-0 text-left">
+                <span className="flex items-center gap-1.5 font-medium text-ink">
+                  {post.is_featured && (
+                    <Star className="h-4 w-4 shrink-0 fill-current text-accent-strong" aria-label="Featured" />
                   )}
-                </td>
-                <td className="px-4 py-3">
-                  <span className={`${PILL_CLASSES} ${TONE_CLASSES[shown.tone]}`}>
-                    {shown.label}
-                  </span>
-                </td>
-                <td className="px-4 py-3 text-body">
-                  {post.published_at
-                    ? new Date(post.published_at).toLocaleDateString("en-NG")
-                    : "—"}
-                </td>
-                <td className="px-4 py-3">
-                  <div className="flex items-center justify-end gap-1">
-                    {/* Only offered for a post the public can actually reach —
-                        a link to a draft is a 404, which reads as a bug. */}
-                    {live && (
-                      <Link
-                        href={`/blog/${post.slug}`}
-                        target="_blank"
-                        aria-label={`View ${post.title} on the site`}
-                        className={ICON_BUTTON}
-                      >
-                        <ExternalLink aria-hidden className="h-4 w-4" />
-                      </Link>
-                    )}
-                    <Button variant="quiet" size="sm" className="px-3" onClick={() => void togglePublished(post)}>
-                      {live ? "Unpublish" : "Publish"}
-                    </Button>
-                    <button
-                      type="button"
-                      onClick={() => setEditing(post)}
-                      aria-label={`Edit ${post.title}`}
+                  {post.title}
+                </span>
+                <span className="line-clamp-1 text-caption text-body">{post.excerpt}</span>
+              </div>
+            ),
+          },
+          { key: "category", header: "Category", className: "text-body", cell: (post) => categoryLabel(post.category) },
+          {
+            key: "author",
+            header: "Author",
+            className: "text-body",
+            cell: (post) => (
+              <div>
+                {post.author_name}
+                {post.author_role && <span className="block text-caption text-body">{post.author_role}</span>}
+              </div>
+            ),
+          },
+          {
+            key: "state",
+            header: "State",
+            cell: (post) => {
+              const shown = state(post);
+              return <span className={`${PILL_CLASSES} ${TONE_CLASSES[shown.tone]}`}>{shown.label}</span>;
+            },
+          },
+          {
+            key: "date",
+            header: "Date",
+            className: "text-body",
+            cell: (post) => (post.published_at ? new Date(post.published_at).toLocaleDateString("en-NG") : "—"),
+          },
+          {
+            key: "actions",
+            header: "Actions",
+            align: "end",
+            cell: (post) => {
+              const live = state(post).label === "Live";
+              return (
+                <div className="flex items-center justify-end gap-1">
+                  {/* Only offered for a post the public can actually reach —
+                      a link to a draft is a 404, which reads as a bug. */}
+                  {live && (
+                    <Link
+                      href={`/blog/${post.slug}`}
+                      target="_blank"
+                      aria-label={`View ${post.title} on the site`}
                       className={ICON_BUTTON}
                     >
-                      <Pencil aria-hidden className="h-4 w-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDeleting(post)}
-                      aria-label={`Delete ${post.title}`}
-                      className={`${ICON_BUTTON} hover:text-tone-danger`}
-                    >
-                      <Trash2 aria-hidden className="h-4 w-4" />
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </ScrollableTable>
+                      <ExternalLink aria-hidden className="h-4 w-4" />
+                    </Link>
+                  )}
+                  <Button variant="quiet" size="sm" className="px-3" onClick={() => void togglePublished(post)}>
+                    {live ? "Unpublish" : "Publish"}
+                  </Button>
+                  <button
+                    type="button"
+                    onClick={() => setEditing(post)}
+                    aria-label={`Edit ${post.title}`}
+                    className={ICON_BUTTON}
+                  >
+                    <Pencil aria-hidden className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeleting(post)}
+                    aria-label={`Delete ${post.title}`}
+                    className={`${ICON_BUTTON} hover:text-tone-danger`}
+                  >
+                    <Trash2 aria-hidden className="h-4 w-4" />
+                  </button>
+                </div>
+              );
+            },
+          },
+        ]}
+      />
 
       <ConfirmDialog
         open={deleting !== null}

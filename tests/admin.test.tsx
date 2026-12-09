@@ -578,6 +578,19 @@ describe("the blog's three states come from one date", () => {
     expect(screen.getByText("Live")).toBeInTheDocument();
   });
 
+  it("is on AdminTable, each post a card on a phone with its actions (BF-3)", async () => {
+    admin.listStaffPosts.mockResolvedValue({
+      count: 1,
+      results: [{ ...base, published_at: new Date(Date.now() - 864e5).toISOString() }],
+    });
+    render(<BlogAdminClient />);
+
+    const table = await expectOnAdminTable("Posts", ["Title", "Category", "Author", "State", "Date", "Actions"]);
+    for (const name of ["View A post on the site", "Unpublish", "Edit A post", "Delete A post"]) {
+      expect(within(table).getByRole(name.startsWith("View") ? "link" : "button", { name })).toBeInTheDocument();
+    }
+  });
+
   it("only links to the public page for a post the public can reach", async () => {
     admin.listStaffPosts.mockResolvedValue({
       count: 2,
