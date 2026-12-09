@@ -13,6 +13,7 @@ import {
   ConfirmDialog,
   EmptyState,
   Field,
+  FileInput,
   Input,
   Toast,
   showToast,
@@ -134,6 +135,21 @@ export function InputRefDemo() {
       <Button variant="secondary" size="sm" onClick={() => field.current?.focus()}>
         Focus the field
       </Button>
+    </div>
+  );
+}
+
+/** FileInput: a labelled button, the chosen name beside it, and while uploading (BF-4). */
+export function FileInputDemo() {
+  return (
+    <div className="space-y-4 rounded-card border border-border bg-white p-6">
+      <div>
+        <label htmlFor="specimen-file" className="mb-2 block text-small font-medium text-ink">
+          Cover photograph
+        </label>
+        <FileInput id="specimen-file" buttonLabel="Choose a photograph" accept="image/jpeg,image/png" onChange={() => {}} />
+      </div>
+      <FileInput buttonLabel="Uploading…" variant="primary" loading showName={false} onChange={() => {}} />
     </div>
   );
 }

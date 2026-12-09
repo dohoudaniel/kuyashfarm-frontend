@@ -36,6 +36,7 @@ const COMPONENTS = [
   "Toast",
   "Input with a ref",
   "IconButton",
+  "FileInput",
 ];
 
 describe("the style page", () => {
@@ -69,6 +70,15 @@ describe("the style page", () => {
     }
     expect(screen.getByRole("button", { name: "Move specimen up" })).toBeDisabled();
     expect(screen.getByRole("link", { name: "Open the specimen page" })).toHaveAttribute("target", "_blank");
+  });
+
+  it("shows a file input naming the file chosen (BF-4)", async () => {
+    render(<DesignSystemPage />);
+    const input = screen.getByLabelText("Choose a photograph", { selector: "#specimen-file" });
+    expect(screen.getAllByText("No file chosen").length).toBeGreaterThan(0);
+    await userEvent.upload(input, new File([new Uint8Array(4)], "hens.png", { type: "image/png" }));
+    expect(screen.getByText("hens.png")).toBeInTheDocument();
+    expect(screen.getByLabelText("Uploading…")).toBeDisabled();
   });
 
   it("shows every status kind, academy bookings included (AB-5)", () => {

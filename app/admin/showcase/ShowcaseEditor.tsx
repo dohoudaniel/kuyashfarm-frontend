@@ -22,14 +22,13 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Field, Input, Select } from "@/components/ui/Field";
 import { FormField } from "@/components/ui/FormField";
 import { FormTextarea } from "@/components/ui/FormTextarea";
+import { FileInput } from "@/components/ui/FileInput";
 import { PHOTO_ACCEPT, photoProblem } from "@/lib/photo-upload";
 import { SHOWCASE_PAGES, blocksFor, previewRecord, type BlockName } from "./catalogue";
 import { ShowcasePreview } from "./ShowcasePreview";
 
 type Row = Record<string, string | undefined>;
 
-const FILE_INPUT =
-  "block min-h-11 text-small text-body file:mr-3 file:min-h-11 file:rounded-input file:border file:border-control file:bg-white file:px-4 file:text-small file:font-medium file:text-ink";
 const LABEL = "mb-2 block text-small font-medium text-ink";
 const CHECKBOX_LABEL = "flex min-h-11 items-center gap-2 text-small text-ink";
 
@@ -284,12 +283,11 @@ export function ShowcaseEditor({
                   <Image src={record.hero_image} alt="" fill sizes="80px" className="object-cover" />
                 </span>
               )}
-              <input
+              <FileInput
                 id={`${prefix}-hero`}
-                type="file"
+                buttonLabel="Choose a photograph"
                 accept={PHOTO_ACCEPT}
                 onChange={(e) => setHero(e.target.files?.[0])}
-                className={FILE_INPUT}
               />
               {record.hero_image && (
                 <label className={CHECKBOX_LABEL}>
@@ -588,11 +586,13 @@ function ItemPhotographs({
         <label htmlFor={`${prefix}-upload`} className={LABEL}>
           Add a photograph
         </label>
-        <input
+        <FileInput
           id={`${prefix}-upload`}
-          type="file"
+          buttonLabel="Choose a photograph"
           accept={PHOTO_ACCEPT}
           disabled={busy}
+          // It uploads at once, and the photograph joins the list above.
+          showName={false}
           onChange={(e) => {
             const file = e.target.files?.[0];
             e.target.value = "";
@@ -601,7 +601,6 @@ function ItemPhotographs({
             if (problem) return onInvalid(problem);
             void onUpload(file);
           }}
-          className={FILE_INPUT}
         />
       </div>
 

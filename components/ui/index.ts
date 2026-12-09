@@ -12,6 +12,8 @@ export { Section } from "./Section";
 export { SectionLabel } from "./SectionLabel";
 export { Field, Input, Select, Textarea } from "./Field";
 export type { FieldProps, InputProps, SelectProps, TextareaProps } from "./Field";
+export { FileInput } from "./FileInput";
+export type { FileInputProps } from "./FileInput";
 export { FormField } from "./FormField";
 export { FormSelect } from "./FormSelect";
 export { FormTextarea } from "./FormTextarea";

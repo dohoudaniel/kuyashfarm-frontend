@@ -31,6 +31,7 @@ import { Button } from "@/components/ui/Button";
 import { IconButton } from "@/components/ui/IconButton";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Field, Input } from "@/components/ui/Field";
+import { FileInput } from "@/components/ui/FileInput";
 import { PHOTO_ACCEPT, photoProblem } from "@/lib/photo-upload";
 import { placesByPage } from "@/lib/site-photos/registry";
 
@@ -131,13 +132,12 @@ export default function PhotosClient() {
 
         <form onSubmit={upload} className="mb-6 grid gap-3 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end">
           <Field label="Photograph" id="library-photo-file">
-            <input
+            <FileInput
               id="library-photo-file"
               key={fileKey}
-              type="file"
+              buttonLabel="Choose a photograph"
               accept={PHOTO_ACCEPT}
               onChange={(event) => setFile(event.target.files?.[0] ?? null)}
-              className="block min-h-11 w-full text-small text-body file:mr-3 file:min-h-11 file:rounded-input file:border file:border-control file:bg-white file:px-3 file:text-small file:font-medium file:text-ink"
             />
           </Field>
           <Field label="Alt text (what it shows)">

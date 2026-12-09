@@ -32,6 +32,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { FormField } from "@/components/ui/FormField";
 import { StatusPill } from "@/components/ui/StatusPill";
 import { FormTextarea } from "@/components/ui/FormTextarea";
+import { FileInput } from "@/components/ui/FileInput";
 import { PHOTO_ACCEPT, photoProblem } from "@/lib/photo-upload";
 
 function describe(caught: unknown, fallback: string): string {
@@ -290,12 +291,11 @@ function CategoryEditor({
           >
             Photograph {category.image ? "(replaces the current one)" : ""}
           </label>
-          <input
+          <FileInput
             id={`${prefix}-image`}
-            type="file"
+            buttonLabel="Choose a photograph"
             accept={PHOTO_ACCEPT}
             onChange={(e) => setImage(e.target.files?.[0])}
-            className="block min-h-11 text-small text-body file:mr-3 file:min-h-11 file:rounded-input file:border file:border-control file:bg-white file:px-4 file:text-small file:font-medium file:text-ink"
           />
           <p className="mt-1 text-caption text-body">JPEG, PNG, WebP or AVIF, up to 10 MB.</p>
         </div>

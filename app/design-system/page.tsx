@@ -39,7 +39,7 @@ import {
 import { contrast, cssTokens } from "@/lib/contrast";
 import { placeFor } from "@/lib/site-photos/registry";
 
-import { DialogDemo, EmptyStateActionDemo, InputRefDemo, ToastDemo } from "./Demos";
+import { DialogDemo, EmptyStateActionDemo, FileInputDemo, InputRefDemo, ToastDemo } from "./Demos";
 
 export const metadata: Metadata = {
   title: "Design system",
@@ -393,6 +393,10 @@ export default function DesignSystemPage() {
               <IconButton icon={ArrowUp} label="Move specimen up" disabled />
               <IconButton icon={ExternalLink} label="Open the specimen page" href="/design-system" newTab />
             </div>
+          </Specimen>
+
+          <Specimen name="FileInput" note="A labelled button that opens the file picker, keeps the accept list, and names the file chosen; a field label elsewhere names the input too. Disabled with a spinner while uploading.">
+            <FileInputDemo />
           </Specimen>
 
           <Specimen name="Select">

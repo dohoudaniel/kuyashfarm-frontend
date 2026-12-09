@@ -55,4 +55,8 @@ describe("the back office uses the shared parts (BF-4)", () => {
     );
     expect(found).toEqual([]);
   });
+
+  it("takes a file with FileInput, not a hand-made file input", () => {
+    expect(offenders(/type=["{]["`]?file\b/)).toEqual([]);
+  });
 });
