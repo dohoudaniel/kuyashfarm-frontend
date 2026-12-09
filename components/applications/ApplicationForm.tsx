@@ -284,7 +284,7 @@ export function ApplicationForm({ applicationType }: Props) {
   if (authLoading) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-gray-500" />
+        <Loader2 className="h-8 w-8 animate-spin text-body" />
       </div>
     );
   }
@@ -316,14 +316,14 @@ export function ApplicationForm({ applicationType }: Props) {
 
   const fieldClass = (name: string) =>
     `w-full rounded-lg border px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/30 ${
-      errors[name] ? "border-red-400" : "border-control"
+      errors[name] ? "border-error-border" : "border-control"
     }`;
 
   const FieldErrors = ({ name }: { name: string }) =>
     errors[name]?.length ? (
       <div id={errorId(name)}>
         {errors[name].map((problem) => (
-          <p key={problem} className="mt-1 text-xs text-red-500">
+          <p key={problem} className="mt-1 text-xs text-error">
             {problem}
           </p>
         ))}
@@ -340,7 +340,7 @@ export function ApplicationForm({ applicationType }: Props) {
     <div className="max-w-3xl">
 
       {formError && (
-        <div className="mb-6 flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="mb-6 flex items-start gap-3 rounded-lg border border-tone-danger/20 bg-tone-danger-bg px-4 py-3 text-sm text-tone-danger">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{formError}</span>
         </div>
@@ -348,10 +348,10 @@ export function ApplicationForm({ applicationType }: Props) {
 
       <form onSubmit={onSubmit} className="space-y-8">
         <section className="rounded-2xl bg-white p-6 shadow-sm">
-          <h3 className="mb-5 font-serif text-lg font-bold text-primary-dark">Your business</h3>
+          <h3 className="mb-5 font-serif text-lg font-bold text-ink">Your business</h3>
           <div className="space-y-4">
             <div>
-              <label htmlFor="business_name" className="mb-1 block text-sm font-medium text-gray-700">
+              <label htmlFor="business_name" className="mb-1 block text-sm font-medium text-ink">
                 Registered business name *
               </label>
               <input
@@ -368,7 +368,7 @@ export function ApplicationForm({ applicationType }: Props) {
             </div>
 
             <div>
-              <label htmlFor="business_address" className="mb-1 block text-sm font-medium text-gray-700">
+              <label htmlFor="business_address" className="mb-1 block text-sm font-medium text-ink">
                 Business address *
               </label>
               <textarea
@@ -387,7 +387,7 @@ export function ApplicationForm({ applicationType }: Props) {
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div>
-                <label htmlFor="cac_number" className="mb-1 block text-sm font-medium text-gray-700">
+                <label htmlFor="cac_number" className="mb-1 block text-sm font-medium text-ink">
                   CAC number
                 </label>
                 <input
@@ -403,7 +403,7 @@ export function ApplicationForm({ applicationType }: Props) {
                 <FieldErrors name="cac_number" />
               </div>
               <div>
-                <label htmlFor="tax_id" className="mb-1 block text-sm font-medium text-gray-700">
+                <label htmlFor="tax_id" className="mb-1 block text-sm font-medium text-ink">
                   Tax ID (TIN)
                 </label>
                 <input
@@ -420,7 +420,7 @@ export function ApplicationForm({ applicationType }: Props) {
               <div>
                 <label
                   htmlFor="years_in_business"
-                  className="mb-1 block text-sm font-medium text-gray-700"
+                  className="mb-1 block text-sm font-medium text-ink"
                 >
                   Years trading
                 </label>
@@ -443,11 +443,11 @@ export function ApplicationForm({ applicationType }: Props) {
         </section>
 
         <section className="rounded-2xl bg-white p-6 shadow-sm">
-          <h3 className="mb-5 font-serif text-lg font-bold text-primary-dark">
+          <h3 className="mb-5 font-serif text-lg font-bold text-ink">
             What you handle
           </h3>
 
-          <p className="mb-3 text-sm font-medium text-gray-700">Product areas</p>
+          <p className="mb-3 text-sm font-medium text-ink">Product areas</p>
           <div className="mb-6 flex flex-wrap gap-2">
             {SPECIALTIES.map((item) => (
               <button
@@ -458,7 +458,7 @@ export function ApplicationForm({ applicationType }: Props) {
                 className={`min-h-11 rounded-full border px-4 py-2 text-sm transition-colors ${
                   specialties.includes(item)
                     ? "border-primary bg-primary text-white"
-                    : "border-gray-200 text-gray-600 hover:border-gray-300"
+                    : "border-border text-body hover:border-control"
                 }`}
               >
                 {item}
@@ -470,7 +470,7 @@ export function ApplicationForm({ applicationType }: Props) {
             <div>
               <label
                 htmlFor="monthly_volume_capacity"
-                className="mb-1 block text-sm font-medium text-gray-700"
+                className="mb-1 block text-sm font-medium text-ink"
               >
                 Monthly purchase volume {isDistributor ? "*" : ""}
               </label>
@@ -497,7 +497,7 @@ export function ApplicationForm({ applicationType }: Props) {
             <div>
               <label
                 htmlFor="retail_network_size"
-                className="mb-1 block text-sm font-medium text-gray-700"
+                className="mb-1 block text-sm font-medium text-ink"
               >
                 Retail outlets you supply
               </label>
@@ -517,7 +517,7 @@ export function ApplicationForm({ applicationType }: Props) {
           </div>
 
           <div className="mt-4">
-            <label htmlFor="warehouse_info" className="mb-1 block text-sm font-medium text-gray-700">
+            <label htmlFor="warehouse_info" className="mb-1 block text-sm font-medium text-ink">
               Storage and cold chain
             </label>
             <textarea
@@ -536,16 +536,16 @@ export function ApplicationForm({ applicationType }: Props) {
 
         {isDistributor && (
           <section className="rounded-2xl bg-white p-6 shadow-sm">
-            <h3 id="coverage-heading" className="mb-2 font-serif text-lg font-bold text-primary-dark">
+            <h3 id="coverage-heading" className="mb-2 font-serif text-lg font-bold text-ink">
               Coverage area *
             </h3>
-            <p className="mb-5 text-sm text-gray-500">
+            <p className="mb-5 text-sm text-body">
               Select every state you can distribute in. Your tier is set from this — we work it
               out, you don&apos;t choose it.
             </p>
 
             {states.length === 0 ? (
-              <p className="text-sm text-gray-500">Loading states…</p>
+              <p className="text-sm text-body">Loading states…</p>
             ) : (
               <div
                 id="state_ids"
@@ -557,7 +557,7 @@ export function ApplicationForm({ applicationType }: Props) {
               >
                 {statesByZone.map(([zone, zoneStates]) => (
                   <div key={zone}>
-                    <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-500">
+                    <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-label">
                       {zone.replace(/_/g, " ").toLowerCase()}
                     </p>
                     <div className="flex flex-wrap gap-2">
@@ -570,7 +570,7 @@ export function ApplicationForm({ applicationType }: Props) {
                           className={`min-h-11 rounded-full border px-3 py-1.5 text-sm transition-colors ${
                             selectedStates.includes(state.id)
                               ? "border-primary bg-primary text-white"
-                              : "border-gray-200 text-gray-600 hover:border-gray-300"
+                              : "border-border text-body hover:border-control"
                           }`}
                         >
                           {state.name}
@@ -586,13 +586,13 @@ export function ApplicationForm({ applicationType }: Props) {
 
             {selectedStates.length > 0 && (
               <div className="mt-5 rounded-lg bg-mist px-4 py-3 text-sm">
-                <span className="text-gray-600">
+                <span className="text-body">
                   {selectedStates.length} {selectedStates.length === 1 ? "state" : "states"}{" "}
                   selected
                 </span>
                 {projectedTier && (
-                  <span className="ml-2 text-gray-500">
-                    — likely <span className="font-semibold text-primary-dark">{projectedTier.name}</span>{" "}
+                  <span className="ml-2 text-body">
+                    — likely <span className="font-semibold text-ink">{projectedTier.name}</span>{" "}
                     tier. We confirm this during review.
                   </span>
                 )}
@@ -602,10 +602,10 @@ export function ApplicationForm({ applicationType }: Props) {
         )}
 
         <section className="rounded-2xl bg-white p-6 shadow-sm">
-          <h3 className="mb-5 font-serif text-lg font-bold text-primary-dark">Contact</h3>
+          <h3 className="mb-5 font-serif text-lg font-bold text-ink">Contact</h3>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
-              <label htmlFor="contact_person" className="mb-1 block text-sm font-medium text-gray-700">
+              <label htmlFor="contact_person" className="mb-1 block text-sm font-medium text-ink">
                 Contact name *
               </label>
               <input
@@ -621,7 +621,7 @@ export function ApplicationForm({ applicationType }: Props) {
               <FieldErrors name="contact_person" />
             </div>
             <div>
-              <label htmlFor="contact_email" className="mb-1 block text-sm font-medium text-gray-700">
+              <label htmlFor="contact_email" className="mb-1 block text-sm font-medium text-ink">
                 Email *
               </label>
               <input
@@ -638,7 +638,7 @@ export function ApplicationForm({ applicationType }: Props) {
               <FieldErrors name="contact_email" />
             </div>
             <div>
-              <label htmlFor="contact_phone" className="mb-1 block text-sm font-medium text-gray-700">
+              <label htmlFor="contact_phone" className="mb-1 block text-sm font-medium text-ink">
                 Phone *
               </label>
               <input
@@ -656,7 +656,7 @@ export function ApplicationForm({ applicationType }: Props) {
           </div>
 
           <div className="mt-4">
-            <label htmlFor="trade_references" className="mb-1 block text-sm font-medium text-gray-700">
+            <label htmlFor="trade_references" className="mb-1 block text-sm font-medium text-ink">
               Trade references
             </label>
             <textarea
@@ -673,8 +673,8 @@ export function ApplicationForm({ applicationType }: Props) {
           </div>
         </section>
 
-        <div className="rounded-2xl border border-gray-200 bg-cream p-5 text-sm text-gray-600">
-          <p className="mb-1 font-semibold text-primary-dark">We don&apos;t ask for bank details here.</p>
+        <div className="rounded-2xl border border-border bg-cream p-5 text-sm text-body">
+          <p className="mb-1 font-semibold text-ink">We don&apos;t ask for bank details here.</p>
           <p>
             You&apos;ll add payout details from your profile after approval, where they&apos;re
             stored encrypted. Nobody from Kuyash will ever ask for them by email or phone.
@@ -690,7 +690,7 @@ export function ApplicationForm({ applicationType }: Props) {
           {submitting ? "Submitting…" : "Submit application"}
         </button>
 
-        <p className="text-center text-xs text-gray-500">
+        <p className="text-center text-xs text-body">
           We usually review within two business days. You&apos;ll hear from us by email either way.
         </p>
       </form>
@@ -737,29 +737,29 @@ export function SubmittedPanel({
   return (
     <div className="max-w-2xl">
       <div className="mb-6 rounded-2xl bg-white p-8 text-center shadow-sm">
-        <CheckCircle2 className="mx-auto mb-4 h-14 w-14 text-green-600" />
-        <h2 ref={heading} tabIndex={-1} className="mb-2 scroll-mt-24 font-serif text-2xl font-bold text-primary-dark focus:outline-none">
+        <CheckCircle2 className="mx-auto mb-4 h-14 w-14 text-tone-success" />
+        <h2 ref={heading} tabIndex={-1} className="mb-2 scroll-mt-24 font-serif text-2xl font-bold text-ink focus:outline-none">
           Application received
         </h2>
-        <p className="mb-1 text-gray-500">
+        <p className="mb-1 text-body">
           {application.business_name} — we usually review within two business days.
         </p>
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-body">
           We&apos;ll email {application.contact_email} with the decision.
         </p>
       </div>
 
       <div className="rounded-2xl bg-white p-6 shadow-sm">
-        <h3 className="mb-1 font-serif text-lg font-bold text-primary-dark">
+        <h3 className="mb-1 font-serif text-lg font-bold text-ink">
           Supporting documents
         </h3>
-        <p className="mb-5 text-sm text-gray-500">
+        <p className="mb-5 text-sm text-body">
           Optional, but they speed up review. PDF or image, up to 10 MB. These are stored
           privately — they are not served publicly.
         </p>
 
         {uploadError && (
-          <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+          <div className="mb-4 rounded-lg border border-tone-danger/20 bg-tone-danger-bg px-3 py-2 text-sm text-tone-danger">
             {uploadError}
           </div>
         )}
@@ -770,11 +770,11 @@ export function SubmittedPanel({
             return (
               <div
                 key={type}
-                className="flex items-center justify-between gap-4 rounded-lg border border-gray-200 px-4 py-3"
+                className="flex items-center justify-between gap-4 rounded-lg border border-border px-4 py-3"
               >
-                <span className="text-sm text-gray-700">{DOCUMENT_LABELS[type]}</span>
+                <span className="text-sm text-ink">{DOCUMENT_LABELS[type]}</span>
                 {existing ? (
-                  <span className="flex items-center gap-2 text-sm text-green-700">
+                  <span className="flex items-center gap-2 text-sm text-tone-success">
                     <CheckCircle2 className="h-4 w-4" />
                     <span className="max-w-[12rem] truncate">{existing.original_filename}</span>
                   </span>
@@ -803,7 +803,7 @@ export function SubmittedPanel({
         <button
           type="button"
           onClick={onDone}
-          className="mt-6 flex w-full items-center justify-center gap-2 rounded-full border border-gray-300 px-6 py-3 font-semibold text-gray-700 hover:bg-gray-50"
+          className="mt-6 flex w-full items-center justify-center gap-2 rounded-full border border-control px-6 py-3 font-semibold text-ink hover:bg-canvas"
         >
           <X className="h-4 w-4" /> Done for now
         </button>
