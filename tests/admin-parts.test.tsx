@@ -210,6 +210,24 @@ describe("the back office's table (AdminTable)", () => {
   });
 });
 
+describe("a row that opens on a click (AdminTable onRowClick, BF-3)", () => {
+  it("calls back with the row clicked, and marks the row as clickable", async () => {
+    const onRowClick = vi.fn();
+    render(
+      <AdminTable
+        label="Stock levels"
+        rows={ROWS}
+        rowKey={(row) => row.id}
+        columns={[{ key: "name", header: "Product", cell: (row) => row.name }]}
+        onRowClick={onRowClick}
+      />,
+    );
+    await userEvent.click(screen.getByRole("cell", { name: "Catfish" }));
+    expect(onRowClick).toHaveBeenCalledWith(ROWS[1]);
+    expect(screen.getByRole("cell", { name: "Catfish" }).closest("tr")).toHaveClass("cursor-pointer");
+  });
+});
+
 describe("a detail row under a row (AdminTable detail, BF-2)", () => {
   function renderWithDetail(open: number | null) {
     return render(

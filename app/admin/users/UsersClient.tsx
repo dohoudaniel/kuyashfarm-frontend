@@ -43,7 +43,8 @@ import {
   type StaffUserDetail,
   type UserSummary,
 } from "@/lib/api/admin";
-import { DataScreen, ScrollableTable } from "@/components/admin/DataScreen";
+import { AdminTable } from "@/components/admin/AdminTable";
+import { DataScreen } from "@/components/admin/DataScreen";
 import { Avatar } from "@/components/account/Avatar";
 import { Button } from "@/components/ui/Button";
 import { Field, Input, Select } from "@/components/ui/Field";
@@ -224,76 +225,78 @@ export default function UsersClient() {
         </div>
       )}
 
-      <ScrollableTable label="Users">
-        <thead className="border-b border-border text-left text-caption font-semibold text-label">
-          <tr>
-            <th className="px-4 py-2.5">Person</th>
-            <th className="px-4 py-2.5">Role</th>
-            <th className="px-4 py-2.5">Account type</th>
-            <th className="px-4 py-2.5">Orders</th>
-            <th className="px-4 py-2.5">Spent</th>
-            <th className="px-4 py-2.5">Joined</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-border">
-          {rows.map((user) => (
-            <tr
-              key={user.id}
-              onClick={() => void open(user)}
-              className="cursor-pointer hover:bg-canvas"
-            >
-              <td className="px-4 py-2.5">
-                <div className="flex items-center gap-3">
-                  <Avatar src={user.avatar} name={user.full_name} email={user.email} size={32} />
-                  <div className="min-w-0">
-                    <p className="truncate font-medium text-ink">
-                      {/* The row opens on a click; this button is the way in
-                          from the keyboard (BO-8). It stops the click so the
-                          row does not open the user a second time. */}
-                      <button
-                        type="button"
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          void open(user);
-                        }}
-                        className="inline-flex min-h-11 items-center rounded-input text-left hover:text-action hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
-                      >
-                        {user.full_name || user.email}
-                      </button>
-                      {!user.is_active && (
-                        <span className="ml-2">
-                          <Pill tone="neutral">Deactivated</Pill>
-                        </span>
-                      )}
-                    </p>
-                    <p className="flex items-center gap-1 truncate text-caption text-body">
-                      {user.email}
-                      {user.is_email_verified ? (
-                        <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-tone-success" aria-label="Verified" />
-                      ) : (
-                        <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-tone-warning" aria-label="Not verified" />
-                      )}
-                    </p>
-                  </div>
+      <AdminTable
+        label="Users"
+        rows={rows}
+        rowKey={(user) => user.id}
+        onRowClick={(user) => void open(user)}
+        columns={[
+          {
+            key: "person",
+            header: "Person",
+            cell: (user) => (
+              <div className="flex min-w-0 items-center gap-3 text-left">
+                <Avatar src={user.avatar} name={user.full_name} email={user.email} size={32} />
+                <div className="min-w-0">
+                  <p className="truncate font-medium text-ink">
+                    {/* The row opens on a click; this button is the way in
+                        from the keyboard (BO-8). It stops the click so the
+                        row does not open the user a second time. */}
+                    <button
+                      type="button"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        void open(user);
+                      }}
+                      className="inline-flex min-h-11 items-center rounded-input text-left hover:text-action hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
+                    >
+                      {user.full_name || user.email}
+                    </button>
+                    {!user.is_active && (
+                      <span className="ml-2">
+                        <Pill tone="neutral">Deactivated</Pill>
+                      </span>
+                    )}
+                  </p>
+                  <p className="flex items-center gap-1 truncate text-caption text-body">
+                    {user.email}
+                    {user.is_email_verified ? (
+                      <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-tone-success" aria-label="Verified" />
+                    ) : (
+                      <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-tone-warning" aria-label="Not verified" />
+                    )}
+                  </p>
                 </div>
-              </td>
-              <td className="px-4 py-2.5"><Chip map={ROLE} value={user.role} /></td>
-              <td className="px-4 py-2.5"><Chip map={ACCOUNT_TYPE} value={user.account_type} /></td>
-              <td className="px-4 py-2.5 text-body">{user.order_count}</td>
-              {/* Money is a decimal string from the API and is never turned
-                  into a Number — Price takes the string as it came. */}
-              <td className="px-4 py-2.5"><Price amount={user.total_spent} size="sm" /></td>
-              <td className="px-4 py-2.5 text-caption text-body">
-                {new Date(user.date_joined).toLocaleDateString("en-NG", {
-                  day: "numeric",
-                  month: "short",
-                  year: "numeric",
-                })}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </ScrollableTable>
+              </div>
+            ),
+          },
+          { key: "role", header: "Role", cell: (user) => <Chip map={ROLE} value={user.role} /> },
+          {
+            key: "type",
+            header: "Account type",
+            cell: (user) => <Chip map={ACCOUNT_TYPE} value={user.account_type} />,
+          },
+          { key: "orders", header: "Orders", className: "text-body", cell: (user) => user.order_count },
+          {
+            // Money is a decimal string from the API and is never turned into
+            // a Number — Price takes the string as it came.
+            key: "spent",
+            header: "Spent",
+            cell: (user) => <Price amount={user.total_spent} size="sm" />,
+          },
+          {
+            key: "joined",
+            header: "Joined",
+            className: "text-caption text-body",
+            cell: (user) =>
+              new Date(user.date_joined).toLocaleDateString("en-NG", {
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+              }),
+          },
+        ]}
+      />
 
       <p className="mt-3 text-caption text-body">
         {rows.length} of {count} shown.

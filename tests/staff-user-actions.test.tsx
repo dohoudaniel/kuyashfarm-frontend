@@ -4,6 +4,8 @@ import userEvent from "@testing-library/user-event";
 
 import { ApiError } from "@/lib/api/client";
 
+import { expectOnAdminTable } from "./admin-table";
+
 /**
  * F1: administrators deactivate, reactivate and move back-office members
  * between roles. The API enforces every rule; the screen does not offer a
@@ -74,6 +76,28 @@ async function openTunde() {
   await userEvent.click(await screen.findByText("Tunde Bello"));
   return screen.findByRole("dialog");
 }
+
+describe("the list (BF-3)", () => {
+  it("is on AdminTable, each account a card on a phone", async () => {
+    render(<UsersClient />);
+    await expectOnAdminTable("Users", ["Person", "Role", "Account type", "Orders", "Spent", "Joined"]);
+  });
+
+  it("opens an account from anywhere on its row, once", async () => {
+    render(<UsersClient />);
+    await userEvent.click(await screen.findByText("tunde@example.com"));
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+    expect(admin.getStaffUser).toHaveBeenCalledTimes(1);
+    expect(admin.getStaffUser).toHaveBeenCalledWith("u2");
+  });
+
+  it("opens an account once when its name is pressed", async () => {
+    render(<UsersClient />);
+    await userEvent.click(await screen.findByRole("button", { name: "Tunde Bello" }));
+    await screen.findByRole("dialog");
+    expect(admin.getStaffUser).toHaveBeenCalledTimes(1);
+  });
+});
 
 describe("an administrator", () => {
   it("deactivates an account with a reason, after confirming", async () => {

@@ -47,6 +47,11 @@ export interface AdminTableProps<T> {
   className?: string;
   /** What opens under a row, or null while it is closed. */
   detail?: (row: T) => ReactNode;
+  /**
+   * A click anywhere on the row. A pointer convenience only: the row must
+   * also hold a button that does the same, the way in from the keyboard.
+   */
+  onRowClick?: (row: T) => void;
 }
 
 const ROW = "border-b border-border last:border-b-0 hover:bg-canvas";
@@ -67,10 +72,12 @@ function RowWithDetail<T>({
   row,
   columns,
   detail,
+  onRowClick,
 }: {
   row: T;
   columns: AdminColumn<T>[];
   detail: (row: T) => ReactNode;
+  onRowClick?: (row: T) => void;
 }) {
   const nameId = useId();
   const content = detail(row);
@@ -78,7 +85,11 @@ function RowWithDetail<T>({
 
   return (
     <tbody role="rowgroup" aria-labelledby={nameId} className={cx("border-b border-border last:border-b-0 max-md:border-b-0", CARD)}>
-      <tr role="row" className="hover:bg-canvas max-md:block">
+      <tr
+        role="row"
+        onClick={onRowClick && (() => onRowClick(row))}
+        className={cx("hover:bg-canvas max-md:block", onRowClick && "cursor-pointer")}
+      >
         {columns.map((column, index) => (
           <td
             key={column.key}
@@ -114,6 +125,7 @@ export function AdminTable<T>({
   emptyMessage = "Nothing here yet.",
   className,
   detail,
+  onRowClick,
 }: AdminTableProps<T>) {
   if (rows.length === 0) return <EmptyState title={emptyMessage} />;
 
@@ -147,11 +159,18 @@ export function AdminTable<T>({
           </tr>
         </thead>
         {detail ? (
-          rows.map((row) => <RowWithDetail key={rowKey(row)} row={row} columns={columns} detail={detail} />)
+          rows.map((row) => (
+            <RowWithDetail key={rowKey(row)} row={row} columns={columns} detail={detail} onRowClick={onRowClick} />
+          ))
         ) : (
           <tbody role="rowgroup" className="max-md:block max-md:space-y-3">
             {rows.map((row) => (
-              <tr key={rowKey(row)} role="row" className={cx(ROW, CARD, "max-md:border-b-0")}>
+              <tr
+                key={rowKey(row)}
+                role="row"
+                onClick={onRowClick && (() => onRowClick(row))}
+                className={cx(ROW, CARD, "max-md:border-b-0", onRowClick && "cursor-pointer")}
+              >
                 {columns.map((column) => (
                   <td key={column.key} role="cell" data-label={column.header} className={cellClasses(column)}>
                     {column.cell(row)}
