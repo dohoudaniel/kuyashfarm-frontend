@@ -19632,6 +19632,12 @@ components:
           type: string
           readOnly: true
           default: ''
+        has_cac_number:
+          type: boolean
+          readOnly: true
+        has_tax_id:
+          type: boolean
+          readOnly: true
       required:
       - applicant_email
       - application_type
@@ -19643,6 +19649,8 @@ components:
       - contact_phone
       - decision_reason
       - documents
+      - has_cac_number
+      - has_tax_id
       - id
       - monthly_volume_capacity
       - retail_network_size

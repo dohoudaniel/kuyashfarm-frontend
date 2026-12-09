@@ -6424,6 +6424,8 @@ export interface components {
             readonly contact_phone: string;
             readonly decision_reason: string;
             readonly documents: components["schemas"]["ApplicationDocument"][];
+            readonly has_cac_number: boolean;
+            readonly has_tax_id: boolean;
             /** Format: uuid */
             readonly id: string;
             readonly monthly_volume_capacity: string;
