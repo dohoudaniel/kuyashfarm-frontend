@@ -18,6 +18,11 @@ export interface RegisterInput {
   phone?: string;
   /** Must be true. The server records the versions in force (F9). */
   accept_terms: boolean;
+  /**
+   * The page to return to after verifying (spec 17, NV-4): a path on this
+   * site, carried on the emailed link. Never stored by the API.
+   */
+  next?: string;
 }
 
 /**
