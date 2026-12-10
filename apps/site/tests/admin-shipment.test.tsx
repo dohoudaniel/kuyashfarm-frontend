@@ -33,7 +33,7 @@ vi.mock("@kuyash/auth/AuthContext", () => ({
   useAuth: () => ({ isLoading: false, isAuthenticated: true, isBackOffice: true, user: { role: "STAFF" } }),
 }));
 
-const OrdersClient = (await import("@/app/admin/orders/OrdersClient")).default;
+const OrdersClient = (await import("@kuyash/backoffice/orders/OrdersClient")).default;
 
 function order(status: string, number = "KF-1001") {
   return {

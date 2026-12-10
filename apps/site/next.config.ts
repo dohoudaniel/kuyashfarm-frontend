@@ -166,7 +166,7 @@ function devOrigins(): string[] {
 const nextConfig: NextConfig = {
   // The shared packages ship TypeScript source; Next compiles them with the
   // app (SA-1, spec 23).
-  transpilePackages: ["@kuyash/api", "@kuyash/auth", "@kuyash/site-kit", "@kuyash/theme", "@kuyash/ui"],
+  transpilePackages: ["@kuyash/api", "@kuyash/auth", "@kuyash/backoffice", "@kuyash/site-kit", "@kuyash/theme", "@kuyash/ui"],
   allowedDevOrigins: devOrigins(),
 
   // Built into the browser bundle: see PUBLIC_ENV above.

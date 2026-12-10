@@ -16,7 +16,7 @@ import { join, relative } from "node:path";
  */
 
 const ROOT = process.cwd();
-const SOURCE_DIRS = ["app", "components", "lib", "../../packages/api", "../../packages/auth", "../../packages/theme", "../../packages/ui", "../../packages/site-kit"];
+const SOURCE_DIRS = ["app", "components", "lib", "../../packages/api", "../../packages/auth", "../../packages/theme", "../../packages/ui", "../../packages/site-kit", "../../packages/backoffice"];
 
 function sourceFiles(): string[] {
   const out: string[] = [];

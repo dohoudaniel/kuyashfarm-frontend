@@ -36,7 +36,7 @@ import {
   type StaffCategory,
   type StaffProduct,
 } from "@kuyash/api/admin";
-import { DataScreen } from "@/components/admin/DataScreen";
+import { DataScreen } from "../parts/DataScreen";
 import { Button } from "@kuyash/ui/Button";
 import { IconButton } from "@kuyash/ui/IconButton";
 import { FileInput } from "@kuyash/ui/FileInput";

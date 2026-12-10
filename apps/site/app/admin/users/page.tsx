@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import UsersClient from "./UsersClient";
+import UsersClient from "@kuyash/backoffice/users/UsersClient";
 
 export const metadata: Metadata = {
   title: "Users",

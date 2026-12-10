@@ -23,9 +23,9 @@ import { RefreshCw, Send, X } from "lucide-react";
 
 import { ApiError } from "@kuyash/api/client";
 import { invite, listInvitations, revokeInvitation, type StaffInvitation } from "@kuyash/api/admin";
-import { AdminTable } from "@/components/admin/AdminTable";
-import { DataScreen, StatusPill } from "@/components/admin/DataScreen";
-import { FormSection } from "@/components/admin/FormSection";
+import { AdminTable } from "../parts/AdminTable";
+import { DataScreen, StatusPill } from "../parts/DataScreen";
+import { FormSection } from "../parts/FormSection";
 import { Button } from "@kuyash/ui/Button";
 import { ConfirmDialog } from "@kuyash/ui/ConfirmDialog";
 import { Field, Input, Select } from "@kuyash/ui/Field";

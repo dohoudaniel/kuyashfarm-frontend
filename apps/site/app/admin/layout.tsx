@@ -8,8 +8,8 @@
 
 import type { Metadata } from "next";
 
-import { AdminGuard } from "./AdminGuard";
-import { AdminShell } from "./AdminShell";
+import { AdminGuard } from "@kuyash/backoffice/AdminGuard";
+import { AdminShell } from "@kuyash/backoffice/AdminShell";
 
 export const metadata: Metadata = {
   title: "Back office",

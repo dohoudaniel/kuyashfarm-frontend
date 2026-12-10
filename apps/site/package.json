@@ -20,6 +20,7 @@
   "dependencies": {
     "@kuyash/api": "*",
     "@kuyash/auth": "*",
+    "@kuyash/backoffice": "*",
     "@kuyash/site-kit": "*",
     "@kuyash/theme": "*",
     "@kuyash/ui": "*",

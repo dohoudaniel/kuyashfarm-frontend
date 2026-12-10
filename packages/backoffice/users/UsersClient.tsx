@@ -43,8 +43,8 @@ import {
   type StaffUserDetail,
   type UserSummary,
 } from "@kuyash/api/admin";
-import { AdminTable } from "@/components/admin/AdminTable";
-import { DataScreen } from "@/components/admin/DataScreen";
+import { AdminTable } from "../parts/AdminTable";
+import { DataScreen } from "../parts/DataScreen";
 import { Avatar } from "@kuyash/ui/Avatar";
 import { Button } from "@kuyash/ui/Button";
 import { IconButton } from "@kuyash/ui/IconButton";
@@ -57,6 +57,7 @@ import type { RegistrationStatus } from "@kuyash/api/academy";
 import type { ApplicationStatus } from "@kuyash/api/applications";
 import type { Role } from "@kuyash/api/types";
 import { cn } from "@kuyash/ui/utils";
+import { useBackofficeRouting } from "../routing";
 
 /**
  * What each account type is called, and what it means.
@@ -361,6 +362,7 @@ function Detail({
   onClose: () => void;
   onChanged: (user: StaffUserDetail) => void;
 }) {
+  const routing = useBackofficeRouting();
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4"
@@ -422,7 +424,7 @@ function Detail({
           </div>
         </dl>
 
-        <Section title="Applications" href="/admin/applications">
+        <Section title="Applications" href="/applications">
           {user.applications.length === 0 ? (
             <Empty>No applications.</Empty>
           ) : (
@@ -437,7 +439,7 @@ function Detail({
           )}
         </Section>
 
-        <Section title="Academy bookings" href="/admin/academy">
+        <Section title="Academy bookings" href="/academy">
           {user.academy_registrations.length === 0 ? (
             <Empty>No bookings.</Empty>
           ) : (
@@ -456,9 +458,9 @@ function Detail({
             a "make this account wholesale" button should find out here why
             there isn't one, not conclude the screen is unfinished. */}
         <p className="mt-5 rounded-input bg-canvas p-3 text-small text-body">
-          Roles are granted by <Link href="/admin/staff" className="font-semibold text-action hover:underline">invitation</Link>,
+          Roles are granted by <Link href={routing.href("/staff")} className="font-semibold text-action hover:underline">invitation</Link>,
           and account types are set when an{" "}
-          <Link href="/admin/applications" className="font-semibold text-action hover:underline">application</Link>{" "}
+          <Link href={routing.href("/applications")} className="font-semibold text-action hover:underline">application</Link>{" "}
           is approved — so that each change keeps the evidence behind it.{" "}
           {user.role === "CUSTOMER"
             ? "Neither can be changed from here."
@@ -598,14 +600,16 @@ function Section({
   children,
 }: {
   title: string;
+  /** A screen path; see routing.tsx. */
   href: string;
   children: React.ReactNode;
 }) {
+  const routing = useBackofficeRouting();
   return (
     <div className="mt-5">
       <div className="mb-2 flex items-baseline justify-between">
         <h3 className="eyebrow text-label">{title}</h3>
-        <Link href={href} className="inline-flex min-h-11 items-center text-small font-semibold text-action hover:underline">
+        <Link href={routing.href(href)} className="inline-flex min-h-11 items-center text-small font-semibold text-action hover:underline">
           Open →
         </Link>
       </div>

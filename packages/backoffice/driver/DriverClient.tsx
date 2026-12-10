@@ -37,11 +37,11 @@ import {
 } from "@kuyash/api/admin";
 import { formatPrice } from "@kuyash/ui/utils";
 import { useAuth } from "@kuyash/auth/AuthContext";
-import { StatusPill } from "@/components/admin/DataScreen";
+import { StatusPill } from "../parts/DataScreen";
 import { Button } from "@kuyash/ui/Button";
 import { EmptyState } from "@kuyash/ui/EmptyState";
 import { Field, Input } from "@kuyash/ui/Field";
-import { InlineForm } from "@/components/admin/InlineForm";
+import { InlineForm } from "../parts/InlineForm";
 
 /** The stop whose question is open, and which question. */
 type Asking = { stopId: string; kind: "deliver" | "fail" } | null;

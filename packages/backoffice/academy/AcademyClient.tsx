@@ -22,10 +22,10 @@ import {
   type StaffRegistration,
 } from "@kuyash/api/admin";
 import type { RegistrationStatus } from "@kuyash/api/academy";
-import { AdminTable } from "@/components/admin/AdminTable";
-import { DataScreen } from "@/components/admin/DataScreen";
-import { FilterBar } from "@/components/admin/FilterBar";
-import { InlineForm } from "@/components/admin/InlineForm";
+import { AdminTable } from "../parts/AdminTable";
+import { DataScreen } from "../parts/DataScreen";
+import { FilterBar } from "../parts/FilterBar";
+import { InlineForm } from "../parts/InlineForm";
 import { Button } from "@kuyash/ui/Button";
 import { ConfirmDialog } from "@kuyash/ui/ConfirmDialog";
 import { Field, Input, Select } from "@kuyash/ui/Field";

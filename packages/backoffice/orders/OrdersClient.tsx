@@ -17,8 +17,8 @@ import { RefreshCw, Search } from "lucide-react";
 import { ApiError } from "@kuyash/api/client";
 import { listStaffOrders, recordCash, setOrderStatus, type StaffOrder } from "@kuyash/api/admin";
 import type { OrderStatus, PaymentStatus } from "@kuyash/api/types";
-import { AdminTable } from "@/components/admin/AdminTable";
-import { DataScreen } from "@/components/admin/DataScreen";
+import { AdminTable } from "../parts/AdminTable";
+import { DataScreen } from "../parts/DataScreen";
 import { Button } from "@kuyash/ui/Button";
 import { ConfirmDialog } from "@kuyash/ui/ConfirmDialog";
 import { Input, Select } from "@kuyash/ui/Field";
@@ -29,6 +29,7 @@ import { useAuth } from "@kuyash/auth/AuthContext";
 import { formatPrice } from "@kuyash/ui/utils";
 import { RefundDialog } from "./RefundDialog";
 import { ShipmentDialog } from "./ShipmentDialog";
+import { useBackofficeRouting } from "../routing";
 
 /**
  * `OrderStatus`, copied from the server.
@@ -87,6 +88,7 @@ const STATUSES = [
 ];
 
 export default function OrdersClient() {
+  const routing = useBackofficeRouting();
   const [orders, setOrders] = useState<StaffOrder[]>([]);
   const [status, setStatus] = useState("");
   const [payment, setPayment] = useState("");
@@ -229,7 +231,7 @@ export default function OrdersClient() {
             cell: (order) => (
               <>
                 <Link
-                  href={`/orders/${order.order_number}`}
+                  href={routing.site(`/orders/${order.order_number}`)}
                   className="inline-flex min-h-11 items-center font-code font-medium text-action hover:underline"
                 >
                   {order.order_number}

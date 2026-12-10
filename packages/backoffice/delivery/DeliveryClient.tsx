@@ -28,13 +28,13 @@ import {
   type DeliveryRun,
   type Driver,
 } from "@kuyash/api/admin";
-import { DataScreen, StatusPill } from "@/components/admin/DataScreen";
+import { DataScreen, StatusPill } from "../parts/DataScreen";
 import { Button } from "@kuyash/ui/Button";
 import { IconButton } from "@kuyash/ui/IconButton";
 import { EmptyState } from "@kuyash/ui/EmptyState";
 import { Field, Input, Select } from "@kuyash/ui/Field";
 import { validatePersonName, validatePhone } from "@kuyash/site-kit/lib/validation";
-import { InlineForm } from "@/components/admin/InlineForm";
+import { InlineForm } from "../parts/InlineForm";
 
 const NO_DRIVER = { name: "", phone: "", registration: "" };
 

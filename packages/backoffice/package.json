@@ -1,0 +1,13 @@
+{
+  "name": "@kuyash/backoffice",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The back-office screens, shell, guard and navigation, mounted by apps/admin and apps/staff (spec 23), and the driver's round, mounted by apps/driver.",
+  "dependencies": {
+    "@kuyash/api": "*",
+    "@kuyash/auth": "*",
+    "@kuyash/site-kit": "*",
+    "@kuyash/theme": "*",
+    "@kuyash/ui": "*"
+  }
+}

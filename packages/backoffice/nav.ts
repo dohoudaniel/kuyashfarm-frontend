@@ -1,0 +1,125 @@
+/**
+ * The back office's navigation (Phase 7 step 6, BO-1;
+ * `product-docs/14_BACK_OFFICE_SPEC.md`).
+ *
+ * Six groups, in the order the work happens. "Admin" is for administrators,
+ * mirroring what the API enforces; hiding a link is not the control (see
+ * `AdminGuard`). Analytics stays in "Today": staff have always seen it.
+ *
+ * On a phone, four screens are tabs (the warehouse and dispatch work) and
+ * "More" opens every group.
+ */
+
+import {
+  Activity,
+  BarChart3,
+  Boxes,
+  Briefcase,
+  ClipboardList,
+  GraduationCap,
+  Image as ImageIcon,
+  Images,
+  Mail,
+  Map as MapIcon,
+  Package,
+  PenLine,
+  SlidersHorizontal,
+  Tags,
+  TrendingUp,
+  Truck,
+  UserCog,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
+
+export interface AdminNavItem {
+  /** The screen path: "/" for the overview, "/orders" and so on (see routing.tsx). */
+  href: string;
+  label: string;
+  icon: LucideIcon;
+}
+
+export interface AdminNavGroup {
+  title: string;
+  /** Administrator-only, mirroring what the API enforces. */
+  adminOnly?: boolean;
+  items: AdminNavItem[];
+}
+
+export const ADMIN_NAV: AdminNavGroup[] = [
+  {
+    title: "Today",
+    items: [
+      { href: "/", label: "Overview", icon: BarChart3 },
+      { href: "/orders", label: "Orders", icon: ClipboardList },
+      { href: "/delivery", label: "Delivery", icon: Truck },
+      { href: "/analytics", label: "Analytics", icon: TrendingUp },
+    ],
+  },
+  {
+    title: "Catalogue",
+    items: [
+      { href: "/products", label: "Products and photos", icon: ImageIcon },
+      { href: "/categories", label: "Categories", icon: Tags },
+      { href: "/inventory", label: "Inventory", icon: Boxes },
+    ],
+  },
+  {
+    title: "Customers",
+    items: [
+      // Read-only, so staff as well as administrators. It shows nothing the
+      // order screen does not already show about a customer.
+      { href: "/users", label: "Users", icon: Users },
+      { href: "/applications", label: "Applications", icon: Package },
+      { href: "/subscribers", label: "Newsletter", icon: Mail },
+    ],
+  },
+  {
+    title: "Academy",
+    items: [{ href: "/academy", label: "Academy", icon: GraduationCap }],
+  },
+  {
+    title: "Website",
+    items: [
+      { href: "/showcase", label: "Services and projects", icon: Briefcase },
+      { href: "/photos", label: "Site photos", icon: Images },
+      { href: "/blog", label: "Blog", icon: PenLine },
+    ],
+  },
+  {
+    title: "Admin",
+    adminOnly: true,
+    items: [
+      { href: "/staff", label: "Staff", icon: UserCog },
+      { href: "/distribution", label: "Tiers and states", icon: MapIcon },
+      { href: "/settings", label: "Settings", icon: SlidersHorizontal },
+      { href: "/system", label: "System", icon: Activity },
+    ],
+  },
+];
+
+const byHref = new Map(ADMIN_NAV.flatMap((group) => group.items).map((item) => [item.href, item]));
+
+/** The phone's tabs: the screens used standing up, in the warehouse or on dispatch. */
+export const PHONE_TABS: AdminNavItem[] = ["/", "/orders", "/delivery", "/inventory"].map(
+  (href) => byHref.get(href)!,
+);
+
+/**
+ * The groups this person may use, in this app.
+ *
+ * `mounted` says whether the app has a screen at all: the staff app leaves the
+ * administrator's screens out (spec 23 §9.3, spec 24 §3), so their links are
+ * not drawn there whoever is signed in. A group left empty is dropped.
+ */
+export function navFor(
+  isAdministrator: boolean,
+  mounted: (screen: string) => boolean = () => true,
+): AdminNavGroup[] {
+  return ADMIN_NAV.filter((group) => !group.adminOnly || isAdministrator)
+    .map((group) => ({ ...group, items: group.items.filter((item) => mounted(item.href)) }))
+    .filter((group) => group.items.length > 0);
+}
+
+/** Every screen path, for an app that mounts them all. */
+export const ALL_SCREENS: readonly string[] = ADMIN_NAV.flatMap((group) => group.items.map((item) => item.href));

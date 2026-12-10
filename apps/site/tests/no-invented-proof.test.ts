@@ -18,7 +18,7 @@ import { join, relative } from "node:path";
  */
 
 const ROOT = process.cwd();
-const SOURCE_DIRS = ["app", "components", "lib", "../../packages/api", "../../packages/auth", "../../packages/theme", "../../packages/ui", "../../packages/site-kit"];
+const SOURCE_DIRS = ["app", "components", "lib", "../../packages/api", "../../packages/auth", "../../packages/theme", "../../packages/ui", "../../packages/site-kit", "../../packages/backoffice"];
 const GENERATED = new Set(["../../packages/api/schema.d.ts"]);
 
 function sourceFiles(): { path: string; text: string }[] {

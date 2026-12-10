@@ -211,7 +211,7 @@ describe("links to the projects", () => {
         if (statSync(full).isDirectory()) return walk(full);
         return /\.(ts|tsx)$/.test(name) ? [full] : [];
       });
-    const offenders = ["app", "components", "lib", "../../packages/api", "../../packages/auth", "../../packages/theme", "../../packages/ui", "../../packages/site-kit"]
+    const offenders = ["app", "components", "lib", "../../packages/api", "../../packages/auth", "../../packages/theme", "../../packages/ui", "../../packages/site-kit", "../../packages/backoffice"]
       .flatMap((dir) => walk(join(root, dir)))
       .map((file) => relative(root, file).replaceAll("\\", "/"))
       .filter((file) => readFileSync(join(root, file), "utf8").includes("/#projects"));

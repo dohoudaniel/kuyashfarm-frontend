@@ -26,7 +26,8 @@ import { IconButton } from "@kuyash/ui/IconButton";
 import { useAuth } from "@kuyash/auth/AuthContext";
 import { cn } from "@kuyash/ui/utils";
 
-import { PHONE_TABS, isCurrent, navFor, type AdminNavGroup } from "./nav";
+import { PHONE_TABS, navFor, type AdminNavGroup } from "./nav";
+import { useBackofficeRouting } from "./routing";
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -40,6 +41,7 @@ function GroupedLinks({
   pathname: string;
   onFollow?: () => void;
 }) {
+  const routing = useBackofficeRouting();
   return (
     <div className="space-y-6">
       {groups.map((group) => (
@@ -49,11 +51,11 @@ function GroupedLinks({
           </h2>
           <ul className="space-y-0.5">
             {group.items.map((item) => {
-              const current = isCurrent(pathname, item.href);
+              const current = routing.isCurrent(pathname, item.href);
               return (
                 <li key={item.href}>
                   <Link
-                    href={item.href}
+                    href={routing.href(item.href)}
                     onClick={onFollow}
                     aria-current={current ? "page" : undefined}
                     className={cn(
@@ -154,15 +156,17 @@ function MoreSheet({
 }
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname() ?? "/admin";
+  const pathname = usePathname() ?? "";
+  const routing = useBackofficeRouting();
   const { user, logout } = useAuth();
   const [moreOpen, setMoreOpen] = useState(false);
   const moreRef = useRef<HTMLButtonElement>(null);
 
   const isAdministrator = user?.role === "ADMIN";
   // Hiding a link the API would refuse anyway. Not a control — see AdminGuard.
-  const groups = navFor(isAdministrator);
-  const onTab = PHONE_TABS.some((tab) => isCurrent(pathname, tab.href));
+  const groups = navFor(isAdministrator, routing.mounted);
+  const tabs = PHONE_TABS.filter((tab) => routing.mounted(tab.href));
+  const onTab = tabs.some((tab) => routing.isCurrent(pathname, tab.href));
 
   function closeMore() {
     setMoreOpen(false);
@@ -173,7 +177,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen bg-canvas">
       <header className="sticky top-0 z-40 bg-dark2">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 2xl:max-w-[1720px]">
-          <Link href="/admin" className="flex min-h-11 items-center gap-2 font-serif text-lead font-bold text-white">
+          <Link href={routing.href("/")} className="flex min-h-11 items-center gap-2 font-serif text-lead font-bold text-white">
             Kuyash
             <span className="font-sans text-caption font-normal text-on-dark-body">back office</span>
           </Link>
@@ -187,10 +191,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             </span>
             {/* Where the low-stock warnings, new-application alerts and
                 failed-delivery notices actually surface. */}
-            <NotificationBell />
+            <NotificationBell resolveLink={routing.fromStored} />
             {/* Back to the site, because staff are customers too. */}
             <Link
-              href="/"
+              href={routing.site("/")}
               className="flex min-h-11 items-center text-small text-on-dark-body hover:text-white"
             >
               View site
@@ -222,12 +226,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white lg:hidden"
       >
         <ul className="grid grid-cols-5">
-          {PHONE_TABS.map((tab) => {
-            const current = isCurrent(pathname, tab.href);
+          {tabs.map((tab) => {
+            const current = routing.isCurrent(pathname, tab.href);
             return (
               <li key={tab.href}>
                 <Link
-                  href={tab.href}
+                  href={routing.href(tab.href)}
                   aria-current={current ? "page" : undefined}
                   className={cn(
                     "flex min-h-14 flex-col items-center justify-center gap-1 px-1 text-caption",

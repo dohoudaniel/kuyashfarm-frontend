@@ -8,7 +8,7 @@
 
 import type { Metadata } from "next";
 
-import DriverClient from "./DriverClient";
+import DriverClient from "@kuyash/backoffice/driver/DriverClient";
 
 export const metadata: Metadata = {
   title: "My round",

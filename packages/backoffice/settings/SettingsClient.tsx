@@ -40,8 +40,8 @@ import {
   type TaxRule,
 } from "@kuyash/api/admin";
 import { listStates, type State } from "@kuyash/api/applications";
-import { DataScreen } from "@/components/admin/DataScreen";
-import { FormSection } from "@/components/admin/FormSection";
+import { DataScreen } from "../parts/DataScreen";
+import { FormSection } from "../parts/FormSection";
 import { Button, buttonClasses } from "@kuyash/ui/Button";
 import { IconButton } from "@kuyash/ui/IconButton";
 import { ConfirmDialog } from "@kuyash/ui/ConfirmDialog";

@@ -31,7 +31,7 @@ vi.mock("@kuyash/api/admin", () =>
   ),
 );
 
-import PhotosClient from "@/app/admin/photos/PhotosClient";
+import PhotosClient from "@kuyash/backoffice/photos/PhotosClient";
 
 const LISTED = placesByPage().flatMap((g) => g.places);
 const PLACE = LISTED[0];

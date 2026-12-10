@@ -17,7 +17,14 @@ packages/auth/      @kuyash/auth   AuthContext, safe-redirect and TwoFactorSecti
 packages/site-kit/  @kuyash/site-kit  parts of the public site the back office also renders (SA-2): service and project
                                       templates for previews, site photos, contact details, NotificationBell,
                                       the cart store, validation, delivery zones
+packages/backoffice/ @kuyash/backoffice  the back-office screens, shell, guard, nav and parts (was app/admin and
+                                      components/admin) and the driver's round; the site's /admin and /driver
+                                      pages mount them until SA-6
 ```
+
+Back-office screens are named by screen path (`/orders`, `/` for the overview), never by address: links go through
+`useBackofficeRouting()` (`packages/backoffice/routing.tsx`), which puts them under `/admin` on the site and at the root
+of an app, sends public pages to the site's host, and skips screens the app does not mount.
 
 Import shared code by package name (`@kuyash/ui/Button`, `@kuyash/api/orders`), never by a relative path into another package. Packages ship TypeScript source; `apps/site/next.config.ts` lists them in `transpilePackages`. The site keeps what only it uses (most of `lib/data`, `lib/api/blog.ts`, `lib/api/site-photos.ts`, the wishlist store). A package never imports from an app. `.env.local` belongs in `apps/site/`.
 

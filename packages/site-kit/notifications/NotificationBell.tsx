@@ -42,7 +42,12 @@ import { apiClient } from "@kuyash/api/client";
 import { useAuth } from "@kuyash/auth/AuthContext";
 import { cn } from "@kuyash/ui/utils";
 
-export function NotificationBell() {
+/**
+ * `resolveLink` turns a stored link into an address for the app showing the
+ * bell. The API stores back-office links as `/admin/...`; a back-office app at
+ * its own host passes a resolver (`useBackofficeRouting().fromStored`).
+ */
+export function NotificationBell({ resolveLink = (link: string) => link }: { resolveLink?: (link: string) => string } = {}) {
   const { isAuthenticated } = useAuth();
 
   const [unread, setUnread] = useState(0);
@@ -235,7 +240,7 @@ export function NotificationBell() {
                         a keyboard user cannot tell is inert. */}
                     {item.link ? (
                       <Link
-                        href={item.link}
+                        href={resolveLink(item.link)}
                         onClick={() => void openOne(item)}
                         className="block px-4 py-3 hover:bg-canvas"
                       >

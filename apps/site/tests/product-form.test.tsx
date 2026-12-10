@@ -38,7 +38,7 @@ vi.mock("@kuyash/auth/AuthContext", () => ({
   useAuth: () => ({ isAuthenticated: true, user: { role: "ADMIN" } }),
 }));
 
-const { ProductForm } = await import("@/app/admin/products/ProductForm");
+const { ProductForm } = await import("@kuyash/backoffice/products/ProductForm");
 
 const CATEGORIES = [
   {

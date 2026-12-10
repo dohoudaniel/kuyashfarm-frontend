@@ -18,8 +18,8 @@ import { RefreshCw, Search } from "lucide-react";
 
 import { ApiError } from "@kuyash/api/client";
 import { listSubscribers, type Subscriber } from "@kuyash/api/admin";
-import { AdminTable } from "@/components/admin/AdminTable";
-import { DataScreen, StatusPill } from "@/components/admin/DataScreen";
+import { AdminTable } from "../parts/AdminTable";
+import { DataScreen, StatusPill } from "../parts/DataScreen";
 import { Button } from "@kuyash/ui/Button";
 import { Input, Select } from "@kuyash/ui/Field";
 

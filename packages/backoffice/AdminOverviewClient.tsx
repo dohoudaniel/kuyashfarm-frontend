@@ -22,11 +22,13 @@ import { AlertTriangle, ArrowRight, Loader2, RefreshCw } from "lucide-react";
 
 import { ApiError } from "@kuyash/api/client";
 import { getDashboard, refreshAnalytics, type Dashboard } from "@kuyash/api/admin";
-import { Stat } from "@/components/admin/Stat";
+import { Stat } from "./parts/Stat";
 import { Button } from "@kuyash/ui/Button";
 import { formatPrice } from "@kuyash/ui/utils";
+import { useBackofficeRouting } from "./routing";
 
 export default function AdminOverviewClient() {
+  const routing = useBackofficeRouting();
   const [data, setData] = useState<Dashboard | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -139,7 +141,7 @@ export default function AdminOverviewClient() {
 
               <p className="text-small text-body">
                 More in{" "}
-                <Link href="/admin/analytics" className="font-semibold text-action hover:underline">
+                <Link href={routing.href("/analytics")} className="font-semibold text-action hover:underline">
                   Analytics
                 </Link>
                 .
@@ -162,7 +164,7 @@ export default function AdminOverviewClient() {
                   every one that is still missing an image.
                 </p>
                 <Link
-                  href="/admin/products"
+                  href={routing.href("/products")}
                   className="mt-2 inline-flex min-h-11 items-center gap-1 text-small font-semibold text-action hover:underline"
                 >
                   Upload photographs <ArrowRight aria-hidden className="h-4 w-4" />

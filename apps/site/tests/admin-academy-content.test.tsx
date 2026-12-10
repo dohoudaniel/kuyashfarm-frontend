@@ -39,7 +39,7 @@ vi.mock("@kuyash/api/admin", () =>
   ),
 );
 
-const { ManageClasses } = await import("@/app/admin/academy/ManageClasses");
+const { ManageClasses } = await import("@kuyash/backoffice/academy/ManageClasses");
 
 const CLS = {
   id: "c1",

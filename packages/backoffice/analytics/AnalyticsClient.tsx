@@ -31,10 +31,11 @@ import {
   refreshAnalytics,
   type PlatformSnapshot,
 } from "@kuyash/api/admin";
-import { Bar, Columns, Panel, Stat } from "@/components/admin/Stat";
+import { Bar, Columns, Panel, Stat } from "../parts/Stat";
 import { Button } from "@kuyash/ui/Button";
 import { Price } from "@kuyash/ui/Price";
 import { formatPrice } from "@kuyash/ui/utils";
+import { useBackofficeRouting } from "../routing";
 
 /** `2026-08` → `Aug`. The year is on the axis label only when it changes. */
 function monthLabel(month: string): string {
@@ -52,6 +53,7 @@ function humanise(key: string): string {
 }
 
 export default function AnalyticsClient() {
+  const routing = useBackofficeRouting();
   const [snapshot, setSnapshot] = useState<PlatformSnapshot | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -237,12 +239,14 @@ export default function AnalyticsClient() {
           title="People"
           description="Role governs back-office access; account type governs pricing. They are separate."
           action={
-            <Link
-              href="/admin/users"
-              className="inline-flex min-h-11 items-center text-small font-semibold text-action hover:underline"
-            >
-              Open the directory →
-            </Link>
+            routing.mounted("/users") ? (
+              <Link
+                href={routing.href("/users")}
+                className="inline-flex min-h-11 items-center text-small font-semibold text-action hover:underline"
+              >
+                Open the directory →
+              </Link>
+            ) : undefined
           }
         >
           <div className="space-y-5">
@@ -479,7 +483,7 @@ export default function AnalyticsClient() {
               {top_customers.map((row) => (
                 <li key={row.id} className="flex items-baseline justify-between gap-3 text-small">
                   <Link
-                    href={`/admin/users?search=${encodeURIComponent(row.email)}`}
+                    href={routing.href(`/users?search=${encodeURIComponent(row.email)}`)}
                     className="min-w-0 truncate text-ink hover:text-action hover:underline"
                   >
                     {row.full_name || row.email}

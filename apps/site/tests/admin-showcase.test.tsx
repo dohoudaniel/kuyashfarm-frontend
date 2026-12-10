@@ -70,9 +70,9 @@ vi.mock("framer-motion", () => ({
   ),
 }));
 
-const ShowcaseClient = (await import("@/app/admin/showcase/ShowcaseClient")).default;
-const { AdminShell } = await import("@/app/admin/AdminShell");
-const { SHOWCASE_PAGES, previewRecord } = await import("@/app/admin/showcase/catalogue");
+const ShowcaseClient = (await import("@kuyash/backoffice/showcase/ShowcaseClient")).default;
+const { AdminShell } = await import("@kuyash/backoffice/AdminShell");
+const { SHOWCASE_PAGES, previewRecord } = await import("@kuyash/backoffice/showcase/catalogue");
 const { BUILT_IN_PROJECT_CONTENT } = await import("@kuyash/site-kit/data/projects-builtin");
 
 const IMAGE_ID = "11111111-1111-4111-8111-111111111111";
@@ -497,7 +497,7 @@ describe("the record form's kind-specific fields (SP-7)", () => {
 
 describe("the preview of a service (SP-3)", () => {
   it("draws a service record with a new address through the one template", async () => {
-    const { ShowcasePreview } = await import("@/app/admin/showcase/ShowcasePreview");
+    const { ShowcasePreview } = await import("@kuyash/backoffice/showcase/ShowcasePreview");
     const draft = {
       ...record({ slug: "honey", title: "Honey", summary: "Honey from our hives. More to come." }),
       shop_category: null,

@@ -49,8 +49,8 @@ vi.mock("next/navigation", () => ({
 
 vi.mock("@kuyash/site-kit/notifications/NotificationBell", () => ({ NotificationBell: () => null }));
 
-const CategoriesClient = (await import("@/app/admin/categories/CategoriesClient")).default;
-const { AdminShell } = await import("@/app/admin/AdminShell");
+const CategoriesClient = (await import("@kuyash/backoffice/categories/CategoriesClient")).default;
+const { AdminShell } = await import("@kuyash/backoffice/AdminShell");
 
 const VEG = {
   id: "c1",

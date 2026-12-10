@@ -46,8 +46,8 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/admin/users",
 }));
 
-const AnalyticsClient = (await import("@/app/admin/analytics/AnalyticsClient")).default;
-const UsersClient = (await import("@/app/admin/users/UsersClient")).default;
+const AnalyticsClient = (await import("@kuyash/backoffice/analytics/AnalyticsClient")).default;
+const UsersClient = (await import("@kuyash/backoffice/users/UsersClient")).default;
 
 /** An entirely empty deployment: every total zero, every list empty. */
 const EMPTY_SNAPSHOT = {

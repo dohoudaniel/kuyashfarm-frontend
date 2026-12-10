@@ -24,7 +24,7 @@ vi.mock("@kuyash/api/admin", async () => {
   };
 });
 
-const { PostForm } = await import("@/app/admin/blog/PostForm");
+const { PostForm } = await import("@kuyash/backoffice/blog/PostForm");
 
 const EXISTING = {
   id: "p1",

@@ -4,7 +4,7 @@
  * share between visitors.
  */
 
-import CategoriesClient from "./CategoriesClient";
+import CategoriesClient from "@kuyash/backoffice/categories/CategoriesClient";
 
 export default function AdminCategoriesPage() {
   return <CategoriesClient />;

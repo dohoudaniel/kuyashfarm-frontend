@@ -136,7 +136,7 @@ describe("no stored markup is rendered anywhere", () => {
         }
       }
     };
-    for (const dir of ["app", "components", "lib", "../../packages/api", "../../packages/auth", "../../packages/theme", "../../packages/ui", "../../packages/site-kit"]) walk(join(root, dir));
+    for (const dir of ["app", "components", "lib", "../../packages/api", "../../packages/auth", "../../packages/theme", "../../packages/ui", "../../packages/site-kit", "../../packages/backoffice"]) walk(join(root, dir));
 
     expect(found).toEqual([]);
   });

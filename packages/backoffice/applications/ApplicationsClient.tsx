@@ -29,13 +29,13 @@ import {
   type StaffApplication,
 } from "@kuyash/api/admin";
 import type { ApplicationStatus } from "@kuyash/api/applications";
-import { AdminTable } from "@/components/admin/AdminTable";
-import { DataScreen } from "@/components/admin/DataScreen";
+import { AdminTable } from "../parts/AdminTable";
+import { DataScreen } from "../parts/DataScreen";
 import { Button } from "@kuyash/ui/Button";
 import { Field, Select, Textarea } from "@kuyash/ui/Field";
 import { StatusPill } from "@kuyash/ui/StatusPill";
 import { statusLabel } from "@kuyash/ui/status";
-import { InlineForm } from "@/components/admin/InlineForm";
+import { InlineForm } from "../parts/InlineForm";
 import { useAuth } from "@kuyash/auth/AuthContext";
 import { zoneLabel } from "@kuyash/site-kit/lib/zones";
 

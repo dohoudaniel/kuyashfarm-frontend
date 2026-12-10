@@ -30,7 +30,7 @@
 import { useId, useState } from "react";
 import Image from "next/image";
 
-import { BlogEditor } from "@/components/admin/BlogEditor";
+import { BlogEditor } from "../parts/BlogEditor";
 import { Button } from "@kuyash/ui/Button";
 import { Field, Input } from "@kuyash/ui/Field";
 import { FormField } from "@kuyash/ui/FormField";

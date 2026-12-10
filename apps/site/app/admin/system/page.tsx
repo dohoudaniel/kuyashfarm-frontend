@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import SystemClient from "./SystemClient";
+import SystemClient from "@kuyash/backoffice/system/SystemClient";
 
 export const metadata: Metadata = {
   title: "System",

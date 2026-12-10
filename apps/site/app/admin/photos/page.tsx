@@ -4,7 +4,7 @@
  * would share between visitors.
  */
 
-import PhotosClient from "./PhotosClient";
+import PhotosClient from "@kuyash/backoffice/photos/PhotosClient";
 
 export default function AdminPhotosPage() {
   return <PhotosClient />;

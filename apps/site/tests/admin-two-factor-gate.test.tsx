@@ -30,7 +30,7 @@ vi.mock("@kuyash/auth/TwoFactorSection", () => ({
   ),
 }));
 
-const { AdminGuard } = await import("@/app/admin/AdminGuard");
+const { AdminGuard } = await import("@kuyash/backoffice/AdminGuard");
 
 function status(over: Partial<{ enabled: boolean; required: boolean }> = {}) {
   return {

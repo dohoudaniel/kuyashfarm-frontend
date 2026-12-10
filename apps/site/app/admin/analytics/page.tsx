@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import AnalyticsClient from "./AnalyticsClient";
+import AnalyticsClient from "@kuyash/backoffice/analytics/AnalyticsClient";
 
 export const metadata: Metadata = {
   title: "Analytics",

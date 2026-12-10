@@ -88,10 +88,10 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
-const { AdminGuard } = await import("@/app/admin/AdminGuard");
-const OrdersClient = (await import("@/app/admin/orders/OrdersClient")).default;
-const ApplicationsClient = (await import("@/app/admin/applications/ApplicationsClient")).default;
-const BlogAdminClient = (await import("@/app/admin/blog/BlogAdminClient")).default;
+const { AdminGuard } = await import("@kuyash/backoffice/AdminGuard");
+const OrdersClient = (await import("@kuyash/backoffice/orders/OrdersClient")).default;
+const ApplicationsClient = (await import("@kuyash/backoffice/applications/ApplicationsClient")).default;
+const BlogAdminClient = (await import("@kuyash/backoffice/blog/BlogAdminClient")).default;
 
 beforeEach(() => {
   vi.clearAllMocks();

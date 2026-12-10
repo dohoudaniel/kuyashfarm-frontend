@@ -26,7 +26,7 @@ import {
   type StaffPhotoSlot,
   type StaffSitePhoto,
 } from "@kuyash/api/admin";
-import { DataScreen } from "@/components/admin/DataScreen";
+import { DataScreen } from "../parts/DataScreen";
 import { Button } from "@kuyash/ui/Button";
 import { IconButton } from "@kuyash/ui/IconButton";
 import { ConfirmDialog } from "@kuyash/ui/ConfirmDialog";

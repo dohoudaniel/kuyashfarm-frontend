@@ -14,15 +14,19 @@ import { describe, expect, it } from "vitest";
 
 const ROOT = process.cwd();
 const FILES = [
-  "app/admin/AdminOverviewClient.tsx",
-  "app/admin/AdminGuard.tsx",
-  "app/admin/orders",
-  "app/admin/delivery",
-  "app/admin/analytics",
-  "app/admin/users",
-  "app/admin/applications",
-  "app/admin/subscribers",
+  // The site's page files for these screens (SA-2 moved the screens themselves).
+  "app/admin/orders", "app/admin/delivery", "app/admin/analytics", "app/admin/users",
+  "app/admin/applications", "app/admin/subscribers",
+  "../../packages/backoffice/AdminOverviewClient.tsx",
+  "../../packages/backoffice/AdminGuard.tsx",
+  "../../packages/backoffice/orders",
+  "../../packages/backoffice/delivery",
+  "../../packages/backoffice/analytics",
+  "../../packages/backoffice/users",
+  "../../packages/backoffice/applications",
+  "../../packages/backoffice/subscribers",
   "app/driver",
+  "../../packages/backoffice/driver",
 ];
 
 function sourceFiles(): { path: string; text: string }[] {
@@ -61,8 +65,8 @@ const RULES: [string, RegExp][] = [
 describe("BO-3 screens are on the tokens", () => {
   it("finds the files it is meant to scan", () => {
     const paths = sourceFiles().map((file) => file.path);
-    expect(paths).toContain("app/admin/orders/OrdersClient.tsx");
-    expect(paths).toContain("app/driver/DriverClient.tsx");
+    expect(paths).toContain("../../packages/backoffice/orders/OrdersClient.tsx");
+    expect(paths).toContain("../../packages/backoffice/driver/DriverClient.tsx");
     expect(paths.length).toBeGreaterThanOrEqual(14);
   });
 

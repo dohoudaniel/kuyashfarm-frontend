@@ -23,7 +23,7 @@ import {
   uploadShowcaseImage,
   type StaffShowcase,
 } from "@kuyash/api/admin";
-import { DataScreen } from "@/components/admin/DataScreen";
+import { DataScreen } from "../parts/DataScreen";
 import { Button } from "@kuyash/ui/Button";
 import { IconButton } from "@kuyash/ui/IconButton";
 import { ConfirmDialog } from "@kuyash/ui/ConfirmDialog";
@@ -33,6 +33,7 @@ import { publishedStatus } from "@kuyash/ui/status";
 import { builtInPosition } from "@kuyash/site-kit/lib/showcase";
 import { SHOWCASE_PAGES, pageInfo } from "./catalogue";
 import { ShowcaseEditor } from "./ShowcaseEditor";
+import { useBackofficeRouting } from "../routing";
 
 function describe(caught: unknown, fallback: string): string {
   return caught instanceof ApiError ? caught.message : fallback;
@@ -44,6 +45,7 @@ const KINDS = [
 ] as const;
 
 export default function ShowcaseClient() {
+  const routing = useBackofficeRouting();
   const [records, setRecords] = useState<StaffShowcase[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -131,7 +133,7 @@ export default function ShowcaseClient() {
                               icon={ExternalLink}
                               label={`Open the ${record.title} page`}
                               newTab
-                              href={page.href}
+                              href={routing.site(page.href)}
                             />
                           )}
                           <IconButton

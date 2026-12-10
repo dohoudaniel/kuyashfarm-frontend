@@ -18,8 +18,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { ExternalLink, Pencil, Plus, RefreshCw, Star, Trash2 } from "lucide-react";
 
-import { AdminTable } from "@/components/admin/AdminTable";
-import { DataScreen } from "@/components/admin/DataScreen";
+import { AdminTable } from "../parts/AdminTable";
+import { DataScreen } from "../parts/DataScreen";
 import { ApiError } from "@kuyash/api/client";
 import {
   deletePost,
@@ -33,6 +33,7 @@ import { IconButton } from "@kuyash/ui/IconButton";
 import { ConfirmDialog } from "@kuyash/ui/ConfirmDialog";
 import { PILL_CLASSES, TONE_CLASSES, type Tone } from "@kuyash/ui/tones";
 import { PostForm } from "./PostForm";
+import { useBackofficeRouting } from "../routing";
 
 /** Draft, scheduled or live — derived from the one date, never stored twice. */
 function state(post: StaffPost): { label: string; tone: Tone } {
@@ -58,6 +59,7 @@ function categoryLabel(value: string): string {
 }
 
 export default function BlogAdminClient() {
+  const routing = useBackofficeRouting();
   const [posts, setPosts] = useState<StaffPost[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -213,7 +215,7 @@ export default function BlogAdminClient() {
                       icon={ExternalLink}
                       label={`View ${post.title} on the site`}
                       newTab
-                      href={`/blog/${post.slug}`}
+                      href={routing.site(`/blog/${post.slug}`)}
                     />
                   )}
                   <Button variant="quiet" size="sm" className="px-3" onClick={() => void togglePublished(post)}>

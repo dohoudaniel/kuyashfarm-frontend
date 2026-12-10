@@ -41,10 +41,10 @@ const { StoreConfigProvider } = await import("@kuyash/site-kit/contact/StoreConf
 const ROOT = join(__dirname, "..");
 
 /** Public UI. Tests, the back office and the legal pages are out of scope. */
-const SCANNED = ["app", "components", "lib/data", "../../packages/ui", "../../packages/site-kit"];
+const SCANNED = ["app", "components", "lib/data", "../../packages/ui", "../../packages/site-kit", "../../packages/backoffice"];
 // `site-kit/lib` holds contact.ts (the one source) and validation messages, as
 // the site's `lib/` did before SA-2; neither was scanned then.
-const EXCLUDED = ["app/admin", "app/privacy", "app/terms", "app/cookies", "../../packages/site-kit/lib"];
+const EXCLUDED = ["app/admin", "../../packages/backoffice", "app/privacy", "app/terms", "app/cookies", "../../packages/site-kit/lib"];
 
 function sources(dir: string): string[] {
   return readdirSync(join(ROOT, dir)).flatMap((entry) => {
@@ -103,7 +103,7 @@ describe("contact details in the public pages' source", () => {
       (file) => file !== "../../packages/site-kit/lib/contact.ts" && /`tel:\$\{/.test(readFileSync(join(ROOT, file), "utf8")),
     );
     // The driver screen dials a customer's number from an order, not the farm's.
-    expect(handRolled.filter((file) => file !== "app/driver/DriverClient.tsx")).toEqual([]);
+    expect(handRolled.filter((file) => file !== "../../packages/backoffice/driver/DriverClient.tsx")).toEqual([]);
   });
 });
 

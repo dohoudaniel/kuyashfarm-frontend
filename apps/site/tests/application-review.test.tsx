@@ -39,7 +39,7 @@ vi.mock("@kuyash/auth/AuthContext", () => ({
 }));
 
 const { approveApplication, rejectApplication } = await import("@kuyash/api/admin");
-const ApplicationsClient = (await import("@/app/admin/applications/ApplicationsClient")).default;
+const ApplicationsClient = (await import("@kuyash/backoffice/applications/ApplicationsClient")).default;
 
 /** Shaped as `StaffApplicationSerializer` returns it. */
 const application = {

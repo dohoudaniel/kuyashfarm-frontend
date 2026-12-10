@@ -25,16 +25,22 @@ import { Button } from "@kuyash/ui/Button";
 import { getTwoFactorStatus, type TwoFactorStatus } from "@kuyash/api/auth";
 import { useAuth } from "@kuyash/auth/AuthContext";
 
+import { useBackofficeRouting } from "./routing";
+
 export function AdminGuard({ children }: { children: React.ReactNode }) {
   const { isLoading, isAuthenticated, isBackOffice } = useAuth();
   const router = useRouter();
+  const routing = useBackofficeRouting();
 
   useEffect(() => {
-    // Signed out entirely: send them to sign in and come back.
+    // Signed out entirely: send them to sign in and come back. In an app the
+    // sign-in page is on the site's host, which the router cannot reach.
     if (!isLoading && !isAuthenticated) {
-      router.replace("/login?next=/admin");
+      const target = routing.signIn(window.location.href);
+      if (target.startsWith("/")) router.replace(target);
+      else window.location.assign(target);
     }
-  }, [isLoading, isAuthenticated, router]);
+  }, [isLoading, isAuthenticated, router, routing]);
 
   if (isLoading) {
     return (
@@ -67,7 +73,7 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
             Your account does not have back-office access. If it should, ask an administrator to
             invite you.
           </p>
-          <Button href="/">Back to the shop</Button>
+          <Button href={routing.site("/")}>Back to the shop</Button>
         </div>
       </div>
     );

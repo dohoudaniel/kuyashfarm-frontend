@@ -39,7 +39,7 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/admin/users",
 }));
 
-const UsersClient = (await import("@/app/admin/users/UsersClient")).default;
+const UsersClient = (await import("@kuyash/backoffice/users/UsersClient")).default;
 
 const STAFF_MEMBER = {
   id: "u2",

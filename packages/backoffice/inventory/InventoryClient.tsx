@@ -23,9 +23,9 @@ import { History, PackagePlus, RefreshCw, SlidersHorizontal } from "lucide-react
 
 import { ApiError } from "@kuyash/api/client";
 import { adjustStock, listInventory, restock, type InventoryRow } from "@kuyash/api/admin";
-import { AdminTable } from "@/components/admin/AdminTable";
-import { DataScreen } from "@/components/admin/DataScreen";
-import { FilterBar } from "@/components/admin/FilterBar";
+import { AdminTable } from "../parts/AdminTable";
+import { DataScreen } from "../parts/DataScreen";
+import { FilterBar } from "../parts/FilterBar";
 import { Button } from "@kuyash/ui/Button";
 import { Field, Input } from "@kuyash/ui/Field";
 import { StatusPill } from "@kuyash/ui/StatusPill";
