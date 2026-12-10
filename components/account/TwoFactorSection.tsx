@@ -23,7 +23,7 @@
 
 import { useCallback, useEffect, useState, useRef } from "react";
 import Image from "next/image";
-import { AlertTriangle, Check, Copy, Loader2, ShieldCheck, ShieldOff } from "lucide-react";
+import { AlertTriangle, Check, Copy, Download, Loader2, ShieldCheck, ShieldOff } from "lucide-react";
 
 import { PasswordToggle } from "@/components/ui/PasswordToggle";
 import { ApiError } from "@/lib/api/client";
@@ -36,6 +36,32 @@ import {
   type TwoFactorEnrolment,
   type TwoFactorStatus,
 } from "@/lib/api/auth";
+
+/**
+ * Save the recovery codes as a text file (RC-1). Made in the browser from
+ * what is already on screen: nothing is sent anywhere.
+ */
+function downloadCodes(codes: string[]) {
+  const text = [
+    "Kuyash Integrated Farm: two-factor recovery codes",
+    "",
+    "Each code works once, in place of a code from your app, if you lose your phone.",
+    "Keep this file somewhere safe and private.",
+    "",
+    ...codes,
+    "",
+  ].join("\n");
+  const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "kuyash-recovery-codes.txt";
+  link.click();
+  // Released after the browser has started the download.
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+
+const CODE_ACTION =
+  "flex min-h-11 items-center gap-1.5 rounded-full px-4 text-caption font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tone-warning focus-visible:ring-offset-2";
 
 export function TwoFactorSection({
   onStatus,
@@ -186,18 +212,28 @@ export function TwoFactorSection({
               <li key={recovery}>{recovery}</li>
             ))}
           </ul>
-          <button
-            type="button"
-            onClick={async () => {
-              await navigator.clipboard.writeText(codes.join("\n"));
-              setCopied(true);
-              setTimeout(() => setCopied(false), 2000);
-            }}
-            className="flex items-center gap-1.5 rounded-full bg-tone-warning px-3 py-1.5 text-caption font-semibold text-white"
-          >
-            {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-            {copied ? "Copied" : "Copy all"}
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={async () => {
+                await navigator.clipboard.writeText(codes.join("\n"));
+                setCopied(true);
+                setTimeout(() => setCopied(false), 2000);
+              }}
+              className={`${CODE_ACTION} bg-tone-warning text-white`}
+            >
+              {copied ? <Check className="h-3.5 w-3.5" aria-hidden /> : <Copy className="h-3.5 w-3.5" aria-hidden />}
+              {copied ? "Copied" : "Copy all"}
+            </button>
+            <button
+              type="button"
+              onClick={() => downloadCodes(codes)}
+              className={`${CODE_ACTION} border border-tone-warning bg-white text-tone-warning`}
+            >
+              <Download className="h-3.5 w-3.5" aria-hidden />
+              Download
+            </button>
+          </div>
         </div>
       )}
 
