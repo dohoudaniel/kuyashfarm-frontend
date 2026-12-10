@@ -88,6 +88,36 @@ describe("SITE_URL", () => {
   });
 });
 
+describe("the back-office apps (SA-5)", () => {
+  const apps: Env = {
+    ADMIN_APP_URL: "https://staging.admin.kuyashfarm.com",
+    STAFF_APP_URL: "https://staging.staff.kuyashfarm.com",
+    DRIVER_APP_URL: "https://staging.driver.kuyashfarm.com",
+  };
+
+  it("staging with its three apps passes", () => {
+    expect(checkEnv({ ...staging, ...apps })).toEqual({ errors: [], warnings: [] });
+  });
+
+  it("an app address with a path", () => {
+    expect(names({ ...staging, ADMIN_APP_URL: "https://staging.admin.kuyashfarm.com/admin" })).toEqual([
+      "ADMIN_APP_URL",
+    ]);
+  });
+
+  it("an app over http on Vercel", () => {
+    expect(names({ ...staging, STAFF_APP_URL: "http://staging.staff.kuyashfarm.com" })).toEqual([
+      "STAFF_APP_URL",
+    ]);
+  });
+
+  it("an app on another registrable domain never shares the session", () => {
+    expect(names({ ...production, DRIVER_APP_URL: "https://driver.example.org" })).toEqual([
+      "DRIVER_APP_URL",
+    ]);
+  });
+});
+
 describe("across variables", () => {
   it("an API on another registrable domain: the refresh cookie is never sent", () => {
     expect(names({ ...production, API_URL: "https://kuyash-api.onrender.com/api/v1" })).toContain(

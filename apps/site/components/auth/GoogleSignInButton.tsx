@@ -27,6 +27,7 @@ import { Loader2 } from "lucide-react";
 
 import { ApiError } from "@kuyash/api/client";
 import { useAuth } from "@kuyash/auth/AuthContext";
+import type { User } from "@kuyash/api/types";
 import { randomUUID } from "@kuyash/api/uuid";
 
 const STATE_KEY = "kuyash_oauth_state";
@@ -34,11 +35,13 @@ const STATE_KEY = "kuyash_oauth_state";
 interface Props {
   /** Where to send the customer once they are signed in. */
   next?: string;
+  /** Called once signed in, to decide where to go (SA-5). Replaces `next` when given. */
+  onSignedIn?: (user: User) => void;
   /** Called when Google needs a second factor, with the challenge token. */
   onTwoFactorRequired?: (challengeToken: string) => void;
 }
 
-export function GoogleSignInButton({ next = "/", onTwoFactorRequired }: Props) {
+export function GoogleSignInButton({ next = "/", onSignedIn, onTwoFactorRequired }: Props) {
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const router = useRouter();
   const params = useSearchParams();
@@ -60,7 +63,8 @@ export function GoogleSignInButton({ next = "/", onTwoFactorRequired }: Props) {
           onTwoFactorRequired?.(outcome.challengeToken);
           return;
         }
-        router.replace(next);
+        if (onSignedIn) onSignedIn(outcome.user);
+        else router.replace(next);
       } catch (caught) {
         setError(
           caught instanceof ApiError
@@ -71,7 +75,7 @@ export function GoogleSignInButton({ next = "/", onTwoFactorRequired }: Props) {
         setBusy(false);
       }
     },
-    [signInWithGoogle, redirectUri, onTwoFactorRequired, router, next],
+    [signInWithGoogle, redirectUri, onSignedIn, onTwoFactorRequired, router, next],
   );
 
   useEffect(() => {

@@ -40,6 +40,11 @@ export const SHARED_PACKAGES = [
 export const PUBLIC_ENV = [
   "API_URL",
   "SITE_URL",
+  // The back-office apps (SA-5): where sign-in sends each account. Unset: that
+  // app is not deployed, and its accounts sign in as before.
+  "ADMIN_APP_URL",
+  "STAFF_APP_URL",
+  "DRIVER_APP_URL",
   "GOOGLE_CLIENT_ID",
   "SESSION_HINT_COOKIE",
   "SENTRY_DSN",

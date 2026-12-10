@@ -1,0 +1,113 @@
+/**
+ * Where an account goes after signing in on the site (SA-5, spec 23 §4).
+ *
+ * Administrators go to the admin app, staff to the staff app, drivers to the
+ * driver app; an administrator or staff member who also drives lands on the
+ * back office (owner's decision, 10 December 2026). Everyone else goes where
+ * `?next=` says, as before.
+ *
+ * The open-redirect fix (F7) holds: an absolute `next` is followed only when it
+ * is on the person's own app, and that app's address comes from this build's
+ * configuration, never from the link. Until an app's address is configured,
+ * its accounts sign in exactly as they did before the apps existed, so the
+ * site can ship this before the apps are live.
+ */
+
+import { safeNext } from "./safe-redirect";
+
+export type BackofficeApp = "admin" | "staff" | "driver";
+
+/** Each app's origin, such as https://admin.kuyashfarm.com. Unset: not deployed. */
+export type AppUrls = Partial<Record<BackofficeApp, string>>;
+
+/** The back office first (decision 1), then the driver's round. */
+const ORDER: BackofficeApp[] = ["admin", "staff", "driver"];
+
+/**
+ * This build's app addresses. Each variable is named in full so Next inlines
+ * it at build time (`packages/config/next.ts` PUBLIC_ENV).
+ */
+export function configuredAppUrls(): AppUrls {
+  return {
+    admin: process.env.ADMIN_APP_URL,
+    staff: process.env.STAFF_APP_URL,
+    driver: process.env.DRIVER_APP_URL,
+  };
+}
+
+/** The origin of an http(s) URL, or null for anything else. */
+function originOf(value: string | undefined): string | null {
+  if (!value || !/^https?:\/\//i.test(value)) return null;
+  try {
+    return new URL(value).origin;
+  } catch {
+    return null;
+  }
+}
+
+/** The app this account belongs in, if that app is configured. */
+export function homeApp(
+  user: { apps?: string[] } | null | undefined,
+  urls: AppUrls,
+): BackofficeApp | null {
+  const app = ORDER.find((name) => user?.apps?.includes(name));
+  if (!app) return null;
+  return originOf(urls[app]) ? app : null;
+}
+
+/** `/admin/orders?x=1` → `/orders?x=1`; `/admin` → `/`. Null when not under `prefix`. */
+function under(path: string, prefix: string): string | null {
+  if (path === prefix) return "/";
+  if (path.startsWith(`${prefix}/`)) return path.slice(prefix.length);
+  if (path.startsWith(`${prefix}?`) || path.startsWith(`${prefix}#`)) {
+    return `/${path.slice(prefix.length)}`;
+  }
+  return null;
+}
+
+/**
+ * Where to send this account after it signs in. A path on the site (for the
+ * router), or an absolute URL on the account's own app (for a full page load).
+ */
+export function destinationAfterSignIn(
+  user: { apps?: string[] } | null | undefined,
+  rawNext: string | null | undefined,
+  urls: AppUrls,
+): string {
+  const app = homeApp(user, urls);
+  if (!app) return safeNext(rawNext);
+
+  const origin = originOf(urls[app])!;
+  const home = `${origin}/`;
+
+  // An absolute `next` counts only on the person's own app.
+  if (rawNext && /^https?:\/\//i.test(rawNext)) {
+    try {
+      const target = new URL(rawNext);
+      return target.origin === origin ? target.href : home;
+    } catch {
+      return home;
+    }
+  }
+
+  const path = safeNext(rawNext);
+  if (path === "/") return home;
+
+  // The site's back-office addresses, from links made before the apps.
+  const backOffice = under(path, "/admin");
+  if (backOffice !== null) return app === "driver" ? home : `${origin}${backOffice}`;
+
+  const round = under(path, "/driver");
+  if (round !== null) {
+    const driverOrigin = user?.apps?.includes("driver") ? originOf(urls.driver) : null;
+    return driverOrigin ? `${driverOrigin}${round}` : home;
+  }
+
+  // A shop page someone signed in to reach (their orders, saved items).
+  return path;
+}
+
+/** True when `destination` needs a full page load rather than the router. */
+export function leavesTheSite(destination: string): boolean {
+  return /^https?:\/\//i.test(destination);
+}

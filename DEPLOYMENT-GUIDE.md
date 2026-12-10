@@ -162,6 +162,7 @@ bind address no browser can connect to.
 | `SENTRY_DSN` | The frontend project's DSN | Empty means error tracking is off and nothing is sent anywhere. When set, the CSP's `connect-src` allows its ingest host automatically (`next.config.ts`) |
 | `SENTRY_ENVIRONMENT` | `production` / `staging` | Defaults to `production`, so **set `staging` in the staging project** or its errors are filed as production's |
 | `SENTRY_TRACES_SAMPLE_RATE` | e.g. `0.1` | Defaults to `0.1` |
+| `ADMIN_APP_URL`, `STAFF_APP_URL`, `DRIVER_APP_URL` | Production `https://admin.kuyashfarm.com` (and `staff.`, `driver.`); staging `https://staging.admin.kuyashfarm.com` (and so on) | **The site project only.** Sign-in sends each administrator, staff member or driver to their app (SA-5). Unset, that app's accounts sign in on the site as before, so set each one only once its app is live and the API's matching `*_APP_URL` is set (SA-3). Must share the site's domain |
 | `GOOGLE_CLIENT_ID` | Google OAuth client ID | Unset is a working state: the Google button renders nothing at all rather than failing when pressed (`components/auth/GoogleSignInButton.tsx`). Leave it unset on staging |
 | `REVALIDATE_SECRET` | `openssl rand -hex 32`, one per environment | **Server-only: never in `PUBLIC_ENV`.** Must equal the API's `REVALIDATE_SECRET`; the API's `FRONTEND_REVALIDATE_URL` must be this site's `/api/revalidate`. Then a back-office save shows on the next page load. Unset, `/api/revalidate` answers 503 and edits appear 60 to 300 seconds later |
 
@@ -516,10 +517,17 @@ have no `REVALIDATE_SECRET`, no Google sign-in and no Sentry yet.
 Vercel shows at your DNS (SA-4). Each app refuses indexing on every response
 and serves a disallow-all `robots.txt`.
 
-**Until SA-3 and SA-5 ship, the apps cannot be signed into.** The API must
-accept each app's origin (SA-3, CORS and CSRF), and sign-in must send each
-account to its app (SA-5). Until then the back office stays on the site at
-`/admin`; SA-6 redirects it to these hosts.
+**Signing in to the apps** needs three things per environment, in this order:
+
+1. The app is live on its host (above).
+2. The API knows it: `ADMIN_APP_URL`, `STAFF_APP_URL` or `DRIVER_APP_URL` on
+   the Render service (SA-3, CORS and CSRF).
+3. The **site** project has the same variable (§4.2), so sign-in sends each
+   account to its app (SA-5). Redeploy the site after setting it: the value is
+   built in.
+
+Until step 3, accounts sign in on the site as before and the back office stays
+at `/admin`; SA-6 redirects it to these hosts.
 
 Locally: `npm run dev -w @kuyash/admin` (port 3001), `-w @kuyash/staff`
 (3002), `-w @kuyash/driver` (3003); `npm run build:apps` builds all three.
