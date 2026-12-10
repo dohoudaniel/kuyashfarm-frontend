@@ -15,6 +15,12 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 
 import { safeNext, withNext } from "@kuyash/auth/safe-redirect";
+import {
+  configuredAppUrls,
+  destinationAfterSignIn,
+  leavesTheSite,
+} from "@kuyash/auth/destination";
+import type { User } from "@kuyash/api/types";
 import { useAuth } from "@kuyash/auth/AuthContext";
 import { Mail, Lock, AlertCircle, ArrowRight, ShieldCheck } from "lucide-react";
 import { isValid, validateEmail, validateFields, type FieldErrors } from "@kuyash/site-kit/lib/validation";
@@ -58,7 +64,20 @@ export default function LoginClient() {
    * homepage after every sign-in. Only a path on this site is followed
    * (F7): anything else would make this page an open redirect.
    */
-  const next = safeNext(useSearchParams().get("next"));
+  const rawNext = useSearchParams().get("next");
+  const next = safeNext(rawNext);
+
+  /**
+   * Off to wherever this account belongs (SA-5): an administrator, staff
+   * member or driver to their app, by a full page load because it is another
+   * origin; anyone else to `next` on this site. `packages/auth/destination.ts`
+   * holds the rules, including the open-redirect ones.
+   */
+  const go = (user: Pick<User, "apps"> | undefined) => {
+    const destination = destinationAfterSignIn(user, rawNext, configuredAppUrls());
+    if (leavesTheSite(destination)) window.location.assign(destination);
+    else router.push(destination);
+  };
 
   /**
    * Only the shape of what was typed, never anything about the account.
@@ -106,7 +125,7 @@ export default function LoginClient() {
         return;
       }
 
-      router.push(next);
+      go(outcome.user);
     } catch (err: unknown) {
       if (err instanceof ApiError && err.code === "email_not_verified") setUnverified(true);
       setError(err instanceof Error ? err.message : "Login failed. Please check your credentials.");
@@ -142,8 +161,7 @@ export default function LoginClient() {
     setIsLoading(true);
 
     try {
-      await completeTwoFactor(challengeToken, code);
-      router.push(next);
+      go(await completeTwoFactor(challengeToken, code));
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "That code is not right.");
     } finally {
@@ -347,7 +365,11 @@ export default function LoginClient() {
           {/* Renders nothing unless GOOGLE_CLIENT_ID is set: a
               deployment without a Google project should show no Google button
               rather than one that fails when pressed. */}
-          <GoogleSignInButton next={next} onTwoFactorRequired={setChallengeToken} />
+          <GoogleSignInButton
+            next={next}
+            onSignedIn={go}
+            onTwoFactorRequired={setChallengeToken}
+          />
 
           <p className="mt-8 text-center text-sm text-body">
             Don&apos;t have an account?{" "}

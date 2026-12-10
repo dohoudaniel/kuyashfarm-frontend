@@ -18,6 +18,9 @@ import { fileURLToPath } from "node:url";
 const PUBLIC_ENV = [
   "API_URL",
   "SITE_URL",
+  "ADMIN_APP_URL",
+  "STAFF_APP_URL",
+  "DRIVER_APP_URL",
   "GOOGLE_CLIENT_ID",
   "SESSION_HINT_COOKIE",
   "SENTRY_DSN",
@@ -114,6 +117,23 @@ export function checkEnv(env) {
           `must be set, and not to ${DEFAULT_SESSION_HINT}: the API is not under the site's host, so the hint cookie is shared across the whole domain, production included. Use the backend's SESSION_HINT_COOKIE_NAME (for staging, ${DEFAULT_SESSION_HINT}_staging).`,
         );
       }
+    }
+  }
+
+  // The back-office apps (SA-5): sign-in sends each account to its app, so a
+  // wrong address strands every administrator, staff member or driver.
+  for (const name of ["ADMIN_APP_URL", "STAFF_APP_URL", "DRIVER_APP_URL"]) {
+    const value = read(name);
+    if (!value) continue;
+    const app = parse(value);
+    if (!app) {
+      error(name, "must be a full URL starting with https://.");
+    } else if (app.pathname !== "/" || app.search || app.hash) {
+      error(name, "must have no path: the scheme and host only.");
+    } else if (onVercel && app.protocol !== "https:") {
+      error(name, "must use https on Vercel.");
+    } else if (site && !isLocal(app.hostname) && !isLocal(site.hostname) && registrable(app.hostname) !== registrable(site.hostname)) {
+      error(name, "is on a different domain from SITE_URL, so it never shares the session: its users would sign in and land signed out.");
     }
   }
 
