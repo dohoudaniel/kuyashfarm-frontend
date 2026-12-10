@@ -21,11 +21,16 @@
  * component with the right initial state. The alternative — an effect that
  * copies props into state — is the pattern that leaves a half-typed draft
  * sitting in a form now labelled with somebody else's headline.
+ *
+ * **The words are blocks, edited visually** (spec 20). The form sends
+ * `content` only; the server derives the plain-text body and the read time
+ * from it, so neither is a field here any more.
  */
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import Image from "next/image";
 
+import { BlogEditor } from "@/components/admin/BlogEditor";
 import { Button } from "@/components/ui/Button";
 import { Field, Input } from "@/components/ui/Field";
 import { FormField } from "@/components/ui/FormField";
@@ -33,6 +38,7 @@ import { FormSelect } from "@/components/ui/FormSelect";
 import { FormTextarea } from "@/components/ui/FormTextarea";
 import { FileInput } from "@/components/ui/FileInput";
 import { ApiError } from "@/lib/api/client";
+import { asDoc, readMinutes } from "@/lib/blog-content";
 import { PHOTO_ACCEPT, photoProblem } from "@/lib/photo-upload";
 import {
   createPost,
@@ -82,12 +88,11 @@ function initial(post?: StaffPost): PostInput {
   return {
     title: post?.title ?? "",
     excerpt: post?.excerpt ?? "",
-    body: post?.body ?? "",
+    content: asDoc(post?.content, post?.body ?? ""),
     category: post?.category ?? "CROPS",
     cover_image: post?.cover_image ?? "",
     author_name: post?.author_name ?? "",
     author_role: post?.author_role ?? "",
-    read_minutes: post?.read_minutes ?? 4,
     is_featured: post?.is_featured ?? false,
     is_popular: post?.is_popular ?? false,
     published_at: post?.published_at ?? null,
@@ -108,6 +113,8 @@ export function PostForm({ post, onSaved, onCancel }: Props) {
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [cover, setCover] = useState<File | undefined>(undefined);
+  const contentLabel = useId();
+  const minutes = readMinutes(form.content);
 
   const rules = {
     title: (value: string) => validateMeaningfulText(value, { minimum: 6, field: "Title" }),
@@ -115,7 +122,7 @@ export function PostForm({ post, onSaved, onCancel }: Props) {
     author_name: (value: string) => (value.trim() ? undefined : "Who wrote it?"),
   };
 
-  function set(field: keyof PostInput, value: string | boolean | number | null) {
+  function set<K extends keyof PostInput>(field: K, value: PostInput[K]) {
     setForm((current) => ({ ...current, [field]: value }));
     setFieldErrors((current) => ({ ...current, [field]: "" }));
   }
@@ -222,14 +229,21 @@ export function PostForm({ post, onSaved, onCancel }: Props) {
         placeholder="One or two sentences, e.g. Harmattan can halve broiler weight gain. Here is what we changed."
       />
 
-      <FormTextarea
-        label="Body"
-        name="body"
-        value={form.body}
-        rows={14}
-        onChange={(event) => set("body", event.target.value)}
-        placeholder="The article itself — this is what readers see on the post page."
-      />
+      <div>
+        <p id={contentLabel} className="mb-2 block text-small font-medium text-ink">
+          Content
+        </p>
+        <BlogEditor
+          labelledBy={contentLabel}
+          initial={form.content}
+          images={post?.content_images ?? {}}
+          onChange={(content) => set("content", content)}
+        />
+        <p className="mt-1 text-caption text-body">
+          About {minutes} {minutes === 1 ? "minute" : "minutes"} to read. Worked out from the words when
+          you save.
+        </p>
+      </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <FormSelect
@@ -239,14 +253,6 @@ export function PostForm({ post, onSaved, onCancel }: Props) {
           onChange={(event) => set("category", event.target.value)}
           options={POST_CATEGORIES.map((entry) => ({ value: entry.value, label: entry.label }))}
           required
-        />
-
-        <FormField
-          label="Read time (minutes)"
-          name="read_minutes"
-          type="number"
-          value={String(form.read_minutes)}
-          onChange={(event) => set("read_minutes", Number(event.target.value) || 1)}
         />
 
         <FormField

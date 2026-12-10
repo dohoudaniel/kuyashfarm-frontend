@@ -32,6 +32,8 @@ const EXISTING = {
   slug: "harvest-notes",
   excerpt: "What came in this week and what we would change next time.",
   body: "",
+  content: { version: 1 as const, blocks: [] },
+  content_images: {},
   category: "CROPS",
   cover_image: "",
   cover_photo: null,
