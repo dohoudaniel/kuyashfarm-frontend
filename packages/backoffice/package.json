@@ -8,6 +8,14 @@
     "@kuyash/auth": "*",
     "@kuyash/site-kit": "*",
     "@kuyash/theme": "*",
-    "@kuyash/ui": "*"
+    "@kuyash/ui": "*",
+    "@tiptap/pm": "^3.35.2",
+    "@tiptap/react": "^3.35.2"
+  },
+  "peerDependencies": {
+    "framer-motion": "^12.23.24",
+    "lucide-react": "^0.548.0",
+    "next": "^16.5.0",
+    "react": "^19.2.3"
   }
 }
