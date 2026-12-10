@@ -296,7 +296,7 @@ export default function LoginClient() {
             <span className="h-px flex-1 bg-edge" />
           </div>
 
-          {/* Renders nothing unless NEXT_PUBLIC_GOOGLE_CLIENT_ID is set: a
+          {/* Renders nothing unless GOOGLE_CLIENT_ID is set: a
               deployment without a Google project should show no Google button
               rather than one that fails when pressed. */}
           <GoogleSignInButton next={next} onTwoFactorRequired={setChallengeToken} />

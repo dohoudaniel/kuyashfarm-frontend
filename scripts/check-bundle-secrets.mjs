@@ -2,7 +2,8 @@
 /**
  * Fail the build if anything secret-shaped reached the client bundle.
  *
- * Next.js inlines every `NEXT_PUBLIC_*` variable into the JavaScript it serves,
+ * Next.js inlines every public variable (`PUBLIC_ENV` in next.config.ts, and any
+ * `NEXT_PUBLIC_*`) into the JavaScript it serves,
  * so a secret put there is public the moment it ships — and the mistake is
  * invisible in review, because the code reading it looks identical to the code
  * reading a harmless value. It is also invisible to a normal secret scanner,
@@ -83,7 +84,7 @@ if (findings.length > 0) {
     console.error(`    ${sample}…\n`);
   }
   console.error(
-    "NEXT_PUBLIC_* is inlined into JavaScript served to every visitor.\n" +
+    "Public variables (PUBLIC_ENV in next.config.ts, NEXT_PUBLIC_*) are inlined into JavaScript served to every visitor.\n" +
       "Move the value behind an authenticated API response instead.\n",
   );
   process.exit(1);

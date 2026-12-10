@@ -11,7 +11,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
  * API that is not production.
  *
  * The rule is explicit: indexable only when the build says, through
- * `NEXT_PUBLIC_SITE_URL`, that it is https://kuyashfarm.com. A build missing
+ * `SITE_URL`, that it is https://kuyashfarm.com. A build missing
  * the variable is hidden, so a mistake costs search traffic for one deploy,
  * never a public duplicate of the shop.
  */
@@ -60,8 +60,8 @@ describe("isIndexable", () => {
 
 describe("off production", () => {
   it.each([undefined, "https://staging.kuyashfarm.com"])("robots.txt shuts every crawler out (%s)", async (url) => {
-    if (url) vi.stubEnv("NEXT_PUBLIC_SITE_URL", url);
-    else vi.stubEnv("NEXT_PUBLIC_SITE_URL", undefined as unknown as string);
+    if (url) vi.stubEnv("SITE_URL", url);
+    else vi.stubEnv("SITE_URL", undefined as unknown as string);
     const { robots } = await fresh();
 
     const r = robots();
@@ -71,13 +71,13 @@ describe("off production", () => {
   });
 
   it("every response says noindex, for crawlers that never fetch robots.txt", async () => {
-    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://staging.kuyashfarm.com");
+    vi.stubEnv("SITE_URL", "https://staging.kuyashfarm.com");
 
     expect((await globalHeaders())["X-Robots-Tag"]).toBe("noindex, nofollow");
   });
 
   it("the page metadata says noindex too", async () => {
-    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://staging.kuyashfarm.com");
+    vi.stubEnv("SITE_URL", "https://staging.kuyashfarm.com");
     const { site } = await fresh();
 
     expect(site.robotsMetadata()).toMatchObject({ index: false, follow: false });
@@ -86,7 +86,7 @@ describe("off production", () => {
 
 describe("on production", () => {
   it("robots.txt lets crawlers in", async () => {
-    vi.stubEnv("NEXT_PUBLIC_SITE_URL", PRODUCTION);
+    vi.stubEnv("SITE_URL", PRODUCTION);
     const { robots } = await fresh();
 
     const rules = [robots().rules].flat();
@@ -94,13 +94,13 @@ describe("on production", () => {
   });
 
   it("no site-wide noindex header", async () => {
-    vi.stubEnv("NEXT_PUBLIC_SITE_URL", PRODUCTION);
+    vi.stubEnv("SITE_URL", PRODUCTION);
 
     expect((await globalHeaders())["X-Robots-Tag"]).toBeUndefined();
   });
 
   it("the page metadata allows indexing", async () => {
-    vi.stubEnv("NEXT_PUBLIC_SITE_URL", PRODUCTION);
+    vi.stubEnv("SITE_URL", PRODUCTION);
     const { site } = await fresh();
 
     expect(site.robotsMetadata()).toMatchObject({ index: true, follow: true });

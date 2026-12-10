@@ -57,11 +57,12 @@ jobs:
       # real deploy.
       - name: Build
         env:
-          NEXT_PUBLIC_API_URL: https://api.example.invalid/api/v1
+          API_URL: https://api.example.invalid/api/v1
           NEXT_PRERENDER_OFFLINE: "1"
         run: npm run build
 
-      # NEXT_PUBLIC_* is inlined into the bundle and served to every visitor.
+      # Public variables (PUBLIC_ENV in next.config.ts) are inlined into the
+      # bundle and served to every visitor.
       # A secret placed there is public the moment it ships, and the mistake is
       # invisible in review — so it is checked mechanically.
       - name: No secrets in the client bundle
@@ -185,7 +186,7 @@ jobs:
           curl -sf http://127.0.0.1:8000/api/v1/health/
 
       # No build step here on purpose. `playwright.config.ts` builds the
-      # frontend itself, because `NEXT_PUBLIC_API_URL` is inlined at build time
+      # frontend itself, because `API_URL` is inlined at build time
       # — a build done separately can be given a different value from the one
       # the suite runs against, and the mismatch is silent: the two become
       # cross-site, the SameSite=Lax refresh cookie is never sent, and every
@@ -203,7 +204,7 @@ jobs:
       - name: Run end-to-end tests
         working-directory: frontend
         env:
-          NEXT_PUBLIC_API_URL: http://127.0.0.1:8000/api/v1
+          API_URL: http://127.0.0.1:8000/api/v1
           E2E_API_URL: http://127.0.0.1:8000/api/v1
           E2E_MAIL_DIR: ${{ runner.temp }}/e2e-mail
         run: npm run test:e2e

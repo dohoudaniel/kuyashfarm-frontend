@@ -24,7 +24,7 @@ Two sources decide what goes in it:
 
 ```bash
 npm install
-cp .env.example .env.local     # NEXT_PUBLIC_API_URL, NEXT_PUBLIC_SITE_URL
+cp .env.example .env.local     # API_URL, SITE_URL
 npm run dev                    # http://localhost:3000
 ```
 
@@ -40,7 +40,7 @@ On Node 25 or later, run the unit tests with
 | Command | What it does |
 |---|---|
 | `npm run dev` | Dev server |
-| `npm run build` | Production build. Needs `NEXT_PUBLIC_API_URL` |
+| `npm run build` | Production build. Needs `API_URL` |
 | `npm start` | Serve the production build |
 | `npm run lint` | eslint |
 | `npm test` | Vitest |
@@ -92,14 +92,16 @@ leaves Sentry out. In short:
 
 | Variable | |
 |---|---|
-| `NEXT_PUBLIC_API_URL` | Required for a production build; no fallback, because a silent default to localhost means a misconfigured deploy fails in front of a customer. Development defaults to `http://localhost:8000/api/v1` |
-| `NEXT_PUBLIC_SITE_URL` | Absolute URLs for metadata, `robots.txt` and the sitemap. **Only `https://kuyashfarm.com` (or `www.`) makes a build indexable**; every other build is noindex (`lib/site.ts`) |
-| `NEXT_PUBLIC_SENTRY_DSN`, `_ENVIRONMENT`, `_TRACES_SAMPLE_RATE` | Optional error tracking. Off without a DSN |
-| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Optional. Unset, the Google button renders nothing |
+| `API_URL` | Required for a production build; no fallback, because a silent default to localhost means a misconfigured deploy fails in front of a customer. Development defaults to `http://localhost:8000/api/v1` |
+| `SITE_URL` | Absolute URLs for metadata, `robots.txt` and the sitemap. **Only `https://kuyashfarm.com` (or `www.`) makes a build indexable**; every other build is noindex (`lib/site.ts`) |
+| `SENTRY_DSN`, `_ENVIRONMENT`, `_TRACES_SAMPLE_RATE` | Optional error tracking. Off without a DSN |
+| `GOOGLE_CLIENT_ID` | Optional. Unset, the Google button renders nothing |
 
-All are read at build time and inlined. Nothing secret belongs in a
-`NEXT_PUBLIC_*` variable: Next.js inlines them into the JavaScript every
-visitor downloads, regardless of which component reads the value.
+All are read at build time and inlined (`PUBLIC_ENV` in `next.config.ts`;
+the names dropped their `NEXT_PUBLIC_` prefix on 10 December 2026, and the
+old names still work as a fallback). Nothing secret belongs in one: they are
+in the JavaScript every visitor downloads, regardless of which component
+reads the value.
 `npm run check:bundle` enforces this after a build; it exists because
 `NEXT_PUBLIC_ADMIN_URL` once shipped the back-office path to every anonymous
 visitor.

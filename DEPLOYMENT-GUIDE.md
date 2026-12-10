@@ -39,7 +39,7 @@ comes from a file, the file is named so you can check it.
 | | Production | Staging |
 |---|---|---|
 | Site | `https://kuyashfarm.com` (and `www.`) | `https://staging.kuyashfarm.com` |
-| API | `https://api.kuyashfarm.com/api/v1` | `https://api.staging.kuyashfarm.com/api/v1` |
+| API | `https://api.kuyashfarm.com/api/v1` | `https://staging.api.kuyashfarm.com/api/v1` |
 | Site hosting | Vercel project for production, Production Branch `main` | Separate Vercel project `kuyashfarm-staging`, Production Branch `staging` |
 | API hosting | A VPS: the backend's `deploy/compose.yaml` behind Caddy | Render: the backend's `render.yaml`, deploying branch `staging` |
 
@@ -94,7 +94,7 @@ Do **not** click Deploy yet. Set the environment variables first (§4), then:
 2. **Settings → Domains:** add `kuyashfarm.com` and `www.kuyashfarm.com`
    (production) or `staging.kuyashfarm.com` (staging), and add the DNS records
    Vercel shows. Production's canonical address is `https://kuyashfarm.com`,
-   the value of `NEXT_PUBLIC_SITE_URL`, so let `www.` redirect to it.
+   the value of `SITE_URL`, so let `www.` redirect to it.
 
 ---
 
@@ -108,19 +108,37 @@ the staging project, "Production" means staging: it is the environment its
 
 | Variable | Production project | Staging project |
 |---|---|---|
-| `NEXT_PUBLIC_API_URL` | `https://api.kuyashfarm.com/api/v1` | `https://api.staging.kuyashfarm.com/api/v1` |
-| `NEXT_PUBLIC_SITE_URL` | `https://kuyashfarm.com` | `https://staging.kuyashfarm.com` |
+| `API_URL` | `https://api.kuyashfarm.com/api/v1` | `https://staging.api.kuyashfarm.com/api/v1` |
+| `SITE_URL` | `https://kuyashfarm.com` | `https://staging.kuyashfarm.com` |
+| `SESSION_HINT_COOKIE` | leave unset (`kuyash_session`) | `kuyash_session_staging` |
+
+**The names have no `NEXT_PUBLIC_` prefix** (owner decision, 10 December
+2026). `next.config.ts` builds the ones in `PUBLIC_ENV` (`API_URL`,
+`SITE_URL`, `GOOGLE_CLIENT_ID`, `SESSION_HINT_COOKIE`, `SENTRY_*`) into the
+JavaScript the browser downloads, so **they are still public**: the browser
+needs them to call the API. Vercel's Config type suits them; Secret also
+works, but hides nothing from visitors. `REVALIDATE_SECRET` is the one real
+secret. The old `NEXT_PUBLIC_` names are still read when the new one is
+unset, so a project not yet renamed builds the same site; once renamed,
+delete the old ones.
+
+`SESSION_HINT_COOKIE`: the readable signed-in hint the API sets.
+Staging's API is `staging.api.kuyashfarm.com`, which is not under
+`staging.kuyashfarm.com`, so staging shares the hint across `kuyashfarm.com`,
+where production's site reads too. It uses its own name so the two never
+overwrite each other; it must equal the backend's `SESSION_HINT_COOKIE_NAME`,
+or every reload on staging signs people out.
 
 **Both matter in ways that are not obvious:**
 
-`NEXT_PUBLIC_API_URL`: the version prefix `/api/v1` is **included**, and there
+`API_URL`: the version prefix `/api/v1` is **included**, and there
 is **no trailing slash**. Get the prefix wrong and every request 404s. There is
 deliberately no production fallback: `lib/api/client.ts` throws on a production
-build without it ("NEXT_PUBLIC_API_URL is not set") rather than silently
+build without it ("API_URL is not set") rather than silently
 pointing at `localhost`, and it refuses `0.0.0.0` by name, because that is a
 bind address no browser can connect to.
 
-`NEXT_PUBLIC_SITE_URL` does two jobs:
+`SITE_URL` does two jobs:
 
 - It builds absolute Open Graph and Twitter card URLs (`metadataBase` in
   `app/layout.tsx`, via `lib/site.ts`). Those **must** be absolute, because
@@ -135,11 +153,11 @@ bind address no browser can connect to.
 
 | Variable | Value | Notes |
 |---|---|---|
-| `NEXT_PUBLIC_SENTRY_DSN` | The frontend project's DSN | Empty means error tracking is off and nothing is sent anywhere. When set, the CSP's `connect-src` allows its ingest host automatically (`next.config.ts`) |
-| `NEXT_PUBLIC_SENTRY_ENVIRONMENT` | `production` / `staging` | Defaults to `production`, so **set `staging` in the staging project** or its errors are filed as production's |
-| `NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE` | e.g. `0.1` | Defaults to `0.1` |
-| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Google OAuth client ID | Unset is a working state: the Google button renders nothing at all rather than failing when pressed (`components/auth/GoogleSignInButton.tsx`). Leave it unset on staging |
-| `REVALIDATE_SECRET` | `openssl rand -hex 32`, one per environment | **Server-only, not `NEXT_PUBLIC_`.** Must equal the API's `REVALIDATE_SECRET`; the API's `FRONTEND_REVALIDATE_URL` must be this site's `/api/revalidate`. Then a back-office save shows on the next page load. Unset, `/api/revalidate` answers 503 and edits appear 60 to 300 seconds later |
+| `SENTRY_DSN` | The frontend project's DSN | Empty means error tracking is off and nothing is sent anywhere. When set, the CSP's `connect-src` allows its ingest host automatically (`next.config.ts`) |
+| `SENTRY_ENVIRONMENT` | `production` / `staging` | Defaults to `production`, so **set `staging` in the staging project** or its errors are filed as production's |
+| `SENTRY_TRACES_SAMPLE_RATE` | e.g. `0.1` | Defaults to `0.1` |
+| `GOOGLE_CLIENT_ID` | Google OAuth client ID | Unset is a working state: the Google button renders nothing at all rather than failing when pressed (`components/auth/GoogleSignInButton.tsx`). Leave it unset on staging |
+| `REVALIDATE_SECRET` | `openssl rand -hex 32`, one per environment | **Server-only: never in `PUBLIC_ENV`.** Must equal the API's `REVALIDATE_SECRET`; the API's `FRONTEND_REVALIDATE_URL` must be this site's `/api/revalidate`. Then a back-office save shows on the next page load. Unset, `/api/revalidate` answers 503 and edits appear 60 to 300 seconds later |
 
 Sentry is configured in `lib/observability/sentry.ts` and initialised by
 `instrumentation.ts` (server) and `instrumentation-client.ts` (browser). It
@@ -149,10 +167,10 @@ sends no personal data (`sendDefaultPii: false`).
 
 ### 4.3 What must never go here
 
-Everything named `NEXT_PUBLIC_*` is inlined into the JavaScript every visitor
-downloads, **regardless of which component reads it or who that component
-renders for**. There is no such thing as a `NEXT_PUBLIC_` variable that only
-admins see.
+Everything in `PUBLIC_ENV` (`next.config.ts`), and anything named
+`NEXT_PUBLIC_*`, is inlined into the JavaScript every visitor downloads,
+**regardless of which component reads it or who that component renders
+for**. There is no such thing as a public variable that only admins see.
 
 So: no service-role key, no `DATABASE_URL`, no Paystack secret key, no Brevo
 key, no SMTP credential, no admin path. Those belong in the API's environment.
@@ -175,7 +193,7 @@ what the flag might do again.)
 
 ## 5. Why these must be *build-time* variables
 
-`NEXT_PUBLIC_API_URL` is read in `next.config.ts` at build time and used to
+`API_URL` is read in `next.config.ts` at build time and used to
 build the Content-Security-Policy, specifically `connect-src` and `img-src`:
 
 ```js
@@ -199,7 +217,7 @@ only when the API URL is HTTPS. Both of our APIs are HTTPS, so this is correct
 automatically; it is why pointing a production build at an `http://` API would
 turn every request into an upgraded one aimed at a dead port.
 
-`NEXT_PUBLIC_SITE_URL` is baked in the same way, along with the indexing
+`SITE_URL` is baked in the same way, along with the indexing
 decision (§9) and the Sentry settings.
 
 ---
@@ -219,7 +237,7 @@ npm ci
 npx tsc --noEmit
 npx eslint .
 npm test              # vitest; on Node >= 25 prefix NODE_OPTIONS=--no-experimental-webstorage
-NEXT_PUBLIC_API_URL=https://api.staging.kuyashfarm.com/api/v1 npm run build
+API_URL=https://staging.api.kuyashfarm.com/api/v1 npm run build
 npm run check:bundle  # after a build: no secrets in the client JS
 ```
 
@@ -263,7 +281,7 @@ shows it. Confirm from the command line before moving on:
 
 ```bash
 SITE=https://staging.kuyashfarm.com
-API=https://api.staging.kuyashfarm.com/api/v1
+API=https://staging.api.kuyashfarm.com/api/v1
 
 curl -s -I -X OPTIONS $API/products/ \
   -H "Origin: $SITE" \
@@ -324,7 +342,7 @@ that responses carry the `{success, message, data, errors}` envelope.
 ## 9. Search engines: only production is indexable
 
 `lib/site.ts` (`isIndexable`) allows indexing only when the build's
-`NEXT_PUBLIC_SITE_URL` is exactly `https://kuyashfarm.com` or
+`SITE_URL` is exactly `https://kuyashfarm.com` or
 `https://www.kuyashfarm.com`. Every other build (staging, previews, local
 builds, the old MVP project, and **a production build missing the variable**)
 serves:
@@ -370,7 +388,7 @@ the API. A working shared environment is what the staging project is for.
 ## 11. Images
 
 `next.config.ts` allows `next/image` to load from two remote sources: the API
-host (derived from `NEXT_PUBLIC_API_URL`) and `*.supabase.co`. Uploaded product
+host (derived from `API_URL`) and `*.supabase.co`. Uploaded product
 photographs come back as Supabase Storage URLs or from the API, so both are
 covered.
 
@@ -392,14 +410,14 @@ and wrong for local development where the API is on `localhost`.
 
 | Symptom | Cause |
 |---|---|
-| Build fails with `NEXT_PUBLIC_API_URL is not set` | The variable is missing for the environment being built. §4.1. |
-| Site loads, every API call blocked, console shows CSP violations | `NEXT_PUBLIC_API_URL` was wrong **at build time**. Fix it, then redeploy **without** the build cache (§5). |
+| Build fails with `API_URL is not set` | The variable is missing for the environment being built. §4.1. |
+| Site loads, every API call blocked, console shows CSP violations | `API_URL` was wrong **at build time**. Fix it, then redeploy **without** the build cache (§5). |
 | Site loads, API calls fail as network errors, API log is empty | CORS. The request never reached Django. §7. |
 | Sign-in works, reload signs you out | The refresh cookie is not sent: check `REFRESH_COOKIE_SAMESITE`/`_SECURE` and that site and API are both on `kuyashfarm.com`. §7. |
 | Guests cannot add to basket | `X-Cart-Session` missing from `CORS_ALLOW_HEADERS`. §8.3. |
 | Page paints but nothing is clickable | React did not hydrate. Check the console for CSP error #412. §8.1. |
-| Production does not appear in Google; `robots.txt` says `Disallow: /` | `NEXT_PUBLIC_SITE_URL` missing or not exactly `https://kuyashfarm.com`. §9. |
-| Share previews show no image | `NEXT_PUBLIC_SITE_URL` wrong or missing. Only reproducible off-site. |
+| Production does not appear in Google; `robots.txt` says `Disallow: /` | `SITE_URL` missing or not exactly `https://kuyashfarm.com`. §9. |
+| Share previews show no image | `SITE_URL` wrong or missing. Only reproducible off-site. |
 | Shop or academy empty, with a banner saying live data is unavailable | The API was unreachable at build time or is now. See below. |
 | Images 404 or 400 | Host not in `images.remotePatterns`. §11. |
 | Everything works on the site, nothing works on a preview URL | Expected. §10. |
@@ -434,7 +452,7 @@ part of the deployment any more:
 - The Vercel project `kuyashfarmsmvp` is still connected to this repository
   and still builds every push to `main`, against the suspended API, so its
   shop and sign-in cannot work. Since `2ea4e5d` its builds are noindex (§9),
-  because it does not set `NEXT_PUBLIC_SITE_URL` to production's.
+  because it does not set `SITE_URL` to production's.
 
 To retire them (owner):
 
@@ -469,7 +487,7 @@ STAGING_CUSTOMER_EMAIL=… STAGING_CUSTOMER_PASSWORD=… npm run test:e2e:stagin
 | Variable | Default |
 |---|---|
 | `STAGING_URL` | `https://staging.kuyashfarm.com` |
-| `STAGING_API_URL` | `https://api.staging.kuyashfarm.com/api/v1` |
+| `STAGING_API_URL` | `https://staging.api.kuyashfarm.com/api/v1` |
 | `STAGING_CUSTOMER_EMAIL`, `STAGING_CUSTOMER_PASSWORD` | none: one customer account created and verified by hand on staging |
 
 It **refuses to run against a production host** (`kuyashfarm.com`,
@@ -485,8 +503,8 @@ on Paystack's page stays a manual step (runbook §9). The default
 npm i -g vercel
 vercel login
 vercel link                                         # pick the project (production or kuyashfarm-staging)
-vercel env add NEXT_PUBLIC_API_URL production       # prompts for the value
-vercel env add NEXT_PUBLIC_SITE_URL production
+vercel env add API_URL production       # prompts for the value
+vercel env add SITE_URL production
 vercel env ls                                       # confirm before building
 vercel --prod --force                               # build and deploy WITHOUT the build cache
 vercel ls                                           # deployments
@@ -500,7 +518,7 @@ vercel rollback <deployment-url>                    # promote a previous deploym
 SITE=https://kuyashfarm.com            # or https://staging.kuyashfarm.com
 
 # The CSP must name the real API, not localhost. If it does not, the build
-# had the wrong NEXT_PUBLIC_API_URL: rebuild without cache.
+# had the wrong API_URL: rebuild without cache.
 curl -sI $SITE | grep -i content-security-policy | tr ';' '\n' | grep connect-src
 
 # Indexing: production allows it, everything else refuses (§9).
@@ -527,11 +545,11 @@ Vercel project
   [ ] Production project for kuyashfarm.com, or kuyashfarm-staging for staging
   [ ] Root Directory = ./, Node 22.x
   [ ] Production Branch = main (production) / staging (staging)
-  [ ] NEXT_PUBLIC_API_URL set (with /api/v1, no trailing slash) BEFORE first build
-  [ ] NEXT_PUBLIC_SITE_URL set: exactly https://kuyashfarm.com on production
-  [ ] NEXT_PUBLIC_SENTRY_ENVIRONMENT=staging on the staging project
+  [ ] API_URL set (with /api/v1, no trailing slash) BEFORE first build
+  [ ] SITE_URL set: exactly https://kuyashfarm.com on production
+  [ ] SENTRY_ENVIRONMENT=staging on the staging project
   [ ] REVALIDATE_SECRET set (server-only), same value as the API's
-  [ ] No secrets in any NEXT_PUBLIC_* variable
+  [ ] No secrets in any public variable (PUBLIC_ENV in next.config.ts)
   [ ] NEXT_PRERENDER_OFFLINE not set
   [ ] Domain(s) added and DNS records in place
   [ ] Deployed
