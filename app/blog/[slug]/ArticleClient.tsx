@@ -60,7 +60,7 @@ export function ArticleClient({ post, live }: { post: BlogPost; live: boolean })
 
           <Link
             href="/blog"
-            className="mb-8 inline-flex items-center gap-2 text-xs font-medium text-accent transition-colors hover:text-white"
+            className="mb-6 inline-flex min-h-11 items-center gap-2 text-xs font-medium text-accent transition-colors hover:text-white"
           >
             <ArrowLeft className="h-4 w-4" /> All articles
           </Link>
@@ -129,7 +129,7 @@ export function ArticleClient({ post, live }: { post: BlogPost; live: boolean })
         <footer className="mt-16 border-t border-border pt-8">
           <Link
             href="/blog"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
+            className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline"
           >
             <ArrowLeft className="h-4 w-4" /> Back to the blog
           </Link>

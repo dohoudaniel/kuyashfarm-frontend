@@ -159,7 +159,7 @@ function ArticleCard({ post, index }: { post: BlogPost; index: number }) {
 
         <Link
           href={`/blog/${post.slug}`}
-          className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary group-hover:gap-3 transition-all duration-200"
+          className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-primary group-hover:gap-3 transition-all duration-200"
         >
           Read more <ArrowRight className="w-4 h-4" />
         </Link>
@@ -425,7 +425,7 @@ export function BlogClient({
                         <h3 className="font-serif font-bold text-ink text-sm mb-2">{section.title}</h3>
                         <p className="text-xs text-body font-sans leading-relaxed mb-4">{section.description}</p>
                         <Link href={section.href}
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary border border-edge px-3 py-1.5 rounded-full hover:bg-mist transition-colors">
+                          className="inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold text-primary border border-edge px-4 rounded-full hover:bg-mist transition-colors">
                           {section.cta} <ArrowRight className="w-3 h-3" />
                         </Link>
                       </div>
