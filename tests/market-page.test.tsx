@@ -5,7 +5,8 @@ import type { AcademyClass } from "@/lib/api/academy";
 import type { DeliveryInfo, Product, StoreConfig } from "@/lib/api/types";
 
 /**
- * The home page (HN-7, audit §6.2): the hero, then this week's produce,
+ * The market (spec 22, MK-1), the home page until 10 December 2026 (HN-7,
+ * audit §6.2): a page heading, then this week's produce,
  * recently viewed, what we grow, the next academy classes, how delivery
  * works, and visit and contact. Every number on it comes from the API or the
  * store settings; a section with nothing to show says so and offers the next
@@ -24,7 +25,7 @@ vi.mock("@/lib/api/academy", () => ({ fetchClassesPublic: () => fetchClassesPubl
 vi.mock("@/lib/api/delivery", () => ({ fetchDelivery: () => fetchDelivery() }));
 vi.mock("@/lib/api/store-config", () => ({ storeConfig: () => storeConfig() }));
 
-const { default: Home, generateMetadata } = await import("@/app/page");
+const { default: Market, generateMetadata } = await import("@/app/market/page");
 const { nextClasses } = await import("@/components/home/NextClasses");
 
 function product(i: number, overrides: Partial<Product> = {}): Product {
@@ -86,7 +87,14 @@ const EMPTY_CONFIG: StoreConfig = {
   delivery_days: "",
   whatsapp_number: "",
   map_url: "",
-  farm_facts: { farm_size_hectares: null, area_in_use_hectares: null, team_size: null, screen_houses: null },
+  farm_facts: {
+    farm_size_hectares: null,
+    area_in_use_hectares: null,
+    team_size: null,
+    screen_houses: null,
+    people_trained: null,
+    certification: "",
+  },
 };
 
 const FULL_CONFIG: StoreConfig = {
@@ -137,18 +145,20 @@ beforeEach(() => {
 });
 
 async function renderHome() {
-  return render(await Home());
+  return render(await Market());
 }
 
 function section(name: string): HTMLElement {
   return screen.getByRole("region", { name });
 }
 
-describe("the home page", () => {
+describe("the market page", () => {
   it("has one main and one h1, and its sections in the audit's order", async () => {
     await renderHome();
     expect(screen.getAllByRole("main")).toHaveLength(1);
-    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    expect(screen.getAllByRole("heading", { level: 1 }).map((h) => h.textContent)).toEqual([
+      "Fresh from our farm",
+    ]);
     expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual([
       "This week's produce",
       "What we grow",
@@ -381,11 +391,12 @@ describe("visit and contact", () => {
   });
 });
 
-describe("the home page's metadata", () => {
+describe("the market page's metadata", () => {
   it("is in sentence case and claims nothing the facts do not support", async () => {
     const meta = await generateMetadata();
     const title = (meta.title as { absolute: string }).absolute;
-    expect(title).toBe("Kuyash Integrated Farm | Fresh food from our farm in Nasarawa State");
+    expect(title).toBe("Market | Fresh food from Kuyash Integrated Farm");
+    expect(meta.alternates?.canonical).toMatch(/\/market$/);
     expect(meta.description).not.toMatch(/\d|premium|world-class|ecosystem|thriving/i);
     expect(meta.openGraph?.title).toBe(title);
   });

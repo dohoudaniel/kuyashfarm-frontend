@@ -1,26 +1,23 @@
 /**
- * Home page (HN-7, audit §6.2).
+ * The market (spec 22, MK-1): what was the home page until 10 December 2026.
  *
- * It exists to get three people where they are going: a household buyer to a
- * product, a business to wholesale, a farmer or a parent to a class. In order:
+ * The owner moved the shop-first page here so the home page can tell the
+ * farm's story again. Its sections, unchanged since HN-7 (audit §6.2):
  *
- * 1. the hero: one sentence, "Shop fresh produce" and "Buy in bulk";
- * 2. this week's produce, in stock, with add buttons;
- * 3. recently viewed (nothing for a first visit);
- * 4. what we grow: the divisions;
- * 5. the next academy classes;
- * 6. how delivery works;
- * 7. visit and contact.
+ * 1. this week's produce, in stock, with add buttons;
+ * 2. recently viewed (nothing for a first visit);
+ * 3. what we grow: the divisions;
+ * 4. the next academy classes;
+ * 5. how delivery works;
+ * 6. visit and contact.
  *
- * Every list and number comes from the API or the store settings, fetched
- * here on the server. Each fetch degrades to "nothing" when the API is
- * unreachable, and each section then shows its empty state. `Navbar` and
- * `Footer` are absent: they live in the root layout via `SiteChrome`.
+ * A page heading takes the hero's place: the slideshow stays on the home page.
+ * Every list and number comes from the API or the store settings, fetched here
+ * on the server, and each fetch degrades to "nothing" when the API is down.
  */
 
 import type { Metadata } from "next";
 
-import { Hero } from "@/components/sections/Hero";
 import { HowDeliveryWorks } from "@/components/home/HowDeliveryWorks";
 import { NextClasses, nextClasses } from "@/components/home/NextClasses";
 import { PRODUCE_COUNT, ThisWeeksProduce } from "@/components/home/ThisWeeksProduce";
@@ -34,27 +31,28 @@ import { fetchShowcaseList } from "@/lib/api/showcase";
 import { sitePhoto } from "@/lib/api/site-photos";
 import { storeConfig } from "@/lib/api/store-config";
 import { canonical } from "@/lib/canonical";
+import { SectionHeader } from "@/components/ui";
 
-const TITLE = "Kuyash Integrated Farm | Fresh food from our farm in Nasarawa State";
+const TITLE = "Market | Fresh food from Kuyash Integrated Farm";
 const DESCRIPTION =
   "Fresh food from our farm in Uke Karu, Nasarawa State, delivered to you. Shop for your home, buy in bulk for your business, or book a class at the farm academy.";
 
 export async function generateMetadata(): Promise<Metadata> {
   const share = await sitePhoto("home.share-card");
   return {
-    alternates: canonical("/"),
+    alternates: canonical("/market"),
     title: { absolute: TITLE },
     description: DESCRIPTION,
     openGraph: {
       title: TITLE,
       description: DESCRIPTION,
-      url: "/",
+      url: "/market",
       images: [{ url: share.src, alt: share.alt }],
     },
   };
 }
 
-export default async function Home() {
+export default async function Market() {
   const [products, showcase, classes, delivery, config] = await Promise.all([
     fetchProductsPublic({ in_stock: true, page_size: PRODUCE_COUNT }).then(
       (page) => page.results,
@@ -73,7 +71,17 @@ export default async function Home() {
 
   return (
     <main>
-      <Hero />
+      <section aria-labelledby="market-heading" className="bg-cream pt-32 pb-12">
+        <div className="content-container">
+          <SectionHeader
+            as="h1"
+            id="market-heading"
+            eyebrow="Market"
+            title="Fresh from our farm"
+            lead="Shop for your home, buy in bulk for your business, or book a class at the farm academy."
+          />
+        </div>
+      </section>
       <ThisWeeksProduce products={products} deliveryDays={deliveryDays} />
       {/* Returning customers only: renders nothing for anybody else. */}
       <RecentlyViewed />
