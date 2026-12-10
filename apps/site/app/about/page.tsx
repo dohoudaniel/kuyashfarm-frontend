@@ -5,7 +5,7 @@
  * the API is unreachable.
  */
 
-import { storeConfig } from "@/lib/api/store-config";
+import { storeConfig } from "@kuyash/api/store-config";
 
 import { AboutClient } from "./AboutClient";
 

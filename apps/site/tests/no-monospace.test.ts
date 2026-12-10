@@ -23,7 +23,7 @@ function sourceFiles(): { path: string; text: string }[] {
       else if (/\.tsx?$/.test(entry)) out.push(path);
     }
   };
-  for (const dir of ["app", "components"]) walk(join(ROOT, dir));
+  for (const dir of ["app", "components", "../../packages/ui"]) walk(join(ROOT, dir));
   return out
     .map((path) => relative(ROOT, path))
     .map((path) => ({ path, text: readFileSync(join(ROOT, path), "utf8") }));
@@ -49,9 +49,9 @@ describe("no monospace", () => {
   });
 
   it("defines font-code as a real monospace stack", () => {
-    const css = readFileSync(join(ROOT, "app", "globals.css"), "utf8");
+    const css = readFileSync(join(ROOT, "..", "..", "packages", "theme", "globals.css"), "utf8");
     const rule = css.match(/@utility font-code\s*\{([^}]*)\}/);
-    expect(rule, "app/globals.css defines @utility font-code").not.toBeNull();
+    expect(rule, "packages/theme/globals.css defines @utility font-code").not.toBeNull();
     const body = rule![1]!;
     expect(body).toMatch(/font-family:[^;]*\bmonospace\b/);
     // Family only: the size comes from the size class beside it, so a code

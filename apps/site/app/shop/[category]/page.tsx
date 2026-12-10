@@ -16,9 +16,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { ProductGrid } from "@/components/shop/ProductGrid";
-import { Breadcrumb, SectionHeader } from "@/components/ui";
-import { fetchCategoryPublic, fetchProductsPublic } from "@/lib/api/catalogue";
-import { ApiError } from "@/lib/api/client";
+import { Breadcrumb, SectionHeader } from "@kuyash/ui";
+import { fetchCategoryPublic, fetchProductsPublic } from "@kuyash/api/catalogue";
+import { ApiError } from "@kuyash/api/client";
 import { canonical } from "@/lib/canonical";
 
 interface PageProps {

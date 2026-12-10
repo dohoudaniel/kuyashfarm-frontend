@@ -15,10 +15,10 @@ const login = vi.fn();
 const push = vi.fn();
 let search = "";
 
-vi.mock("@/lib/context/AuthContext", () => ({
+vi.mock("@kuyash/auth/AuthContext", () => ({
   useAuth: () => ({ login, completeTwoFactor: vi.fn() }),
 }));
-vi.mock("@/lib/api/auth", () => ({ resendVerification: vi.fn() }));
+vi.mock("@kuyash/api/auth", () => ({ resendVerification: vi.fn() }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push, replace: push }),
   useSearchParams: () => new URLSearchParams(search),
@@ -26,7 +26,7 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/components/auth/GoogleSignInButton", () => ({ GoogleSignInButton: () => null }));
 
 const LoginClient = (await import("@/app/login/LoginClient")).default;
-const { safeNext } = await import("@/lib/safe-redirect");
+const { safeNext } = await import("@kuyash/auth/safe-redirect");
 
 beforeEach(() => {
   vi.clearAllMocks();

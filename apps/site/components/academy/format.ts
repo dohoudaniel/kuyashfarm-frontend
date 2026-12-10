@@ -6,7 +6,7 @@
  * everywhere.
  */
 
-import { levelLabel } from "@/lib/utils";
+import { levelLabel } from "@kuyash/ui/utils";
 
 /** "ALL_LEVELS" → "All levels": sentence case for the pages (AB-8). */
 export function levelText(level: string): string {

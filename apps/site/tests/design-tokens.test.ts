@@ -7,12 +7,12 @@ import { contrast, cssTokens } from "@/lib/contrast";
 /**
  * The design system's tokens (Phase 7, DS-1; `product-docs/09_DESIGN_SYSTEM_SPEC.md`).
  *
- * The tokens live in `app/globals.css` as Tailwind theme variables. This test
+ * The tokens live in `packages/theme/globals.css` as Tailwind theme variables. This test
  * pins their values and measures every colour role pair the spec promises, so
  * a token cannot be nudged into failing contrast without a red test.
  */
 
-const CSS = readFileSync(join(__dirname, "..", "app", "globals.css"), "utf8");
+const CSS = readFileSync(join(__dirname, "..", "..", "..", "packages", "theme", "globals.css"), "utf8");
 
 /** A token's value, following `var(--other)` references to the end. */
 const token = cssTokens(CSS);
@@ -99,8 +99,8 @@ describe("colour roles meet contrast", () => {
 });
 
 describe("one source for colour", () => {
-  it("lib/tokens.ts holds no colour values of its own", () => {
-    const source = readFileSync(join(__dirname, "..", "lib", "tokens.ts"), "utf8");
+  it("packages/theme/tokens.ts holds no colour values of its own", () => {
+    const source = readFileSync(join(__dirname, "..", "..", "..", "packages", "theme", "tokens.ts"), "utf8");
     expect(source).not.toMatch(/#[0-9a-f]{3,8}\b/i);
   });
 });

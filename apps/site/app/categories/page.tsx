@@ -16,9 +16,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Leaf } from "lucide-react";
 
-import { EmptyState, SectionHeader } from "@/components/ui";
-import { fetchCategoriesPublic } from "@/lib/api/catalogue";
-import type { Category } from "@/lib/api/types";
+import { EmptyState, SectionHeader } from "@kuyash/ui";
+import { fetchCategoriesPublic } from "@kuyash/api/catalogue";
+import type { Category } from "@kuyash/api/types";
 import { canonical } from "@/lib/canonical";
 import { SitePhoto } from "@/components/site-photos/SitePhoto";
 import { placeFor } from "@/lib/site-photos/registry";

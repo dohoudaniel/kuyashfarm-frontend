@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { fetchProgramsPublic } from "@/lib/api/academy";
-import { Breadcrumb, Button, EmptyState, SectionHeader } from "@/components/ui";
+import { fetchProgramsPublic } from "@kuyash/api/academy";
+import { Breadcrumb, Button, EmptyState, SectionHeader } from "@kuyash/ui";
 import { ProgramsClient } from "./ProgramsClient";
 import { canonical } from "@/lib/canonical";
 import { programmesPhrase } from "@/lib/facts";

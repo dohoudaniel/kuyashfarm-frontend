@@ -21,7 +21,7 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
-vi.mock("@/lib/context/AuthContext", () => ({
+vi.mock("@kuyash/auth/AuthContext", () => ({
   useAuth: () => ({ isAuthenticated: false, getsBulkPricing: false }),
 }));
 
@@ -36,7 +36,7 @@ vi.mock("@/lib/store/useWishlistStore", () => ({
 
 const fetchCategoryPublic = vi.fn();
 const fetchProductsPublic = vi.fn();
-vi.mock("@/lib/api/catalogue", () => ({
+vi.mock("@kuyash/api/catalogue", () => ({
   listProducts: vi.fn(),
   subscribeToRestock: vi.fn(),
   fetchCategoryPublic: (...a: unknown[]) => fetchCategoryPublic(...a),

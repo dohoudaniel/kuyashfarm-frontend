@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 
-import type { ShowcaseRecord } from "@/lib/api/showcase";
-import type { Product } from "@/lib/api/types";
+import type { ShowcaseRecord } from "@kuyash/api/showcase";
+import type { Product } from "@kuyash/api/types";
 
 /**
  * `/services/[slug]` (Phase 7 step 4, SP-3; spec 12): one route for every
@@ -15,8 +15,8 @@ const fetchShowcaseRecord = vi.fn();
 const fetchCategoriesPublic = vi.fn();
 const fetchProductsPublic = vi.fn();
 
-vi.mock("@/lib/api/showcase", () => ({ fetchShowcaseRecord: (s: string) => fetchShowcaseRecord(s) }));
-vi.mock("@/lib/api/catalogue", () => ({
+vi.mock("@kuyash/api/showcase", () => ({ fetchShowcaseRecord: (s: string) => fetchShowcaseRecord(s) }));
+vi.mock("@kuyash/api/catalogue", () => ({
   fetchCategoriesPublic: () => fetchCategoriesPublic(),
   fetchProductsPublic: (f: unknown) => fetchProductsPublic(f),
 }));

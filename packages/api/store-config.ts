@@ -1,6 +1,6 @@
-import { fetchPublic } from "@/lib/api/client";
-import { TAGS } from "@/lib/api/cache-tags";
-import type { StoreConfig } from "@/lib/api/types";
+import { fetchPublic } from "./client";
+import { TAGS } from "./cache-tags";
+import type { StoreConfig } from "./types";
 
 /**
  * Store settings, fetched on the server once per revalidation window.

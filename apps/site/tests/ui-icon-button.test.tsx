@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ExternalLink, Pencil, Trash2, X } from "lucide-react";
 
-import { IconButton } from "@/components/ui";
+import { IconButton } from "@kuyash/ui";
 
 /**
  * IconButton (BF-4, `product-docs/16_FINDINGS_SPEC.md`): an icon-only

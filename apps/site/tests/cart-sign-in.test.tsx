@@ -11,7 +11,7 @@ import { act, render } from "@testing-library/react";
 import { useEffect } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { Cart, User } from "@/lib/api/types";
+import type { Cart, User } from "@kuyash/api/types";
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -40,19 +40,19 @@ const cartApi = vi.hoisted(() => ({
   mergeCart: vi.fn(),
   clearCartSessionId: vi.fn(),
 }));
-vi.mock("@/lib/api/cart", () => cartApi);
+vi.mock("@kuyash/api/cart", () => cartApi);
 
 const authApi = vi.hoisted(() => ({
   login: vi.fn(),
   logout: vi.fn(),
   getCurrentUser: vi.fn(),
 }));
-vi.mock("@/lib/api/auth", () => authApi);
+vi.mock("@kuyash/api/auth", () => authApi);
 
 const sessionHint = vi.hoisted(() => ({ present: false }));
 
-vi.mock("@/lib/api/client", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@/lib/api/client")>();
+vi.mock("@kuyash/api/client", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@kuyash/api/client")>();
   return {
     ...actual,
     hasSessionHint: () => sessionHint.present,
@@ -61,7 +61,7 @@ vi.mock("@/lib/api/client", async (importOriginal) => {
 });
 
 const { useCartStore } = await import("@/lib/store/useCartStore");
-const { AuthProvider, useAuth } = await import("@/lib/context/AuthContext");
+const { AuthProvider, useAuth } = await import("@kuyash/auth/AuthContext");
 
 beforeEach(() => {
   sessionHint.present = false;

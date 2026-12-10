@@ -10,7 +10,7 @@
  * working farm", without one "our working farm", never a typed number.
  */
 
-import { Button } from "@/components/ui";
+import { Button } from "@kuyash/ui";
 import { SitePhoto } from "@/components/site-photos/SitePhoto";
 import { useStoreConfig } from "@/components/contact/StoreConfigContext";
 import { farmFacts, sizedFarm } from "@/lib/facts";

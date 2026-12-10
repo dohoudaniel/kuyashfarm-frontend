@@ -3,7 +3,7 @@
  *
  * Every token and every DS-5 component, in every state, on light (white,
  * cream) and dark (ink, dark2) surfaces, for review in the browser. Contrast
- * ratios are measured from `app/globals.css` at build time with the same
+ * ratios are measured from `packages/theme/globals.css` at build time with the same
  * maths as `tests/design-tokens.test.ts` (`lib/contrast.ts`), never typed in.
  *
  * Served in every environment, linked from nowhere, noindex, no share card
@@ -35,7 +35,7 @@ import {
   cx,
   type ButtonVariant,
   type StatusKind,
-} from "@/components/ui";
+} from "@kuyash/ui";
 import { contrast, cssTokens } from "@/lib/contrast";
 import { placeFor } from "@/lib/site-photos/registry";
 
@@ -202,7 +202,7 @@ function OnSurfaces({ children, columns = 2 }: { children: (surface: Surface) =>
 }
 
 export default function DesignSystemPage() {
-  const token = cssTokens(readFileSync(join(process.cwd(), "app", "globals.css"), "utf8"));
+  const token = cssTokens(readFileSync(join(process.cwd(), "..", "..", "packages", "theme", "globals.css"), "utf8"));
   const pairs = rolePairs(token);
 
   return (
@@ -211,7 +211,7 @@ export default function DesignSystemPage() {
         <p className="eyebrow text-label">Phase 7, step 1</p>
         <h1 className="mt-3 font-serif text-h2 font-bold text-ink md:text-h1">Design system</h1>
         <p className="mt-4 max-w-2xl text-lead text-body">
-          The tokens in <code>app/globals.css</code> and the components in <code>components/ui</code>. Specification:{" "}
+          The tokens in <code>packages/theme/globals.css</code> and the components in <code>packages/ui</code>. Specification:{" "}
           <code>product-docs/09_DESIGN_SYSTEM_SPEC.md</code>. This page is not linked and not indexed.
         </p>
 
@@ -319,7 +319,7 @@ export default function DesignSystemPage() {
           </div>
         </Section>
 
-        <Section title="Components" intro="Every component in components/ui, in each state, on light and dark surfaces.">
+        <Section title="Components" intro="Every component in packages/ui, in each state, on light and dark surfaces.">
           <Specimen name="Button" note="Primary, secondary, quiet, destructive and danger outline; sm, md and lg; loading and disabled; as a link with href. 44 px minimum target.">
             <OnSurfaces>
               {({ dark }) => (

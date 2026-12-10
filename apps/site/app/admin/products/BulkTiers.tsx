@@ -26,14 +26,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { Loader2, Plus, Trash2 } from "lucide-react";
 
-import { ApiError } from "@/lib/api/client";
-import { useAuth } from "@/lib/context/AuthContext";
-import { createTier, deleteTier, listTiers, type BulkTier } from "@/lib/api/admin";
-import { formatPrice } from "@/lib/utils";
-import { Button } from "@/components/ui/Button";
-import { IconButton } from "@/components/ui/IconButton";
-import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { Field, Input, Select } from "@/components/ui/Field";
+import { ApiError } from "@kuyash/api/client";
+import { useAuth } from "@kuyash/auth/AuthContext";
+import { createTier, deleteTier, listTiers, type BulkTier } from "@kuyash/api/admin";
+import { formatPrice } from "@kuyash/ui/utils";
+import { Button } from "@kuyash/ui/Button";
+import { IconButton } from "@kuyash/ui/IconButton";
+import { ConfirmDialog } from "@kuyash/ui/ConfirmDialog";
+import { Field, Input, Select } from "@kuyash/ui/Field";
 
 /** `PricingAudience`, copied from `catalog.models`. */
 const AUDIENCES = [

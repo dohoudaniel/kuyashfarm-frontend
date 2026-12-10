@@ -15,7 +15,7 @@ import { Fragment, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
-import { isSafeHref, type PublicBlock, type PublicBlogDoc, type Span } from "@/lib/blog-content";
+import { isSafeHref, type PublicBlock, type PublicBlogDoc, type Span } from "@kuyash/api/blog-content";
 
 /** Shared with the editor, so writing looks like reading. */
 export const BLOG_PROSE = [

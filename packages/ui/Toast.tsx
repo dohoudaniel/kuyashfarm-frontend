@@ -17,12 +17,11 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AlertCircle, AlertTriangle, CheckCircle, Info, X } from "lucide-react";
 
-import type { NotificationType } from "@/lib/types";
-
 import { cx } from "./cx";
 import { TONE_CLASSES, type Tone } from "./tones";
 
-export type ToastTone = NotificationType;
+/** The four kinds of toast. The site's `NotificationType` is this type (SA-1). */
+export type ToastTone = "success" | "warning" | "error" | "info";
 
 export type ToastAction = { label: string; href: string } | { label: string; onClick: () => void };
 

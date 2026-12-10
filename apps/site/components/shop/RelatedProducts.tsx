@@ -11,8 +11,8 @@
 
 import { AddToCartButton } from "@/components/shop/AddToCartButton";
 import { NotifyMeButton } from "@/components/shop/NotifyMeButton";
-import { ProductCard } from "@/components/ui";
-import type { Product } from "@/lib/api/types";
+import { ProductCard } from "@kuyash/ui";
+import type { Product } from "@kuyash/api/types";
 
 interface Props {
   /** Already picked by `pickRelated`. */

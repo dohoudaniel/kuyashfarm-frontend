@@ -3,8 +3,8 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 
-import { ConfirmDialog, Toast, Toaster, showToast } from "@/components/ui";
-import { NotificationToast } from "@/components/ui/NotificationToast";
+import { ConfirmDialog, Toast, Toaster, showToast } from "@kuyash/ui";
+import { NotificationToast } from "@kuyash/ui/NotificationToast";
 
 /**
  * ConfirmDialog and Toast (DS-5).

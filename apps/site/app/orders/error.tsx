@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { PackageSearch, RotateCcw } from "lucide-react";
 
-import { Button } from "@/components/ui";
+import { Button } from "@kuyash/ui";
 
 export default function OrdersError({
   error,

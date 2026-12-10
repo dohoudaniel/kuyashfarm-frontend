@@ -6,9 +6,9 @@
  * shared `ProgramCard`; the filters live on `/academy/programs`.
  */
 
-import { Button, EmptyState, SectionHeader } from "@/components/ui";
+import { Button, EmptyState, SectionHeader } from "@kuyash/ui";
 import { ProgramCard } from "@/components/academy/ProgramCard";
-import type { Program } from "@/lib/api/academy";
+import type { Program } from "@kuyash/api/academy";
 
 export function AcademyPrograms({ programs }: { programs: Program[] }) {
   return (

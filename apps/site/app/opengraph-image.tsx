@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-import { storeConfig } from "@/lib/api/store-config";
+import { storeConfig } from "@kuyash/api/store-config";
 import { farmFacts, sizedFarm } from "@/lib/facts";
 
 /**
@@ -23,7 +23,7 @@ import { farmFacts, sizedFarm } from "@/lib/facts";
  *  * `<br />` counts as a child, so multi-line text is separate rows.
  *
  * Colours are written out because CSS custom properties do not exist here.
- * They are the values from `app/globals.css`.
+ * They are the values from `packages/theme/globals.css`.
  */
 export const runtime = "nodejs";
 export const alt = "Kuyash Integrated Farm — fresh Nigerian produce, delivered";

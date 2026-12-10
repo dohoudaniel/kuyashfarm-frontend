@@ -10,8 +10,8 @@
 import Link from "next/link";
 
 import { SitePhoto } from "@/components/site-photos/SitePhoto";
-import { SectionHeader } from "@/components/ui";
-import type { ShowcaseSummary } from "@/lib/api/showcase";
+import { SectionHeader } from "@kuyash/ui";
+import type { ShowcaseSummary } from "@kuyash/api/showcase";
 import { SERVICES } from "@/lib/constants";
 import { mergeRecords } from "@/lib/showcase";
 

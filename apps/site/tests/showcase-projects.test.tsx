@@ -4,7 +4,7 @@ import { join, relative } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 
-import type { ShowcaseRecord, ShowcaseSummary } from "@/lib/api/showcase";
+import type { ShowcaseRecord, ShowcaseSummary } from "@kuyash/api/showcase";
 
 /**
  * Project pages: one route, `app/projects/[slug]/page.tsx` (SP-3, spec 12).
@@ -19,7 +19,7 @@ import type { ShowcaseRecord, ShowcaseSummary } from "@/lib/api/showcase";
 
 const fetchShowcaseRecord = vi.fn<(slug: string) => Promise<ShowcaseRecord | null>>();
 const fetchShowcaseList = vi.fn<() => Promise<ShowcaseSummary[]>>();
-vi.mock("@/lib/api/showcase", () => ({
+vi.mock("@kuyash/api/showcase", () => ({
   fetchShowcaseRecord: (slug: string) => fetchShowcaseRecord(slug),
   fetchShowcaseList: () => fetchShowcaseList(),
 }));
@@ -32,11 +32,11 @@ vi.mock("next/navigation", async (original) => ({
   },
 }));
 
-vi.mock("@/lib/api/catalogue", () => ({
+vi.mock("@kuyash/api/catalogue", () => ({
   fetchProductsPublic: async () => ({ results: [], pages: 1 }),
   fetchCategoriesPublic: async () => [],
 }));
-vi.mock("@/lib/api/academy", () => ({ fetchClassesPublic: async () => [] }));
+vi.mock("@kuyash/api/academy", () => ({ fetchClassesPublic: async () => [] }));
 vi.mock("@/lib/api/blog", () => ({ fetchPosts: async () => ({ posts: [], live: false }) }));
 
 process.env.SITE_PHOTOS_SOURCE = "builtin";
@@ -211,7 +211,7 @@ describe("links to the projects", () => {
         if (statSync(full).isDirectory()) return walk(full);
         return /\.(ts|tsx)$/.test(name) ? [full] : [];
       });
-    const offenders = ["app", "components", "lib"]
+    const offenders = ["app", "components", "lib", "../../packages/api", "../../packages/auth", "../../packages/theme", "../../packages/ui"]
       .flatMap((dir) => walk(join(root, dir)))
       .map((file) => relative(root, file).replaceAll("\\", "/"))
       .filter((file) => readFileSync(join(root, file), "utf8").includes("/#projects"));

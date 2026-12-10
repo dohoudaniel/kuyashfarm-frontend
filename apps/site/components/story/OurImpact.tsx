@@ -7,7 +7,7 @@
  * and with none set the section is not shown.
  */
 
-import { Button, SectionHeader } from "@/components/ui";
+import { Button, SectionHeader } from "@kuyash/ui";
 import type { FarmFactPhrases } from "@/lib/facts";
 
 import { Reveal } from "./Reveal";

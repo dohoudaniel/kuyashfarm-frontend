@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { ApiError } from "@/lib/api/client";
+import { ApiError } from "@kuyash/api/client";
 
 /**
  * Blog cover photographs (Phase 6, CMS-3).
@@ -15,8 +15,8 @@ import { ApiError } from "@/lib/api/client";
 
 const createPost = vi.fn();
 const updatePost = vi.fn();
-vi.mock("@/lib/api/admin", async () => {
-  const actual = await vi.importActual<typeof import("@/lib/api/admin")>("@/lib/api/admin");
+vi.mock("@kuyash/api/admin", async () => {
+  const actual = await vi.importActual<typeof import("@kuyash/api/admin")>("@kuyash/api/admin");
   return {
     POST_CATEGORIES: actual.POST_CATEGORIES,
     createPost: (...a: unknown[]) => createPost(...a),

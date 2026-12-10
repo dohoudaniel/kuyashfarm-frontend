@@ -14,8 +14,8 @@ import userEvent from "@testing-library/user-event";
 
 const api = { uploadDocument: vi.fn() };
 
-vi.mock("@/lib/api/applications", async (original) => ({
-  ...(await original<typeof import("@/lib/api/applications")>()),
+vi.mock("@kuyash/api/applications", async (original) => ({
+  ...(await original<typeof import("@kuyash/api/applications")>()),
   uploadDocument: (...a: unknown[]) => api.uploadDocument(...a),
 }));
 
@@ -34,7 +34,7 @@ const APPLICATION = {
   business_name: "Tester Foods Ltd",
   contact_email: "tester.one@example.com",
   documents: [],
-} as unknown as import("@/lib/api/applications").Application;
+} as unknown as import("@kuyash/api/applications").Application;
 
 describe("Supporting documents", () => {
   beforeEach(() => {

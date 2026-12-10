@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { AcademyClass, Instructor, Program } from "@/lib/api/academy";
+import type { AcademyClass, Instructor, Program } from "@kuyash/api/academy";
 import { ACADEMY_CLAIMS, ACADEMY_FAQS, ADMISSION_STEPS } from "@/lib/data/academy";
 
 /**
@@ -22,8 +22,8 @@ const api = vi.hoisted(() => ({
   fetchInstructorsPublic: vi.fn(),
   fetchProgramsPublic: vi.fn(),
 }));
-vi.mock("@/lib/api/academy", () => api);
-vi.mock("@/lib/api/store-config", () => ({ storeConfig: async () => null }));
+vi.mock("@kuyash/api/academy", () => api);
+vi.mock("@kuyash/api/store-config", () => ({ storeConfig: async () => null }));
 vi.mock("@/lib/api/site-photos", () => ({ sitePhoto: async () => ({ src: "/x.webp", alt: "" }) }));
 
 vi.stubGlobal(

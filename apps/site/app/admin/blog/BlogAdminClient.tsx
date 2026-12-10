@@ -20,18 +20,18 @@ import { ExternalLink, Pencil, Plus, RefreshCw, Star, Trash2 } from "lucide-reac
 
 import { AdminTable } from "@/components/admin/AdminTable";
 import { DataScreen } from "@/components/admin/DataScreen";
-import { ApiError } from "@/lib/api/client";
+import { ApiError } from "@kuyash/api/client";
 import {
   deletePost,
   listStaffPosts,
   updatePost,
   POST_CATEGORIES,
   type StaffPost,
-} from "@/lib/api/admin";
-import { Button } from "@/components/ui/Button";
-import { IconButton } from "@/components/ui/IconButton";
-import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { PILL_CLASSES, TONE_CLASSES, type Tone } from "@/components/ui/tones";
+} from "@kuyash/api/admin";
+import { Button } from "@kuyash/ui/Button";
+import { IconButton } from "@kuyash/ui/IconButton";
+import { ConfirmDialog } from "@kuyash/ui/ConfirmDialog";
+import { PILL_CLASSES, TONE_CLASSES, type Tone } from "@kuyash/ui/tones";
 import { PostForm } from "./PostForm";
 
 /** Draft, scheduled or live — derived from the one date, never stored twice. */

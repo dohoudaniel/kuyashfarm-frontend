@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { ApiError } from "@/lib/api/client";
+import { ApiError } from "@kuyash/api/client";
 
 /**
  * Academy operations with an API and no screen (Phase 4 task 4; A1 section 8):
@@ -34,7 +34,7 @@ const admin = {
   updateProgram: vi.fn(),
   deleteProgram: vi.fn(),
 };
-vi.mock("@/lib/api/admin", () =>
+vi.mock("@kuyash/api/admin", () =>
   Object.fromEntries(
     Object.keys(admin).map((name) => [
       name,

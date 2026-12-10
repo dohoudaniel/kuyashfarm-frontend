@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 
 import { ServiceTemplate } from "@/components/showcase/service/ServiceTemplate";
 import { serviceView } from "@/components/showcase/service/view";
-import type { ShowcaseRecord } from "@/lib/api/showcase";
+import type { ShowcaseRecord } from "@kuyash/api/showcase";
 import { BUILT_IN_SERVICE_PAGES } from "@/lib/data/services-builtin";
 
 /**

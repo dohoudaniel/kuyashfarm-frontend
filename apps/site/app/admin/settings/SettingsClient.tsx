@@ -25,7 +25,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 
-import { ApiError } from "@/lib/api/client";
+import { ApiError } from "@kuyash/api/client";
 import {
   createShippingRule,
   createTaxRule,
@@ -38,18 +38,18 @@ import {
   type ShippingRule,
   type SiteSettings,
   type TaxRule,
-} from "@/lib/api/admin";
-import { listStates, type State } from "@/lib/api/applications";
+} from "@kuyash/api/admin";
+import { listStates, type State } from "@kuyash/api/applications";
 import { DataScreen } from "@/components/admin/DataScreen";
 import { FormSection } from "@/components/admin/FormSection";
-import { Button, buttonClasses } from "@/components/ui/Button";
-import { IconButton } from "@/components/ui/IconButton";
-import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { Field, Input } from "@/components/ui/Field";
-import { FormField } from "@/components/ui/FormField";
-import { FormSelect } from "@/components/ui/FormSelect";
-import { formatPrice } from "@/lib/utils";
-import { useAuth } from "@/lib/context/AuthContext";
+import { Button, buttonClasses } from "@kuyash/ui/Button";
+import { IconButton } from "@kuyash/ui/IconButton";
+import { ConfirmDialog } from "@kuyash/ui/ConfirmDialog";
+import { Field, Input } from "@kuyash/ui/Field";
+import { FormField } from "@kuyash/ui/FormField";
+import { FormSelect } from "@kuyash/ui/FormSelect";
+import { formatPrice } from "@kuyash/ui/utils";
+import { useAuth } from "@kuyash/auth/AuthContext";
 
 /** A whole number from a text box, or null when the box is empty. */
 function wholeOrNull(text: string): number | null {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { photoProblem, withFile } from "@/lib/photo-upload";
+import { photoProblem, withFile } from "@kuyash/api/photo-upload";
 
 /**
  * The back office's photograph check and its multipart builder (Phase 6, CMS).

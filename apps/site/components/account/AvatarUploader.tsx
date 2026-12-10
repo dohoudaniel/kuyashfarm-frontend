@@ -19,8 +19,8 @@ import { useRef, useState } from "react";
 import { Camera, Loader2, Trash2 } from "lucide-react";
 
 import { Avatar } from "@/components/account/Avatar";
-import { ApiError } from "@/lib/api/client";
-import { useAuth } from "@/lib/context/AuthContext";
+import { ApiError } from "@kuyash/api/client";
+import { useAuth } from "@kuyash/auth/AuthContext";
 
 /**
  * Ten megabytes, matching `MAX_AVATAR_BYTES` in `accounts/views.py`.

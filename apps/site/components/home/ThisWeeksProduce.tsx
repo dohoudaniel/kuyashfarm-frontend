@@ -9,8 +9,8 @@
 import { PackageOpen } from "lucide-react";
 
 import { AddToCartButton } from "@/components/shop/AddToCartButton";
-import { Button, EmptyState, ProductCard, SectionHeader } from "@/components/ui";
-import type { Product } from "@/lib/api/types";
+import { Button, EmptyState, ProductCard, SectionHeader } from "@kuyash/ui";
+import type { Product } from "@kuyash/api/types";
 
 /** How many products the home page shows at most. */
 export const PRODUCE_COUNT = 8;

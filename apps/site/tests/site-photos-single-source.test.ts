@@ -28,7 +28,7 @@ function sources(dir: string): string[] {
 
 describe("site photographs have one source", () => {
   it("no page, component or data file names a photograph file directly", () => {
-    const offenders = ["app", "components", "lib"]
+    const offenders = ["app", "components", "lib", "../../packages/api", "../../packages/auth", "../../packages/theme", "../../packages/ui"]
       .flatMap((dir) => sources(join(ROOT, dir)))
       .map((file) => relative(ROOT, file).replaceAll("\\", "/"))
       .filter((file) => !ALLOWED.some((allowed) => allowed.test(file)))

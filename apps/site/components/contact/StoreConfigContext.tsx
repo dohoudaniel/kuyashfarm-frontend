@@ -15,7 +15,7 @@
 
 import { createContext, useContext } from "react";
 
-import type { StoreConfig } from "@/lib/api/types";
+import type { StoreConfig } from "@kuyash/api/types";
 
 const StoreConfigContext = createContext<StoreConfig | null>(null);
 

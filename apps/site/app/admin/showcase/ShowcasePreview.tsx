@@ -12,7 +12,7 @@
 import dynamic from "next/dynamic";
 
 import { projectView } from "@/components/projects/content";
-import type { ShowcaseRecord } from "@/lib/api/showcase";
+import type { ShowcaseRecord } from "@kuyash/api/showcase";
 
 const loading = () => <p className="p-6 text-small text-body">Loading the page…</p>;
 

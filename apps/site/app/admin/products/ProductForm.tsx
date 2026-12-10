@@ -16,13 +16,13 @@
 
 import { useState } from "react";
 
-import { Button } from "@/components/ui/Button";
-import { FormField } from "@/components/ui/FormField";
-import { FormSelect } from "@/components/ui/FormSelect";
-import { FormTextarea } from "@/components/ui/FormTextarea";
-import { ApiError } from "@/lib/api/client";
-import { useAuth } from "@/lib/context/AuthContext";
-import { formatPrice } from "@/lib/utils";
+import { Button } from "@kuyash/ui/Button";
+import { FormField } from "@kuyash/ui/FormField";
+import { FormSelect } from "@kuyash/ui/FormSelect";
+import { FormTextarea } from "@kuyash/ui/FormTextarea";
+import { ApiError } from "@kuyash/api/client";
+import { useAuth } from "@kuyash/auth/AuthContext";
+import { formatPrice } from "@kuyash/ui/utils";
 import {
   createProduct,
   updateProduct,
@@ -30,7 +30,7 @@ import {
   type ProductInput,
   type StaffCategory,
   type StaffProduct,
-} from "@/lib/api/admin";
+} from "@kuyash/api/admin";
 import { PhotoPicker, type StagedPhoto } from "./PhotoPicker";
 import {
   fromApiFieldErrors,

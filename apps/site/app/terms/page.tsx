@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { LegalPage, LegalSection } from "@/components/legal/LegalPage";
-import { storeConfig } from "@/lib/api/store-config";
+import { storeConfig } from "@kuyash/api/store-config";
 import { SITE_CONFIG } from "@/lib/constants";
 import { registrationLabel } from "@/lib/registration";
 import { canonical } from "@/lib/canonical";

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { ApiError } from "@/lib/api/client";
+import { ApiError } from "@kuyash/api/client";
 
 /**
  * The System screen (Phase 4 task 4; A1 section 8), administrators only.
@@ -24,7 +24,7 @@ const admin = {
   sendTestEmail: vi.fn(),
   listReconciliationReports: vi.fn(),
 };
-vi.mock("@/lib/api/admin", () =>
+vi.mock("@kuyash/api/admin", () =>
   Object.fromEntries(
     Object.keys(admin).map((name) => [
       name,
@@ -34,7 +34,7 @@ vi.mock("@/lib/api/admin", () =>
 );
 
 let role = "ADMIN";
-vi.mock("@/lib/context/AuthContext", () => ({
+vi.mock("@kuyash/auth/AuthContext", () => ({
   useAuth: () => ({ isLoading: false, isAuthenticated: true, isBackOffice: true, user: { role } }),
 }));
 

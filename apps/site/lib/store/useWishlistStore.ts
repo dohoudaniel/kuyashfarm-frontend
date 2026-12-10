@@ -19,7 +19,7 @@
 
 import { create } from "zustand";
 
-import { listWishlist, removeFromWishlist, saveToWishlist } from "@/lib/api/wishlist";
+import { listWishlist, removeFromWishlist, saveToWishlist } from "@kuyash/api/wishlist";
 
 interface WishlistState {
   /** Slugs of saved products. A set, because membership is the only question. */

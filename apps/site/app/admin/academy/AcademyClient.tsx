@@ -12,7 +12,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Banknote, CheckCircle2, RefreshCw } from "lucide-react";
 
-import { ApiError } from "@/lib/api/client";
+import { ApiError } from "@kuyash/api/client";
 import {
   listRegistrations,
   markAttended,
@@ -20,18 +20,18 @@ import {
   releaseHold,
   type OfflinePayment,
   type StaffRegistration,
-} from "@/lib/api/admin";
-import type { RegistrationStatus } from "@/lib/api/academy";
+} from "@kuyash/api/admin";
+import type { RegistrationStatus } from "@kuyash/api/academy";
 import { AdminTable } from "@/components/admin/AdminTable";
 import { DataScreen } from "@/components/admin/DataScreen";
 import { FilterBar } from "@/components/admin/FilterBar";
 import { InlineForm } from "@/components/admin/InlineForm";
-import { Button } from "@/components/ui/Button";
-import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { Field, Input, Select } from "@/components/ui/Field";
-import { StatusPill } from "@/components/ui/StatusPill";
-import { cx } from "@/components/ui/cx";
-import { statusText } from "@/components/ui/status";
+import { Button } from "@kuyash/ui/Button";
+import { ConfirmDialog } from "@kuyash/ui/ConfirmDialog";
+import { Field, Input, Select } from "@kuyash/ui/Field";
+import { StatusPill } from "@kuyash/ui/StatusPill";
+import { cx } from "@kuyash/ui/cx";
+import { statusText } from "@kuyash/ui/status";
 import { ManageClasses } from "./ManageClasses";
 
 /** Switch between the register and the calendar. */

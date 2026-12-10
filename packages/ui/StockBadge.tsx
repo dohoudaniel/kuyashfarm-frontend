@@ -7,7 +7,7 @@
  * disagree.
  */
 
-import type { StockStatus } from "@/lib/api/types";
+import type { StockStatus } from "@kuyash/api/types";
 
 import { cx } from "./cx";
 import { PILL_CLASSES, TONE_CLASSES, type Tone } from "./tones";

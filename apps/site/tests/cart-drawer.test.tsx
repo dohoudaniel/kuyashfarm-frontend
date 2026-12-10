@@ -1,7 +1,7 @@
 import { act, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { Cart, StoreConfig } from "@/lib/api/types";
+import type { Cart, StoreConfig } from "@kuyash/api/types";
 
 /**
  * The cart drawer and the chat launcher (Phase 7 step 2, SH-7).
@@ -14,9 +14,9 @@ import type { Cart, StoreConfig } from "@/lib/api/types";
  */
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
-vi.mock("@/lib/context/AuthContext", () => ({ useAuth: () => ({ user: null }) }));
+vi.mock("@kuyash/auth/AuthContext", () => ({ useAuth: () => ({ user: null }) }));
 const getStoreConfig = vi.fn();
-vi.mock("@/lib/api/cart", () => ({ getStoreConfig: () => getStoreConfig() }));
+vi.mock("@kuyash/api/cart", () => ({ getStoreConfig: () => getStoreConfig() }));
 Element.prototype.scrollIntoView = vi.fn();
 
 const { useCartStore } = await import("@/lib/store/useCartStore");

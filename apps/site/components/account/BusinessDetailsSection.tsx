@@ -11,8 +11,8 @@
 import { useEffect, useState } from "react";
 import { Loader2, Plus, Trash2 } from "lucide-react";
 
-import { FormField } from "@/components/ui/FormField";
-import { ApiError } from "@/lib/api/client";
+import { FormField } from "@kuyash/ui/FormField";
+import { ApiError } from "@kuyash/api/client";
 import {
   addBankDetail,
   getBusinessProfile,
@@ -22,7 +22,7 @@ import {
   type BankDetail,
   type BusinessProfile,
   type BusinessProfileInput,
-} from "@/lib/api/business";
+} from "@kuyash/api/business";
 
 const MAX_ACCOUNTS = 3;
 

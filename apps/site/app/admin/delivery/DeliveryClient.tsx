@@ -16,7 +16,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ArrowDown, ArrowUp, Plus, RefreshCw, Truck } from "lucide-react";
 
-import { ApiError } from "@/lib/api/client";
+import { ApiError } from "@kuyash/api/client";
 import {
   addStop,
   createDriver,
@@ -27,12 +27,12 @@ import {
   startRun,
   type DeliveryRun,
   type Driver,
-} from "@/lib/api/admin";
+} from "@kuyash/api/admin";
 import { DataScreen, StatusPill } from "@/components/admin/DataScreen";
-import { Button } from "@/components/ui/Button";
-import { IconButton } from "@/components/ui/IconButton";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { Field, Input, Select } from "@/components/ui/Field";
+import { Button } from "@kuyash/ui/Button";
+import { IconButton } from "@kuyash/ui/IconButton";
+import { EmptyState } from "@kuyash/ui/EmptyState";
+import { Field, Input, Select } from "@kuyash/ui/Field";
 import { validatePersonName, validatePhone } from "@/lib/validation";
 import { InlineForm } from "@/components/admin/InlineForm";
 

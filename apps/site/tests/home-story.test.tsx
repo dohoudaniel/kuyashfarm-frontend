@@ -4,8 +4,8 @@ import { join } from "node:path";
 import { render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { AcademyClass, Program } from "@/lib/api/academy";
-import type { Product, StoreConfig } from "@/lib/api/types";
+import type { AcademyClass, Program } from "@kuyash/api/academy";
+import type { Product, StoreConfig } from "@kuyash/api/types";
 
 /**
  * The home page tells the farm's story again (spec 22, HS-1 to HS-10):
@@ -20,13 +20,13 @@ const fetchClassesPublic = vi.fn();
 const fetchProgramsPublic = vi.fn();
 const storeConfig = vi.fn();
 
-vi.mock("@/lib/api/catalogue", () => ({ fetchProductsPublic: (...a: unknown[]) => fetchProductsPublic(...a) }));
-vi.mock("@/lib/api/showcase", () => ({ fetchShowcaseList: () => fetchShowcaseList() }));
-vi.mock("@/lib/api/academy", () => ({
+vi.mock("@kuyash/api/catalogue", () => ({ fetchProductsPublic: (...a: unknown[]) => fetchProductsPublic(...a) }));
+vi.mock("@kuyash/api/showcase", () => ({ fetchShowcaseList: () => fetchShowcaseList() }));
+vi.mock("@kuyash/api/academy", () => ({
   fetchClassesPublic: () => fetchClassesPublic(),
   fetchProgramsPublic: () => fetchProgramsPublic(),
 }));
-vi.mock("@/lib/api/store-config", () => ({ storeConfig: () => storeConfig() }));
+vi.mock("@kuyash/api/store-config", () => ({ storeConfig: () => storeConfig() }));
 
 const { default: Home, generateMetadata } = await import("@/app/page");
 const { servicesHeading } = await import("@/components/story/OurServices");

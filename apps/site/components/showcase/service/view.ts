@@ -9,7 +9,7 @@
  * (spec 12, "Figures").
  */
 
-import type { ShowcaseRecord, ShowcaseStat } from "@/lib/api/showcase";
+import type { ShowcaseRecord, ShowcaseStat } from "@kuyash/api/showcase";
 import type { BuiltInService } from "@/lib/data/services-builtin";
 import { builtInAt, recordFaqs, recordItems, recordSteps } from "@/lib/showcase";
 

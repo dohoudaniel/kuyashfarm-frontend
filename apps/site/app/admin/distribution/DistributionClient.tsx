@@ -16,7 +16,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 
-import { ApiError } from "@/lib/api/client";
+import { ApiError } from "@kuyash/api/client";
 import {
   createState,
   createDistributorTier,
@@ -29,15 +29,15 @@ import {
   type StaffState,
   type StaffTier,
   type TierInput,
-} from "@/lib/api/admin";
+} from "@kuyash/api/admin";
 import { DataScreen } from "@/components/admin/DataScreen";
-import { Button } from "@/components/ui/Button";
-import { IconButton } from "@/components/ui/IconButton";
-import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { FormField } from "@/components/ui/FormField";
-import { FormSelect } from "@/components/ui/FormSelect";
-import { FormTextarea } from "@/components/ui/FormTextarea";
-import { useAuth } from "@/lib/context/AuthContext";
+import { Button } from "@kuyash/ui/Button";
+import { IconButton } from "@kuyash/ui/IconButton";
+import { ConfirmDialog } from "@kuyash/ui/ConfirmDialog";
+import { FormField } from "@kuyash/ui/FormField";
+import { FormSelect } from "@kuyash/ui/FormSelect";
+import { FormTextarea } from "@kuyash/ui/FormTextarea";
+import { useAuth } from "@kuyash/auth/AuthContext";
 import { ZONES, zoneLabel } from "@/lib/zones";
 
 

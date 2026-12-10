@@ -30,7 +30,7 @@ afterEach(() => {
 });
 
 async function client() {
-  return await import("@/lib/api/client");
+  return await import("@kuyash/api/client");
 }
 
 /** A `fetch` that behaves the way one specific outage does. */

@@ -87,7 +87,7 @@ describe("the footer wordmark", () => {
   });
 
   it("styles with the theme's tokens, and gives up the motion under reduced motion", () => {
-    const css = readFileSync(join(process.cwd(), "app", "globals.css"), "utf8");
+    const css = readFileSync(join(process.cwd(), "..", "..", "packages", "theme", "globals.css"), "utf8");
     const block = css.slice(css.indexOf(".footer-mark"));
     expect(block).toMatch(/var\(--color-wheat\)/);
     expect(block).toMatch(/prefers-reduced-motion: reduce[\s\S]*\.footer-mark/);

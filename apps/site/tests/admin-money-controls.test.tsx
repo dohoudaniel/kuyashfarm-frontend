@@ -11,7 +11,7 @@ import { expectAsksFirst } from "./confirm-delete";
  */
 
 let role: "STAFF" | "ADMIN" = "STAFF";
-vi.mock("@/lib/context/AuthContext", () => ({
+vi.mock("@kuyash/auth/AuthContext", () => ({
   useAuth: () => ({ isAuthenticated: true, isBackOffice: true, user: { role } }),
 }));
 
@@ -23,7 +23,7 @@ const admin = {
   createTier: vi.fn(),
   deleteTier: vi.fn(),
 };
-vi.mock("@/lib/api/admin", () => ({
+vi.mock("@kuyash/api/admin", () => ({
   createProduct: (...a: unknown[]) => admin.createProduct(...a),
   updateProduct: (...a: unknown[]) => admin.updateProduct(...a),
   uploadProductImage: (...a: unknown[]) => admin.uploadProductImage(...a),

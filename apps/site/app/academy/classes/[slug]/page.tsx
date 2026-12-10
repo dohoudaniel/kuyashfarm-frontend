@@ -8,7 +8,7 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 
-import { fetchClassesPublic, fetchClassPublic } from "@/lib/api/academy";
+import { fetchClassesPublic, fetchClassPublic } from "@kuyash/api/academy";
 import { canonical } from "@/lib/canonical";
 import { ClassDetailClient } from "./ClassDetailClient";
 

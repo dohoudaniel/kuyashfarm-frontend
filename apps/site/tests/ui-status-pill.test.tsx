@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 
-import { STATUS_TONES, StatusPill, statusLabel } from "@/components/ui";
-import type { RegistrationStatus } from "@/lib/api/academy";
-import type { ApplicationStatus } from "@/lib/api/applications";
-import type { ProjectStatus } from "@/lib/api/showcase";
-import type { OrderStatus, PaymentStatus } from "@/lib/api/types";
+import { STATUS_TONES, StatusPill, statusLabel } from "@kuyash/ui";
+import type { RegistrationStatus } from "@kuyash/api/academy";
+import type { ApplicationStatus } from "@kuyash/api/applications";
+import type { ProjectStatus } from "@kuyash/api/showcase";
+import type { OrderStatus, PaymentStatus } from "@kuyash/api/types";
 
 /**
  * StatusPill (DS-5): one map from every order, payment and application

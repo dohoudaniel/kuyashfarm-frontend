@@ -16,7 +16,7 @@ import { join, relative } from "node:path";
  */
 
 const ROOT = process.cwd();
-const SOURCE_DIRS = ["app", "components", "lib"];
+const SOURCE_DIRS = ["app", "components", "lib", "../../packages/api", "../../packages/auth", "../../packages/theme", "../../packages/ui"];
 
 function sourceFiles(): string[] {
   const out: string[] = [];
@@ -33,7 +33,7 @@ function sourceFiles(): string[] {
 
 // The generated API types are skipped: they quote the backend's own docs,
 // which describe the browser storage the frontend must *not* use.
-const GENERATED = new Set(["lib/api/schema.d.ts"]);
+const GENERATED = new Set(["../../packages/api/schema.d.ts"]);
 
 const files = sourceFiles()
   .map((path) => ({ path: relative(ROOT, path), text: readFileSync(path, "utf8") }))
@@ -95,17 +95,17 @@ describe("no prototype data layer", () => {
     // The cart session id, recently viewed slugs, and comments explaining why
     // something is *not* in localStorage. A new entry here needs a reason.
     const ALLOWED = [
-      "lib/api/cart.ts",
-      "lib/api/client.ts",
+      "../../packages/api/cart.ts",
+      "../../packages/api/client.ts",
       "lib/recently-viewed.ts",
-      "lib/context/AuthContext.tsx",
+      "../../packages/auth/AuthContext.tsx",
       "lib/store/useCartStore.ts",
-      "lib/utils.ts",
-      "lib/api/guest-order.ts",
-      "lib/api/catalogue.ts",
-      "lib/api/auth.ts",
-      "lib/api/applications.ts",
-      "lib/api/academy.ts",
+      "../../packages/ui/utils.ts",
+      "../../packages/api/guest-order.ts",
+      "../../packages/api/catalogue.ts",
+      "../../packages/api/auth.ts",
+      "../../packages/api/applications.ts",
+      "../../packages/api/academy.ts",
       "components/shop/RecentlyViewed.tsx",
       "components/layout/Navbar.tsx",
       "components/applications/ApplicationForm.tsx",

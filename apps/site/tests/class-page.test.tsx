@@ -10,12 +10,12 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 
-import type { AcademyClassDetail } from "@/lib/api/academy";
+import type { AcademyClassDetail } from "@kuyash/api/academy";
 import { ACADEMY_FAQS } from "@/lib/data/academy";
 
-vi.mock("@/lib/api/academy", () => ({ registerForClass: vi.fn() }));
+vi.mock("@kuyash/api/academy", () => ({ registerForClass: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
-vi.mock("@/lib/context/AuthContext", () => ({ useAuth: () => ({ user: null, isAuthenticated: false }) }));
+vi.mock("@kuyash/auth/AuthContext", () => ({ useAuth: () => ({ user: null, isAuthenticated: false }) }));
 
 const { ClassDetailClient } = await import("@/app/academy/classes/[slug]/ClassDetailClient");
 

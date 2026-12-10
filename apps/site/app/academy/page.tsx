@@ -14,7 +14,7 @@ import {
   fetchClassesPublic,
   fetchInstructorsPublic,
   fetchProgramsPublic,
-} from "@/lib/api/academy";
+} from "@kuyash/api/academy";
 import { AcademyHero } from "./sections/AcademyHero";
 import { AcademyPrograms } from "./sections/AcademyPrograms";
 import { WhatYouGet } from "./sections/WhatYouGet";
@@ -25,7 +25,7 @@ import { AcademyFAQ } from "./sections/AcademyFAQ";
 import { AcademyNewsletter } from "./sections/AcademyNewsletter";
 import { canonical } from "@/lib/canonical";
 import { sitePhoto } from "@/lib/api/site-photos";
-import { storeConfig } from "@/lib/api/store-config";
+import { storeConfig } from "@kuyash/api/store-config";
 import { farmFacts, sizedFarm } from "@/lib/facts";
 
 export async function generateMetadata(): Promise<Metadata> {

@@ -24,7 +24,7 @@ const auth = {
   isBackOffice: false,
   logout: vi.fn(),
 };
-vi.mock("@/lib/context/AuthContext", () => ({ useAuth: () => auth }));
+vi.mock("@kuyash/auth/AuthContext", () => ({ useAuth: () => auth }));
 vi.mock("@/lib/store/useCartStore", () => ({
   useCartStore: (select: (s: { load: () => void }) => unknown) => select({ load: () => {} }),
 }));

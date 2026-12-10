@@ -13,8 +13,8 @@ import userEvent from "@testing-library/user-event";
 const createPost = vi.fn();
 const updatePost = vi.fn();
 const uploadBlogImage = vi.fn();
-vi.mock("@/lib/api/admin", async () => {
-  const actual = await vi.importActual<typeof import("@/lib/api/admin")>("@/lib/api/admin");
+vi.mock("@kuyash/api/admin", async () => {
+  const actual = await vi.importActual<typeof import("@kuyash/api/admin")>("@kuyash/api/admin");
   return {
     POST_CATEGORIES: actual.POST_CATEGORIES,
     createPost: (...a: unknown[]) => createPost(...a),

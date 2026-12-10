@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ApiError } from "@/lib/api/client";
+import { ApiError } from "@kuyash/api/client";
 
 /**
  * `/checkout/confirm`, where Paystack returns the customer (Phase 7 step 2,
@@ -12,8 +12,8 @@ import { ApiError } from "@/lib/api/client";
 let search = "reference=KF-1";
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(search) }));
 const verifyPayment = vi.fn();
-vi.mock("@/lib/api/orders", () => ({ verifyPayment: (...a: unknown[]) => verifyPayment(...a) }));
-vi.mock("@/lib/api/guest-order", () => ({ guestEmailFor: () => undefined }));
+vi.mock("@kuyash/api/orders", () => ({ verifyPayment: (...a: unknown[]) => verifyPayment(...a) }));
+vi.mock("@kuyash/api/guest-order", () => ({ guestEmailFor: () => undefined }));
 vi.mock("@/lib/store/useCartStore", () => ({
   useCartStore: (pick: (state: { load: () => Promise<void> }) => unknown) => pick({ load: async () => {} }),
 }));

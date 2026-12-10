@@ -18,7 +18,7 @@ import { join } from "node:path";
  */
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
-vi.mock("@/lib/api/client", () => ({ apiHealthUrl: () => "http://api.test/health/" }));
+vi.mock("@kuyash/api/client", () => ({ apiHealthUrl: () => "http://api.test/health/" }));
 
 const { ApiStatusBanner } = await import("@/components/layout/ApiStatusBanner");
 

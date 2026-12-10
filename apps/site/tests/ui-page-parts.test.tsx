@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { PackageOpen } from "lucide-react";
 
-import { Breadcrumb, EmptyState, SectionHeader } from "@/components/ui";
+import { Breadcrumb, EmptyState, SectionHeader } from "@kuyash/ui";
 
 /**
  * SectionHeader, Breadcrumb and EmptyState (DS-5).

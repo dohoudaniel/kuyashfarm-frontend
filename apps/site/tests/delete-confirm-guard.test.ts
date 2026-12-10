@@ -8,7 +8,8 @@ import { describe, expect, it } from "vitest";
  * Seven deletes once went through on one tap: a category, a distributor tier,
  * a state, a shipping rule, an instructor, a bulk-price tier and a showcase
  * photograph. Every other delete already opened `ConfirmDialog`. This guard
- * fails on any `delete…(` or `remove…(` imported from `@/lib/api` that is not
+ * fails on any `delete…(` or `remove…(` imported from the API layer (`@kuyash/api`, or the
+ * site's own `@/lib/api`) that is not
  * reached through a confirm step.
  *
  * "Reached through a confirm step" means the call sits:
@@ -153,7 +154,7 @@ function judge(source: string, all: Span[], at: number, verdict: Verdict, seen: 
 /** The delete and remove functions a file imports from the API layer. */
 export function apiDeletes(source: string): string[] {
   const names: string[] = [];
-  for (const match of code(source).matchAll(/import\s*(?:type\s*)?\{([^}]*)\}\s*from\s*["']@\/lib\/api[^"']*["']/g)) {
+  for (const match of code(source).matchAll(/import\s*(?:type\s*)?\{([^}]*)\}\s*from\s*["'](?:@kuyash\/api|@\/lib\/api)[^"']*["']/g)) {
     for (const part of match[1]!.split(",")) {
       const [imported = "", local = imported] = part.trim().replace(/^type\s+/, "").split(/\s+as\s+/);
       if (/^(?:delete|remove)[A-Z]\w*$/.test(imported.trim())) names.push(local.trim());
@@ -181,7 +182,7 @@ export function deleteCalls(source: string, names: string[]): Verdict {
 
 describe("the guard itself", () => {
   it("reads the delete and remove functions imported from the API layer", () => {
-    const source = `import {\n  createTier,\n  deleteTier,\n  removeMember as drop,\n  type BulkTier,\n} from "@/lib/api/admin";\nimport { deleteThing } from "./local";`;
+    const source = `import {\n  createTier,\n  deleteTier,\n  removeMember as drop,\n  type BulkTier,\n} from "@kuyash/api/admin";\nimport { deleteThing } from "./local";`;
     expect(apiDeletes(source)).toEqual(["deleteTier", "drop"]);
   });
 

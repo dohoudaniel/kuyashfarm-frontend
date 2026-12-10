@@ -7,8 +7,8 @@
  * an API outage shows the built-in pages rather than broken ones.
  */
 
-import { fetchPublic } from "@/lib/api/client";
-import { TAGS } from "@/lib/api/cache-tags";
+import { fetchPublic } from "./client";
+import { TAGS } from "./cache-tags";
 
 export type ShowcaseKind = "SERVICE" | "PROJECT";
 

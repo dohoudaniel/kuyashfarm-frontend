@@ -25,8 +25,8 @@ import { useEffect, useState } from "react";
 import { ApplicationForm } from "@/components/applications/ApplicationForm";
 import { useStoreConfig } from "@/components/contact/StoreConfigContext";
 import { EmailLink, PhoneLink } from "@/components/contact/ContactLink";
-import { Card, SectionHeader } from "@/components/ui";
-import { listTiers, type ApplicationType, type Tier } from "@/lib/api/applications";
+import { Card, SectionHeader } from "@kuyash/ui";
+import { listTiers, type ApplicationType, type Tier } from "@kuyash/api/applications";
 
 const LINK = "font-semibold text-label underline underline-offset-4";
 

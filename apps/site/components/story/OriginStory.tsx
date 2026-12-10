@@ -8,7 +8,7 @@
  */
 
 import { SitePhoto } from "@/components/site-photos/SitePhoto";
-import { BrandLeaf, Button, SectionHeader } from "@/components/ui";
+import { BrandLeaf, Button, SectionHeader } from "@kuyash/ui";
 import type { FarmFactPhrases } from "@/lib/facts";
 
 import { Reveal } from "./Reveal";

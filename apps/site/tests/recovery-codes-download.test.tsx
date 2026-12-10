@@ -18,7 +18,7 @@ const auth = {
   regenerateRecoveryCodes: vi.fn(),
 };
 
-vi.mock("@/lib/api/auth", () => ({
+vi.mock("@kuyash/api/auth", () => ({
   beginTwoFactorEnrolment: vi.fn(),
   confirmTwoFactor: vi.fn(),
   disableTwoFactor: vi.fn(),

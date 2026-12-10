@@ -18,7 +18,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 const auth = { isAuthenticated: false, getsBulkPricing: false };
-vi.mock("@/lib/context/AuthContext", () => ({ useAuth: () => auth }));
+vi.mock("@kuyash/auth/AuthContext", () => ({ useAuth: () => auth }));
 
 let resolveAdd: (ok: boolean) => void = () => {};
 const add = vi.fn(() => new Promise<boolean>((resolve) => (resolveAdd = resolve)));
@@ -31,7 +31,7 @@ vi.mock("@/lib/store/useWishlistStore", () => ({
 }));
 
 const subscribeToRestock = vi.fn(async () => null);
-vi.mock("@/lib/api/catalogue", () => ({
+vi.mock("@kuyash/api/catalogue", () => ({
   getProduct: vi.fn(),
   quoteProduct: vi.fn(() => new Promise(() => {})),
   subscribeToRestock: (...a: unknown[]) => subscribeToRestock(...(a as [])),
@@ -49,7 +49,7 @@ const { ProductDetailClient } = await import("@/components/shop/ProductDetailCli
 const { DeliveryInfoBlock } = await import("@/components/shop/DeliveryInfoBlock");
 const { RelatedProductsList } = await import("@/components/shop/RelatedProducts");
 const { pickRelated } = await import("@/components/shop/related");
-const { Toaster } = await import("@/components/ui/Toast");
+const { Toaster } = await import("@kuyash/ui/Toast");
 const { useCartDrawer } = await import("@/lib/store/useCartDrawer");
 
 function detail(overrides: Record<string, unknown> = {}) {

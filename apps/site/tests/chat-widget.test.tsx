@@ -17,10 +17,10 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
  */
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
-vi.mock("@/lib/context/AuthContext", () => ({ useAuth: () => ({ user: null }) }));
+vi.mock("@kuyash/auth/AuthContext", () => ({ useAuth: () => ({ user: null }) }));
 
 const getStoreConfig = vi.fn();
-vi.mock("@/lib/api/cart", () => ({ getStoreConfig: () => getStoreConfig() }));
+vi.mock("@kuyash/api/cart", () => ({ getStoreConfig: () => getStoreConfig() }));
 
 // jsdom has no layout, so no scrollIntoView.
 Element.prototype.scrollIntoView = vi.fn();

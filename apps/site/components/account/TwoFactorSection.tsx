@@ -25,8 +25,8 @@ import { useCallback, useEffect, useState, useRef } from "react";
 import Image from "next/image";
 import { AlertTriangle, Check, Copy, Download, Loader2, ShieldCheck, ShieldOff } from "lucide-react";
 
-import { PasswordToggle } from "@/components/ui/PasswordToggle";
-import { ApiError } from "@/lib/api/client";
+import { PasswordToggle } from "@kuyash/ui/PasswordToggle";
+import { ApiError } from "@kuyash/api/client";
 import {
   beginTwoFactorEnrolment,
   confirmTwoFactor,
@@ -35,7 +35,7 @@ import {
   regenerateRecoveryCodes,
   type TwoFactorEnrolment,
   type TwoFactorStatus,
-} from "@/lib/api/auth";
+} from "@kuyash/api/auth";
 
 /**
  * Save the recovery codes as a text file (RC-1). Made in the browser from

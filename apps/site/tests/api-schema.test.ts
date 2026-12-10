@@ -3,27 +3,27 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 // A plain .mjs build script, shared with `npm run api:sync`.
-import { generateSchemaTypes } from "../scripts/api-schema.mjs";
+import { generateSchemaTypes } from "../../../packages/api/scripts/api-schema.mjs";
 
 /**
  * The generated API types are never stale.
  *
- * `lib/api/openapi.yaml` is a copy of the backend's committed schema, and
- * `lib/api/schema.d.ts` is generated from it (product-docs/03_API_CONTRACT.md
+ * `packages/api/openapi.yaml` is a copy of the backend's committed schema, and
+ * `packages/api/schema.d.ts` is generated from it (product-docs/03_API_CONTRACT.md
  * section 5, rule 2). If somebody refreshes the copy without regenerating,
  * or edits the generated file by hand, the types stop describing the API the
  * code is compiled against — and nothing else would notice. Fix with
  * `npm run api:sync`.
  */
 
-const API = join(process.cwd(), "lib", "api");
+const API = join(process.cwd(), "..", "..", "packages", "api");
 const YAML = join(API, "openapi.yaml");
 const TYPES = join(API, "schema.d.ts");
 
 describe("generated API types", () => {
   it("keeps a copy of the backend's schema and the types generated from it", () => {
-    expect(existsSync(YAML), "lib/api/openapi.yaml").toBe(true);
-    expect(existsSync(TYPES), "lib/api/schema.d.ts").toBe(true);
+    expect(existsSync(YAML), "packages/api/openapi.yaml").toBe(true);
+    expect(existsSync(TYPES), "packages/api/schema.d.ts").toBe(true);
   });
 
   it("matches what the copied schema generates", async () => {

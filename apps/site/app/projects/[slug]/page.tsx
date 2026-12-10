@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 
 import { ProjectTemplate } from "@/components/projects/ProjectTemplate";
 import { projectView } from "@/components/projects/content";
-import { fetchShowcaseRecord } from "@/lib/api/showcase";
+import { fetchShowcaseRecord } from "@kuyash/api/showcase";
 import { sitePhoto } from "@/lib/api/site-photos";
 import { canonical } from "@/lib/canonical";
 import { BUILT_IN_PROJECT_CONTENT, builtInProject } from "@/lib/data/projects-builtin";

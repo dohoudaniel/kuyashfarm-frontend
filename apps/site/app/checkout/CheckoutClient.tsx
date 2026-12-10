@@ -35,20 +35,20 @@ import {
   Wallet,
 } from "lucide-react";
 
-import { Button, Card, EmptyState, Field, Input, SectionHeader, Select, Textarea, cx } from "@/components/ui";
-import { ApiError } from "@/lib/api/client";
-import { getQuote, getStoreConfig, placeOrder } from "@/lib/api/cart";
-import { startPayment } from "@/lib/api/orders";
-import { rememberGuestOrder } from "@/lib/api/guest-order";
-import { useAuth } from "@/lib/context/AuthContext";
+import { Button, Card, EmptyState, Field, Input, SectionHeader, Select, Textarea, cx } from "@kuyash/ui";
+import { ApiError } from "@kuyash/api/client";
+import { getQuote, getStoreConfig, placeOrder } from "@kuyash/api/cart";
+import { startPayment } from "@kuyash/api/orders";
+import { rememberGuestOrder } from "@kuyash/api/guest-order";
+import { useAuth } from "@kuyash/auth/AuthContext";
 import { useCartStore } from "@/lib/store/useCartStore";
-import type { CheckoutQuote, DeliveryInfo, PaymentMethod, StoreConfig } from "@/lib/api/types";
-import { formatPrice } from "@/lib/utils";
-import { randomUUID } from "@/lib/uuid";
-import { listStates, type State } from "@/lib/api/applications";
-import { listAddresses } from "@/lib/api/auth";
-import { AcceptTermsField } from "@/components/ui/AcceptTermsField";
-import type { Address } from "@/lib/api/types";
+import type { CheckoutQuote, DeliveryInfo, PaymentMethod, StoreConfig } from "@kuyash/api/types";
+import { formatPrice } from "@kuyash/ui/utils";
+import { randomUUID } from "@kuyash/api/uuid";
+import { listStates, type State } from "@kuyash/api/applications";
+import { listAddresses } from "@kuyash/api/auth";
+import { AcceptTermsField } from "@kuyash/ui/AcceptTermsField";
+import type { Address } from "@kuyash/api/types";
 import {
   fromApiFieldErrors,
   isValid,

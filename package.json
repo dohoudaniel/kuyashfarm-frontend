@@ -17,8 +17,8 @@
     "test:e2e": "npm run test:e2e -w @kuyash/site",
     "test:e2e:ui": "npm run test:e2e:ui -w @kuyash/site",
     "test:e2e:staging": "npm run test:e2e:staging -w @kuyash/site",
-    "api:sync": "npm run api:sync -w @kuyash/site",
-    "api:check": "npm run api:check -w @kuyash/site"
+    "api:sync": "npm run api:sync -w @kuyash/api",
+    "api:check": "npm run api:check -w @kuyash/api"
   },
   "overrides": {
     "eslint-plugin-react-hooks": "7.0.1"

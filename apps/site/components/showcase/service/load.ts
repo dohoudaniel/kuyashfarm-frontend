@@ -7,9 +7,9 @@
  * an enquiry in place of products it cannot list.
  */
 
-import { fetchCategoriesPublic, fetchProductsPublic } from "@/lib/api/catalogue";
-import { fetchShowcaseRecord, type ShowcaseRecord } from "@/lib/api/showcase";
-import type { Product } from "@/lib/api/types";
+import { fetchCategoriesPublic, fetchProductsPublic } from "@kuyash/api/catalogue";
+import { fetchShowcaseRecord, type ShowcaseRecord } from "@kuyash/api/showcase";
+import type { Product } from "@kuyash/api/types";
 import { builtInService, type BuiltInService } from "@/lib/data/services-builtin";
 
 import { PRODUCE_SHOWN, categorySlugFor, serviceView, type ServiceCategory, type ServiceView } from "./view";

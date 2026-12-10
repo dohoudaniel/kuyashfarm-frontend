@@ -14,7 +14,7 @@ import { Node, mergeAttributes, type Extensions } from "@tiptap/core";
 import Heading from "@tiptap/extension-heading";
 import StarterKit from "@tiptap/starter-kit";
 
-import { isSafeHref } from "@/lib/blog-content";
+import { isSafeHref } from "@kuyash/api/blog-content";
 
 /**
  * A photograph uploaded for the blog. It holds the upload's id; `src` is only

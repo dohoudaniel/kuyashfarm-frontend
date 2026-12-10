@@ -20,7 +20,7 @@ import { ArrowLeft, Calendar, Clock, User } from "lucide-react";
 
 import type { BlogPost } from "@/lib/api/blog";
 import { BlogContent } from "@/components/blog/BlogContent";
-import { fromPlainText, type PublicBlogDoc } from "@/lib/blog-content";
+import { fromPlainText, type PublicBlogDoc } from "@kuyash/api/blog-content";
 
 function articleContent(post: BlogPost): PublicBlogDoc {
   return post.content?.blocks?.length ? post.content : fromPlainText(post.body);

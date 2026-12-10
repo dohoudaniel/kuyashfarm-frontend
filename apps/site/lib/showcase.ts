@@ -22,7 +22,7 @@ import type {
   ShowcaseRecord,
   ShowcaseStep,
   ShowcaseSummary,
-} from "@/lib/api/showcase";
+} from "@kuyash/api/showcase";
 
 export interface ShowcaseLink {
   label: string;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { cn } from "@/lib/utils";
+import { cn } from "@kuyash/ui/utils";
 
 /**
  * `cn` knows the DS-1 tokens (Phase 7). With tailwind-merge's defaults,

@@ -14,13 +14,13 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import type { ClassInput, StaffAcademyClass, StaffInstructor } from "@/lib/api/admin";
-import { Button } from "@/components/ui/Button";
-import { FormField } from "@/components/ui/FormField";
-import { FormSelect } from "@/components/ui/FormSelect";
-import { FormTextarea } from "@/components/ui/FormTextarea";
-import { FileInput } from "@/components/ui/FileInput";
-import { PHOTO_ACCEPT, photoProblem } from "@/lib/photo-upload";
+import type { ClassInput, StaffAcademyClass, StaffInstructor } from "@kuyash/api/admin";
+import { Button } from "@kuyash/ui/Button";
+import { FormField } from "@kuyash/ui/FormField";
+import { FormSelect } from "@kuyash/ui/FormSelect";
+import { FormTextarea } from "@kuyash/ui/FormTextarea";
+import { FileInput } from "@kuyash/ui/FileInput";
+import { PHOTO_ACCEPT, photoProblem } from "@kuyash/api/photo-upload";
 
 const FORMATS = [
   { value: "IN_PERSON", label: "In person" },

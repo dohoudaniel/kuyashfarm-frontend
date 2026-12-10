@@ -10,7 +10,7 @@
 import { useId, useState } from "react";
 import { ChevronDown } from "lucide-react";
 
-import { cx } from "@/components/ui";
+import { cx } from "@kuyash/ui";
 
 export function ServiceFaq({ faqs }: { faqs: { question: string; answer: string }[] }) {
   const [open, setOpen] = useState<number | null>(null);

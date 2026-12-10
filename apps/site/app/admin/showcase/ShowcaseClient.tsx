@@ -13,7 +13,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ExternalLink, Pencil, Plus, Trash2 } from "lucide-react";
 
-import { ApiError } from "@/lib/api/client";
+import { ApiError } from "@kuyash/api/client";
 import {
   createShowcase,
   deleteShowcase,
@@ -22,14 +22,14 @@ import {
   updateShowcase,
   uploadShowcaseImage,
   type StaffShowcase,
-} from "@/lib/api/admin";
+} from "@kuyash/api/admin";
 import { DataScreen } from "@/components/admin/DataScreen";
-import { Button } from "@/components/ui/Button";
-import { IconButton } from "@/components/ui/IconButton";
-import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { Field, Select } from "@/components/ui/Field";
-import { StatusPill } from "@/components/ui/StatusPill";
-import { publishedStatus } from "@/components/ui/status";
+import { Button } from "@kuyash/ui/Button";
+import { IconButton } from "@kuyash/ui/IconButton";
+import { ConfirmDialog } from "@kuyash/ui/ConfirmDialog";
+import { Field, Select } from "@kuyash/ui/Field";
+import { StatusPill } from "@kuyash/ui/StatusPill";
+import { publishedStatus } from "@kuyash/ui/status";
 import { builtInPosition } from "@/lib/showcase";
 import { SHOWCASE_PAGES, pageInfo } from "./catalogue";
 import { ShowcaseEditor } from "./ShowcaseEditor";

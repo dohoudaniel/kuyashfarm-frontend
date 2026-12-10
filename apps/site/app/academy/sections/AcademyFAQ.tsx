@@ -6,7 +6,7 @@
  * never one typed here (D-07), or opens the contact form without one.
  */
 
-import { Button, SectionHeader } from "@/components/ui";
+import { Button, SectionHeader } from "@kuyash/ui";
 import { ServiceFaq } from "@/components/showcase/service/ServiceFaq";
 import { useStoreConfig } from "@/components/contact/StoreConfigContext";
 import { ACADEMY_FAQS } from "@/lib/data/academy";

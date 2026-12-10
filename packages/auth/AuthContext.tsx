@@ -23,11 +23,10 @@ import React, {
   useState,
 } from "react";
 
-import { apiClient, hasSessionHint } from "@/lib/api/client";
-import * as authApi from "@/lib/api/auth";
-import { clearCartSessionId, mergeCart } from "@/lib/api/cart";
-import { useWishlistStore } from "@/lib/store/useWishlistStore";
-import type { User } from "@/lib/api/types";
+import { apiClient, hasSessionHint } from "@kuyash/api/client";
+import * as authApi from "@kuyash/api/auth";
+import { clearCartSessionId, mergeCart } from "@kuyash/api/cart";
+import type { User } from "@kuyash/api/types";
 
 /**
  * What a password sign-in produced.
@@ -97,7 +96,21 @@ async function mergeGuestBasket(): Promise<void> {
   }
 }
 
-export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const AuthProvider: React.FC<{
+  children: React.ReactNode;
+  /**
+   * Run after signing out, for state the app keeps outside this provider.
+   * The site clears the saved products here (SA-1: the store is the site's,
+   * not this package's).
+   */
+  onSignOut?: () => void;
+}> = ({ children, onSignOut }) => {
+  // Held in a ref so `logout` keeps one identity whatever the parent passes.
+  const onSignOutRef = useRef(onSignOut);
+  useEffect(() => {
+    onSignOutRef.current = onSignOut;
+  }, [onSignOut]);
+
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const bootstrapped = useRef(false);
@@ -263,8 +276,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } finally {
       setUser(null);
       // One person's saved products must not survive into the next session on
-      // a shared device. The store is module-level, so nothing else clears it.
-      useWishlistStore.getState().clear();
+      // a shared device: the app clears what it keeps (the site's wishlist).
+      onSignOutRef.current?.();
     }
   }, []);
 

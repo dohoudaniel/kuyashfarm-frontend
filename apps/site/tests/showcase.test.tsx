@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 
-import type { ShowcaseRecord, ShowcaseSummary } from "@/lib/api/showcase";
+import type { ShowcaseRecord, ShowcaseSummary } from "@kuyash/api/showcase";
 import { builtInPosition, footerServiceLinks, navLinks } from "@/lib/showcase";
 import { resolvePhoto } from "@/lib/site-photos/registry";
 

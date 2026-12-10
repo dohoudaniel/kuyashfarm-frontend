@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { ApiError } from "@/lib/api/client";
+import { ApiError } from "@kuyash/api/client";
 
 /**
  * "Try payment again" on an unpaid order (Phase 4 task 5).
@@ -16,7 +16,7 @@ import { ApiError } from "@/lib/api/client";
  */
 
 const orders = { getOrder: vi.fn(), getGuestOrder: vi.fn(), startPayment: vi.fn(), cancelOrder: vi.fn(), reorder: vi.fn() };
-vi.mock("@/lib/api/orders", () =>
+vi.mock("@kuyash/api/orders", () =>
   Object.fromEntries(
     Object.keys(orders).map((name) => [
       name,
@@ -26,9 +26,9 @@ vi.mock("@/lib/api/orders", () =>
 );
 
 let guestEmail: string | undefined;
-vi.mock("@/lib/api/guest-order", () => ({ guestEmailFor: () => guestEmail }));
+vi.mock("@kuyash/api/guest-order", () => ({ guestEmailFor: () => guestEmail }));
 // The session check has finished (this file is about paying, not about it).
-vi.mock("@/lib/context/AuthContext", () => ({ useAuth: () => ({ isLoading: false, isAuthenticated: false }) }));
+vi.mock("@kuyash/auth/AuthContext", () => ({ useAuth: () => ({ isLoading: false, isAuthenticated: false }) }));
 vi.mock("@/lib/store/useCartStore", () => ({ useCartStore: () => vi.fn() }));
 vi.mock("@/components/orders/BuyAgainButton", () => ({ BuyAgainButton: () => null }));
 

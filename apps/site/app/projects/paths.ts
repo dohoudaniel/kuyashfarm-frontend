@@ -1,4 +1,4 @@
-import { fetchShowcaseList } from "@/lib/api/showcase";
+import { fetchShowcaseList } from "@kuyash/api/showcase";
 import { BUILT_IN_PROJECT_CONTENT } from "@/lib/data/projects-builtin";
 
 /**

@@ -14,8 +14,8 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CheckCircle2, Loader2 } from "lucide-react";
 
-import { PasswordToggle } from "@/components/ui/PasswordToggle";
-import { ApiError } from "@/lib/api/client";
+import { PasswordToggle } from "@kuyash/ui/PasswordToggle";
+import { ApiError } from "@kuyash/api/client";
 import {
   fromApiFieldErrors,
   isValid,
@@ -24,7 +24,7 @@ import {
   validatePasswordConfirmation,
   type FieldErrors,
 } from "@/lib/validation";
-import { confirmPasswordReset } from "@/lib/api/auth";
+import { confirmPasswordReset } from "@kuyash/api/auth";
 
 export default function ResetPasswordClient() {
   const params = useSearchParams();

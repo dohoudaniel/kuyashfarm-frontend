@@ -6,7 +6,7 @@
  * unit as the API sends it, already worded ("per crate").
  */
 
-import { formatPrice } from "@/lib/utils";
+import { formatPrice } from "./utils";
 
 import { cx } from "./cx";
 

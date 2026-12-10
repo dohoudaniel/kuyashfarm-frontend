@@ -31,11 +31,11 @@ import { OurImpact } from "@/components/story/OurImpact";
 import { OurPeople } from "@/components/story/OurPeople";
 import { OurServices } from "@/components/story/OurServices";
 import { VisitTheFarm } from "@/components/story/VisitTheFarm";
-import { fetchClassesPublic, fetchProgramsPublic } from "@/lib/api/academy";
-import { fetchProductsPublic } from "@/lib/api/catalogue";
-import { fetchShowcaseList } from "@/lib/api/showcase";
+import { fetchClassesPublic, fetchProgramsPublic } from "@kuyash/api/academy";
+import { fetchProductsPublic } from "@kuyash/api/catalogue";
+import { fetchShowcaseList } from "@kuyash/api/showcase";
 import { sitePhoto } from "@/lib/api/site-photos";
-import { storeConfig } from "@/lib/api/store-config";
+import { storeConfig } from "@kuyash/api/store-config";
 import { canonical } from "@/lib/canonical";
 import { divisionCount, farmFacts } from "@/lib/facts";
 

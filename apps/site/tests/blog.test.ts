@@ -25,11 +25,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
  */
 
 const fetchPublic = vi.fn();
-vi.mock("@/lib/api/client", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/api/client")>()),
+vi.mock("@kuyash/api/client", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@kuyash/api/client")>()),
   fetchPublic: (...args: unknown[]) => fetchPublic(...args),
 }));
-const { ApiError } = await import("@/lib/api/client");
+const { ApiError } = await import("@kuyash/api/client");
 
 const { fetchPosts, fetchPost, fetchBlogCategories } = await import("@/lib/api/blog");
 

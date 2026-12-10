@@ -1,4 +1,4 @@
-import { SectionHeader } from "@/components/ui";
+import { SectionHeader } from "@kuyash/ui";
 
 /**
  * Matches the shape of the saved grid, so the fill-in does not move anything.

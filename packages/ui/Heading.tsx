@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils";
+import { cn } from "./utils";
 import { ReactNode } from "react";
 
 type Level = "h1" | "h2" | "h3" | "h4";

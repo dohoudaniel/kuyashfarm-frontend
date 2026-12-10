@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { ApiError } from "@/lib/api/client";
+import { ApiError } from "@kuyash/api/client";
 
 /**
  * The stock ledger and its check (Phase 4 task 4; A1 section 8).
@@ -19,7 +19,7 @@ const admin = {
   listLedger: vi.fn(),
   checkLedger: vi.fn(),
 };
-vi.mock("@/lib/api/admin", () => ({
+vi.mock("@kuyash/api/admin", () => ({
   listInventory: (...a: unknown[]) => admin.listInventory(...a),
   restock: (...a: unknown[]) => admin.restock(...a),
   adjustStock: (...a: unknown[]) => admin.adjustStock(...a),

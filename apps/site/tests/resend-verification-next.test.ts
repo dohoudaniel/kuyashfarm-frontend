@@ -6,9 +6,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
  */
 
 const post = vi.fn();
-vi.mock("@/lib/api/client", () => ({ apiClient: { post: (...a: unknown[]) => post(...a) } }));
+vi.mock("@kuyash/api/client", () => ({ apiClient: { post: (...a: unknown[]) => post(...a) } }));
 
-const { resendVerification } = await import("@/lib/api/auth");
+const { resendVerification } = await import("@kuyash/api/auth");
 
 beforeEach(() => {
   post.mockReset();

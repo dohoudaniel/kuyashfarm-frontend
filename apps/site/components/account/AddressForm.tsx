@@ -17,12 +17,12 @@
 import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 
-import { FormField } from "@/components/ui/FormField";
-import { FormSelect } from "@/components/ui/FormSelect";
-import { ApiError } from "@/lib/api/client";
-import { createAddress } from "@/lib/api/auth";
-import { listStates, type State } from "@/lib/api/applications";
-import type { Address } from "@/lib/api/types";
+import { FormField } from "@kuyash/ui/FormField";
+import { FormSelect } from "@kuyash/ui/FormSelect";
+import { ApiError } from "@kuyash/api/client";
+import { createAddress } from "@kuyash/api/auth";
+import { listStates, type State } from "@kuyash/api/applications";
+import type { Address } from "@kuyash/api/types";
 import {
   fromApiFieldErrors,
   isValid,

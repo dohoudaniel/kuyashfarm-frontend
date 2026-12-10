@@ -13,8 +13,8 @@ import Link from "next/link";
 import { ArrowRight, CalendarDays } from "lucide-react";
 
 import { SitePhoto } from "@/components/site-photos/SitePhoto";
-import { Button, SectionHeader } from "@/components/ui";
-import type { AcademyClass } from "@/lib/api/academy";
+import { Button, SectionHeader } from "@kuyash/ui";
+import type { AcademyClass } from "@kuyash/api/academy";
 import { programmesPhrase, type FarmFactPhrases } from "@/lib/facts";
 
 import { Reveal } from "./Reveal";

@@ -23,15 +23,15 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { CalendarDays, CheckCircle2, Clock, MapPin, Monitor, Users } from "lucide-react";
 
-import { Breadcrumb, Button, Field, Input, Price, Select } from "@/components/ui";
+import { Breadcrumb, Button, Field, Input, Price, Select } from "@kuyash/ui";
 import { ServiceFaq } from "@/components/showcase/service/ServiceFaq";
 import { dateText, formatText, levelText, timeText } from "@/components/academy/format";
-import { ApiError } from "@/lib/api/client";
-import { registerForClass, type AcademyClassDetail } from "@/lib/api/academy";
-import { rememberRegistration } from "@/lib/api/guest-registration";
-import { useAuth } from "@/lib/context/AuthContext";
+import { ApiError } from "@kuyash/api/client";
+import { registerForClass, type AcademyClassDetail } from "@kuyash/api/academy";
+import { rememberRegistration } from "@kuyash/api/guest-registration";
+import { useAuth } from "@kuyash/auth/AuthContext";
 import { ACADEMY_FAQS } from "@/lib/data/academy";
-import { formatPrice, initials } from "@/lib/utils";
+import { formatPrice, initials } from "@kuyash/ui/utils";
 import {
   fromApiFieldErrors,
   isValid,

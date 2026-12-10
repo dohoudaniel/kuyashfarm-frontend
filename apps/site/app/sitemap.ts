@@ -1,9 +1,9 @@
 import type { MetadataRoute } from "next";
 
-import { fetchClassesPublic } from "@/lib/api/academy";
+import { fetchClassesPublic } from "@kuyash/api/academy";
 import { fetchPosts } from "@/lib/api/blog";
-import { fetchShowcaseList } from "@/lib/api/showcase";
-import { fetchCategoriesPublic, fetchProductsPublic } from "@/lib/api/catalogue";
+import { fetchShowcaseList } from "@kuyash/api/showcase";
+import { fetchCategoriesPublic, fetchProductsPublic } from "@kuyash/api/catalogue";
 import { serviceHrefs } from "@/lib/showcase";
 import { SITE_URL } from "@/lib/site";
 import { projectPaths } from "./projects/paths";

@@ -20,14 +20,14 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { safeNext, withNext } from "@/lib/safe-redirect";
-import { useAuth } from "@/lib/context/AuthContext";
+import { safeNext, withNext } from "@kuyash/auth/safe-redirect";
+import { useAuth } from "@kuyash/auth/AuthContext";
 import { Mail, Lock, User, Phone, AlertCircle, ArrowRight, Check } from "lucide-react";
-import { ApiError } from "@/lib/api/client";
+import { ApiError } from "@kuyash/api/client";
 import { AuthField, AuthHeading, AuthShell } from "@/components/auth/AuthShell";
 import { useStoreConfig } from "@/components/contact/StoreConfigContext";
 import { farmFacts, sizedFarm } from "@/lib/facts";
-import { AcceptTermsField } from "@/components/ui/AcceptTermsField";
+import { AcceptTermsField } from "@kuyash/ui/AcceptTermsField";
 import {
   fromApiFieldErrors,
   isValid,

@@ -25,8 +25,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Star, X } from "lucide-react";
 
-import { cn } from "@/lib/utils";
-import { FileInput } from "@/components/ui/FileInput";
+import { cn } from "@kuyash/ui/utils";
+import { FileInput } from "@kuyash/ui/FileInput";
 
 /** Mirrors `ALLOWED_IMAGE_TYPES` in `core/uploads.py`. SVG is deliberately absent. */
 export const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"];

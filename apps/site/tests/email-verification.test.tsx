@@ -21,7 +21,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 
 const completeEmailVerification = vi.fn();
 
-vi.mock("@/lib/context/AuthContext", () => ({
+vi.mock("@kuyash/auth/AuthContext", () => ({
   useAuth: () => ({ completeEmailVerification }),
 }));
 

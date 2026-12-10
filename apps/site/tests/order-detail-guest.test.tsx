@@ -16,7 +16,7 @@ import userEvent from "@testing-library/user-event";
  */
 
 const auth = { isLoading: false, isAuthenticated: false };
-vi.mock("@/lib/context/AuthContext", () => ({ useAuth: () => auth }));
+vi.mock("@kuyash/auth/AuthContext", () => ({ useAuth: () => auth }));
 
 const orders = {
   getOrder: vi.fn(),
@@ -25,7 +25,7 @@ const orders = {
   cancelOrder: vi.fn(),
   reorder: vi.fn(),
 };
-vi.mock("@/lib/api/orders", () =>
+vi.mock("@kuyash/api/orders", () =>
   Object.fromEntries(
     Object.keys(orders).map((name) => [
       name,
@@ -35,7 +35,7 @@ vi.mock("@/lib/api/orders", () =>
 );
 
 const guest = { email: undefined as string | undefined, remember: vi.fn() };
-vi.mock("@/lib/api/guest-order", () => ({
+vi.mock("@kuyash/api/guest-order", () => ({
   guestEmailFor: () => guest.email,
   rememberGuestOrder: (...a: unknown[]) => guest.remember(...a),
 }));
@@ -44,7 +44,7 @@ vi.mock("@/components/orders/BuyAgainButton", () => ({
   BuyAgainButton: () => <button type="button">Buy these again</button>,
 }));
 
-const { ApiError } = await import("@/lib/api/client");
+const { ApiError } = await import("@kuyash/api/client");
 const OrderDetailClient = (await import("@/app/orders/[orderNumber]/OrderDetailClient")).default;
 
 const ORDER = {

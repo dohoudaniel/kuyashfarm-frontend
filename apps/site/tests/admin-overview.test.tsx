@@ -12,7 +12,7 @@ import { render, screen } from "@testing-library/react";
 
 const admin = { getDashboard: vi.fn(), refreshAnalytics: vi.fn() };
 
-vi.mock("@/lib/api/admin", () => ({
+vi.mock("@kuyash/api/admin", () => ({
   getDashboard: (...a: unknown[]) => admin.getDashboard(...a),
   refreshAnalytics: (...a: unknown[]) => admin.refreshAnalytics(...a),
 }));

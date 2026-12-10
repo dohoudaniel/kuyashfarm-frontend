@@ -7,8 +7,8 @@ import { DataScreen, StatusPill } from "@/components/admin/DataScreen";
 import { FilterBar } from "@/components/admin/FilterBar";
 import { FormSection } from "@/components/admin/FormSection";
 import { Columns, Panel, Stat } from "@/components/admin/Stat";
-import { Field, Input } from "@/components/ui/Field";
-import { STATUS_TONES, statusText } from "@/components/ui/status";
+import { Field, Input } from "@kuyash/ui/Field";
+import { STATUS_TONES, statusText } from "@kuyash/ui/status";
 
 /**
  * The back office's shared parts (Phase 7 step 6, BO-2;

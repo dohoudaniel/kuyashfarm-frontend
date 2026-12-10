@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
-import type { StoreConfig } from "@/lib/api/types";
+import type { StoreConfig } from "@kuyash/api/types";
 
 /**
  * The business pages (AB-6, D-09, D-20, D-22): a landing page from real data
@@ -21,9 +21,9 @@ import type { StoreConfig } from "@/lib/api/types";
 const auth = { user: null as unknown, isAuthenticated: false, isLoading: false };
 const api = { listTiers: vi.fn(), listStates: vi.fn() };
 
-vi.mock("@/lib/context/AuthContext", () => ({ useAuth: () => auth }));
-vi.mock("@/lib/api/applications", async (original) => ({
-  ...(await original<typeof import("@/lib/api/applications")>()),
+vi.mock("@kuyash/auth/AuthContext", () => ({ useAuth: () => auth }));
+vi.mock("@kuyash/api/applications", async (original) => ({
+  ...(await original<typeof import("@kuyash/api/applications")>()),
   listTiers: () => api.listTiers(),
   listStates: () => api.listStates(),
 }));

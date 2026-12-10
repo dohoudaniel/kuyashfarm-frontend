@@ -12,8 +12,8 @@
 
 import { CalendarDays, MapPin, Truck } from "lucide-react";
 
-import type { DeliveryArea, DeliveryInfo } from "@/lib/api/types";
-import { formatPrice } from "@/lib/utils";
+import type { DeliveryArea, DeliveryInfo } from "@kuyash/api/types";
+import { formatPrice } from "@kuyash/ui/utils";
 
 /** A decimal string above zero. Compared, never used for arithmetic. */
 function positive(amount: string | undefined | null): boolean {

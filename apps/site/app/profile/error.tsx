@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { RotateCcw, UserCircle } from "lucide-react";
 
-import { Button } from "@/components/ui";
+import { Button } from "@kuyash/ui";
 
 export default function ProfileError({
   error,

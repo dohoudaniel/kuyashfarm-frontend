@@ -16,7 +16,7 @@ vi.mock("@/lib/api/blog", () => ({
   fetchPosts: () => fetchPosts(),
   fetchBlogCategories: () => fetchBlogCategories(),
 }));
-vi.mock("@/lib/api/newsletter", () => ({ subscribe: vi.fn() }));
+vi.mock("@kuyash/api/newsletter", () => ({ subscribe: vi.fn() }));
 
 const motionTags = new Map<string, unknown>();
 vi.mock("framer-motion", () => ({

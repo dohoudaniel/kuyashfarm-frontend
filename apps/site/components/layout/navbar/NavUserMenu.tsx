@@ -4,7 +4,7 @@ import { useRef, useEffect, useState } from "react";
 import Link from "next/link";
 import { User, LogOut, Heart, Package, Truck, LayoutDashboard, ChevronDown, ShieldCheck } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { cn } from "@/lib/utils";
+import { cn } from "@kuyash/ui/utils";
 import { Avatar } from "@/components/account/Avatar";
 import type { NavUserMenuProps } from "./types";
 

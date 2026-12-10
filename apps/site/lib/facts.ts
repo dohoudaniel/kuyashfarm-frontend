@@ -19,8 +19,8 @@
  * Components pass `useStoreConfig()`.
  */
 
-import type { FarmFacts, StoreConfig } from "@/lib/api/types";
-import type { ShowcaseSummary } from "@/lib/api/showcase";
+import type { FarmFacts, StoreConfig } from "@kuyash/api/types";
+import type { ShowcaseSummary } from "@kuyash/api/showcase";
 import { navLinks } from "@/lib/showcase";
 
 export interface Fact {

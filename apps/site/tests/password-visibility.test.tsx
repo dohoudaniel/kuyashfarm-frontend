@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { FormField } from "@/components/ui/FormField";
+import { FormField } from "@kuyash/ui/FormField";
 import { AuthField } from "@/components/auth/AuthShell";
 
 /**

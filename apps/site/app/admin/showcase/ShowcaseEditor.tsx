@@ -14,16 +14,16 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { ArrowDown, ArrowUp, Eye, EyeOff, Plus, Trash2 } from "lucide-react";
 
-import { listStaffCategories, type ShowcaseInput, type StaffShowcase } from "@/lib/api/admin";
-import type { ProjectStatus } from "@/lib/api/showcase";
-import { Button } from "@/components/ui/Button";
-import { IconButton } from "@/components/ui/IconButton";
-import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { Field, Input, Select } from "@/components/ui/Field";
-import { FormField } from "@/components/ui/FormField";
-import { FormTextarea } from "@/components/ui/FormTextarea";
-import { FileInput } from "@/components/ui/FileInput";
-import { PHOTO_ACCEPT, photoProblem } from "@/lib/photo-upload";
+import { listStaffCategories, type ShowcaseInput, type StaffShowcase } from "@kuyash/api/admin";
+import type { ProjectStatus } from "@kuyash/api/showcase";
+import { Button } from "@kuyash/ui/Button";
+import { IconButton } from "@kuyash/ui/IconButton";
+import { ConfirmDialog } from "@kuyash/ui/ConfirmDialog";
+import { Field, Input, Select } from "@kuyash/ui/Field";
+import { FormField } from "@kuyash/ui/FormField";
+import { FormTextarea } from "@kuyash/ui/FormTextarea";
+import { FileInput } from "@kuyash/ui/FileInput";
+import { PHOTO_ACCEPT, photoProblem } from "@kuyash/api/photo-upload";
 import { SHOWCASE_PAGES, blocksFor, previewRecord, type BlockName } from "./catalogue";
 import { ShowcasePreview } from "./ShowcasePreview";
 

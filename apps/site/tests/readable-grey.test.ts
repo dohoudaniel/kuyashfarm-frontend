@@ -21,7 +21,7 @@ function sourceFiles(): { path: string; text: string }[] {
       else if (/\.tsx$/.test(entry)) out.push(path);
     }
   };
-  for (const dir of ["app", "components"]) walk(join(ROOT, dir));
+  for (const dir of ["app", "components", "../../packages/ui"]) walk(join(ROOT, dir));
   return out
     .map((path) => relative(ROOT, path))
     .map((path) => ({ path, text: readFileSync(join(ROOT, path), "utf8") }));

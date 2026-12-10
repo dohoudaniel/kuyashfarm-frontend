@@ -20,12 +20,12 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Loader2, Package, ShoppingCart } from "lucide-react";
 
-import { Tabs, tabPanelProps } from "@/components/ui/Tabs";
-import { Button, Card, EmptyState, Price, SectionHeader, StatusPill } from "@/components/ui";
-import { hasSessionHint } from "@/lib/api/client";
-import { listOrders } from "@/lib/api/orders";
-import type { OrderSummary } from "@/lib/api/types";
-import { useAuth } from "@/lib/context/AuthContext";
+import { Tabs, tabPanelProps } from "@kuyash/ui/Tabs";
+import { Button, Card, EmptyState, Price, SectionHeader, StatusPill } from "@kuyash/ui";
+import { hasSessionHint } from "@kuyash/api/client";
+import { listOrders } from "@kuyash/api/orders";
+import type { OrderSummary } from "@kuyash/api/types";
+import { useAuth } from "@kuyash/auth/AuthContext";
 
 import { ORDER_TABS, type OrderTab, type OrderTabId } from "./status-tabs";
 

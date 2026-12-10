@@ -20,16 +20,16 @@ import {
   updateProgram,
   type ProgramInput,
   type StaffProgram,
-} from "@/lib/api/admin";
-import { Button } from "@/components/ui/Button";
-import { IconButton } from "@/components/ui/IconButton";
-import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { Field, Textarea } from "@/components/ui/Field";
-import { FormField } from "@/components/ui/FormField";
-import { FormSelect } from "@/components/ui/FormSelect";
-import { StatusPill } from "@/components/ui/StatusPill";
-import { publishedStatus } from "@/components/ui/status";
-import { formatPrice } from "@/lib/utils";
+} from "@kuyash/api/admin";
+import { Button } from "@kuyash/ui/Button";
+import { IconButton } from "@kuyash/ui/IconButton";
+import { ConfirmDialog } from "@kuyash/ui/ConfirmDialog";
+import { Field, Textarea } from "@kuyash/ui/Field";
+import { FormField } from "@kuyash/ui/FormField";
+import { FormSelect } from "@kuyash/ui/FormSelect";
+import { StatusPill } from "@kuyash/ui/StatusPill";
+import { publishedStatus } from "@kuyash/ui/status";
+import { formatPrice } from "@kuyash/ui/utils";
 
 const LEVELS = [
   { value: "ALL_LEVELS", label: "All levels" },

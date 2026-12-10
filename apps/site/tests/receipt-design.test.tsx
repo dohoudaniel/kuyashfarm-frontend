@@ -8,10 +8,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
  */
 
 const api = { getOrder: vi.fn(), getStoreConfig: vi.fn() };
-vi.mock("@/lib/api/orders", () => ({ getOrder: (...a: unknown[]) => api.getOrder(...a), getGuestOrder: vi.fn() }));
-vi.mock("@/lib/api/cart", () => ({ getStoreConfig: () => api.getStoreConfig() }));
-vi.mock("@/lib/context/AuthContext", () => ({ useAuth: () => ({ isLoading: false, isAuthenticated: true }) }));
-vi.mock("@/lib/api/guest-order", () => ({ guestEmailFor: () => undefined }));
+vi.mock("@kuyash/api/orders", () => ({ getOrder: (...a: unknown[]) => api.getOrder(...a), getGuestOrder: vi.fn() }));
+vi.mock("@kuyash/api/cart", () => ({ getStoreConfig: () => api.getStoreConfig() }));
+vi.mock("@kuyash/auth/AuthContext", () => ({ useAuth: () => ({ isLoading: false, isAuthenticated: true }) }));
+vi.mock("@kuyash/api/guest-order", () => ({ guestEmailFor: () => undefined }));
 
 const ReceiptClient = (await import("@/app/orders/[orderNumber]/receipt/ReceiptClient")).default;
 

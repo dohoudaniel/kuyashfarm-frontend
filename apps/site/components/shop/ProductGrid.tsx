@@ -21,12 +21,12 @@ import { AddToCartButton } from "@/components/shop/AddToCartButton";
 import { NotifyMeButton } from "@/components/shop/NotifyMeButton";
 import { SaveButton } from "@/components/shop/SaveButton";
 import { EMPTY_QUERY, SORT_OPTIONS, applyQuery, isFiltered, readQuery, writeQuery, type ShopQuery } from "@/components/shop/shop-query";
-import { EmptyState, Field, Input, ProductCard, Select } from "@/components/ui";
-import { useAuth } from "@/lib/context/AuthContext";
-import { listProducts } from "@/lib/api/catalogue";
+import { EmptyState, Field, Input, ProductCard, Select } from "@kuyash/ui";
+import { useAuth } from "@kuyash/auth/AuthContext";
+import { listProducts } from "@kuyash/api/catalogue";
 import { useWishlistStore } from "@/lib/store/useWishlistStore";
 import { useCartStore } from "@/lib/store/useCartStore";
-import type { Product } from "@/lib/api/types";
+import type { Product } from "@kuyash/api/types";
 
 interface Props {
   initialProducts: Product[];

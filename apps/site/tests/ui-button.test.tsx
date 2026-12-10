@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { Button } from "@/components/ui";
-import { cx } from "@/components/ui/cx";
+import { Button } from "@kuyash/ui";
+import { cx } from "@kuyash/ui/cx";
 
 /**
  * Button (DS-5) and the class merge the component set relies on.

@@ -7,7 +7,7 @@
 import type { ReactNode } from "react";
 import { useId } from "react";
 
-import { cx } from "@/components/ui/cx";
+import { cx } from "@kuyash/ui/cx";
 
 export interface FormSectionProps {
   title: string;

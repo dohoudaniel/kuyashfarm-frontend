@@ -16,13 +16,13 @@ import userEvent from "@testing-library/user-event";
  */
 
 const auth = { isLoading: false, isAuthenticated: true };
-vi.mock("@/lib/context/AuthContext", () => ({ useAuth: () => auth }));
+vi.mock("@kuyash/auth/AuthContext", () => ({ useAuth: () => auth }));
 
 const listOrders = vi.fn();
-vi.mock("@/lib/api/orders", () => ({ listOrders: (...a: unknown[]) => listOrders(...a) }));
+vi.mock("@kuyash/api/orders", () => ({ listOrders: (...a: unknown[]) => listOrders(...a) }));
 
 let sessionHint = true;
-vi.mock("@/lib/api/client", () => ({ hasSessionHint: () => sessionHint }));
+vi.mock("@kuyash/api/client", () => ({ hasSessionHint: () => sessionHint }));
 
 const OrdersClient = (await import("@/app/orders/OrdersClient")).default;
 const { ORDER_STATUS_TAB, ORDER_TABS } = await import("@/app/orders/status-tabs");

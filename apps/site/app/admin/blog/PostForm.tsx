@@ -31,22 +31,22 @@ import { useId, useState } from "react";
 import Image from "next/image";
 
 import { BlogEditor } from "@/components/admin/BlogEditor";
-import { Button } from "@/components/ui/Button";
-import { Field, Input } from "@/components/ui/Field";
-import { FormField } from "@/components/ui/FormField";
-import { FormSelect } from "@/components/ui/FormSelect";
-import { FormTextarea } from "@/components/ui/FormTextarea";
-import { FileInput } from "@/components/ui/FileInput";
-import { ApiError } from "@/lib/api/client";
-import { asDoc, readMinutes } from "@/lib/blog-content";
-import { PHOTO_ACCEPT, photoProblem } from "@/lib/photo-upload";
+import { Button } from "@kuyash/ui/Button";
+import { Field, Input } from "@kuyash/ui/Field";
+import { FormField } from "@kuyash/ui/FormField";
+import { FormSelect } from "@kuyash/ui/FormSelect";
+import { FormTextarea } from "@kuyash/ui/FormTextarea";
+import { FileInput } from "@kuyash/ui/FileInput";
+import { ApiError } from "@kuyash/api/client";
+import { asDoc, readMinutes } from "@kuyash/api/blog-content";
+import { PHOTO_ACCEPT, photoProblem } from "@kuyash/api/photo-upload";
 import {
   createPost,
   updatePost,
   POST_CATEGORIES,
   type PostInput,
   type StaffPost,
-} from "@/lib/api/admin";
+} from "@kuyash/api/admin";
 import {
   fromApiFieldErrors,
   isValid,

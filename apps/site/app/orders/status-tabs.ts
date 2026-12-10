@@ -21,7 +21,7 @@
  * until it is placed in a tab, so no order can drop out of the narrowed views.
  */
 
-import type { OrderStatus } from "@/lib/api/types";
+import type { OrderStatus } from "@kuyash/api/types";
 
 export type OrderTabId = "all" | "in-progress" | "delivered" | "cancelled";
 

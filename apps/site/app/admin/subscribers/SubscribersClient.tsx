@@ -16,12 +16,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { RefreshCw, Search } from "lucide-react";
 
-import { ApiError } from "@/lib/api/client";
-import { listSubscribers, type Subscriber } from "@/lib/api/admin";
+import { ApiError } from "@kuyash/api/client";
+import { listSubscribers, type Subscriber } from "@kuyash/api/admin";
 import { AdminTable } from "@/components/admin/AdminTable";
 import { DataScreen, StatusPill } from "@/components/admin/DataScreen";
-import { Button } from "@/components/ui/Button";
-import { Input, Select } from "@/components/ui/Field";
+import { Button } from "@kuyash/ui/Button";
+import { Input, Select } from "@kuyash/ui/Field";
 
 export default function SubscribersClient() {
   const [rows, setRows] = useState<Subscriber[]>([]);

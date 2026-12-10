@@ -2,7 +2,7 @@ import { render } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { StoreConfig } from "@/lib/api/types";
+import type { StoreConfig } from "@kuyash/api/types";
 
 /**
  * The pages that used to type the farm's size or division count read the
@@ -26,7 +26,7 @@ vi.mock("framer-motion", () => ({
 }));
 
 const storeConfig = vi.fn();
-vi.mock("@/lib/api/store-config", () => ({ storeConfig: () => storeConfig() }));
+vi.mock("@kuyash/api/store-config", () => ({ storeConfig: () => storeConfig() }));
 
 // Satori is not needed to know what the card says: keep the element tree.
 vi.mock("next/og", () => ({

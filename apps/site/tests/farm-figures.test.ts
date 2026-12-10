@@ -27,7 +27,7 @@ const PATTERNS: RegExp[] = [
 ];
 
 /** Files that may hold such figures: the facts module, and generated API types. */
-const EXEMPT_FILES = new Set(["lib/facts.ts", "lib/api/schema.d.ts"]);
+const EXEMPT_FILES = new Set(["lib/facts.ts", "../../packages/api/schema.d.ts"]);
 
 /**
  * No exceptions since Phase 7 step 4 (SP-5): the service pages that held
@@ -45,7 +45,7 @@ function sources(dir: string): string[] {
 }
 
 function offenders(): string[] {
-  return ["app", "components", "lib"]
+  return ["app", "components", "lib", "../../packages/api", "../../packages/auth", "../../packages/theme", "../../packages/ui"]
     .flatMap((dir) => sources(join(ROOT, dir)))
     .map((file) => relative(ROOT, file).replaceAll("\\", "/"))
     .filter((file) => !EXEMPT_FILES.has(file))

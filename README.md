@@ -12,9 +12,9 @@ Two sources decide what goes in it:
 - **The visual layer follows DESIGN**, Ejiro's repository
   `ejirocastro/kuyashfarm` (git remote `upstream`). Markup, classes, copy and
   images come from there, by merging `upstream`.
-- **The data layer follows the API contract.** `lib/api/schema.d.ts` is
+- **The data layer follows the API contract.** `packages/api/schema.d.ts` is
   generated from the backend's OpenAPI schema (`npm run api:sync`), and
-  everything that talks to the backend goes through `lib/api/`. DESIGN's own
+  everything that talks to the backend goes through `packages/api/` (`@kuyash/api`). DESIGN's own
   data layer (a `localStorage` cart, a mock admin, a fake checkout) is never
   copied; `tests/no-fake-flows.test.ts` fails if any of it comes back.
 
@@ -24,9 +24,13 @@ Two sources decide what goes in it:
 
 ```bash
 npm install
-cp .env.example .env.local     # API_URL, SITE_URL
+cp apps/site/.env.example apps/site/.env.local   # API_URL, SITE_URL
 npm run dev                    # http://localhost:3000
 ```
+
+The repository is an npm-workspaces monorepo (SA-1): the site is `apps/site`,
+and the code it shares is in `packages/` (`theme`, `ui`, `api`, `auth`). Run
+the scripts below from the root. `CLAUDE.md` has the layout.
 
 Start the backend first (`http://localhost:8000` by default): almost every
 page reads from it. If it is down, public pages still render, without their
@@ -49,7 +53,7 @@ On Node 25 or later, run the unit tests with
 | `npm run test:e2e` | Playwright against a local build and a real API, in Chromium and WebKit |
 | `npm run test:e2e:ui` | Playwright in its UI mode |
 | `npm run test:e2e:staging` | Playwright against the deployed staging site (`DEPLOYMENT-GUIDE.md`, Appendix A) |
-| `npm run api:sync` | Copy `../kuyashfarm-backend/openapi.yaml` and regenerate `lib/api/schema.d.ts` |
+| `npm run api:sync` | Copy `../kuyashfarm-backend/openapi.yaml` and regenerate `packages/api/schema.d.ts` |
 | `npm run api:check` | Fail if `schema.d.ts` is stale |
 | `npx tsc --noEmit` | Typecheck |
 
@@ -60,7 +64,7 @@ from the backend repository, and a gitleaks secret scan.
 
 ## How it talks to the API
 
-Everything goes through `lib/api/`. There is no second data plane: products,
+Everything goes through `packages/api/` (`@kuyash/api`). There is no second data plane: products,
 carts, orders, saved items, applications and bookings all live on the server.
 
 - **`client.ts`** is the only place that calls `fetch` for authenticated
@@ -188,7 +192,7 @@ enforces permissions server-side, and that is what protects the data.
 ## Design tokens
 
 Tailwind v4 via `@import "tailwindcss"`; there is no `tailwind.config`. Tokens
-are CSS variables in `app/globals.css`, exposed through `@theme inline`.
+are CSS variables in `packages/theme/globals.css`, exposed through `@theme inline`.
 
 | Token | Value | Used for |
 |---|---|---|

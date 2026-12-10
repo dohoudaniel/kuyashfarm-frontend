@@ -21,15 +21,15 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { History, PackagePlus, RefreshCw, SlidersHorizontal } from "lucide-react";
 
-import { ApiError } from "@/lib/api/client";
-import { adjustStock, listInventory, restock, type InventoryRow } from "@/lib/api/admin";
+import { ApiError } from "@kuyash/api/client";
+import { adjustStock, listInventory, restock, type InventoryRow } from "@kuyash/api/admin";
 import { AdminTable } from "@/components/admin/AdminTable";
 import { DataScreen } from "@/components/admin/DataScreen";
 import { FilterBar } from "@/components/admin/FilterBar";
-import { Button } from "@/components/ui/Button";
-import { Field, Input } from "@/components/ui/Field";
-import { StatusPill } from "@/components/ui/StatusPill";
-import type { StockStatus } from "@/lib/api/types";
+import { Button } from "@kuyash/ui/Button";
+import { Field, Input } from "@kuyash/ui/Field";
+import { StatusPill } from "@kuyash/ui/StatusPill";
+import type { StockStatus } from "@kuyash/api/types";
 import { LedgerPanel } from "./LedgerPanel";
 
 type StockAction = "restock" | "adjust";

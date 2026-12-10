@@ -7,7 +7,7 @@
  * (`unit_price`), and the API's `ordering` only knows the retail `base_price`.
  */
 
-import type { Product } from "@/lib/api/types";
+import type { Product } from "@kuyash/api/types";
 
 export type ShopSort = "" | "price-asc" | "price-desc" | "name";
 

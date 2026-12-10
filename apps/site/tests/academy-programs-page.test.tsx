@@ -14,7 +14,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
  */
 
 const fetchProgramsPublic = vi.fn();
-vi.mock("@/lib/api/academy", () => ({
+vi.mock("@kuyash/api/academy", () => ({
   fetchProgramsPublic: (...a: unknown[]) => fetchProgramsPublic(...a),
 }));
 

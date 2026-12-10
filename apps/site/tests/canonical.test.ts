@@ -27,13 +27,13 @@ const fetchProductPublic = vi.fn();
 const fetchClassPublic = vi.fn();
 const fetchPost = vi.fn();
 
-vi.mock("@/lib/api/catalogue", async (original) => ({
-  ...(await original<typeof import("@/lib/api/catalogue")>()),
+vi.mock("@kuyash/api/catalogue", async (original) => ({
+  ...(await original<typeof import("@kuyash/api/catalogue")>()),
   fetchCategoryPublic: (...a: unknown[]) => fetchCategoryPublic(...a),
   fetchProductPublic: (...a: unknown[]) => fetchProductPublic(...a),
 }));
-vi.mock("@/lib/api/academy", async (original) => ({
-  ...(await original<typeof import("@/lib/api/academy")>()),
+vi.mock("@kuyash/api/academy", async (original) => ({
+  ...(await original<typeof import("@kuyash/api/academy")>()),
   fetchClassPublic: (...a: unknown[]) => fetchClassPublic(...a),
 }));
 vi.mock("@/lib/api/blog", async (original) => ({

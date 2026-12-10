@@ -8,9 +8,9 @@
 
 import Image from "next/image";
 
-import { SectionHeader } from "@/components/ui";
-import type { Instructor } from "@/lib/api/academy";
-import { initials } from "@/lib/utils";
+import { SectionHeader } from "@kuyash/ui";
+import type { Instructor } from "@kuyash/api/academy";
+import { initials } from "@kuyash/ui/utils";
 
 export function AcademyInstructors({ instructors }: { instructors: Instructor[] }) {
   if (instructors.length === 0) return null;

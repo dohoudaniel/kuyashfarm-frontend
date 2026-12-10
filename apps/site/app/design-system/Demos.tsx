@@ -20,7 +20,7 @@ import {
   Tabs,
   tabPanelProps,
   type ToastTone,
-} from "@/components/ui";
+} from "@kuyash/ui";
 
 const TONES: ToastTone[] = ["success", "info", "warning", "error"];
 

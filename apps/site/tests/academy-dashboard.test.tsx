@@ -10,15 +10,15 @@
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { Registration } from "@/lib/api/academy";
+import type { Registration } from "@kuyash/api/academy";
 
 const academyApi = vi.hoisted(() => ({ myRegistrations: vi.fn() }));
-vi.mock("@/lib/api/academy", () => academyApi);
+vi.mock("@kuyash/api/academy", () => academyApi);
 
 const auth = vi.hoisted(() => ({
   value: { user: null as null | { full_name: string }, isAuthenticated: false, isLoading: false },
 }));
-vi.mock("@/lib/context/AuthContext", () => ({ useAuth: () => auth.value }));
+vi.mock("@kuyash/auth/AuthContext", () => ({ useAuth: () => auth.value }));
 
 const { DashboardClient, groupRegistrations, daysUntil } = await import(
   "@/app/academy/dashboard/DashboardClient"

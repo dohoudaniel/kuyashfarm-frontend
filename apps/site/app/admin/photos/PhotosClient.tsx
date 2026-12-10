@@ -14,7 +14,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { ExternalLink, Trash2, Upload } from "lucide-react";
 
-import { ApiError } from "@/lib/api/client";
+import { ApiError } from "@kuyash/api/client";
 import {
   choosePhotoForPlace,
   clearPlace,
@@ -25,14 +25,14 @@ import {
   uploadSitePhoto,
   type StaffPhotoSlot,
   type StaffSitePhoto,
-} from "@/lib/api/admin";
+} from "@kuyash/api/admin";
 import { DataScreen } from "@/components/admin/DataScreen";
-import { Button } from "@/components/ui/Button";
-import { IconButton } from "@/components/ui/IconButton";
-import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { Field, Input } from "@/components/ui/Field";
-import { FileInput } from "@/components/ui/FileInput";
-import { PHOTO_ACCEPT, photoProblem } from "@/lib/photo-upload";
+import { Button } from "@kuyash/ui/Button";
+import { IconButton } from "@kuyash/ui/IconButton";
+import { ConfirmDialog } from "@kuyash/ui/ConfirmDialog";
+import { Field, Input } from "@kuyash/ui/Field";
+import { FileInput } from "@kuyash/ui/FileInput";
+import { PHOTO_ACCEPT, photoProblem } from "@kuyash/api/photo-upload";
 import { placesByPage } from "@/lib/site-photos/registry";
 
 function describe(caught: unknown, fallback: string): string {

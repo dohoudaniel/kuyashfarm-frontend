@@ -8,7 +8,7 @@ import userEvent from "@testing-library/user-event";
  */
 
 const register = vi.fn();
-vi.mock("@/lib/context/AuthContext", () => ({ useAuth: () => ({ register }) }));
+vi.mock("@kuyash/auth/AuthContext", () => ({ useAuth: () => ({ register }) }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
   useSearchParams: () => new URLSearchParams(),

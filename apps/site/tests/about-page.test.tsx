@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { StoreConfig } from "@/lib/api/types";
+import type { StoreConfig } from "@kuyash/api/types";
 import { ABOUT_PLACES } from "@/lib/site-photos/places/about";
 
 /**

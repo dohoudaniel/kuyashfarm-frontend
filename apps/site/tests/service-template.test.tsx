@@ -4,8 +4,8 @@ import userEvent from "@testing-library/user-event";
 
 import { ServiceTemplate } from "@/components/showcase/service/ServiceTemplate";
 import { firstSentence, serviceView } from "@/components/showcase/service/view";
-import type { ShowcaseRecord } from "@/lib/api/showcase";
-import type { Product } from "@/lib/api/types";
+import type { ShowcaseRecord } from "@kuyash/api/showcase";
+import type { Product } from "@kuyash/api/types";
 import type { BuiltInService } from "@/lib/data/services-builtin";
 
 /**

@@ -25,16 +25,16 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { AlertCircle, Loader2, RefreshCw } from "lucide-react";
 
-import { ApiError } from "@/lib/api/client";
+import { ApiError } from "@kuyash/api/client";
 import {
   getPlatformSnapshot,
   refreshAnalytics,
   type PlatformSnapshot,
-} from "@/lib/api/admin";
+} from "@kuyash/api/admin";
 import { Bar, Columns, Panel, Stat } from "@/components/admin/Stat";
-import { Button } from "@/components/ui/Button";
-import { Price } from "@/components/ui/Price";
-import { formatPrice } from "@/lib/utils";
+import { Button } from "@kuyash/ui/Button";
+import { Price } from "@kuyash/ui/Price";
+import { formatPrice } from "@kuyash/ui/utils";
 
 /** `2026-08` → `Aug`. The year is on the axis label only when it changes. */
 function monthLabel(month: string): string {

@@ -14,10 +14,14 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:staging": "playwright test --config playwright.staging.config.ts",
-    "api:sync": "node scripts/api-schema.mjs",
-    "api:check": "node scripts/api-schema.mjs --check"
+    "api:sync": "npm run api:sync -w @kuyash/api",
+    "api:check": "npm run api:check -w @kuyash/api"
   },
   "dependencies": {
+    "@kuyash/api": "*",
+    "@kuyash/auth": "*",
+    "@kuyash/theme": "*",
+    "@kuyash/ui": "*",
     "@sentry/nextjs": "11.23.0",
     "@tiptap/core": "^3.35.2",
     "@tiptap/extension-heading": "^3.35.2",

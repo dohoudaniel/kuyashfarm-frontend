@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { ApiError } from "@/lib/api/client";
+import { ApiError } from "@kuyash/api/client";
 
 /**
  * Creating a product with its photographs in one go.
@@ -26,7 +26,7 @@ const admin = {
   uploadProductImage: vi.fn(),
 };
 
-vi.mock("@/lib/api/admin", () => ({
+vi.mock("@kuyash/api/admin", () => ({
   createProduct: (...a: unknown[]) => admin.createProduct(...a),
   updateProduct: (...a: unknown[]) => admin.updateProduct(...a),
   uploadProductImage: (...a: unknown[]) => admin.uploadProductImage(...a),
@@ -34,7 +34,7 @@ vi.mock("@/lib/api/admin", () => ({
 
 // Prices are an administrator's (AZ-1); these tests create products, so they
 // sign in as one. Staff behaviour is in admin-money-controls.test.tsx.
-vi.mock("@/lib/context/AuthContext", () => ({
+vi.mock("@kuyash/auth/AuthContext", () => ({
   useAuth: () => ({ isAuthenticated: true, user: { role: "ADMIN" } }),
 }));
 

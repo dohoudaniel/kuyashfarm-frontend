@@ -15,7 +15,7 @@ function category(slug: string, name: string, image: string | null = null) {
   return { id: slug, slug, name, description: `${name} from the farm.`, image, product_count: 3 };
 }
 
-vi.mock("@/lib/api/catalogue", () => ({
+vi.mock("@kuyash/api/catalogue", () => ({
   fetchCategoriesPublic: vi.fn(async () => [
     category("vegetables", "Vegetables"),
     category("fruits", "Fruits", "https://media.example.test/fruits.jpg"),

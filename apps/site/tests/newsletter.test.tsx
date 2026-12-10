@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { ApiError } from "@/lib/api/client";
+import { ApiError } from "@kuyash/api/client";
 
 /**
  * The newsletter flow.
@@ -22,7 +22,7 @@ const subscribe = vi.fn();
 const confirmSubscription = vi.fn();
 const unsubscribe = vi.fn();
 
-vi.mock("@/lib/api/newsletter", () => ({
+vi.mock("@kuyash/api/newsletter", () => ({
   subscribe: (...args: unknown[]) => subscribe(...args),
   confirmSubscription: (...args: unknown[]) => confirmSubscription(...args),
   unsubscribe: (...args: unknown[]) => unsubscribe(...args),

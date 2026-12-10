@@ -15,9 +15,9 @@
 
 import { create } from "zustand";
 
-import { ApiError } from "@/lib/api/client";
-import * as cartApi from "@/lib/api/cart";
-import type { Cart } from "@/lib/api/types";
+import { ApiError } from "@kuyash/api/client";
+import * as cartApi from "@kuyash/api/cart";
+import type { Cart } from "@kuyash/api/types";
 
 interface CartState {
   cart: Cart | null;

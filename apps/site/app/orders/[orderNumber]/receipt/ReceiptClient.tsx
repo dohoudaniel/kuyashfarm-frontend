@@ -17,15 +17,15 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Loader2, Printer } from "lucide-react";
 
-import { Button, StatusPill } from "@/components/ui";
+import { Button, StatusPill } from "@kuyash/ui";
 
-import { ApiError } from "@/lib/api/client";
-import { getStoreConfig } from "@/lib/api/cart";
-import { guestEmailFor } from "@/lib/api/guest-order";
-import { getGuestOrder, getOrder } from "@/lib/api/orders";
-import { useAuth } from "@/lib/context/AuthContext";
-import type { Order, ShippingAddressInput, StoreConfig } from "@/lib/api/types";
-import { formatPrice } from "@/lib/utils";
+import { ApiError } from "@kuyash/api/client";
+import { getStoreConfig } from "@kuyash/api/cart";
+import { guestEmailFor } from "@kuyash/api/guest-order";
+import { getGuestOrder, getOrder } from "@kuyash/api/orders";
+import { useAuth } from "@kuyash/auth/AuthContext";
+import type { Order, ShippingAddressInput, StoreConfig } from "@kuyash/api/types";
+import { formatPrice } from "@kuyash/ui/utils";
 
 const PAID = new Set(["PAID", "PARTIALLY_REFUNDED", "REFUND_PENDING", "REFUNDED"]);
 

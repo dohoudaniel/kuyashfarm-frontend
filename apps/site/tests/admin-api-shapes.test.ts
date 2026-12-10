@@ -1,7 +1,7 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 
-import type { InventoryRow } from "@/lib/api/admin";
-import type { components } from "@/lib/api/schema";
+import type { InventoryRow } from "@kuyash/api/admin";
+import type { components } from "@kuyash/api/schema";
 
 /**
  * The hand-written back-office types against the generated schema (step 7).

@@ -21,12 +21,12 @@
  */
 
 import { useState } from "react";
-import { ApiError } from "@/lib/api/client";
-import { refundOrder, type StaffOrder } from "@/lib/api/admin";
-import { Button } from "@/components/ui/Button";
-import { Field, Input, Textarea } from "@/components/ui/Field";
-import { Price } from "@/components/ui/Price";
-import { formatPrice } from "@/lib/utils";
+import { ApiError } from "@kuyash/api/client";
+import { refundOrder, type StaffOrder } from "@kuyash/api/admin";
+import { Button } from "@kuyash/ui/Button";
+import { Field, Input, Textarea } from "@kuyash/ui/Field";
+import { Price } from "@kuyash/ui/Price";
+import { formatPrice } from "@kuyash/ui/utils";
 
 interface Props {
   order: StaffOrder;

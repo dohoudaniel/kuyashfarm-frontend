@@ -12,7 +12,7 @@
  * responding without ever waiting for it. Nothing here bounces except the one
  * place where a bounce carries meaning (see `pop`).
  *
- * Mirrors the CSS custom properties in `app/globals.css`, so a component
+ * Mirrors the CSS custom properties in `packages/theme/globals.css`, so a component
  * animating in JavaScript and one animating in Tailwind agree. If you change a
  * number here, change it there.
  */

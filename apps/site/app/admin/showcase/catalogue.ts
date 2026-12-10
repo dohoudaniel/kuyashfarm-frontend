@@ -9,8 +9,8 @@
  * editor does not offer them there.
  */
 
-import type { ShowcaseKind, ShowcaseRecord } from "@/lib/api/showcase";
-import type { StaffShowcase } from "@/lib/api/admin";
+import type { ShowcaseKind, ShowcaseRecord } from "@kuyash/api/showcase";
+import type { StaffShowcase } from "@kuyash/api/admin";
 import { BUILT_IN_PROJECTS, BUILT_IN_SERVICES } from "@/lib/showcase";
 
 export type BlockName = "stats" | "steps" | "items" | "faqs";

@@ -46,15 +46,15 @@ import {
   cx,
   statusLabel,
   type Tone,
-} from "@/components/ui";
-import { FormField } from "@/components/ui/FormField";
-import { Tabs, tabPanelProps } from "@/components/ui/Tabs";
+} from "@kuyash/ui";
+import { FormField } from "@kuyash/ui/FormField";
+import { Tabs, tabPanelProps } from "@kuyash/ui/Tabs";
 import { AvatarUploader } from "@/components/account/AvatarUploader";
 import { TwoFactorSection } from "@/components/account/TwoFactorSection";
 import { YourDataSection } from "@/components/account/YourDataSection";
 import { BusinessDetailsSection } from "@/components/account/BusinessDetailsSection";
 import { AddressForm } from "@/components/account/AddressForm";
-import { ApiError } from "@/lib/api/client";
+import { ApiError } from "@kuyash/api/client";
 import {
   isValid,
   validateFields,
@@ -64,12 +64,12 @@ import {
   validatePhone,
   type FieldErrors,
 } from "@/lib/validation";
-import * as authApi from "@/lib/api/auth";
-import { useAuth } from "@/lib/context/AuthContext";
-import type { AccountType, Address } from "@/lib/api/types";
-import { myApplications, type Application } from "@/lib/api/applications";
-import { myRegistrations, type Registration } from "@/lib/api/academy";
-import { formatPrice } from "@/lib/utils";
+import * as authApi from "@kuyash/api/auth";
+import { useAuth } from "@kuyash/auth/AuthContext";
+import type { AccountType, Address } from "@kuyash/api/types";
+import { myApplications, type Application } from "@kuyash/api/applications";
+import { myRegistrations, type Registration } from "@kuyash/api/academy";
+import { formatPrice } from "@kuyash/ui/utils";
 
 type Tab = "profile" | "addresses" | "applications" | "business" | "academy" | "settings";
 

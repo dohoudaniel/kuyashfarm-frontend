@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { FileInput } from "@/components/ui";
+import { FileInput } from "@kuyash/ui";
 
 /**
  * FileInput (BF-4, `product-docs/16_FINDINGS_SPEC.md`): a labelled button

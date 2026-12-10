@@ -26,9 +26,9 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { CheckCircle2, Loader2, ShieldCheck, ShieldX } from "lucide-react";
 
-import { PasswordToggle } from "@/components/ui/PasswordToggle";
-import { ApiError } from "@/lib/api/client";
-import { acceptInvitation } from "@/lib/api/auth";
+import { PasswordToggle } from "@kuyash/ui/PasswordToggle";
+import { ApiError } from "@kuyash/api/client";
+import { acceptInvitation } from "@kuyash/api/auth";
 import {
   fromApiFieldErrors,
   isValid,

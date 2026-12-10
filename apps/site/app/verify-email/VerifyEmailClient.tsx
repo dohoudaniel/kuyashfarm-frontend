@@ -14,9 +14,9 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { CheckCircle2, Loader2, XCircle } from "lucide-react";
 
-import { ApiError } from "@/lib/api/client";
-import { useAuth } from "@/lib/context/AuthContext";
-import { safeNext, withNext } from "@/lib/safe-redirect";
+import { ApiError } from "@kuyash/api/client";
+import { useAuth } from "@kuyash/auth/AuthContext";
+import { safeNext, withNext } from "@kuyash/auth/safe-redirect";
 
 type State = "working" | "done" | "failed" | "missing";
 

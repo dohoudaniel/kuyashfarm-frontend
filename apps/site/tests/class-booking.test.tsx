@@ -15,23 +15,23 @@ import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import type { AcademyClassDetail } from "@/lib/api/academy";
+import type { AcademyClassDetail } from "@kuyash/api/academy";
 
 const registerForClass = vi.fn();
 const push = vi.fn();
 
-vi.mock("@/lib/api/academy", () => ({
+vi.mock("@kuyash/api/academy", () => ({
   registerForClass: (...args: unknown[]) => registerForClass(...args),
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
-vi.mock("@/lib/context/AuthContext", () => ({
+vi.mock("@kuyash/auth/AuthContext", () => ({
   useAuth: () => ({ user: null, isAuthenticated: false }),
 }));
 vi.mock("@/components/layout/Navbar", () => ({ Navbar: () => null }));
 vi.mock("@/components/layout/Footer", () => ({ Footer: () => null }));
 
 const { ClassDetailClient } = await import("@/app/academy/classes/[slug]/ClassDetailClient");
-const { registrationEmailFor } = await import("@/lib/api/guest-registration");
+const { registrationEmailFor } = await import("@kuyash/api/guest-registration");
 
 const BASE: AcademyClassDetail = {
   id: "1",
@@ -123,7 +123,7 @@ describe("booking a seat", () => {
   });
 
   it("surfaces the server's refusal instead of claiming success", async () => {
-    const { ApiError } = await import("@/lib/api/client");
+    const { ApiError } = await import("@kuyash/api/client");
     registerForClass.mockRejectedValue(new ApiError("That class is now full.", 409));
 
     const user = userEvent.setup();

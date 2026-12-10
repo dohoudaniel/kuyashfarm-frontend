@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { ApiError } from "@/lib/api/client";
+import { ApiError } from "@kuyash/api/client";
 import { expectAsksFirst } from "./confirm-delete";
 
 /**
@@ -22,7 +22,7 @@ const admin = {
   deleteCategory: vi.fn(),
 };
 
-vi.mock("@/lib/api/admin", () =>
+vi.mock("@kuyash/api/admin", () =>
   Object.fromEntries(
     Object.keys(admin).map((key) => [
       key,
@@ -32,7 +32,7 @@ vi.mock("@/lib/api/admin", () =>
 );
 
 let role = "STAFF";
-vi.mock("@/lib/context/AuthContext", () => ({
+vi.mock("@kuyash/auth/AuthContext", () => ({
   useAuth: () => ({
     isLoading: false,
     isAuthenticated: true,

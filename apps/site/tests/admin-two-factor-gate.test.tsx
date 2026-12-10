@@ -14,12 +14,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
  */
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn() }) }));
-vi.mock("@/lib/context/AuthContext", () => ({
+vi.mock("@kuyash/auth/AuthContext", () => ({
   useAuth: () => ({ isLoading: false, isAuthenticated: true, isBackOffice: true }),
 }));
 
 const auth = { getTwoFactorStatus: vi.fn() };
-vi.mock("@/lib/api/auth", () => ({ getTwoFactorStatus: () => auth.getTwoFactorStatus() }));
+vi.mock("@kuyash/api/auth", () => ({ getTwoFactorStatus: () => auth.getTwoFactorStatus() }));
 
 // The real set-up form is tested on its own; here it only has to report.
 vi.mock("@/components/account/TwoFactorSection", () => ({

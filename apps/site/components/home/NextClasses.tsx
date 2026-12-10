@@ -10,9 +10,9 @@
 import Link from "next/link";
 import { CalendarDays, MapPin, Users } from "lucide-react";
 
-import { Button, SectionHeader } from "@/components/ui";
-import type { AcademyClass } from "@/lib/api/academy";
-import { formatPrice } from "@/lib/utils";
+import { Button, SectionHeader } from "@kuyash/ui";
+import type { AcademyClass } from "@kuyash/api/academy";
+import { formatPrice } from "@kuyash/ui/utils";
 
 export const CLASS_COUNT = 3;
 

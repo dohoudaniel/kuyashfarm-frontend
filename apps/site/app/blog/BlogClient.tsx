@@ -13,9 +13,9 @@ import {
 } from "lucide-react";
 import { BLOG_GUIDE_SECTIONS, type FallbackBlogPost } from "@/lib/data/blog";
 import type { BlogCategory as ApiBlogCategory, BlogPost as ApiBlogPost } from "@/lib/api/blog";
-import { EmptyState } from "@/components/ui";
+import { EmptyState } from "@kuyash/ui";
 import { BlogNewsletter } from "./BlogNewsletter";
-import { initials } from "@/lib/utils";
+import { initials } from "@kuyash/ui/utils";
 
 /**
  * The card shape this page renders.

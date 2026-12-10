@@ -18,8 +18,8 @@ import { ArrowRight } from "lucide-react";
 
 import { VisitAndContact } from "@/components/home/VisitAndContact";
 import { SitePhoto } from "@/components/site-photos/SitePhoto";
-import { Button, SectionHeader } from "@/components/ui";
-import type { StoreConfig } from "@/lib/api/types";
+import { Button, SectionHeader } from "@kuyash/ui";
+import type { StoreConfig } from "@kuyash/api/types";
 import { farmFacts, sizedFarm } from "@/lib/facts";
 
 const STEPS = [

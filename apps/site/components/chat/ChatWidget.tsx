@@ -20,11 +20,11 @@ import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { X, Send, Bot, User as UserIcon } from "lucide-react";
-import { BrandLeaf } from "@/components/ui";
-import { useAuth } from "@/lib/context/AuthContext";
-import { getStoreConfig } from "@/lib/api/cart";
-import type { StoreConfig } from "@/lib/api/types";
-import { formatPrice } from "@/lib/utils";
+import { BrandLeaf } from "@kuyash/ui";
+import { useAuth } from "@kuyash/auth/AuthContext";
+import { getStoreConfig } from "@kuyash/api/cart";
+import type { StoreConfig } from "@kuyash/api/types";
+import { formatPrice } from "@kuyash/ui/utils";
 import { telHref } from "@/lib/contact";
 import { useCartDrawer } from "@/lib/store/useCartDrawer";
 

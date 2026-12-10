@@ -7,10 +7,10 @@
  * makes a status added to the API types fail tsc until it is placed here.
  */
 
-import type { RegistrationStatus } from "@/lib/api/academy";
-import type { ApplicationStatus } from "@/lib/api/applications";
-import type { ProjectStatus } from "@/lib/api/showcase";
-import type { OrderStatus, PaymentStatus, StockStatus } from "@/lib/api/types";
+import type { RegistrationStatus } from "@kuyash/api/academy";
+import type { ApplicationStatus } from "@kuyash/api/applications";
+import type { ProjectStatus } from "@kuyash/api/showcase";
+import type { OrderStatus, PaymentStatus, StockStatus } from "@kuyash/api/types";
 
 import type { Tone } from "./tones";
 

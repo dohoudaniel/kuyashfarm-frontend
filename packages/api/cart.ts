@@ -10,7 +10,7 @@
  * wholesale customer's basket visibly failed to add up (audit §3.7).
  */
 
-import { randomUUID } from "../uuid";
+import { randomUUID } from "./uuid";
 import { apiClient } from "./client";
 import type {
   Cart,

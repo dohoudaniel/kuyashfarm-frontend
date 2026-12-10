@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
-import { ApiError } from "@/lib/api/client";
+import { ApiError } from "@kuyash/api/client";
 import userEvent from "@testing-library/user-event";
 
 /**
@@ -30,12 +30,12 @@ const authApi = {
   removeAvatar: vi.fn(),
 };
 
-vi.mock("@/lib/api/auth", () => authApi);
-vi.mock("@/lib/api/applications", () => ({
+vi.mock("@kuyash/api/auth", () => authApi);
+vi.mock("@kuyash/api/applications", () => ({
   myApplications: () => Promise.resolve([]),
   listStates: () => Promise.resolve([]),
 }));
-vi.mock("@/lib/api/academy", () => ({ myRegistrations: () => Promise.resolve([]) }));
+vi.mock("@kuyash/api/academy", () => ({ myRegistrations: () => Promise.resolve([]) }));
 
 const setAvatar = vi.fn();
 const clearAvatar = vi.fn();
@@ -64,7 +64,7 @@ let auth = {
   clearAvatar,
 };
 
-vi.mock("@/lib/context/AuthContext", () => ({ useAuth: () => auth }));
+vi.mock("@kuyash/auth/AuthContext", () => ({ useAuth: () => auth }));
 
 const { Avatar, initialsFor } = await import("@/components/account/Avatar");
 const { AvatarUploader } = await import("@/components/account/AvatarUploader");

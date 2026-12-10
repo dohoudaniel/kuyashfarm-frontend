@@ -1,8 +1,8 @@
 import { render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { AcademyClass } from "@/lib/api/academy";
-import type { DeliveryInfo, Product, StoreConfig } from "@/lib/api/types";
+import type { AcademyClass } from "@kuyash/api/academy";
+import type { DeliveryInfo, Product, StoreConfig } from "@kuyash/api/types";
 
 /**
  * The market (spec 22, MK-1), the home page until 10 December 2026 (HN-7,
@@ -19,11 +19,11 @@ const fetchClassesPublic = vi.fn();
 const fetchDelivery = vi.fn();
 const storeConfig = vi.fn();
 
-vi.mock("@/lib/api/catalogue", () => ({ fetchProductsPublic: (...a: unknown[]) => fetchProductsPublic(...a) }));
-vi.mock("@/lib/api/showcase", () => ({ fetchShowcaseList: () => fetchShowcaseList() }));
-vi.mock("@/lib/api/academy", () => ({ fetchClassesPublic: () => fetchClassesPublic() }));
-vi.mock("@/lib/api/delivery", () => ({ fetchDelivery: () => fetchDelivery() }));
-vi.mock("@/lib/api/store-config", () => ({ storeConfig: () => storeConfig() }));
+vi.mock("@kuyash/api/catalogue", () => ({ fetchProductsPublic: (...a: unknown[]) => fetchProductsPublic(...a) }));
+vi.mock("@kuyash/api/showcase", () => ({ fetchShowcaseList: () => fetchShowcaseList() }));
+vi.mock("@kuyash/api/academy", () => ({ fetchClassesPublic: () => fetchClassesPublic() }));
+vi.mock("@kuyash/api/delivery", () => ({ fetchDelivery: () => fetchDelivery() }));
+vi.mock("@kuyash/api/store-config", () => ({ storeConfig: () => storeConfig() }));
 
 const { default: Market, generateMetadata } = await import("@/app/market/page");
 const { nextClasses } = await import("@/components/home/NextClasses");

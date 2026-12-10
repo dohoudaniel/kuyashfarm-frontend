@@ -11,8 +11,8 @@
  * hole because the API is down.
  */
 
-import { fetchPublic } from "@/lib/api/client";
-import { TAGS } from "@/lib/api/cache-tags";
+import { fetchPublic } from "@kuyash/api/client";
+import { TAGS } from "@kuyash/api/cache-tags";
 import { resolvePhoto } from "@/lib/site-photos/registry";
 import type { ChosenPhotos, ResolvedPhoto } from "@/lib/site-photos/types";
 

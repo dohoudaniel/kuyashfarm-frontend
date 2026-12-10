@@ -3,12 +3,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Phone, Mail, MapPin, Clock, ArrowRight, CheckCircle2 } from "lucide-react";
-import { ease as EASE } from "@/lib/tokens";
-import { Container } from "@/components/ui";
-import { ApiError } from "@/lib/api/client";
-import { getContactFormToken, sendContactMessage } from "@/lib/api/contact";
-import { getStoreConfig } from "@/lib/api/cart";
-import type { StoreConfig } from "@/lib/api/types";
+import { ease as EASE } from "@kuyash/theme/tokens";
+import { Container } from "@kuyash/ui";
+import { ApiError } from "@kuyash/api/client";
+import { getContactFormToken, sendContactMessage } from "@kuyash/api/contact";
+import { getStoreConfig } from "@kuyash/api/cart";
+import type { StoreConfig } from "@kuyash/api/types";
 import { SOCIAL_LINKS } from "@/lib/constants";
 import { mailtoHref, telHref } from "@/lib/contact";
 

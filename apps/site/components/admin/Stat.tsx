@@ -13,7 +13,7 @@
  * JavaScript on a back-office page, on a connection where that is real money.
  */
 
-import { cn, formatPrice } from "@/lib/utils";
+import { cn, formatPrice } from "@kuyash/ui/utils";
 
 /**
  * One headline figure.

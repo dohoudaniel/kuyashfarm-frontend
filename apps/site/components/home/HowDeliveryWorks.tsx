@@ -9,9 +9,9 @@
  * contact are shown: nothing is invented.
  */
 
-import { Button, SectionHeader } from "@/components/ui";
-import type { DeliveryInfo } from "@/lib/api/types";
-import { formatPrice } from "@/lib/utils";
+import { Button, SectionHeader } from "@kuyash/ui";
+import type { DeliveryInfo } from "@kuyash/api/types";
+import { formatPrice } from "@kuyash/ui/utils";
 
 function positive(amount: string | null | undefined): boolean {
   return !!amount && Number(amount) > 0;

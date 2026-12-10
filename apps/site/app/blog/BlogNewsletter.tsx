@@ -11,10 +11,10 @@
 
 import { useState } from "react";
 
-import { ApiError } from "@/lib/api/client";
-import { subscribe } from "@/lib/api/newsletter";
+import { ApiError } from "@kuyash/api/client";
+import { subscribe } from "@kuyash/api/newsletter";
 import { validateEmail } from "@/lib/validation";
-import { cn } from "@/lib/utils";
+import { cn } from "@kuyash/ui/utils";
 
 export function BlogNewsletter({ className }: { className?: string }) {
   const [email, setEmail] = useState("");

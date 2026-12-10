@@ -29,8 +29,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { CheckCircle2, Loader2, MailX } from "lucide-react";
 
-import { ApiError } from "@/lib/api/client";
-import { unsubscribe } from "@/lib/api/newsletter";
+import { ApiError } from "@kuyash/api/client";
+import { unsubscribe } from "@kuyash/api/newsletter";
 
 export default function NewsletterUnsubscribeClient() {
   const token = useSearchParams().get("token") ?? "";

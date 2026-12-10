@@ -13,10 +13,10 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 const login = vi.fn();
 const completeTwoFactor = vi.fn();
 
-vi.mock("@/lib/context/AuthContext", () => ({
+vi.mock("@kuyash/auth/AuthContext", () => ({
   useAuth: () => ({ login, completeTwoFactor }),
 }));
-vi.mock("@/lib/api/auth", () => ({ resendVerification: vi.fn() }));
+vi.mock("@kuyash/api/auth", () => ({ resendVerification: vi.fn() }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
   useSearchParams: () => new URLSearchParams(""),

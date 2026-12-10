@@ -1,6 +1,6 @@
-import { fetchPublic } from "@/lib/api/client";
-import { TAGS } from "@/lib/api/cache-tags";
-import type { DeliveryInfo } from "@/lib/api/types";
+import { fetchPublic } from "./client";
+import { TAGS } from "./cache-tags";
+import type { DeliveryInfo } from "./types";
 
 /**
  * Where the farm delivers, at what rate, and on which days (SH-2).

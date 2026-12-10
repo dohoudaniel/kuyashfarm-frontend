@@ -1,7 +1,7 @@
 // ─── Kuyash motion helpers (framer-motion) ────────────────────────────────────
 
 // Colours, type, spacing, radii and shadows are Tailwind theme tokens in
-// app/globals.css (Phase 7, DS-1). The objects that used to be here were
+// packages/theme/globals.css (Phase 7, DS-1). The objects that used to be here were
 // unused, and their colour values had drifted from the CSS (`muted` had a
 // different green in each). Only the motion helpers below remain.
 

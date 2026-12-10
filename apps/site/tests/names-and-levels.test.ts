@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { initials, levelLabel } from "@/lib/utils";
+import { initials, levelLabel } from "@kuyash/ui/utils";
 
 /**
  * Route comparison, 8 December, items 2 to 4.

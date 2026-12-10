@@ -31,7 +31,7 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { BadgeCheck, RefreshCw, Search, ShieldAlert, X } from "lucide-react";
 
-import { ApiError } from "@/lib/api/client";
+import { ApiError } from "@kuyash/api/client";
 import {
   changeUserRole,
   deactivateUser,
@@ -42,21 +42,21 @@ import {
   type StaffUser,
   type StaffUserDetail,
   type UserSummary,
-} from "@/lib/api/admin";
+} from "@kuyash/api/admin";
 import { AdminTable } from "@/components/admin/AdminTable";
 import { DataScreen } from "@/components/admin/DataScreen";
 import { Avatar } from "@/components/account/Avatar";
-import { Button } from "@/components/ui/Button";
-import { IconButton } from "@/components/ui/IconButton";
-import { Field, Input, Select } from "@/components/ui/Field";
-import { Price } from "@/components/ui/Price";
-import { StatusPill } from "@/components/ui/StatusPill";
-import { PILL_CLASSES, TONE_CLASSES, type Tone } from "@/components/ui/tones";
-import { useAuth } from "@/lib/context/AuthContext";
-import type { RegistrationStatus } from "@/lib/api/academy";
-import type { ApplicationStatus } from "@/lib/api/applications";
-import type { Role } from "@/lib/api/types";
-import { cn } from "@/lib/utils";
+import { Button } from "@kuyash/ui/Button";
+import { IconButton } from "@kuyash/ui/IconButton";
+import { Field, Input, Select } from "@kuyash/ui/Field";
+import { Price } from "@kuyash/ui/Price";
+import { StatusPill } from "@kuyash/ui/StatusPill";
+import { PILL_CLASSES, TONE_CLASSES, type Tone } from "@kuyash/ui/tones";
+import { useAuth } from "@kuyash/auth/AuthContext";
+import type { RegistrationStatus } from "@kuyash/api/academy";
+import type { ApplicationStatus } from "@kuyash/api/applications";
+import type { Role } from "@kuyash/api/types";
+import { cn } from "@kuyash/ui/utils";
 
 /**
  * What each account type is called, and what it means.
@@ -79,7 +79,7 @@ const ROLE: Record<string, { label: string; tone: Tone }> = {
   ADMIN: { label: "Administrator", tone: "info" },
 };
 
-/** A pill in one of the five status tones (`components/ui/tones.ts`). */
+/** A pill in one of the five status tones (`packages/ui/tones.ts`). */
 function Pill({ tone, children }: { tone: Tone; children: React.ReactNode }) {
   return <span className={cn(PILL_CLASSES, TONE_CLASSES[tone])}>{children}</span>;
 }

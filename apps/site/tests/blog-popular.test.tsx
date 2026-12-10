@@ -10,7 +10,7 @@ import userEvent from "@testing-library/user-event";
  * Up to five, never the featured post (DESIGN's rule).
  */
 
-vi.mock("@/lib/api/newsletter", () => ({ subscribe: vi.fn() }));
+vi.mock("@kuyash/api/newsletter", () => ({ subscribe: vi.fn() }));
 
 const motionTags = new Map<string, (props: Record<string, unknown>) => unknown>();
 vi.mock("framer-motion", () => ({
@@ -85,7 +85,7 @@ describe("the blog sidebar's Popular Articles", () => {
 describe("the post form's Popular checkbox", () => {
   it("sends is_popular with the save", async () => {
     const { PostForm } = await import("@/app/admin/blog/PostForm");
-    const admin = await import("@/lib/api/admin");
+    const admin = await import("@kuyash/api/admin");
     const update = vi.spyOn(admin, "updatePost").mockResolvedValue({} as never);
     const existing = { ...post("harvest-notes"), cover_image: "", cover_photo: null, cover_url: null, published_at: null };
 

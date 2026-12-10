@@ -15,8 +15,8 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 
-import { Button } from "@/components/ui/Button";
-import { cx } from "@/components/ui/cx";
+import { Button } from "@kuyash/ui/Button";
+import { cx } from "@kuyash/ui/cx";
 
 export interface InlineFormProps {
   /** The form's accessible name: the question it asks. */

@@ -15,7 +15,7 @@
  * by the share card.
  */
 
-import type { ProjectStatus } from "@/lib/api/showcase";
+import type { ProjectStatus } from "@kuyash/api/showcase";
 
 export interface BuiltInProject {
   slug: string;

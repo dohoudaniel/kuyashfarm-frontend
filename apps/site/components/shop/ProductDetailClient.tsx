@@ -21,14 +21,14 @@ import { Check, Leaf, ShoppingCart } from "lucide-react";
 import { NotifyMeButton } from "@/components/shop/NotifyMeButton";
 import { SaveButton } from "@/components/shop/SaveButton";
 import { StickyAddBar } from "@/components/shop/StickyAddBar";
-import { Button, Field, Input, PILL_CLASSES, Price, StockBadge, TONE_CLASSES, cx, showToast } from "@/components/ui";
+import { Button, Field, Input, PILL_CLASSES, Price, StockBadge, TONE_CLASSES, cx, showToast } from "@kuyash/ui";
 import { remember } from "@/lib/recently-viewed";
-import { getProduct, quoteProduct } from "@/lib/api/catalogue";
-import { useAuth } from "@/lib/context/AuthContext";
+import { getProduct, quoteProduct } from "@kuyash/api/catalogue";
+import { useAuth } from "@kuyash/auth/AuthContext";
 import { useCartDrawer } from "@/lib/store/useCartDrawer";
 import { useCartStore } from "@/lib/store/useCartStore";
-import type { PriceQuote, ProductDetail } from "@/lib/api/types";
-import { formatPrice } from "@/lib/utils";
+import type { PriceQuote, ProductDetail } from "@kuyash/api/types";
+import { formatPrice } from "@kuyash/ui/utils";
 
 interface Props {
   initialProduct: ProductDetail;

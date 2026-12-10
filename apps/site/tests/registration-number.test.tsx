@@ -7,7 +7,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { Footer } from "@/components/layout/Footer";
-import type { StoreConfig } from "@/lib/api/types";
+import type { StoreConfig } from "@kuyash/api/types";
 import { registrationLabel } from "@/lib/registration";
 
 const BASE: StoreConfig = {
@@ -57,21 +57,21 @@ describe("the footer", () => {
 describe("the terms page", () => {
   it("names the business and its number when set", async () => {
     vi.resetModules();
-    vi.doMock("@/lib/api/store-config", () => ({
+    vi.doMock("@kuyash/api/store-config", () => ({
       storeConfig: async () => ({ ...BASE, registration_number: "RC 1234567" }),
     }));
     const { default: TermsPage } = await import("@/app/terms/page");
     render(await TermsPage());
     expect(screen.getByText(/RC 1234567/)).toBeInTheDocument();
-    vi.doUnmock("@/lib/api/store-config");
+    vi.doUnmock("@kuyash/api/store-config");
   });
 
   it("says nothing about a number that has not been given", async () => {
     vi.resetModules();
-    vi.doMock("@/lib/api/store-config", () => ({ storeConfig: async () => BASE }));
+    vi.doMock("@kuyash/api/store-config", () => ({ storeConfig: async () => BASE }));
     const { default: TermsPage } = await import("@/app/terms/page");
     const { container } = render(await TermsPage());
     expect(container.textContent).not.toMatch(/registration number|\bRC\b/i);
-    vi.doUnmock("@/lib/api/store-config");
+    vi.doUnmock("@kuyash/api/store-config");
   });
 });

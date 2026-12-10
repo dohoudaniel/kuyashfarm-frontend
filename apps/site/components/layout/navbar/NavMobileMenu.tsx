@@ -5,7 +5,7 @@ import Link from "next/link";
 import { User, LogOut, Heart, Package, Truck, LayoutDashboard, ShieldCheck } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
-import { cn } from "@/lib/utils";
+import { cn } from "@kuyash/ui/utils";
 import { Avatar } from "@/components/account/Avatar";
 import { linkState, menuIsCurrent, type NavSection } from "./model";
 import type { NavMobileMenuProps } from "./types";

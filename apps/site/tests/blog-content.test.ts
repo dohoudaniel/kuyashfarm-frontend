@@ -8,7 +8,7 @@ import {
   isSafeHref,
   readMinutes,
   toTiptap,
-} from "@/lib/blog-content";
+} from "@kuyash/api/blog-content";
 
 /**
  * The blog's content format (spec 20).

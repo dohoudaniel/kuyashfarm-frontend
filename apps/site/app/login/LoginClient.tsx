@@ -14,14 +14,14 @@ import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 
-import { safeNext, withNext } from "@/lib/safe-redirect";
-import { useAuth } from "@/lib/context/AuthContext";
+import { safeNext, withNext } from "@kuyash/auth/safe-redirect";
+import { useAuth } from "@kuyash/auth/AuthContext";
 import { Mail, Lock, AlertCircle, ArrowRight, ShieldCheck } from "lucide-react";
 import { isValid, validateEmail, validateFields, type FieldErrors } from "@/lib/validation";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { AuthField, AuthHeading, AuthShell } from "@/components/auth/AuthShell";
-import { ApiError } from "@/lib/api/client";
-import { resendVerification } from "@/lib/api/auth";
+import { ApiError } from "@kuyash/api/client";
+import { resendVerification } from "@kuyash/api/auth";
 
 export default function LoginClient() {
   const router = useRouter();

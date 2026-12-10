@@ -14,13 +14,13 @@ import { render, screen } from "@testing-library/react";
  */
 
 const api = { getContactFormToken: vi.fn(), sendContactMessage: vi.fn() };
-vi.mock("@/lib/api/contact", () => ({
+vi.mock("@kuyash/api/contact", () => ({
   getContactFormToken: (...a: unknown[]) => api.getContactFormToken(...a),
   sendContactMessage: (...a: unknown[]) => api.sendContactMessage(...a),
 }));
 
 const getStoreConfig = vi.fn();
-vi.mock("@/lib/api/cart", () => ({ getStoreConfig: () => getStoreConfig() }));
+vi.mock("@kuyash/api/cart", () => ({ getStoreConfig: () => getStoreConfig() }));
 
 const ContactPage = (await import("@/app/contact/page")).default;
 

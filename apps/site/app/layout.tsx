@@ -8,12 +8,12 @@
 
 import type { Metadata } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
-import "./globals.css";
+import "@kuyash/theme/globals.css";
 import { SiteChrome } from "@/components/layout/SiteChrome";
-import { apiReachable } from "@/lib/api/client";
-import { storeConfig } from "@/lib/api/store-config";
+import { apiReachable } from "@kuyash/api/client";
+import { storeConfig } from "@kuyash/api/store-config";
 import { StoreConfigProvider } from "@/components/contact/StoreConfigContext";
-import { fetchShowcaseList } from "@/lib/api/showcase";
+import { fetchShowcaseList } from "@kuyash/api/showcase";
 import { fetchSitePhotos, sitePhoto } from "@/lib/api/site-photos";
 import { SitePhotosProvider } from "@/components/site-photos/SitePhotosContext";
 import { ClientProviders } from "@/components/providers/ClientProviders";

@@ -15,8 +15,8 @@ import { ArrowRight } from "lucide-react";
 
 import { serviceCards } from "@/components/home/WhatWeGrow";
 import { SitePhoto } from "@/components/site-photos/SitePhoto";
-import { SectionHeader } from "@/components/ui";
-import type { ShowcaseSummary } from "@/lib/api/showcase";
+import { SectionHeader } from "@kuyash/ui";
+import type { ShowcaseSummary } from "@kuyash/api/showcase";
 
 import { Reveal } from "./Reveal";
 

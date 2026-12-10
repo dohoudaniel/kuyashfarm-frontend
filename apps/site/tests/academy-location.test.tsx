@@ -12,7 +12,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
  */
 
 const academy = { getRegistration: vi.fn(), getClass: vi.fn(), cancelRegistration: vi.fn(), payForRegistration: vi.fn() };
-vi.mock("@/lib/api/academy", () =>
+vi.mock("@kuyash/api/academy", () =>
   Object.fromEntries(
     Object.keys(academy).map((name) => [
       name,
@@ -20,8 +20,8 @@ vi.mock("@/lib/api/academy", () =>
     ]),
   ),
 );
-vi.mock("@/lib/api/guest-registration", () => ({ registrationEmailFor: () => undefined, rememberRegistrationEmail: vi.fn() }));
-vi.mock("@/lib/context/AuthContext", () => ({ useAuth: () => ({ isAuthenticated: true, isLoading: false }) }));
+vi.mock("@kuyash/api/guest-registration", () => ({ registrationEmailFor: () => undefined, rememberRegistrationEmail: vi.fn() }));
+vi.mock("@kuyash/auth/AuthContext", () => ({ useAuth: () => ({ isAuthenticated: true, isLoading: false }) }));
 
 const RegistrationClient = (await import("@/app/academy/registrations/[reference]/RegistrationClient")).default;
 const { UpcomingClasses } = await import("@/app/academy/sections/UpcomingClasses");

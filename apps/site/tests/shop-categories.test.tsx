@@ -14,7 +14,7 @@ function category(slug: string, name: string, count: number, image: string | nul
 }
 
 const fetchCategoriesPublic = vi.fn();
-vi.mock("@/lib/api/catalogue", () => ({
+vi.mock("@kuyash/api/catalogue", () => ({
   fetchCategoriesPublic: () => fetchCategoriesPublic(),
 }));
 

@@ -4,11 +4,11 @@ import userEvent from "@testing-library/user-event";
 import { readdirSync } from "node:fs";
 import path from "node:path";
 
-import { ApiError } from "@/lib/api/client";
+import { ApiError } from "@kuyash/api/client";
 import { expectAsksFirst } from "./confirm-delete";
 import { BUILT_IN_SERVICE_PAGES } from "@/lib/data/services-builtin";
-import type { StaffShowcase } from "@/lib/api/admin";
-import type { ShowcaseRecord } from "@/lib/api/showcase";
+import type { StaffShowcase } from "@kuyash/api/admin";
+import type { ShowcaseRecord } from "@kuyash/api/showcase";
 
 /**
  * Services and projects in the back office (Phase 6, CMS-7).
@@ -28,7 +28,7 @@ const admin = {
   listStaffCategories: vi.fn(),
 };
 
-vi.mock("@/lib/api/admin", () =>
+vi.mock("@kuyash/api/admin", () =>
   Object.fromEntries(
     Object.keys(admin).map((key) => [
       key,
@@ -38,7 +38,7 @@ vi.mock("@/lib/api/admin", () =>
 );
 
 let role = "STAFF";
-vi.mock("@/lib/context/AuthContext", () => ({
+vi.mock("@kuyash/auth/AuthContext", () => ({
   useAuth: () => ({
     isLoading: false,
     isAuthenticated: true,

@@ -20,7 +20,7 @@ import { describe, expect, it, vi } from "vitest";
  * production server: `e2e/status-codes.spec.ts`.
  */
 
-vi.mock("@/lib/api/catalogue", () => ({
+vi.mock("@kuyash/api/catalogue", () => ({
   fetchCategoryPublic: vi.fn(),
   fetchProductsPublic: vi.fn(),
   fetchProductPublic: vi.fn(),

@@ -23,9 +23,9 @@ const auth = {
   setAvatar: vi.fn(),
   clearAvatar: vi.fn(),
 };
-vi.mock("@/lib/context/AuthContext", () => ({ useAuth: () => auth }));
+vi.mock("@kuyash/auth/AuthContext", () => ({ useAuth: () => auth }));
 
-vi.mock("@/lib/api/auth", () => ({
+vi.mock("@kuyash/api/auth", () => ({
   listAddresses: () => Promise.resolve({ results: [], count: 0 }),
   resendVerification: vi.fn(),
   changePassword: vi.fn(),
@@ -34,14 +34,14 @@ vi.mock("@/lib/api/auth", () => ({
 }));
 
 const applications = vi.fn();
-vi.mock("@/lib/api/applications", () => ({
+vi.mock("@kuyash/api/applications", () => ({
   myApplications: () => applications(),
   listStates: () => Promise.resolve([]),
 }));
-vi.mock("@/lib/api/academy", () => ({ myRegistrations: () => Promise.resolve([]) }));
+vi.mock("@kuyash/api/academy", () => ({ myRegistrations: () => Promise.resolve([]) }));
 
 const wishlist = vi.fn();
-vi.mock("@/lib/api/wishlist", () => ({ listWishlist: () => wishlist() }));
+vi.mock("@kuyash/api/wishlist", () => ({ listWishlist: () => wishlist() }));
 const store = { saved: new Set<string>(), pending: new Set<string>(), load: vi.fn(), toggle: vi.fn() };
 vi.mock("@/lib/store/useWishlistStore", () => ({
   useWishlistStore: (select: (s: typeof store) => unknown) => select(store),
@@ -49,7 +49,7 @@ vi.mock("@/lib/store/useWishlistStore", () => ({
 
 const ProfileClient = (await import("@/app/profile/ProfileClient")).default;
 const { SavedClient } = await import("@/app/saved/SavedClient");
-const { PasswordToggle } = await import("@/components/ui/PasswordToggle");
+const { PasswordToggle } = await import("@kuyash/ui/PasswordToggle");
 const { AuthField } = await import("@/components/auth/AuthShell");
 
 const USER = {

@@ -16,9 +16,9 @@ import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { Bell, Check } from "lucide-react";
 
-import { Button, type ButtonSize, type ButtonVariant } from "@/components/ui";
-import { subscribeToRestock } from "@/lib/api/catalogue";
-import { useAuth } from "@/lib/context/AuthContext";
+import { Button, type ButtonSize, type ButtonVariant } from "@kuyash/ui";
+import { subscribeToRestock } from "@kuyash/api/catalogue";
+import { useAuth } from "@kuyash/auth/AuthContext";
 
 interface Props {
   slug: string;

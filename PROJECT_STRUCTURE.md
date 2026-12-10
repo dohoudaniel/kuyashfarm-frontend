@@ -10,8 +10,16 @@ should go.
 
 ## Layout
 
+> **Since SA-1 (spec 23) this is an npm-workspaces monorepo.** The tree below
+> is `apps/site/` (`@kuyash/site`), except for what moved into packages:
+> `app/globals.css` and `lib/tokens.ts` → `packages/theme/`; `components/ui/`
+> and `lib/utils.ts` → `packages/ui/`; `lib/api/` (but `blog.ts` and
+> `site-photos.ts`), `lib/uuid.ts`, `lib/blog-content.ts` and
+> `lib/photo-upload.ts` → `packages/api/`; `lib/context/AuthContext.tsx` and
+> `lib/safe-redirect.ts` → `packages/auth/`. Import them as `@kuyash/<package>/<file>`.
+
 ```
-kuyashfarm-frontend/                  # the app lives at the repo root
+kuyashfarm-frontend/apps/site/        # the site; shared code is in ../../packages
 ├── app/                              # App Router. One directory per route.
 │   ├── layout.tsx                    # Root layout: fonts, metadata (incl. robots),
 │   │                                 #   providers, SiteChrome (header + footer, once)

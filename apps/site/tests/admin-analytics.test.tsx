@@ -25,7 +25,7 @@ const admin = {
   getUserSummary: vi.fn(),
 };
 
-vi.mock("@/lib/api/admin", () => ({
+vi.mock("@kuyash/api/admin", () => ({
   getPlatformSnapshot: (...a: unknown[]) => admin.getPlatformSnapshot(...a),
   refreshAnalytics: (...a: unknown[]) => admin.refreshAnalytics(...a),
   listStaffUsers: (...a: unknown[]) => admin.listStaffUsers(...a),
@@ -35,7 +35,7 @@ vi.mock("@/lib/api/admin", () => ({
 
 // A member of staff: the administrator actions (F1) are tested on their own
 // in staff-user-actions.test.tsx.
-vi.mock("@/lib/context/AuthContext", () => ({
+vi.mock("@kuyash/auth/AuthContext", () => ({
   useAuth: () => ({ isAuthenticated: true, user: { id: "me", role: "STAFF" } }),
 }));
 

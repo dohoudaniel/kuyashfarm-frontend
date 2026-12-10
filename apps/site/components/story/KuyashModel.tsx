@@ -11,7 +11,7 @@
 import Link from "next/link";
 import { ArrowRight, Beef, Factory, Fish, Flower2, Sprout, type LucideIcon } from "lucide-react";
 
-import { SectionHeader } from "@/components/ui";
+import { SectionHeader } from "@kuyash/ui";
 
 import { Reveal } from "./Reveal";
 

@@ -18,13 +18,13 @@ const fetchClassesPublic = vi.fn();
 const fetchPosts = vi.fn();
 const fetchShowcaseList = vi.fn();
 
-vi.mock("@/lib/api/catalogue", () => ({
+vi.mock("@kuyash/api/catalogue", () => ({
   fetchProductsPublic: (...a: unknown[]) => fetchProductsPublic(...a),
   fetchCategoriesPublic: () => fetchCategoriesPublic(),
 }));
-vi.mock("@/lib/api/academy", () => ({ fetchClassesPublic: () => fetchClassesPublic() }));
+vi.mock("@kuyash/api/academy", () => ({ fetchClassesPublic: () => fetchClassesPublic() }));
 vi.mock("@/lib/api/blog", () => ({ fetchPosts: () => fetchPosts() }));
-vi.mock("@/lib/api/showcase", () => ({ fetchShowcaseList: () => fetchShowcaseList() }));
+vi.mock("@kuyash/api/showcase", () => ({ fetchShowcaseList: () => fetchShowcaseList() }));
 
 const robots = (await import("@/app/robots")).default;
 const sitemap = (await import("@/app/sitemap")).default;

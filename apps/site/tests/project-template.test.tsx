@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import type { ShowcaseRecord, ShowcaseSummary } from "@/lib/api/showcase";
+import type { ShowcaseRecord, ShowcaseSummary } from "@kuyash/api/showcase";
 
 /**
  * The project template and the `/projects` index (SP-6, spec 12).
@@ -14,7 +14,7 @@ import type { ShowcaseRecord, ShowcaseSummary } from "@/lib/api/showcase";
  */
 
 const fetchShowcaseList = vi.fn<() => Promise<ShowcaseSummary[]>>();
-vi.mock("@/lib/api/showcase", () => ({
+vi.mock("@kuyash/api/showcase", () => ({
   fetchShowcaseList: () => fetchShowcaseList(),
   fetchShowcaseRecord: vi.fn(async () => null),
 }));

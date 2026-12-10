@@ -16,10 +16,10 @@ import { render, screen } from "@testing-library/react";
  */
 
 const auth = { isLoading: true, isAuthenticated: false };
-vi.mock("@/lib/context/AuthContext", () => ({ useAuth: () => auth }));
+vi.mock("@kuyash/auth/AuthContext", () => ({ useAuth: () => auth }));
 
 const orders = { getOrder: vi.fn(), getGuestOrder: vi.fn(), startPayment: vi.fn(), cancelOrder: vi.fn(), reorder: vi.fn() };
-vi.mock("@/lib/api/orders", () =>
+vi.mock("@kuyash/api/orders", () =>
   Object.fromEntries(
     Object.keys(orders).map((name) => [
       name,
@@ -27,10 +27,10 @@ vi.mock("@/lib/api/orders", () =>
     ]),
   ),
 );
-vi.mock("@/lib/api/guest-order", () => ({ guestEmailFor: () => undefined }));
+vi.mock("@kuyash/api/guest-order", () => ({ guestEmailFor: () => undefined }));
 vi.mock("@/lib/store/useCartStore", () => ({ useCartStore: () => vi.fn() }));
 vi.mock("@/components/orders/BuyAgainButton", () => ({ BuyAgainButton: () => null }));
-vi.mock("@/lib/api/cart", () => ({ getStoreConfig: () => Promise.reject(new Error("not needed")) }));
+vi.mock("@kuyash/api/cart", () => ({ getStoreConfig: () => Promise.reject(new Error("not needed")) }));
 
 const OrderDetailClient = (await import("@/app/orders/[orderNumber]/OrderDetailClient")).default;
 const ReceiptClient = (await import("@/app/orders/[orderNumber]/receipt/ReceiptClient")).default;

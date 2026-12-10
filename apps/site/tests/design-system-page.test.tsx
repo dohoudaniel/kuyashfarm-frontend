@@ -109,7 +109,7 @@ describe("the style page", () => {
 
   it("measures the colour roles from globals.css rather than quoting them", () => {
     render(<DesignSystemPage />);
-    const token = cssTokens(readFileSync(join(ROOT, "app", "globals.css"), "utf8"));
+    const token = cssTokens(readFileSync(join(ROOT, "..", "..", "packages", "theme", "globals.css"), "utf8"));
     const labelOnWhite = contrast(token("--color-label"), "#ffffff").toFixed(2);
     const controlOnCream = contrast(token("--color-control"), token("--color-cream")).toFixed(2);
     expect(screen.getAllByText(`${labelOnWhite}:1`).length).toBeGreaterThan(0);
@@ -139,7 +139,7 @@ describe("kept out of search", () => {
         }
       }
     };
-    for (const dir of ["app", "components", "lib"]) walk(join(ROOT, dir));
+    for (const dir of ["app", "components", "lib", "../../packages/api", "../../packages/auth", "../../packages/theme", "../../packages/ui"]) walk(join(ROOT, dir));
     expect(offenders.filter((path) => !path.startsWith(join("app", "design-system")))).toEqual([]);
   });
 });

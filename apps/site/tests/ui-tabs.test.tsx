@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { Tabs, tabPanelProps } from "@/components/ui";
+import { Tabs, tabPanelProps } from "@kuyash/ui";
 
 /**
  * Tabs (BF-4): moved from components/account to components/ui, with the

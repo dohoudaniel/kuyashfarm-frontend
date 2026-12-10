@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { hasSessionHint, sessionHintCookieName } from "@/lib/api/client";
+import { hasSessionHint, sessionHintCookieName } from "@kuyash/api/client";
 
 /**
  * The signed-in hint's cookie name follows the environment.

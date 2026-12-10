@@ -21,9 +21,9 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { CalendarDays, CheckCircle2, CreditCard, GraduationCap, History, Loader2 } from "lucide-react";
 
-import { Button, EmptyState, Price, StatusPill } from "@/components/ui";
-import { useAuth } from "@/lib/context/AuthContext";
-import { myRegistrations, type Registration } from "@/lib/api/academy";
+import { Button, EmptyState, Price, StatusPill } from "@kuyash/ui";
+import { useAuth } from "@kuyash/auth/AuthContext";
+import { myRegistrations, type Registration } from "@kuyash/api/academy";
 
 /* ─── helpers ─── */
 

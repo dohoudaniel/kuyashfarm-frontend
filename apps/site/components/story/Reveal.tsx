@@ -12,7 +12,7 @@
 import type { ReactNode } from "react";
 import { motion } from "framer-motion";
 
-import { ease as EASE } from "@/lib/tokens";
+import { ease as EASE } from "@kuyash/theme/tokens";
 
 export function Reveal({ children, className }: { children: ReactNode; className?: string }) {
   return (

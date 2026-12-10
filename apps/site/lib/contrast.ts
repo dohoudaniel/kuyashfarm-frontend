@@ -16,7 +16,7 @@ export function cssTokens(css: string): (name: string) => string {
   }
   return function token(name: string): string {
     let value = vars.get(name);
-    if (value === undefined) throw new Error(`${name} is not defined in app/globals.css`);
+    if (value === undefined) throw new Error(`${name} is not defined in packages/theme/globals.css`);
     for (let hops = 0; hops < 5; hops++) {
       const ref = value.match(/^var\((--[a-z0-9-]+)\)$/i);
       if (!ref) break;

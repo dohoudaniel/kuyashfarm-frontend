@@ -1,0 +1,6 @@
+{
+  "name": "@kuyash/theme",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The design system's tokens and global styles (spec 09)."
+}

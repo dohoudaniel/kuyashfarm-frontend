@@ -27,20 +27,20 @@
 import { useCallback, useEffect, useState } from "react";
 import { Banknote, CheckCircle2, Loader2, MapPin, Phone, Truck, XCircle } from "lucide-react";
 
-import { ApiError } from "@/lib/api/client";
+import { ApiError } from "@kuyash/api/client";
 import {
   markDelivered,
   markFailed,
   myRuns,
   type DeliveryRun,
   type DeliveryStop,
-} from "@/lib/api/admin";
-import { formatPrice } from "@/lib/utils";
-import { useAuth } from "@/lib/context/AuthContext";
+} from "@kuyash/api/admin";
+import { formatPrice } from "@kuyash/ui/utils";
+import { useAuth } from "@kuyash/auth/AuthContext";
 import { StatusPill } from "@/components/admin/DataScreen";
-import { Button } from "@/components/ui/Button";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { Field, Input } from "@/components/ui/Field";
+import { Button } from "@kuyash/ui/Button";
+import { EmptyState } from "@kuyash/ui/EmptyState";
+import { Field, Input } from "@kuyash/ui/Field";
 import { InlineForm } from "@/components/admin/InlineForm";
 
 /** The stop whose question is open, and which question. */

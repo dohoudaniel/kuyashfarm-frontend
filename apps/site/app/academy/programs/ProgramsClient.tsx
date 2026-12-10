@@ -13,10 +13,10 @@
 import { useMemo, useState } from "react";
 import { SearchX } from "lucide-react";
 
-import { EmptyState, Field, Select } from "@/components/ui";
+import { EmptyState, Field, Select } from "@kuyash/ui";
 import { ProgramCard } from "@/components/academy/ProgramCard";
 import { levelText } from "@/components/academy/format";
-import type { Program } from "@/lib/api/academy";
+import type { Program } from "@kuyash/api/academy";
 
 const ANY = "";
 

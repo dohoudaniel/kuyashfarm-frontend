@@ -21,9 +21,9 @@ import { useRouter } from "next/navigation";
 import { Loader2, ShieldAlert, ShieldCheck } from "lucide-react";
 
 import { TwoFactorSection } from "@/components/account/TwoFactorSection";
-import { Button } from "@/components/ui/Button";
-import { getTwoFactorStatus, type TwoFactorStatus } from "@/lib/api/auth";
-import { useAuth } from "@/lib/context/AuthContext";
+import { Button } from "@kuyash/ui/Button";
+import { getTwoFactorStatus, type TwoFactorStatus } from "@kuyash/api/auth";
+import { useAuth } from "@kuyash/auth/AuthContext";
 
 export function AdminGuard({ children }: { children: React.ReactNode }) {
   const { isLoading, isAuthenticated, isBackOffice } = useAuth();

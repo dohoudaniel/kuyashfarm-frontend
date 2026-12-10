@@ -12,10 +12,10 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Download, Loader2, Trash2 } from "lucide-react";
 
-import { FormField } from "@/components/ui/FormField";
-import { ApiError } from "@/lib/api/client";
-import { deleteMyAccount, exportMyData } from "@/lib/api/auth";
-import { useAuth } from "@/lib/context/AuthContext";
+import { FormField } from "@kuyash/ui/FormField";
+import { ApiError } from "@kuyash/api/client";
+import { deleteMyAccount, exportMyData } from "@kuyash/api/auth";
+import { useAuth } from "@kuyash/auth/AuthContext";
 
 function saveAsFile(data: unknown, name: string) {
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });

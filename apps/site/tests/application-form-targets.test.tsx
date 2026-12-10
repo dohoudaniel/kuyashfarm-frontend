@@ -9,8 +9,8 @@ import { describe, expect, it, vi } from "vitest";
  * and state buttons were 34 to 38 px tall, under the 44 px minimum.
  */
 
-vi.mock("@/lib/api/applications", async (original) => ({
-  ...(await original<typeof import("@/lib/api/applications")>()),
+vi.mock("@kuyash/api/applications", async (original) => ({
+  ...(await original<typeof import("@kuyash/api/applications")>()),
   listStates: () =>
     Promise.resolve([
       { id: "s1", name: "Lagos", code: "LA", zone: "SOUTH_WEST" },
@@ -26,7 +26,7 @@ const AUTH = {
   isAuthenticated: true,
   isLoading: false,
 };
-vi.mock("@/lib/context/AuthContext", () => ({ useAuth: () => AUTH }));
+vi.mock("@kuyash/auth/AuthContext", () => ({ useAuth: () => AUTH }));
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),

@@ -22,11 +22,11 @@ import { useSearchParams } from "next/navigation";
 import type { LucideIcon } from "lucide-react";
 import { AlertCircle, CheckCircle2, Clock, Loader2 } from "lucide-react";
 
-import { Button, Card, TONE_CLASSES, cx, type Tone } from "@/components/ui";
+import { Button, Card, TONE_CLASSES, cx, type Tone } from "@kuyash/ui";
 
-import { ApiError } from "@/lib/api/client";
-import { verifyPayment } from "@/lib/api/orders";
-import { guestEmailFor } from "@/lib/api/guest-order";
+import { ApiError } from "@kuyash/api/client";
+import { verifyPayment } from "@kuyash/api/orders";
+import { guestEmailFor } from "@kuyash/api/guest-order";
 import { useCartStore } from "@/lib/store/useCartStore";
 
 type Outcome = "checking" | "paid" | "pending" | "failed";

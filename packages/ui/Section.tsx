@@ -2,7 +2,7 @@
  * Vertical rhythm for a page section — spacing only, no opinion on content.
  */
 
-import { cn } from "@/lib/utils";
+import { cn } from "./utils";
 import { ReactNode } from "react";
 
 interface SectionProps {

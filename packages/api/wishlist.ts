@@ -12,8 +12,8 @@
  * would crash on `.map`.
  */
 
-import { apiClient } from "@/lib/api/client";
-import type { Product } from "@/lib/api/types";
+import { apiClient } from "./client";
+import type { Product } from "./types";
 
 export interface WishlistItem {
   id: string;

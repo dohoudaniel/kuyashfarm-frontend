@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { RotateCcw, ShoppingCart } from "lucide-react";
 
-import { Button } from "@/components/ui";
+import { Button } from "@kuyash/ui";
 
 export default function ShopError({
   error,

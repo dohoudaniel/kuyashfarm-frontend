@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 
-import { Card, Price, ProductCard, StockBadge } from "@/components/ui";
-import { formatPrice } from "@/lib/utils";
+import { Card, Price, ProductCard, StockBadge } from "@kuyash/ui";
+import { formatPrice } from "@kuyash/ui/utils";
 
 /**
  * Card, ProductCard, Price and StockBadge (DS-5).

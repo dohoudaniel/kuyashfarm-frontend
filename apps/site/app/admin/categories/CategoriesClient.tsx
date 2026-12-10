@@ -17,23 +17,23 @@ import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 
-import { ApiError } from "@/lib/api/client";
+import { ApiError } from "@kuyash/api/client";
 import {
   createCategory,
   deleteCategory,
   listStaffCategories,
   updateCategory,
   type StaffCategory,
-} from "@/lib/api/admin";
+} from "@kuyash/api/admin";
 import { DataScreen } from "@/components/admin/DataScreen";
-import { Button } from "@/components/ui/Button";
-import { IconButton } from "@/components/ui/IconButton";
-import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { FormField } from "@/components/ui/FormField";
-import { StatusPill } from "@/components/ui/StatusPill";
-import { FormTextarea } from "@/components/ui/FormTextarea";
-import { FileInput } from "@/components/ui/FileInput";
-import { PHOTO_ACCEPT, photoProblem } from "@/lib/photo-upload";
+import { Button } from "@kuyash/ui/Button";
+import { IconButton } from "@kuyash/ui/IconButton";
+import { ConfirmDialog } from "@kuyash/ui/ConfirmDialog";
+import { FormField } from "@kuyash/ui/FormField";
+import { StatusPill } from "@kuyash/ui/StatusPill";
+import { FormTextarea } from "@kuyash/ui/FormTextarea";
+import { FileInput } from "@kuyash/ui/FileInput";
+import { PHOTO_ACCEPT, photoProblem } from "@kuyash/api/photo-upload";
 
 function describe(caught: unknown, fallback: string): string {
   return caught instanceof ApiError ? caught.message : fallback;

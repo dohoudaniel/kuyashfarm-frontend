@@ -10,7 +10,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
  * opted out with `absolute`).
  */
 
-vi.mock("@/lib/api/catalogue", () => ({
+vi.mock("@kuyash/api/catalogue", () => ({
   fetchCategoryPublic: vi.fn(async () => ({ name: "Fruits", slug: "fruits", description: "Fresh fruit.", image: null })),
   fetchProductsPublic: vi.fn(async () => ({ results: [] })),
   fetchProductPublic: vi.fn(async () => ({

@@ -12,7 +12,7 @@ import userEvent from "@testing-library/user-event";
  * labels and live-post counts, and hides the empty ones.
  */
 
-vi.mock("@/lib/api/newsletter", () => ({ subscribe: vi.fn() }));
+vi.mock("@kuyash/api/newsletter", () => ({ subscribe: vi.fn() }));
 
 const motionTags = new Map<string, (props: Record<string, unknown>) => unknown>();
 vi.mock("framer-motion", () => ({

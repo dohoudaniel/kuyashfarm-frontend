@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { ApiError } from "@/lib/api/client";
+import { ApiError } from "@kuyash/api/client";
 
 /**
  * F2: the contact form sends. DESIGN's version waited 1.5 s and said "sent"
@@ -10,7 +10,7 @@ import { ApiError } from "@/lib/api/client";
  */
 
 const api = { getContactFormToken: vi.fn(), sendContactMessage: vi.fn() };
-vi.mock("@/lib/api/contact", () => ({
+vi.mock("@kuyash/api/contact", () => ({
   getContactFormToken: (...a: unknown[]) => api.getContactFormToken(...a),
   sendContactMessage: (...a: unknown[]) => api.sendContactMessage(...a),
 }));

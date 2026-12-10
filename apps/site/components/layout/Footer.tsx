@@ -11,13 +11,13 @@ import Link from "next/link";
  */
 import { MapPin, Phone, Mail, Clock, Navigation, Instagram, Facebook, Youtube, MessageCircle } from "lucide-react";
 import { SITE_CONFIG, SOCIAL_LINKS, type NavLink } from "@/lib/constants";
-import type { StoreConfig } from "@/lib/api/types";
-import type { ShowcaseSummary } from "@/lib/api/showcase";
+import type { StoreConfig } from "@kuyash/api/types";
+import type { ShowcaseSummary } from "@kuyash/api/showcase";
 import { footerServiceLinks, navLinks } from "@/lib/showcase";
 import { registrationLabel } from "@/lib/registration";
 import { mailtoHref, mapHref, telHref, whatsappHref } from "@/lib/contact";
 import { useCartDrawer } from "@/lib/store/useCartDrawer";
-import { BrandLeaf } from "@/components/ui";
+import { BrandLeaf } from "@kuyash/ui";
 import { buildNav, type NavSection } from "@/components/layout/navbar/model";
 import { FooterWordmark } from "@/components/layout/FooterWordmark";
 

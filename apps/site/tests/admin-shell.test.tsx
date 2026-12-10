@@ -15,7 +15,7 @@ import userEvent from "@testing-library/user-event";
 
 let role = "ADMIN";
 let pathname = "/admin/orders";
-vi.mock("@/lib/context/AuthContext", () => ({
+vi.mock("@kuyash/auth/AuthContext", () => ({
   useAuth: () => ({
     isLoading: false,
     isAuthenticated: true,

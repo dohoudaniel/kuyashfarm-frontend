@@ -4,7 +4,7 @@ import { render, screen } from "@testing-library/react";
 import { EmailLink, PhoneLink } from "@/components/contact/ContactLink";
 import { StoreConfigProvider, useStoreConfig } from "@/components/contact/StoreConfigContext";
 import { Footer } from "@/components/layout/Footer";
-import type { StoreConfig } from "@/lib/api/types";
+import type { StoreConfig } from "@kuyash/api/types";
 import { enquiryHref, mailtoHref, telHref } from "@/lib/contact";
 
 /**

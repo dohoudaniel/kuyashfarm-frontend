@@ -9,8 +9,8 @@
 
 import { Award, Clock, GraduationCap } from "lucide-react";
 
-import { Card, Price } from "@/components/ui";
-import type { Program } from "@/lib/api/academy";
+import { Card, Price } from "@kuyash/ui";
+import type { Program } from "@kuyash/api/academy";
 
 import { isFree, levelText } from "./format";
 

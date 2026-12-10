@@ -25,16 +25,16 @@ import {
   Price,
   StatusPill,
   statusLabel,
-} from "@/components/ui";
+} from "@kuyash/ui";
 
-import { ApiError } from "@/lib/api/client";
-import { cancelOrder, getGuestOrder, getOrder, reorder, startPayment } from "@/lib/api/orders";
-import { guestEmailFor, rememberGuestOrder } from "@/lib/api/guest-order";
-import { useAuth } from "@/lib/context/AuthContext";
+import { ApiError } from "@kuyash/api/client";
+import { cancelOrder, getGuestOrder, getOrder, reorder, startPayment } from "@kuyash/api/orders";
+import { guestEmailFor, rememberGuestOrder } from "@kuyash/api/guest-order";
+import { useAuth } from "@kuyash/auth/AuthContext";
 import { useCartStore } from "@/lib/store/useCartStore";
-import type { Order } from "@/lib/api/types";
+import type { Order } from "@kuyash/api/types";
 import { BuyAgainButton } from "@/components/orders/BuyAgainButton";
-import { formatPrice } from "@/lib/utils";
+import { formatPrice } from "@kuyash/ui/utils";
 
 /** A payment the API will refund in full if the order is cancelled (`cancel_order`). */
 const REFUNDED_ON_CANCEL = ["PAID", "PARTIALLY_REFUNDED", "REFUND_PENDING"];

@@ -13,17 +13,17 @@
 import { useCallback, useEffect, useState } from "react";
 import { Loader2, X } from "lucide-react";
 
-import { Button } from "@/components/ui/Button";
-import { IconButton } from "@/components/ui/IconButton";
+import { Button } from "@kuyash/ui/Button";
+import { IconButton } from "@kuyash/ui/IconButton";
 
-import { ApiError } from "@/lib/api/client";
+import { ApiError } from "@kuyash/api/client";
 import {
   checkLedger,
   listLedger,
   type InventoryRow,
   type LedgerCheck,
   type StockMovement,
-} from "@/lib/api/admin";
+} from "@kuyash/api/admin";
 
 const TYPE_LABEL: Record<StockMovement["movement_type"], string> = {
   RESTOCK: "Restock",

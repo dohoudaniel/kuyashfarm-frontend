@@ -5,7 +5,7 @@
  * steps and FAQs win when set; stats and items come only from the record.
  */
 
-import type { ProjectStatus, ShowcaseRecord, ShowcaseSummary } from "@/lib/api/showcase";
+import type { ProjectStatus, ShowcaseRecord, ShowcaseSummary } from "@kuyash/api/showcase";
 import { BUILT_IN_PROJECT_CONTENT, builtInProject } from "@/lib/data/projects-builtin";
 import { mergeRecords, recordFaqs, recordSteps } from "@/lib/showcase";
 

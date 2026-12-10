@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { ApiError } from "@/lib/api/client";
+import { ApiError } from "@kuyash/api/client";
 import { expectOnAdminTable } from "./admin-table";
 
 /**
@@ -46,7 +46,7 @@ const admin = {
 // probes Vitest makes on a module namespace — `__esModule`, `default`,
 // `Symbol.toStringTag` — and answering those with `undefined` leaves the
 // module looking importable while every function is missing.
-vi.mock("@/lib/api/admin", () => ({
+vi.mock("@kuyash/api/admin", () => ({
   listAllProducts: (...a: unknown[]) => admin.listAllProducts(...a),
   listProductImages: (...a: unknown[]) => admin.listProductImages(...a),
   uploadProductImage: (...a: unknown[]) => admin.uploadProductImage(...a),
@@ -72,12 +72,12 @@ vi.mock("@/lib/api/admin", () => ({
 }));
 
 let auth = { isLoading: false, isAuthenticated: true, isBackOffice: true, user: { role: "ADMIN" } };
-vi.mock("@/lib/context/AuthContext", () => ({ useAuth: () => auth }));
+vi.mock("@kuyash/auth/AuthContext", () => ({ useAuth: () => auth }));
 
 const replace = vi.fn();
 // Two-factor is on for this account; the gate itself is tested in
 // admin-two-factor-gate.test.tsx.
-vi.mock("@/lib/api/auth", () => ({
+vi.mock("@kuyash/api/auth", () => ({
   getTwoFactorStatus: () =>
     Promise.resolve({ enabled: true, required: true, recommended: true, method: "TOTP", confirmed_at: null, recovery_codes_remaining: 8 }),
 }));

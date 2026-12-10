@@ -16,8 +16,8 @@
  * Component for exactly this reason.
  */
 
-import { withFile } from "@/lib/photo-upload";
-import type { BlogDoc, ImageInfo } from "@/lib/blog-content";
+import { withFile } from "./photo-upload";
+import type { BlogDoc, ImageInfo } from "./blog-content";
 import { apiClient } from "./client";
 import type { components } from "./schema";
 import type { ProjectStatus, ShowcaseKind } from "./showcase";

@@ -19,7 +19,7 @@
 import { useEffect, useState } from "react";
 import { Loader2, Mail } from "lucide-react";
 
-import { ApiError } from "@/lib/api/client";
+import { ApiError } from "@kuyash/api/client";
 import {
   getEmailDiagnostics,
   getStaffHealth,
@@ -28,9 +28,9 @@ import {
   type EmailDiagnostics,
   type ReconciliationReport,
   type StaffHealth,
-} from "@/lib/api/admin";
-import { Button } from "@/components/ui/Button";
-import { useAuth } from "@/lib/context/AuthContext";
+} from "@kuyash/api/admin";
+import { Button } from "@kuyash/ui/Button";
+import { useAuth } from "@kuyash/auth/AuthContext";
 
 function failure(caught: unknown, fallback: string): string {
   return caught instanceof ApiError ? caught.message : fallback;

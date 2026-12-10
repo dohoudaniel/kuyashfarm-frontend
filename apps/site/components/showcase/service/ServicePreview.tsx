@@ -9,9 +9,9 @@
 
 import { useEffect, useState } from "react";
 
-import { listProducts } from "@/lib/api/catalogue";
-import type { ShowcaseRecord } from "@/lib/api/showcase";
-import type { Product } from "@/lib/api/types";
+import { listProducts } from "@kuyash/api/catalogue";
+import type { ShowcaseRecord } from "@kuyash/api/showcase";
+import type { Product } from "@kuyash/api/types";
 import { builtInService } from "@/lib/data/services-builtin";
 
 import { ServiceTemplate } from "./ServiceTemplate";

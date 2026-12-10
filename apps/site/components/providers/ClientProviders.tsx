@@ -11,9 +11,18 @@
 import { ReactNode } from "react";
 import { MotionConfig } from "framer-motion";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
-import { AuthProvider } from "@/lib/context/AuthContext";
+import { AuthProvider } from "@kuyash/auth/AuthContext";
 import { ChatWidget } from "@/components/chat/ChatWidget";
-import { NotificationToast } from "@/components/ui/NotificationToast";
+import { NotificationToast } from "@kuyash/ui/NotificationToast";
+import { useWishlistStore } from "@/lib/store/useWishlistStore";
+
+/**
+ * One person's saved products must not survive into the next session on a
+ * shared device. The store is module-level, so nothing else clears it.
+ */
+function clearSavedProducts() {
+  useWishlistStore.getState().clear();
+}
 
 interface ClientProvidersProps {
   children: ReactNode;
@@ -44,7 +53,7 @@ export function ClientProviders({ children }: ClientProvidersProps) {
         animates through JavaScript and is untouched by a media query.
       */}
       <MotionConfig reducedMotion="user">
-        <AuthProvider>
+        <AuthProvider onSignOut={clearSavedProducts}>
           {children}
           <ChatWidget />
           <NotificationToast />

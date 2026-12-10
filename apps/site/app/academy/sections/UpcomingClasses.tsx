@@ -12,9 +12,9 @@
 import Image from "next/image";
 import { CalendarDays, MapPin, Users } from "lucide-react";
 
-import { Button, EmptyState, Price, SectionHeader } from "@/components/ui";
+import { Button, EmptyState, Price, SectionHeader } from "@kuyash/ui";
 import { dateText, formatText, isFree, seatsText } from "@/components/academy/format";
-import type { AcademyClass } from "@/lib/api/academy";
+import type { AcademyClass } from "@kuyash/api/academy";
 
 export function UpcomingClasses({ classes }: { classes: AcademyClass[] }) {
   return (

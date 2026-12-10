@@ -18,9 +18,9 @@ const academy = vi.hoisted(() => ({
   cancelRegistration: vi.fn(),
   payForRegistration: vi.fn(),
 }));
-vi.mock("@/lib/api/academy", () => academy);
-vi.mock("@/lib/api/guest-registration", () => ({ registrationEmailFor: () => undefined }));
-vi.mock("@/lib/context/AuthContext", () => ({ useAuth: () => ({ isAuthenticated: true, isLoading: false }) }));
+vi.mock("@kuyash/api/academy", () => academy);
+vi.mock("@kuyash/api/guest-registration", () => ({ registrationEmailFor: () => undefined }));
+vi.mock("@kuyash/auth/AuthContext", () => ({ useAuth: () => ({ isAuthenticated: true, isLoading: false }) }));
 
 const RegistrationClient = (await import("@/app/academy/registrations/[reference]/RegistrationClient")).default;
 

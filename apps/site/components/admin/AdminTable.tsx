@@ -26,8 +26,8 @@
 
 import { useId, type ReactNode } from "react";
 
-import { EmptyState } from "@/components/ui/EmptyState";
-import { cx } from "@/components/ui/cx";
+import { EmptyState } from "@kuyash/ui/EmptyState";
+import { cx } from "@kuyash/ui/cx";
 
 export interface AdminColumn<T> {
   key: string;

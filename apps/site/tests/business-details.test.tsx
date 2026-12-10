@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { ApiError } from "@/lib/api/client";
+import { ApiError } from "@kuyash/api/client";
 
 /** F7: an approved account's business details and settlement accounts. */
 
@@ -13,7 +13,7 @@ const api = {
   addBankDetail: vi.fn(),
   removeBankDetail: vi.fn(),
 };
-vi.mock("@/lib/api/business", () => ({
+vi.mock("@kuyash/api/business", () => ({
   getBusinessProfile: (...a: unknown[]) => api.getBusinessProfile(...a),
   saveBusinessProfile: (...a: unknown[]) => api.saveBusinessProfile(...a),
   listBankDetails: (...a: unknown[]) => api.listBankDetails(...a),

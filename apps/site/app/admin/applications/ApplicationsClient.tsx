@@ -19,7 +19,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Check, ChevronDown, Download, RefreshCw, UserCheck, X } from "lucide-react";
 
-import { ApiError } from "@/lib/api/client";
+import { ApiError } from "@kuyash/api/client";
 import {
   approveApplication,
   claimApplication,
@@ -27,16 +27,16 @@ import {
   listStaffApplications,
   rejectApplication,
   type StaffApplication,
-} from "@/lib/api/admin";
-import type { ApplicationStatus } from "@/lib/api/applications";
+} from "@kuyash/api/admin";
+import type { ApplicationStatus } from "@kuyash/api/applications";
 import { AdminTable } from "@/components/admin/AdminTable";
 import { DataScreen } from "@/components/admin/DataScreen";
-import { Button } from "@/components/ui/Button";
-import { Field, Select, Textarea } from "@/components/ui/Field";
-import { StatusPill } from "@/components/ui/StatusPill";
-import { statusLabel } from "@/components/ui/status";
+import { Button } from "@kuyash/ui/Button";
+import { Field, Select, Textarea } from "@kuyash/ui/Field";
+import { StatusPill } from "@kuyash/ui/StatusPill";
+import { statusLabel } from "@kuyash/ui/status";
 import { InlineForm } from "@/components/admin/InlineForm";
-import { useAuth } from "@/lib/context/AuthContext";
+import { useAuth } from "@kuyash/auth/AuthContext";
 import { zoneLabel } from "@/lib/zones";
 
 const STATUSES = ["PENDING", "UNDER_REVIEW", "APPROVED", "REJECTED", "WITHDRAWN"];

@@ -22,8 +22,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Loader2, Star, Trash2, Upload } from "lucide-react";
 
-import { ApiError } from "@/lib/api/client";
-import { useAuth } from "@/lib/context/AuthContext";
+import { ApiError } from "@kuyash/api/client";
+import { useAuth } from "@kuyash/auth/AuthContext";
 import {
   deleteProduct,
   deleteProductImage,
@@ -35,17 +35,17 @@ import {
   type ProductImage,
   type StaffCategory,
   type StaffProduct,
-} from "@/lib/api/admin";
+} from "@kuyash/api/admin";
 import { DataScreen } from "@/components/admin/DataScreen";
-import { Button } from "@/components/ui/Button";
-import { IconButton } from "@/components/ui/IconButton";
-import { FileInput } from "@/components/ui/FileInput";
-import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { Field, Input } from "@/components/ui/Field";
+import { Button } from "@kuyash/ui/Button";
+import { IconButton } from "@kuyash/ui/IconButton";
+import { FileInput } from "@kuyash/ui/FileInput";
+import { ConfirmDialog } from "@kuyash/ui/ConfirmDialog";
+import { EmptyState } from "@kuyash/ui/EmptyState";
+import { Field, Input } from "@kuyash/ui/Field";
 import { ProductForm } from "./ProductForm";
 import { BulkTiers } from "./BulkTiers";
-import { cn } from "@/lib/utils";
+import { cn } from "@kuyash/ui/utils";
 
 /** Mirrors the server's allow-list, so an obvious refusal happens before the upload. */
 const ACCEPTED = "image/jpeg,image/png,image/webp,image/avif";

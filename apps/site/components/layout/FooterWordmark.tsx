@@ -4,7 +4,7 @@
  * The footer's wordmark (FW-1, owner request, 10 December 2026), after the
  * footer of algorithmia-se.com: a large outlined "Kuyash" that fills with
  * wheat from left to right as it scrolls into view, and glows under the
- * pointer. The styles are `.footer-mark` in `app/globals.css`.
+ * pointer. The styles are `.footer-mark` in `packages/theme/globals.css`.
  *
  * Decoration only. The footer's brand link already takes a visitor home, so
  * the mark is hidden from screen readers and is not a tab stop. Phones get

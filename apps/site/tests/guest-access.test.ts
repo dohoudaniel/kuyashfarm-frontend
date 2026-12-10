@@ -19,8 +19,8 @@ import {
   guestEmailFor,
   recallGuestOrder,
   rememberGuestOrder,
-} from "@/lib/api/guest-order";
-import { registrationEmailFor, rememberRegistration } from "@/lib/api/guest-registration";
+} from "@kuyash/api/guest-order";
+import { registrationEmailFor, rememberRegistration } from "@kuyash/api/guest-registration";
 
 describe("guest order", () => {
   it("hands back the email for the order it was stored against", () => {

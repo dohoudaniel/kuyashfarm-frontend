@@ -14,12 +14,12 @@ import { ProductDetailClient } from "@/components/shop/ProductDetailClient";
 import { RecentlyViewed } from "@/components/shop/RecentlyViewed";
 import { RelatedProductsList } from "@/components/shop/RelatedProducts";
 import { pickRelated } from "@/components/shop/related";
-import { Breadcrumb } from "@/components/ui";
-import { fetchProductPublic, fetchProductsPublic } from "@/lib/api/catalogue";
-import { ApiError } from "@/lib/api/client";
+import { Breadcrumb } from "@kuyash/ui";
+import { fetchProductPublic, fetchProductsPublic } from "@kuyash/api/catalogue";
+import { ApiError } from "@kuyash/api/client";
 import { canonical } from "@/lib/canonical";
-import { fetchDelivery } from "@/lib/api/delivery";
-import type { ProductDetail } from "@/lib/api/types";
+import { fetchDelivery } from "@kuyash/api/delivery";
+import type { ProductDetail } from "@kuyash/api/types";
 
 interface PageProps {
   params: Promise<{ category: string; product: string }>;

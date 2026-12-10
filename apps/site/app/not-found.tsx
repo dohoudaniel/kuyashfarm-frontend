@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Leaf } from "lucide-react";
 
-import { Button } from "@/components/ui";
+import { Button } from "@kuyash/ui";
 import { NotFoundHint } from "@/components/layout/NotFoundHint";
 import { NotFoundSignal } from "@/components/layout/NotFoundSignal";
 

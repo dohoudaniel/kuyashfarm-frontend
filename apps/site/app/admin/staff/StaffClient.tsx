@@ -21,14 +21,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { RefreshCw, Send, X } from "lucide-react";
 
-import { ApiError } from "@/lib/api/client";
-import { invite, listInvitations, revokeInvitation, type StaffInvitation } from "@/lib/api/admin";
+import { ApiError } from "@kuyash/api/client";
+import { invite, listInvitations, revokeInvitation, type StaffInvitation } from "@kuyash/api/admin";
 import { AdminTable } from "@/components/admin/AdminTable";
 import { DataScreen, StatusPill } from "@/components/admin/DataScreen";
 import { FormSection } from "@/components/admin/FormSection";
-import { Button } from "@/components/ui/Button";
-import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { Field, Input, Select } from "@/components/ui/Field";
+import { Button } from "@kuyash/ui/Button";
+import { ConfirmDialog } from "@kuyash/ui/ConfirmDialog";
+import { Field, Input, Select } from "@kuyash/ui/Field";
 import { validateEmail } from "@/lib/validation";
 
 export default function StaffClient() {

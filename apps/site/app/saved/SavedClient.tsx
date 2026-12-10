@@ -17,11 +17,11 @@ import { useEffect, useState } from "react";
 import { Heart, Loader2 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 
-import { listWishlist, type WishlistItem } from "@/lib/api/wishlist";
+import { listWishlist, type WishlistItem } from "@kuyash/api/wishlist";
 import { useWishlistStore } from "@/lib/store/useWishlistStore";
-import { useAuth } from "@/lib/context/AuthContext";
+import { useAuth } from "@kuyash/auth/AuthContext";
 import { SaveButton } from "@/components/shop/SaveButton";
-import { Button, EmptyState, ProductCard, SectionHeader } from "@/components/ui";
+import { Button, EmptyState, ProductCard, SectionHeader } from "@kuyash/ui";
 import { DURATION, EASE } from "@/lib/motion";
 
 export function SavedClient() {

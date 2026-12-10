@@ -4,8 +4,8 @@
  * come back: the API returns their last four characters.
  */
 
-import { apiClient } from "@/lib/api/client";
-import type { components } from "@/lib/api/schema";
+import { apiClient } from "./client";
+import type { components } from "./schema";
 
 export type BusinessProfile = components["schemas"]["BusinessProfile"];
 export type BankDetail = components["schemas"]["BankDetail"];

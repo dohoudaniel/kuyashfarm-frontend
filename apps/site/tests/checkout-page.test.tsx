@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { Cart, CheckoutQuote, DeliveryInfo } from "@/lib/api/types";
+import type { Cart, CheckoutQuote, DeliveryInfo } from "@kuyash/api/types";
 
 /**
  * The checkout page (Phase 7 step 2, SH-8; audit D-26 and §4 "cart and
@@ -23,19 +23,19 @@ const api = vi.hoisted(() => ({
   listStates: vi.fn(),
   listAddresses: vi.fn(),
 }));
-vi.mock("@/lib/api/cart", () => ({
+vi.mock("@kuyash/api/cart", () => ({
   getQuote: (...a: unknown[]) => api.getQuote(...a),
   getStoreConfig: () => api.getStoreConfig(),
   placeOrder: (...a: unknown[]) => api.placeOrder(...a),
 }));
-vi.mock("@/lib/api/orders", () => ({ startPayment: (...a: unknown[]) => api.startPayment(...a) }));
-vi.mock("@/lib/api/guest-order", () => ({ rememberGuestOrder: (...a: unknown[]) => api.rememberGuestOrder(...a) }));
-vi.mock("@/lib/api/applications", () => ({ listStates: () => api.listStates() }));
-vi.mock("@/lib/api/auth", () => ({ listAddresses: () => api.listAddresses() }));
-vi.mock("@/lib/uuid", () => ({ randomUUID: () => "key-1" }));
+vi.mock("@kuyash/api/orders", () => ({ startPayment: (...a: unknown[]) => api.startPayment(...a) }));
+vi.mock("@kuyash/api/guest-order", () => ({ rememberGuestOrder: (...a: unknown[]) => api.rememberGuestOrder(...a) }));
+vi.mock("@kuyash/api/applications", () => ({ listStates: () => api.listStates() }));
+vi.mock("@kuyash/api/auth", () => ({ listAddresses: () => api.listAddresses() }));
+vi.mock("@kuyash/api/uuid", () => ({ randomUUID: () => "key-1" }));
 
 const auth = vi.hoisted(() => ({ value: { user: null as null | { email: string }, isAuthenticated: false } }));
-vi.mock("@/lib/context/AuthContext", () => ({ useAuth: () => auth.value }));
+vi.mock("@kuyash/auth/AuthContext", () => ({ useAuth: () => auth.value }));
 
 const { useCartStore } = await import("@/lib/store/useCartStore");
 const CheckoutClient = (await import("@/app/checkout/CheckoutClient")).default;

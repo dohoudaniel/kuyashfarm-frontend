@@ -13,9 +13,9 @@
 
 import { AlertCircle, Loader2 } from "lucide-react";
 
-import { EmptyState } from "@/components/ui/EmptyState";
-import { statusLabel } from "@/components/ui/status";
-import { PILL_CLASSES, TONE_CLASSES, type Tone } from "@/components/ui/tones";
+import { EmptyState } from "@kuyash/ui/EmptyState";
+import { statusLabel } from "@kuyash/ui/status";
+import { PILL_CLASSES, TONE_CLASSES, type Tone } from "@kuyash/ui/tones";
 
 interface DataScreenProps {
   title: string;
@@ -95,7 +95,7 @@ export function DataScreen({
 /**
  * A free-form API status as a pill, for the statuses without a kind in
  * `STATUS_TONES` (staff, delivery stops, subscribers). A status that has a
- * kind should use `<StatusPill kind=… />` from `components/ui` instead.
+ * kind should use `<StatusPill kind=… />` from `packages/ui` instead.
  *
  * "Unpaid" and "unsubscribed" are checked first: they used to read as a
  * success because they contain "paid" and "subscribed".

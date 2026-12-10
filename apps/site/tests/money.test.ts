@@ -9,7 +9,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import { formatPrice } from "@/lib/utils";
+import { formatPrice } from "@kuyash/ui/utils";
 
 /** Intl inserts a non-breaking space; comparing raw strings is brittle. */
 function normalise(value: string): string {

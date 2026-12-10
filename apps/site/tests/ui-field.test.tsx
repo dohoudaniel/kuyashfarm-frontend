@@ -3,10 +3,10 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { Field, Input, Select, Textarea } from "@/components/ui";
-import { FormField } from "@/components/ui/FormField";
-import { FormSelect } from "@/components/ui/FormSelect";
-import { FormTextarea } from "@/components/ui/FormTextarea";
+import { Field, Input, Select, Textarea } from "@kuyash/ui";
+import { FormField } from "@kuyash/ui/FormField";
+import { FormSelect } from "@kuyash/ui/FormSelect";
+import { FormTextarea } from "@kuyash/ui/FormTextarea";
 
 /**
  * Field with Input, Select and Textarea (DS-5).

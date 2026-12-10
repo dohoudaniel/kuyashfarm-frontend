@@ -3,7 +3,7 @@
  * plain sentences. It replaces the methodology diagram.
  */
 
-import { SectionHeader } from "@/components/ui";
+import { SectionHeader } from "@kuyash/ui";
 import { ADMISSION_STEPS } from "@/lib/data/academy";
 
 export function HowJoiningWorks() {

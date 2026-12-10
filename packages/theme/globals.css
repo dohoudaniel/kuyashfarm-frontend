@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+/*
+ * Tailwind finds the classes an app uses by reading the app's own folder. The
+ * shared components live outside it, in packages/ui, so name them here (SA-1).
+ */
+@source "../ui";
+
 :root {
   /*
    * The brand palette. All of it.

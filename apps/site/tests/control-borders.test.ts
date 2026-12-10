@@ -15,7 +15,7 @@ import { describe, expect, it } from "vitest";
  * are skipped. A control styled through a shared class string (`FIELD`,
  * `INPUT`, `fieldClass`) is checked through that string.
  *
- * The design system's own fields (`components/ui/Field.tsx`) are checked
+ * The design system's own fields (`packages/ui/Field.tsx`) are checked
  * too, through `controlClasses`.
  */
 
@@ -30,7 +30,7 @@ function sourceFiles(): { path: string; text: string }[] {
       else if (/\.tsx$/.test(entry)) out.push(path);
     }
   };
-  for (const dir of ["app", "components"]) walk(join(ROOT, dir));
+  for (const dir of ["app", "components", "../../packages/ui"]) walk(join(ROOT, dir));
   return out
     .map((path) => relative(ROOT, path))
     .map((path) => ({ path, text: readFileSync(join(ROOT, path), "utf8") }));
@@ -86,7 +86,7 @@ describe("control borders", () => {
   // shared Input, which the guard checks once, through `controlClasses`.
   it("finds the raw controls it is meant to check", () => {
     const where = controls().map((control) => control.where);
-    const fieldControls = where.filter((path) => path.startsWith("components/ui/Field.tsx:"));
+    const fieldControls = where.filter((path) => path.startsWith("../../packages/ui/Field.tsx:"));
     expect(fieldControls).toHaveLength(3);
     expect(where.some((path) => path.startsWith("app/contact/"))).toBe(true);
     expect(where.length).toBeGreaterThan(20);

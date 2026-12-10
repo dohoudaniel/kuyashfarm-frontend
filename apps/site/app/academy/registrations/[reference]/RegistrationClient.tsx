@@ -20,19 +20,19 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { AlertCircle, CalendarDays, Clock, Loader2, MapPin } from "lucide-react";
 
-import { Breadcrumb, Button, ConfirmDialog, Field, Input, Price, StatusPill } from "@/components/ui";
+import { Breadcrumb, Button, ConfirmDialog, Field, Input, Price, StatusPill } from "@kuyash/ui";
 import { dateText, timeText } from "@/components/academy/format";
-import { ApiError } from "@/lib/api/client";
+import { ApiError } from "@kuyash/api/client";
 import {
   cancelRegistration,
   getClass,
   getRegistration,
   payForRegistration,
   type Registration,
-} from "@/lib/api/academy";
-import { registrationEmailFor } from "@/lib/api/guest-registration";
-import { useAuth } from "@/lib/context/AuthContext";
-import { formatPrice } from "@/lib/utils";
+} from "@kuyash/api/academy";
+import { registrationEmailFor } from "@kuyash/api/guest-registration";
+import { useAuth } from "@kuyash/auth/AuthContext";
+import { formatPrice } from "@kuyash/ui/utils";
 import { validateEmail } from "@/lib/validation";
 
 /** One sentence under the status: what it means for the customer. */

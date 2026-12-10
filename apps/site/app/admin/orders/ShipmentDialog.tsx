@@ -16,10 +16,10 @@
  */
 
 import { useState } from "react";
-import { ApiError } from "@/lib/api/client";
-import { recordShipment, setOrderStatus, type StaffOrder } from "@/lib/api/admin";
-import { Button } from "@/components/ui/Button";
-import { Field, Input } from "@/components/ui/Field";
+import { ApiError } from "@kuyash/api/client";
+import { recordShipment, setOrderStatus, type StaffOrder } from "@kuyash/api/admin";
+import { Button } from "@kuyash/ui/Button";
+import { Field, Input } from "@kuyash/ui/Field";
 
 interface Props {
   order: StaffOrder;

@@ -32,11 +32,11 @@ import { Suspense } from "react";
 
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
-import type { ShowcaseSummary } from "@/lib/api/showcase";
+import type { ShowcaseSummary } from "@kuyash/api/showcase";
 import { RouteProgress } from "@/components/layout/RouteProgress";
 import { PageTransition } from "@/components/layout/PageTransition";
 import { ApiStatusBanner } from "@/components/layout/ApiStatusBanner";
-import type { StoreConfig } from "@/lib/api/types";
+import type { StoreConfig } from "@kuyash/api/types";
 
 /**
  * Sections that bring their own chrome.

@@ -4,7 +4,7 @@
  * only items in stock. A plain module, so the server page can call it.
  */
 
-import type { Product } from "@/lib/api/types";
+import type { Product } from "@kuyash/api/types";
 
 const LIMIT = 4;
 

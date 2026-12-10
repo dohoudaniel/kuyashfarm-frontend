@@ -31,15 +31,15 @@ import {
 } from "lucide-react";
 
 import { BLOG_PROSE } from "@/components/blog/BlogContent";
-import { Button } from "@/components/ui/Button";
-import { cx } from "@/components/ui/cx";
-import { FileInput } from "@/components/ui/FileInput";
-import { IconButton } from "@/components/ui/IconButton";
-import { uploadBlogImage } from "@/lib/api/admin";
-import { ApiError } from "@/lib/api/client";
-import { fromTiptap, isSafeHref, toTiptap, type BlogDoc, type ImageInfo } from "@/lib/blog-content";
+import { Button } from "@kuyash/ui/Button";
+import { cx } from "@kuyash/ui/cx";
+import { FileInput } from "@kuyash/ui/FileInput";
+import { IconButton } from "@kuyash/ui/IconButton";
+import { uploadBlogImage } from "@kuyash/api/admin";
+import { ApiError } from "@kuyash/api/client";
+import { fromTiptap, isSafeHref, toTiptap, type BlogDoc, type ImageInfo } from "@kuyash/api/blog-content";
 import { EDITOR_EXTENSIONS } from "@/lib/blog-editor-schema";
-import { PHOTO_ACCEPT, photoProblem } from "@/lib/photo-upload";
+import { PHOTO_ACCEPT, photoProblem } from "@kuyash/api/photo-upload";
 
 interface Props {
   /** The label's id, so the writing area is named by the form's "Content" label. */

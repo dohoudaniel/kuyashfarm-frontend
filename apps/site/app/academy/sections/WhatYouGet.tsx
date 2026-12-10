@@ -6,7 +6,7 @@
 
 import { CheckCircle2 } from "lucide-react";
 
-import { SectionHeader } from "@/components/ui";
+import { SectionHeader } from "@kuyash/ui";
 import { ACADEMY_CLAIMS } from "@/lib/data/academy";
 
 export function WhatYouGet() {

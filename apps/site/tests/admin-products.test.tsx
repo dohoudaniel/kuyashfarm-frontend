@@ -8,7 +8,7 @@ import userEvent from "@testing-library/user-event";
  * confirm(), and Cancel deletes nothing.
  */
 
-vi.mock("@/lib/context/AuthContext", () => ({
+vi.mock("@kuyash/auth/AuthContext", () => ({
   useAuth: () => ({ isAuthenticated: true, isBackOffice: true, user: { role: "ADMIN" } }),
 }));
 
@@ -27,7 +27,7 @@ const admin = vi.hoisted(() => ({
   deleteTier: vi.fn(),
 }));
 
-vi.mock("@/lib/api/admin", () =>
+vi.mock("@kuyash/api/admin", () =>
   Object.fromEntries(
     Object.keys(admin).map((key) => [key, (...args: unknown[]) => admin[key as keyof typeof admin](...args)]),
   ),
@@ -97,7 +97,7 @@ describe("deleting on the products screen", () => {
   });
 
   it("shows the server's refusal to delete a product that has been ordered", async () => {
-    const { ApiError } = await import("@/lib/api/client");
+    const { ApiError } = await import("@kuyash/api/client");
     admin.deleteProduct.mockRejectedValue(new ApiError("This product has orders. Retire it instead.", 400));
     await openPeppers();
 

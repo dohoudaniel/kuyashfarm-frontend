@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { randomUUID } from "@/lib/uuid";
+import { randomUUID } from "@kuyash/api/uuid";
 
 /**
  * The fallback path is the whole point of this module, and it is the path that

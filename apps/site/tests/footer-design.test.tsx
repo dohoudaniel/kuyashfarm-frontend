@@ -3,7 +3,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { Footer } from "@/components/layout/Footer";
-import type { StoreConfig } from "@/lib/api/types";
+import type { StoreConfig } from "@kuyash/api/types";
 import { BUILT_IN_PROJECTS, BUILT_IN_SERVICES } from "@/lib/showcase";
 import { useCartDrawer } from "@/lib/store/useCartDrawer";
 

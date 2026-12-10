@@ -17,7 +17,7 @@
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ApiClient, ApiError, NetworkError } from "@/lib/api/client";
+import { ApiClient, ApiError, NetworkError } from "@kuyash/api/client";
 
 function envelope(data: unknown, message = "OK") {
   return {

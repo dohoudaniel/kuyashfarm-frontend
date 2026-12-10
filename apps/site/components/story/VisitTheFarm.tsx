@@ -7,7 +7,7 @@
  */
 
 import { SitePhoto } from "@/components/site-photos/SitePhoto";
-import { BrandLeaf, Button } from "@/components/ui";
+import { BrandLeaf, Button } from "@kuyash/ui";
 
 import { Reveal } from "./Reveal";
 

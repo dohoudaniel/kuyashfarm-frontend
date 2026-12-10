@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import type { FarmFacts, StoreConfig } from "@/lib/api/types";
-import type { ShowcaseSummary } from "@/lib/api/showcase";
+import type { FarmFacts, StoreConfig } from "@kuyash/api/types";
+import type { ShowcaseSummary } from "@kuyash/api/showcase";
 import { divisionCount, divisionsPhrase, farmFacts, programmesPhrase, sizedFarm } from "@/lib/facts";
 
 /**

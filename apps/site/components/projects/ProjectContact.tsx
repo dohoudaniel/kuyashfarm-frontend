@@ -6,7 +6,7 @@
  * is open, the shop too.
  */
 
-import { Button } from "@/components/ui";
+import { Button } from "@kuyash/ui";
 import { EmailLink, PhoneLink } from "@/components/contact/ContactLink";
 import { useStoreConfig } from "@/components/contact/StoreConfigContext";
 

@@ -25,9 +25,9 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
 
-import { ApiError } from "@/lib/api/client";
-import { useAuth } from "@/lib/context/AuthContext";
-import { randomUUID } from "@/lib/uuid";
+import { ApiError } from "@kuyash/api/client";
+import { useAuth } from "@kuyash/auth/AuthContext";
+import { randomUUID } from "@kuyash/api/uuid";
 
 const STATE_KEY = "kuyash_oauth_state";
 
@@ -130,7 +130,7 @@ export function GoogleSignInButton({ next = "/", onTwoFactorRequired }: Props) {
           // Google's own brand colours, exact by requirement — their sign-in
           // branding guidelines do not permit recolouring the mark. These are
           // the only hex literals left in the codebase, and they are correct:
-          // everything that is *ours* is a token in app/globals.css.
+          // everything that is *ours* is a token in packages/theme/globals.css.
           <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
             <path
               fill="#4285F4"

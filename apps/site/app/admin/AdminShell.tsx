@@ -22,9 +22,9 @@ import Link from "next/link";
 import { LogOut, Menu, X } from "lucide-react";
 
 import { NotificationBell } from "@/components/notifications/NotificationBell";
-import { IconButton } from "@/components/ui/IconButton";
-import { useAuth } from "@/lib/context/AuthContext";
-import { cn } from "@/lib/utils";
+import { IconButton } from "@kuyash/ui/IconButton";
+import { useAuth } from "@kuyash/auth/AuthContext";
+import { cn } from "@kuyash/ui/utils";
 
 import { PHONE_TABS, isCurrent, navFor, type AdminNavGroup } from "./nav";
 

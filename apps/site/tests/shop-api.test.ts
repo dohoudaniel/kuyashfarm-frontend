@@ -11,13 +11,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const get = vi.fn();
 const fetchPublic = vi.fn();
-vi.mock("@/lib/api/client", () => ({
+vi.mock("@kuyash/api/client", () => ({
   apiClient: { get: (...a: unknown[]) => get(...a) },
   fetchPublic: (...a: unknown[]) => fetchPublic(...a),
 }));
 
-const { listOrders } = await import("@/lib/api/orders");
-const { fetchDelivery } = await import("@/lib/api/delivery");
+const { listOrders } = await import("@kuyash/api/orders");
+const { fetchDelivery } = await import("@kuyash/api/delivery");
 
 beforeEach(() => {
   vi.clearAllMocks();

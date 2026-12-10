@@ -12,8 +12,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { Loader2, MailCheck } from "lucide-react";
 
-import { ApiError } from "@/lib/api/client";
-import { requestPasswordReset } from "@/lib/api/auth";
+import { ApiError } from "@kuyash/api/client";
+import { requestPasswordReset } from "@kuyash/api/auth";
 import { validateEmail } from "@/lib/validation";
 
 export default function ForgotPasswordClient() {

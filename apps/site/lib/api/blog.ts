@@ -13,11 +13,11 @@
  * real, and an old hardcoded piece would outrank something just published.
  */
 
-import { ApiError, fetchPublic } from "@/lib/api/client";
-import { TAGS } from "@/lib/api/cache-tags";
-import type { Paginated } from "@/lib/api/types";
+import { ApiError, fetchPublic } from "@kuyash/api/client";
+import { TAGS } from "@kuyash/api/cache-tags";
+import type { Paginated } from "@kuyash/api/types";
 import { BLOG_POSTS, type FallbackBlogPost } from "@/lib/data/blog";
-import { fromPlainText, type PublicBlogDoc } from "@/lib/blog-content";
+import { fromPlainText, type PublicBlogDoc } from "@kuyash/api/blog-content";
 
 export interface BlogPost {
   id: string;

@@ -16,7 +16,7 @@ import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
-import { cn } from "@/lib/utils";
+import { cn } from "@kuyash/ui/utils";
 import { linkState, menuIsCurrent, type NavSection } from "./model";
 import type { NavMenuProps } from "./types";
 

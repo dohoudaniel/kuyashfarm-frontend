@@ -10,8 +10,8 @@ import type { ReactNode } from "react";
 import { Clock, Mail, MapPin, MessageCircle, Navigation, Phone } from "lucide-react";
 
 import { EmailLink, PhoneLink } from "@/components/contact/ContactLink";
-import { Button, SectionHeader } from "@/components/ui";
-import type { StoreConfig } from "@/lib/api/types";
+import { Button, SectionHeader } from "@kuyash/ui";
+import type { StoreConfig } from "@kuyash/api/types";
 import { mapHref, whatsappHref } from "@/lib/contact";
 
 const LINK = "font-semibold text-label underline underline-offset-4";

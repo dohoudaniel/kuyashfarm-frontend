@@ -16,7 +16,7 @@ import userEvent from "@testing-library/user-event";
 const register = vi.fn();
 let search = "";
 
-vi.mock("@/lib/context/AuthContext", () => ({ useAuth: () => ({ register }) }));
+vi.mock("@kuyash/auth/AuthContext", () => ({ useAuth: () => ({ register }) }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
   useSearchParams: () => new URLSearchParams(search),
@@ -104,10 +104,10 @@ describe("next on the verification link (NV-4)", () => {
 describe("sign-in's own link to registration", () => {
   it("keeps the next it was given", async () => {
     vi.resetModules();
-    vi.doMock("@/lib/context/AuthContext", () => ({
+    vi.doMock("@kuyash/auth/AuthContext", () => ({
       useAuth: () => ({ login: vi.fn(), completeTwoFactor: vi.fn() }),
     }));
-    vi.doMock("@/lib/api/auth", () => ({ resendVerification: vi.fn() }));
+    vi.doMock("@kuyash/api/auth", () => ({ resendVerification: vi.fn() }));
     vi.doMock("@/components/auth/GoogleSignInButton", () => ({ GoogleSignInButton: () => null }));
     search = `next=${encodeURIComponent("/become-wholesaler")}`;
     const LoginClient = (await import("@/app/login/LoginClient")).default;

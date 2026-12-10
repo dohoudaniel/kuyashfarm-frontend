@@ -13,7 +13,7 @@
  * so it takes its data as props and reads no server-only module.
  */
 
-import { Breadcrumb, StatusPill } from "@/components/ui";
+import { Breadcrumb, StatusPill } from "@kuyash/ui";
 
 import type { ProjectView } from "./content";
 import { ProjectContact } from "./ProjectContact";

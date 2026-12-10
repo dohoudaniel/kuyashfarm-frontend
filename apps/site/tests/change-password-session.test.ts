@@ -5,8 +5,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
  * a fresh access token for this one. The client must adopt it, not keep using
  * the token issued before the change.
  */
-import { apiClient } from "@/lib/api/client";
-import { changePassword } from "@/lib/api/auth";
+import { apiClient } from "@kuyash/api/client";
+import { changePassword } from "@kuyash/api/auth";
 
 afterEach(() => vi.restoreAllMocks());
 

@@ -40,7 +40,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CloudOff, RefreshCw } from "lucide-react";
 
-import { apiHealthUrl } from "@/lib/api/client";
+import { apiHealthUrl } from "@kuyash/api/client";
 
 /** Three minutes, as asked for. Also a sensible cold-start window. */
 const POLL_MS = 3 * 60 * 1000;

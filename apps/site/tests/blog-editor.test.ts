@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { generateJSON } from "@tiptap/core";
 
-import { fromTiptap, type TiptapNode } from "@/lib/blog-content";
+import { fromTiptap, type TiptapNode } from "@kuyash/api/blog-content";
 import { EDITOR_EXTENSIONS } from "@/lib/blog-editor-schema";
 
 /**

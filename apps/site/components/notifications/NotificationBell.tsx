@@ -37,10 +37,10 @@ import {
   markRead,
   unreadCount,
   type Notification,
-} from "@/lib/api/notifications";
-import { apiClient } from "@/lib/api/client";
-import { useAuth } from "@/lib/context/AuthContext";
-import { cn } from "@/lib/utils";
+} from "@kuyash/api/notifications";
+import { apiClient } from "@kuyash/api/client";
+import { useAuth } from "@kuyash/auth/AuthContext";
+import { cn } from "@kuyash/ui/utils";
 
 export function NotificationBell() {
   const { isAuthenticated } = useAuth();

@@ -17,7 +17,7 @@ const unreadCount = vi.fn();
 const markRead = vi.fn();
 const markAllRead = vi.fn();
 
-vi.mock("@/lib/api/notifications", () => ({
+vi.mock("@kuyash/api/notifications", () => ({
   listNotifications: (...args: unknown[]) => listNotifications(...args),
   unreadCount: (...args: unknown[]) => unreadCount(...args),
   markRead: (...args: unknown[]) => markRead(...args),
@@ -25,7 +25,7 @@ vi.mock("@/lib/api/notifications", () => ({
 }));
 
 let authed = true;
-vi.mock("@/lib/context/AuthContext", () => ({
+vi.mock("@kuyash/auth/AuthContext", () => ({
   useAuth: () => ({ isAuthenticated: authed }),
 }));
 
@@ -213,7 +213,7 @@ describe("the badge costs nothing to keep current", () => {
   });
 
   it("updates from a response header without asking for it", async () => {
-    const { apiClient } = await import("@/lib/api/client");
+    const { apiClient } = await import("@kuyash/api/client");
     unreadCount.mockResolvedValue({ unread: 0 });
 
     render(<NotificationBell />);
@@ -230,7 +230,7 @@ describe("the badge costs nothing to keep current", () => {
   });
 
   it("stops listening when the user signs out", async () => {
-    const { apiClient } = await import("@/lib/api/client");
+    const { apiClient } = await import("@kuyash/api/client");
 
     const view = render(<NotificationBell />);
     await waitFor(() => expect(apiClient.onUnreadCount).toBeTypeOf("function"));

@@ -23,7 +23,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { AlertCircle, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 
-import { ApiError } from "@/lib/api/client";
+import { ApiError } from "@kuyash/api/client";
 import {
   checkSeats,
   createClass,
@@ -39,17 +39,17 @@ import {
   type StaffAcademyClass,
   type StaffInstructor,
   type StaffProgram,
-} from "@/lib/api/admin";
+} from "@kuyash/api/admin";
 import { ClassPageEditor, InstructorEditor } from "./ContentEditors";
 import { ManagePrograms } from "./ManagePrograms";
-import { Button, buttonClasses } from "@/components/ui/Button";
-import { IconButton } from "@/components/ui/IconButton";
-import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { FormField } from "@/components/ui/FormField";
-import { FormSelect } from "@/components/ui/FormSelect";
-import { StatusPill } from "@/components/ui/StatusPill";
-import { publishedStatus } from "@/components/ui/status";
-import { formatPrice } from "@/lib/utils";
+import { Button, buttonClasses } from "@kuyash/ui/Button";
+import { IconButton } from "@kuyash/ui/IconButton";
+import { ConfirmDialog } from "@kuyash/ui/ConfirmDialog";
+import { FormField } from "@kuyash/ui/FormField";
+import { FormSelect } from "@kuyash/ui/FormSelect";
+import { StatusPill } from "@kuyash/ui/StatusPill";
+import { publishedStatus } from "@kuyash/ui/status";
+import { formatPrice } from "@kuyash/ui/utils";
 
 const EMPTY = {
   title: "",

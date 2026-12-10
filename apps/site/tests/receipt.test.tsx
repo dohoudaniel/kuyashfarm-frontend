@@ -7,15 +7,15 @@ import { render, screen } from "@testing-library/react";
  */
 
 const api = { getOrder: vi.fn(), getGuestOrder: vi.fn(), getStoreConfig: vi.fn() };
-vi.mock("@/lib/api/orders", () => ({
+vi.mock("@kuyash/api/orders", () => ({
   getOrder: (...a: unknown[]) => api.getOrder(...a),
   getGuestOrder: (...a: unknown[]) => api.getGuestOrder(...a),
 }));
-vi.mock("@/lib/api/cart", () => ({ getStoreConfig: () => api.getStoreConfig() }));
+vi.mock("@kuyash/api/cart", () => ({ getStoreConfig: () => api.getStoreConfig() }));
 let guestEmail: string | undefined;
 // The session check has finished (this file is about the receipt, not about it).
-vi.mock("@/lib/context/AuthContext", () => ({ useAuth: () => ({ isLoading: false, isAuthenticated: false }) }));
-vi.mock("@/lib/api/guest-order", () => ({ guestEmailFor: () => guestEmail }));
+vi.mock("@kuyash/auth/AuthContext", () => ({ useAuth: () => ({ isLoading: false, isAuthenticated: false }) }));
+vi.mock("@kuyash/api/guest-order", () => ({ guestEmailFor: () => guestEmail }));
 
 const ReceiptClient = (await import("@/app/orders/[orderNumber]/receipt/ReceiptClient")).default;
 

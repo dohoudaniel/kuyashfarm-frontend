@@ -10,7 +10,7 @@ import type { ReactNode } from "react";
 import { useId } from "react";
 import { Search, X } from "lucide-react";
 
-import { Input } from "@/components/ui/Field";
+import { Input } from "@kuyash/ui/Field";
 
 export interface FilterBarProps {
   search?: {

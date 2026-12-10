@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { ApiError } from "@/lib/api/client";
+import { ApiError } from "@kuyash/api/client";
 
 /**
  * The blog sidebar's newsletter box (A1 section 8).
@@ -15,7 +15,7 @@ import { ApiError } from "@/lib/api/client";
  */
 
 const subscribe = vi.fn();
-vi.mock("@/lib/api/newsletter", () => ({
+vi.mock("@kuyash/api/newsletter", () => ({
   subscribe: (...args: unknown[]) => subscribe(...args),
 }));
 

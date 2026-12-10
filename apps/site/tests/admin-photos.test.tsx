@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { ApiError } from "@/lib/api/client";
-import type { StaffPhotoSlot, StaffSitePhoto } from "@/lib/api/admin";
+import { ApiError } from "@kuyash/api/client";
+import type { StaffPhotoSlot, StaffSitePhoto } from "@kuyash/api/admin";
 import { placesByPage } from "@/lib/site-photos/registry";
 
 /**
@@ -22,7 +22,7 @@ const admin = vi.hoisted(() => ({
   clearPlace: vi.fn(),
 }));
 
-vi.mock("@/lib/api/admin", () =>
+vi.mock("@kuyash/api/admin", () =>
   Object.fromEntries(
     Object.keys(admin).map((key) => [
       key,

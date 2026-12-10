@@ -24,14 +24,14 @@ import { PRODUCE_COUNT, ThisWeeksProduce } from "@/components/home/ThisWeeksProd
 import { VisitAndContact } from "@/components/home/VisitAndContact";
 import { WhatWeGrow } from "@/components/home/WhatWeGrow";
 import { RecentlyViewed } from "@/components/shop/RecentlyViewed";
-import { fetchClassesPublic } from "@/lib/api/academy";
-import { fetchProductsPublic } from "@/lib/api/catalogue";
-import { fetchDelivery } from "@/lib/api/delivery";
-import { fetchShowcaseList } from "@/lib/api/showcase";
+import { fetchClassesPublic } from "@kuyash/api/academy";
+import { fetchProductsPublic } from "@kuyash/api/catalogue";
+import { fetchDelivery } from "@kuyash/api/delivery";
+import { fetchShowcaseList } from "@kuyash/api/showcase";
 import { sitePhoto } from "@/lib/api/site-photos";
-import { storeConfig } from "@/lib/api/store-config";
+import { storeConfig } from "@kuyash/api/store-config";
 import { canonical } from "@/lib/canonical";
-import { SectionHeader } from "@/components/ui";
+import { SectionHeader } from "@kuyash/ui";
 
 const TITLE = "Market | Fresh food from Kuyash Integrated Farm";
 const DESCRIPTION =

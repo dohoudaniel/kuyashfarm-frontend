@@ -20,10 +20,10 @@
 import { Heart } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 
-import { useAuth } from "@/lib/context/AuthContext";
+import { useAuth } from "@kuyash/auth/AuthContext";
 import { useWishlistStore } from "@/lib/store/useWishlistStore";
 import { DURATION, EASE, tap } from "@/lib/motion";
-import { cn } from "@/lib/utils";
+import { cn } from "@kuyash/ui/utils";
 
 export function SaveButton({
   slug,

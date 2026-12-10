@@ -3,7 +3,7 @@
  * one link (SP-6).
  */
 
-import { Card, StatusPill } from "@/components/ui";
+import { Card, StatusPill } from "@kuyash/ui";
 
 import type { ProjectCardEntry } from "./content";
 import { ProjectPhoto } from "./ProjectPhoto";

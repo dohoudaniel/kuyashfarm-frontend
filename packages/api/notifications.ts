@@ -2,7 +2,7 @@
  * In-app notifications.
  *
  * These four endpoints have existed since Phase 6 with nothing consuming
- * them. `NotificationToast` in `components/ui/` is a *transient client-side
+ * them. `NotificationToast` in `packages/ui/` is a *transient client-side
  * toast* and is unrelated — the two share a word and nothing else, which is
  * why the server-side ones went unnoticed for so long.
  *

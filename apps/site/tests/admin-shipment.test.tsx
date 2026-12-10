@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { ApiError } from "@/lib/api/client";
+import { ApiError } from "@kuyash/api/client";
 
 /**
  * Recording a courier shipment (Phase 4 task 4; A1 section 8, "manual
@@ -22,14 +22,14 @@ const admin = {
   refundOrder: vi.fn(),
   recordShipment: vi.fn(),
 };
-vi.mock("@/lib/api/admin", () => ({
+vi.mock("@kuyash/api/admin", () => ({
   listStaffOrders: (...a: unknown[]) => admin.listStaffOrders(...a),
   setOrderStatus: (...a: unknown[]) => admin.setOrderStatus(...a),
   refundOrder: (...a: unknown[]) => admin.refundOrder(...a),
   recordShipment: (...a: unknown[]) => admin.recordShipment(...a),
 }));
 
-vi.mock("@/lib/context/AuthContext", () => ({
+vi.mock("@kuyash/auth/AuthContext", () => ({
   useAuth: () => ({ isLoading: false, isAuthenticated: true, isBackOffice: true, user: { role: "STAFF" } }),
 }));
 

@@ -32,7 +32,7 @@ import Link from "next/link";
 import { Check } from "lucide-react";
 
 import { useStoreConfig } from "@/components/contact/StoreConfigContext";
-import { PasswordToggle } from "@/components/ui/PasswordToggle";
+import { PasswordToggle } from "@kuyash/ui/PasswordToggle";
 import { farmFacts, sizedFarm } from "@/lib/facts";
 
 /** The wordmark's leaf, so the panel is branded without shipping an image. */
@@ -154,7 +154,7 @@ export function AuthHeading({ title, children }: { title: string; children?: Rea
 /**
  * A labelled text input with an optional leading icon.
  *
- * `components/ui/FormField` exists and is used on the account page, but it has
+ * `packages/ui/FormField` exists and is used on the account page, but it has
  * no slot for the "Forgot password?" link that has to sit on the password
  * field's label row — so the two auth pages had the whole input hand-written,
  * twice, and the copies had already drifted in their focus ring. This adds the

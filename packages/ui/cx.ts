@@ -4,4 +4,4 @@
  * components use.
  */
 
-export { cn as cx } from "@/lib/utils";
+export { cn as cx } from "./utils";

@@ -9,7 +9,7 @@
 
 import type { Metadata } from "next";
 
-import { fetchDelivery } from "@/lib/api/delivery";
+import { fetchDelivery } from "@kuyash/api/delivery";
 
 import CheckoutClient from "./CheckoutClient";
 

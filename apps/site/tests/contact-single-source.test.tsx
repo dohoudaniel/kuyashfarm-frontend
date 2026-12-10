@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import type { ComponentType } from "react";
 
-import type { StoreConfig } from "@/lib/api/types";
+import type { StoreConfig } from "@kuyash/api/types";
 
 /**
  * One source for the farm's contact details: the store settings (D-07).
@@ -41,7 +41,7 @@ const { StoreConfigProvider } = await import("@/components/contact/StoreConfigCo
 const ROOT = join(__dirname, "..");
 
 /** Public UI. Tests, the back office and the legal pages are out of scope. */
-const SCANNED = ["app", "components", "lib/data"];
+const SCANNED = ["app", "components", "lib/data", "../../packages/ui"];
 const EXCLUDED = ["app/admin", "app/privacy", "app/terms", "app/cookies"];
 
 function sources(dir: string): string[] {

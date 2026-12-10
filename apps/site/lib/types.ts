@@ -4,6 +4,7 @@
  * Currency: All prices are in Nigerian Naira (NGN)
  * Price format: Whole numbers (e.g., 7500 = ₦7,500.00)
  */
+import type { ToastTone } from "@kuyash/ui/Toast";
 
 // UI Component Types
 export interface Stat {
@@ -126,8 +127,8 @@ export interface Order {
   }[];
 }
 
-// Notification types
-export type NotificationType = "success" | "warning" | "error" | "info";
+// Notification types: the toast's tones, owned by the UI package (SA-1).
+export type NotificationType = ToastTone;
 
 export interface Notification {
   id: string;

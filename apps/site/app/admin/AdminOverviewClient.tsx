@@ -20,11 +20,11 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AlertTriangle, ArrowRight, Loader2, RefreshCw } from "lucide-react";
 
-import { ApiError } from "@/lib/api/client";
-import { getDashboard, refreshAnalytics, type Dashboard } from "@/lib/api/admin";
+import { ApiError } from "@kuyash/api/client";
+import { getDashboard, refreshAnalytics, type Dashboard } from "@kuyash/api/admin";
 import { Stat } from "@/components/admin/Stat";
-import { Button } from "@/components/ui/Button";
-import { formatPrice } from "@/lib/utils";
+import { Button } from "@kuyash/ui/Button";
+import { formatPrice } from "@kuyash/ui/utils";
 
 export default function AdminOverviewClient() {
   const [data, setData] = useState<Dashboard | null>(null);

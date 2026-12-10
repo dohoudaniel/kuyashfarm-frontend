@@ -12,9 +12,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
  */
 
 const post = vi.fn();
-vi.mock("@/lib/api/client", () => ({ apiClient: { post: (...a: unknown[]) => post(...a) } }));
+vi.mock("@kuyash/api/client", () => ({ apiClient: { post: (...a: unknown[]) => post(...a) } }));
 
-const { startPayment } = await import("@/lib/api/orders");
+const { startPayment } = await import("@kuyash/api/orders");
 
 beforeEach(() => {
   vi.clearAllMocks();

@@ -12,7 +12,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Leaf } from "lucide-react";
 
-import type { Product } from "@/lib/api/types";
+import type { Product } from "@kuyash/api/types";
 
 import { Price } from "./Price";
 import { StockBadge } from "./StockBadge";

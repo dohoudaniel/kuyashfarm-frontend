@@ -24,8 +24,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const post = vi.fn();
 const get = vi.fn();
 
-vi.mock("@/lib/api/client", async (original) => ({
-  ...(await original<typeof import("@/lib/api/client")>()),
+vi.mock("@kuyash/api/client", async (original) => ({
+  ...(await original<typeof import("@kuyash/api/client")>()),
   apiClient: {
     get: (...a: unknown[]) => get(...a),
     post: (...a: unknown[]) => post(...a),
@@ -34,11 +34,11 @@ vi.mock("@/lib/api/client", async (original) => ({
 
 // The signed-in reviewer, who claimed the application below (AR-3: only the
 // reviewer who claimed one may decide it).
-vi.mock("@/lib/context/AuthContext", () => ({
+vi.mock("@kuyash/auth/AuthContext", () => ({
   useAuth: () => ({ user: { role: "STAFF", email: "reviewer@kuyash.example" } }),
 }));
 
-const { approveApplication, rejectApplication } = await import("@/lib/api/admin");
+const { approveApplication, rejectApplication } = await import("@kuyash/api/admin");
 const ApplicationsClient = (await import("@/app/admin/applications/ApplicationsClient")).default;
 
 /** Shaped as `StaffApplicationSerializer` returns it. */
