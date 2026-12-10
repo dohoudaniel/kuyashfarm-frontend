@@ -409,3 +409,72 @@ main {
   font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   font-variant-numeric: tabular-nums;
 }
+
+/*
+ * The footer's wordmark (FW-1, components/layout/FooterWordmark.tsx), after
+ * the footer of algorithmia-se.com. An outlined word on ink; `.is-lit`, set
+ * once it scrolls into view, sweeps a wheat fill across it and warms the
+ * outline. A copy in `::after` carries a glowing outline, shown only inside a
+ * spotlight that follows the pointer (`--gx`, `--gy`).
+ */
+.footer-mark {
+  position: relative;
+  padding-bottom: 0.08em;
+  font-size: clamp(3rem, 22vw, 18rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  user-select: none;
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in oklab, var(--color-on-dark-label) 30%, transparent);
+  background-image: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--color-wheat) 34%, transparent),
+    color-mix(in oklab, var(--color-wheat) 8%, transparent)
+  );
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  transition:
+    background-size 1.4s cubic-bezier(0.2, 0.7, 0.2, 1),
+    -webkit-text-stroke-color 0.8s;
+}
+
+.footer-mark.is-lit {
+  background-size: 100% 100%;
+  -webkit-text-stroke-color: color-mix(in oklab, var(--color-wheat) 75%, transparent);
+}
+
+.footer-mark::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  padding-bottom: inherit;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--color-wheat);
+  filter: drop-shadow(0 0 4px var(--color-wheat))
+    drop-shadow(0 0 14px color-mix(in oklab, var(--color-wheat) 80%, transparent))
+    drop-shadow(0 0 36px color-mix(in oklab, var(--color-wheat) 50%, transparent));
+  mask-image: radial-gradient(380px circle at var(--gx, 50%) var(--gy, 50%), #000 35%, transparent 90%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+@media (hover: hover) {
+  .footer-mark:hover::after {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-mark {
+    background-size: 100% 100%;
+    transition: none;
+  }
+  .footer-mark::after {
+    transition: none;
+  }
+}
