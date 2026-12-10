@@ -110,7 +110,8 @@ test.describe("account enumeration", () => {
 
 test.describe("what ships to the browser", () => {
   test("the back-office path is not in any script an anonymous visitor loads", async ({ page }) => {
-    // NEXT_PUBLIC_* is inlined at build time, so a value used behind a
+    // Public variables (PUBLIC_ENV in next.config.ts) are inlined at build
+    // time, so a value used behind a
     // staff-only condition is still downloaded by everybody. This is the
     // browser-side twin of scripts/check-bundle-secrets.mjs.
     const scripts: string[] = [];

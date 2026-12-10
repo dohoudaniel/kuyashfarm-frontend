@@ -24,7 +24,7 @@ afterEach(() => {
 
 describe("the session hint's name", () => {
   it("is kuyash_session unless configured", () => {
-    vi.stubEnv("NEXT_PUBLIC_SESSION_HINT_COOKIE", "");
+    vi.stubEnv("SESSION_HINT_COOKIE", "");
     expect(sessionHintCookieName()).toBe("kuyash_session");
 
     document.cookie = "kuyash_session=1";
@@ -32,7 +32,7 @@ describe("the session hint's name", () => {
   });
 
   it("reads the configured name, and not production's", () => {
-    vi.stubEnv("NEXT_PUBLIC_SESSION_HINT_COOKIE", "kuyash_session_staging");
+    vi.stubEnv("SESSION_HINT_COOKIE", "kuyash_session_staging");
 
     document.cookie = "kuyash_session=1";
     expect(hasSessionHint()).toBe(false);
@@ -42,7 +42,7 @@ describe("the session hint's name", () => {
   });
 
   it("falls back to the default for a name the server would refuse", () => {
-    vi.stubEnv("NEXT_PUBLIC_SESSION_HINT_COOKIE", "bad name;x");
+    vi.stubEnv("SESSION_HINT_COOKIE", "bad name;x");
     expect(sessionHintCookieName()).toBe("kuyash_session");
   });
 });

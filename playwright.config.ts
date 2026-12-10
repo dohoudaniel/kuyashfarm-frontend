@@ -50,7 +50,7 @@ export default defineConfig({
     {
       // **Builds here rather than assuming a build exists.**
       //
-      // `NEXT_PUBLIC_API_URL` is inlined into the client bundle at build time,
+      // `API_URL` is inlined into the client bundle at build time,
       // so passing it only to `next start` does nothing at all — the bundle
       // keeps whatever URL the last `npm run build` baked in, which locally is
       // whatever `.env.local` happens to say.
@@ -66,7 +66,7 @@ export default defineConfig({
       // Longer, because this now includes a production build.
       timeout: 300_000,
       env: {
-        NEXT_PUBLIC_API_URL: API_URL,
+        API_URL: API_URL,
         // Read by nothing any more: fetches that supply an `offlineFallback`
         // render empty whether or not it is set. Harmless; never set it in a
         // real deploy.

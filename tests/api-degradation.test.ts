@@ -16,15 +16,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
  * different code paths and only one of them was ever handled.
  */
 
-const ORIGINAL = process.env.NEXT_PUBLIC_API_URL;
+const ORIGINAL = process.env.API_URL;
 
 beforeEach(() => {
   vi.resetModules();
-  process.env.NEXT_PUBLIC_API_URL = "https://api.example.test/api/v1";
+  process.env.API_URL = "https://api.example.test/api/v1";
 });
 
 afterEach(() => {
-  process.env.NEXT_PUBLIC_API_URL = ORIGINAL;
+  process.env.API_URL = ORIGINAL;
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });

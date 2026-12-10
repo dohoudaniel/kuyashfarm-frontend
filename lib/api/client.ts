@@ -40,7 +40,7 @@ import type { ApiEnvelope } from "./types";
  * is almost always right and the cost of being wrong is a page refresh.
  */
 function resolveApiBaseUrl(): string {
-  const configured = process.env.NEXT_PUBLIC_API_URL?.trim();
+  const configured = process.env.API_URL?.trim();
 
   if (configured) {
     /**
@@ -62,7 +62,7 @@ function resolveApiBaseUrl(): string {
     try {
       if (new URL(configured).hostname === "0.0.0.0") {
         throw new Error(
-          "NEXT_PUBLIC_API_URL is set to 0.0.0.0, which is a bind address and " +
+          "API_URL is set to 0.0.0.0, which is a bind address and " +
             "cannot be connected to. Use the address the browser should reach " +
             "the API on — http://localhost:8000/api/v1, or this machine's IP " +
             "(`hostname -I`) when the browser is on another host, as under WSL. " +
@@ -80,8 +80,8 @@ function resolveApiBaseUrl(): string {
 
   if (process.env.NODE_ENV === "production") {
     throw new Error(
-      "NEXT_PUBLIC_API_URL is not set. It must be defined at build time — " +
-        "Next.js inlines NEXT_PUBLIC_* variables, so setting it only at runtime " +
+      "API_URL is not set. It must be defined at build time — " +
+        "next.config.ts builds it into the bundle, so setting it only at runtime " +
         "has no effect.",
     );
   }
@@ -720,7 +720,7 @@ export function hasSessionHint(): boolean {
 const DEFAULT_SESSION_HINT = "kuyash_session";
 
 /**
- * The hint's name: `kuyash_session`, or `NEXT_PUBLIC_SESSION_HINT_COOKIE`.
+ * The hint's name: `kuyash_session`, or `SESSION_HINT_COOKIE`.
  *
  * Staging's API is staging.api.kuyashfarm.com, so its hint is shared across
  * kuyashfarm.com, where production's site reads too. Staging names it
@@ -729,6 +729,6 @@ const DEFAULT_SESSION_HINT = "kuyash_session";
  * to the default rather than building a broken pattern.
  */
 export function sessionHintCookieName(): string {
-  const configured = (process.env.NEXT_PUBLIC_SESSION_HINT_COOKIE ?? "").trim();
+  const configured = (process.env.SESSION_HINT_COOKIE ?? "").trim();
   return /^[A-Za-z0-9_-]{1,64}$/.test(configured) ? configured : DEFAULT_SESSION_HINT;
 }

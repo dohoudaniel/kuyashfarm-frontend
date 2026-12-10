@@ -49,7 +49,7 @@ beforeEach(() => {
 describe("robots.txt", () => {
   // Production's robots.txt. Every other build shuts crawlers out entirely
   // (tests/staging-noindex.test.ts).
-  beforeAll(() => vi.stubEnv("NEXT_PUBLIC_SITE_URL", SITE));
+  beforeAll(() => vi.stubEnv("SITE_URL", SITE));
   afterAll(() => vi.unstubAllEnvs());
 
   it("lets crawlers in and points them at the sitemap", () => {

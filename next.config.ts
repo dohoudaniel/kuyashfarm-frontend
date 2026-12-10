@@ -6,6 +6,45 @@ import { sentryConnectOrigin } from "./lib/observability/sentry";
 import { indexable } from "./lib/site";
 
 /**
+ * The variables the browser code reads, by their plain names (owner decision,
+ * 10 December 2026): `API_URL`, not `NEXT_PUBLIC_API_URL`.
+ *
+ * **They are still public.** Every one is built into the JavaScript every
+ * visitor downloads (`env` below), because the browser needs them: it calls
+ * the API, so it must know where the API is. Nothing secret belongs here, and
+ * `scripts/check-bundle-secrets.mjs` still fails a build that ships one.
+ *
+ * Each old `NEXT_PUBLIC_` name is still read when the new one is unset, so a
+ * Vercel project not yet renamed keeps building the same site. Copied into
+ * `process.env` first, so config-time reads below (images, CSP, robots) see
+ * the same value the bundle gets.
+ */
+export const PUBLIC_ENV = [
+  "API_URL",
+  "SITE_URL",
+  "GOOGLE_CLIENT_ID",
+  "SESSION_HINT_COOKIE",
+  "SENTRY_DSN",
+  "SENTRY_ENVIRONMENT",
+  "SENTRY_TRACES_SAMPLE_RATE",
+] as const;
+
+for (const name of PUBLIC_ENV) {
+  const legacy = process.env[`NEXT_PUBLIC_${name}`];
+  if (!process.env[name] && legacy) process.env[name] = legacy;
+}
+
+/** Only the ones set: an unset variable stays `undefined`, as code expects. */
+function publicEnv(): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const name of PUBLIC_ENV) {
+    const value = process.env[name];
+    if (value) out[name] = value;
+  }
+  return out;
+}
+
+/**
  * Where `next/image` is allowed to load from.
  *
  * Anything not listed is blocked, and the failure mode is a broken image with
@@ -16,7 +55,7 @@ import { indexable } from "./lib/site";
  * The API's own host has to be here because uploaded product photographs are
  * served from it: from Supabase Storage in production, and from Django's
  * `/media/` in development, which is a *different origin* to the Next dev
- * server. Deriving it from `NEXT_PUBLIC_API_URL` keeps the two in step,
+ * server. Deriving it from `API_URL` keeps the two in step,
  * including under WSL where that value is the VM's IP rather than localhost.
  *
  * **In development, the configured value alone is not enough.** It is read
@@ -35,7 +74,7 @@ import { indexable } from "./lib/site";
  * property of the machine Next happens to run on.
  */
 function apiImagePatterns(): NonNullable<NextConfig["images"]>["remotePatterns"] {
-  const configured = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
+  const configured = process.env.API_URL ?? "http://localhost:8000/api/v1";
 
   let api: URL;
   try {
@@ -105,7 +144,7 @@ function localHostnames(): string[] {
  * only a real browser can see it.
  *
  * **Read from the machine's own interfaces, not from configuration.** The
- * first version derived this from `NEXT_PUBLIC_API_URL`, on the reasoning that
+ * first version derived this from `API_URL`, on the reasoning that
  * the API host and the dev host have to match anyway. That is true and it was
  * still the wrong source: pointing the app at `localhost` — a perfectly
  * ordinary thing to do — silently removed the VM's own address from this list
@@ -126,6 +165,9 @@ function devOrigins(): string[] {
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: devOrigins(),
+
+  // Built into the browser bundle: see PUBLIC_ENV above.
+  env: publicEnv(),
 
   images: {
     /*
@@ -276,8 +318,8 @@ const nextConfig: NextConfig = {
  */
 function contentSecurityPolicy(): string {
   const dev = process.env.NODE_ENV !== "production";
-  const api = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000/api/v1";
-  const sentry = sentryConnectOrigin(process.env.NEXT_PUBLIC_SENTRY_DSN);
+  const api = process.env.API_URL ?? "http://localhost:8000/api/v1";
+  const sentry = sentryConnectOrigin(process.env.SENTRY_DSN);
 
   let apiOrigin = "";
   try {

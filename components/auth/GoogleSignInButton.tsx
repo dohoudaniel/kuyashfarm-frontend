@@ -9,7 +9,7 @@
  * would put a Google token in the browser and require the server to trust it,
  * which is the arrangement that goes wrong quietly.
  *
- * The button renders nothing when `NEXT_PUBLIC_GOOGLE_CLIENT_ID` is unset. A
+ * The button renders nothing when `GOOGLE_CLIENT_ID` is unset. A
  * deployment without a Google project should show no Google button rather than
  * one that fails when pressed — the client id is public by design (it appears
  * in the redirect URL), so inlining it is correct here in a way it would not
@@ -39,7 +39,7 @@ interface Props {
 }
 
 export function GoogleSignInButton({ next = "/", onTwoFactorRequired }: Props) {
-  const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+  const clientId = process.env.GOOGLE_CLIENT_ID;
   const router = useRouter();
   const params = useSearchParams();
   const { signInWithGoogle } = useAuth();

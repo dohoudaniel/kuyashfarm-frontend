@@ -79,7 +79,7 @@ test.describe("the deployment", () => {
     const response = await page.goto("/", { waitUntil: "networkidle" });
     const csp = response?.headers()["content-security-policy"] ?? "";
 
-    // A build without NEXT_PUBLIC_API_URL names localhost here.
+    // A build without API_URL names localhost here.
     expect(csp).toContain(`connect-src 'self' ${API_ORIGIN}`);
     expect(problems).toEqual([]);
   });

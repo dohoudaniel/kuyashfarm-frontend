@@ -22,8 +22,8 @@ describe("sentryOptions", () => {
 
   it("is enabled with a DSN, tagged with the environment, and sends no PII", () => {
     const options = sentryOptions({
-      NEXT_PUBLIC_SENTRY_DSN: DSN,
-      NEXT_PUBLIC_SENTRY_ENVIRONMENT: "staging",
+      SENTRY_DSN: DSN,
+      SENTRY_ENVIRONMENT: "staging",
     });
 
     expect(options.enabled).toBe(true);
@@ -33,7 +33,7 @@ describe("sentryOptions", () => {
   });
 
   it("defaults the environment to production", () => {
-    expect(sentryOptions({ NEXT_PUBLIC_SENTRY_DSN: DSN }).environment).toBe("production");
+    expect(sentryOptions({ SENTRY_DSN: DSN }).environment).toBe("production");
   });
 });
 
@@ -57,22 +57,22 @@ describe("the Content-Security-Policy", () => {
   }
 
   it("lets the browser reach Sentry's ingest host when a DSN is set", async () => {
-    const before = process.env.NEXT_PUBLIC_SENTRY_DSN;
-    process.env.NEXT_PUBLIC_SENTRY_DSN = DSN;
+    const before = process.env.SENTRY_DSN;
+    process.env.SENTRY_DSN = DSN;
     try {
       expect(await connectSrc()).toContain("https://o4507.ingest.de.sentry.io");
     } finally {
-      process.env.NEXT_PUBLIC_SENTRY_DSN = before;
+      process.env.SENTRY_DSN = before;
     }
   });
 
   it("adds nothing when there is no DSN", async () => {
-    const before = process.env.NEXT_PUBLIC_SENTRY_DSN;
-    delete process.env.NEXT_PUBLIC_SENTRY_DSN;
+    const before = process.env.SENTRY_DSN;
+    delete process.env.SENTRY_DSN;
     try {
       expect(await connectSrc()).not.toContain("sentry");
     } finally {
-      if (before !== undefined) process.env.NEXT_PUBLIC_SENTRY_DSN = before;
+      if (before !== undefined) process.env.SENTRY_DSN = before;
     }
   });
 });

@@ -22,7 +22,7 @@ Next.js app wired to the Django API (`dohoudaniel/kuyashfarm-backend`). Its visu
 npx tsc --noEmit && npx eslint .
 NODE_OPTIONS=--no-experimental-webstorage npm test     # flag needed on Node >= 25, see below
 npx vitest run tests/cart-sign-in.test.tsx            # one file
-NEXT_PUBLIC_API_URL=https://api.example.invalid/api/v1 npm run build
+API_URL=https://api.example.invalid/api/v1 npm run build
 node scripts/check-bundle-secrets.mjs
 npm run api:sync      # copy ../kuyashfarm-backend/openapi.yaml and regenerate lib/api/schema.d.ts
 npm run api:check     # fail if schema.d.ts is stale (also enforced by tests/api-schema.test.ts)
@@ -31,7 +31,7 @@ npm run api:check     # fail if schema.d.ts is stale (also enforced by tests/api
 End-to-end tests need the API running on `127.0.0.1:8000` with the e2e seed data (backend: `ensure_schema`, `migrate`, `seed_catalogue`, `seed_academy`, `seed_e2e`, then `runserver`; see `.github/workflows/ci.yml`, job "End-to-end"). Run the API with `EMAIL_BACKEND=django.core.mail.backends.filebased.EmailBackend EMAIL_FILE_PATH=<dir>`: an unverified account cannot sign in, so specs read verification links from `<dir>` (`e2e/verify-email.ts`).
 
 ```bash
-NODE_OPTIONS=--no-experimental-webstorage NEXT_PUBLIC_API_URL=http://127.0.0.1:8000/api/v1 \
+NODE_OPTIONS=--no-experimental-webstorage API_URL=http://127.0.0.1:8000/api/v1 \
   E2E_API_URL=http://127.0.0.1:8000/api/v1 E2E_MAIL_DIR=<dir> npx playwright test [e2e/checkout.spec.ts]
 ```
 
@@ -48,8 +48,8 @@ CI (`.github/workflows/ci.yml`) runs on pull requests and on pushes to `main`, `
 ## Things that bite
 
 - **Node >= 25 ships a global `localStorage`** that shadows jsdom's and is undefined without `--localstorage-file`; every unit test then fails in `tests/setup.ts`. CI uses Node 22. Locally, pass `NODE_OPTIONS=--no-experimental-webstorage`.
-- **The build refuses to run without `NEXT_PUBLIC_API_URL`** (`lib/api/client.ts`): it is inlined at build time.
-- **Only a build with `NEXT_PUBLIC_SITE_URL` exactly `https://kuyashfarm.com` (or `www.`) is indexable** (`lib/site.ts` `isIndexable`). Every other build, including production with the variable missing, serves a disallow-all `robots.txt`, `X-Robots-Tag: noindex` on every response and noindex metadata. `tests/staging-noindex.test.ts` pins it; tests that describe production must set the variable.
+- **The build refuses to run without `API_URL`** (`lib/api/client.ts`): it is inlined at build time.
+- **Only a build with `SITE_URL` exactly `https://kuyashfarm.com` (or `www.`) is indexable** (`lib/site.ts` `isIndexable`). Every other build, including production with the variable missing, serves a disallow-all `robots.txt`, `X-Robots-Tag: noindex` on every response and noindex metadata. `tests/staging-noindex.test.ts` pins it; tests that describe production must set the variable.
 - **`NEXT_PRERENDER_OFFLINE` is read by nothing now.** `fetchPublic()` falls back on any failure when the caller passes `offlineFallback`, so a build with the API down succeeds and ships empty lists. CI and `playwright.config.ts` still set the flag; it is harmless there and never belongs in a real deploy.
 - **Cart state has had three races** (OI-1, OI-3 in the git log). The guest basket must be merged *before* `isAuthenticated` flips, on sign-in and on session restore, and a landed cart mutation supersedes any `load()` in flight. `tests/cart-sign-in.test.tsx` pins all of it.
 - **`app/template.tsx` is deliberately absent.** On Next 16.5 a template wrapper intermittently mounted the incoming page twice; the page fade is a CSS animation on `<main>` in `globals.css`.
