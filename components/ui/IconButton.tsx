@@ -29,6 +29,12 @@ export interface IconButtonProps {
   title?: string;
   /** For a button that opens a panel: whether it is open. */
   "aria-expanded"?: boolean;
+  /** For a toggle, such as a toolbar's Bold: whether it is on. */
+  "aria-pressed"?: boolean;
+  "aria-keyshortcuts"?: string;
+  "aria-controls"?: string;
+  /** A toolbar button prevents this so the text keeps its selection. */
+  onMouseDown?: (event: MouseEvent<HTMLButtonElement>) => void;
   href?: string;
   newTab?: boolean;
   className?: string;
@@ -56,6 +62,10 @@ export function IconButton({
   disabled = false,
   title,
   "aria-expanded": ariaExpanded,
+  "aria-pressed": ariaPressed,
+  "aria-keyshortcuts": ariaKeyShortcuts,
+  "aria-controls": ariaControls,
+  onMouseDown,
   href,
   newTab = false,
   className,
@@ -83,6 +93,10 @@ export function IconButton({
       title={title}
       aria-label={label}
       aria-expanded={ariaExpanded}
+      aria-pressed={ariaPressed}
+      aria-keyshortcuts={ariaKeyShortcuts}
+      aria-controls={ariaControls}
+      onMouseDown={onMouseDown}
       className={classes}
     >
       {icon}

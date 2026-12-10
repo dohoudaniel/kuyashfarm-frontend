@@ -2500,6 +2500,46 @@ export interface paths {
         patch: operations["staff_blog_partial_update"];
         trace?: never;
     };
+    "/api/v1/staff/blog/images/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload a photograph for a post
+         * @description The editor's picture button uploads here, then puts the id in an image block.
+         */
+        post: operations["staff_blog_images_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/blog/images/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete an unused post photograph
+         * @description A photograph a post shows cannot be deleted: 409, naming the posts.
+         */
+        delete: operations["staff_blog_images_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/staff/catalogue/categories/": {
         parameters: {
             query?: never;
@@ -4062,6 +4102,19 @@ export interface components {
             label: string;
             value: string;
         };
+        /** @description A photograph for use inside posts. Checked like a product photograph. */
+        BlogImage: {
+            readonly height: number;
+            /** Format: uuid */
+            readonly id: string;
+            readonly url: string;
+            readonly width: number;
+        };
+        /** @description A photograph for use inside posts. Checked like a product photograph. */
+        BlogImageRequest: {
+            /** Format: binary */
+            image: string;
+        };
         /** @description A post as the public blog renders it. */
         BlogPost: {
             /** Author */
@@ -4070,6 +4123,9 @@ export interface components {
             readonly body: string;
             readonly category: components["schemas"]["CategoryEnum"];
             readonly category_label: string;
+            readonly content: {
+                [key: string]: unknown;
+            };
             readonly cover_image: string | null;
             /** @description One or two sentences, shown on the card. */
             readonly excerpt: string;
@@ -4090,7 +4146,7 @@ export interface components {
             readonly published_at: string | null;
             /**
              * Read time
-             * @description Rough minutes to read. Shown on the card.
+             * @description Worked out from the word count on every save. Shown on the card.
              */
             readonly read_minutes: number;
             readonly slug: string;
@@ -5280,8 +5336,8 @@ export interface components {
             /** Author */
             author_name?: string;
             author_role?: string;
-            body?: string;
             category?: components["schemas"]["CategoryEnum"];
+            content?: unknown;
             /** Cover image URL */
             cover_image?: string;
             /**
@@ -5304,11 +5360,6 @@ export interface components {
              * @description Empty means draft. A future date publishes itself.
              */
             published_at?: string | null;
-            /**
-             * Read time
-             * @description Rough minutes to read. Shown on the card.
-             */
-            read_minutes?: number;
             title?: string;
         };
         /**
@@ -6464,8 +6515,13 @@ export interface components {
             /** Author */
             author_name: string;
             author_role?: string;
-            body?: string;
+            readonly body: string;
             category?: components["schemas"]["CategoryEnum"];
+            content?: unknown;
+            /** @description The editor's pictures: address and size of each photograph the content uses. */
+            readonly content_images: {
+                [key: string]: unknown;
+            };
             /** Cover image URL */
             cover_image?: string;
             /**
@@ -6493,9 +6549,9 @@ export interface components {
             published_at?: string | null;
             /**
              * Read time
-             * @description Rough minutes to read. Shown on the card.
+             * @description Worked out from the word count on every save. Shown on the card.
              */
-            read_minutes?: number;
+            readonly read_minutes: number;
             readonly slug: string;
             title: string;
         };
@@ -6510,8 +6566,8 @@ export interface components {
             /** Author */
             author_name: string;
             author_role?: string;
-            body?: string;
             category?: components["schemas"]["CategoryEnum"];
+            content?: unknown;
             /** Cover image URL */
             cover_image?: string;
             /**
@@ -6534,11 +6590,6 @@ export interface components {
              * @description Empty means draft. A future date publishes itself.
              */
             published_at?: string | null;
-            /**
-             * Read time
-             * @description Rough minutes to read. Shown on the card.
-             */
-            read_minutes?: number;
             title: string;
         };
         /**
@@ -14403,6 +14454,112 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ErrorEnvelope"];
                 };
+            };
+            /** @description No credentials, or an expired access token. Refresh via `POST /auth/refresh/` and replay the request once. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Authenticated, but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No such object — or one that exists but is not yours to see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    staff_blog_images_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": components["schemas"]["BlogImageRequest"];
+                "multipart/form-data": components["schemas"]["BlogImageRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["BlogImage"];
+                        /** @example [] */
+                        errors: unknown[];
+                        /** @example OK */
+                        message: string;
+                        /** @example true */
+                        success: boolean;
+                    };
+                };
+            };
+            /** @description Validation failed. `errors` names the offending fields. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No credentials, or an expired access token. Refresh via `POST /auth/refresh/` and replay the request once. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Authenticated, but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    staff_blog_images_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description No credentials, or an expired access token. Refresh via `POST /auth/refresh/` and replay the request once. */
             401: {

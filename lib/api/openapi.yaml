@@ -361,6 +361,107 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorEnvelope'
+  /api/v1/staff/blog/images/:
+    post:
+      operationId: staff_blog_images_create
+      description: The editor's picture button uploads here, then puts the id in an
+        image block.
+      summary: Upload a photograph for a post
+      tags:
+      - Staff
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/BlogImageRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/BlogImageRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: OK
+                  data:
+                    $ref: '#/components/schemas/BlogImage'
+                  errors:
+                    type: array
+                    items: {}
+                    example: []
+                required:
+                - success
+                - message
+                - data
+                - errors
+          description: ''
+        '400':
+          description: Validation failed. `errors` names the offending fields.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: No credentials, or an expired access token. Refresh via `POST
+            /auth/refresh/` and replay the request once.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: Authenticated, but not allowed to do this.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/v1/staff/blog/images/{id}/:
+    delete:
+      operationId: staff_blog_images_destroy
+      description: 'A photograph a post shows cannot be deleted: 409, naming the posts.'
+      summary: Delete an unused post photograph
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Staff
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+        '401':
+          description: No credentials, or an expired access token. Refresh via `POST
+            /auth/refresh/` and replay the request once.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: Authenticated, but not allowed to do this.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: No such object — or one that exists but is not yours to see.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
   /api/v1/staff/blog/{slug}/:
     get:
       operationId: staff_blog_retrieve
@@ -15139,6 +15240,38 @@ components:
       - count
       - label
       - value
+    BlogImage:
+      type: object
+      description: A photograph for use inside posts. Checked like a product photograph.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        url:
+          type: string
+          readOnly: true
+        width:
+          type: integer
+          readOnly: true
+        height:
+          type: integer
+          readOnly: true
+      required:
+      - height
+      - id
+      - url
+      - width
+    BlogImageRequest:
+      type: object
+      description: A photograph for use inside posts. Checked like a product photograph.
+      properties:
+        image:
+          type: string
+          format: binary
+          writeOnly: true
+      required:
+      - image
     BlogPost:
       type: object
       description: A post as the public blog renders it.
@@ -15160,6 +15293,10 @@ components:
           description: One or two sentences, shown on the card.
         body:
           type: string
+          readOnly: true
+        content:
+          type: object
+          additionalProperties: {}
           readOnly: true
         category:
           allOf:
@@ -15183,7 +15320,8 @@ components:
           type: integer
           readOnly: true
           title: Read time
-          description: Rough minutes to read. Shown on the card.
+          description: Worked out from the word count on every save. Shown on the
+            card.
         is_featured:
           type: boolean
           readOnly: true
@@ -15207,6 +15345,7 @@ components:
       - body
       - category
       - category_label
+      - content
       - cover_image
       - excerpt
       - id
@@ -17445,8 +17584,7 @@ components:
           minLength: 1
           description: One or two sentences, shown on the card.
           maxLength: 400
-        body:
-          type: string
+        content: {}
         category:
           $ref: '#/components/schemas/CategoryEnum'
         cover_image:
@@ -17469,12 +17607,6 @@ components:
         author_role:
           type: string
           maxLength: 120
-        read_minutes:
-          type: integer
-          maximum: 32767
-          minimum: 0
-          title: Read time
-          description: Rough minutes to read. Shown on the card.
         is_featured:
           type: boolean
           title: Featured
@@ -19690,6 +19822,14 @@ components:
           maxLength: 400
         body:
           type: string
+          readOnly: true
+        content: {}
+        content_images:
+          type: object
+          additionalProperties: {}
+          description: 'The editor''s pictures: address and size of each photograph
+            the content uses.'
+          readOnly: true
         category:
           $ref: '#/components/schemas/CategoryEnum'
         cover_image:
@@ -19718,10 +19858,10 @@ components:
           maxLength: 120
         read_minutes:
           type: integer
-          maximum: 32767
-          minimum: 0
+          readOnly: true
           title: Read time
-          description: Rough minutes to read. Shown on the card.
+          description: Worked out from the word count on every save. Shown on the
+            card.
         is_featured:
           type: boolean
           title: Featured
@@ -19738,9 +19878,12 @@ components:
           description: Empty means draft. A future date publishes itself.
       required:
       - author_name
+      - body
+      - content_images
       - cover_url
       - excerpt
       - id
+      - read_minutes
       - slug
       - title
     StaffBlogPostRequest:
@@ -19761,8 +19904,7 @@ components:
           minLength: 1
           description: One or two sentences, shown on the card.
           maxLength: 400
-        body:
-          type: string
+        content: {}
         category:
           $ref: '#/components/schemas/CategoryEnum'
         cover_image:
@@ -19785,12 +19927,6 @@ components:
         author_role:
           type: string
           maxLength: 120
-        read_minutes:
-          type: integer
-          maximum: 32767
-          minimum: 0
-          title: Read time
-          description: Rough minutes to read. Shown on the card.
         is_featured:
           type: boolean
           title: Featured

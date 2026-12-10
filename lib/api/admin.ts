@@ -17,6 +17,7 @@
  */
 
 import { withFile } from "@/lib/photo-upload";
+import type { BlogDoc, ImageInfo } from "@/lib/blog-content";
 import { apiClient } from "./client";
 import type { components } from "./schema";
 import type { ProjectStatus, ShowcaseKind } from "./showcase";
@@ -1396,7 +1397,12 @@ export interface StaffPost {
   title: string;
   slug: string;
   excerpt: string;
+  /** Plain text the server derives from `content`. Read-only. */
   body: string;
+  /** The article, as checked blocks; never HTML (spec 20). */
+  content: BlogDoc;
+  /** Address and size of each photograph `content` uses, by id. Read-only. */
+  content_images: Record<string, ImageInfo>;
   category: string;
   /** Legacy: an address pasted before uploads existed. Kept for older posts. */
   cover_image: string;
@@ -1406,6 +1412,7 @@ export interface StaffPost {
   cover_url: string | null;
   author_name: string;
   author_role: string;
+  /** Worked out by the server from the word count on every save. Read-only. */
   read_minutes: number;
   is_featured: boolean;
   /** Listed under Popular Articles on the blog (up to five, newest first). */
@@ -1415,7 +1422,10 @@ export interface StaffPost {
 }
 
 /** The upload is a separate argument to createPost/updatePost, never a field here. */
-export type PostInput = Omit<StaffPost, "id" | "slug" | "cover_photo" | "cover_url">;
+export type PostInput = Omit<
+  StaffPost,
+  "id" | "slug" | "cover_photo" | "cover_url" | "body" | "content_images" | "read_minutes"
+>;
 
 /**
  * The categories, copied from `core.models.BlogCategory`.
@@ -1447,7 +1457,12 @@ export function listStaffPosts(page?: number): Promise<Paginated<StaffPost>> {
  * refused photograph saves nothing rather than half the post (CMS-3).
  */
 export function createPost(input: Partial<PostInput>, cover?: File): Promise<StaffPost> {
-  if (cover) return apiClient.postForm<StaffPost>("/staff/blog/", withFile(input, "cover_photo", cover));
+  if (cover) {
+    return apiClient.postForm<StaffPost>(
+      "/staff/blog/",
+      withFile(input, "cover_photo", cover, { json: ["content"] }),
+    );
+  }
   return apiClient.post<StaffPost>("/staff/blog/", input);
 }
 
@@ -1457,8 +1472,25 @@ export function updatePost(
   cover?: File,
 ): Promise<StaffPost> {
   const path = `/staff/blog/${slug}/`;
-  if (cover) return apiClient.patchForm<StaffPost>(path, withFile(input, "cover_photo", cover));
+  if (cover) {
+    return apiClient.patchForm<StaffPost>(
+      path,
+      withFile(input, "cover_photo", cover, { json: ["content"] }),
+    );
+  }
   return apiClient.patch<StaffPost>(path, input);
+}
+
+export interface BlogImageUpload extends ImageInfo {
+  id: string;
+}
+
+/**
+ * A photograph for use inside a post (spec 20, BE-4). The editor puts the
+ * returned id in an image block; the server checks it like a cover.
+ */
+export function uploadBlogImage(file: File): Promise<BlogImageUpload> {
+  return apiClient.postForm<BlogImageUpload>("/staff/blog/images/", withFile({}, "image", file));
 }
 
 export function deletePost(slug: string): Promise<null> {
