@@ -19,6 +19,7 @@ import { mailtoHref, mapHref, telHref, whatsappHref } from "@/lib/contact";
 import { useCartDrawer } from "@/lib/store/useCartDrawer";
 import { BrandLeaf } from "@/components/ui";
 import { buildNav, type NavSection } from "@/components/layout/navbar/model";
+import { FooterWordmark } from "@/components/layout/FooterWordmark";
 
 /**
  * Contact details, from the back office rather than from this file.
@@ -242,6 +243,9 @@ export function Footer({
           </div>
         </div>
       </div>
+
+      {/* The big outlined "Kuyash" (FW-1). */}
+      <FooterWordmark />
 
       {/* Divider */}
       <div className="mx-auto max-w-7xl 2xl:max-w-[1536px] px-6 lg:px-8">
