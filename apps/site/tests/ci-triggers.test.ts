@@ -12,7 +12,7 @@ import { describe, expect, it } from "vitest";
  */
 describe("the CI workflow", () => {
   it("runs on pushes to main and to staging", () => {
-    const workflow = readFileSync(".github/workflows/ci.yml", "utf8");
+    const workflow = readFileSync("../../.github/workflows/ci.yml", "utf8");
     const branches = workflow.match(/push:\s*\n\s*branches:\s*\[([^\]]*)\]/)?.[1] ?? "";
     const names = branches.split(",").map((b) => b.trim());
 

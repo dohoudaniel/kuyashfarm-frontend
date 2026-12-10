@@ -11,6 +11,12 @@ import "@testing-library/jest-dom/vitest";
 import { afterEach, beforeEach, vi } from "vitest";
 import { cleanup } from "@testing-library/react";
 
+// Tests read source files relative to the app (`process.cwd()`). From the
+// repository root (`npx vitest run`, SA-1) the process starts there instead,
+// so move into the app first; `vitest.config.ts` names it. Each test file
+// runs in its own process.
+if (process.env.KUYASH_APP_ROOT) process.chdir(process.env.KUYASH_APP_ROOT);
+
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
