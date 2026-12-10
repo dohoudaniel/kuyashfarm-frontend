@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from "framer-motion";
 
 import { cn } from "@kuyash/ui/utils";
 import { Avatar } from "@kuyash/ui/Avatar";
+import { backOfficeHref, configuredAppUrls } from "@kuyash/auth/destination";
 import { linkState, menuIsCurrent, type NavSection } from "./model";
 import type { NavMobileMenuProps } from "./types";
 
@@ -58,6 +59,8 @@ function MobilePanel({
 }: NavMobileMenuProps) {
   const isDistributor =
     user?.account_type === "DISTRIBUTOR_PENDING" || user?.account_type === "DISTRIBUTOR_VERIFIED";
+  // The person's own app once it is live, else the site's /admin (SA-6).
+  const backOffice = user ? backOfficeHref(user, configuredAppUrls()) : null;
 
   return (
     <motion.div
@@ -126,8 +129,8 @@ function MobilePanel({
                 </div>
               )}
 
-              {isBackOffice && user.admin_url && (
-                <MobileLink href={user.admin_url} icon={ShieldCheck} label="Back office" onClick={onClose} />
+              {isBackOffice && backOffice && (
+                <MobileLink href={backOffice} icon={ShieldCheck} label="Back office" onClick={onClose} />
               )}
 
               <button

@@ -25,7 +25,32 @@ import { Button } from "@kuyash/ui/Button";
 import { getTwoFactorStatus, type TwoFactorStatus } from "@kuyash/api/auth";
 import { useAuth } from "@kuyash/auth/AuthContext";
 
-import { useBackofficeRouting } from "./routing";
+import { appOrigin, configuredAppUrls } from "@kuyash/auth/destination";
+
+import { STAFF_APP_SCREENS } from "./apps";
+import { sectionOf, useBackofficeRouting } from "./routing";
+
+/**
+ * Where an old bookmark should have gone (SA-6). The site's `/admin/*` moves
+ * to the admin app whatever the account, so a member of staff lands here with
+ * a link to the same screen in the staff app (its overview if that app has no
+ * such screen), and a driver with a link to today's round. Null when that app
+ * is not configured.
+ */
+function ownAppLink(apps: string[] | undefined): { href: string; label: string } | null {
+  const urls = configuredAppUrls();
+  const staff = appOrigin(urls.staff);
+  if (apps?.includes("staff") && staff) {
+    const here = `${window.location.pathname}${window.location.search}`;
+    const screen = STAFF_APP_SCREENS.includes(sectionOf(here)) ? here : "/";
+    return { href: `${staff}${screen}`, label: "Open the staff back office" };
+  }
+  const driver = appOrigin(urls.driver);
+  if (apps?.includes("driver") && driver) {
+    return { href: `${driver}/`, label: "Open today's round" };
+  }
+  return null;
+}
 
 export function AdminGuard({
   children,
@@ -80,7 +105,7 @@ export function AdminGuard({
             Your account does not have back-office access. If it should, ask an administrator to
             invite you.
           </p>
-          <Button href={routing.site("/")}>Back to the shop</Button>
+          <RefusalActions own={administratorsOnly ? ownAppLink(user?.apps) : null} shop={routing.site("/")} />
         </div>
       </div>
     );
@@ -97,7 +122,7 @@ export function AdminGuard({
           <p className="mb-6 text-base text-body">
             Your account uses the staff back office, which has the screens your role can use.
           </p>
-          <Button href={routing.site("/")}>Back to the shop</Button>
+          <RefusalActions own={ownAppLink(user?.apps)} shop={routing.site("/")} />
         </div>
       </div>
     );
@@ -168,6 +193,19 @@ function SecondFactorGate({ children }: { children: React.ReactNode }) {
           </Button>
         )}
       </div>
+    </div>
+  );
+}
+
+/** The way on from a refusal: the person's own app first, when there is one. */
+function RefusalActions({ own, shop }: { own: { href: string; label: string } | null; shop: string }) {
+  if (!own) return <Button href={shop}>Back to the shop</Button>;
+  return (
+    <div className="flex flex-col items-center gap-3">
+      <Button href={own.href}>{own.label}</Button>
+      <Button href={shop} variant="quiet">
+        Back to the shop
+      </Button>
     </div>
   );
 }

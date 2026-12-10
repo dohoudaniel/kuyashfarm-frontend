@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { destinationAfterSignIn, homeApp, type AppUrls } from "@kuyash/auth/destination";
+import { backOfficeHref, destinationAfterSignIn, homeApp, type AppUrls } from "@kuyash/auth/destination";
 
 /**
  * SA-5 (spec 23 §4): after signing in on the site, the account decides the
@@ -122,5 +122,20 @@ describe("where sign-in sends you", () => {
     expect(destinationAfterSignIn(admin, "/admin/orders", {})).toBe("/admin/orders");
     expect(destinationAfterSignIn(admin, "https://admin.kuyashfarm.com/", {})).toBe("/");
     expect(destinationAfterSignIn(admin, null, {})).toBe("/");
+  });
+});
+
+describe("the site's Back office link (SA-6)", () => {
+  it("opens the person's own app", () => {
+    expect(backOfficeHref({ apps: ["admin"], admin_url: "/admin" }, URLS)).toBe(
+      "https://admin.kuyashfarm.com/",
+    );
+    expect(backOfficeHref({ apps: ["staff"], admin_url: "/admin" }, URLS)).toBe(
+      "https://staff.kuyashfarm.com/",
+    );
+  });
+
+  it("stays on the site while the app is not configured", () => {
+    expect(backOfficeHref({ apps: ["staff"], admin_url: "/admin" }, {})).toBe("/admin");
   });
 });

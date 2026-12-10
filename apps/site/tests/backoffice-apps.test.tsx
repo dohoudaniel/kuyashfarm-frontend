@@ -120,6 +120,50 @@ describe("the admin app's guard", () => {
     expect(screen.getByRole("heading", { name: "This back office is for administrators" })).toBeInTheDocument();
     expect(screen.queryByText("admin screens")).not.toBeInTheDocument();
   });
+
+  describe("with an old bookmark (SA-6)", () => {
+    afterEach(() => {
+      vi.unstubAllEnvs();
+      vi.unstubAllGlobals();
+    });
+
+    it("offers a member of staff the same screen in the staff app", () => {
+      vi.stubEnv("STAFF_APP_URL", "https://staff.kuyashfarm.com");
+      vi.stubGlobal("location", { ...window.location, pathname: "/orders/KF-1042", search: "?tab=items" });
+      auth.state.user = { role: "STAFF", is_driver: false, apps: ["staff"] } as typeof auth.state.user;
+      render(<AdminGuard administratorsOnly>admin screens</AdminGuard>);
+      expect(screen.getByRole("link", { name: "Open the staff back office" })).toHaveAttribute(
+        "href",
+        "https://staff.kuyashfarm.com/orders/KF-1042?tab=items",
+      );
+    });
+
+    it("sends staff to the staff app's overview for a screen it does not have", () => {
+      vi.stubEnv("STAFF_APP_URL", "https://staff.kuyashfarm.com");
+      vi.stubGlobal("location", { ...window.location, pathname: "/settings", search: "" });
+      auth.state.user = { role: "STAFF", is_driver: false, apps: ["staff"] } as typeof auth.state.user;
+      render(<AdminGuard administratorsOnly>admin screens</AdminGuard>);
+      expect(screen.getByRole("link", { name: "Open the staff back office" })).toHaveAttribute(
+        "href",
+        "https://staff.kuyashfarm.com/",
+      );
+    });
+
+    it("offers a driver the driver app", () => {
+      vi.stubEnv("DRIVER_APP_URL", "https://driver.kuyashfarm.com");
+      auth.state = {
+        isLoading: false,
+        isAuthenticated: true,
+        isBackOffice: false,
+        user: { role: "CUSTOMER", is_driver: true, apps: ["driver"] } as typeof auth.state.user,
+      };
+      render(<AdminGuard administratorsOnly>admin screens</AdminGuard>);
+      expect(screen.getByRole("link", { name: "Open today's round" })).toHaveAttribute(
+        "href",
+        "https://driver.kuyashfarm.com/",
+      );
+    });
+  });
 });
 
 describe("the driver app", () => {

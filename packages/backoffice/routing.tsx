@@ -57,7 +57,7 @@ function pathOnly(screen: string): string {
 }
 
 /** The top-level screen a path belongs to: "/orders/x" → "/orders", "/" → "/". */
-function sectionOf(path: string): string {
+export function sectionOf(path: string): string {
   const [, first] = pathOnly(path).split("/");
   return first ? `/${first}` : "/";
 }
