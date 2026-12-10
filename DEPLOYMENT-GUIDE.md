@@ -73,6 +73,10 @@ and none is needed: Vercel detects Next.js and gets the build, output and
 routing right on its own. Adding one would be a file to maintain that overrides
 defaults you want.
 
+The repository is an npm-workspaces monorepo (SA-1): the site is `apps/site`, and
+the shared code it builds from is in `packages/`. Paths below such as
+`next.config.ts`, `public/` and `.env.production.example` are inside `apps/site`.
+
 ---
 
 ## 3. Create the Vercel project
@@ -83,8 +87,9 @@ Vercel → **Add New** → **Project** → import `dohoudaniel/kuyashfarm-fronte
 |---|---|
 | Project name | Staging: `kuyashfarm-staging`. Production: any name; the custom domain is what matters |
 | Framework Preset | Next.js (detected) |
-| Root Directory | `./` |
-| Build / Output / Install Command | defaults (`next build`) |
+| Root Directory | `apps/site` (the repository is an npm-workspaces monorepo since SA-1; the site is one app in it) |
+| Include files outside the Root Directory | On (the default). The site builds from `packages/*` |
+| Build / Output / Install Command | defaults (`next build`; Vercel installs from the root lockfile) |
 | Node.js Version | 22.x, matching CI |
 
 Do **not** click Deploy yet. Set the environment variables first (§4), then:
@@ -133,7 +138,7 @@ or every reload on staging signs people out.
 
 `API_URL`: the version prefix `/api/v1` is **included**, and there
 is **no trailing slash**. Get the prefix wrong and every request 404s. There is
-deliberately no production fallback: `lib/api/client.ts` throws on a production
+deliberately no production fallback: `packages/api/client.ts` throws on a production
 build without it ("API_URL is not set") rather than silently
 pointing at `localhost`, and it refuses `0.0.0.0` by name, because that is a
 bind address no browser can connect to.
@@ -185,7 +190,7 @@ back-office.
 
 `NEXT_PRERENDER_OFFLINE` is set by CI and by `playwright.config.ts`, which build
 with no API reachable. It never belongs in a real deployment. (Today no code
-reads it: `fetchPublic()` in `lib/api/client.ts` degrades on any failure
+reads it: `fetchPublic()` in `packages/api/client.ts` degrades on any failure
 whether or not it is set. Keep it out anyway, so a deployment never depends on
 what the flag might do again.)
 
@@ -543,7 +548,7 @@ Before the first deploy
 
 Vercel project
   [ ] Production project for kuyashfarm.com, or kuyashfarm-staging for staging
-  [ ] Root Directory = ./, Node 22.x
+  [ ] Root Directory = apps/site, files outside it included, Node 22.x
   [ ] Production Branch = main (production) / staging (staging)
   [ ] API_URL set (with /api/v1, no trailing slash) BEFORE first build
   [ ] SITE_URL set: exactly https://kuyashfarm.com on production

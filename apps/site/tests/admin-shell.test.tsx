@@ -1,0 +1,161 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+
+/**
+ * The back office's frame (Phase 7 step 6, BO-1;
+ * `product-docs/14_BACK_OFFICE_SPEC.md`).
+ *
+ * It had 17 flat links, and on a phone all 17 as a sideways-scrolling bar
+ * with first-word labels (audit D-19). Now: six headed groups on a computer,
+ * and on a phone four tabs plus "More", which opens every group in a sheet.
+ * Who sees what does not change: the Admin group is for administrators, as
+ * the API enforces, and Analytics stays open to staff.
+ */
+
+let role = "ADMIN";
+let pathname = "/admin/orders";
+vi.mock("@kuyash/auth/AuthContext", () => ({
+  useAuth: () => ({
+    isLoading: false,
+    isAuthenticated: true,
+    isBackOffice: true,
+    user: { role, full_name: "Ada Obi", email: "ada@example.com" },
+    logout: vi.fn(),
+  }),
+}));
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
+  usePathname: () => pathname,
+  useSearchParams: () => new URLSearchParams(),
+}));
+vi.mock("@/components/notifications/NotificationBell", () => ({ NotificationBell: () => null }));
+
+const { AdminShell } = await import("@/app/admin/AdminShell");
+const { ADMIN_NAV, PHONE_TABS } = await import("@/app/admin/nav");
+
+beforeEach(() => {
+  role = "ADMIN";
+  pathname = "/admin/orders";
+});
+
+function sidebar() {
+  return within(screen.getByRole("navigation", { name: "Back office" }));
+}
+
+function tabBar() {
+  return within(screen.getByRole("navigation", { name: "Back office tabs" }));
+}
+
+describe("the back office's groups", () => {
+  it("are the six agreed, in order, with their links", () => {
+    expect(ADMIN_NAV.map((group) => [group.title, group.items.map((item) => item.label)])).toEqual([
+      ["Today", ["Overview", "Orders", "Delivery", "Analytics"]],
+      ["Catalogue", ["Products and photos", "Categories", "Inventory"]],
+      ["Customers", ["Users", "Applications", "Newsletter"]],
+      ["Academy", ["Academy"]],
+      ["Website", ["Services and projects", "Site photos", "Blog"]],
+      ["Admin", ["Staff", "Tiers and states", "Settings", "System"]],
+    ]);
+  });
+
+  it("keep every screen the back office had, at the same address", () => {
+    const hrefs = ADMIN_NAV.flatMap((group) => group.items.map((item) => item.href)).sort();
+    expect(hrefs).toEqual(
+      [
+        "/admin", "/admin/analytics", "/admin/orders", "/admin/products", "/admin/categories",
+        "/admin/inventory", "/admin/delivery", "/admin/applications", "/admin/academy",
+        "/admin/showcase", "/admin/photos", "/admin/blog", "/admin/subscribers", "/admin/users",
+        "/admin/staff", "/admin/distribution", "/admin/settings", "/admin/system",
+      ].sort(),
+    );
+  });
+
+  it("show an administrator every group, as headed lists", () => {
+    render(<AdminShell>page</AdminShell>);
+    const nav = sidebar();
+    for (const title of ["Today", "Catalogue", "Customers", "Academy", "Website", "Admin"]) {
+      expect(nav.getByRole("heading", { name: title })).toBeInTheDocument();
+    }
+    expect(nav.getByRole("link", { name: "Settings" })).toHaveAttribute("href", "/admin/settings");
+  });
+
+  it("hide the Admin group from staff, and keep Analytics for them", () => {
+    role = "STAFF";
+    render(<AdminShell>page</AdminShell>);
+    const nav = sidebar();
+    expect(nav.queryByRole("heading", { name: "Admin" })).not.toBeInTheDocument();
+    for (const name of ["Staff", "Tiers and states", "Settings", "System"]) {
+      expect(nav.queryByRole("link", { name })).not.toBeInTheDocument();
+    }
+    expect(nav.getByRole("link", { name: "Analytics" })).toHaveAttribute("href", "/admin/analytics");
+  });
+
+  it("mark the current screen, and only it", () => {
+    pathname = "/admin/orders/KF-1001";
+    render(<AdminShell>page</AdminShell>);
+    const nav = sidebar();
+    expect(nav.getByRole("link", { name: "Orders" })).toHaveAttribute("aria-current", "page");
+    expect(nav.getByRole("link", { name: "Overview" })).not.toHaveAttribute("aria-current");
+  });
+});
+
+describe("on a phone", () => {
+  it("has four tabs and More, each with its full label", () => {
+    expect(PHONE_TABS.map((tab) => tab.label)).toEqual(["Overview", "Orders", "Delivery", "Inventory"]);
+    render(<AdminShell>page</AdminShell>);
+    const bar = tabBar();
+    expect(bar.getAllByRole("link").map((link) => link.textContent?.trim())).toEqual([
+      "Overview",
+      "Orders",
+      "Delivery",
+      "Inventory",
+    ]);
+    expect(bar.getByRole("button", { name: "More" })).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("marks the current tab", () => {
+    render(<AdminShell>page</AdminShell>);
+    expect(tabBar().getByRole("link", { name: "Orders" })).toHaveAttribute("aria-current", "page");
+    expect(tabBar().getByRole("button", { name: "More" })).not.toHaveAttribute("aria-current");
+  });
+
+  it("marks More when the screen is not one of the four", () => {
+    pathname = "/admin/blog";
+    render(<AdminShell>page</AdminShell>);
+    expect(tabBar().getByRole("button", { name: "More" })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("opens every group in a sheet from More, and closes it with Escape, focus back on More", async () => {
+    render(<AdminShell>page</AdminShell>);
+    const more = tabBar().getByRole("button", { name: "More" });
+    await userEvent.click(more);
+
+    const sheet = screen.getByRole("dialog", { name: "All screens" });
+    expect(more).toHaveAttribute("aria-expanded", "true");
+    expect(within(sheet).getByRole("heading", { name: "Website" })).toBeInTheDocument();
+    expect(within(sheet).getByRole("link", { name: "Blog" })).toHaveAttribute("href", "/admin/blog");
+    expect(sheet.contains(document.activeElement)).toBe(true);
+
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog", { name: "All screens" })).not.toBeInTheDocument();
+    expect(document.activeElement).toBe(more);
+  });
+
+  it("closes the sheet when a link in it is followed", async () => {
+    render(<AdminShell>page</AdminShell>);
+    await userEvent.click(tabBar().getByRole("button", { name: "More" }));
+    const sheet = screen.getByRole("dialog", { name: "All screens" });
+    await userEvent.click(within(sheet).getByRole("link", { name: "Blog" }));
+    expect(screen.queryByRole("dialog", { name: "All screens" })).not.toBeInTheDocument();
+  });
+});
+
+describe("the top bar", () => {
+  it("names the signed-in person and role, and links back to the site", () => {
+    render(<AdminShell>page</AdminShell>);
+    expect(screen.getByText("Ada Obi")).toBeInTheDocument();
+    expect(screen.getByText("Administrator")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "View site" })).toHaveAttribute("href", "/");
+  });
+});

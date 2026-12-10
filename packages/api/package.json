@@ -1,0 +1,11 @@
+{
+  "name": "@kuyash/api",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The API client, generated types and endpoint modules (03_API_CONTRACT.md).",
+  "main": "index.ts",
+  "scripts": {
+    "api:sync": "node scripts/api-schema.mjs",
+    "api:check": "node scripts/api-schema.mjs --check"
+  }
+}

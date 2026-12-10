@@ -1,39 +1,23 @@
 {
+  // The whole repository, for `npx tsc --noEmit` from the root (SA-1, spec 23).
+  // Each app keeps its own tsconfig for `next build`; this one extends the
+  // site's and covers every app and package, so one command checks them all.
+  "extends": "./apps/site/tsconfig.json",
   "compilerOptions": {
-    "target": "ES2017",
-    "lib": ["dom", "dom.iterable", "esnext"],
-    "allowJs": true,
-    "skipLibCheck": true,
-    "strict": true,
-    "noEmit": true,
-    "esModuleInterop": true,
-    "module": "esnext",
-    "moduleResolution": "bundler",
-    "resolveJsonModule": true,
-    "isolatedModules": true,
-    "jsx": "react-jsx",
-    "incremental": true,
-    "plugins": [
-      {
-        "name": "next"
-      }
-    ],
+    "incremental": false,
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./apps/site/*"]
     }
   },
   "include": [
-    "next-env.d.ts",
-    "**/*.ts",
-    "**/*.tsx",
-    ".next/types/**/*.ts",
-    ".next/dev/types/**/*.ts",
-    "**/*.mts"
+    "apps/site/next-env.d.ts",
+    "apps/site/**/*.ts",
+    "apps/site/**/*.tsx",
+    "apps/site/**/*.mts",
+    "apps/site/.next/types/**/*.ts",
+    "packages/**/*.ts",
+    "packages/**/*.tsx"
   ],
-  // vitest.config.ts is build tooling, not application code. It imports
-  // `defineConfig` from "vitest/config", whose type entry re-exports itself by
-  // package name — which "moduleResolution": "bundler" cannot resolve from this
-  // tsconfig. Vitest validates its own config at startup, so excluding it here
-  // costs nothing: a mistake in it fails `npm test` immediately.
-  "exclude": ["node_modules", "vitest.config.ts"]
+  // Vitest configs are build tooling (see apps/site/tsconfig.json).
+  "exclude": ["node_modules", "**/node_modules", "vitest.config.ts", "apps/*/vitest.config.ts"]
 }

@@ -1,0 +1,11 @@
+{
+  "name": "@kuyash/ui",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Shared components on the design system.",
+  "main": "index.ts",
+  "dependencies": {
+    "@kuyash/api": "*",
+    "@kuyash/theme": "*"
+  }
+}
