@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 
+import { abilitiesOf } from "./accounts";
+
 /**
  * The back-office landing page.
  *
@@ -15,6 +17,12 @@ const admin = { getDashboard: vi.fn(), refreshAnalytics: vi.fn() };
 vi.mock("@kuyash/api/admin", () => ({
   getDashboard: (...a: unknown[]) => admin.getDashboard(...a),
   refreshAnalytics: (...a: unknown[]) => admin.refreshAnalytics(...a),
+}));
+
+// RB-6: the takings show only with `analytics.finance`.
+let role = "ADMIN";
+vi.mock("@kuyash/auth/AuthContext", () => ({
+  useAuth: () => ({ user: { role, abilities: abilitiesOf(role) } }),
 }));
 
 const AdminOverviewClient = (await import("@kuyash/backoffice/AdminOverviewClient")).default;
@@ -58,7 +66,23 @@ function tile(label: string): HTMLElement {
 
 describe("Admin overview", () => {
   beforeEach(() => {
+    role = "ADMIN";
     admin.getDashboard.mockReset().mockResolvedValue(DASHBOARD);
+  });
+
+  it("leaves the takings out for staff, as the API does (spec 24, decision 3)", async () => {
+    role = "STAFF";
+    const operations: Record<string, unknown> = { ...DASHBOARD.overview };
+    delete operations.net_revenue;
+    delete operations.average_order_value;
+    admin.getDashboard.mockResolvedValue({ ...DASHBOARD, overview: operations });
+    render(<AdminOverviewClient />);
+
+    expect(await screen.findByText("Paid orders")).toBeInTheDocument();
+    expect(screen.queryByText("Net revenue")).not.toBeInTheDocument();
+    expect(screen.queryByText(/average/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/NaN/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Analytics" })).not.toBeInTheDocument();
   });
 
   it("shows the figures the API sends, grouped as it groups them", async () => {

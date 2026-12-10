@@ -31,6 +31,7 @@ import {
 } from "@kuyash/api/admin";
 import { Button } from "@kuyash/ui/Button";
 import { useAuth } from "@kuyash/auth/AuthContext";
+import { holds } from "@kuyash/auth/abilities";
 
 function failure(caught: unknown, fallback: string): string {
   return caught instanceof ApiError ? caught.message : fallback;
@@ -250,7 +251,7 @@ export default function SystemClient() {
         <h1 className="text-h3 font-semibold text-ink">System</h1>
         <p className="mt-1 text-small text-body">Health, email delivery and payment reconciliation.</p>
       </header>
-      {user?.role !== "ADMIN" ? (
+      {!holds(user, "system.view") ? (
         <p className="rounded-input bg-tone-warning-bg px-4 py-3 text-small text-tone-warning">
           This screen is for administrators only.
         </p>

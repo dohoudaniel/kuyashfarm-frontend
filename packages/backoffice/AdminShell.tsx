@@ -19,15 +19,16 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { LogOut, Menu, X } from "lucide-react";
+import { LogOut, Menu, ShieldAlert, X } from "lucide-react";
 
 import { NotificationBell } from "@kuyash/site-kit/notifications/NotificationBell";
 import { IconButton } from "@kuyash/ui/IconButton";
 import { useAuth } from "@kuyash/auth/AuthContext";
+import { holds, type Ability } from "@kuyash/auth/abilities";
 import { cn } from "@kuyash/ui/utils";
 
-import { PHONE_TABS, navFor, type AdminNavGroup } from "./nav";
-import { useBackofficeRouting } from "./routing";
+import { PHONE_TABS, abilityFor, navFor, type AdminNavGroup } from "./nav";
+import { sectionOf, useBackofficeRouting } from "./routing";
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -163,9 +164,16 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const moreRef = useRef<HTMLButtonElement>(null);
 
   const isAdministrator = user?.role === "ADMIN";
-  // Hiding a link the API would refuse anyway. Not a control — see AdminGuard.
-  const groups = navFor(isAdministrator, routing.mounted);
-  const tabs = PHONE_TABS.filter((tab) => routing.mounted(tab.href));
+  // Hiding a link the API would refuse anyway (RB-6). Not a control: the API
+  // checks the same abilities on every request.
+  const can = (ability: Ability) => holds(user, ability);
+  const groups = navFor(can, routing.mounted);
+  const tabs = PHONE_TABS.filter((tab) => can(tab.ability) && routing.mounted(tab.href));
+  // The screen in the address bar, and whether this role may use it. A typed
+  // address or an old bookmark gets a plain answer, not a list that fails.
+  const screen = routing.screenFor(pathname);
+  const needed = screen === null ? null : abilityFor(sectionOf(screen));
+  const allowed = needed === null || can(needed);
   const onTab = tabs.some((tab) => routing.isCurrent(pathname, tab.href));
 
   function closeMore() {
@@ -217,7 +225,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
         {/* Scrolls horizontally on its own rather than pushing the page wide:
             these screens hold tables that are genuinely wider than a phone. */}
-        <main className="min-w-0 flex-1">{children}</main>
+        <main className="min-w-0 flex-1">{allowed ? children : <NotForYourRole />}</main>
       </div>
 
       {/* A phone in the warehouse: four tabs and More (D-19). */}
@@ -265,6 +273,22 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       </nav>
 
       {moreOpen && <MoreSheet groups={groups} pathname={pathname} onClose={closeMore} />}
+    </div>
+  );
+}
+
+/**
+ * A screen this account's role does not include (spec 24, RB-6). Said plainly
+ * inside the shell, so the menu still shows what the role does include.
+ */
+function NotForYourRole() {
+  return (
+    <div className="mx-auto max-w-lg rounded-card bg-white p-8 text-center shadow-card">
+      <ShieldAlert aria-hidden className="mx-auto mb-4 h-12 w-12 text-body" />
+      <h1 className="mb-2 text-h4 font-semibold text-ink">This page isn&apos;t part of your role</h1>
+      <p className="text-base text-body">
+        An administrator can do this. If you need it for your work, ask one.
+      </p>
     </div>
   );
 }

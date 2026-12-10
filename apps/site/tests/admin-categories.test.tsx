@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 
 import { ApiError } from "@kuyash/api/client";
 import { expectAsksFirst } from "./confirm-delete";
+import { abilitiesOf, appsOf } from "./accounts";
 
 /**
  * The categories screen (Phase 6, CMS-2).
@@ -37,7 +38,7 @@ vi.mock("@kuyash/auth/AuthContext", () => ({
     isLoading: false,
     isAuthenticated: true,
     isBackOffice: true,
-    user: { role, full_name: "Ada" },
+    user: { role, full_name: "Ada", abilities: abilitiesOf(role), apps: appsOf(role) },
   }),
 }));
 

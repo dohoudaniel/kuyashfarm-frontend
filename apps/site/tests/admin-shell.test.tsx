@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { abilitiesOf, appsOf } from "./accounts";
 
 /**
  * The back office's frame (Phase 7 step 6, BO-1;
@@ -20,7 +21,7 @@ vi.mock("@kuyash/auth/AuthContext", () => ({
     isLoading: false,
     isAuthenticated: true,
     isBackOffice: true,
-    user: { role, full_name: "Ada Obi", email: "ada@example.com" },
+    user: { role, full_name: "Ada Obi", email: "ada@example.com", abilities: abilitiesOf(role), apps: appsOf(role) },
     logout: vi.fn(),
   }),
 }));
@@ -97,15 +98,29 @@ describe("the back office's groups", () => {
     expect(nav.getByRole("link", { name: "Settings" })).toHaveAttribute("href", "/admin/settings");
   });
 
-  it("hide the Admin group from staff, and keep Analytics for them", () => {
+  // Spec 24 (RB-6): links follow the account's abilities. Decision 3 made
+  // revenue analytics and customer lists an administrator's, so staff lose
+  // Analytics, Users and Newsletter here (before RB-6 they kept Analytics).
+  it("show staff only the screens their abilities open", () => {
     role = "STAFF";
     render(<AdminShell>page</AdminShell>);
     const nav = sidebar();
     expect(nav.queryByRole("heading", { name: "Admin" })).not.toBeInTheDocument();
-    for (const name of ["Staff", "Tiers and states", "Settings", "System"]) {
+    for (const name of ["Staff", "Tiers and states", "Settings", "System", "Analytics", "Users", "Newsletter"]) {
       expect(nav.queryByRole("link", { name })).not.toBeInTheDocument();
     }
-    expect(nav.getByRole("link", { name: "Analytics" })).toHaveAttribute("href", "/admin/analytics");
+    for (const name of ["Overview", "Orders", "Delivery", "Applications", "Inventory", "Blog"]) {
+      expect(nav.getByRole("link", { name })).toBeInTheDocument();
+    }
+  });
+
+  it("show an administrator every screen", () => {
+    role = "ADMIN";
+    render(<AdminShell>page</AdminShell>);
+    const nav = sidebar();
+    for (const name of ["Analytics", "Users", "Newsletter", "Staff", "Tiers and states", "Settings", "System"]) {
+      expect(nav.getByRole("link", { name })).toBeInTheDocument();
+    }
   });
 
   it("mark the current screen, and only it", () => {
@@ -114,6 +129,31 @@ describe("the back office's groups", () => {
     const nav = sidebar();
     expect(nav.getByRole("link", { name: "Orders" })).toHaveAttribute("aria-current", "page");
     expect(nav.getByRole("link", { name: "Overview" })).not.toHaveAttribute("aria-current");
+  });
+});
+
+describe("a screen the role does not include", () => {
+  it("says so plainly, inside the shell, instead of showing the screen", () => {
+    role = "STAFF";
+    pathname = "/admin/users";
+    render(<AdminShell>the users list</AdminShell>);
+    expect(screen.getByRole("heading", { name: "This page isn't part of your role" })).toBeInTheDocument();
+    expect(screen.queryByText("the users list")).not.toBeInTheDocument();
+    expect(sidebar().getByRole("link", { name: "Orders" })).toBeInTheDocument();
+  });
+
+  it("covers a screen's inner pages too", () => {
+    role = "STAFF";
+    pathname = "/admin/analytics/sales";
+    render(<AdminShell>sales</AdminShell>);
+    expect(screen.getByRole("heading", { name: "This page isn't part of your role" })).toBeInTheDocument();
+  });
+
+  it("shows the screen when the role includes it", () => {
+    role = "STAFF";
+    pathname = "/admin/orders/KF-1001";
+    render(<AdminShell>the order</AdminShell>);
+    expect(screen.getByText("the order")).toBeInTheDocument();
   });
 });
 

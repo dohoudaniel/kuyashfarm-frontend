@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 
 import { ApiError } from "@kuyash/api/client";
 import { expectOnAdminTable } from "./admin-table";
+import { abilitiesOf, appsOf } from "./accounts";
 
 /**
  * The back-office screens that had no tests.
@@ -92,12 +93,13 @@ vi.mock("@kuyash/api/applications", () => ({
   listStates: () => Promise.resolve([{ id: "s1", name: "Lagos", code: "LA", zone: "SW" }]),
 }));
 
+let role = "ADMIN";
 vi.mock("@kuyash/auth/AuthContext", () => ({
   useAuth: () => ({
     isLoading: false,
     isAuthenticated: true,
     isBackOffice: true,
-    user: { role: "ADMIN", full_name: "Ada" },
+    user: { role, full_name: "Ada", abilities: abilitiesOf(role), apps: appsOf(role) },
   }),
 }));
 
@@ -141,6 +143,7 @@ const SETTINGS = {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  role = "ADMIN";
   admin.getSettings.mockResolvedValue(SETTINGS);
   admin.listShippingRules.mockResolvedValue([]);
   admin.listTaxRules.mockResolvedValue([]);
@@ -791,6 +794,16 @@ describe("delivery dispatch", () => {
     render(<DeliveryClient />);
 
     expect(await screen.findByText(/needs rebooking/i)).toBeInTheDocument();
+  });
+
+  it("leaves adding a driver to an administrator (spec 24, decision 4)", async () => {
+    role = "STAFF";
+    admin.listDrivers.mockResolvedValue([]);
+    admin.listRuns.mockResolvedValue([]);
+    render(<DeliveryClient />);
+
+    expect(await screen.findByText("No drivers yet. An administrator adds drivers.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^add driver$/i })).not.toBeInTheDocument();
   });
 
   it("adds a driver from an inline form, with the same request as before", async () => {

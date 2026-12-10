@@ -37,6 +37,7 @@ import { StatusPill } from "@kuyash/ui/StatusPill";
 import { statusLabel } from "@kuyash/ui/status";
 import { InlineForm } from "../parts/InlineForm";
 import { useAuth } from "@kuyash/auth/AuthContext";
+import { holds } from "@kuyash/auth/abilities";
 import { zoneLabel } from "@kuyash/site-kit/lib/zones";
 
 const STATUSES = ["PENDING", "UNDER_REVIEW", "APPROVED", "REJECTED", "WITHDRAWN"];
@@ -178,6 +179,9 @@ export default function ApplicationsClient() {
   const [expanded, setExpanded] = useState<string | null>(null);
   const { user } = useAuth();
   const me = user?.email ?? "";
+  // Staff review (open, claim, read documents); only an administrator
+  // approves or rejects (spec 24, decision 2). The API refuses it regardless.
+  const decides = holds(user, "applications.decide");
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -371,23 +375,29 @@ export default function ApplicationsClient() {
                       <UserCheck aria-hidden className="h-4 w-4" /> Claim
                     </Button>
                   )}
-                  <button
-                    type="button"
-                    aria-expanded={open === "approve"}
-                    onClick={() => openForm(row.id, "approve")}
-                    className={APPROVE}
-                  >
-                    <Check aria-hidden className="h-4 w-4" /> Approve
-                  </button>
-                  <Button
-                    variant="danger-outline"
-                    size="sm"
-                    className="px-4"
-                    aria-expanded={open === "reject"}
-                    onClick={() => openForm(row.id, "reject")}
-                  >
-                    <X aria-hidden className="h-4 w-4" /> Reject
-                  </Button>
+                  {decides ? (
+                    <>
+                      <button
+                        type="button"
+                        aria-expanded={open === "approve"}
+                        onClick={() => openForm(row.id, "approve")}
+                        className={APPROVE}
+                      >
+                        <Check aria-hidden className="h-4 w-4" /> Approve
+                      </button>
+                      <Button
+                        variant="danger-outline"
+                        size="sm"
+                        className="px-4"
+                        aria-expanded={open === "reject"}
+                        onClick={() => openForm(row.id, "reject")}
+                      >
+                        <X aria-hidden className="h-4 w-4" /> Reject
+                      </Button>
+                    </>
+                  ) : (
+                    <span className="self-center text-caption text-body">An administrator approves or rejects</span>
+                  )}
                   {details}
                 </div>
               );

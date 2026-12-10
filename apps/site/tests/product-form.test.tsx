@@ -3,6 +3,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { ApiError } from "@kuyash/api/client";
+import { abilitiesOf } from "./accounts";
 
 /**
  * Creating a product with its photographs in one go.
@@ -35,7 +36,7 @@ vi.mock("@kuyash/api/admin", () => ({
 // Prices are an administrator's (AZ-1); these tests create products, so they
 // sign in as one. Staff behaviour is in admin-money-controls.test.tsx.
 vi.mock("@kuyash/auth/AuthContext", () => ({
-  useAuth: () => ({ isAuthenticated: true, user: { role: "ADMIN" } }),
+  useAuth: () => ({ isAuthenticated: true, user: { role: "ADMIN", abilities: abilitiesOf("ADMIN") } }),
 }));
 
 const { ProductForm } = await import("@kuyash/backoffice/products/ProductForm");

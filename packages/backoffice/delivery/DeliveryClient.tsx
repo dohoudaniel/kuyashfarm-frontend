@@ -35,10 +35,16 @@ import { EmptyState } from "@kuyash/ui/EmptyState";
 import { Field, Input, Select } from "@kuyash/ui/Field";
 import { validatePersonName, validatePhone } from "@kuyash/site-kit/lib/validation";
 import { InlineForm } from "../parts/InlineForm";
+import { useAuth } from "@kuyash/auth/AuthContext";
+import { holds } from "@kuyash/auth/abilities";
 
 const NO_DRIVER = { name: "", phone: "", registration: "" };
 
 export default function DeliveryClient() {
+  // Staff see drivers and plan runs; only an administrator adds a driver
+  // (spec 24, decision 4). The API refuses it regardless.
+  const { user } = useAuth();
+  const managesDrivers = holds(user, "drivers.manage");
   const [runs, setRuns] = useState<DeliveryRun[]>([]);
   const [drivers, setDrivers] = useState<Driver[]>([]);
   const [loading, setLoading] = useState(true);
@@ -144,9 +150,11 @@ export default function DeliveryClient() {
       message={message}
       toolbar={
         <>
-          <Button variant="secondary" size="sm" onClick={openDriverForm} aria-expanded={addingDriver}>
-            <Plus aria-hidden className="h-4 w-4" /> Add driver
-          </Button>
+          {managesDrivers && (
+            <Button variant="secondary" size="sm" onClick={openDriverForm} aria-expanded={addingDriver}>
+              <Plus aria-hidden className="h-4 w-4" /> Add driver
+            </Button>
+          )}
           <Button variant="secondary" size="sm" onClick={() => void load()}>
             <RefreshCw aria-hidden className="h-4 w-4" /> Refresh
           </Button>
@@ -154,7 +162,7 @@ export default function DeliveryClient() {
       }
     >
       <div className="space-y-6">
-        {addingDriver && (
+        {managesDrivers && addingDriver && (
           <InlineForm
             label="Add a driver"
             submitLabel="Add driver"
@@ -192,7 +200,11 @@ export default function DeliveryClient() {
           <h2 className="mb-3 text-base font-semibold text-ink">Plan a run</h2>
 
           {drivers.length === 0 ? (
-            <p className="text-small text-body">No drivers yet. Add one before planning a run.</p>
+            <p className="text-small text-body">
+              {managesDrivers
+                ? "No drivers yet. Add one before planning a run."
+                : "No drivers yet. An administrator adds drivers."}
+            </p>
           ) : (
             <div className="flex flex-wrap items-end gap-3">
               <Field label="Driver" id="run-driver" className="min-w-56">

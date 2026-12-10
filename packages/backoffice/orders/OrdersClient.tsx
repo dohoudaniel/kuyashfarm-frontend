@@ -26,6 +26,7 @@ import { Price } from "@kuyash/ui/Price";
 import { StatusPill } from "@kuyash/ui/StatusPill";
 import { statusLabel } from "@kuyash/ui/status";
 import { useAuth } from "@kuyash/auth/AuthContext";
+import { holds } from "@kuyash/auth/abilities";
 import { formatPrice } from "@kuyash/ui/utils";
 import { RefundDialog } from "./RefundDialog";
 import { ShipmentDialog } from "./ShipmentDialog";
@@ -111,7 +112,7 @@ export default function OrdersClient() {
    * of what this renders.
    */
   const { user } = useAuth();
-  const canRefund = user?.role === "ADMIN";
+  const canRefund = holds(user, "orders.refund");
 
   const load = useCallback(async () => {
     setLoading(true);

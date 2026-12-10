@@ -26,9 +26,13 @@ import { Stat } from "./parts/Stat";
 import { Button } from "@kuyash/ui/Button";
 import { formatPrice } from "@kuyash/ui/utils";
 import { useBackofficeRouting } from "./routing";
+import { useAuth } from "@kuyash/auth/AuthContext";
+import { holds } from "@kuyash/auth/abilities";
 
 export default function AdminOverviewClient() {
   const routing = useBackofficeRouting();
+  const { user } = useAuth();
+  const seesMoney = holds(user, "analytics.finance");
   const [data, setData] = useState<Dashboard | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -122,11 +126,15 @@ export default function AdminOverviewClient() {
               </section>
 
               <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <Stat label="Net revenue" value={data.overview.net_revenue} money tone="good" />
+                {/* Takings are an administrator's (spec 24, decision 3): the
+                    API leaves them out for staff, so the tiles go too. */}
+                {seesMoney && (
+                  <Stat label="Net revenue" value={data.overview.net_revenue} money tone="good" />
+                )}
                 <Stat
                   label="Paid orders"
                   value={data.overview.paid_orders}
-                  hint={`${formatPrice(data.overview.average_order_value)} average`}
+                  hint={seesMoney ? `${formatPrice(data.overview.average_order_value)} average` : undefined}
                 />
                 <Stat
                   label="Items sold"
@@ -139,13 +147,15 @@ export default function AdminOverviewClient() {
                 />
               </section>
 
-              <p className="text-small text-body">
-                More in{" "}
-                <Link href={routing.href("/analytics")} className="font-semibold text-action hover:underline">
-                  Analytics
-                </Link>
-                .
-              </p>
+              {seesMoney && (
+                <p className="text-small text-body">
+                  More in{" "}
+                  <Link href={routing.href("/analytics")} className="font-semibold text-action hover:underline">
+                    Analytics
+                  </Link>
+                  .
+                </p>
+              )}
             </>
           )}
 

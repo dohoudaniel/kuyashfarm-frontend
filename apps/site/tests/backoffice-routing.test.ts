@@ -86,13 +86,13 @@ describe("signing in", () => {
 
 describe("the menu in an app without some screens", () => {
   it("leaves those links out, and drops a group left empty", () => {
-    const groups = navFor(true, staff.mounted);
+    const groups = navFor(() => true, staff.mounted);
     const labels = groups.flatMap((group) => group.items.map((item) => item.label));
     expect(labels).not.toContain("Users");
     expect(labels).not.toContain("Staff");
     expect(labels).toContain("Orders");
 
     const none = routingHelpers({ base: "", siteUrl: "", screens: ["/", "/orders"] });
-    expect(navFor(true, none.mounted).map((group) => group.title)).toEqual(["Today"]);
+    expect(navFor(() => true, none.mounted).map((group) => group.title)).toEqual(["Today"]);
   });
 });

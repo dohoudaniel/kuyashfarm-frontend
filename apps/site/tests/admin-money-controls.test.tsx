@@ -3,6 +3,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { expectAsksFirst } from "./confirm-delete";
+import { abilitiesOf, appsOf } from "./accounts";
 
 /**
  * AZ-1: prices, bulk tiers, tax, shipping and store settings are an
@@ -12,7 +13,7 @@ import { expectAsksFirst } from "./confirm-delete";
 
 let role: "STAFF" | "ADMIN" = "STAFF";
 vi.mock("@kuyash/auth/AuthContext", () => ({
-  useAuth: () => ({ isAuthenticated: true, isBackOffice: true, user: { role } }),
+  useAuth: () => ({ isAuthenticated: true, isBackOffice: true, user: { role, abilities: abilitiesOf(role), apps: appsOf(role) } }),
 }));
 
 const admin = {

@@ -53,6 +53,7 @@ import { Price } from "@kuyash/ui/Price";
 import { StatusPill } from "@kuyash/ui/StatusPill";
 import { PILL_CLASSES, TONE_CLASSES, type Tone } from "@kuyash/ui/tones";
 import { useAuth } from "@kuyash/auth/AuthContext";
+import { holds } from "@kuyash/auth/abilities";
 import type { RegistrationStatus } from "@kuyash/api/academy";
 import type { ApplicationStatus } from "@kuyash/api/applications";
 import type { Role } from "@kuyash/api/types";
@@ -492,7 +493,7 @@ function AdminActions({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  if (me?.role !== "ADMIN") return null;
+  if (!me || !holds(me, "users.manage")) return null;
   if (me.id === user.id) {
     return (
       <p className="mt-5 text-small text-body">
