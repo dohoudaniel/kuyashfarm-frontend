@@ -10,7 +10,7 @@ import { useCartDrawer } from "@/lib/store/useCartDrawer";
 /**
  * The footer (Phase 7 step 3, HN-4; `product-docs/11_HOME_NAV_SPEC.md`).
  *
- * It mirrors the header: Shop, What we grow, For businesses and About, then
+ * It mirrors the header: Shop, Our work, For businesses and About, then
  * the contact details from the store settings, each line only when its
  * setting is filled in. The tagline is DESIGN's (owner, 8 December), the
  * legal links and the registration line stay.
@@ -33,7 +33,7 @@ const EMPTY: StoreConfig = {
   delivery_days: "",
   whatsapp_number: "",
   map_url: "",
-  farm_facts: { farm_size_hectares: null, area_in_use_hectares: null, team_size: null, screen_houses: null },
+  farm_facts: { farm_size_hectares: null, area_in_use_hectares: null, team_size: null, screen_houses: null, people_trained: null, certification: "" },
 };
 
 const FULL: StoreConfig = {
@@ -63,9 +63,10 @@ beforeEach(() => {
 });
 
 describe("the footer's columns", () => {
-  it("Shop: all categories, the cart and order history", async () => {
+  it("Shop: the market, all categories, the cart and order history", async () => {
     render(<Footer />);
     expect(column("Shop")).toEqual([
+      ["Market", "/market"],
       ["All categories", "/categories"],
       ["Order history", "/orders"],
     ]);
@@ -75,9 +76,14 @@ describe("the footer's columns", () => {
     expect(useCartDrawer.getState().isOpen).toBe(true);
   });
 
-  it("What we grow: the divisions", () => {
+  it("Our work: the divisions, then the projects (spec 22, LK-1)", () => {
     render(<Footer />);
-    expect(column("What we grow")).toEqual(BUILT_IN_SERVICES.map((s) => [s.label, s.href]));
+    expect(column("Our work")).toEqual([
+      ...BUILT_IN_SERVICES.map((s) => [s.label, s.href]),
+      ...BUILT_IN_PROJECTS.map((p) => [p.label, p.href]),
+    ]);
+    expect(screen.getByRole("list", { name: "Our services" })).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Coming soon" })).toBeInTheDocument();
   });
 
   it("For businesses: wholesale and distributor", () => {
@@ -88,15 +94,13 @@ describe("the footer's columns", () => {
     ]);
   });
 
-  it("About: our story, what we are building, blog and contact", () => {
+  it("About: our story, blog and contact", () => {
     render(<Footer />);
     expect(column("About")).toEqual([
       ["Our story", "/about"],
-      ...BUILT_IN_PROJECTS.map((p) => [p.label, p.href]),
       ["Blog", "/blog"],
       ["Contact", "/contact"],
     ]);
-    expect(screen.getByRole("list", { name: "What we are building" })).toBeInTheDocument();
   });
 
   it("has no Investor relations and no Quick links", () => {

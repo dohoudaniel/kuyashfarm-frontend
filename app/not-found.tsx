@@ -7,7 +7,7 @@ import { NotFoundSignal } from "@/components/layout/NotFoundSignal";
 
 /** Other places to look (SP-10), the header's sections in its order. */
 const WAYS_ON = [
-  { href: "/#services", label: "What we grow" },
+  { href: "/#services", label: "Our services" },
   { href: "/projects", label: "What we are building" },
   { href: "/academy", label: "Academy" },
   { href: "/contact", label: "Contact us" },

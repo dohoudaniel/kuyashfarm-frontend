@@ -89,8 +89,8 @@ export interface NavLink {
  * A top-level header entry: a link, or a menu of links.
  *
  * Two menu items are filled in from the showcase records at render time:
- * `"divisions"`, the services ("What we grow"), and `"projects"`, the projects
- * under the heading `NAV_PROJECTS_HEADING`. Both fall back to the built-in
+ * `"divisions"`, the services under `NAV_SERVICES_HEADING`, and `"projects"`,
+ * the projects under `NAV_PROJECTS_HEADING`. Both fall back to the built-in
  * lists when nothing is published (`navLinks` in `lib/showcase.ts`).
  */
 export type NavEntry =
@@ -98,13 +98,18 @@ export type NavEntry =
   | { label: string; items: readonly (NavLink | "divisions" | "projects")[] };
 
 /**
- * Primary navigation (Phase 7 step 3, HN-3; owner decision 8 December 2026):
- * Shop · What we grow · Academy · For businesses · About. The cart and the
+ * Primary navigation (Phase 7 step 3, HN-3; spec 22, LK-1):
+ * Shop · Our work · Academy · For businesses · About. The cart and the
  * account sit on the right, outside this list.
+ *
+ * Spec 22 brought back DESIGN's "Our work" menu, with the divisions under
+ * "Our services" and the projects under "Coming soon", in place of "What we
+ * grow" and the projects under About. Shop opens the market page, which was
+ * the home page before the story came back.
  */
 export const NAV_LINKS: readonly NavEntry[] = [
-  { label: "Shop", href: "/categories", section: "/shop" },
-  { label: "What we grow", items: ["divisions"] },
+  { label: "Shop", href: "/market", section: "/shop" },
+  { label: "Our work", items: ["divisions", "projects"] },
   { label: "Academy", href: "/academy", section: "/academy" },
   {
     label: "For businesses",
@@ -117,15 +122,15 @@ export const NAV_LINKS: readonly NavEntry[] = [
     label: "About",
     items: [
       { label: "Our story", href: "/about" },
-      "projects",
       { label: "Blog", href: "/blog", section: "/blog" },
       { label: "Contact", href: "/contact" },
     ],
   },
 ];
 
-/** The heading over the project links in the About menu and the footer. */
-export const NAV_PROJECTS_HEADING = "What we are building";
+/** The headings inside the "Our work" menu, in the header and the footer. */
+export const NAV_SERVICES_HEADING = "Our services";
+export const NAV_PROJECTS_HEADING = "Coming soon";
 
 // FARM_CATEGORIES and PRODUCTS lived here. Both are gone: the catalogue is now
 // served from the database via /api/v1/categories/ and /api/v1/products/.
