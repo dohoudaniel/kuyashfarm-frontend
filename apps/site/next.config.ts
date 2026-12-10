@@ -9,6 +9,8 @@ import {
   securityHeaders,
 } from "@kuyash/config/next";
 
+import { appOrigin } from "@kuyash/auth/destination";
+
 import { sentryConnectOrigin } from "./lib/observability/sentry";
 import { indexable } from "./lib/site";
 
@@ -18,6 +20,38 @@ import { indexable } from "./lib/site";
  * and live in `packages/config/next.ts` (SA-2). Their reasoning is there.
  */
 export { PUBLIC_ENV } from "@kuyash/config/next";
+
+/**
+ * The back office's old addresses on the site (SA-6, step one). Once an app's
+ * address is set, its pages move there with their path, permanently, so
+ * bookmarks and emailed links keep working. Unset, the site keeps its own
+ * back office: production is unchanged until its apps are live. Step two
+ * removes the back-office pages from the site.
+ */
+function backOfficeRedirects() {
+  const admin = appOrigin(process.env.ADMIN_APP_URL);
+  const driver = appOrigin(process.env.DRIVER_APP_URL);
+  return [
+    // Before the general rule: the oldest address goes straight to its screen.
+    {
+      source: "/admin/wholesale-applications",
+      destination: admin ? `${admin}/applications` : "/admin/applications",
+      permanent: Boolean(admin),
+    },
+    ...(admin
+      ? [
+          { source: "/admin", destination: `${admin}/`, permanent: true },
+          { source: "/admin/:path*", destination: `${admin}/:path*`, permanent: true },
+        ]
+      : []),
+    ...(driver
+      ? [
+          { source: "/driver", destination: `${driver}/`, permanent: true },
+          { source: "/driver/:path*", destination: `${driver}/:path*`, permanent: true },
+        ]
+      : []),
+  ];
+}
 
 const nextConfig: NextConfig = {
   // The shared packages ship TypeScript source; Next compiles them with the
@@ -68,7 +102,7 @@ const nextConfig: NextConfig = {
       { source: "/shop", destination: "/categories", permanent: false },
       { source: "/shop/all", destination: "/categories", permanent: false },
       { source: "/services", destination: "/#services", permanent: false },
-      { source: "/admin/wholesale-applications", destination: "/admin/applications", permanent: false },
+      ...backOfficeRedirects(),
     ];
   },
 

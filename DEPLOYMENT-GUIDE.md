@@ -507,6 +507,7 @@ set them before the first build):
 | `API_URL` | `https://api.kuyashfarm.com/api/v1` | `https://staging.api.kuyashfarm.com/api/v1` |
 | `SITE_URL` | `https://kuyashfarm.com` | `https://staging.kuyashfarm.com` |
 | `SESSION_HINT_COOKIE` | the site's value (unset) | the site's value (`kuyash_session_staging`) |
+| `STAFF_APP_URL`, `DRIVER_APP_URL` (admin app only, optional) | `https://staff.kuyashfarm.com`, `https://driver.kuyashfarm.com` | `https://staging.staff.kuyashfarm.com`, `https://staging.driver.kuyashfarm.com` |
 
 `SITE_URL` is required: sign-in, "View site", public pages and the site's
 photographs (served through a rewrite of `/images/*`) are on the site. A
@@ -526,8 +527,14 @@ and serves a disallow-all `robots.txt`.
    account to its app (SA-5). Redeploy the site after setting it: the value is
    built in.
 
-Until step 3, accounts sign in on the site as before and the back office stays
-at `/admin`; SA-6 redirects it to these hosts.
+Step 3 also moves the site's old addresses (SA-6): `/admin/*` redirects
+permanently to the same screen on the admin app, and `/driver` to the driver
+app, so bookmarks and emailed links keep working. A member of staff or a
+driver who follows an old `/admin` link lands on the admin app, which offers
+their own app at the same screen when the admin app has `STAFF_APP_URL` and
+`DRIVER_APP_URL`. Until step 3, accounts sign in on the site as before and the
+back office stays at `/admin`. The back-office pages leave the site once
+production's apps are live (SA-6, step two).
 
 Locally: `npm run dev -w @kuyash/admin` (port 3001), `-w @kuyash/staff`
 (3002), `-w @kuyash/driver` (3003); `npm run build:apps` builds all three.

@@ -6,6 +6,7 @@ import { User, LogOut, Heart, Package, Truck, LayoutDashboard, ChevronDown, Shie
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@kuyash/ui/utils";
 import { Avatar } from "@kuyash/ui/Avatar";
+import { backOfficeHref, configuredAppUrls } from "@kuyash/auth/destination";
 import type { NavUserMenuProps } from "./types";
 
 function DropdownLink({
@@ -37,6 +38,8 @@ export function NavUserMenu({ user, isBackOffice, onLogout }: NavUserMenuProps) 
   const ref = useRef<HTMLDivElement>(null);
 
   const firstName = user.full_name?.split(" ")[0];
+  // The person's own app once it is live, else the site's /admin (SA-6).
+  const backOffice = backOfficeHref(user, configuredAppUrls());
   const isDistributor =
     user.account_type === "DISTRIBUTOR_PENDING" || user.account_type === "DISTRIBUTOR_VERIFIED";
 
@@ -120,8 +123,8 @@ export function NavUserMenu({ user, isBackOffice, onLogout }: NavUserMenuProps) 
                 a NEXT_PUBLIC_* variable — that would ship the path to every
                 anonymous visitor.
               */}
-              {isBackOffice && user.admin_url && (
-                <DropdownLink href={user.admin_url} icon={ShieldCheck} label="Back office" onClick={() => setIsOpen(false)} />
+              {isBackOffice && backOffice && (
+                <DropdownLink href={backOffice} icon={ShieldCheck} label="Back office" onClick={() => setIsOpen(false)} />
               )}
               <button
                 type="button"

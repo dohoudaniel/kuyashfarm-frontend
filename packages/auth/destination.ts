@@ -35,15 +35,23 @@ export function configuredAppUrls(): AppUrls {
   };
 }
 
-/** The origin of an http(s) URL, or null for anything else. */
-function originOf(value: string | undefined): string | null {
+/**
+ * The origin an app address names, or null unless it is exactly an http(s)
+ * origin. An address with a path is refused rather than trimmed: check-env
+ * reports it, and nothing should quietly send people somewhere else.
+ */
+export function appOrigin(value: string | undefined): string | null {
   if (!value || !/^https?:\/\//i.test(value)) return null;
   try {
-    return new URL(value).origin;
+    const url = new URL(value);
+    if (url.pathname !== "/" || url.search || url.hash || url.username) return null;
+    return url.origin;
   } catch {
     return null;
   }
 }
+
+const originOf = appOrigin;
 
 /** The app this account belongs in, if that app is configured. */
 export function homeApp(
@@ -110,4 +118,16 @@ export function destinationAfterSignIn(
 /** True when `destination` needs a full page load rather than the router. */
 export function leavesTheSite(destination: string): boolean {
   return /^https?:\/\//i.test(destination);
+}
+
+/**
+ * The site's "Back office" link (SA-6): the person's own app once it is
+ * configured, else the site's `/admin` that the API names in `admin_url`.
+ */
+export function backOfficeHref(
+  user: { apps?: string[]; admin_url?: string | null },
+  urls: AppUrls,
+): string | null {
+  const app = homeApp(user, urls);
+  return app ? `${originOf(urls[app])}/` : (user.admin_url ?? null);
 }
