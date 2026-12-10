@@ -713,5 +713,22 @@ export function hasSessionHint(): boolean {
 
   // Matched on a cookie boundary rather than with `includes`, so a cookie
   // merely *ending* in the name — `other_kuyash_session` — cannot satisfy it.
-  return /(?:^|;\s*)kuyash_session=1(?:;|$)/.test(document.cookie);
+  // The name is letters, digits, "_" and "-" only, so it needs no escaping.
+  return new RegExp(`(?:^|;\\s*)${sessionHintCookieName()}=1(?:;|$)`).test(document.cookie);
+}
+
+const DEFAULT_SESSION_HINT = "kuyash_session";
+
+/**
+ * The hint's name: `kuyash_session`, or `NEXT_PUBLIC_SESSION_HINT_COOKIE`.
+ *
+ * Staging's API is staging.api.kuyashfarm.com, so its hint is shared across
+ * kuyashfarm.com, where production's site reads too. Staging names it
+ * `kuyash_session_staging` (the backend's `SESSION_HINT_COOKIE_NAME`) so the
+ * two never overwrite each other. A name the server would refuse falls back
+ * to the default rather than building a broken pattern.
+ */
+export function sessionHintCookieName(): string {
+  const configured = (process.env.NEXT_PUBLIC_SESSION_HINT_COOKIE ?? "").trim();
+  return /^[A-Za-z0-9_-]{1,64}$/.test(configured) ? configured : DEFAULT_SESSION_HINT;
 }

@@ -39,7 +39,7 @@ comes from a file, the file is named so you can check it.
 | | Production | Staging |
 |---|---|---|
 | Site | `https://kuyashfarm.com` (and `www.`) | `https://staging.kuyashfarm.com` |
-| API | `https://api.kuyashfarm.com/api/v1` | `https://api.staging.kuyashfarm.com/api/v1` |
+| API | `https://api.kuyashfarm.com/api/v1` | `https://staging.api.kuyashfarm.com/api/v1` |
 | Site hosting | Vercel project for production, Production Branch `main` | Separate Vercel project `kuyashfarm-staging`, Production Branch `staging` |
 | API hosting | A VPS: the backend's `deploy/compose.yaml` behind Caddy | Render: the backend's `render.yaml`, deploying branch `staging` |
 
@@ -108,8 +108,21 @@ the staging project, "Production" means staging: it is the environment its
 
 | Variable | Production project | Staging project |
 |---|---|---|
-| `NEXT_PUBLIC_API_URL` | `https://api.kuyashfarm.com/api/v1` | `https://api.staging.kuyashfarm.com/api/v1` |
+| `NEXT_PUBLIC_API_URL` | `https://api.kuyashfarm.com/api/v1` | `https://staging.api.kuyashfarm.com/api/v1` |
 | `NEXT_PUBLIC_SITE_URL` | `https://kuyashfarm.com` | `https://staging.kuyashfarm.com` |
+| `NEXT_PUBLIC_SESSION_HINT_COOKIE` | leave unset (`kuyash_session`) | `kuyash_session_staging` |
+
+Every `NEXT_PUBLIC_` variable is built into the JavaScript the browser
+downloads, so none of them is secret: add them as Vercel's **Config** type. A
+saved Secret cannot be turned into Config; remove it and add it again.
+`REVALIDATE_SECRET` is the one Secret.
+
+`NEXT_PUBLIC_SESSION_HINT_COOKIE`: the readable signed-in hint the API sets.
+Staging's API is `staging.api.kuyashfarm.com`, which is not under
+`staging.kuyashfarm.com`, so staging shares the hint across `kuyashfarm.com`,
+where production's site reads too. It uses its own name so the two never
+overwrite each other; it must equal the backend's `SESSION_HINT_COOKIE_NAME`,
+or every reload on staging signs people out.
 
 **Both matter in ways that are not obvious:**
 
@@ -219,7 +232,7 @@ npm ci
 npx tsc --noEmit
 npx eslint .
 npm test              # vitest; on Node >= 25 prefix NODE_OPTIONS=--no-experimental-webstorage
-NEXT_PUBLIC_API_URL=https://api.staging.kuyashfarm.com/api/v1 npm run build
+NEXT_PUBLIC_API_URL=https://staging.api.kuyashfarm.com/api/v1 npm run build
 npm run check:bundle  # after a build: no secrets in the client JS
 ```
 
@@ -263,7 +276,7 @@ shows it. Confirm from the command line before moving on:
 
 ```bash
 SITE=https://staging.kuyashfarm.com
-API=https://api.staging.kuyashfarm.com/api/v1
+API=https://staging.api.kuyashfarm.com/api/v1
 
 curl -s -I -X OPTIONS $API/products/ \
   -H "Origin: $SITE" \
@@ -469,7 +482,7 @@ STAGING_CUSTOMER_EMAIL=… STAGING_CUSTOMER_PASSWORD=… npm run test:e2e:stagin
 | Variable | Default |
 |---|---|
 | `STAGING_URL` | `https://staging.kuyashfarm.com` |
-| `STAGING_API_URL` | `https://api.staging.kuyashfarm.com/api/v1` |
+| `STAGING_API_URL` | `https://staging.api.kuyashfarm.com/api/v1` |
 | `STAGING_CUSTOMER_EMAIL`, `STAGING_CUSTOMER_PASSWORD` | none: one customer account created and verified by hand on staging |
 
 It **refuses to run against a production host** (`kuyashfarm.com`,

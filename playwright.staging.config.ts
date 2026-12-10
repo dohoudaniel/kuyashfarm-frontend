@@ -17,7 +17,7 @@ import { defineConfig, devices } from "@playwright/test";
  */
 
 export const STAGING_URL = (process.env.STAGING_URL ?? "https://staging.kuyashfarm.com").replace(/\/$/, "");
-export const STAGING_API_URL = (process.env.STAGING_API_URL ?? "https://api.staging.kuyashfarm.com/api/v1").replace(
+export const STAGING_API_URL = (process.env.STAGING_API_URL ?? "https://staging.api.kuyashfarm.com/api/v1").replace(
   /\/$/,
   "",
 );
