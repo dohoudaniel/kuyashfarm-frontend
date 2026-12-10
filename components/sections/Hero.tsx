@@ -21,8 +21,14 @@ const SLIDES = [
   { place: "home.hero.5", position: "center" },
 ];
 
-/** Draft for the owner's approval (spec 11, HN-6). */
-export const HERO_SENTENCE = "Fresh food from our farm in Uke Karu, Nasarawa State, delivered to you.";
+/**
+ * The original intro, back by the owner's decision (spec 19, 9 December 2026),
+ * in place of HN-6's draft sentence. Plain white throughout: the old gold
+ * gradient on "farming" would fail the text-on-photo contrast check.
+ */
+export const HERO_SENTENCE = "The future of farming starts here.";
+export const HERO_INTRO =
+  "Rooted in Nasarawa, Kuyash grows food with care, develops people through agriculture, and works to build a stronger future from the land.";
 
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
@@ -169,8 +175,11 @@ export function Hero() {
             </div>
           ))}
 
-        {/* Directional gradient — dark left where text lives, opens right */}
-        <div className="absolute inset-0 bg-linear-to-r from-dark/90 via-dark/55 to-dark/20" />
+        {/* Directional gradient — dark left where text lives, opens right.
+            On a phone the text spans the whole width, so the shade stays deep
+            across it: the intro paragraph measured 3.73:1 on slide 4 at 390 px
+            under the lighter shade (spec 19). */}
+        <div className="absolute inset-0 bg-linear-to-r from-dark/90 via-dark/75 to-dark/65 md:via-dark/55 md:to-dark/20" />
         {/* Bottom fade for scroll cue area */}
         <div className="absolute inset-x-0 bottom-0 h-40 bg-linear-to-t from-dark/60 to-transparent" />
       </div>
@@ -188,6 +197,17 @@ export function Hero() {
           >
             {HERO_SENTENCE}
           </motion.h1>
+
+          <motion.p
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.22, delay: 0.05, ease: EASE }}
+            // White, like the heading: the softer on-dark body colour measured
+            // 3.92:1 on the first slide at 390 px, under the 4.5:1 needed.
+            className="mt-6 max-w-xl text-lead text-white"
+          >
+            {HERO_INTRO}
+          </motion.p>
 
           <motion.div
             initial={{ opacity: 0, y: 10 }}
