@@ -2075,7 +2075,7 @@ export interface paths {
         };
         /**
          * Registration queue (staff)
-         * @description Filter by `class` (slug) and `status`. Requires STAFF or ADMIN.
+         * @description Filter by `class` (slug) and `status`. Requires `academy.manage`.
          */
         get: operations["staff_academy_registrations_list"];
         put?: never;
@@ -2322,7 +2322,7 @@ export interface paths {
         };
         /**
          * Review queue (staff)
-         * @description Applications awaiting review, with the internal record — `review_notes` and the reviewing user. Requires STAFF or ADMIN.
+         * @description Applications awaiting review, with the internal record — `review_notes` and the reviewing user. Requires `applications.review`.
          */
         get: operations["staff_applications_list"];
         put?: never;
@@ -2845,19 +2845,43 @@ export interface paths {
         };
         /**
          * List drivers
-         * @description The fleet.
+         * @description The fleet. Staff see it; an administrator adds to it (spec 24).
          */
         get: operations["staff_drivers_list"];
         put?: never;
         /**
          * Add a driver
-         * @description The fleet.
+         * @description The fleet. Staff see it; an administrator adds to it (spec 24).
          */
         post: operations["staff_drivers_create"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/drivers/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A driver
+         * @description One driver: edit, deactivate, or link and unlink a login. Administrators only.
+         */
+        get: operations["staff_drivers_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Edit a driver or link a login
+         * @description One driver: edit, deactivate, or link and unlink a login. Administrators only.
+         */
+        patch: operations["staff_drivers_partial_update"];
         trace?: never;
     };
     "/api/v1/staff/health/": {
@@ -2895,7 +2919,7 @@ export interface paths {
         };
         /**
          * Inventory levels (staff)
-         * @description Real warehouse figures — `quantity_on_hand`, `quantity_reserved`, reorder point and low-stock threshold. The public product endpoints deliberately expose none of this. Requires STAFF or ADMIN.
+         * @description Real warehouse figures — `quantity_on_hand`, `quantity_reserved`, reorder point and low-stock threshold. The public product endpoints deliberately expose none of this. Requires `inventory.manage`.
          */
         get: operations["staff_inventory_list"];
         put?: never;
@@ -3027,7 +3051,7 @@ export interface paths {
         };
         /**
          * Stock movement ledger (staff)
-         * @description Every stock movement, newest first. Append-only: corrections are recorded as further movements rather than edits, so the running total can always be reconciled against `quantity_on_hand`. Requires STAFF or ADMIN.
+         * @description Every stock movement, newest first. Append-only: corrections are recorded as further movements rather than edits, so the running total can always be reconciled against `quantity_on_hand`. Requires `inventory.manage`.
          */
         get: operations["staff_ledger_list"];
         put?: never;
@@ -3073,7 +3097,7 @@ export interface paths {
         };
         /**
          * All orders (staff)
-         * @description Every customer's orders, filterable by status. Requires STAFF or ADMIN.
+         * @description Every customer's orders, filterable by status. Requires `orders.view`.
          */
         get: operations["staff_orders_list"];
         put?: never;
@@ -4535,24 +4559,45 @@ export interface components {
             /** Format: binary */
             file: string;
         };
-        /** @description Somebody who drives. Own fleet, so a driver is a staff user, not a contractor record. */
+        /**
+         * @description Somebody who drives. Own fleet, so a driver is a staff user, not a contractor record.
+         *
+         *     `user_email` links the driver to a login, which gives that account the
+         *     driver app; `null` unlinks it. Only an administrator may send it (spec 24,
+         *     owner decision 4), because it hands out app access the way an invitation
+         *     hands out the back office.
+         */
         Driver: {
             full_name: string;
             /** Format: uuid */
             readonly id: string;
             /** Active */
             is_active?: boolean;
+            /** Format: email */
+            readonly login_email: string | null;
             phone: string;
             /** Vehicle */
             vehicle_description?: string;
             vehicle_registration?: string;
         };
-        /** @description Somebody who drives. Own fleet, so a driver is a staff user, not a contractor record. */
+        /**
+         * @description Somebody who drives. Own fleet, so a driver is a staff user, not a contractor record.
+         *
+         *     `user_email` links the driver to a login, which gives that account the
+         *     driver app; `null` unlinks it. Only an administrator may send it (spec 24,
+         *     owner decision 4), because it hands out app access the way an invitation
+         *     hands out the back office.
+         */
         DriverRequest: {
             full_name: string;
             /** Active */
             is_active?: boolean;
             phone: string;
+            /**
+             * Format: email
+             * @description Link a login; null unlinks.
+             */
+            user_email?: string | null;
             /** Vehicle */
             vehicle_description?: string;
             vehicle_registration?: string;
@@ -5176,6 +5221,28 @@ export interface components {
             cac_number?: string;
             tax_id?: string;
             years_in_business?: number | null;
+        };
+        /**
+         * @description Somebody who drives. Own fleet, so a driver is a staff user, not a contractor record.
+         *
+         *     `user_email` links the driver to a login, which gives that account the
+         *     driver app; `null` unlinks it. Only an administrator may send it (spec 24,
+         *     owner decision 4), because it hands out app access the way an invitation
+         *     hands out the back office.
+         */
+        PatchedDriverRequest: {
+            full_name?: string;
+            /** Active */
+            is_active?: boolean;
+            phone?: string;
+            /**
+             * Format: email
+             * @description Link a login; null unlinks.
+             */
+            user_email?: string | null;
+            /** Vehicle */
+            vehicle_description?: string;
+            vehicle_registration?: string;
         };
         /**
          * @description A delivery fee, optionally for one state.
@@ -7388,6 +7455,7 @@ export interface components {
         };
         /** @description The shape returned by /auth/me. Everything privileged is read-only. */
         User: {
+            readonly abilities: string[];
             /**
              * @description Controls pricing. Changed only by an approved application.
              *
@@ -7399,6 +7467,7 @@ export interface components {
              */
             readonly account_type: components["schemas"]["AccountTypeEnum"];
             readonly admin_url: string | null;
+            readonly apps: string[];
             readonly avatar: string | null;
             /** Format: date-time */
             readonly date_joined: string;
@@ -7413,6 +7482,7 @@ export interface components {
             /** Format: uuid */
             readonly id: string;
             readonly is_back_office: boolean;
+            readonly is_driver: boolean;
             /** Email verified */
             readonly is_email_verified: boolean;
             /** Phone number */
@@ -16197,6 +16267,133 @@ export interface operations {
             };
             /** @description Authenticated, but not allowed to do this. */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    staff_drivers_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Driver"];
+                        /** @example [] */
+                        errors: unknown[];
+                        /** @example OK */
+                        message: string;
+                        /** @example true */
+                        success: boolean;
+                    };
+                };
+            };
+            /** @description No credentials, or an expired access token. Refresh via `POST /auth/refresh/` and replay the request once. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Authenticated, but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No such object — or one that exists but is not yours to see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    staff_drivers_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedDriverRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedDriverRequest"];
+                "multipart/form-data": components["schemas"]["PatchedDriverRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Driver"];
+                        /** @example [] */
+                        errors: unknown[];
+                        /** @example OK */
+                        message: string;
+                        /** @example true */
+                        success: boolean;
+                    };
+                };
+            };
+            /** @description Validation failed. `errors` names the offending fields. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No credentials, or an expired access token. Refresh via `POST /auth/refresh/` and replay the request once. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Authenticated, but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No such object — or one that exists but is not yours to see. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

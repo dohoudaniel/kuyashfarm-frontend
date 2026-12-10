@@ -6213,7 +6213,7 @@ paths:
       operationId: staff_inventory_list
       description: Real warehouse figures — `quantity_on_hand`, `quantity_reserved`,
         reorder point and low-stock threshold. The public product endpoints deliberately
-        expose none of this. Requires STAFF or ADMIN.
+        expose none of this. Requires `inventory.manage`.
       summary: Inventory levels (staff)
       parameters:
       - in: query
@@ -6501,7 +6501,7 @@ paths:
       operationId: staff_ledger_list
       description: 'Every stock movement, newest first. Append-only: corrections are
         recorded as further movements rather than edits, so the running total can
-        always be reconciled against `quantity_on_hand`. Requires STAFF or ADMIN.'
+        always be reconciled against `quantity_on_hand`. Requires `inventory.manage`.'
       summary: Stock movement ledger (staff)
       parameters:
       - name: page
@@ -9080,8 +9080,7 @@ paths:
   /api/v1/staff/orders/:
     get:
       operationId: staff_orders_list
-      description: Every customer's orders, filterable by status. Requires STAFF or
-        ADMIN.
+      description: Every customer's orders, filterable by status. Requires `orders.view`.
       summary: All orders (staff)
       parameters:
       - in: query
@@ -9558,7 +9557,7 @@ paths:
   /api/v1/staff/drivers/:
     get:
       operationId: staff_drivers_list
-      description: The fleet.
+      description: The fleet. Staff see it; an administrator adds to it (spec 24).
       summary: List drivers
       tags:
       - Staff
@@ -9606,7 +9605,7 @@ paths:
                 $ref: '#/components/schemas/ErrorEnvelope'
     post:
       operationId: staff_drivers_create
-      description: The fleet.
+      description: The fleet. Staff see it; an administrator adds to it (spec 24).
       summary: Add a driver
       tags:
       - Staff
@@ -9664,6 +9663,144 @@ paths:
                 $ref: '#/components/schemas/ErrorEnvelope'
         '403':
           description: Authenticated, but not allowed to do this.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/v1/staff/drivers/{id}/:
+    get:
+      operationId: staff_drivers_retrieve
+      description: 'One driver: edit, deactivate, or link and unlink a login. Administrators
+        only.'
+      summary: A driver
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Staff
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: OK
+                  data:
+                    $ref: '#/components/schemas/Driver'
+                  errors:
+                    type: array
+                    items: {}
+                    example: []
+                required:
+                - success
+                - message
+                - data
+                - errors
+          description: ''
+        '401':
+          description: No credentials, or an expired access token. Refresh via `POST
+            /auth/refresh/` and replay the request once.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: Authenticated, but not allowed to do this.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: No such object — or one that exists but is not yours to see.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+    patch:
+      operationId: staff_drivers_partial_update
+      description: 'One driver: edit, deactivate, or link and unlink a login. Administrators
+        only.'
+      summary: Edit a driver or link a login
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Staff
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedDriverRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedDriverRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedDriverRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: OK
+                  data:
+                    $ref: '#/components/schemas/Driver'
+                  errors:
+                    type: array
+                    items: {}
+                    example: []
+                required:
+                - success
+                - message
+                - data
+                - errors
+          description: ''
+        '400':
+          description: Validation failed. `errors` names the offending fields.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: No credentials, or an expired access token. Refresh via `POST
+            /auth/refresh/` and replay the request once.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: Authenticated, but not allowed to do this.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: No such object — or one that exists but is not yours to see.
           content:
             application/json:
               schema:
@@ -11209,7 +11346,7 @@ paths:
     get:
       operationId: staff_applications_list
       description: Applications awaiting review, with the internal record — `review_notes`
-        and the reviewing user. Requires STAFF or ADMIN.
+        and the reviewing user. Requires `applications.review`.
       summary: Review queue (staff)
       parameters:
       - in: query
@@ -12123,7 +12260,7 @@ paths:
   /api/v1/staff/academy/registrations/:
     get:
       operationId: staff_academy_registrations_list
-      description: Filter by `class` (slug) and `status`. Requires STAFF or ADMIN.
+      description: Filter by `class` (slug) and `status`. Requires `academy.manage`.
       summary: Registration queue (staff)
       parameters:
       - name: page
@@ -16184,8 +16321,13 @@ components:
       - file
     Driver:
       type: object
-      description: Somebody who drives. Own fleet, so a driver is a staff user, not
-        a contractor record.
+      description: |-
+        Somebody who drives. Own fleet, so a driver is a staff user, not a contractor record.
+
+        `user_email` links the driver to a login, which gives that account the
+        driver app; `null` unlinks it. Only an administrator may send it (spec 24,
+        owner decision 4), because it hands out app access the way an invitation
+        hands out the back office.
       properties:
         id:
           type: string
@@ -16207,14 +16349,25 @@ components:
         is_active:
           type: boolean
           title: Active
+        login_email:
+          type: string
+          format: email
+          nullable: true
+          readOnly: true
       required:
       - full_name
       - id
+      - login_email
       - phone
     DriverRequest:
       type: object
-      description: Somebody who drives. Own fleet, so a driver is a staff user, not
-        a contractor record.
+      description: |-
+        Somebody who drives. Own fleet, so a driver is a staff user, not a contractor record.
+
+        `user_email` links the driver to a login, which gives that account the
+        driver app; `null` unlinks it. Only an administrator may send it (spec 24,
+        owner decision 4), because it hands out app access the way an invitation
+        hands out the back office.
       properties:
         full_name:
           type: string
@@ -16234,6 +16387,13 @@ components:
         is_active:
           type: boolean
           title: Active
+        user_email:
+          type: string
+          format: email
+          writeOnly: true
+          nullable: true
+          minLength: 1
+          description: Link a login; null unlinks.
       required:
       - full_name
       - phone
@@ -17332,6 +17492,41 @@ components:
           maximum: 32767
           minimum: 0
           nullable: true
+    PatchedDriverRequest:
+      type: object
+      description: |-
+        Somebody who drives. Own fleet, so a driver is a staff user, not a contractor record.
+
+        `user_email` links the driver to a login, which gives that account the
+        driver app; `null` unlinks it. Only an administrator may send it (spec 24,
+        owner decision 4), because it hands out app access the way an invitation
+        hands out the back office.
+      properties:
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        phone:
+          type: string
+          minLength: 1
+          maxLength: 30
+        vehicle_registration:
+          type: string
+          maxLength: 20
+        vehicle_description:
+          type: string
+          title: Vehicle
+          maxLength: 100
+        is_active:
+          type: boolean
+          title: Active
+        user_email:
+          type: string
+          format: email
+          writeOnly: true
+          nullable: true
+          minLength: 1
+          description: Link a login; null unlinks.
     PatchedShippingRuleRequest:
       type: object
       description: |-
@@ -21618,19 +21813,35 @@ components:
           type: string
           nullable: true
           readOnly: true
+        abilities:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        apps:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        is_driver:
+          type: boolean
+          readOnly: true
         date_joined:
           type: string
           format: date-time
           readOnly: true
       required:
+      - abilities
       - account_type
       - admin_url
+      - apps
       - avatar
       - date_joined
       - email
       - gets_bulk_pricing
       - id
       - is_back_office
+      - is_driver
       - is_email_verified
       - role
     VerifiedSession:
@@ -21766,7 +21977,8 @@ tags:
 - name: notifications
   description: In-app notifications for the signed-in user.
 - name: staff
-  description: Back office. Requires `role` of STAFF or ADMIN — never granted by account
-    type. Returns internal data that customer-facing endpoints deliberately omit.
+  description: Back office. Each endpoint requires one ability from `core.rbac` (listed
+    in `/auth/me/` as `abilities`), granted by `role` — never by account type. Returns
+    internal data that customer-facing endpoints deliberately omit.
 - name: config
   description: 'Public store settings: currency, thresholds, support.'
