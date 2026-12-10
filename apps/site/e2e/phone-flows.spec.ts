@@ -95,8 +95,15 @@ test("shop: home to an order page", async ({ page }) => {
     await page.goto("/", { waitUntil: "commit" });
     await usable(page);
   });
-  await step("tap Shop fresh produce: categories", async () => {
-    await page.getByRole("link", { name: "Shop fresh produce" }).click();
+  // The home page tells the farm's story (spec 22); its shop button leads to
+  // the market, and the market to the whole shop.
+  await step("tap Explore products: the market", async () => {
+    await page.getByRole("link", { name: "Explore products" }).click();
+    await page.waitForURL(/\/market$/, WAIT);
+    await usable(page);
+  });
+  await step("tap See the whole shop: categories", async () => {
+    await page.getByRole("link", { name: "See the whole shop" }).click();
     await page.waitForURL(/\/categories$/, WAIT);
     await usable(page);
   });

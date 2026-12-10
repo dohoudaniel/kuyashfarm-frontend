@@ -107,7 +107,7 @@ for (const viewport of WIDTHS) {
           await expect(toggle).toHaveAttribute("aria-expanded", "true");
           await audit(page, "phone menu, open");
         } else {
-          const menu = page.getByRole("button", { name: "What we grow" });
+          const menu = page.getByRole("button", { name: "Our work" });
           await (await hydrated(menu)).click();
           await expect(menu).toHaveAttribute("aria-expanded", "true");
           await audit(page, "desktop menu, open");
