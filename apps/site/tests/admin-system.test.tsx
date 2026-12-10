@@ -3,6 +3,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { ApiError } from "@kuyash/api/client";
+import { abilitiesOf, appsOf } from "./accounts";
 
 /**
  * The System screen (Phase 4 task 4; A1 section 8), administrators only.
@@ -35,7 +36,7 @@ vi.mock("@kuyash/api/admin", () =>
 
 let role = "ADMIN";
 vi.mock("@kuyash/auth/AuthContext", () => ({
-  useAuth: () => ({ isLoading: false, isAuthenticated: true, isBackOffice: true, user: { role } }),
+  useAuth: () => ({ isLoading: false, isAuthenticated: true, isBackOffice: true, user: { role, abilities: abilitiesOf(role), apps: appsOf(role) } }),
 }));
 
 const SystemClient = (await import("@kuyash/backoffice/system/SystemClient")).default;

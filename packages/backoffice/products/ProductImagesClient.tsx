@@ -24,6 +24,7 @@ import { Loader2, Star, Trash2, Upload } from "lucide-react";
 
 import { ApiError } from "@kuyash/api/client";
 import { useAuth } from "@kuyash/auth/AuthContext";
+import { holds } from "@kuyash/auth/abilities";
 import {
   deleteProduct,
   deleteProductImage,
@@ -70,7 +71,7 @@ export default function ProductImagesClient() {
   const fileInput = useRef<HTMLInputElement>(null);
   // A new product needs a price, and prices are an administrator's (AZ-1).
   const { user } = useAuth();
-  const canCreate = user?.role === "ADMIN";
+  const canCreate = holds(user, "catalog.set_price");
 
   const loadProducts = useCallback(async () => {
     setLoading(true);

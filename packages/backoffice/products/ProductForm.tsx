@@ -22,6 +22,7 @@ import { FormSelect } from "@kuyash/ui/FormSelect";
 import { FormTextarea } from "@kuyash/ui/FormTextarea";
 import { ApiError } from "@kuyash/api/client";
 import { useAuth } from "@kuyash/auth/AuthContext";
+import { holds } from "@kuyash/auth/abilities";
 import { formatPrice } from "@kuyash/ui/utils";
 import {
   createProduct,
@@ -92,7 +93,7 @@ interface Props {
 export function ProductForm({ product, categories, onSaved, onCancel }: Props) {
   // Prices are an administrator's (AZ-1); the API refuses anyone else.
   const { user } = useAuth();
-  const canSetPrice = user?.role === "ADMIN";
+  const canSetPrice = holds(user, "catalog.set_price");
   const [form, setForm] = useState<ProductInput>(() =>
     product
       ? {

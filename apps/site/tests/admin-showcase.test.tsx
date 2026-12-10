@@ -9,6 +9,7 @@ import { expectAsksFirst } from "./confirm-delete";
 import { BUILT_IN_SERVICE_PAGES } from "@kuyash/site-kit/data/services-builtin";
 import type { StaffShowcase } from "@kuyash/api/admin";
 import type { ShowcaseRecord } from "@kuyash/api/showcase";
+import { abilitiesOf, appsOf } from "./accounts";
 
 /**
  * Services and projects in the back office (Phase 6, CMS-7).
@@ -43,7 +44,7 @@ vi.mock("@kuyash/auth/AuthContext", () => ({
     isLoading: false,
     isAuthenticated: true,
     isBackOffice: true,
-    user: { role, full_name: "Ada" },
+    user: { role, full_name: "Ada", abilities: abilitiesOf(role), apps: appsOf(role) },
   }),
 }));
 vi.mock("next/navigation", () => ({

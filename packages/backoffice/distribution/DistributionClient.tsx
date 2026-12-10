@@ -38,6 +38,7 @@ import { FormField } from "@kuyash/ui/FormField";
 import { FormSelect } from "@kuyash/ui/FormSelect";
 import { FormTextarea } from "@kuyash/ui/FormTextarea";
 import { useAuth } from "@kuyash/auth/AuthContext";
+import { holds } from "@kuyash/auth/abilities";
 import { ZONES, zoneLabel } from "@kuyash/site-kit/lib/zones";
 
 
@@ -50,7 +51,7 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 export default function DistributionClient() {
   const { user } = useAuth();
-  const isAdministrator = user?.role === "ADMIN";
+  const isAdministrator = holds(user, "distribution.edit");
 
   const [tiers, setTiers] = useState<StaffTier[]>([]);
   const [states, setStates] = useState<StaffState[]>([]);

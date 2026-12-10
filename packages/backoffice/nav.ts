@@ -32,17 +32,23 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import type { Ability } from "@kuyash/auth/abilities";
+
 export interface AdminNavItem {
   /** The screen path: "/" for the overview, "/orders" and so on (see routing.tsx). */
   href: string;
   label: string;
   icon: LucideIcon;
+  /**
+   * The ability that opens this screen (spec 24 §4, RB-6): the one the API
+   * asks of the screen's own list. Without it the link is hidden and the
+   * screen says it is not part of the role.
+   */
+  ability: Ability;
 }
 
 export interface AdminNavGroup {
   title: string;
-  /** Administrator-only, mirroring what the API enforces. */
-  adminOnly?: boolean;
   items: AdminNavItem[];
 }
 
@@ -50,50 +56,49 @@ export const ADMIN_NAV: AdminNavGroup[] = [
   {
     title: "Today",
     items: [
-      { href: "/", label: "Overview", icon: BarChart3 },
-      { href: "/orders", label: "Orders", icon: ClipboardList },
-      { href: "/delivery", label: "Delivery", icon: Truck },
-      { href: "/analytics", label: "Analytics", icon: TrendingUp },
+      { href: "/", label: "Overview", icon: BarChart3, ability: "analytics.operations" },
+      { href: "/orders", label: "Orders", icon: ClipboardList, ability: "orders.view" },
+      { href: "/delivery", label: "Delivery", icon: Truck, ability: "delivery.plan" },
+      { href: "/analytics", label: "Analytics", icon: TrendingUp, ability: "analytics.finance" },
     ],
   },
   {
     title: "Catalogue",
     items: [
-      { href: "/products", label: "Products and photos", icon: ImageIcon },
-      { href: "/categories", label: "Categories", icon: Tags },
-      { href: "/inventory", label: "Inventory", icon: Boxes },
+      { href: "/products", label: "Products and photos", icon: ImageIcon, ability: "catalog.edit" },
+      { href: "/categories", label: "Categories", icon: Tags, ability: "catalog.edit" },
+      { href: "/inventory", label: "Inventory", icon: Boxes, ability: "inventory.manage" },
     ],
   },
   {
     title: "Customers",
     items: [
-      // Read-only, so staff as well as administrators. It shows nothing the
-      // order screen does not already show about a customer.
-      { href: "/users", label: "Users", icon: Users },
-      { href: "/applications", label: "Applications", icon: Package },
-      { href: "/subscribers", label: "Newsletter", icon: Mail },
+      // Customer lists are an administrator's (spec 24, decision 3); staff
+      // still see the customer on an order.
+      { href: "/users", label: "Users", icon: Users, ability: "customers.view" },
+      { href: "/applications", label: "Applications", icon: Package, ability: "applications.review" },
+      { href: "/subscribers", label: "Newsletter", icon: Mail, ability: "customers.view" },
     ],
   },
   {
     title: "Academy",
-    items: [{ href: "/academy", label: "Academy", icon: GraduationCap }],
+    items: [{ href: "/academy", label: "Academy", icon: GraduationCap, ability: "academy.manage" }],
   },
   {
     title: "Website",
     items: [
-      { href: "/showcase", label: "Services and projects", icon: Briefcase },
-      { href: "/photos", label: "Site photos", icon: Images },
-      { href: "/blog", label: "Blog", icon: PenLine },
+      { href: "/showcase", label: "Services and projects", icon: Briefcase, ability: "website.edit" },
+      { href: "/photos", label: "Site photos", icon: Images, ability: "website.edit" },
+      { href: "/blog", label: "Blog", icon: PenLine, ability: "website.edit" },
     ],
   },
   {
     title: "Admin",
-    adminOnly: true,
     items: [
-      { href: "/staff", label: "Staff", icon: UserCog },
-      { href: "/distribution", label: "Tiers and states", icon: MapIcon },
-      { href: "/settings", label: "Settings", icon: SlidersHorizontal },
-      { href: "/system", label: "System", icon: Activity },
+      { href: "/staff", label: "Staff", icon: UserCog, ability: "staff.invite" },
+      { href: "/distribution", label: "Tiers and states", icon: MapIcon, ability: "distribution.edit" },
+      { href: "/settings", label: "Settings", icon: SlidersHorizontal, ability: "settings.edit" },
+      { href: "/system", label: "System", icon: Activity, ability: "system.view" },
     ],
   },
 ];
@@ -106,19 +111,25 @@ export const PHONE_TABS: AdminNavItem[] = ["/", "/orders", "/delivery", "/invent
 );
 
 /**
- * The groups this person may use, in this app.
+ * The groups this person may use, in this app: each link needs its ability.
  *
  * `mounted` says whether the app has a screen at all: the staff app leaves the
  * administrator's screens out (spec 23 §9.3, spec 24 §3), so their links are
  * not drawn there whoever is signed in. A group left empty is dropped.
  */
 export function navFor(
-  isAdministrator: boolean,
+  can: (ability: Ability) => boolean,
   mounted: (screen: string) => boolean = () => true,
 ): AdminNavGroup[] {
-  return ADMIN_NAV.filter((group) => !group.adminOnly || isAdministrator)
-    .map((group) => ({ ...group, items: group.items.filter((item) => mounted(item.href)) }))
-    .filter((group) => group.items.length > 0);
+  return ADMIN_NAV.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => can(item.ability) && mounted(item.href)),
+  })).filter((group) => group.items.length > 0);
+}
+
+/** The ability a screen needs, by its top-level path ("/orders"), or null for one not in the menu. */
+export function abilityFor(section: string): Ability | null {
+  return byHref.get(section)?.ability ?? null;
 }
 
 /** Every screen path, for an app that mounts them all. */

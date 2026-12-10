@@ -28,6 +28,7 @@ import { Loader2, Plus, Trash2 } from "lucide-react";
 
 import { ApiError } from "@kuyash/api/client";
 import { useAuth } from "@kuyash/auth/AuthContext";
+import { holds } from "@kuyash/auth/abilities";
 import { createTier, deleteTier, listTiers, type BulkTier } from "@kuyash/api/admin";
 import { formatPrice } from "@kuyash/ui/utils";
 import { Button } from "@kuyash/ui/Button";
@@ -59,7 +60,7 @@ export function BulkTiers({ slug, unit }: { slug: string; unit: string }) {
   const [audience, setAudience] = useState("BOTH");
   // Bulk prices are an administrator's (AZ-1). Staff see them, read-only.
   const { user } = useAuth();
-  const canEdit = user?.role === "ADMIN";
+  const canEdit = holds(user, "catalog.set_price");
 
   const load = useCallback(async () => {
     setLoading(true);

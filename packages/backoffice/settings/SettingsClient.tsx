@@ -50,6 +50,7 @@ import { FormField } from "@kuyash/ui/FormField";
 import { FormSelect } from "@kuyash/ui/FormSelect";
 import { formatPrice } from "@kuyash/ui/utils";
 import { useAuth } from "@kuyash/auth/AuthContext";
+import { holds } from "@kuyash/auth/abilities";
 
 /** A whole number from a text box, or null when the box is empty. */
 function wholeOrNull(text: string): number | null {
@@ -197,7 +198,7 @@ export default function SettingsClient() {
 
   // The menu hides this screen from staff; this covers a typed-in URL. The
   // API refuses staff writes here regardless (AZ-1).
-  if (user && user.role !== "ADMIN") {
+  if (user && !holds(user, "settings.edit")) {
     return (
       <DataScreen
         title="Store settings"

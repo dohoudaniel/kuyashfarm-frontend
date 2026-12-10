@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { ApiError } from "@kuyash/api/client";
 
 import { expectOnAdminTable } from "./admin-table";
+import { abilitiesOf } from "./accounts";
 
 /**
  * F1: administrators deactivate, reactivate and move back-office members
@@ -12,7 +13,7 @@ import { expectOnAdminTable } from "./admin-table";
  * control that can only fail.
  */
 
-let me = { id: "me", role: "ADMIN" };
+let me = { id: "me", role: "ADMIN", abilities: abilitiesOf("ADMIN") };
 vi.mock("@kuyash/auth/AuthContext", () => ({
   useAuth: () => ({ isAuthenticated: true, user: me }),
 }));
@@ -60,7 +61,7 @@ const DETAIL = { ...STAFF_MEMBER, applications: [], academy_registrations: [] };
 
 beforeEach(() => {
   vi.clearAllMocks();
-  me = { id: "me", role: "ADMIN" };
+  me = { id: "me", role: "ADMIN", abilities: abilitiesOf("ADMIN") };
   admin.listStaffUsers.mockResolvedValue({
     results: [STAFF_MEMBER],
     count: 1,
@@ -137,7 +138,7 @@ describe("an administrator", () => {
   });
 
   it("is not offered actions on their own account", async () => {
-    me = { id: "u2", role: "ADMIN" };
+    me = { id: "u2", role: "ADMIN", abilities: abilitiesOf("ADMIN") };
     await openTunde();
 
     expect(screen.queryByRole("button", { name: /deactivate/i })).toBeNull();
@@ -147,7 +148,7 @@ describe("an administrator", () => {
 
 describe("a member of staff", () => {
   it("sees no administrator actions", async () => {
-    me = { id: "me", role: "STAFF" };
+    me = { id: "me", role: "STAFF", abilities: abilitiesOf("STAFF") };
     await openTunde();
 
     expect(screen.queryByRole("region", { name: /administrator actions/i })).toBeNull();

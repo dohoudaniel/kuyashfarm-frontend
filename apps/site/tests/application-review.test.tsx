@@ -1,6 +1,7 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { abilitiesOf } from "./accounts";
 
 /**
  * Reviewing a wholesale or distributor application, against the API's real
@@ -33,9 +34,14 @@ vi.mock("@kuyash/api/client", async (original) => ({
 }));
 
 // The signed-in reviewer, who claimed the application below (AR-3: only the
-// reviewer who claimed one may decide it).
+// reviewer who claimed one may decide it). An administrator: since spec 24
+// (decision 2, 10 December 2026) staff review and only an administrator
+// approves or rejects. This test used a member of staff before RB-6.
+let reviewerRole = "ADMIN";
 vi.mock("@kuyash/auth/AuthContext", () => ({
-  useAuth: () => ({ user: { role: "STAFF", email: "reviewer@kuyash.example" } }),
+  useAuth: () => ({
+    user: { role: reviewerRole, email: "reviewer@kuyash.example", abilities: abilitiesOf(reviewerRole) },
+  }),
 }));
 
 const { approveApplication, rejectApplication } = await import("@kuyash/api/admin");
@@ -68,6 +74,7 @@ function page(results: unknown[]) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  reviewerRole = "ADMIN";
   post.mockResolvedValue(application);
   get.mockResolvedValue(page([application]));
 });
@@ -91,6 +98,14 @@ describe("the requests", () => {
 });
 
 describe("the screen", () => {
+  it("leaves approving and rejecting to an administrator (spec 24, decision 2)", async () => {
+    reviewerRole = "STAFF";
+    render(<ApplicationsClient />);
+    expect(await screen.findByText("An administrator approves or rejects")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^approve$/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^reject$/i })).not.toBeInTheDocument();
+  });
+
   it("asks once for the reason, which the applicant reads, and sends it", async () => {
     render(<ApplicationsClient />);
     await userEvent.click(await screen.findByRole("button", { name: /^reject$/i }));

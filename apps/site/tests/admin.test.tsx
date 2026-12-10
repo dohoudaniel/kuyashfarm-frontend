@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 
 import { ApiError } from "@kuyash/api/client";
 import { expectOnAdminTable } from "./admin-table";
+import { abilitiesOf, appsOf } from "./accounts";
 
 /**
  * The back office.
@@ -71,7 +72,7 @@ vi.mock("@kuyash/api/admin", () => ({
   downloadApplicationDocument: (...a: unknown[]) => admin.downloadApplicationDocument(...a),
 }));
 
-let auth = { isLoading: false, isAuthenticated: true, isBackOffice: true, user: { role: "ADMIN" } };
+let auth = { isLoading: false, isAuthenticated: true, isBackOffice: true, user: { role: "ADMIN", abilities: abilitiesOf("ADMIN"), apps: appsOf("ADMIN") } };
 vi.mock("@kuyash/auth/AuthContext", () => ({ useAuth: () => auth }));
 
 const replace = vi.fn();
@@ -95,7 +96,7 @@ const BlogAdminClient = (await import("@kuyash/backoffice/blog/BlogAdminClient")
 
 beforeEach(() => {
   vi.clearAllMocks();
-  auth = { isLoading: false, isAuthenticated: true, isBackOffice: true, user: { role: "ADMIN" } };
+  auth = { isLoading: false, isAuthenticated: true, isBackOffice: true, user: { role: "ADMIN", abilities: abilitiesOf("ADMIN"), apps: appsOf("ADMIN") } };
   admin.listStaffOrders.mockResolvedValue({ results: [], count: 0 });
   admin.listStaffApplications.mockResolvedValue({ results: [], count: 0 });
   admin.listStaffPosts.mockResolvedValue({ results: [], count: 0 });
@@ -134,7 +135,7 @@ describe("AdminGuard", () => {
     // A silent redirect reads as a broken link, and they may have followed one
     // from a colleague. Saying so reveals nothing: `is_back_office` is already
     // on their own /auth/me/ response.
-    auth = { ...auth, isBackOffice: false, user: { role: "CUSTOMER" } };
+    auth = { ...auth, isBackOffice: false, user: { role: "CUSTOMER", abilities: abilitiesOf("CUSTOMER"), apps: appsOf("CUSTOMER") } };
 
     render(
       <AdminGuard>
@@ -569,8 +570,8 @@ describe("reviewing an application in full (spec 18 AR-2, AR-3)", () => {
     submitted_at: "2026-12-09T09:00:00Z",
   };
 
-  function withAuthEmail(email: string) {
-    auth = { ...auth, user: { role: "STAFF", email } as typeof auth.user };
+  function withAuthEmail(email: string, role = "STAFF") {
+    auth = { ...auth, user: { role, email, abilities: abilitiesOf(role), apps: appsOf(role) } as typeof auth.user };
   }
 
   it("shows everything the applicant entered, never the CAC or tax values", async () => {
@@ -632,8 +633,10 @@ describe("reviewing an application in full (spec 18 AR-2, AR-3)", () => {
     }
   });
 
+  // An administrator since spec 24 (decision 2): staff review, only an
+  // administrator approves or rejects. This was a member of staff before RB-6.
   it("lets the reviewer who claimed it decide, without claiming again", async () => {
-    withAuthEmail("me@kuyash.example");
+    withAuthEmail("me@kuyash.example", "ADMIN");
     admin.listStaffApplications.mockResolvedValue({
       results: [{ ...full, status: "UNDER_REVIEW", reviewed_by_email: "me@kuyash.example" }],
       count: 1,
@@ -688,7 +691,7 @@ describe("refunds are administrator-only", () => {
   });
 
   it("hides it from staff, who the API would refuse", async () => {
-    auth = { ...auth, user: { role: "STAFF" } };
+    auth = { ...auth, user: { role: "STAFF", abilities: abilitiesOf("STAFF"), apps: appsOf("STAFF") } };
     admin.listStaffOrders.mockResolvedValue({ results: [paidOrder], count: 1 });
 
     render(<OrdersClient />);

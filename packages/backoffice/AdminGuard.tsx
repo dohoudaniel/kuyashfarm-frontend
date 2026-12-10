@@ -111,7 +111,7 @@ export function AdminGuard({
     );
   }
 
-  if (administratorsOnly && user?.role !== "ADMIN") {
+  if (administratorsOnly && !user?.apps?.includes("admin")) {
     // Back-office access, but not an administrator: this is the admin app.
     // Says where to go rather than showing screens the API would refuse.
     return (
