@@ -17,13 +17,17 @@ import { ApiError, fetchPublic } from "@/lib/api/client";
 import { TAGS } from "@/lib/api/cache-tags";
 import type { Paginated } from "@/lib/api/types";
 import { BLOG_POSTS, type FallbackBlogPost } from "@/lib/data/blog";
+import { fromPlainText, type PublicBlogDoc } from "@/lib/blog-content";
 
 export interface BlogPost {
   id: string;
   title: string;
   slug: string;
   excerpt: string;
+  /** Plain text derived from `content`, for search and the card's fallback. */
   body: string;
+  /** The article itself, as checked blocks; never HTML (spec 20). */
+  content: PublicBlogDoc;
   category: string;
   category_label: string;
   /** The uploaded cover, else an older post's pasted URL, else null (CMS-3). */
@@ -45,6 +49,7 @@ function asPost(post: FallbackBlogPost): BlogPost {
     slug: post.slug,
     excerpt: post.excerpt,
     body: post.content ?? "",
+    content: fromPlainText(post.content ?? ""),
     category: post.category.toUpperCase(),
     category_label: post.category,
     cover_image: post.image,

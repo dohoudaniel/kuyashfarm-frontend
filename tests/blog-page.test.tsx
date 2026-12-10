@@ -49,6 +49,7 @@ const post = {
   slug: "raising-broilers",
   excerpt: "Cold, dry nights change everything about brooding.",
   body: "First paragraph.",
+  content: { version: 1 as const, blocks: [{ type: "paragraph" as const, text: [{ text: "First paragraph." }] }] },
   category: "POULTRY",
   category_label: "Poultry farming",
   cover_image: "/images/stock/placeholder.webp",

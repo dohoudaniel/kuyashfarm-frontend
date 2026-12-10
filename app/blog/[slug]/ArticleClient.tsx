@@ -3,18 +3,14 @@
 /**
  * The article itself.
  *
- * **The body is rendered as text, never as HTML.** `dangerouslySetInnerHTML`
- * is the obvious way to do this and is not used deliberately: the body is
- * written in the back office, so treating it as markup would make a stored
- * cross-site-scripting hole out of the one field the CSP explicitly does not
- * defend — `script-src` allows `'unsafe-inline'` (see `next.config.ts`), on
- * the stated grounds that there is no `dangerouslySetInnerHTML` anywhere in
- * this codebase. Adding one here would quietly invalidate that reasoning.
+ * **The content is rendered as blocks, never as HTML** (spec 20). Each block
+ * is a React component and all text is text (`components/blog/BlogContent`),
+ * so nothing written in the back office is parsed as markup. The CSP allows
+ * `'unsafe-inline'` scripts (see `next.config.ts`) on exactly that ground;
+ * `tests/blog-article-content.test.tsx` keeps it true.
  *
- * Paragraphs are split on blank lines, which is what an author typing into a
- * textarea means by a paragraph. Anything richer wants a real editor and a
- * sanitiser, and that decision should be made on purpose rather than arrived
- * at by pasting HTML into a field and finding that it renders.
+ * A post without blocks (the offline fallback) shows its plain body as
+ * paragraphs, as every post did before.
  */
 
 import Image from "next/image";
@@ -23,17 +19,15 @@ import { motion } from "framer-motion";
 import { ArrowLeft, Calendar, Clock, User } from "lucide-react";
 
 import type { BlogPost } from "@/lib/api/blog";
+import { BlogContent } from "@/components/blog/BlogContent";
+import { fromPlainText, type PublicBlogDoc } from "@/lib/blog-content";
 
-/** Blank-line-separated blocks. Empty ones dropped, so extra spacing is free. */
-function paragraphs(body: string): string[] {
-  return body
-    .split(/\n\s*\n/)
-    .map((block) => block.trim())
-    .filter(Boolean);
+function articleContent(post: BlogPost): PublicBlogDoc {
+  return post.content?.blocks?.length ? post.content : fromPlainText(post.body);
 }
 
 export function ArticleClient({ post, live }: { post: BlogPost; live: boolean }) {
-  const blocks = paragraphs(post.body);
+  const content = articleContent(post);
 
   return (
     <main className="bg-cream">
@@ -124,17 +118,8 @@ export function ArticleClient({ post, live }: { post: BlogPost; live: boolean })
       </header>
 
       <div className="mx-auto max-w-3xl px-6 py-16 md:px-12">
-        {blocks.length > 0 ? (
-          <div className="space-y-6">
-            {blocks.map((block, index) => (
-              <p
-                key={index}
-                className="text-base leading-[1.8] text-body md:text-[17px]"
-              >
-                {block}
-              </p>
-            ))}
-          </div>
+        {content.blocks.length > 0 ? (
+          <BlogContent content={content} />
         ) : (
           <p className="rounded-2xl border border-dashed border-border py-12 text-center text-sm text-body">
             This piece has no body yet.
