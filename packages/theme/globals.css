@@ -2,9 +2,14 @@
 
 /*
  * Tailwind finds the classes an app uses by reading the app's own folder. The
- * shared components live outside it, in packages/ui, so name them here (SA-1).
+ * shared code lives outside it, so every package with markup is named here
+ * (SA-1, SA-2). A package missing from this list loses its styles silently:
+ * `apps/site/tests/tailwind-sources.test.ts` checks the list.
  */
 @source "../ui";
+@source "../site-kit";
+@source "../backoffice";
+@source "../auth";
 
 :root {
   /*
