@@ -36,13 +36,15 @@ vi.mock("framer-motion", () => ({
   ),
 }));
 
-const { StoreConfigProvider } = await import("@/components/contact/StoreConfigContext");
+const { StoreConfigProvider } = await import("@kuyash/site-kit/contact/StoreConfigContext");
 
 const ROOT = join(__dirname, "..");
 
 /** Public UI. Tests, the back office and the legal pages are out of scope. */
-const SCANNED = ["app", "components", "lib/data", "../../packages/ui"];
-const EXCLUDED = ["app/admin", "app/privacy", "app/terms", "app/cookies"];
+const SCANNED = ["app", "components", "lib/data", "../../packages/ui", "../../packages/site-kit", "../../packages/backoffice"];
+// `site-kit/lib` holds contact.ts (the one source) and validation messages, as
+// the site's `lib/` did before SA-2; neither was scanned then.
+const EXCLUDED = ["app/admin", "../../packages/backoffice", "app/privacy", "app/terms", "app/cookies", "../../packages/site-kit/lib"];
 
 function sources(dir: string): string[] {
   return readdirSync(join(ROOT, dir)).flatMap((entry) => {
@@ -77,7 +79,7 @@ describe("contact details in the public pages' source", () => {
   const files = SCANNED.flatMap(sources);
 
   it("finds the files it is meant to scan", () => {
-    expect(files).toContain("components/projects/ProjectTemplate.tsx");
+    expect(files).toContain("../../packages/site-kit/projects/ProjectTemplate.tsx");
     expect(files).toContain("components/layout/Footer.tsx");
     expect(files.some((file) => file.startsWith("app/privacy"))).toBe(false);
   });
@@ -98,10 +100,10 @@ describe("contact details in the public pages' source", () => {
 
   it("builds every tel: link with the shared helper", () => {
     const handRolled = files.filter(
-      (file) => file !== "lib/contact.ts" && /`tel:\$\{/.test(readFileSync(join(ROOT, file), "utf8")),
+      (file) => file !== "../../packages/site-kit/lib/contact.ts" && /`tel:\$\{/.test(readFileSync(join(ROOT, file), "utf8")),
     );
     // The driver screen dials a customer's number from an order, not the farm's.
-    expect(handRolled.filter((file) => file !== "app/driver/DriverClient.tsx")).toEqual([]);
+    expect(handRolled.filter((file) => file !== "../../packages/backoffice/driver/DriverClient.tsx")).toEqual([]);
   });
 });
 
@@ -126,9 +128,9 @@ const CONFIG: StoreConfig = {
  * route is a Server Component that fetches, so the test draws its template.
  */
 async function servicePage(slug: string): Promise<{ default: ComponentType }> {
-  const { ServiceTemplate } = await import("@/components/showcase/service/ServiceTemplate");
-  const { serviceView } = await import("@/components/showcase/service/view");
-  const { builtInService } = await import("@/lib/data/services-builtin");
+  const { ServiceTemplate } = await import("@kuyash/site-kit/showcase/service/ServiceTemplate");
+  const { serviceView } = await import("@kuyash/site-kit/showcase/service/view");
+  const { builtInService } = await import("@kuyash/site-kit/data/services-builtin");
   const view = serviceView(slug, null, builtInService(slug), null);
   return { default: () => <ServiceTemplate view={view} products={[]} /> };
 }
@@ -136,8 +138,8 @@ async function servicePage(slug: string): Promise<{ default: ComponentType }> {
 /** A project page: one template since SP-3/SP-6, drawn from its built-in content. */
 function project(slug: string): () => Promise<{ default: ComponentType }> {
   return async () => {
-    const { ProjectTemplate } = await import("@/components/projects/ProjectTemplate");
-    const { projectView } = await import("@/components/projects/content");
+    const { ProjectTemplate } = await import("@kuyash/site-kit/projects/ProjectTemplate");
+    const { projectView } = await import("@kuyash/site-kit/projects/content");
     const view = projectView(slug, null)!;
     return { default: () => <ProjectTemplate view={view} /> };
   };

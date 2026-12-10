@@ -23,7 +23,7 @@ import {
   validatePassword,
   validatePasswordConfirmation,
   type FieldErrors,
-} from "@/lib/validation";
+} from "@kuyash/site-kit/lib/validation";
 import { confirmPasswordReset } from "@kuyash/api/auth";
 
 export default function ResetPasswordClient() {

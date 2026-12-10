@@ -41,7 +41,7 @@ import { getQuote, getStoreConfig, placeOrder } from "@kuyash/api/cart";
 import { startPayment } from "@kuyash/api/orders";
 import { rememberGuestOrder } from "@kuyash/api/guest-order";
 import { useAuth } from "@kuyash/auth/AuthContext";
-import { useCartStore } from "@/lib/store/useCartStore";
+import { useCartStore } from "@kuyash/site-kit/store/useCartStore";
 import type { CheckoutQuote, DeliveryInfo, PaymentMethod, StoreConfig } from "@kuyash/api/types";
 import { formatPrice } from "@kuyash/ui/utils";
 import { randomUUID } from "@kuyash/api/uuid";
@@ -60,7 +60,7 @@ import {
   validatePostalCode,
   validateStreetAddress,
   type FieldErrors,
-} from "@/lib/validation";
+} from "@kuyash/site-kit/lib/validation";
 
 /**
  * A saved address, in the shape the checkout form holds.

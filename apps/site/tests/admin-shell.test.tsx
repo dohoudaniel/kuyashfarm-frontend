@@ -29,10 +29,10 @@ vi.mock("next/navigation", () => ({
   usePathname: () => pathname,
   useSearchParams: () => new URLSearchParams(),
 }));
-vi.mock("@/components/notifications/NotificationBell", () => ({ NotificationBell: () => null }));
+vi.mock("@kuyash/site-kit/notifications/NotificationBell", () => ({ NotificationBell: () => null }));
 
-const { AdminShell } = await import("@/app/admin/AdminShell");
-const { ADMIN_NAV, PHONE_TABS } = await import("@/app/admin/nav");
+const { AdminShell } = await import("@kuyash/backoffice/AdminShell");
+const { ADMIN_NAV, PHONE_TABS } = await import("@kuyash/backoffice/nav");
 
 beforeEach(() => {
   role = "ADMIN";
@@ -59,8 +59,25 @@ describe("the back office's groups", () => {
     ]);
   });
 
-  it("keep every screen the back office had, at the same address", () => {
-    const hrefs = ADMIN_NAV.flatMap((group) => group.items.map((item) => item.href)).sort();
+  it("keep every screen the back office had, at the same address on the site", () => {
+    // Screens are named by their path inside the back office (SA-2), so the
+    // same screens can run under /admin on the site and at the root of
+    // admin.kuyashfarm.com. On the site every link keeps its old address.
+    const screens = ADMIN_NAV.flatMap((group) => group.items.map((item) => item.href)).sort();
+    expect(screens).toEqual(
+      [
+        "/", "/analytics", "/orders", "/products", "/categories",
+        "/inventory", "/delivery", "/applications", "/academy",
+        "/showcase", "/photos", "/blog", "/subscribers", "/users",
+        "/staff", "/distribution", "/settings", "/system",
+      ].sort(),
+    );
+
+    render(<AdminShell>page</AdminShell>);
+    const hrefs = sidebar()
+      .getAllByRole("link")
+      .map((link) => link.getAttribute("href"))
+      .sort();
     expect(hrefs).toEqual(
       [
         "/admin", "/admin/analytics", "/admin/orders", "/admin/products", "/admin/categories",

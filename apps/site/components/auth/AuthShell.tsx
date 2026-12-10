@@ -31,7 +31,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Check } from "lucide-react";
 
-import { useStoreConfig } from "@/components/contact/StoreConfigContext";
+import { useStoreConfig } from "@kuyash/site-kit/contact/StoreConfigContext";
 import { PasswordToggle } from "@kuyash/ui/PasswordToggle";
 import { farmFacts, sizedFarm } from "@/lib/facts";
 

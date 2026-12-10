@@ -12,10 +12,10 @@ import "@kuyash/theme/globals.css";
 import { SiteChrome } from "@/components/layout/SiteChrome";
 import { apiReachable } from "@kuyash/api/client";
 import { storeConfig } from "@kuyash/api/store-config";
-import { StoreConfigProvider } from "@/components/contact/StoreConfigContext";
+import { StoreConfigProvider } from "@kuyash/site-kit/contact/StoreConfigContext";
 import { fetchShowcaseList } from "@kuyash/api/showcase";
-import { fetchSitePhotos, sitePhoto } from "@/lib/api/site-photos";
-import { SitePhotosProvider } from "@/components/site-photos/SitePhotosContext";
+import { fetchSitePhotos, sitePhoto } from "@kuyash/site-kit/site-photos/fetch";
+import { SitePhotosProvider } from "@kuyash/site-kit/site-photos/SitePhotosContext";
 import { ClientProviders } from "@/components/providers/ClientProviders";
 import { SITE_URL, robotsMetadata } from "@/lib/site";
 

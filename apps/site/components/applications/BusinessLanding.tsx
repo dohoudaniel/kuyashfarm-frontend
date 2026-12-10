@@ -23,8 +23,8 @@
 import { useEffect, useState } from "react";
 
 import { ApplicationForm } from "@/components/applications/ApplicationForm";
-import { useStoreConfig } from "@/components/contact/StoreConfigContext";
-import { EmailLink, PhoneLink } from "@/components/contact/ContactLink";
+import { useStoreConfig } from "@kuyash/site-kit/contact/StoreConfigContext";
+import { EmailLink, PhoneLink } from "@kuyash/site-kit/contact/ContactLink";
 import { Card, SectionHeader } from "@kuyash/ui";
 import { listTiers, type ApplicationType, type Tier } from "@kuyash/api/applications";
 

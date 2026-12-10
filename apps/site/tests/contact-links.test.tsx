@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 
-import { EmailLink, PhoneLink } from "@/components/contact/ContactLink";
-import { StoreConfigProvider, useStoreConfig } from "@/components/contact/StoreConfigContext";
+import { EmailLink, PhoneLink } from "@kuyash/site-kit/contact/ContactLink";
+import { StoreConfigProvider, useStoreConfig } from "@kuyash/site-kit/contact/StoreConfigContext";
 import { Footer } from "@/components/layout/Footer";
 import type { StoreConfig } from "@kuyash/api/types";
-import { enquiryHref, mailtoHref, telHref } from "@/lib/contact";
+import { enquiryHref, mailtoHref, telHref } from "@kuyash/site-kit/lib/contact";
 
 /**
  * The shared contact links (D-07).

@@ -16,11 +16,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { ServiceTemplate } from "@/components/showcase/service/ServiceTemplate";
+import { ServiceTemplate } from "@kuyash/site-kit/showcase/service/ServiceTemplate";
 import { serviceRecord, loadService } from "@/components/showcase/service/load";
-import { sitePhoto } from "@/lib/api/site-photos";
+import { sitePhoto } from "@kuyash/site-kit/site-photos/fetch";
 import { canonical } from "@/lib/canonical";
-import { BUILT_IN_SERVICE_PAGES, builtInService } from "@/lib/data/services-builtin";
+import { BUILT_IN_SERVICE_PAGES, builtInService } from "@kuyash/site-kit/data/services-builtin";
 
 interface PageProps {
   params: Promise<{ slug: string }>;

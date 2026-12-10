@@ -14,7 +14,7 @@ import { Loader2, MailCheck } from "lucide-react";
 
 import { ApiError } from "@kuyash/api/client";
 import { requestPasswordReset } from "@kuyash/api/auth";
-import { validateEmail } from "@/lib/validation";
+import { validateEmail } from "@kuyash/site-kit/lib/validation";
 
 export default function ForgotPasswordClient() {
   const [email, setEmail] = useState("");

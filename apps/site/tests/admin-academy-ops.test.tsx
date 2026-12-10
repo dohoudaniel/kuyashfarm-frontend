@@ -43,8 +43,8 @@ vi.mock("@kuyash/api/admin", () =>
   ),
 );
 
-const AcademyClient = (await import("@/app/admin/academy/AcademyClient")).default;
-const { ManageClasses } = await import("@/app/admin/academy/ManageClasses");
+const AcademyClient = (await import("@kuyash/backoffice/academy/AcademyClient")).default;
+const { ManageClasses } = await import("@kuyash/backoffice/academy/ManageClasses");
 
 function page(results: unknown[]) {
   return { results, count: results.length, page: 1, pages: 1, next: null, previous: null };

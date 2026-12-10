@@ -33,7 +33,7 @@ import {
   validatePostalCode,
   validateStreetAddress,
   type FieldErrors,
-} from "@/lib/validation";
+} from "@kuyash/site-kit/lib/validation";
 
 const EMPTY = {
   label: "",

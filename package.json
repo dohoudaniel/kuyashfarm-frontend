@@ -9,11 +9,13 @@
   "scripts": {
     "dev": "npm run dev -w @kuyash/site",
     "build": "npm run build -w @kuyash/site",
+    "build:apps": "npm run build -w @kuyash/admin -w @kuyash/staff -w @kuyash/driver",
     "start": "npm run start -w @kuyash/site",
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest",
     "check:bundle": "npm run check:bundle -w @kuyash/site",
+    "check:bundle:apps": "for app in admin staff driver; do (cd apps/$app && node ../site/scripts/check-bundle-secrets.mjs) || exit 1; done",
     "test:e2e": "npm run test:e2e -w @kuyash/site",
     "test:e2e:ui": "npm run test:e2e:ui -w @kuyash/site",
     "test:e2e:staging": "npm run test:e2e:staging -w @kuyash/site",

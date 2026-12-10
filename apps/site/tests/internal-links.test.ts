@@ -26,7 +26,7 @@ const BARE_INTERNAL_ANCHOR = /<a\b[^>]*?\shref=\{?["'`]\/(?![/\\])/;
 
 describe("links inside the site (CL-2)", () => {
   it("uses Link, not a bare <a>, for every path on this site", () => {
-    const offenders = ["app", "components", "../../packages/ui"]
+    const offenders = ["app", "components", "../../packages/ui", "../../packages/site-kit", "../../packages/backoffice"]
       .flatMap((dir) => files(join(ROOT, dir)))
       .filter((path) => BARE_INTERNAL_ANCHOR.test(readFileSync(path, "utf8")))
       .map((path) => relative(ROOT, path));

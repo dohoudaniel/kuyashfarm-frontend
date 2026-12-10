@@ -24,7 +24,7 @@ const api = vi.hoisted(() => ({
 }));
 vi.mock("@kuyash/api/academy", () => api);
 vi.mock("@kuyash/api/store-config", () => ({ storeConfig: async () => null }));
-vi.mock("@/lib/api/site-photos", () => ({ sitePhoto: async () => ({ src: "/x.webp", alt: "" }) }));
+vi.mock("@kuyash/site-kit/site-photos/fetch", () => ({ sitePhoto: async () => ({ src: "/x.webp", alt: "" }) }));
 
 vi.stubGlobal(
   "IntersectionObserver",

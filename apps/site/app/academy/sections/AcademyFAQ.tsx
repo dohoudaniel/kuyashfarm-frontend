@@ -7,10 +7,10 @@
  */
 
 import { Button, SectionHeader } from "@kuyash/ui";
-import { ServiceFaq } from "@/components/showcase/service/ServiceFaq";
-import { useStoreConfig } from "@/components/contact/StoreConfigContext";
+import { ServiceFaq } from "@kuyash/site-kit/showcase/service/ServiceFaq";
+import { useStoreConfig } from "@kuyash/site-kit/contact/StoreConfigContext";
 import { ACADEMY_FAQS } from "@/lib/data/academy";
-import { enquiryHref } from "@/lib/contact";
+import { enquiryHref } from "@kuyash/site-kit/lib/contact";
 
 export function AcademyFAQ() {
   const config = useStoreConfig();

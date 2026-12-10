@@ -32,7 +32,7 @@ vi.stubEnv("SITE_PHOTOS_SOURCE", "builtin");
 
 const route = await import("@/app/services/[slug]/page");
 const { opensOnDarkHero } = await import("@/components/layout/Navbar");
-const { BUILT_IN_SERVICES } = await import("@/lib/showcase");
+const { BUILT_IN_SERVICES } = await import("@kuyash/site-kit/lib/showcase");
 
 const SITE = "https://kuyashfarm.com";
 const SLUGS = BUILT_IN_SERVICES.map((s) => s.href.split("/").pop()!);

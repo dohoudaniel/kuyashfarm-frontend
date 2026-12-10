@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { BUILT_IN_PROJECTS, BUILT_IN_SERVICES } from "@/lib/showcase";
+import { BUILT_IN_PROJECTS, BUILT_IN_SERVICES } from "@kuyash/site-kit/lib/showcase";
 
 /**
  * The header (Phase 7 step 3, HN-3; `product-docs/11_HOME_NAV_SPEC.md`;
@@ -25,7 +25,7 @@ const auth = {
   logout: vi.fn(),
 };
 vi.mock("@kuyash/auth/AuthContext", () => ({ useAuth: () => auth }));
-vi.mock("@/lib/store/useCartStore", () => ({
+vi.mock("@kuyash/site-kit/store/useCartStore", () => ({
   useCartStore: (select: (s: { load: () => void }) => unknown) => select({ load: () => {} }),
 }));
 vi.mock("@/components/cart/CartButton", () => ({

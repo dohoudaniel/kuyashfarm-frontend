@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 
 import { Footer } from "@/components/layout/Footer";
 import type { StoreConfig } from "@kuyash/api/types";
-import { BUILT_IN_PROJECTS, BUILT_IN_SERVICES } from "@/lib/showcase";
+import { BUILT_IN_PROJECTS, BUILT_IN_SERVICES } from "@kuyash/site-kit/lib/showcase";
 import { useCartDrawer } from "@/lib/store/useCartDrawer";
 
 /**

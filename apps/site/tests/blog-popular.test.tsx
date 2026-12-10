@@ -84,7 +84,7 @@ describe("the blog sidebar's Popular Articles", () => {
 
 describe("the post form's Popular checkbox", () => {
   it("sends is_popular with the save", async () => {
-    const { PostForm } = await import("@/app/admin/blog/PostForm");
+    const { PostForm } = await import("@kuyash/backoffice/blog/PostForm");
     const admin = await import("@kuyash/api/admin");
     const update = vi.spyOn(admin, "updatePost").mockResolvedValue({} as never);
     const existing = { ...post("harvest-notes"), cover_image: "", cover_photo: null, cover_url: null, published_at: null };

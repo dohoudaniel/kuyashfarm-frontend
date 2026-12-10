@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { BUILT_IN_PROJECT_CONTENT, builtInProject } from "@/lib/data/projects-builtin";
-import { placeFor } from "@/lib/site-photos/registry";
-import { BUILT_IN_PROJECTS } from "@/lib/showcase";
+import { BUILT_IN_PROJECT_CONTENT, builtInProject } from "@kuyash/site-kit/data/projects-builtin";
+import { placeFor } from "@kuyash/site-kit/site-photos/registry";
+import { BUILT_IN_PROJECTS } from "@kuyash/site-kit/lib/showcase";
 
 /**
  * The four projects' built-in content (SP-5, spec 12).

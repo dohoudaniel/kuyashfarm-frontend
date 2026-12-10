@@ -38,7 +38,7 @@ vi.mock("@kuyash/auth/AuthContext", () => ({
   useAuth: () => ({ isLoading: false, isAuthenticated: true, isBackOffice: true, user: { role } }),
 }));
 
-const SystemClient = (await import("@/app/admin/system/SystemClient")).default;
+const SystemClient = (await import("@kuyash/backoffice/system/SystemClient")).default;
 
 function page(results: unknown[]) {
   return { results, count: results.length, page: 1, pages: 1, next: null, previous: null };

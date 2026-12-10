@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { opensOnDarkHero } from "@/components/layout/Navbar";
-import { BUILT_IN_PROJECTS, BUILT_IN_SERVICES } from "@/lib/showcase";
+import { BUILT_IN_PROJECTS, BUILT_IN_SERVICES } from "@kuyash/site-kit/lib/showcase";
 
 /**
  * D-03 (design audit, 7 December 2026). The header is transparent with white

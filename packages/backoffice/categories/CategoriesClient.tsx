@@ -1,0 +1,308 @@
+"use client";
+
+/**
+ * Shop categories: name, words, photograph, position (Phase 6, CMS-2).
+ *
+ * The public category pages show a description and a photograph, and list
+ * categories in the order set here. Until this screen, the only place that
+ * reached categories was Settings, which is administrator-only, and it could
+ * set nothing but a name. Staff edit content, so staff can open this one; the
+ * API has always allowed them (`IsStaff`).
+ *
+ * The slug never changes after creation: it is the shop URL, and links to it
+ * are already out in the world.
+ */
+
+import { useCallback, useEffect, useState } from "react";
+import Image from "next/image";
+import { Pencil, Plus, Trash2 } from "lucide-react";
+
+import { ApiError } from "@kuyash/api/client";
+import {
+  createCategory,
+  deleteCategory,
+  listStaffCategories,
+  updateCategory,
+  type StaffCategory,
+} from "@kuyash/api/admin";
+import { DataScreen } from "../parts/DataScreen";
+import { Button } from "@kuyash/ui/Button";
+import { IconButton } from "@kuyash/ui/IconButton";
+import { ConfirmDialog } from "@kuyash/ui/ConfirmDialog";
+import { FormField } from "@kuyash/ui/FormField";
+import { StatusPill } from "@kuyash/ui/StatusPill";
+import { FormTextarea } from "@kuyash/ui/FormTextarea";
+import { FileInput } from "@kuyash/ui/FileInput";
+import { PHOTO_ACCEPT, photoProblem } from "@kuyash/api/photo-upload";
+
+function describe(caught: unknown, fallback: string): string {
+  return caught instanceof ApiError ? caught.message : fallback;
+}
+
+export default function CategoriesClient() {
+  const [categories, setCategories] = useState<StaffCategory[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [editing, setEditing] = useState<string | null>(null);
+  const [newCategory, setNewCategory] = useState("");
+  /** The category the delete dialog is asking about. */
+  const [deleting, setDeleting] = useState<StaffCategory | null>(null);
+
+  const load = useCallback(async () => {
+    try {
+      setCategories(await listStaffCategories());
+      setError("");
+    } catch (caught) {
+      setError(describe(caught, "Could not load the categories."));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  async function run(action: () => Promise<unknown>, success: string): Promise<boolean> {
+    setBusy(true);
+    setMessage("");
+    setError("");
+    try {
+      await action();
+      setMessage(success);
+      void load();
+      return true;
+    } catch (caught) {
+      // The server's refusals are specific ("products are still in this
+      // category", "upload a valid image"), so they are shown as sent.
+      setError(describe(caught, "That did not work."));
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <DataScreen
+      title="Categories"
+      description="The shop's sections. The description and photograph appear on the category pages, in the order set here."
+      loading={loading}
+      error={error}
+      message={message}
+    >
+      <section className="rounded-card bg-white p-5 shadow-card">
+        <p className="mb-4 text-small text-body">
+          A category with products in it cannot be deleted. Move them first, or hide it.
+        </p>
+
+        <ul className="mb-6 divide-y divide-border">
+          {categories.map((category) => (
+            <li key={category.id} className="py-2 text-small text-ink">
+              <div className="flex items-center justify-between gap-3">
+                <span className="flex min-w-0 items-center gap-3">
+                  <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-input bg-canvas">
+                    {category.image && (
+                      <Image
+                        src={category.image}
+                        alt=""
+                        fill
+                        sizes="48px"
+                        className="object-cover"
+                      />
+                    )}
+                  </span>
+                  <span className="min-w-0">
+                    <strong className="font-semibold">{category.name}</strong>{" "}
+                    <span className="text-body">
+                      {category.product_count} product{category.product_count === 1 ? "" : "s"}
+                      {" · position "}
+                      {category.sort_order}
+                    </span>
+                    {!category.is_active && (
+                      <>
+                        {" "}
+                        <StatusPill kind="published" status="DRAFT" label="Hidden" />
+                      </>
+                    )}
+                    {category.description && (
+                      <span className="block truncate text-body">{category.description}</span>
+                    )}
+                  </span>
+                </span>
+                <span className="flex shrink-0 items-center gap-1">
+                  <IconButton
+                    icon={Pencil}
+                    label={`Edit ${category.name}`}
+                    aria-expanded={editing === category.slug}
+                    onClick={() => setEditing((current) => (current === category.slug ? null : category.slug))}
+                  />
+                  <Button
+                    variant="quiet"
+                    size="sm"
+                    disabled={busy}
+                    className="px-3"
+                    onClick={() =>
+                      void run(
+                        () => updateCategory(category.slug, { is_active: !category.is_active }),
+                        category.is_active
+                          ? `${category.name} is hidden from the shop.`
+                          : `${category.name} is back in the shop.`,
+                      )
+                    }
+                  >
+                    {category.is_active ? "Hide" : "Show"}
+                  </Button>
+                  <IconButton
+                    icon={Trash2}
+                    label={`Delete ${category.name}`}
+                    tone="danger"
+                    disabled={busy}
+                    onClick={() => setDeleting(category)}
+                  />
+                </span>
+              </div>
+
+              {editing === category.slug && (
+                <CategoryEditor
+                  category={category}
+                  busy={busy}
+                  onInvalid={(problem) => {
+                    setMessage("");
+                    setError(problem);
+                  }}
+                  onSave={async (input, image) => {
+                    const saved = await run(
+                      () => updateCategory(category.slug, input, image),
+                      `${category.name} saved.`,
+                    );
+                    if (saved) setEditing(null);
+                  }}
+                />
+              )}
+            </li>
+          ))}
+        </ul>
+
+        <div className="flex flex-wrap items-end gap-3">
+          <FormField
+            label="New category"
+            name="category_name"
+            value={newCategory}
+            onChange={(e) => setNewCategory(e.target.value)}
+            placeholder="e.g. Herbs and spices"
+          />
+          <Button
+            size="sm"
+            disabled={busy || newCategory.trim().length < 2}
+            onClick={() =>
+              void run(async () => {
+                await createCategory({ name: newCategory.trim() });
+                setNewCategory("");
+              }, "Category added.")
+            }
+          >
+            <Plus aria-hidden className="h-4 w-4" /> Add
+          </Button>
+        </div>
+      </section>
+
+      <ConfirmDialog
+        open={deleting !== null}
+        title="Delete this category?"
+        description={
+          deleting &&
+          `Delete ${deleting.name}? A category that still has products cannot be deleted; move them first, or hide it instead.`
+        }
+        confirmLabel="Delete category"
+        destructive
+        busy={busy}
+        onConfirm={() => {
+          const target = deleting;
+          if (!target) return;
+          void run(() => deleteCategory(target.slug), `${target.name} removed.`).finally(() => setDeleting(null));
+        }}
+        onCancel={() => setDeleting(null)}
+      />
+    </DataScreen>
+  );
+}
+
+function CategoryEditor({
+  category,
+  busy,
+  onInvalid,
+  onSave,
+}: {
+  category: StaffCategory;
+  busy: boolean;
+  onInvalid: (problem: string) => void;
+  onSave: (input: { description: string; sort_order: number }, image?: File) => Promise<void>;
+}) {
+  const [description, setDescription] = useState(category.description);
+  const [position, setPosition] = useState(String(category.sort_order));
+  const [image, setImage] = useState<File | undefined>(undefined);
+  const prefix = `category-${category.slug}`;
+
+  function submit(event: React.FormEvent) {
+    event.preventDefault();
+    const sortOrder = Number(position);
+    if (!Number.isInteger(sortOrder) || sortOrder < 0) {
+      onInvalid("Position must be a whole number, 0 or more.");
+      return;
+    }
+    if (image) {
+      const problem = photoProblem(image);
+      if (problem) {
+        onInvalid(problem);
+        return;
+      }
+    }
+    void onSave({ description: description.trim(), sort_order: sortOrder }, image);
+  }
+
+  return (
+    <form
+      aria-label={`Edit ${category.name}`}
+      onSubmit={submit}
+      className="mt-3 space-y-4 rounded-input border border-border bg-canvas p-4"
+    >
+      <FormTextarea
+        label="Description"
+        name={`${prefix}-description`}
+        value={description}
+        onChange={(e) => setDescription(e.target.value)}
+        rows={3}
+        placeholder="One or two sentences shown on the category page."
+      />
+      <div className="flex flex-wrap items-end gap-4">
+        <FormField
+          label="Position (lower shows first)"
+          name={`${prefix}-position`}
+          type="number"
+          value={position}
+          onChange={(e) => setPosition(e.target.value)}
+        />
+        <div>
+          <label
+            htmlFor={`${prefix}-image`}
+            className="mb-2 block text-small font-medium text-ink"
+          >
+            Photograph {category.image ? "(replaces the current one)" : ""}
+          </label>
+          <FileInput
+            id={`${prefix}-image`}
+            buttonLabel="Choose a photograph"
+            accept={PHOTO_ACCEPT}
+            onChange={(e) => setImage(e.target.files?.[0])}
+          />
+          <p className="mt-1 text-caption text-body">JPEG, PNG, WebP or AVIF, up to 10 MB.</p>
+        </div>
+      </div>
+      <Button type="submit" size="sm" loading={busy}>
+        Save
+      </Button>
+    </form>
+  );
+}

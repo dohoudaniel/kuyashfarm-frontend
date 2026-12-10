@@ -24,7 +24,7 @@ import { AcademyInstructors } from "./sections/AcademyInstructors";
 import { AcademyFAQ } from "./sections/AcademyFAQ";
 import { AcademyNewsletter } from "./sections/AcademyNewsletter";
 import { canonical } from "@/lib/canonical";
-import { sitePhoto } from "@/lib/api/site-photos";
+import { sitePhoto } from "@kuyash/site-kit/site-photos/fetch";
 import { storeConfig } from "@kuyash/api/store-config";
 import { farmFacts, sizedFarm } from "@/lib/facts";
 

@@ -9,11 +9,11 @@
 
 import Link from "next/link";
 
-import { SitePhoto } from "@/components/site-photos/SitePhoto";
+import { SitePhoto } from "@kuyash/site-kit/site-photos/SitePhoto";
 import { SectionHeader } from "@kuyash/ui";
 import type { ShowcaseSummary } from "@kuyash/api/showcase";
 import { SERVICES } from "@/lib/constants";
-import { mergeRecords } from "@/lib/showcase";
+import { mergeRecords } from "@kuyash/site-kit/lib/showcase";
 
 interface DivisionCard {
   key: string;

@@ -13,9 +13,9 @@ import { MapPin, Phone, Mail, Clock, Navigation, Instagram, Facebook, Youtube, M
 import { SITE_CONFIG, SOCIAL_LINKS, type NavLink } from "@/lib/constants";
 import type { StoreConfig } from "@kuyash/api/types";
 import type { ShowcaseSummary } from "@kuyash/api/showcase";
-import { footerServiceLinks, navLinks } from "@/lib/showcase";
+import { footerServiceLinks, navLinks } from "@kuyash/site-kit/lib/showcase";
 import { registrationLabel } from "@/lib/registration";
-import { mailtoHref, mapHref, telHref, whatsappHref } from "@/lib/contact";
+import { mailtoHref, mapHref, telHref, whatsappHref } from "@kuyash/site-kit/lib/contact";
 import { useCartDrawer } from "@/lib/store/useCartDrawer";
 import { BrandLeaf } from "@kuyash/ui";
 import { buildNav, type NavSection } from "@/components/layout/navbar/model";

@@ -18,7 +18,7 @@
 import { useRef, useState } from "react";
 import { Camera, Loader2, Trash2 } from "lucide-react";
 
-import { Avatar } from "@/components/account/Avatar";
+import { Avatar } from "@kuyash/ui/Avatar";
 import { ApiError } from "@kuyash/api/client";
 import { useAuth } from "@kuyash/auth/AuthContext";
 

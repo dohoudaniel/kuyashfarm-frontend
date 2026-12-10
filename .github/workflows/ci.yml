@@ -69,6 +69,17 @@ jobs:
       - name: No secrets in the client bundle
         run: npm run check:bundle
 
+      # The admin, staff and driver apps (SA-2, spec 23): each builds on its
+      # own, and none ships a secret either.
+      - name: Build the back-office apps
+        env:
+          API_URL: https://api.example.invalid/api/v1
+          SITE_URL: https://kuyashfarm.example.invalid
+        run: npm run build:apps
+
+      - name: No secrets in the back-office apps' bundles
+        run: npm run check:bundle:apps
+
   # ── End-to-end ────────────────────────────────────────────────────────────
   # Drives a real browser against a real Django API. Nothing is mocked, because
   # every expensive bug in this project has been the two sides disagreeing about

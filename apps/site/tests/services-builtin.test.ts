@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { BUILT_IN_SERVICE_PAGES, builtInService } from "@/lib/data/services-builtin";
-import { placeFor } from "@/lib/site-photos/registry";
-import { BUILT_IN_SERVICES } from "@/lib/showcase";
+import { BUILT_IN_SERVICE_PAGES, builtInService } from "@kuyash/site-kit/data/services-builtin";
+import { placeFor } from "@kuyash/site-kit/site-photos/registry";
+import { BUILT_IN_SERVICES } from "@kuyash/site-kit/lib/showcase";
 
 /**
  * The seven divisions' built-in pages (Phase 7 step 4, SP-5; spec 12): what a

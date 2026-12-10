@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { ServiceTemplate } from "@/components/showcase/service/ServiceTemplate";
-import { firstSentence, serviceView } from "@/components/showcase/service/view";
+import { ServiceTemplate } from "@kuyash/site-kit/showcase/service/ServiceTemplate";
+import { firstSentence, serviceView } from "@kuyash/site-kit/showcase/service/view";
 import type { ShowcaseRecord } from "@kuyash/api/showcase";
 import type { Product } from "@kuyash/api/types";
-import type { BuiltInService } from "@/lib/data/services-builtin";
+import type { BuiltInService } from "@kuyash/site-kit/data/services-builtin";
 
 /**
  * The service template (Phase 7 step 4, SP-4; spec 12). Blocks in order:

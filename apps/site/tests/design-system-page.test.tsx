@@ -139,7 +139,7 @@ describe("kept out of search", () => {
         }
       }
     };
-    for (const dir of ["app", "components", "lib", "../../packages/api", "../../packages/auth", "../../packages/theme", "../../packages/ui"]) walk(join(ROOT, dir));
+    for (const dir of ["app", "components", "lib", "../../packages/api", "../../packages/auth", "../../packages/theme", "../../packages/ui", "../../packages/site-kit", "../../packages/backoffice"]) walk(join(ROOT, dir));
     expect(offenders.filter((path) => !path.startsWith(join("app", "design-system")))).toEqual([]);
   });
 });

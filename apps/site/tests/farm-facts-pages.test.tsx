@@ -35,7 +35,7 @@ vi.mock("next/og", () => ({
   },
 }));
 
-const { StoreConfigProvider } = await import("@/components/contact/StoreConfigContext");
+const { StoreConfigProvider } = await import("@kuyash/site-kit/contact/StoreConfigContext");
 const { AuthShell } = await import("@/components/auth/AuthShell");
 const { AcademyHero } = await import("@/app/academy/sections/AcademyHero");
 const { AboutClient } = await import("@/app/about/AboutClient");

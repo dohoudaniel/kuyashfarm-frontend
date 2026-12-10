@@ -4,7 +4,7 @@
  * a staff token used from a Server Component would leak between visitors.
  */
 
-import ProductImagesClient from "./ProductImagesClient";
+import ProductImagesClient from "@kuyash/backoffice/products/ProductImagesClient";
 
 export default function AdminProductsPage() {
   return <ProductImagesClient />;

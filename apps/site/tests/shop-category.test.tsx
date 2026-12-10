@@ -26,7 +26,7 @@ vi.mock("@kuyash/auth/AuthContext", () => ({
 }));
 
 const add = vi.fn(async () => true);
-vi.mock("@/lib/store/useCartStore", () => ({
+vi.mock("@kuyash/site-kit/store/useCartStore", () => ({
   useCartStore: (select: (s: unknown) => unknown) => select({ add, error: null }),
 }));
 vi.mock("@/lib/store/useWishlistStore", () => ({

@@ -39,7 +39,7 @@ vi.mock("@kuyash/api/guest-order", () => ({
   guestEmailFor: () => guest.email,
   rememberGuestOrder: (...a: unknown[]) => guest.remember(...a),
 }));
-vi.mock("@/lib/store/useCartStore", () => ({ useCartStore: () => vi.fn() }));
+vi.mock("@kuyash/site-kit/store/useCartStore", () => ({ useCartStore: () => vi.fn() }));
 vi.mock("@/components/orders/BuyAgainButton", () => ({
   BuyAgainButton: () => <button type="button">Buy these again</button>,
 }));

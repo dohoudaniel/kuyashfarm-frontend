@@ -17,7 +17,7 @@ import Link from "next/link";
 import { safeNext, withNext } from "@kuyash/auth/safe-redirect";
 import { useAuth } from "@kuyash/auth/AuthContext";
 import { Mail, Lock, AlertCircle, ArrowRight, ShieldCheck } from "lucide-react";
-import { isValid, validateEmail, validateFields, type FieldErrors } from "@/lib/validation";
+import { isValid, validateEmail, validateFields, type FieldErrors } from "@kuyash/site-kit/lib/validation";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { AuthField, AuthHeading, AuthShell } from "@/components/auth/AuthShell";
 import { ApiError } from "@kuyash/api/client";

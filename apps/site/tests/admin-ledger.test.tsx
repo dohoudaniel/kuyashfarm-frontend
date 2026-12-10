@@ -27,7 +27,7 @@ vi.mock("@kuyash/api/admin", () => ({
   checkLedger: (...a: unknown[]) => admin.checkLedger(...a),
 }));
 
-const InventoryClient = (await import("@/app/admin/inventory/InventoryClient")).default;
+const InventoryClient = (await import("@kuyash/backoffice/inventory/InventoryClient")).default;
 
 const row = {
   id: "inv-1",

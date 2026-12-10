@@ -19,8 +19,8 @@ vi.mock("@kuyash/api/showcase", () => ({
   fetchShowcaseRecord: vi.fn(async () => null),
 }));
 
-const { ProjectTemplate } = await import("@/components/projects/ProjectTemplate");
-const { projectView } = await import("@/components/projects/content");
+const { ProjectTemplate } = await import("@kuyash/site-kit/projects/ProjectTemplate");
+const { projectView } = await import("@kuyash/site-kit/projects/content");
 const ProjectsIndex = (await import("@/app/projects/page")).default;
 const { metadata: indexMetadata } = await import("@/app/projects/page");
 

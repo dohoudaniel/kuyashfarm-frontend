@@ -107,14 +107,14 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
-const SettingsClient = (await import("@/app/admin/settings/SettingsClient")).default;
-const InventoryClient = (await import("@/app/admin/inventory/InventoryClient")).default;
-const StaffClient = (await import("@/app/admin/staff/StaffClient")).default;
-const SubscribersClient = (await import("@/app/admin/subscribers/SubscribersClient")).default;
-const DeliveryClient = (await import("@/app/admin/delivery/DeliveryClient")).default;
-const DriverClient = (await import("@/app/driver/DriverClient")).default;
-const { ProductForm } = await import("@/app/admin/products/ProductForm");
-const { ManageClasses } = await import("@/app/admin/academy/ManageClasses");
+const SettingsClient = (await import("@kuyash/backoffice/settings/SettingsClient")).default;
+const InventoryClient = (await import("@kuyash/backoffice/inventory/InventoryClient")).default;
+const StaffClient = (await import("@kuyash/backoffice/staff/StaffClient")).default;
+const SubscribersClient = (await import("@kuyash/backoffice/subscribers/SubscribersClient")).default;
+const DeliveryClient = (await import("@kuyash/backoffice/delivery/DeliveryClient")).default;
+const DriverClient = (await import("@kuyash/backoffice/driver/DriverClient")).default;
+const { ProductForm } = await import("@kuyash/backoffice/products/ProductForm");
+const { ManageClasses } = await import("@kuyash/backoffice/academy/ManageClasses");
 
 const SETTINGS = {
   id: "1",

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { generateJSON } from "@tiptap/core";
 
 import { fromTiptap, type TiptapNode } from "@kuyash/api/blog-content";
-import { EDITOR_EXTENSIONS } from "@/lib/blog-editor-schema";
+import { EDITOR_EXTENSIONS } from "@kuyash/site-kit/lib/blog-editor-schema";
 
 /**
  * Pasting into the blog editor (spec 20, FE-2). Text copied from Word,

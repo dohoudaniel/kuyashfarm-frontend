@@ -59,11 +59,11 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/admin/distribution",
   useSearchParams: () => new URLSearchParams(),
 }));
-vi.mock("@/components/notifications/NotificationBell", () => ({ NotificationBell: () => null }));
+vi.mock("@kuyash/site-kit/notifications/NotificationBell", () => ({ NotificationBell: () => null }));
 
-const DistributionClient = (await import("@/app/admin/distribution/DistributionClient")).default;
-const SettingsClient = (await import("@/app/admin/settings/SettingsClient")).default;
-const { AdminShell } = await import("@/app/admin/AdminShell");
+const DistributionClient = (await import("@kuyash/backoffice/distribution/DistributionClient")).default;
+const SettingsClient = (await import("@kuyash/backoffice/settings/SettingsClient")).default;
+const { AdminShell } = await import("@kuyash/backoffice/AdminShell");
 
 const TIER = {
   id: "t1",

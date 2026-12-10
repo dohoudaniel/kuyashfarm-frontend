@@ -27,7 +27,7 @@ import { Button, Card, TONE_CLASSES, cx, type Tone } from "@kuyash/ui";
 import { ApiError } from "@kuyash/api/client";
 import { verifyPayment } from "@kuyash/api/orders";
 import { guestEmailFor } from "@kuyash/api/guest-order";
-import { useCartStore } from "@/lib/store/useCartStore";
+import { useCartStore } from "@kuyash/site-kit/store/useCartStore";
 
 type Outcome = "checking" | "paid" | "pending" | "failed";
 

@@ -4,7 +4,7 @@ import { useState, useEffect, useRef, useCallback, useSyncExternalStore } from "
 import { AnimatePresence, motion } from "framer-motion";
 import { Pause, Play } from "lucide-react";
 import { ease as EASE } from "@kuyash/theme/tokens";
-import { SitePhoto } from "@/components/site-photos/SitePhoto";
+import { SitePhoto } from "@kuyash/site-kit/site-photos/SitePhoto";
 import { Button } from "@kuyash/ui";
 import { divisionsPhrase, type FarmFactPhrases } from "@/lib/facts";
 

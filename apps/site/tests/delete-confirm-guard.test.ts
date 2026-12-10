@@ -222,7 +222,7 @@ describe("the guard itself", () => {
 });
 
 describe("every back-office delete asks first (BF-1)", () => {
-  const sources = files(["app/admin", "components/admin"]).map((path) => ({
+  const sources = files(["app/admin", "../../packages/backoffice"]).map((path) => ({
     path: relative(ROOT, path),
     source: readFileSync(path, "utf8"),
   }));

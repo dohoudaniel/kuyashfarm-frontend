@@ -24,7 +24,7 @@ import { useRouter } from "next/navigation";
 import { CalendarDays, CheckCircle2, Clock, MapPin, Monitor, Users } from "lucide-react";
 
 import { Breadcrumb, Button, Field, Input, Price, Select } from "@kuyash/ui";
-import { ServiceFaq } from "@/components/showcase/service/ServiceFaq";
+import { ServiceFaq } from "@kuyash/site-kit/showcase/service/ServiceFaq";
 import { dateText, formatText, levelText, timeText } from "@/components/academy/format";
 import { ApiError } from "@kuyash/api/client";
 import { registerForClass, type AcademyClassDetail } from "@kuyash/api/academy";
@@ -40,7 +40,7 @@ import {
   validateMeaningfulText,
   validatePersonName,
   validatePhone,
-} from "@/lib/validation";
+} from "@kuyash/site-kit/lib/validation";
 
 const EXPERIENCE_OPTIONS = [
   { value: "none", label: "No experience" },

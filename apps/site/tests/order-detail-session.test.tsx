@@ -28,7 +28,7 @@ vi.mock("@kuyash/api/orders", () =>
   ),
 );
 vi.mock("@kuyash/api/guest-order", () => ({ guestEmailFor: () => undefined }));
-vi.mock("@/lib/store/useCartStore", () => ({ useCartStore: () => vi.fn() }));
+vi.mock("@kuyash/site-kit/store/useCartStore", () => ({ useCartStore: () => vi.fn() }));
 vi.mock("@/components/orders/BuyAgainButton", () => ({ BuyAgainButton: () => null }));
 vi.mock("@kuyash/api/cart", () => ({ getStoreConfig: () => Promise.reject(new Error("not needed")) }));
 

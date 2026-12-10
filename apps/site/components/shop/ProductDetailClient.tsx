@@ -26,7 +26,7 @@ import { remember } from "@/lib/recently-viewed";
 import { getProduct, quoteProduct } from "@kuyash/api/catalogue";
 import { useAuth } from "@kuyash/auth/AuthContext";
 import { useCartDrawer } from "@/lib/store/useCartDrawer";
-import { useCartStore } from "@/lib/store/useCartStore";
+import { useCartStore } from "@kuyash/site-kit/store/useCartStore";
 import type { PriceQuote, ProductDetail } from "@kuyash/api/types";
 import { formatPrice } from "@kuyash/ui/utils";
 

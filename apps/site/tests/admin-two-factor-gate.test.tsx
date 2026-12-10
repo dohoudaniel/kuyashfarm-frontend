@@ -22,7 +22,7 @@ const auth = { getTwoFactorStatus: vi.fn() };
 vi.mock("@kuyash/api/auth", () => ({ getTwoFactorStatus: () => auth.getTwoFactorStatus() }));
 
 // The real set-up form is tested on its own; here it only has to report.
-vi.mock("@/components/account/TwoFactorSection", () => ({
+vi.mock("@kuyash/auth/TwoFactorSection", () => ({
   TwoFactorSection: ({ onStatus }: { onStatus?: (s: unknown) => void }) => (
     <button type="button" onClick={() => onStatus?.(status({ enabled: true }))}>
       finish set-up
@@ -30,7 +30,7 @@ vi.mock("@/components/account/TwoFactorSection", () => ({
   ),
 }));
 
-const { AdminGuard } = await import("@/app/admin/AdminGuard");
+const { AdminGuard } = await import("@kuyash/backoffice/AdminGuard");
 
 function status(over: Partial<{ enabled: boolean; required: boolean }> = {}) {
   return {

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { canonical } from "@/lib/canonical";
-import { sitePhoto } from "@/lib/api/site-photos";
+import { sitePhoto } from "@kuyash/site-kit/site-photos/fetch";
 
 export async function generateMetadata(): Promise<Metadata> {
   const shareCard = await sitePhoto("about.share-card");

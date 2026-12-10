@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { StoreConfig } from "@kuyash/api/types";
-import { ABOUT_PLACES } from "@/lib/site-photos/places/about";
+import { ABOUT_PLACES } from "@kuyash/site-kit/site-photos/places/about";
 
 /**
  * /about, rebuilt (AB-7, D-27). Blocks, in order: a light cream hero with the

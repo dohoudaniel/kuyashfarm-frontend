@@ -13,7 +13,7 @@ import { useState } from "react";
 
 import { ApiError } from "@kuyash/api/client";
 import { subscribe } from "@kuyash/api/newsletter";
-import { validateEmail } from "@/lib/validation";
+import { validateEmail } from "@kuyash/site-kit/lib/validation";
 import { cn } from "@kuyash/ui/utils";
 
 export function BlogNewsletter({ className }: { className?: string }) {

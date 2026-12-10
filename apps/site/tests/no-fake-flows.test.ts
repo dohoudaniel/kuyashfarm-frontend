@@ -16,7 +16,7 @@ import { join, relative } from "node:path";
  */
 
 const ROOT = process.cwd();
-const SOURCE_DIRS = ["app", "components", "lib", "../../packages/api", "../../packages/auth", "../../packages/theme", "../../packages/ui"];
+const SOURCE_DIRS = ["app", "components", "lib", "../../packages/api", "../../packages/auth", "../../packages/theme", "../../packages/ui", "../../packages/site-kit", "../../packages/backoffice"];
 
 function sourceFiles(): string[] {
   const out: string[] = [];
@@ -99,7 +99,7 @@ describe("no prototype data layer", () => {
       "../../packages/api/client.ts",
       "lib/recently-viewed.ts",
       "../../packages/auth/AuthContext.tsx",
-      "lib/store/useCartStore.ts",
+      "../../packages/site-kit/store/useCartStore.ts",
       "../../packages/ui/utils.ts",
       "../../packages/api/guest-order.ts",
       "../../packages/api/catalogue.ts",

@@ -17,7 +17,7 @@ import { Suspense, useEffect, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { PackageOpen, Search, SearchX } from "lucide-react";
 
-import { AddToCartButton } from "@/components/shop/AddToCartButton";
+import { AddToCartButton } from "@kuyash/site-kit/shop/AddToCartButton";
 import { NotifyMeButton } from "@/components/shop/NotifyMeButton";
 import { SaveButton } from "@/components/shop/SaveButton";
 import { EMPTY_QUERY, SORT_OPTIONS, applyQuery, isFiltered, readQuery, writeQuery, type ShopQuery } from "@/components/shop/shop-query";
@@ -25,7 +25,7 @@ import { EmptyState, Field, Input, ProductCard, Select } from "@kuyash/ui";
 import { useAuth } from "@kuyash/auth/AuthContext";
 import { listProducts } from "@kuyash/api/catalogue";
 import { useWishlistStore } from "@/lib/store/useWishlistStore";
-import { useCartStore } from "@/lib/store/useCartStore";
+import { useCartStore } from "@kuyash/site-kit/store/useCartStore";
 import type { Product } from "@kuyash/api/types";
 
 interface Props {

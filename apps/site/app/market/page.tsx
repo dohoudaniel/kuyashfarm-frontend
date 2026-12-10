@@ -28,7 +28,7 @@ import { fetchClassesPublic } from "@kuyash/api/academy";
 import { fetchProductsPublic } from "@kuyash/api/catalogue";
 import { fetchDelivery } from "@kuyash/api/delivery";
 import { fetchShowcaseList } from "@kuyash/api/showcase";
-import { sitePhoto } from "@/lib/api/site-photos";
+import { sitePhoto } from "@kuyash/site-kit/site-photos/fetch";
 import { storeConfig } from "@kuyash/api/store-config";
 import { canonical } from "@/lib/canonical";
 import { SectionHeader } from "@kuyash/ui";

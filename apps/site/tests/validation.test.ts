@@ -15,7 +15,7 @@ import {
   validatePostalCode,
   validateStreetAddress,
   validatePhone,
-} from "@/lib/validation";
+} from "@kuyash/site-kit/lib/validation";
 
 /**
  * These tests are as much about what must be *accepted* as what must be

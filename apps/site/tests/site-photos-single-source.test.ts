@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
  *
  * A path typed straight into a page is a photograph the back office cannot
  * reach: fine on the day, invisible the day staff wonder why their choice
- * does not show. New photographs go into `lib/site-photos/places/`.
+ * does not show. New photographs go into `packages/site-kit/site-photos/places/`.
  */
 
 const ROOT = process.cwd();
@@ -16,7 +16,7 @@ const PHOTO_PATH = /\/images\/(stock|backgrounds|screenshots)\//;
 
 // The registry itself, and the blog's sample articles (kept by the owner as
 // the blog's fallback content, not places on a page).
-const ALLOWED = [/^lib\/site-photos\/places\//, /^lib\/data\/blog\.ts$/];
+const ALLOWED = [/^\.\.\/\.\.\/packages\/site-kit\/site-photos\/places\//, /^lib\/data\/blog\.ts$/];
 
 function sources(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -28,7 +28,7 @@ function sources(dir: string): string[] {
 
 describe("site photographs have one source", () => {
   it("no page, component or data file names a photograph file directly", () => {
-    const offenders = ["app", "components", "lib", "../../packages/api", "../../packages/auth", "../../packages/theme", "../../packages/ui"]
+    const offenders = ["app", "components", "lib", "../../packages/api", "../../packages/auth", "../../packages/theme", "../../packages/ui", "../../packages/site-kit", "../../packages/backoffice"]
       .flatMap((dir) => sources(join(ROOT, dir)))
       .map((file) => relative(ROOT, file).replaceAll("\\", "/"))
       .filter((file) => !ALLOWED.some((allowed) => allowed.test(file)))

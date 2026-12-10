@@ -33,7 +33,7 @@ vi.mock("@kuyash/api/admin", () =>
   ),
 );
 
-import ProductImagesClient from "@/app/admin/products/ProductImagesClient";
+import ProductImagesClient from "@kuyash/backoffice/products/ProductImagesClient";
 
 const PRODUCT = {
   id: "p1", sku: "VEG-1", name: "Peppers", slug: "peppers", category: "vegetables",

@@ -21,7 +21,7 @@
 
 import type { FarmFacts, StoreConfig } from "@kuyash/api/types";
 import type { ShowcaseSummary } from "@kuyash/api/showcase";
-import { navLinks } from "@/lib/showcase";
+import { navLinks } from "@kuyash/site-kit/lib/showcase";
 
 export interface Fact {
   /** The number as shown: "56", "25.5", "1,200". */

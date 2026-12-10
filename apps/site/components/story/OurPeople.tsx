@@ -5,7 +5,7 @@
  * under Admin › Settings, and the sentence reads "our team" without it.
  */
 
-import { SitePhoto } from "@/components/site-photos/SitePhoto";
+import { SitePhoto } from "@kuyash/site-kit/site-photos/SitePhoto";
 import { BrandLeaf, Button, SectionHeader } from "@kuyash/ui";
 import type { FarmFactPhrases } from "@/lib/facts";
 

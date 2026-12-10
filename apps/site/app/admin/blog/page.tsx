@@ -4,7 +4,7 @@
  * staff token used from a Server Component would leak between visitors.
  */
 
-import BlogAdminClient from "./BlogAdminClient";
+import BlogAdminClient from "@kuyash/backoffice/blog/BlogAdminClient";
 
 export default function AdminBlogPage() {
   return <BlogAdminClient />;

@@ -37,7 +37,7 @@ import {
   type StatusKind,
 } from "@kuyash/ui";
 import { contrast, cssTokens } from "@/lib/contrast";
-import { placeFor } from "@/lib/site-photos/registry";
+import { placeFor } from "@kuyash/site-kit/site-photos/registry";
 
 import { DialogDemo, EmptyStateActionDemo, FileInputDemo, InputRefDemo, TabsDemo, ToastDemo } from "./Demos";
 

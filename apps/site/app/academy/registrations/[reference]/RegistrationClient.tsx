@@ -33,7 +33,7 @@ import {
 import { registrationEmailFor } from "@kuyash/api/guest-registration";
 import { useAuth } from "@kuyash/auth/AuthContext";
 import { formatPrice } from "@kuyash/ui/utils";
-import { validateEmail } from "@/lib/validation";
+import { validateEmail } from "@kuyash/site-kit/lib/validation";
 
 /** One sentence under the status: what it means for the customer. */
 const STATUS_BLURB: Record<Registration["status"], string> = {

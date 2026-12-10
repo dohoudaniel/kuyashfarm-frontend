@@ -66,7 +66,7 @@ let auth = {
 
 vi.mock("@kuyash/auth/AuthContext", () => ({ useAuth: () => auth }));
 
-const { Avatar, initialsFor } = await import("@/components/account/Avatar");
+const { Avatar, initialsFor } = await import("@kuyash/ui/Avatar");
 const { AvatarUploader } = await import("@/components/account/AvatarUploader");
 const ProfileClient = (await import("@/app/profile/ProfileClient")).default;
 

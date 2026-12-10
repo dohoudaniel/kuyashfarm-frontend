@@ -3,7 +3,7 @@
  * Client Component because the staff token lives in `apiClient`'s module scope.
  */
 
-import DistributionClient from "./DistributionClient";
+import DistributionClient from "@kuyash/backoffice/distribution/DistributionClient";
 
 export default function AdminDistributionPage() {
   return <DistributionClient />;

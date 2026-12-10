@@ -31,7 +31,7 @@ import { ApiError } from "@kuyash/api/client";
 import { cancelOrder, getGuestOrder, getOrder, reorder, startPayment } from "@kuyash/api/orders";
 import { guestEmailFor, rememberGuestOrder } from "@kuyash/api/guest-order";
 import { useAuth } from "@kuyash/auth/AuthContext";
-import { useCartStore } from "@/lib/store/useCartStore";
+import { useCartStore } from "@kuyash/site-kit/store/useCartStore";
 import type { Order } from "@kuyash/api/types";
 import { BuyAgainButton } from "@/components/orders/BuyAgainButton";
 import { formatPrice } from "@kuyash/ui/utils";

@@ -33,7 +33,7 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/become-distributor",
 }));
 
-const { StoreConfigProvider } = await import("@/components/contact/StoreConfigContext");
+const { StoreConfigProvider } = await import("@kuyash/site-kit/contact/StoreConfigContext");
 const distributor = await import("@/app/become-distributor/page");
 const wholesaler = await import("@/app/become-wholesaler/page");
 

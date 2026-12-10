@@ -22,7 +22,9 @@ const FILES = [
   "app/academy", "components/academy", "app/about", "app/become-distributor", "app/become-wholesaler",
   "components/applications",
   // Phase 7 step 6 (BO-6): the back office and the driver's screen.
-  "app/admin", "app/driver", "components/admin",
+  "app/admin", "app/driver", "../../packages/backoffice",
+  // SA-2: components/showcase and components/projects moved here in part.
+  "../../packages/site-kit/showcase", "../../packages/site-kit/projects",
 ];
 
 /** Always capitalised: places, the company, products and brands. */

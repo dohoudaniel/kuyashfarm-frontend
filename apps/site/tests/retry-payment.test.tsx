@@ -29,7 +29,7 @@ let guestEmail: string | undefined;
 vi.mock("@kuyash/api/guest-order", () => ({ guestEmailFor: () => guestEmail }));
 // The session check has finished (this file is about paying, not about it).
 vi.mock("@kuyash/auth/AuthContext", () => ({ useAuth: () => ({ isLoading: false, isAuthenticated: false }) }));
-vi.mock("@/lib/store/useCartStore", () => ({ useCartStore: () => vi.fn() }));
+vi.mock("@kuyash/site-kit/store/useCartStore", () => ({ useCartStore: () => vi.fn() }));
 vi.mock("@/components/orders/BuyAgainButton", () => ({ BuyAgainButton: () => null }));
 
 const OrderDetailClient = (await import("@/app/orders/[orderNumber]/OrderDetailClient")).default;

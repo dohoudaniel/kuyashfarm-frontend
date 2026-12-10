@@ -4,7 +4,7 @@
  * Component would share between visitors.
  */
 
-import ShowcaseClient from "./ShowcaseClient";
+import ShowcaseClient from "@kuyash/backoffice/showcase/ShowcaseClient";
 
 export default function AdminShowcasePage() {
   return <ShowcaseClient />;

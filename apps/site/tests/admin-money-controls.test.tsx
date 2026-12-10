@@ -32,8 +32,8 @@ vi.mock("@kuyash/api/admin", () => ({
   deleteTier: (...a: unknown[]) => admin.deleteTier(...a),
 }));
 
-const { ProductForm } = await import("@/app/admin/products/ProductForm");
-const { BulkTiers } = await import("@/app/admin/products/BulkTiers");
+const { ProductForm } = await import("@kuyash/backoffice/products/ProductForm");
+const { BulkTiers } = await import("@kuyash/backoffice/products/BulkTiers");
 
 const PRODUCT = {
   id: "p1",

@@ -17,7 +17,7 @@ vi.mock("@kuyash/api/admin", () => ({
   refreshAnalytics: (...a: unknown[]) => admin.refreshAnalytics(...a),
 }));
 
-const AdminOverviewClient = (await import("@/app/admin/AdminOverviewClient")).default;
+const AdminOverviewClient = (await import("@kuyash/backoffice/AdminOverviewClient")).default;
 
 /** The shape `core/analytics_views.py` `AnalyticsDashboardView._build` returns. */
 const DASHBOARD = {

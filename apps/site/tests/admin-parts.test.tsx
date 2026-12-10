@@ -2,11 +2,11 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import { AdminTable } from "@/components/admin/AdminTable";
-import { DataScreen, StatusPill } from "@/components/admin/DataScreen";
-import { FilterBar } from "@/components/admin/FilterBar";
-import { FormSection } from "@/components/admin/FormSection";
-import { Columns, Panel, Stat } from "@/components/admin/Stat";
+import { AdminTable } from "@kuyash/backoffice/parts/AdminTable";
+import { DataScreen, StatusPill } from "@kuyash/backoffice/parts/DataScreen";
+import { FilterBar } from "@kuyash/backoffice/parts/FilterBar";
+import { FormSection } from "@kuyash/backoffice/parts/FormSection";
+import { Columns, Panel, Stat } from "@kuyash/backoffice/parts/Stat";
 import { Field, Input } from "@kuyash/ui/Field";
 import { STATUS_TONES, statusText } from "@kuyash/ui/status";
 

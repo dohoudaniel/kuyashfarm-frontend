@@ -29,7 +29,7 @@ vi.mock("@kuyash/auth/AuthContext", () => ({
   useAuth: () => ({ isAuthenticated: authed }),
 }));
 
-const { NotificationBell } = await import("@/components/notifications/NotificationBell");
+const { NotificationBell } = await import("@kuyash/site-kit/notifications/NotificationBell");
 
 function notification(overrides: Record<string, unknown> = {}) {
   return {
