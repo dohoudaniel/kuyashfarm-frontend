@@ -29,6 +29,7 @@ comes from a file, the file is named so you can check it.
 11. [Images](#11-images)
 12. [Troubleshooting](#12-troubleshooting)
 13. [Retiring the old MVP project](#13-retiring-the-old-mvp-project)
+14. [The back-office apps: admin, staff and driver](#14-the-back-office-apps-admin-staff-and-driver)
 - [Appendix A: commands](#appendix-a-commands)
 - [Appendix B: the deployment checklist](#appendix-b-the-deployment-checklist)
 
@@ -470,6 +471,58 @@ To retire them (owner):
 Any instruction that names `kuyashfarmsmvp`, `onrender.com` for production,
 `kuyashfarms.com` (with an s) or `REFRESH_COOKIE_SAMESITE=None` describes that
 old setup.
+
+---
+
+## 14. The back-office apps: admin, staff and driver
+
+Spec 23 splits the back office into three apps in this repository, each its own
+Vercel project, on its own host. They share the site's theme, components and
+API layer (`packages/`), and the site's security headers (`packages/config`).
+
+| App | Folder | Production | Staging | What it has |
+|---|---|---|---|---|
+| Admin | `apps/admin` | `admin.kuyashfarm.com` | `staging.admin.kuyashfarm.com` | every back-office screen; administrators only |
+| Staff | `apps/staff` | `staff.kuyashfarm.com` | `staging.staff.kuyashfarm.com` | every screen except Staff, Tiers and states, Settings, System, Users and Newsletter |
+| Driver | `apps/driver` | `driver.kuyashfarm.com` | `staging.driver.kuyashfarm.com` | today's round, for an account linked to a driver |
+
+**Six Vercel projects**, one per app and environment. Create each as in §3,
+with these differences:
+
+| Setting | Value |
+|---|---|
+| Project name | for example `kuyashfarm-admin` and `kuyashfarm-admin-staging` |
+| Root Directory | `apps/admin`, `apps/staff` or `apps/driver` |
+| Include files outside the Root Directory | On (the default). The app builds from `packages/*` |
+| Build / Output / Install Command | defaults |
+| Node.js Version | 22.x |
+| Production Branch | `main` (production), `staging` (staging) |
+
+**Environment variables** (all three apps; both are built into the bundle, so
+set them before the first build):
+
+| Name | Production | Staging |
+|---|---|---|
+| `API_URL` | `https://api.kuyashfarm.com/api/v1` | `https://staging.api.kuyashfarm.com/api/v1` |
+| `SITE_URL` | `https://kuyashfarm.com` | `https://staging.kuyashfarm.com` |
+| `SESSION_HINT_COOKIE` | the site's value (unset) | the site's value (`kuyash_session_staging`) |
+
+`SITE_URL` is required: sign-in, "View site", public pages and the site's
+photographs (served through a rewrite of `/images/*`) are on the site. A
+production build without it fails. Nothing else from §4 applies: the apps
+have no `REVALIDATE_SECRET`, no Google sign-in and no Sentry yet.
+
+**Domains:** Settings → Domains → add the app's host, then add the record
+Vercel shows at your DNS (SA-4). Each app refuses indexing on every response
+and serves a disallow-all `robots.txt`.
+
+**Until SA-3 and SA-5 ship, the apps cannot be signed into.** The API must
+accept each app's origin (SA-3, CORS and CSRF), and sign-in must send each
+account to its app (SA-5). Until then the back office stays on the site at
+`/admin`; SA-6 redirects it to these hosts.
+
+Locally: `npm run dev -w @kuyash/admin` (port 3001), `-w @kuyash/staff`
+(3002), `-w @kuyash/driver` (3003); `npm run build:apps` builds all three.
 
 ---
 

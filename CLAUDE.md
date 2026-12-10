@@ -10,6 +10,10 @@ An npm-workspaces repository. Run every command below from the repository root u
 
 ```
 apps/site/          @kuyash/site   the public site and today's back office (Next.js). `@/` imports resolve here.
+apps/admin/         @kuyash/admin  admin.kuyashfarm.com: every back-office screen, administrators only (SA-2, port 3001)
+apps/staff/         @kuyash/staff  staff.kuyashfarm.com: the screens staff may use (port 3002)
+apps/driver/        @kuyash/driver driver.kuyashfarm.com: a driver's round (port 3003)
+packages/config/    @kuyash/config the Next config every app shares: security headers, CSP, public variables, images
 packages/theme/     @kuyash/theme  globals.css (tokens, Tailwind theme) and tokens.ts
 packages/ui/        @kuyash/ui     the shared components (was components/ui) and `cx` (utils.ts)
 packages/api/       @kuyash/api    the API layer (was lib/api), openapi.yaml, generated schema.d.ts, api:sync/api:check
@@ -26,7 +30,7 @@ Back-office screens are named by screen path (`/orders`, `/` for the overview), 
 `useBackofficeRouting()` (`packages/backoffice/routing.tsx`), which puts them under `/admin` on the site and at the root
 of an app, sends public pages to the site's host, and skips screens the app does not mount.
 
-Import shared code by package name (`@kuyash/ui/Button`, `@kuyash/api/orders`), never by a relative path into another package. Packages ship TypeScript source; `apps/site/next.config.ts` lists them in `transpilePackages`. The site keeps what only it uses (most of `lib/data`, `lib/api/blog.ts`, `lib/api/site-photos.ts`, the wishlist store). A package never imports from an app. `.env.local` belongs in `apps/site/`.
+Import shared code by package name (`@kuyash/ui/Button`, `@kuyash/api/orders`), never by a relative path into another package. Packages ship TypeScript source; `apps/site/next.config.ts` lists them in `transpilePackages`. The site keeps what only it uses (most of `lib/data`, `lib/api/blog.ts`, the wishlist store). A package never imports from an app. `.env.local` belongs in `apps/site/`.
 
 ## Standing rule
 
@@ -47,7 +51,8 @@ npx tsc --noEmit && npx eslint .
 NODE_OPTIONS=--no-experimental-webstorage npm test     # flag needed on Node >= 25, see below
 npx vitest run apps/site/tests/cart-sign-in.test.tsx   # one file
 API_URL=https://api.example.invalid/api/v1 npm run build
-npm run check:bundle  # after a build: no secrets in the client bundle
+API_URL=https://api.example.invalid/api/v1 SITE_URL=https://kuyashfarm.example.invalid npm run build:apps   # admin, staff, driver
+npm run check:bundle  # after a build: no secrets in the client bundle (check:bundle:apps for the three apps)
 npm run api:sync      # copy ../kuyashfarm-backend/openapi.yaml and regenerate packages/api/schema.d.ts
 npm run api:check     # fail if schema.d.ts is stale (also enforced by apps/site/tests/api-schema.test.ts)
 ```
@@ -72,6 +77,7 @@ CI (`.github/workflows/ci.yml`) runs on pull requests and on pushes to `main`, `
 ## Things that bite
 
 - **Node >= 25 ships a global `localStorage`** that shadows jsdom's and is undefined without `--localstorage-file`; every unit test then fails in `apps/site/tests/setup.ts`. CI uses Node 22. Locally, pass `NODE_OPTIONS=--no-experimental-webstorage`.
+- **A new package with markup must be added to `@source` in `packages/theme/globals.css`.** Tailwind scans only the app's folder and those sources; a missing package builds green and loses its styles (SA-2 lost 12 KB of CSS this way). `apps/site/tests/tailwind-sources.test.ts` checks the list.
 - **The build refuses to run without `API_URL`** (`packages/api/client.ts`): it is inlined at build time.
 - **Only a build with `SITE_URL` exactly `https://kuyashfarm.com` (or `www.`) is indexable** (`apps/site/lib/site.ts` `isIndexable`). Every other build, including production with the variable missing, serves a disallow-all `robots.txt`, `X-Robots-Tag: noindex` on every response and noindex metadata. `apps/site/tests/staging-noindex.test.ts` pins it; tests that describe production must set the variable.
 - **`NEXT_PRERENDER_OFFLINE` is read by nothing now.** `fetchPublic()` falls back on any failure when the caller passes `offlineFallback`, so a build with the API down succeeds and ships empty lists. CI and `playwright.config.ts` still set the flag; it is harmless there and never belongs in a real deploy.

@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ProjectTemplate } from "@kuyash/site-kit/projects/ProjectTemplate";
 import { projectView } from "@kuyash/site-kit/projects/content";
 import { fetchShowcaseRecord } from "@kuyash/api/showcase";
-import { sitePhoto } from "@/lib/api/site-photos";
+import { sitePhoto } from "@kuyash/site-kit/site-photos/fetch";
 import { canonical } from "@/lib/canonical";
 import { BUILT_IN_PROJECT_CONTENT, builtInProject } from "@kuyash/site-kit/data/projects-builtin";
 import { SITE_URL } from "@/lib/site";

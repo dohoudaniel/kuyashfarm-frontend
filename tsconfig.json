@@ -15,9 +15,15 @@
     "apps/site/**/*.tsx",
     "apps/site/**/*.mts",
     "apps/site/.next/types/**/*.ts",
+    "apps/admin/**/*.ts",
+    "apps/admin/**/*.tsx",
+    "apps/staff/**/*.ts",
+    "apps/staff/**/*.tsx",
+    "apps/driver/**/*.ts",
+    "apps/driver/**/*.tsx",
     "packages/**/*.ts",
     "packages/**/*.tsx"
   ],
   // Vitest configs are build tooling (see apps/site/tsconfig.json).
-  "exclude": ["node_modules", "**/node_modules", "vitest.config.ts", "apps/*/vitest.config.ts"]
+  "exclude": ["node_modules", "**/node_modules", "**/.next", "vitest.config.ts", "apps/*/vitest.config.ts"]
 }

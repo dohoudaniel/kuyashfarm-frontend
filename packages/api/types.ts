@@ -76,6 +76,16 @@ export interface User {
    * thing an unguessable admin URL exists to keep quiet.
    */
   admin_url: string | null;
+  /**
+   * What this account may do, from the API's one table (spec 24), such as
+   * "orders.view". The API enforces each one; the apps read them to decide
+   * what to show.
+   */
+  abilities: string[];
+  /** The apps this account belongs in: "admin" or "staff", and "driver". */
+  apps: string[];
+  /** Has an active driver profile (the driver app). */
+  is_driver: boolean;
   date_joined: string;
 }
 

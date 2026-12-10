@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 
 import { SitePhoto } from "@kuyash/site-kit/site-photos/SitePhoto";
 import { SitePhotosProvider } from "@kuyash/site-kit/site-photos/SitePhotosContext";
-import { sitePhotosSource } from "@/lib/api/site-photos";
+import { sitePhotosSource } from "@kuyash/site-kit/site-photos/fetch";
 import { PLACES, SLOT_KEY, placesByPage, resolvePhoto } from "@kuyash/site-kit/site-photos/registry";
 
 /**

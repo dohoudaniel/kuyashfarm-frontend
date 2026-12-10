@@ -27,8 +27,15 @@ import { useAuth } from "@kuyash/auth/AuthContext";
 
 import { useBackofficeRouting } from "./routing";
 
-export function AdminGuard({ children }: { children: React.ReactNode }) {
-  const { isLoading, isAuthenticated, isBackOffice } = useAuth();
+export function AdminGuard({
+  children,
+  administratorsOnly = false,
+}: {
+  children: React.ReactNode;
+  /** The admin app (spec 23): staff are pointed to the staff app instead. */
+  administratorsOnly?: boolean;
+}) {
+  const { isLoading, isAuthenticated, isBackOffice, user } = useAuth();
   const router = useRouter();
   const routing = useBackofficeRouting();
 
@@ -72,6 +79,23 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
           <p className="mb-6 text-base text-body">
             Your account does not have back-office access. If it should, ask an administrator to
             invite you.
+          </p>
+          <Button href={routing.site("/")}>Back to the shop</Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (administratorsOnly && user?.role !== "ADMIN") {
+    // Back-office access, but not an administrator: this is the admin app.
+    // Says where to go rather than showing screens the API would refuse.
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-canvas px-4">
+        <div className="w-full max-w-md rounded-card bg-white p-8 text-center shadow-card">
+          <ShieldAlert aria-hidden className="mx-auto mb-4 h-12 w-12 text-body" />
+          <h1 className="mb-2 text-h4 font-semibold text-ink">This back office is for administrators</h1>
+          <p className="mb-6 text-base text-body">
+            Your account uses the staff back office, which has the screens your role can use.
           </p>
           <Button href={routing.site("/")}>Back to the shop</Button>
         </div>
