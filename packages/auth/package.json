@@ -7,5 +7,10 @@
   "dependencies": {
     "@kuyash/api": "*",
     "@kuyash/ui": "*"
+  },
+  "peerDependencies": {
+    "lucide-react": "^0.548.0",
+    "next": "^16.5.0",
+    "react": "^19.2.3"
   }
 }

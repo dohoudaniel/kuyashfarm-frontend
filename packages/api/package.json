@@ -7,5 +7,8 @@
   "scripts": {
     "api:sync": "node scripts/api-schema.mjs",
     "api:check": "node scripts/api-schema.mjs --check"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.13.0"
   }
 }

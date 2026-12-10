@@ -7,6 +7,16 @@
     "@kuyash/api": "*",
     "@kuyash/auth": "*",
     "@kuyash/theme": "*",
-    "@kuyash/ui": "*"
+    "@kuyash/ui": "*",
+    "@tiptap/core": "^3.35.2",
+    "@tiptap/extension-heading": "^3.35.2",
+    "@tiptap/pm": "^3.35.2",
+    "@tiptap/starter-kit": "^3.35.2",
+    "zustand": "^5.0.8"
+  },
+  "peerDependencies": {
+    "lucide-react": "^0.548.0",
+    "next": "^16.5.0",
+    "react": "^19.2.3"
   }
 }
