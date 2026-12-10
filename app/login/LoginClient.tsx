@@ -49,6 +49,8 @@ export default function LoginClient() {
    */
   const [challengeToken, setChallengeToken] = useState("");
   const [code, setCode] = useState("");
+  /** Which code is being typed: six digits from the app, or a recovery code (TF-1). */
+  const [codeKind, setCodeKind] = useState<"app" | "recovery">("app");
 
   /**
    * Where to go afterwards. The back-office guard sends people here with
@@ -127,6 +129,13 @@ export default function LoginClient() {
     setResendState("sent");
   };
 
+  /** Switch between the app's code and a recovery code, with an empty box, focused. */
+  const switchCodeKind = (kind: "app" | "recovery") => {
+    setCodeKind(kind);
+    setCode("");
+    setError("");
+  };
+
   const handleTwoFactor = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
@@ -174,29 +183,67 @@ export default function LoginClient() {
           <form onSubmit={handleTwoFactor} className="space-y-6">
             <div>
               <label htmlFor="code" className="mb-2 block text-sm font-medium text-ink">
-                Authentication code
+                {codeKind === "app" ? "Authentication code" : "Recovery code"}
               </label>
               <div className="relative">
                 <ShieldCheck className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-body" />
-                <input
-                  id="code"
-                  name="code"
-                  value={code}
-                  onChange={(event) => setCode(event.target.value)}
-                  required
-                  autoFocus
-                  // `one-time-code` lets a password manager and iOS fill it,
-                  // and `inputMode` gives a phone the numeric keypad.
-                  autoComplete="one-time-code"
-                  inputMode="numeric"
-                  placeholder="123456"
-                  className="block w-full rounded-xl border border-control bg-white py-3 pl-11 pr-4 text-center text-lg tracking-[0.4em] transition-colors duration-200 hover:border-accent focus:border-transparent focus:ring-2 focus:ring-primary focus:outline-none"
-                />
+                {codeKind === "app" ? (
+                  <input
+                    key="app"
+                    id="code"
+                    name="code"
+                    value={code}
+                    // Digits only, six at most: a pasted "123 456" becomes
+                    // "123456", and nothing longer can be sent (TF-1).
+                    onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
+                    required
+                    autoFocus
+                    // `one-time-code` lets a password manager and iOS fill it,
+                    // and `inputMode` gives a phone the numeric keypad.
+                    autoComplete="one-time-code"
+                    inputMode="numeric"
+                    pattern="[0-9]{6}"
+                    maxLength={6}
+                    placeholder="123456"
+                    className="block w-full rounded-xl border border-control bg-white py-3 pl-11 pr-4 text-center text-lg tracking-[0.4em] transition-colors duration-200 hover:border-accent focus:border-transparent focus:ring-2 focus:ring-primary focus:outline-none"
+                  />
+                ) : (
+                  <input
+                    key="recovery"
+                    id="code"
+                    name="code"
+                    value={code}
+                    // Letters, digits and dashes, in capitals, as long as a
+                    // code (XXXX-XXXX-XXXX-XXXX). The API ignores dashes and case.
+                    onChange={(event) =>
+                      setCode(event.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 19))
+                    }
+                    required
+                    // A new element (its own key), so this focuses it on the switch.
+                    autoFocus
+                    autoComplete="off"
+                    autoCapitalize="characters"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    inputMode="text"
+                    maxLength={19}
+                    placeholder="XXXX-XXXX-XXXX-XXXX"
+                    className="block w-full rounded-xl border border-control bg-white py-3 pl-11 pr-4 text-center font-code text-lg tracking-wider transition-colors duration-200 hover:border-accent focus:border-transparent focus:ring-2 focus:ring-primary focus:outline-none"
+                  />
+                )}
               </div>
               <p className="mt-2 text-xs text-body">
-                Lost your phone? Enter one of your recovery codes instead — they work in this
-                same box.
+                {codeKind === "app"
+                  ? "Lost your phone? Each recovery code you saved works once, in place of this code."
+                  : "One of the recovery codes you saved when you turned on two-factor authentication."}
               </p>
+              <button
+                type="button"
+                onClick={() => switchCodeKind(codeKind === "app" ? "recovery" : "app")}
+                className="mt-1 inline-flex min-h-11 items-center text-sm font-medium text-label underline underline-offset-4 hover:text-primary"
+              >
+                {codeKind === "app" ? "Use a recovery code instead" : "Use the code from your app"}
+              </button>
             </div>
 
             <SubmitButton loading={isLoading} loadingLabel="Checking…">
@@ -208,6 +255,7 @@ export default function LoginClient() {
               onClick={() => {
                 setChallengeToken("");
                 setCode("");
+                setCodeKind("app");
                 setError("");
               }}
               className="w-full text-sm font-medium text-body transition-colors duration-200 hover:text-primary"
