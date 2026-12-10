@@ -15,7 +15,7 @@ import { describe, expect, it } from "vitest";
 
 const ROOT = process.cwd();
 const FILES = [
-  "app/page.tsx", "app/not-found.tsx", "components/sections/Hero.tsx", "components/home", "components/layout",
+  "app/page.tsx", "app/market/page.tsx", "components/story", "app/not-found.tsx", "components/sections/Hero.tsx", "components/home", "components/layout",
   // Phase 7 step 4 (SP-9): the service and project templates and /projects.
   "app/services", "app/projects", "components/showcase", "components/projects",
   // Phase 7 step 5 (AB-8): the academy, About and the business pages.

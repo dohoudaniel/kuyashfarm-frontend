@@ -1,17 +1,16 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback, useSyncExternalStore } from "react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { Pause, Play } from "lucide-react";
 import { ease as EASE } from "@/lib/tokens";
 import { SitePhoto } from "@/components/site-photos/SitePhoto";
 import { Button } from "@/components/ui";
+import { divisionsPhrase, type FarmFactPhrases } from "@/lib/facts";
 
 /**
  * The slideshow's photographs (site photo places, CMS-8). One sentence and two
- * actions sit over all of them (HN-6); the five slogans that used to change
- * with each slide ("Six Divisions. One Ecosystem.") are gone with the figures
- * they repeated (audit D-02).
+ * actions sit over all of them (HN-6).
  */
 const SLIDES = [
   { place: "home.hero.1", position: "center" },
@@ -29,6 +28,33 @@ const SLIDES = [
 export const HERO_SENTENCE = "The future of farming starts here.";
 export const HERO_INTRO =
   "Rooted in Nasarawa, Kuyash grows food with care, develops people through agriculture, and works to build a stronger future from the land.";
+
+/**
+ * DESIGN's slogans, one per slide, back as a small line over the heading
+ * (spec 22, HS-1). The divisions slogan used to type its number, against a
+ * different number elsewhere (audit D-02); it is counted now, and left out
+ * with no count. Its "One ecosystem." is "One farm." under the house
+ * vocabulary (tests/house-vocabulary.test.ts).
+ */
+export function heroTaglines(divisions: number): string[] {
+  const counted = divisionsPhrase(divisions);
+  return [
+    "Growing better. Feeding tomorrow.",
+    "From our farm to your table.",
+    counted ? `${counted.charAt(0).toUpperCase()}${counted.slice(1)}. One farm.` : null,
+    "Rooted in Nasarawa. Built for Nigeria.",
+    "Integrated farming at scale.",
+  ].filter((line): line is string => line !== null);
+}
+
+/** The figures under the actions: size, divisions and place, each when known. */
+export function heroStats(facts: FarmFactPhrases, divisions: number): { value: string; label: string }[] {
+  return [
+    facts.farmSize ? { value: facts.farmSize.value, label: facts.farmSize.unit } : null,
+    divisions > 0 ? { value: String(divisions), label: divisions === 1 ? "division" : "divisions" } : null,
+    { value: "Nasarawa", label: "State, Nigeria" },
+  ].filter((stat): stat is { value: string; label: string } => stat !== null);
+}
 
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
@@ -71,7 +97,9 @@ function usePageLoaded(): boolean {
   );
 }
 
-export function Hero() {
+export function Hero({ facts, divisions }: { facts: FarmFactPhrases; divisions: number }) {
+  const taglines = heroTaglines(divisions);
+  const stats = heroStats(facts, divisions);
   const [current, setCurrent] = useState(0);
   const [progress, setProgress] = useState(0);
   // WCAG 2.2.2: a slideshow that moves by itself must be able to stop. It
@@ -188,6 +216,22 @@ export function Hero() {
       {/* ── Content — left aligned ── */}
       <div className="relative z-10 w-full max-w-7xl mx-auto px-6 md:px-12 lg:px-16 pt-24 pb-20">
         <div className="max-w-3xl">
+          {/* Decorative repetition of the story: hidden from screen readers,
+              which would otherwise hear a new line every six seconds. */}
+          <p aria-hidden className="eyebrow mb-4 h-5 text-on-dark-label">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={current % taglines.length}
+                className="block"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.22 }}
+              >
+                {taglines[current % taglines.length]}
+              </motion.span>
+            </AnimatePresence>
+          </p>
 
           <motion.h1
             initial={{ opacity: 0, y: 10 }}
@@ -215,20 +259,29 @@ export function Hero() {
             transition={{ duration: 0.22, delay: 0.1, ease: EASE }}
             className="mt-10 flex flex-wrap items-center gap-4"
           >
-            <Button href="/categories" size="lg" onDark>
-              Shop fresh produce
+            <Button href="/market" size="lg" onDark>
+              Explore products
             </Button>
-            <Button href="/become-wholesaler" variant="secondary" size="lg" onDark>
-              Buy in bulk
+            <Button href="#our-beginning" variant="secondary" size="lg" onDark>
+              Our story
             </Button>
           </motion.div>
+
+          <dl className="mt-12 flex flex-wrap gap-x-10 gap-y-6">
+            {stats.map(({ value, label }) => (
+              <div key={label} className="flex flex-col">
+                <dt className="order-2 text-small text-white">{label}</dt>
+                <dd className="order-1 font-serif text-h3 font-bold text-white">{value}</dd>
+              </div>
+            ))}
+          </dl>
 
           {/* Slide indicators */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.6, delay: 0.5 }}
-            className="mt-14 flex items-center gap-1"
+            className="mt-10 flex items-center gap-1"
           >
             {SLIDES.map((_, index) => (
               <button

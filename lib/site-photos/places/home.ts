@@ -1,11 +1,14 @@
 import type { PhotoPlace } from "../types";
 
 /**
- * Home page places (CMS-8): the share card, the hero slideshow and the "What
- * we grow" cards. The brochure sections that had places of their own (our
- * story, our people, the academy band, visit the farm, and the sections built
- * but not shown) were removed from the home page in HN-7, and their places
- * with them.
+ * Home page places (CMS-8): the share card, the hero slideshow, the services
+ * cards, and the story sections DESIGN's home page had (spec 22, restored on
+ * 10 December 2026 after HN-7 removed them). The story photographs start as
+ * DESIGN's pictures, self-hosted, except three that showed something else
+ * (wheelie bins as "farm workers", young children as academy students, a
+ * market stall as "an aerial view"), swapped for closer stock by the owner's
+ * choice. Staff replace any of them with the farm's own.
+ * Alt text says what a picture shows, never that stock people are our team.
  */
 export const HOME_PLACES: PhotoPlace[] = [
   {
@@ -27,6 +30,12 @@ export const HOME_PLACES: PhotoPlace[] = [
   { key: "home.services.palm-oil-production", page: "Home", label: "What we grow: Palm Oil Production card", src: "/images/stock/unsplash-1474979266404-7eaacbcd87c5.webp", alt: "Palm Oil Production" },
   { key: "home.services.groundnut-oil-production", page: "Home", label: "What we grow: Groundnut Oil Production card", src: "/images/stock/unsplash-1599599810694-b5b37304c041.webp", alt: "Groundnut Oil Production" },
   { key: "home.services.paper-crate-manufacturing", page: "Home", label: "What we grow: Paper Crate Manufacturing card", src: "/images/stock/unsplash-1565193566173-7a0ee3dbe261.webp", alt: "Paper Crate Manufacturing" },
+  { key: "home.origin", page: "Home", label: "Our beginning: photograph beside the story", src: "/images/stock/crop-rows.webp", alt: "Rows of young crops across a field at sunrise" },
+  { key: "home.people.1", page: "Home", label: "Our people: first photograph", src: "/images/stock/farmers-in-field.webp", alt: "Farmers bent over their work in a green field" },
+  { key: "home.people.2", page: "Home", label: "Our people: second photograph", src: "/images/stock/harvest-workers.webp", alt: "Pickers carrying crates through a field" },
+  { key: "home.people.3", page: "Home", label: "Our people: third photograph", src: "/images/stock/hands-together.webp", alt: "Many hands joined in a circle" },
+  { key: "home.academy", page: "Home", label: "Kuyash Academy band: photograph", src: "/images/stock/seedling-trays.webp", alt: "Seedlings growing in pots" },
+  { key: "home.visit", page: "Home", label: "Come see what we are growing: background", src: "/images/stock/wheat-field-sunset.webp", alt: "" },
   {
     key: "home.services.other",
     page: "Home",

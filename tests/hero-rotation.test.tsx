@@ -11,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
  * Motion honour that setting, but this timer did not.
  */
 
+const { farmFacts } = await import("@/lib/facts");
 const { Hero } = await import("@/components/sections/Hero");
 
 function mockReducedMotion(reduce: boolean) {
@@ -46,7 +47,7 @@ afterEach(() => {
 
 describe("the hero slideshow", () => {
   it("says which slide is showing, and moves on by itself", () => {
-    render(<Hero />);
+    render(<Hero facts={farmFacts(null)} divisions={0} />);
     expect(shownSlide()).toBe("Go to slide 1");
 
     act(() => vi.advanceTimersByTime(6100));
@@ -54,7 +55,7 @@ describe("the hero slideshow", () => {
   });
 
   it("can be paused, and resumed", () => {
-    render(<Hero />);
+    render(<Hero facts={farmFacts(null)} divisions={0} />);
 
     fireEvent.click(screen.getByRole("button", { name: /pause slideshow/i }));
     act(() => vi.advanceTimersByTime(20_000));
@@ -67,7 +68,7 @@ describe("the hero slideshow", () => {
 
   it("stays still for a visitor who asks for reduced motion", () => {
     mockReducedMotion(true);
-    render(<Hero />);
+    render(<Hero facts={farmFacts(null)} divisions={0} />);
 
     act(() => vi.advanceTimersByTime(20_000));
     expect(shownSlide()).toBe("Go to slide 1");
@@ -75,7 +76,7 @@ describe("the hero slideshow", () => {
   });
 
   it("does not start again when a paused visitor picks a slide", () => {
-    render(<Hero />);
+    render(<Hero facts={farmFacts(null)} divisions={0} />);
     fireEvent.click(screen.getByRole("button", { name: /pause slideshow/i }));
     fireEvent.click(screen.getByRole("button", { name: "Go to slide 3" }));
 
