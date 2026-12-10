@@ -1136,6 +1136,9 @@ export interface SiteSettings {
   area_in_use_hectares: string | null;
   team_size: number | null;
   screen_houses: number | null;
+  /** The academy's figures on the home page (spec 22). */
+  people_trained: number | null;
+  certification: string;
   cod_enabled: boolean;
   guest_checkout_enabled: boolean;
   reservation_minutes: number;

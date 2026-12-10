@@ -16278,9 +16278,17 @@ components:
         screen_houses:
           type: integer
           nullable: true
+        people_trained:
+          type: integer
+          nullable: true
+        certification:
+          type: string
+          description: 'Who certifies the academy; empty: not shown.'
       required:
       - area_in_use_hectares
+      - certification
       - farm_size_hectares
+      - people_trained
       - screen_houses
       - team_size
     FormatEnum:
@@ -17472,6 +17480,17 @@ components:
           minimum: 0
           nullable: true
           description: Greenhouse units in use.
+        people_trained:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+          description: 'People the academy has trained. Empty: not shown.'
+        certification:
+          type: string
+          description: 'Who certifies the academy''s courses, e.g. NABTEB. Empty:
+            not shown.'
+          maxLength: 60
         cod_enabled:
           type: boolean
           title: Cash on delivery
@@ -19341,6 +19360,17 @@ components:
           minimum: 0
           nullable: true
           description: Greenhouse units in use.
+        people_trained:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+          description: 'People the academy has trained. Empty: not shown.'
+        certification:
+          type: string
+          description: 'Who certifies the academy''s courses, e.g. NABTEB. Empty:
+            not shown.'
+          maxLength: 60
         cod_enabled:
           type: boolean
           title: Cash on delivery
@@ -19461,6 +19491,17 @@ components:
           minimum: 0
           nullable: true
           description: Greenhouse units in use.
+        people_trained:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+          description: 'People the academy has trained. Empty: not shown.'
+        certification:
+          type: string
+          description: 'Who certifies the academy''s courses, e.g. NABTEB. Empty:
+            not shown.'
+          maxLength: 60
         cod_enabled:
           type: boolean
           title: Cash on delivery

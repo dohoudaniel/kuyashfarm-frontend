@@ -23,7 +23,7 @@ const BASE: StoreConfig = {
   delivery_days: "",
   whatsapp_number: "",
   map_url: "",
-  farm_facts: { farm_size_hectares: null, area_in_use_hectares: null, team_size: null, screen_houses: null },
+  farm_facts: { farm_size_hectares: null, area_in_use_hectares: null, team_size: null, screen_houses: null, people_trained: null, certification: "" },
 };
 
 describe("registrationLabel", () => {
