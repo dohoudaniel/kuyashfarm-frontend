@@ -109,11 +109,11 @@ describe("the service template", () => {
     }
   });
 
-  it("has a breadcrumb in the flow, 'What we grow' › the division, and no 'All services' pill", () => {
+  it("has a breadcrumb in the flow, 'Our services' › the division, and no 'All services' pill", () => {
     renderPage(null);
 
     const crumbs = screen.getByRole("navigation", { name: "Breadcrumb" });
-    expect(within(crumbs).getByRole("link", { name: "What we grow" })).toHaveAttribute("href", "/#services");
+    expect(within(crumbs).getByRole("link", { name: "Our services" })).toHaveAttribute("href", "/#services");
     expect(within(crumbs).getByText("Poultry")).toHaveAttribute("aria-current", "page");
     expect(screen.queryByText(/all services/i)).not.toBeInTheDocument();
   });

@@ -154,7 +154,7 @@ function MobilePanel({
   );
 }
 
-/** One menu as a headed list; a sub-list ("What we are building") nests inside it. */
+/** One menu as a headed list; a sub-list ("Coming soon") nests inside it. */
 function MobileGroup({
   label,
   sections,

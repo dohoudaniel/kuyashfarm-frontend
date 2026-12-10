@@ -76,7 +76,7 @@ describe("sitemap.xml", () => {
   it("lists the marketing pages, the shop, classes and articles", async () => {
     const urls = (await sitemap()).map((entry) => entry.url);
 
-    for (const path of ["", "/about", "/contact", "/categories", "/academy", "/blog", "/services/poultry", "/projects/water-factory", "/privacy", "/terms"]) {
+    for (const path of ["", "/market", "/about", "/contact", "/categories", "/academy", "/blog", "/services/poultry", "/projects/water-factory", "/privacy", "/terms"]) {
       expect(urls).toContain(`${SITE}${path}`);
     }
     expect(urls).toContain(`${SITE}/shop/vegetables`);

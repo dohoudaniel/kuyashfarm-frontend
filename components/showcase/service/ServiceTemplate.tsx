@@ -6,7 +6,7 @@
  *
  * 1. hero: photograph with a bottom scrim, the h1, one sentence, and
  *    "Shop <category>" or "Enquire", plus the record's video link;
- * 2. breadcrumb in the normal flow, "What we grow › <division>" (D-16);
+ * 2. breadcrumb in the normal flow, "Our services › <division>" (D-16);
  * 3. stats: only the record's, and absent without them;
  * 4. what we produce: up to four in-stock products with "Add", or an empty
  *    state linking to the category, or (no category) the items and "Enquire";
@@ -89,7 +89,7 @@ export function ServiceTemplate({ view, products }: { view: ServiceView; product
       {/* 2. Breadcrumb, in the flow */}
       <div className="border-b border-border bg-cream">
         <div className="content-container">
-          <Breadcrumb items={[{ label: "What we grow", href: "/#services" }, { label: view.title }]} />
+          <Breadcrumb items={[{ label: "Our services", href: "/#services" }, { label: view.title }]} />
         </div>
       </div>
 

@@ -3,7 +3,7 @@
 /**
  * Site header.
  *
- * Shop · What we grow · Academy · For businesses · About, then the cart and
+ * Shop · Our work · Academy · For businesses · About, then the cart and
  * "Sign in" or the account menu (HN-3, owner decision 8 December 2026). The
  * three menus are disclosure buttons (`navbar/NavMenu.tsx`); on a phone the
  * same groups are headed lists in one panel. The current section carries
@@ -82,7 +82,7 @@ export function opensOnDarkHero(pathname: string): boolean {
 }
 
 export function Navbar({ showcase = [] }: { showcase?: ShowcaseSummary[] } = {}) {
-  // "What we grow" and "What we are building": published service and project
+  // "Our services" and "Coming soon": published service and project
   // records, or the built-in lists (CMS-7).
   const work = navLinks(showcase);
   const entries = buildNav(work.services, work.projects);

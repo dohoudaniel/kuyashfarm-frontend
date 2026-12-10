@@ -18,6 +18,8 @@ const NONE: FarmFacts = {
   area_in_use_hectares: null,
   team_size: null,
   screen_houses: null,
+  people_trained: null,
+  certification: "",
 };
 
 const ALL: FarmFacts = {
@@ -25,6 +27,8 @@ const ALL: FarmFacts = {
   area_in_use_hectares: "25.50",
   team_size: 65,
   screen_houses: 13,
+  people_trained: null,
+  certification: "",
 };
 
 function config(facts: FarmFacts | undefined): StoreConfig {
@@ -64,13 +68,20 @@ describe("farmFacts", () => {
 
   it("uses the singular for one", () => {
     const facts = farmFacts(
-      config({ farm_size_hectares: "1.00", area_in_use_hectares: "1", team_size: 1, screen_houses: 1 }),
+      config({ farm_size_hectares: "1.00", area_in_use_hectares: "1", team_size: 1, screen_houses: 1, people_trained: 1, certification: "" }),
     );
     expect(facts.farmSize?.phrase).toBe("1 hectare");
     expect(facts.areaInUse?.phrase).toBe("1 hectare in use");
     expect(facts.teamSize?.phrase).toBe("1 person");
     expect(facts.screenHouses?.phrase).toBe("1 screen house");
+    expect(facts.peopleTrained?.phrase).toBe("1 person trained");
     expect(facts.farmSizeAdjective).toBe("1-hectare");
+  });
+
+  it("phrases the academy's figures (spec 22)", () => {
+    const facts = farmFacts(config({ ...NONE, people_trained: 1200, certification: " NABTEB " }));
+    expect(facts.peopleTrained?.phrase).toBe("1,200 people trained");
+    expect(facts.certification).toBe("NABTEB");
   });
 
   it("gives nothing for a fact staff have not filled in", () => {
@@ -79,6 +90,8 @@ describe("farmFacts", () => {
       areaInUse: null,
       teamSize: null,
       screenHouses: null,
+      peopleTrained: null,
+      certification: null,
       farmSizeAdjective: null,
     });
   });
@@ -93,12 +106,15 @@ describe("farmFacts", () => {
 
   it("gives nothing for a value that is not a positive number", () => {
     const facts = farmFacts(
-      config({ farm_size_hectares: "abc", area_in_use_hectares: "0.00", team_size: 0, screen_houses: -2 }),
+      config({ farm_size_hectares: "abc", area_in_use_hectares: "0.00", team_size: 0, screen_houses: -2, people_trained: 0, certification: "  " }),
     );
     expect(facts.farmSize).toBeNull();
     expect(facts.areaInUse).toBeNull();
     expect(facts.teamSize).toBeNull();
     expect(facts.screenHouses).toBeNull();
+    expect(facts.peopleTrained).toBeNull();
+    // A certification of spaces is no certification (spec 22).
+    expect(facts.certification).toBeNull();
   });
 
   it("does not show an area in use larger than the farm", () => {

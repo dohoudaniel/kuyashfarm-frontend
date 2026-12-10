@@ -4,7 +4,7 @@ import { useId } from "react";
 import Link from "next/link";
 
 /**
- * Site footer (HN-4): it mirrors the header's groups (Shop, What we grow, For
+ * Site footer (HN-4): it mirrors the header's groups (Shop, Our work, For
  * businesses, About), then the contact details from the store settings and
  * the social links that exist. The groups come from the same `NAV_LINKS` and
  * showcase lists as the header, so the two cannot drift apart.
@@ -79,7 +79,7 @@ function FooterLink({ link }: { link: NavLink }) {
   );
 }
 
-/** A headed list inside a column, e.g. the projects under "What we are building". */
+/** A headed list inside a column, e.g. the projects under "Coming soon". */
 function FooterSubList({ heading, links }: { heading: string; links: NavLink[] }) {
   const id = useId();
   return (
@@ -134,7 +134,7 @@ export function Footer({
   const currentYear = new Date().getFullYear();
   const registration = registrationLabel(config?.registration_number);
   const openCart = useCartDrawer((state) => state.open);
-  // The header's groups; "What we grow" lists every published division, even
+  // The header's groups; "Our work" lists every published division, even
   // one left out of the header's menu.
   const menus = new Map(
     buildNav(footerServiceLinks(showcase), navLinks(showcase).projects).flatMap((entry) =>
@@ -199,6 +199,9 @@ export function Footer({
 
           <FooterColumn title="Shop" sections={[]}>
             <li>
+              <FooterLink link={{ label: "Market", href: "/market" }} />
+            </li>
+            <li>
               <FooterLink link={{ label: "All categories", href: "/categories" }} />
             </li>
             <li>
@@ -213,7 +216,7 @@ export function Footer({
             </li>
           </FooterColumn>
 
-          <FooterColumn title="What we grow" sections={menus.get("What we grow") ?? []} />
+          <FooterColumn title="Our work" sections={menus.get("Our work") ?? []} />
           <FooterColumn title="For businesses" sections={menus.get("For businesses") ?? []} />
           <FooterColumn title="About" sections={menus.get("About") ?? []} />
 

@@ -5,9 +5,10 @@ import userEvent from "@testing-library/user-event";
 import { BUILT_IN_PROJECTS, BUILT_IN_SERVICES } from "@/lib/showcase";
 
 /**
- * The header (Phase 7 step 3, HN-3; `product-docs/11_HOME_NAV_SPEC.md`).
+ * The header (Phase 7 step 3, HN-3; `product-docs/11_HOME_NAV_SPEC.md`;
+ * spec 22, LK-1).
  *
- * Shop · What we grow · Academy · For businesses · About, then the cart and
+ * Shop · Our work · Academy · For businesses · About, then the cart and
  * "Sign in" or the account menu. The menus are disclosure buttons: they open
  * with the keyboard, close on Escape (focus back on the button), on a click
  * outside and on navigation. The current section carries `aria-current`, never
@@ -73,20 +74,19 @@ beforeEach(() => {
 });
 
 describe("the header's links", () => {
-  it("lists Shop, What we grow, Academy, For businesses and About in that order", () => {
+  it("lists Shop, Our work, Academy, For businesses and About in that order", () => {
     render(<Navbar />);
     const items = [...document.getElementById("site-nav-links")!.children].map((li) => li.textContent?.trim());
-    expect(items).toEqual(["Shop", "What we grow", "Academy", "For businesses", "About"]);
-    expect(desktop().getByRole("link", { name: "Shop" })).toHaveAttribute("href", "/categories");
+    expect(items).toEqual(["Shop", "Our work", "Academy", "For businesses", "About"]);
+    expect(desktop().getByRole("link", { name: "Shop" })).toHaveAttribute("href", "/market");
     expect(desktop().getByRole("link", { name: "Academy" })).toHaveAttribute("href", "/academy");
-    for (const name of ["What we grow", "For businesses", "About"]) {
+    for (const name of ["Our work", "For businesses", "About"]) {
       expect(desktop().getByRole("button", { name })).toHaveAttribute("aria-expanded", "false");
     }
   });
 
-  it("has no Our work or Blog link at the top level", () => {
+  it("has no Blog link at the top level", () => {
     render(<Navbar />);
-    expect(screen.queryByText(/our work/i)).not.toBeInTheDocument();
     expect(desktop().queryByRole("link", { name: "Blog" })).not.toBeInTheDocument();
   });
 
@@ -103,16 +103,21 @@ describe("the header's links", () => {
 });
 
 describe("the menus", () => {
-  it("What we grow lists the divisions", async () => {
+  it("Our work lists the divisions under Our services and the projects under Coming soon", async () => {
     render(<Navbar />);
-    const button = desktop().getByRole("button", { name: "What we grow" });
+    const button = desktop().getByRole("button", { name: "Our work" });
     await userEvent.click(button);
 
     expect(button).toHaveAttribute("aria-expanded", "true");
     const panel = document.getElementById(button.getAttribute("aria-controls")!)!;
     expect(panel).not.toBeNull();
-    expect(within(panel).getAllByRole("link").map((a) => [a.textContent, a.getAttribute("href")])).toEqual(
+    const services = within(panel).getByRole("list", { name: "Our services" });
+    expect(within(services).getAllByRole("link").map((a) => [a.textContent, a.getAttribute("href")])).toEqual(
       BUILT_IN_SERVICES.map((s) => [s.label, s.href]),
+    );
+    const soon = within(panel).getByRole("list", { name: "Coming soon" });
+    expect(within(soon).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(
+      BUILT_IN_PROJECTS.map((p) => p.href),
     );
   });
 
@@ -127,7 +132,7 @@ describe("the menus", () => {
     ]);
   });
 
-  it("About holds our story, the projects, the blog and contact", async () => {
+  it("About holds our story, the blog and contact, and no projects", async () => {
     render(<Navbar />);
     const button = desktop().getByRole("button", { name: "About" });
     await userEvent.click(button);
@@ -136,10 +141,7 @@ describe("the menus", () => {
     expect(panel.getByRole("link", { name: "Our story" })).toHaveAttribute("href", "/about");
     expect(panel.getByRole("link", { name: "Blog" })).toHaveAttribute("href", "/blog");
     expect(panel.getByRole("link", { name: "Contact" })).toHaveAttribute("href", "/contact");
-    const building = panel.getByRole("list", { name: "What we are building" });
-    expect(within(building).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(
-      BUILT_IN_PROJECTS.map((p) => p.href),
-    );
+    expect(panel.queryByRole("list", { name: "Coming soon" })).not.toBeInTheDocument();
   });
 
   it("opens with the keyboard and closes on Escape, focus back on the button", async () => {
@@ -160,7 +162,7 @@ describe("the menus", () => {
 
   it("closes on a click outside", async () => {
     render(<Navbar />);
-    const button = desktop().getByRole("button", { name: "What we grow" });
+    const button = desktop().getByRole("button", { name: "Our work" });
     await userEvent.click(button);
     fireEvent.mouseDown(document.body);
     expect(button).toHaveAttribute("aria-expanded", "false");
@@ -168,17 +170,17 @@ describe("the menus", () => {
 
   it("closes on navigation", async () => {
     const { rerender } = render(<Navbar />);
-    await userEvent.click(desktop().getByRole("button", { name: "What we grow" }));
+    await userEvent.click(desktop().getByRole("button", { name: "Our work" }));
     pathname = "/services/poultry";
     rerender(<Navbar />);
-    expect(desktop().getByRole("button", { name: "What we grow" })).toHaveAttribute("aria-expanded", "false");
+    expect(desktop().getByRole("button", { name: "Our work" })).toHaveAttribute("aria-expanded", "false");
   });
 
   it("opens one menu at a time", async () => {
     render(<Navbar />);
-    await userEvent.click(desktop().getByRole("button", { name: "What we grow" }));
+    await userEvent.click(desktop().getByRole("button", { name: "Our work" }));
     await userEvent.click(desktop().getByRole("button", { name: "About" }));
-    expect(desktop().getByRole("button", { name: "What we grow" })).toHaveAttribute("aria-expanded", "false");
+    expect(desktop().getByRole("button", { name: "Our work" })).toHaveAttribute("aria-expanded", "false");
   });
 });
 
@@ -191,15 +193,18 @@ describe("the phone menu", () => {
     expect(toggle).toHaveAttribute("aria-expanded", "true");
 
     const panel = within(document.getElementById(toggle.getAttribute("aria-controls")!)!);
-    expect(panel.getByRole("link", { name: "Shop" })).toHaveAttribute("href", "/categories");
+    expect(panel.getByRole("link", { name: "Shop" })).toHaveAttribute("href", "/market");
     expect(panel.getByRole("link", { name: "Academy" })).toHaveAttribute("href", "/academy");
-    const grow = panel.getByRole("list", { name: "What we grow" });
-    expect(within(grow).getAllByRole("link")).toHaveLength(BUILT_IN_SERVICES.length);
+    const work = panel.getByRole("list", { name: "Our work" });
+    expect(within(work).getByRole("list", { name: "Our services" })).toBeInTheDocument();
+    expect(within(panel.getByRole("list", { name: "Our services" })).getAllByRole("link")).toHaveLength(
+      BUILT_IN_SERVICES.length,
+    );
     const business = panel.getByRole("list", { name: "For businesses" });
     expect(within(business).getByRole("link", { name: "Buy wholesale" })).toBeInTheDocument();
     const about = panel.getByRole("list", { name: "About" });
     expect(within(about).getByRole("link", { name: "Blog" })).toHaveAttribute("href", "/blog");
-    expect(panel.getByRole("list", { name: "What we are building" })).toBeInTheDocument();
+    expect(panel.getByRole("list", { name: "Coming soon" })).toBeInTheDocument();
     expect(panel.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/login");
   });
 
@@ -226,8 +231,8 @@ describe("the phone menu", () => {
 });
 
 describe("the active state", () => {
-  it("marks Shop on the catalogue and on a shop page", () => {
-    pathname = "/categories";
+  it("marks Shop on the market and on a shop page", () => {
+    pathname = "/market";
     const { unmount } = render(<Navbar />);
     expect(desktop().getByRole("link", { name: "Shop" })).toHaveAttribute("aria-current", "page");
     unmount();
@@ -240,7 +245,7 @@ describe("the active state", () => {
   it("marks the menu that holds the current page, and the page inside it", async () => {
     pathname = "/services/poultry";
     render(<Navbar />);
-    const button = desktop().getByRole("button", { name: "What we grow" });
+    const button = desktop().getByRole("button", { name: "Our work" });
     expect(button).toHaveAttribute("aria-current", "true");
     expect(desktop().getByRole("button", { name: "About" })).not.toHaveAttribute("aria-current");
 
@@ -280,7 +285,7 @@ describe("the active state", () => {
         <NotFoundSignal />
       </>,
     );
-    pathname = "/categories";
+    pathname = "/market";
     act(() => rerender(<Navbar />));
     expect(desktop().getByRole("link", { name: "Shop" })).toHaveAttribute("aria-current", "page");
   });

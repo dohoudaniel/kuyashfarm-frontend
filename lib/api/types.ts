@@ -346,6 +346,10 @@ export interface FarmFacts {
   area_in_use_hectares: string | null;
   team_size: number | null;
   screen_houses: number | null;
+  /** People the academy has trained (spec 22); null: not shown. */
+  people_trained: number | null;
+  /** Who certifies the academy, e.g. "NABTEB" (spec 22); empty: not shown. */
+  certification: string;
 }
 
 /** One state the farm delivers to, from the active shipping rules (SH-2). */

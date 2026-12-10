@@ -59,7 +59,7 @@ describe("the 404 page", () => {
     const nav = screen.getByRole("navigation", { name: /other places to look/i });
     const links = within(nav).getAllByRole("link").map((link) => [link.textContent?.trim(), link.getAttribute("href")]);
     expect(links).toEqual([
-      ["What we grow", "/#services"],
+      ["Our services", "/#services"],
       ["What we are building", "/projects"],
       ["Academy", "/academy"],
       ["Contact us", "/contact"],

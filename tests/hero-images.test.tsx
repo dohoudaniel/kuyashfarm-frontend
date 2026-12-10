@@ -16,6 +16,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
  * mounted at once.
  */
 
+const { farmFacts } = await import("@/lib/facts");
 const { Hero } = await import("@/components/sections/Hero");
 
 let readyState: DocumentReadyState;
@@ -61,18 +62,18 @@ function finishLoading() {
 
 describe("before the page has loaded", () => {
   it("fetches only the first slide's image", () => {
-    render(<Hero />);
+    render(<Hero facts={farmFacts(null)} divisions={0} />);
     expect(slideImages()).toBe(1);
   });
 
   it("does not move on to a slide it has not fetched", () => {
-    render(<Hero />);
+    render(<Hero facts={farmFacts(null)} divisions={0} />);
     act(() => vi.advanceTimersByTime(20_000));
     expect(shownSlide()).toBe("Go to slide 1");
   });
 
   it("still shows a slide picked by hand", () => {
-    render(<Hero />);
+    render(<Hero facts={farmFacts(null)} divisions={0} />);
     fireEvent.click(screen.getByRole("button", { name: "Go to slide 3" }));
     expect(shownSlide()).toBe("Go to slide 3");
     expect(slideImages()).toBe(2);
@@ -85,7 +86,7 @@ describe("before the page has loaded", () => {
 
 describe("once the page has loaded", () => {
   it("fetches the rest and starts the slideshow", () => {
-    render(<Hero />);
+    render(<Hero facts={farmFacts(null)} divisions={0} />);
     finishLoading();
 
     expect(slideImages()).toBeGreaterThan(1);

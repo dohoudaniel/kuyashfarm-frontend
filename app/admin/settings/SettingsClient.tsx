@@ -314,7 +314,7 @@ export default function SettingsClient() {
                 empty is shown nowhere, so a blank box saves as "not set". */}
             <FormSection
               title="Farm facts"
-              description="Shown on the home page, About, the sign-in page and the academy. Leave a box empty and that number is not shown anywhere."
+              description="Shown on the home page, About, the sign-in page and the academy. Leave a box empty and it is not shown anywhere."
               className="mt-6 border border-border p-4 shadow-none"
             >
               <div className="grid gap-4 sm:grid-cols-2">
@@ -341,6 +341,19 @@ export default function SettingsClient() {
                   name="screen_houses"
                   value={settings.screen_houses === null ? "" : String(settings.screen_houses)}
                   onChange={(e) => field("screen_houses", wholeOrNull(e.target.value))}
+                />
+                <FormField
+                  label="People trained by the academy"
+                  name="people_trained"
+                  value={settings.people_trained === null ? "" : String(settings.people_trained)}
+                  onChange={(e) => field("people_trained", wholeOrNull(e.target.value))}
+                />
+                <FormField
+                  label="Academy certification"
+                  name="certification"
+                  value={settings.certification}
+                  onChange={(e) => field("certification", e.target.value)}
+                  placeholder="e.g. NABTEB"
                 />
               </div>
             </FormSection>
@@ -412,6 +425,8 @@ export default function SettingsClient() {
                       area_in_use_hectares: settings.area_in_use_hectares,
                       team_size: settings.team_size,
                       screen_houses: settings.screen_houses,
+                      people_trained: settings.people_trained,
+                      certification: settings.certification,
                       reservation_minutes: settings.reservation_minutes,
                       cod_enabled: settings.cod_enabled,
                       guest_checkout_enabled: settings.guest_checkout_enabled,

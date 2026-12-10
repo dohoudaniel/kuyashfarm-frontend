@@ -23,6 +23,7 @@ export const revalidate = 3600;
 
 const STATIC_PATHS = [
   "",
+  "/market",
   "/about",
   "/contact",
   "/categories",

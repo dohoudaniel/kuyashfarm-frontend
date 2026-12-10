@@ -36,8 +36,8 @@ function homepageAnchors(): Set<string> {
   const files = [
     join(APP, "page.tsx"),
     ...readdirSync(join(COMPONENTS, "sections")).map((f) => join(COMPONENTS, "sections", f)),
-    // The home page's own sections (HN-7): "What we grow" keeps `#services`.
-    ...readdirSync(join(COMPONENTS, "home")).map((f) => join(COMPONENTS, "home", f)),
+    // The home page's story sections (spec 22): "Our services" keeps `#services`.
+    ...readdirSync(join(COMPONENTS, "story")).map((f) => join(COMPONENTS, "story", f)),
   ];
 
   for (const file of files) {
@@ -91,11 +91,14 @@ describe("primary navigation", () => {
      *
      * The hero's primary call to action carries that now. If both it and the
      * nav lose the link, this fails and somebody has to think about it.
+     *
+     * Since spec 22 both lead to `/market`, the products page that was the
+     * home page until the story came back; it is the catalogue's front door.
      */
-    const inNav = LINKS.some((link) => /shop|product|categor/i.test(link.href));
+    const inNav = LINKS.some((link) => /shop|product|categor|^\/market$/i.test(link.href));
 
     const hero = readFileSync(join(COMPONENTS, "sections", "Hero.tsx"), "utf8");
-    const inHero = /href="\/(categories|shop)/.test(hero);
+    const inHero = /href="\/(categories|shop|market")/.test(hero);
 
     expect(
       inNav || inHero,
@@ -127,14 +130,14 @@ describe("primary navigation", () => {
     expect(NAV_LINKS.length).toBeLessThanOrEqual(7);
   });
 
-  it("puts the shop first and leaves Our work and Blog off the top level (HN-3)", () => {
+  it("puts the shop first, then Our work, and leaves Blog off the top level (HN-3, LK-1)", () => {
     expect(NAV_LINKS.map((entry) => entry.label)).toEqual([
       "Shop",
-      "What we grow",
+      "Our work",
       "Academy",
       "For businesses",
       "About",
     ]);
-    expect(NAV_LINKS[0]).toMatchObject({ href: "/categories" });
+    expect(NAV_LINKS[0]).toMatchObject({ href: "/market" });
   });
 });

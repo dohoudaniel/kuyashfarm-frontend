@@ -4582,8 +4582,11 @@ export interface components {
         FarmFacts: {
             /** @description Decimal string, or null when unset. */
             area_in_use_hectares: string | null;
+            /** @description Who certifies the academy; empty: not shown. */
+            certification: string;
             /** @description Decimal string, or null when unset. */
             farm_size_hectares: string | null;
+            people_trained: number | null;
             screen_houses: number | null;
             team_size: number | null;
         };
@@ -5226,6 +5229,8 @@ export interface components {
              * @description The part being farmed now. Cannot exceed the farm size.
              */
             area_in_use_hectares?: string | null;
+            /** @description Who certifies the academy's courses, e.g. NABTEB. Empty: not shown. */
+            certification?: string;
             /** Cash on delivery */
             cod_enabled?: boolean;
             /** Currency */
@@ -5252,6 +5257,8 @@ export interface components {
             map_url?: string;
             /** @description Shown in the footer, e.g. Mon - Fri: 8:00 AM - 6:00 PM. */
             opening_hours?: string;
+            /** @description People the academy has trained. Empty: not shown. */
+            people_trained?: number | null;
             /** @description Receives the daily Paystack reconciliation report, clean days included. Empty: nobody is emailed. */
             reconciliation_report_to?: string;
             /** @description The company's CAC registration (RC) number, shown in the footer and the terms. Empty: nothing is shown. */
@@ -6228,6 +6235,8 @@ export interface components {
              * @description The part being farmed now. Cannot exceed the farm size.
              */
             area_in_use_hectares?: string | null;
+            /** @description Who certifies the academy's courses, e.g. NABTEB. Empty: not shown. */
+            certification?: string;
             /** Cash on delivery */
             cod_enabled?: boolean;
             /** Currency */
@@ -6256,6 +6265,8 @@ export interface components {
             map_url?: string;
             /** @description Shown in the footer, e.g. Mon - Fri: 8:00 AM - 6:00 PM. */
             opening_hours?: string;
+            /** @description People the academy has trained. Empty: not shown. */
+            people_trained?: number | null;
             /** @description Receives the daily Paystack reconciliation report, clean days included. Empty: nobody is emailed. */
             reconciliation_report_to?: string;
             /** @description The company's CAC registration (RC) number, shown in the footer and the terms. Empty: nothing is shown. */
@@ -6294,6 +6305,8 @@ export interface components {
              * @description The part being farmed now. Cannot exceed the farm size.
              */
             area_in_use_hectares?: string | null;
+            /** @description Who certifies the academy's courses, e.g. NABTEB. Empty: not shown. */
+            certification?: string;
             /** Cash on delivery */
             cod_enabled?: boolean;
             /** Currency */
@@ -6320,6 +6333,8 @@ export interface components {
             map_url?: string;
             /** @description Shown in the footer, e.g. Mon - Fri: 8:00 AM - 6:00 PM. */
             opening_hours?: string;
+            /** @description People the academy has trained. Empty: not shown. */
+            people_trained?: number | null;
             /** @description Receives the daily Paystack reconciliation report, clean days included. Empty: nobody is emailed. */
             reconciliation_report_to?: string;
             /** @description The company's CAC registration (RC) number, shown in the footer and the terms. Empty: nothing is shown. */

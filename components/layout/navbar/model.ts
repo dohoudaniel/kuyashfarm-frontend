@@ -6,10 +6,10 @@
  * footer reads the same groups, so the two cannot drift apart.
  */
 
-import { NAV_LINKS, NAV_PROJECTS_HEADING, type NavLink } from "@/lib/constants";
+import { NAV_LINKS, NAV_PROJECTS_HEADING, NAV_SERVICES_HEADING, type NavLink } from "@/lib/constants";
 
 export interface NavSection {
-  /** Set for a sub-list inside a menu, e.g. "What we are building". */
+  /** Set for a sub-list inside a menu, e.g. "Coming soon". */
   heading?: string;
   links: NavLink[];
 }
@@ -27,7 +27,11 @@ export function buildNav(services: NavLink[], projects: NavLink[]): ResolvedNavE
     let run: NavLink[] | null = null;
     for (const item of entry.items) {
       if (item === "divisions" || item === "projects") {
-        sections.push(item === "divisions" ? { links: services } : { heading: NAV_PROJECTS_HEADING, links: projects });
+        sections.push(
+          item === "divisions"
+            ? { heading: NAV_SERVICES_HEADING, links: services }
+            : { heading: NAV_PROJECTS_HEADING, links: projects },
+        );
         run = null;
       } else {
         if (!run) {

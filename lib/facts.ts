@@ -39,6 +39,10 @@ export interface FarmFactPhrases {
   areaInUse: Fact | null;
   teamSize: Fact | null;
   screenHouses: Fact | null;
+  /** "1,200 people trained" by the academy (spec 22). */
+  peopleTrained: Fact | null;
+  /** Who certifies the academy, e.g. "NABTEB"; null when not set. */
+  certification: string | null;
   /** "56-hectare", for "our 56-hectare farm"; null without a size. */
   farmSizeAdjective: string | null;
 }
@@ -76,6 +80,8 @@ export function farmFacts(source: StoreConfig | FarmFacts | null | undefined): F
     areaInUse: fact(inUse, "hectare", "hectares", "in use"),
     teamSize: fact(positive(record.team_size), "person", "people"),
     screenHouses: fact(positive(record.screen_houses), "screen house", "screen houses"),
+    peopleTrained: fact(positive(record.people_trained), "person", "people", "trained"),
+    certification: record.certification?.trim() || null,
     farmSizeAdjective: size === null ? null : `${NUMBER.format(size)}-hectare`,
   };
 }
