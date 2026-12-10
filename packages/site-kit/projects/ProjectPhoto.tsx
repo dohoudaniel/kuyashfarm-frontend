@@ -8,7 +8,7 @@
 
 import Image from "next/image";
 
-import { SitePhoto } from "@/components/site-photos/SitePhoto";
+import { SitePhoto } from "../site-photos/SitePhoto";
 
 interface Props {
   place?: string;

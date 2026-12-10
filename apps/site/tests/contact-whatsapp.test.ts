@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { mapHref, whatsappHref } from "@/lib/contact";
+import { mapHref, whatsappHref } from "@kuyash/site-kit/lib/contact";
 
 /**
  * WhatsApp and directions links (Phase 7, HN-2).

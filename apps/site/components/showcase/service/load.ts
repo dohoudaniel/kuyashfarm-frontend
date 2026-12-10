@@ -10,9 +10,9 @@
 import { fetchCategoriesPublic, fetchProductsPublic } from "@kuyash/api/catalogue";
 import { fetchShowcaseRecord, type ShowcaseRecord } from "@kuyash/api/showcase";
 import type { Product } from "@kuyash/api/types";
-import { builtInService, type BuiltInService } from "@/lib/data/services-builtin";
+import { builtInService, type BuiltInService } from "@kuyash/site-kit/data/services-builtin";
 
-import { PRODUCE_SHOWN, categorySlugFor, serviceView, type ServiceCategory, type ServiceView } from "./view";
+import { PRODUCE_SHOWN, categorySlugFor, serviceView, type ServiceCategory, type ServiceView } from "@kuyash/site-kit/showcase/service/view";
 
 /** A slug as staff can type one; anything else is not looked up at all. */
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;

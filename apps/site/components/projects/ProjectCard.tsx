@@ -5,8 +5,8 @@
 
 import { Card, StatusPill } from "@kuyash/ui";
 
-import type { ProjectCardEntry } from "./content";
-import { ProjectPhoto } from "./ProjectPhoto";
+import type { ProjectCardEntry } from "@kuyash/site-kit/projects/content";
+import { ProjectPhoto } from "@kuyash/site-kit/projects/ProjectPhoto";
 
 export function ProjectCard({ project }: { project: ProjectCardEntry }) {
   return (

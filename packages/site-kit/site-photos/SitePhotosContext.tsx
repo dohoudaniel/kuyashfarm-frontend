@@ -7,8 +7,8 @@
 
 import { createContext, useContext } from "react";
 
-import { resolvePhoto } from "@/lib/site-photos/registry";
-import type { ChosenPhotos, ResolvedPhoto } from "@/lib/site-photos/types";
+import { resolvePhoto } from "./registry";
+import type { ChosenPhotos, ResolvedPhoto } from "./types";
 
 const SitePhotosContext = createContext<ChosenPhotos>({});
 

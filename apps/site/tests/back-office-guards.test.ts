@@ -78,7 +78,7 @@ describe("the guards themselves", () => {
 
 describe("no browser pop-ups (BO-7)", () => {
   it("in app/ or components/", () => {
-    const found = files(["app", "components", "../../packages/ui"]).flatMap((path) =>
+    const found = files(["app", "components", "../../packages/ui", "../../packages/site-kit"]).flatMap((path) =>
       popUps(readFileSync(path, "utf8")).map((call) => `${relative(ROOT, path)}: ${call}`),
     );
     expect(found).toEqual([]);
@@ -90,7 +90,7 @@ describe("only tokens for colour (BO-7, PT-1)", () => {
   // components/notifications); covers the whole site since PR A of
   // product-docs/16_FINDINGS_SPEC.md (PT-1 to PT-8).
   it("in app/ and components/", () => {
-    const found = files(["app", "components", "../../packages/ui"]).flatMap((path) =>
+    const found = files(["app", "components", "../../packages/ui", "../../packages/site-kit"]).flatMap((path) =>
       rawColours(readFileSync(path, "utf8")).map((utility) => `${relative(ROOT, path)}: ${utility}`),
     );
     expect(found).toEqual([]);

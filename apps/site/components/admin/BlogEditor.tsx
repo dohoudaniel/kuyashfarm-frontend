@@ -30,7 +30,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import { BLOG_PROSE } from "@/components/blog/BlogContent";
+import { BLOG_PROSE } from "@kuyash/site-kit/blog/BlogContent";
 import { Button } from "@kuyash/ui/Button";
 import { cx } from "@kuyash/ui/cx";
 import { FileInput } from "@kuyash/ui/FileInput";
@@ -38,7 +38,7 @@ import { IconButton } from "@kuyash/ui/IconButton";
 import { uploadBlogImage } from "@kuyash/api/admin";
 import { ApiError } from "@kuyash/api/client";
 import { fromTiptap, isSafeHref, toTiptap, type BlogDoc, type ImageInfo } from "@kuyash/api/blog-content";
-import { EDITOR_EXTENSIONS } from "@/lib/blog-editor-schema";
+import { EDITOR_EXTENSIONS } from "@kuyash/site-kit/lib/blog-editor-schema";
 import { PHOTO_ACCEPT, photoProblem } from "@kuyash/api/photo-upload";
 
 interface Props {

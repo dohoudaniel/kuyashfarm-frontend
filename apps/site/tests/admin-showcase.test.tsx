@@ -6,7 +6,7 @@ import path from "node:path";
 
 import { ApiError } from "@kuyash/api/client";
 import { expectAsksFirst } from "./confirm-delete";
-import { BUILT_IN_SERVICE_PAGES } from "@/lib/data/services-builtin";
+import { BUILT_IN_SERVICE_PAGES } from "@kuyash/site-kit/data/services-builtin";
 import type { StaffShowcase } from "@kuyash/api/admin";
 import type { ShowcaseRecord } from "@kuyash/api/showcase";
 
@@ -51,7 +51,7 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/admin/showcase",
   useSearchParams: () => new URLSearchParams(),
 }));
-vi.mock("@/components/notifications/NotificationBell", () => ({ NotificationBell: () => null }));
+vi.mock("@kuyash/site-kit/notifications/NotificationBell", () => ({ NotificationBell: () => null }));
 
 const motionTags = new Map<string, (props: Record<string, unknown>) => unknown>();
 vi.mock("framer-motion", () => ({
@@ -73,7 +73,7 @@ vi.mock("framer-motion", () => ({
 const ShowcaseClient = (await import("@/app/admin/showcase/ShowcaseClient")).default;
 const { AdminShell } = await import("@/app/admin/AdminShell");
 const { SHOWCASE_PAGES, previewRecord } = await import("@/app/admin/showcase/catalogue");
-const { BUILT_IN_PROJECT_CONTENT } = await import("@/lib/data/projects-builtin");
+const { BUILT_IN_PROJECT_CONTENT } = await import("@kuyash/site-kit/data/projects-builtin");
 
 const IMAGE_ID = "11111111-1111-4111-8111-111111111111";
 

@@ -25,7 +25,7 @@ import { useAuth } from "@kuyash/auth/AuthContext";
 import { getStoreConfig } from "@kuyash/api/cart";
 import type { StoreConfig } from "@kuyash/api/types";
 import { formatPrice } from "@kuyash/ui/utils";
-import { telHref } from "@/lib/contact";
+import { telHref } from "@kuyash/site-kit/lib/contact";
 import { useCartDrawer } from "@/lib/store/useCartDrawer";
 
 import { useModalOpen } from "./useModalOpen";

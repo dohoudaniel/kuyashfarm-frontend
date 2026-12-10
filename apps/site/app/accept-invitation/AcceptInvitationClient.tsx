@@ -37,7 +37,7 @@ import {
   validatePasswordConfirmation,
   validatePersonName,
   type FieldErrors,
-} from "@/lib/validation";
+} from "@kuyash/site-kit/lib/validation";
 
 export default function AcceptInvitationClient() {
   const token = useSearchParams().get("token") ?? "";

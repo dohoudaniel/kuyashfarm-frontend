@@ -15,7 +15,7 @@
 import { useState } from "react";
 import Image from "next/image";
 
-import { cn } from "@kuyash/ui/utils";
+import { cn } from "./utils";
 
 export function initialsFor(name?: string | null, email?: string | null): string {
   return (name || email || "?")

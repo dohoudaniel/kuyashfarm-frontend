@@ -38,7 +38,7 @@ import {
   validateFields,
   validateMeaningfulText,
   type FieldErrors,
-} from "@/lib/validation";
+} from "@kuyash/site-kit/lib/validation";
 
 const EMPTY: ProductInput = {
   sku: "",

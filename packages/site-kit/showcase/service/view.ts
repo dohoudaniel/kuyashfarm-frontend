@@ -10,8 +10,8 @@
  */
 
 import type { ShowcaseRecord, ShowcaseStat } from "@kuyash/api/showcase";
-import type { BuiltInService } from "@/lib/data/services-builtin";
-import { builtInAt, recordFaqs, recordItems, recordSteps } from "@/lib/showcase";
+import type { BuiltInService } from "../../data/services-builtin";
+import { builtInAt, recordFaqs, recordItems, recordSteps } from "../../lib/showcase";
 
 export interface ServiceCategory {
   slug: string;

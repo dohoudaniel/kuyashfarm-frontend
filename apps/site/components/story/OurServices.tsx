@@ -14,7 +14,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
 import { serviceCards } from "@/components/home/WhatWeGrow";
-import { SitePhoto } from "@/components/site-photos/SitePhoto";
+import { SitePhoto } from "@kuyash/site-kit/site-photos/SitePhoto";
 import { SectionHeader } from "@kuyash/ui";
 import type { ShowcaseSummary } from "@kuyash/api/showcase";
 

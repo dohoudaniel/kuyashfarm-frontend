@@ -20,8 +20,8 @@ import { EmptyState, SectionHeader } from "@kuyash/ui";
 import { fetchCategoriesPublic } from "@kuyash/api/catalogue";
 import type { Category } from "@kuyash/api/types";
 import { canonical } from "@/lib/canonical";
-import { SitePhoto } from "@/components/site-photos/SitePhoto";
-import { placeFor } from "@/lib/site-photos/registry";
+import { SitePhoto } from "@kuyash/site-kit/site-photos/SitePhoto";
+import { placeFor } from "@kuyash/site-kit/site-photos/registry";
 
 export const metadata: Metadata = {
   alternates: canonical("/categories"),

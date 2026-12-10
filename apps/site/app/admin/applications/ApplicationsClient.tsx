@@ -37,7 +37,7 @@ import { StatusPill } from "@kuyash/ui/StatusPill";
 import { statusLabel } from "@kuyash/ui/status";
 import { InlineForm } from "@/components/admin/InlineForm";
 import { useAuth } from "@kuyash/auth/AuthContext";
-import { zoneLabel } from "@/lib/zones";
+import { zoneLabel } from "@kuyash/site-kit/lib/zones";
 
 const STATUSES = ["PENDING", "UNDER_REVIEW", "APPROVED", "REJECTED", "WITHDRAWN"];
 

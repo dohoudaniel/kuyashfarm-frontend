@@ -22,7 +22,7 @@ vi.mock("@kuyash/auth/AuthContext", () => ({ useAuth: () => auth }));
 
 let resolveAdd: (ok: boolean) => void = () => {};
 const add = vi.fn(() => new Promise<boolean>((resolve) => (resolveAdd = resolve)));
-vi.mock("@/lib/store/useCartStore", () => ({
+vi.mock("@kuyash/site-kit/store/useCartStore", () => ({
   useCartStore: (select: (s: unknown) => unknown) => select({ add, error: null }),
 }));
 vi.mock("@/lib/store/useWishlistStore", () => ({

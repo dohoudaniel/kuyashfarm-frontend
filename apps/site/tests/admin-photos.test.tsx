@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 
 import { ApiError } from "@kuyash/api/client";
 import type { StaffPhotoSlot, StaffSitePhoto } from "@kuyash/api/admin";
-import { placesByPage } from "@/lib/site-photos/registry";
+import { placesByPage } from "@kuyash/site-kit/site-photos/registry";
 
 /**
  * Photos in the back office (CMS-8): upload to the library with alt text,

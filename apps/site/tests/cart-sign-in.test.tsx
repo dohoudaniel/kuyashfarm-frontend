@@ -60,7 +60,7 @@ vi.mock("@kuyash/api/client", async (importOriginal) => {
   };
 });
 
-const { useCartStore } = await import("@/lib/store/useCartStore");
+const { useCartStore } = await import("@kuyash/site-kit/store/useCartStore");
 const { AuthProvider, useAuth } = await import("@kuyash/auth/AuthContext");
 
 beforeEach(() => {

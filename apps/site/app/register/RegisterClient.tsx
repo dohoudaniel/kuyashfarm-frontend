@@ -25,7 +25,7 @@ import { useAuth } from "@kuyash/auth/AuthContext";
 import { Mail, Lock, User, Phone, AlertCircle, ArrowRight, Check } from "lucide-react";
 import { ApiError } from "@kuyash/api/client";
 import { AuthField, AuthHeading, AuthShell } from "@/components/auth/AuthShell";
-import { useStoreConfig } from "@/components/contact/StoreConfigContext";
+import { useStoreConfig } from "@kuyash/site-kit/contact/StoreConfigContext";
 import { farmFacts, sizedFarm } from "@/lib/facts";
 import { AcceptTermsField } from "@kuyash/ui/AcceptTermsField";
 import {
@@ -37,7 +37,7 @@ import {
   validatePersonName,
   validatePhone,
   type FieldErrors,
-} from "@/lib/validation";
+} from "@kuyash/site-kit/lib/validation";
 
 /**
  * The rules the server actually enforces, from `AUTH_PASSWORD_VALIDATORS`.

@@ -1,5 +1,5 @@
 import { fetchShowcaseList } from "@kuyash/api/showcase";
-import { BUILT_IN_PROJECT_CONTENT } from "@/lib/data/projects-builtin";
+import { BUILT_IN_PROJECT_CONTENT } from "@kuyash/site-kit/data/projects-builtin";
 
 /**
  * The project addresses for the sitemap (SP-3, SP-6): the index, the

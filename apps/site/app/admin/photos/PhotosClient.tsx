@@ -33,7 +33,7 @@ import { ConfirmDialog } from "@kuyash/ui/ConfirmDialog";
 import { Field, Input } from "@kuyash/ui/Field";
 import { FileInput } from "@kuyash/ui/FileInput";
 import { PHOTO_ACCEPT, photoProblem } from "@kuyash/api/photo-upload";
-import { placesByPage } from "@/lib/site-photos/registry";
+import { placesByPage } from "@kuyash/site-kit/site-photos/registry";
 
 function describe(caught: unknown, fallback: string): string {
   return caught instanceof ApiError ? caught.message : fallback;

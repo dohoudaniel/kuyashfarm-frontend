@@ -21,7 +21,7 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { LogOut, Menu, X } from "lucide-react";
 
-import { NotificationBell } from "@/components/notifications/NotificationBell";
+import { NotificationBell } from "@kuyash/site-kit/notifications/NotificationBell";
 import { IconButton } from "@kuyash/ui/IconButton";
 import { useAuth } from "@kuyash/auth/AuthContext";
 import { cn } from "@kuyash/ui/utils";

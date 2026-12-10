@@ -3,7 +3,7 @@
 import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
-import { SitePhoto } from "@/components/site-photos/SitePhoto";
+import { SitePhoto } from "@kuyash/site-kit/site-photos/SitePhoto";
 import Link from "next/link";
 import {
   Search, ArrowRight, Clock, ChevronRight,

@@ -4,10 +4,10 @@ import { join } from "node:path";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { SitePhoto } from "@/components/site-photos/SitePhoto";
-import { SitePhotosProvider } from "@/components/site-photos/SitePhotosContext";
+import { SitePhoto } from "@kuyash/site-kit/site-photos/SitePhoto";
+import { SitePhotosProvider } from "@kuyash/site-kit/site-photos/SitePhotosContext";
 import { sitePhotosSource } from "@/lib/api/site-photos";
-import { PLACES, SLOT_KEY, placesByPage, resolvePhoto } from "@/lib/site-photos/registry";
+import { PLACES, SLOT_KEY, placesByPage, resolvePhoto } from "@kuyash/site-kit/site-photos/registry";
 
 /**
  * Site photographs (CMS-8). Every place on the public pages that shows a

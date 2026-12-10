@@ -5,7 +5,7 @@
  * unconditionally and an unset setting simply leaves no line.
  */
 
-import { mailtoHref, telHref } from "@/lib/contact";
+import { mailtoHref, telHref } from "../lib/contact";
 
 type Props = { value: string | null | undefined; className?: string };
 

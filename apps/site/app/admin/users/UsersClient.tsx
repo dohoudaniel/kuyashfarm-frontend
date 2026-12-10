@@ -45,7 +45,7 @@ import {
 } from "@kuyash/api/admin";
 import { AdminTable } from "@/components/admin/AdminTable";
 import { DataScreen } from "@/components/admin/DataScreen";
-import { Avatar } from "@/components/account/Avatar";
+import { Avatar } from "@kuyash/ui/Avatar";
 import { Button } from "@kuyash/ui/Button";
 import { IconButton } from "@kuyash/ui/IconButton";
 import { Field, Input, Select } from "@kuyash/ui/Field";

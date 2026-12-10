@@ -20,6 +20,7 @@
   "dependencies": {
     "@kuyash/api": "*",
     "@kuyash/auth": "*",
+    "@kuyash/site-kit": "*",
     "@kuyash/theme": "*",
     "@kuyash/ui": "*",
     "@sentry/nextjs": "11.23.0",

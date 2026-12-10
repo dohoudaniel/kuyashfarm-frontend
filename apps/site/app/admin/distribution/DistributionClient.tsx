@@ -38,7 +38,7 @@ import { FormField } from "@kuyash/ui/FormField";
 import { FormSelect } from "@kuyash/ui/FormSelect";
 import { FormTextarea } from "@kuyash/ui/FormTextarea";
 import { useAuth } from "@kuyash/auth/AuthContext";
-import { ZONES, zoneLabel } from "@/lib/zones";
+import { ZONES, zoneLabel } from "@kuyash/site-kit/lib/zones";
 
 
 function band(tier: Pick<StaffTier, "min_states" | "max_states">): string {

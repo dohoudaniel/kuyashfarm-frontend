@@ -9,7 +9,7 @@
  * `pickRelated` (`related.ts`); this renders them.
  */
 
-import { AddToCartButton } from "@/components/shop/AddToCartButton";
+import { AddToCartButton } from "@kuyash/site-kit/shop/AddToCartButton";
 import { NotifyMeButton } from "@/components/shop/NotifyMeButton";
 import { ProductCard } from "@kuyash/ui";
 import type { Product } from "@kuyash/api/types";

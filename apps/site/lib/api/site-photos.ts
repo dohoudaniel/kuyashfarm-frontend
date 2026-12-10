@@ -13,8 +13,8 @@
 
 import { fetchPublic } from "@kuyash/api/client";
 import { TAGS } from "@kuyash/api/cache-tags";
-import { resolvePhoto } from "@/lib/site-photos/registry";
-import type { ChosenPhotos, ResolvedPhoto } from "@/lib/site-photos/types";
+import { resolvePhoto } from "@kuyash/site-kit/site-photos/registry";
+import type { ChosenPhotos, ResolvedPhoto } from "@kuyash/site-kit/site-photos/types";
 
 export type SitePhotosSource = "api" | "builtin";
 

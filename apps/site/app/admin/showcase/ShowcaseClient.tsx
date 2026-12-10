@@ -30,7 +30,7 @@ import { ConfirmDialog } from "@kuyash/ui/ConfirmDialog";
 import { Field, Select } from "@kuyash/ui/Field";
 import { StatusPill } from "@kuyash/ui/StatusPill";
 import { publishedStatus } from "@kuyash/ui/status";
-import { builtInPosition } from "@/lib/showcase";
+import { builtInPosition } from "@kuyash/site-kit/lib/showcase";
 import { SHOWCASE_PAGES, pageInfo } from "./catalogue";
 import { ShowcaseEditor } from "./ShowcaseEditor";
 

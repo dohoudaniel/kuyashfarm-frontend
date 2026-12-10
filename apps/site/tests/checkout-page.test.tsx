@@ -37,7 +37,7 @@ vi.mock("@kuyash/api/uuid", () => ({ randomUUID: () => "key-1" }));
 const auth = vi.hoisted(() => ({ value: { user: null as null | { email: string }, isAuthenticated: false } }));
 vi.mock("@kuyash/auth/AuthContext", () => ({ useAuth: () => auth.value }));
 
-const { useCartStore } = await import("@/lib/store/useCartStore");
+const { useCartStore } = await import("@kuyash/site-kit/store/useCartStore");
 const CheckoutClient = (await import("@/app/checkout/CheckoutClient")).default;
 
 const CART: Cart = {

@@ -34,7 +34,7 @@ function sourceFiles(): { path: string; text: string }[] {
       else if (/\.tsx?$/.test(entry)) out.push(path);
     }
   };
-  for (const dir of ["app", "components", "lib", "../../packages/api", "../../packages/auth", "../../packages/theme", "../../packages/ui"]) walk(join(ROOT, dir));
+  for (const dir of ["app", "components", "lib", "../../packages/api", "../../packages/auth", "../../packages/theme", "../../packages/ui", "../../packages/site-kit"]) walk(join(ROOT, dir));
   return out
     .filter((path) => !path.endsWith("schema.d.ts"))
     .map((path) => relative(ROOT, path).replaceAll("\\", "/"))

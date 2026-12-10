@@ -33,7 +33,7 @@ import { Button } from "@kuyash/ui/Button";
 import { IconButton } from "@kuyash/ui/IconButton";
 import { EmptyState } from "@kuyash/ui/EmptyState";
 import { Field, Input, Select } from "@kuyash/ui/Field";
-import { validatePersonName, validatePhone } from "@/lib/validation";
+import { validatePersonName, validatePhone } from "@kuyash/site-kit/lib/validation";
 import { InlineForm } from "@/components/admin/InlineForm";
 
 const NO_DRIVER = { name: "", phone: "", registration: "" };

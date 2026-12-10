@@ -26,7 +26,7 @@ vi.mock("@kuyash/api/auth", () => ({
   regenerateRecoveryCodes: (password: string) => auth.regenerateRecoveryCodes(password),
 }));
 
-const { TwoFactorSection } = await import("@/components/account/TwoFactorSection");
+const { TwoFactorSection } = await import("@kuyash/auth/TwoFactorSection");
 
 let saved: Blob | null = null;
 const createObjectURL = vi.fn((blob: Blob) => {

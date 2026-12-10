@@ -42,7 +42,7 @@ describe("the device cookie", () => {
 describe("nothing listed that the site does not store", () => {
   // The page listed "a copy of your basket" kept in the browser as a cache.
   // The basket store has not been persisted since the cart moved to the
-  // server (lib/store/useCartStore.ts uses no persistence); only the basket
+  // server (packages/site-kit/store/useCartStore.ts uses no persistence); only the basket
   // identifier is kept. Listing storage that does not exist is as wrong as
   // omitting storage that does.
   it("does not claim a stored copy of the basket", () => {
@@ -52,7 +52,7 @@ describe("nothing listed that the site does not store", () => {
   });
 
   it("the basket store really is not persisted", async () => {
-    const source = (await import("node:fs")).readFileSync("lib/store/useCartStore.ts", "utf8");
+    const source = (await import("node:fs")).readFileSync("../../packages/site-kit/store/useCartStore.ts", "utf8");
     expect(source).not.toMatch(/zustand\/middleware|persist\(/);
   });
 });

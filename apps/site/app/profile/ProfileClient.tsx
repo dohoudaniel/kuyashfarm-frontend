@@ -50,7 +50,7 @@ import {
 import { FormField } from "@kuyash/ui/FormField";
 import { Tabs, tabPanelProps } from "@kuyash/ui/Tabs";
 import { AvatarUploader } from "@/components/account/AvatarUploader";
-import { TwoFactorSection } from "@/components/account/TwoFactorSection";
+import { TwoFactorSection } from "@kuyash/auth/TwoFactorSection";
 import { YourDataSection } from "@/components/account/YourDataSection";
 import { BusinessDetailsSection } from "@/components/account/BusinessDetailsSection";
 import { AddressForm } from "@/components/account/AddressForm";
@@ -63,7 +63,7 @@ import {
   validatePersonName,
   validatePhone,
   type FieldErrors,
-} from "@/lib/validation";
+} from "@kuyash/site-kit/lib/validation";
 import * as authApi from "@kuyash/api/auth";
 import { useAuth } from "@kuyash/auth/AuthContext";
 import type { AccountType, Address } from "@kuyash/api/types";

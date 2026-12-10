@@ -11,20 +11,20 @@
 
 import dynamic from "next/dynamic";
 
-import { projectView } from "@/components/projects/content";
+import { projectView } from "@kuyash/site-kit/projects/content";
 import type { ShowcaseRecord } from "@kuyash/api/showcase";
 
 const loading = () => <p className="p-6 text-small text-body">Loading the page…</p>;
 
 // Every project, built in or not, is the one template (SP-6).
 const ProjectTemplate = dynamic(
-  () => import("@/components/projects/ProjectTemplate").then((mod) => mod.ProjectTemplate),
+  () => import("@kuyash/site-kit/projects/ProjectTemplate").then((mod) => mod.ProjectTemplate),
   { loading },
 );
 
 // Every service, built in or not, is the one template (SP-4).
 const ServicePreview = dynamic(
-  () => import("@/components/showcase/service/ServicePreview").then((mod) => mod.ServicePreview),
+  () => import("@kuyash/site-kit/showcase/service/ServicePreview").then((mod) => mod.ServicePreview),
   { loading },
 );
 

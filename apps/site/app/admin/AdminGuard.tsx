@@ -20,7 +20,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, ShieldAlert, ShieldCheck } from "lucide-react";
 
-import { TwoFactorSection } from "@/components/account/TwoFactorSection";
+import { TwoFactorSection } from "@kuyash/auth/TwoFactorSection";
 import { Button } from "@kuyash/ui/Button";
 import { getTwoFactorStatus, type TwoFactorStatus } from "@kuyash/api/auth";
 import { useAuth } from "@kuyash/auth/AuthContext";

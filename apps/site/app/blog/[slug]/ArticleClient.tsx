@@ -19,7 +19,7 @@ import { motion } from "framer-motion";
 import { ArrowLeft, Calendar, Clock, User } from "lucide-react";
 
 import type { BlogPost } from "@/lib/api/blog";
-import { BlogContent } from "@/components/blog/BlogContent";
+import { BlogContent } from "@kuyash/site-kit/blog/BlogContent";
 import { fromPlainText, type PublicBlogDoc } from "@kuyash/api/blog-content";
 
 function articleContent(post: BlogPost): PublicBlogDoc {

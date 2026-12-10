@@ -28,7 +28,7 @@ import Link from "next/link";
 
 import { cn } from "@kuyash/ui/utils";
 import { useAuth } from "@kuyash/auth/AuthContext";
-import { useCartStore } from "@/lib/store/useCartStore";
+import { useCartStore } from "@kuyash/site-kit/store/useCartStore";
 import CartButton from "@/components/cart/CartButton";
 import CartDrawer from "@/components/cart/CartDrawer";
 import { useCartDrawer } from "@/lib/store/useCartDrawer";
@@ -39,7 +39,7 @@ import { NavMobileMenu } from "./navbar/NavMobileMenu";
 import { buildNav, linkState } from "./navbar/model";
 import { useIsNotFound } from "./NotFoundSignal";
 import type { ShowcaseSummary } from "@kuyash/api/showcase";
-import { BUILT_IN_PROJECTS, BUILT_IN_SERVICES, navLinks } from "@/lib/showcase";
+import { BUILT_IN_PROJECTS, BUILT_IN_SERVICES, navLinks } from "@kuyash/site-kit/lib/showcase";
 
 const MOBILE_MENU_ID = "site-mobile-menu";
 /** The width from which the desktop links show (Tailwind `lg`). */

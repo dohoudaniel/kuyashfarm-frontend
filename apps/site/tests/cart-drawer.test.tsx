@@ -19,9 +19,9 @@ const getStoreConfig = vi.fn();
 vi.mock("@kuyash/api/cart", () => ({ getStoreConfig: () => getStoreConfig() }));
 Element.prototype.scrollIntoView = vi.fn();
 
-const { useCartStore } = await import("@/lib/store/useCartStore");
+const { useCartStore } = await import("@kuyash/site-kit/store/useCartStore");
 const { useCartDrawer } = await import("@/lib/store/useCartDrawer");
-const { StoreConfigProvider } = await import("@/components/contact/StoreConfigContext");
+const { StoreConfigProvider } = await import("@kuyash/site-kit/contact/StoreConfigContext");
 const { CartDrawer } = await import("@/components/cart/CartDrawer");
 const { CartButton } = await import("@/components/cart/CartButton");
 const { ChatWidget } = await import("@/components/chat/ChatWidget");

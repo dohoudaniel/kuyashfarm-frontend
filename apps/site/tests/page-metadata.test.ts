@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { BUILT_IN_SERVICES } from "@/lib/showcase";
+import { BUILT_IN_SERVICES } from "@kuyash/site-kit/lib/showcase";
 
 /**
  * Every service and project page has its own title and description (launch

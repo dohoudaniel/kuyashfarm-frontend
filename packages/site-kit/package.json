@@ -1,0 +1,12 @@
+{
+  "name": "@kuyash/site-kit",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Parts of the public site the back office also renders: service and project templates (for previews), site photos, contact details, the cart store, validation and delivery zones.",
+  "dependencies": {
+    "@kuyash/api": "*",
+    "@kuyash/auth": "*",
+    "@kuyash/theme": "*",
+    "@kuyash/ui": "*"
+  }
+}

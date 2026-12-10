@@ -14,10 +14,10 @@ import Link from "next/link";
 import Image from "next/image";
 import { Loader2, Minus, Plus, ShoppingBag, ShoppingBasket, Trash2, X } from "lucide-react";
 
-import { useStoreConfig } from "@/components/contact/StoreConfigContext";
+import { useStoreConfig } from "@kuyash/site-kit/contact/StoreConfigContext";
 import { EmptyState, Price, buttonClasses } from "@kuyash/ui";
 import { DURATION, EASE } from "@/lib/motion";
-import { useCartStore } from "@/lib/store/useCartStore";
+import { useCartStore } from "@kuyash/site-kit/store/useCartStore";
 import { formatPrice } from "@kuyash/ui/utils";
 
 /** The quantity buttons: 44 px targets on the control border. */

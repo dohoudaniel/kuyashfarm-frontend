@@ -6,7 +6,7 @@
  * shade deep enough for white text on any part of it.
  */
 
-import { SitePhoto } from "@/components/site-photos/SitePhoto";
+import { SitePhoto } from "@kuyash/site-kit/site-photos/SitePhoto";
 import { BrandLeaf, Button } from "@kuyash/ui";
 
 import { Reveal } from "./Reveal";

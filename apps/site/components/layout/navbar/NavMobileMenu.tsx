@@ -6,7 +6,7 @@ import { User, LogOut, Heart, Package, Truck, LayoutDashboard, ShieldCheck } fro
 import { motion, AnimatePresence } from "framer-motion";
 
 import { cn } from "@kuyash/ui/utils";
-import { Avatar } from "@/components/account/Avatar";
+import { Avatar } from "@kuyash/ui/Avatar";
 import { linkState, menuIsCurrent, type NavSection } from "./model";
 import type { NavMobileMenuProps } from "./types";
 

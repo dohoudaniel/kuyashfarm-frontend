@@ -14,7 +14,7 @@ import { CheckCircle2 } from "lucide-react";
 import { Button, Field, Input } from "@kuyash/ui";
 import { ApiError } from "@kuyash/api/client";
 import { subscribe } from "@kuyash/api/newsletter";
-import { validateEmail } from "@/lib/validation";
+import { validateEmail } from "@kuyash/site-kit/lib/validation";
 
 export function AcademyNewsletter() {
   const [email, setEmail] = useState("");

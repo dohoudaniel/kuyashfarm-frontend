@@ -53,7 +53,7 @@ import {
   validateFields,
   validateMeaningfulText,
   type FieldErrors,
-} from "@/lib/validation";
+} from "@kuyash/site-kit/lib/validation";
 
 /**
  * ISO instant → the value a `datetime-local` input accepts.

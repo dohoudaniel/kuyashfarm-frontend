@@ -14,7 +14,7 @@ vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(s
 const verifyPayment = vi.fn();
 vi.mock("@kuyash/api/orders", () => ({ verifyPayment: (...a: unknown[]) => verifyPayment(...a) }));
 vi.mock("@kuyash/api/guest-order", () => ({ guestEmailFor: () => undefined }));
-vi.mock("@/lib/store/useCartStore", () => ({
+vi.mock("@kuyash/site-kit/store/useCartStore", () => ({
   useCartStore: (pick: (state: { load: () => Promise<void> }) => unknown) => pick({ load: async () => {} }),
 }));
 

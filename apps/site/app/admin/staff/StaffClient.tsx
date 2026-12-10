@@ -29,7 +29,7 @@ import { FormSection } from "@/components/admin/FormSection";
 import { Button } from "@kuyash/ui/Button";
 import { ConfirmDialog } from "@kuyash/ui/ConfirmDialog";
 import { Field, Input, Select } from "@kuyash/ui/Field";
-import { validateEmail } from "@/lib/validation";
+import { validateEmail } from "@kuyash/site-kit/lib/validation";
 
 export default function StaffClient() {
   const [rows, setRows] = useState<StaffInvitation[]>([]);

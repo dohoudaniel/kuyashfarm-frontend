@@ -13,10 +13,13 @@ apps/site/          @kuyash/site   the public site and today's back office (Next
 packages/theme/     @kuyash/theme  globals.css (tokens, Tailwind theme) and tokens.ts
 packages/ui/        @kuyash/ui     the shared components (was components/ui) and `cx` (utils.ts)
 packages/api/       @kuyash/api    the API layer (was lib/api), openapi.yaml, generated schema.d.ts, api:sync/api:check
-packages/auth/      @kuyash/auth   AuthContext and safe-redirect
+packages/auth/      @kuyash/auth   AuthContext, safe-redirect and TwoFactorSection
+packages/site-kit/  @kuyash/site-kit  parts of the public site the back office also renders (SA-2): service and project
+                                      templates for previews, site photos, contact details, NotificationBell,
+                                      the cart store, validation, delivery zones
 ```
 
-Import shared code by package name (`@kuyash/ui/Button`, `@kuyash/api/orders`), never by a relative path into another package. Packages ship TypeScript source; `apps/site/next.config.ts` lists them in `transpilePackages`. The site keeps what only it uses (`lib/data`, `lib/api/blog.ts`, `lib/api/site-photos.ts`, stores). `.env.local` belongs in `apps/site/`.
+Import shared code by package name (`@kuyash/ui/Button`, `@kuyash/api/orders`), never by a relative path into another package. Packages ship TypeScript source; `apps/site/next.config.ts` lists them in `transpilePackages`. The site keeps what only it uses (most of `lib/data`, `lib/api/blog.ts`, `lib/api/site-photos.ts`, the wishlist store). A package never imports from an app. `.env.local` belongs in `apps/site/`.
 
 ## Standing rule
 

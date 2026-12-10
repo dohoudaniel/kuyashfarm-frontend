@@ -29,7 +29,7 @@ import { useRouter } from "next/navigation";
 import { Loader2, RotateCcw } from "lucide-react";
 import { motion } from "framer-motion";
 
-import { useCartStore } from "@/lib/store/useCartStore";
+import { useCartStore } from "@kuyash/site-kit/store/useCartStore";
 import { tap } from "@/lib/motion";
 
 interface Line {

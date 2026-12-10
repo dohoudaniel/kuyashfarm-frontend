@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { SectionHeader } from "@kuyash/ui";
 import { ProjectCard } from "@/components/projects/ProjectCard";
-import { projectIndexEntries } from "@/components/projects/content";
+import { projectIndexEntries } from "@kuyash/site-kit/projects/content";
 import { fetchShowcaseList } from "@kuyash/api/showcase";
 import { canonical } from "@/lib/canonical";
 

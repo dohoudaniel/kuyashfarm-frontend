@@ -45,7 +45,7 @@ function sources(dir: string): string[] {
 }
 
 function offenders(): string[] {
-  return ["app", "components", "lib", "../../packages/api", "../../packages/auth", "../../packages/theme", "../../packages/ui"]
+  return ["app", "components", "lib", "../../packages/api", "../../packages/auth", "../../packages/theme", "../../packages/ui", "../../packages/site-kit"]
     .flatMap((dir) => sources(join(ROOT, dir)))
     .map((file) => relative(ROOT, file).replaceAll("\\", "/"))
     .filter((file) => !EXEMPT_FILES.has(file))

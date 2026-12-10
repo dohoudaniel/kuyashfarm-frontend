@@ -12,7 +12,7 @@ import { useEffect, useState } from "react";
 import { listProducts } from "@kuyash/api/catalogue";
 import type { ShowcaseRecord } from "@kuyash/api/showcase";
 import type { Product } from "@kuyash/api/types";
-import { builtInService } from "@/lib/data/services-builtin";
+import { builtInService } from "../../data/services-builtin";
 
 import { ServiceTemplate } from "./ServiceTemplate";
 import { PRODUCE_SHOWN, categorySlugFor, serviceView } from "./view";

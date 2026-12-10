@@ -6,8 +6,8 @@
  */
 
 import type { ProjectStatus, ShowcaseRecord, ShowcaseSummary } from "@kuyash/api/showcase";
-import { BUILT_IN_PROJECT_CONTENT, builtInProject } from "@/lib/data/projects-builtin";
-import { mergeRecords, recordFaqs, recordSteps } from "@/lib/showcase";
+import { BUILT_IN_PROJECT_CONTENT, builtInProject } from "../data/projects-builtin";
+import { mergeRecords, recordFaqs, recordSteps } from "../lib/showcase";
 
 export interface ProjectView {
   slug: string;

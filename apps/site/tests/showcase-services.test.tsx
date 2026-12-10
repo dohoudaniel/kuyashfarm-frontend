@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 
-import { ServiceTemplate } from "@/components/showcase/service/ServiceTemplate";
-import { serviceView } from "@/components/showcase/service/view";
+import { ServiceTemplate } from "@kuyash/site-kit/showcase/service/ServiceTemplate";
+import { serviceView } from "@kuyash/site-kit/showcase/service/view";
 import type { ShowcaseRecord } from "@kuyash/api/showcase";
-import { BUILT_IN_SERVICE_PAGES } from "@/lib/data/services-builtin";
+import { BUILT_IN_SERVICE_PAGES } from "@kuyash/site-kit/data/services-builtin";
 
 /**
  * Every service page reads its published record (Phase 6, CMS-7), now

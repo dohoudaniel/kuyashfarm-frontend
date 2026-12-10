@@ -24,7 +24,7 @@
 import { ShoppingCart } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
-import { useCartStore } from "@/lib/store/useCartStore";
+import { useCartStore } from "@kuyash/site-kit/store/useCartStore";
 import { DURATION, EASE } from "@/lib/motion";
 
 export function CartButton({ onClick }: { onClick: () => void }) {

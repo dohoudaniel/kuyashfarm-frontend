@@ -4,7 +4,7 @@ import { fetchClassesPublic } from "@kuyash/api/academy";
 import { fetchPosts } from "@/lib/api/blog";
 import { fetchShowcaseList } from "@kuyash/api/showcase";
 import { fetchCategoriesPublic, fetchProductsPublic } from "@kuyash/api/catalogue";
-import { serviceHrefs } from "@/lib/showcase";
+import { serviceHrefs } from "@kuyash/site-kit/lib/showcase";
 import { SITE_URL } from "@/lib/site";
 import { projectPaths } from "./projects/paths";
 

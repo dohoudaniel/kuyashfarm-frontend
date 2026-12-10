@@ -10,7 +10,7 @@ import { getContactFormToken, sendContactMessage } from "@kuyash/api/contact";
 import { getStoreConfig } from "@kuyash/api/cart";
 import type { StoreConfig } from "@kuyash/api/types";
 import { SOCIAL_LINKS } from "@/lib/constants";
-import { mailtoHref, telHref } from "@/lib/contact";
+import { mailtoHref, telHref } from "@kuyash/site-kit/lib/contact";
 
 const TOPICS = [
   "General Enquiry",

@@ -30,7 +30,7 @@ vi.mock("@kuyash/api/guest-order", () => ({ guestEmailFor: () => guestEmail }));
 // The session check has finished and the owner is signed in: only an account
 // can cancel (a guest is not offered the button; order-detail-guest.test.tsx).
 vi.mock("@kuyash/auth/AuthContext", () => ({ useAuth: () => ({ isLoading: false, isAuthenticated: true }) }));
-vi.mock("@/lib/store/useCartStore", () => ({ useCartStore: () => vi.fn() }));
+vi.mock("@kuyash/site-kit/store/useCartStore", () => ({ useCartStore: () => vi.fn() }));
 vi.mock("@/components/orders/BuyAgainButton", () => ({ BuyAgainButton: () => null }));
 
 const OrderDetailClient = (await import("@/app/orders/[orderNumber]/OrderDetailClient")).default;

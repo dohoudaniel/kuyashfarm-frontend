@@ -5,6 +5,7 @@
   "description": "Sign-in state, two-factor and safe redirects, shared by every app.",
   "main": "AuthContext.tsx",
   "dependencies": {
-    "@kuyash/api": "*"
+    "@kuyash/api": "*",
+    "@kuyash/ui": "*"
   }
 }

@@ -29,7 +29,7 @@ vi.mock("next/navigation", () => ({
   usePathname: () => pathname,
   useSearchParams: () => new URLSearchParams(),
 }));
-vi.mock("@/components/notifications/NotificationBell", () => ({ NotificationBell: () => null }));
+vi.mock("@kuyash/site-kit/notifications/NotificationBell", () => ({ NotificationBell: () => null }));
 
 const { AdminShell } = await import("@/app/admin/AdminShell");
 const { ADMIN_NAV, PHONE_TABS } = await import("@/app/admin/nav");

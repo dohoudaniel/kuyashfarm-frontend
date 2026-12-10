@@ -47,7 +47,7 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
-vi.mock("@/components/notifications/NotificationBell", () => ({ NotificationBell: () => null }));
+vi.mock("@kuyash/site-kit/notifications/NotificationBell", () => ({ NotificationBell: () => null }));
 
 const CategoriesClient = (await import("@/app/admin/categories/CategoriesClient")).default;
 const { AdminShell } = await import("@/app/admin/AdminShell");

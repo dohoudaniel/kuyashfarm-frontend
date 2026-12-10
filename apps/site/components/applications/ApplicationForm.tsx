@@ -45,7 +45,7 @@ import {
   validatePersonName,
   validatePhone,
   validateStreetAddress,
-} from "@/lib/validation";
+} from "@kuyash/site-kit/lib/validation";
 import {
   listStates,
   listTiers,

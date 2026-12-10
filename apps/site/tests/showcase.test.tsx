@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 
 import type { ShowcaseRecord, ShowcaseSummary } from "@kuyash/api/showcase";
-import { builtInPosition, footerServiceLinks, navLinks } from "@/lib/showcase";
-import { resolvePhoto } from "@/lib/site-photos/registry";
+import { builtInPosition, footerServiceLinks, navLinks } from "@kuyash/site-kit/lib/showcase";
+import { resolvePhoto } from "@kuyash/site-kit/site-photos/registry";
 
 /**
  * Service and project records on the public site (Phase 6, CMS-7).
@@ -32,9 +32,9 @@ vi.mock("framer-motion", () => ({
   ),
 }));
 
-const { ServiceTemplate } = await import("@/components/showcase/service/ServiceTemplate");
-const { serviceView } = await import("@/components/showcase/service/view");
-const { builtInService } = await import("@/lib/data/services-builtin");
+const { ServiceTemplate } = await import("@kuyash/site-kit/showcase/service/ServiceTemplate");
+const { serviceView } = await import("@kuyash/site-kit/showcase/service/view");
+const { builtInService } = await import("@kuyash/site-kit/data/services-builtin");
 
 /** The poultry page as the service template draws it (SP-4), with no shop category to list. */
 function PoultryPage({ record }: { record: ShowcaseRecord | null }) {

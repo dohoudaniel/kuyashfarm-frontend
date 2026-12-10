@@ -7,8 +7,8 @@
  */
 
 import { Button } from "@kuyash/ui";
-import { EmailLink, PhoneLink } from "@/components/contact/ContactLink";
-import { useStoreConfig } from "@/components/contact/StoreConfigContext";
+import { EmailLink, PhoneLink } from "../contact/ContactLink";
+import { useStoreConfig } from "../contact/StoreConfigContext";
 
 const LINK = "inline-flex min-h-11 items-center text-white underline-offset-4 hover:underline";
 

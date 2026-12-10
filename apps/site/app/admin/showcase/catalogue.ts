@@ -11,7 +11,7 @@
 
 import type { ShowcaseKind, ShowcaseRecord } from "@kuyash/api/showcase";
 import type { StaffShowcase } from "@kuyash/api/admin";
-import { BUILT_IN_PROJECTS, BUILT_IN_SERVICES } from "@/lib/showcase";
+import { BUILT_IN_PROJECTS, BUILT_IN_SERVICES } from "@kuyash/site-kit/lib/showcase";
 
 export type BlockName = "stats" | "steps" | "items" | "faqs";
 

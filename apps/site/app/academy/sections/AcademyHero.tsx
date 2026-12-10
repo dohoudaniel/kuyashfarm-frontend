@@ -11,8 +11,8 @@
  */
 
 import { Button } from "@kuyash/ui";
-import { SitePhoto } from "@/components/site-photos/SitePhoto";
-import { useStoreConfig } from "@/components/contact/StoreConfigContext";
+import { SitePhoto } from "@kuyash/site-kit/site-photos/SitePhoto";
+import { useStoreConfig } from "@kuyash/site-kit/contact/StoreConfigContext";
 import { farmFacts, sizedFarm } from "@/lib/facts";
 
 export function AcademyHero() {

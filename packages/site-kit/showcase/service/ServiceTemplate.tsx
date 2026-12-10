@@ -22,8 +22,8 @@
 
 import { PackageOpen, PlayCircle } from "lucide-react";
 
-import { AddToCartButton } from "@/components/shop/AddToCartButton";
-import { SitePhoto } from "@/components/site-photos/SitePhoto";
+import { AddToCartButton } from "../../shop/AddToCartButton";
+import { SitePhoto } from "../../site-photos/SitePhoto";
 import { Breadcrumb, Button, EmptyState, ProductCard, SectionHeader } from "@kuyash/ui";
 import type { Product } from "@kuyash/api/types";
 

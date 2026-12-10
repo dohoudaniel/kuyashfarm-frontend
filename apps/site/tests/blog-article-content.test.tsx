@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { render, screen } from "@testing-library/react";
 
-import { BlogContent } from "@/components/blog/BlogContent";
+import { BlogContent } from "@kuyash/site-kit/blog/BlogContent";
 import type { PublicBlogDoc } from "@kuyash/api/blog-content";
 
 /**
@@ -136,7 +136,7 @@ describe("no stored markup is rendered anywhere", () => {
         }
       }
     };
-    for (const dir of ["app", "components", "lib", "../../packages/api", "../../packages/auth", "../../packages/theme", "../../packages/ui"]) walk(join(root, dir));
+    for (const dir of ["app", "components", "lib", "../../packages/api", "../../packages/auth", "../../packages/theme", "../../packages/ui", "../../packages/site-kit"]) walk(join(root, dir));
 
     expect(found).toEqual([]);
   });

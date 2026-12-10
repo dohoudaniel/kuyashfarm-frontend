@@ -16,7 +16,7 @@ import { useState } from "react";
 import { Check, ShoppingCart } from "lucide-react";
 
 import { Button } from "@kuyash/ui";
-import { useCartStore } from "@/lib/store/useCartStore";
+import { useCartStore } from "../store/useCartStore";
 
 export function AddToCartButton({ slug, name }: { slug: string; name: string }) {
   const add = useCartStore((state) => state.add);

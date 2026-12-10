@@ -5,9 +5,9 @@
  * store settings (D-07). A setting the owner has not filled in leaves no line.
  */
 
-import { EmailLink, PhoneLink } from "@/components/contact/ContactLink";
-import { useStoreConfig } from "@/components/contact/StoreConfigContext";
-import { mailtoHref, telHref } from "@/lib/contact";
+import { EmailLink, PhoneLink } from "../../contact/ContactLink";
+import { useStoreConfig } from "../../contact/StoreConfigContext";
+import { mailtoHref, telHref } from "../../lib/contact";
 
 const LINK = "font-semibold text-label underline-offset-4 hover:underline";
 
