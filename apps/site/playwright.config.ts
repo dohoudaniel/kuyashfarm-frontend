@@ -18,8 +18,9 @@ const API_URL = process.env.E2E_API_URL ?? "http://127.0.0.1:8000/api/v1";
 
 export default defineConfig({
   testDir: "./e2e",
-  // A deployed site, not this build: `playwright.staging.config.ts`.
-  testIgnore: ["staging/**"],
+  // A deployed site, not this build: `playwright.staging.config.ts`. The local
+  // audit stack, not this build: `playwright.audit.config.ts`.
+  testIgnore: ["staging/**", "audit/**"],
   // Checkout mutates stock, and stock is global. Parallel workers racing for
   // the same units would produce failures that look like bugs but are the
   // suite fighting itself.
