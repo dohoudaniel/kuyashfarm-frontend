@@ -113,6 +113,10 @@ describe("no prototype data layer", () => {
       "app/become-distributor/page.tsx",
       "app/academy/classes/[slug]/ClassDetailClient.tsx",
       "app/shop/[category]/page.tsx",
+      // The driver's run and the taps not sent yet, so the run works with no
+      // signal (spec 23, SA-8 decision 3 and SA-8e decision 1, owner). Today's
+      // run only; wiped at sign-out and when the day changes.
+      "../../packages/backoffice/driver/offline.ts",
     ];
     expect(offenders(/localStorage/, ALLOWED)).toEqual([]);
     // An entry whose file no longer mentions localStorage is stale: it would
