@@ -72,6 +72,13 @@ const CREATED = {
   quantity_on_hand: 0,
   has_image: false,
   created_at: "2026-08-24T09:00:00Z",
+  category_name: "Fruit",
+  quantity_available: 0,
+  stock_status: "OUT_OF_STOCK" as const,
+  low_stock_threshold: 10,
+  primary_image: null,
+  updated_at: "2026-08-24T09:00:00Z",
+  updated_by_name: null,
 };
 
 /** A file of a stated type and size, without generating real bytes for it. */

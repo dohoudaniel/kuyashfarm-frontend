@@ -189,25 +189,78 @@ export interface StaffOrder {
   grand_total: string;
   item_count: number;
   placed_at: string;
+  /** An unpaid Paystack order whose latest attempt failed (SA-8a.5). */
+  payment_failed: boolean;
+  email: string;
+  /** Who it is going to, else the account's name, else the email (SA-8a.4). */
+  customer_name: string;
+  /** The buyer's account type; null for a guest order. */
+  account_type: string | null;
+  city: string;
+  /** The run the order is on, or was last on; null if never loaded. */
+  delivery: OrderDelivery | null;
 }
 
-export function listStaffOrders(params?: {
+/** An order's place on a delivery run (SA-8a.2). */
+export interface OrderDelivery {
+  run_id: string;
+  run_name: string;
+  scheduled_for: string;
+  departs_at: string | null;
+  run_status: string;
+  driver_name: string | null;
+  sequence: number;
+  /** The stop's state: PENDING, DELIVERED or FAILED. */
+  status: string;
+  delivered_at: string | null;
+}
+
+/** The orders list's filters (SA-8a.4). `status` takes several, comma-separated. */
+export interface StaffOrderFilters {
   status?: string;
   paymentStatus?: string;
+  paymentMethod?: string;
+  paymentFailed?: boolean;
   /** Unpaid cash orders that are out or delivered: cash still owed (CD-3). */
   cashDue?: boolean;
+  /** `yyyy-mm-dd`, the day it was placed. */
+  placedOn?: string;
+  city?: string;
   search?: string;
+  ordering?: string;
   page?: number;
-}): Promise<Paginated<StaffOrder>> {
+  pageSize?: number;
+}
+
+function orderQuery(params?: StaffOrderFilters): string {
   const query = new URLSearchParams();
   if (params?.status) query.set("status", params.status);
   if (params?.paymentStatus) query.set("payment_status", params.paymentStatus);
+  if (params?.paymentMethod) query.set("payment_method", params.paymentMethod);
+  if (params?.paymentFailed) query.set("payment_failed", "true");
   if (params?.cashDue) query.set("cash_due", "true");
+  if (params?.placedOn) query.set("placed_on", params.placedOn);
+  if (params?.city) query.set("city", params.city);
   if (params?.search) query.set("search", params.search);
+  if (params?.ordering) query.set("ordering", params.ordering);
   if (params?.page) query.set("page", String(params.page));
+  if (params?.pageSize) query.set("page_size", String(params.pageSize));
+  return query.toString() ? `?${query}` : "";
+}
 
-  const suffix = query.toString() ? `?${query}` : "";
-  return apiClient.get<Paginated<StaffOrder>>(`/staff/orders/${suffix}`);
+export function listStaffOrders(params?: StaffOrderFilters): Promise<Paginated<StaffOrder>> {
+  return apiClient.get<Paginated<StaffOrder>>(`/staff/orders/${orderQuery(params)}`);
+}
+
+/** How many orders each tab holds. The status filter is ignored: the tabs are statuses. */
+export interface OrderCounts {
+  total: number;
+  by_status: Record<string, number>;
+  payment_failed: number;
+}
+
+export function getOrderCounts(params?: Omit<StaffOrderFilters, "status" | "page" | "pageSize" | "ordering">): Promise<OrderCounts> {
+  return apiClient.get<OrderCounts>(`/staff/orders/counts/${orderQuery(params)}`);
 }
 
 /**
@@ -856,12 +909,21 @@ export interface DeliveryStop {
   received_by: string;
   failure_reason: string;
   notes: string;
+  /** What to hand over (SA-8a.7). No prices: a driver needs none. */
+  items: { name: string; quantity: number; unit: string }[];
+  /** The customer's note from checkout ("The gate is blue"). */
+  customer_notes: string;
 }
 
 export interface DeliveryRun {
   id: string;
-  driver: string;
-  driver_name: string;
+  /** Null while nobody is assigned (SA-8a.2); the run cannot leave until somebody is. */
+  driver: string | null;
+  driver_name: string | null;
+  /** What the farm calls it ("Afternoon, Kubwa"). May be blank. */
+  name: string;
+  /** When it is meant to leave, `hh:mm:ss`; null if not set. */
+  departs_at: string | null;
   scheduled_for: string;
   status: "PLANNED" | "OUT" | "COMPLETED" | "CANCELLED";
   started_at: string | null;
@@ -889,12 +951,26 @@ export function listRuns(status?: string): Promise<DeliveryRun[]> {
   return apiClient.get<DeliveryRun[]>(`/staff/delivery-runs/${suffix}`);
 }
 
+/** The runs scheduled for one day, `yyyy-mm-dd`. */
+export function listRunsOn(date: string): Promise<DeliveryRun[]> {
+  return apiClient.get<DeliveryRun[]>(`/staff/delivery-runs/?date=${encodeURIComponent(date)}`);
+}
+
 export function planRun(input: {
-  driver: string;
+  /** Optional: a run may be planned before its driver is known (SA-8a.2). */
+  driver?: string | null;
   scheduled_for: string;
+  name?: string;
+  /** `hh:mm`. */
+  departs_at?: string | null;
   notes?: string;
 }): Promise<DeliveryRun> {
   return apiClient.post<DeliveryRun>("/staff/delivery-runs/", input);
+}
+
+/** Give a planned run its driver, change it, or clear it with null. */
+export function assignDriver(runId: string, driverId: string | null): Promise<DeliveryRun> {
+  return apiClient.post<DeliveryRun>(`/staff/delivery-runs/${runId}/driver/`, { driver: driverId });
 }
 
 /**
@@ -995,6 +1071,16 @@ export interface StaffProduct {
   quantity_on_hand: number;
   has_image: boolean;
   created_at: string;
+  /** The products screen (SA-8a.8). */
+  category_name: string;
+  quantity_available: number;
+  stock_status: "IN_STOCK" | "LOW_STOCK" | "OUT_OF_STOCK";
+  /** The running-low alert. Changing it needs `inventory.manage`. */
+  low_stock_threshold: number;
+  /** An absolute, signed URL, or null with no photo. */
+  primary_image: string | null;
+  updated_at: string;
+  updated_by_name: string | null;
 }
 
 export type ProductInput = Partial<
@@ -1018,15 +1104,36 @@ export type ProductInput = Partial<
 export function listStaffProducts(params?: {
   search?: string;
   missing_image?: boolean;
+  /** At or under the running-low alert, sold-out included. */
+  low_stock?: boolean;
+  /** Shown on the shop (true) or hidden (false). */
+  is_active?: boolean;
   page?: number;
+  pageSize?: number;
 }): Promise<Paginated<StaffProduct>> {
   const query = new URLSearchParams();
   if (params?.search) query.set("search", params.search);
   if (params?.missing_image) query.set("missing_image", "true");
+  if (params?.low_stock) query.set("low_stock", "true");
+  if (params?.is_active !== undefined) query.set("is_active", String(params.is_active));
   if (params?.page) query.set("page", String(params.page));
+  if (params?.pageSize) query.set("page_size", String(params.pageSize));
 
   const suffix = query.toString() ? `?${query}` : "";
   return apiClient.get<Paginated<StaffProduct>>(`/staff/catalogue/products/${suffix}`);
+}
+
+/** How many products each filter on the products screen holds. */
+export interface ProductCounts {
+  total: number;
+  low_stock: number;
+  missing_image: number;
+  hidden: number;
+}
+
+export function getProductCounts(search = ""): Promise<ProductCounts> {
+  const suffix = search ? `?search=${encodeURIComponent(search)}` : "";
+  return apiClient.get<ProductCounts>(`/staff/catalogue/products/counts/${suffix}`);
 }
 
 /**
@@ -1127,6 +1234,8 @@ export interface SiteSettings {
   opening_hours: string;
   /** When the farm delivers (SH-2). Empty: nothing is shown. */
   delivery_days: string;
+  /** Orders are packed by this time for the day's runs, `hh:mm:ss` (SA-8a.3). Null: not set. */
+  packing_cutoff: string | null;
   /** Digits with an optional + (HN-2); shown as a wa.me link. */
   whatsapp_number: string;
   /** An https map link for directions (HN-2). */
@@ -1768,4 +1877,35 @@ export function choosePhotoForPlace(key: string, photo: string): Promise<StaffPh
 /** The place shows its built-in photograph again. */
 export function clearPlace(key: string): Promise<null> {
   return apiClient.delete<null>(`/staff/site-photos/slots/${key}/`);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Today's takings, and the back office's one search box
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** Headline figures for a window. `analytics.finance` only: the takings are an administrator's. */
+export interface PeriodFigures {
+  computed_at: string;
+  gross_revenue: string;
+  net_revenue: string;
+  paid_orders: number;
+}
+
+export function getFiguresFor(start: string, end: string): Promise<PeriodFigures> {
+  const query = new URLSearchParams({ start, end });
+  return apiClient.get<PeriodFigures>(`/staff/analytics/overview/?${query}`);
+}
+
+/**
+ * The top bar's search (SA-8a.9). `products` is null without `catalog.edit`
+ * and `people` without `customers.view`: the server leaves them out.
+ */
+export interface SearchResults {
+  orders: { order_number: string; customer_name: string; status: string; placed_at: string }[];
+  products: { slug: string; name: string; sku: string; is_active: boolean }[] | null;
+  people: { id: string; full_name: string; email: string; role: string }[] | null;
+}
+
+export function searchBackOffice(q: string): Promise<SearchResults> {
+  return apiClient.get<SearchResults>(`/staff/search/?q=${encodeURIComponent(q)}`);
 }

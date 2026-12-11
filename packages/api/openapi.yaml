@@ -1594,6 +1594,62 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorEnvelope'
+  /api/v1/staff/search/:
+    get:
+      operationId: staff_search_retrieve
+      description: Up to five orders (order number, email, customer name), products
+        (name, SKU) and people (name, email). `products` is null without `catalog.edit`
+        and `people` without `customers.view`. A query shorter than two characters
+        returns empty sections.
+      summary: Search the back office
+      parameters:
+      - in: query
+        name: q
+        schema:
+          type: string
+        required: true
+      tags:
+      - Staff
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: OK
+                  data:
+                    $ref: '#/components/schemas/BackOfficeSearch'
+                  errors:
+                    type: array
+                    items: {}
+                    example: []
+                required:
+                - success
+                - message
+                - data
+                - errors
+          description: ''
+        '401':
+          description: No credentials, or an expired access token. Refresh via `POST
+            /auth/refresh/` and replay the request once.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: Authenticated, but not allowed to do this.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
   /api/v1/staff/diagnostics/email/:
     get:
       operationId: staff_diagnostics_email_retrieve
@@ -6221,6 +6277,10 @@ paths:
         schema:
           type: string
       - in: query
+        name: low_stock
+        schema:
+          type: boolean
+      - in: query
         name: needs_reorder
         schema:
           type: boolean
@@ -6236,6 +6296,10 @@ paths:
         description: Number of results to return per page.
         schema:
           type: integer
+      - in: query
+        name: search
+        schema:
+          type: string
       tags:
       - staff
       security:
@@ -6675,6 +6739,58 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: No credentials, or an expired access token. Refresh via `POST
+            /auth/refresh/` and replay the request once.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: Authenticated, but not allowed to do this.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/v1/staff/catalogue/products/counts/:
+    get:
+      operationId: staff_catalogue_products_counts_retrieve
+      description: How many products each filter on the products screen holds (SA-8a.8).
+      summary: Product counts per filter (staff)
+      parameters:
+      - in: query
+        name: search
+        schema:
+          type: string
+      tags:
+      - Staff
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: OK
+                  data:
+                    $ref: '#/components/schemas/StaffProductCounts'
+                  errors:
+                    type: array
+                    items: {}
+                    example: []
+                required:
+                - success
+                - message
+                - data
+                - errors
+          description: ''
         '401':
           description: No credentials, or an expired access token. Refresh via `POST
             /auth/refresh/` and replay the request once.
@@ -9089,6 +9205,10 @@ paths:
           type: boolean
         description: Cash orders still owed their cash (spec 18 CD-5).
       - in: query
+        name: city
+        schema:
+          type: string
+      - in: query
         name: customer
         schema:
           type: string
@@ -9111,6 +9231,15 @@ paths:
         schema:
           type: integer
       - in: query
+        name: payment_failed
+        schema:
+          type: boolean
+        description: Unpaid Paystack orders whose latest attempt failed (SA-8a.5).
+      - in: query
+        name: payment_method
+        schema:
+          type: string
+      - in: query
         name: payment_status
         schema:
           type: string
@@ -9124,6 +9253,11 @@ paths:
         schema:
           type: string
           format: date
+      - in: query
+        name: placed_on
+        schema:
+          type: string
+          format: date
       - name: search
         required: false
         in: query
@@ -9132,6 +9266,76 @@ paths:
           type: string
       - in: query
         name: status
+        schema:
+          type: string
+        description: One status, or several separated by commas (CONFIRMED,PROCESSING).
+      tags:
+      - staff
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: OK
+                  data:
+                    $ref: '#/components/schemas/PaginatedStaffOrderListList'
+                  errors:
+                    type: array
+                    items: {}
+                    example: []
+                required:
+                - success
+                - message
+                - data
+                - errors
+          description: ''
+        '401':
+          description: No credentials, or an expired access token. Refresh via `POST
+            /auth/refresh/` and replay the request once.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: Authenticated, but not allowed to do this.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/v1/staff/orders/counts/:
+    get:
+      operationId: staff_orders_counts_retrieve
+      description: |-
+        How many orders each tab of the orders list holds (SA-8a.4).
+
+        Takes the list's filters except `status`, because the tabs are the status
+        filter: "To pack 11" must not drop to 0 the moment "Packed" is selected.
+      summary: Order counts per tab (staff)
+      parameters:
+      - in: query
+        name: city
+        schema:
+          type: string
+      - in: query
+        name: payment_method
+        schema:
+          type: string
+      - in: query
+        name: placed_on
+        schema:
+          type: string
+          format: date
+      - in: query
+        name: search
         schema:
           type: string
       tags:
@@ -9152,7 +9356,7 @@ paths:
                     type: string
                     example: OK
                   data:
-                    $ref: '#/components/schemas/PaginatedOrderListList'
+                    $ref: '#/components/schemas/StaffOrderCounts'
                   errors:
                     type: array
                     items: {}
@@ -9810,6 +10014,18 @@ paths:
       operationId: staff_delivery_runs_list
       description: List and plan delivery runs.
       summary: List delivery runs
+      parameters:
+      - in: query
+        name: date
+        schema:
+          type: string
+          format: date
+        description: Only runs scheduled for this day.
+      - in: query
+        name: status
+        schema:
+          type: string
+        description: Only runs in this state.
       tags:
       - Staff
       security:
@@ -9921,9 +10137,10 @@ paths:
   /api/v1/staff/delivery-runs/{id}/stops/:
     post:
       operationId: staff_delivery_runs_stops_create
-      description: Refuses an order that is not packed yet, and one already on an
-        unfinished run — two drivers carrying the same parcel is the failure this
-        prevents.
+      description: Refuses an order that is not confirmed yet, and one already on
+        an unfinished run — two drivers carrying the same parcel is the failure this
+        prevents. A confirmed order may be planned before it is packed; the run cannot
+        start until everything on it is packed.
       summary: Add an order to a run
       parameters:
       - in: path
@@ -10044,6 +10261,85 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/DeliveryStop'
+                  errors:
+                    type: array
+                    items: {}
+                    example: []
+                required:
+                - success
+                - message
+                - data
+                - errors
+          description: ''
+        '400':
+          description: Validation failed. `errors` names the offending fields.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: No credentials, or an expired access token. Refresh via `POST
+            /auth/refresh/` and replay the request once.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: Authenticated, but not allowed to do this.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: No such object — or one that exists but is not yours to see.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/v1/staff/delivery-runs/{id}/driver/:
+    post:
+      operationId: staff_delivery_runs_driver_create
+      description: Only while the run is planned. Send `null` to clear it. An inactive
+        driver is refused.
+      summary: Assign a run's driver
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Staff
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssignDriverRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AssignDriverRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AssignDriverRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: OK
+                  data:
+                    $ref: '#/components/schemas/DeliveryRun'
                   errors:
                     type: array
                     items: {}
@@ -15285,6 +15581,16 @@ components:
         * `WHOLESALE` - Wholesale only
         * `DISTRIBUTOR` - Distributor only
         * `BOTH` - Wholesale and distributor
+    AssignDriverRequest:
+      type: object
+      description: Who drives a planned run; null takes the driver off it.
+      properties:
+        driver:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+      - driver
     AttendedRequest:
       type: object
       description: Optionally, the payment taken at the gate, for a booking not yet
@@ -15311,6 +15617,78 @@ components:
           format: binary
       required:
       - file
+    BackOfficeSearch:
+      type: object
+      properties:
+        orders:
+          type: array
+          items:
+            $ref: '#/components/schemas/BackOfficeSearchOrder'
+        products:
+          type: array
+          items:
+            $ref: '#/components/schemas/BackOfficeSearchProduct'
+          nullable: true
+        people:
+          type: array
+          items:
+            $ref: '#/components/schemas/BackOfficeSearchPerson'
+          nullable: true
+      required:
+      - orders
+      - people
+      - products
+    BackOfficeSearchOrder:
+      type: object
+      properties:
+        order_number:
+          type: string
+        customer_name:
+          type: string
+        status:
+          type: string
+        placed_at:
+          type: string
+          format: date-time
+      required:
+      - customer_name
+      - order_number
+      - placed_at
+      - status
+    BackOfficeSearchPerson:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+      required:
+      - email
+      - full_name
+      - id
+      - role
+    BackOfficeSearchProduct:
+      type: object
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+        sku:
+          type: string
+        is_active:
+          type: boolean
+      required:
+      - is_active
+      - name
+      - sku
+      - slug
     BankDetail:
       type: object
       description: Account number in, never out. Staff see only the last four digits.
@@ -16107,9 +16485,18 @@ components:
         driver:
           type: string
           format: uuid
+          nullable: true
         driver_name:
           type: string
           readOnly: true
+          nullable: true
+        name:
+          type: string
+          maxLength: 80
+        departs_at:
+          type: string
+          format: time
+          nullable: true
         scheduled_for:
           type: string
           format: date
@@ -16141,7 +16528,6 @@ components:
           readOnly: true
       required:
       - completed_at
-      - driver
       - driver_name
       - id
       - scheduled_for
@@ -16200,6 +16586,14 @@ components:
           pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
           nullable: true
           readOnly: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StopItem'
+          readOnly: true
+        customer_notes:
+          type: string
+          readOnly: true
         cash_collected:
           type: string
           format: decimal
@@ -16224,9 +16618,11 @@ components:
       - address
       - amount_to_collect
       - cash_collected
+      - customer_notes
       - delivered_at
       - failure_reason
       - id
+      - items
       - notes
       - order_number
       - phone
@@ -16804,6 +17200,66 @@ components:
           maxLength: 120
       required:
       - method
+    OrderCustomer:
+      type: object
+      description: Who placed the order, for the order page's customer panel (SA-8a.6).
+      properties:
+        user_id:
+          type: string
+          format: uuid
+        full_name:
+          type: string
+        customer_since:
+          type: string
+          format: date
+        earlier_orders:
+          type: integer
+          description: Orders placed before this one, cancelled ones left out.
+      required:
+      - customer_since
+      - earlier_orders
+      - full_name
+      - user_id
+    OrderDelivery:
+      type: object
+      description: The run an order is on, or was last on (SA-8a.2).
+      properties:
+        run_id:
+          type: string
+          format: uuid
+        run_name:
+          type: string
+        scheduled_for:
+          type: string
+          format: date
+        departs_at:
+          type: string
+          format: time
+          nullable: true
+        run_status:
+          type: string
+        driver_name:
+          type: string
+          nullable: true
+        sequence:
+          type: integer
+        status:
+          type: string
+          description: 'The stop''s state: PENDING, DELIVERED or FAILED.'
+        delivered_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - delivered_at
+      - departs_at
+      - driver_name
+      - run_id
+      - run_name
+      - run_status
+      - scheduled_for
+      - sequence
+      - status
     OrderDetail:
       type: object
       description: 'The full order: lines, timeline, shipment and payments.'
@@ -17307,6 +17763,29 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/StaffBlogPost'
+    PaginatedStaffOrderListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/StaffOrderList'
     PaginatedStaffProductList:
       type: object
       required:
@@ -17644,6 +18123,13 @@ components:
             5pm. Shown on product pages, the cart and checkout. Empty: nothing is
             shown.'
           maxLength: 200
+        packing_cutoff:
+          type: string
+          format: time
+          nullable: true
+          title: Packing cut-off
+          description: 'Orders are packed by this time for the day''s runs. Empty:
+            not shown.'
         registration_number:
           type: string
           description: 'The company''s CAC registration (RC) number, shown in the
@@ -17966,6 +18452,11 @@ components:
         is_active:
           type: boolean
           title: Active
+        low_stock_threshold:
+          type: integer
+          maximum: 1000000
+          minimum: 0
+          description: The running-low alert, saved with the product. Needs inventory.manage.
     PatchedStaffProgramRequest:
       type: object
       description: A course of study, which dated classes belong to.
@@ -18285,20 +18776,29 @@ components:
       - shipping_address
     PlanRunRequest:
       type: object
-      description: 'Input for creating a run: which driver, which date.'
+      description: 'Input for creating a run: which date, and optionally who, what
+        it is called and when.'
       properties:
         driver:
           type: string
           format: uuid
+          nullable: true
         scheduled_for:
           type: string
           format: date
+        name:
+          type: string
+          default: ''
+          maxLength: 80
+        departs_at:
+          type: string
+          format: time
+          nullable: true
         notes:
           type: string
           default: ''
           maxLength: 1000
       required:
-      - driver
       - scheduled_for
     PriceQuoteRequest:
       type: object
@@ -19524,6 +20024,13 @@ components:
             5pm. Shown on product pages, the cart and checkout. Empty: nothing is
             shown.'
           maxLength: 200
+        packing_cutoff:
+          type: string
+          format: time
+          nullable: true
+          title: Packing cut-off
+          description: 'Orders are packed by this time for the day''s runs. Empty:
+            not shown.'
         registration_number:
           type: string
           description: 'The company''s CAC registration (RC) number, shown in the
@@ -19655,6 +20162,13 @@ components:
             5pm. Shown on product pages, the cart and checkout. Empty: nothing is
             shown.'
           maxLength: 200
+        packing_cutoff:
+          type: string
+          format: time
+          nullable: true
+          title: Packing cut-off
+          description: 'Orders are packed by this time for the day''s runs. Empty:
+            not shown.'
         registration_number:
           type: string
           description: 'The company''s CAC registration (RC) number, shown in the
@@ -20421,6 +20935,21 @@ components:
       - revoked_at
       - role
       - status
+    StaffOrderCounts:
+      type: object
+      properties:
+        total:
+          type: integer
+        by_status:
+          type: object
+          additionalProperties:
+            type: integer
+        payment_failed:
+          type: integer
+      required:
+      - by_status
+      - payment_failed
+      - total
     StaffOrderDetail:
       type: object
       description: 'The order as staff see it: everything a customer sees, plus money
@@ -20506,7 +21035,19 @@ components:
           items:
             $ref: '#/components/schemas/Dispute'
           readOnly: true
+        delivery:
+          allOf:
+          - $ref: '#/components/schemas/OrderDelivery'
+          nullable: true
+          readOnly: true
+        customer:
+          allOf:
+          - $ref: '#/components/schemas/OrderCustomer'
+          nullable: true
+          readOnly: true
       required:
+      - customer
+      - delivery
       - disputes
       - email
       - grand_total
@@ -20522,6 +21063,77 @@ components:
       - status_events
       - subtotal
       - tax_total
+    StaffOrderList:
+      type: object
+      description: |-
+        A row of the back office's orders list (SA-8a.4).
+
+        Separate from `OrderListSerializer` because that one is the customer's own
+        order history, which has no reason to carry these.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        order_number:
+          type: string
+          maxLength: 32
+        status:
+          $ref: '#/components/schemas/OrderStatusEnum'
+        payment_status:
+          $ref: '#/components/schemas/PaymentStatusEnum'
+        payment_method:
+          $ref: '#/components/schemas/PaymentMethodEnum'
+        grand_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          title: Total
+        currency:
+          type: string
+          maxLength: 3
+        item_count:
+          type: integer
+          readOnly: true
+        placed_at:
+          type: string
+          format: date-time
+          readOnly: true
+        payment_failed:
+          type: boolean
+          readOnly: true
+          description: Unpaid Paystack order whose latest attempt failed (SA-8a.5).
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        customer_name:
+          type: string
+          readOnly: true
+        account_type:
+          type: string
+          nullable: true
+          readOnly: true
+        city:
+          type: string
+          readOnly: true
+        delivery:
+          allOf:
+          - $ref: '#/components/schemas/OrderDelivery'
+          nullable: true
+          readOnly: true
+      required:
+      - account_type
+      - city
+      - customer_name
+      - delivery
+      - email
+      - grand_total
+      - id
+      - item_count
+      - order_number
+      - payment_failed
+      - placed_at
     StaffPayment:
       type: object
       description: A charge, attempt or refund row, as staff need to see it. Refunds
@@ -20630,28 +21242,76 @@ components:
         is_active:
           type: boolean
           title: Active
+        category_name:
+          type: string
+          readOnly: true
         quantity_on_hand:
           type: integer
           description: Shown, never written. Read-only here on purpose — see the docstring.
           readOnly: true
+        quantity_available:
+          type: integer
+          readOnly: true
+        stock_status:
+          type: string
+          readOnly: true
+        low_stock_threshold:
+          type: integer
+          maximum: 1000000
+          minimum: 0
+          description: The running-low alert, saved with the product. Needs inventory.manage.
         has_image:
           type: boolean
+          readOnly: true
+        primary_image:
+          type: string
+          nullable: true
           readOnly: true
         created_at:
           type: string
           format: date-time
           readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_by_name:
+          type: string
+          nullable: true
+          readOnly: true
       required:
       - base_price
       - category
+      - category_name
       - created_at
       - has_image
       - id
       - name
+      - primary_image
+      - quantity_available
       - quantity_on_hand
       - sku
       - slug
+      - stock_status
       - unit
+      - updated_at
+      - updated_by_name
+    StaffProductCounts:
+      type: object
+      properties:
+        total:
+          type: integer
+        low_stock:
+          type: integer
+        missing_image:
+          type: integer
+        hidden:
+          type: integer
+      required:
+      - hidden
+      - low_stock
+      - missing_image
+      - total
     StaffProductRequest:
       type: object
       description: |-
@@ -20711,6 +21371,11 @@ components:
         is_active:
           type: boolean
           title: Active
+        low_stock_threshold:
+          type: integer
+          maximum: 1000000
+          minimum: 0
+          description: The running-low alert, saved with the product. Needs inventory.manage.
       required:
       - base_price
       - category
@@ -21422,6 +22087,20 @@ components:
       - quantity_after
       - quantity_before
       - quantity_delta
+    StopItem:
+      type: object
+      description: One line of what a stop receives.
+      properties:
+        name:
+          type: string
+        quantity:
+          type: integer
+        unit:
+          type: string
+      required:
+      - name
+      - quantity
+      - unit
     StoreConfig:
       type: object
       properties:

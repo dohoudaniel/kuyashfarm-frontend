@@ -54,6 +54,13 @@ const PRODUCT = {
   quantity_on_hand: 4,
   has_image: true,
   created_at: "2026-08-24T09:00:00Z",
+  category_name: "Fruit",
+  quantity_available: 4,
+  stock_status: "LOW_STOCK" as const,
+  low_stock_threshold: 10,
+  primary_image: "https://cdn.example.test/plantain.jpg",
+  updated_at: "2026-08-24T09:00:00Z",
+  updated_by_name: null,
 };
 const CATEGORIES = [
   {
