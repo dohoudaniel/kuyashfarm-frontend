@@ -459,6 +459,8 @@ describe("the product form", () => {
       id: "p1", sku: "VEG-1", name: "Peppers", slug: "peppers", category: "vegetables",
       description: "", long_description: "", origin: "", size: "", freshness: "", storage: "", unit: "per kg", base_price: "3500.00",
       is_active: true, quantity_on_hand: 42, has_image: false, created_at: "",
+      category_name: "Vegetables", quantity_available: 42, stock_status: "IN_STOCK" as const,
+      low_stock_threshold: 10, primary_image: null, updated_at: "", updated_by_name: null,
     };
 
     render(<ProductForm product={product} categories={categories} onSaved={vi.fn()} onCancel={vi.fn()} />);
@@ -772,7 +774,7 @@ describe("delivery dispatch", () => {
         vehicle_registration: "LAG-244", vehicle_description: "", is_active: true },
     ]);
     admin.listRuns.mockResolvedValue([
-      { id: "r1", driver: "d1", driver_name: "Musa Bello", scheduled_for: "2026-08-05",
+      { id: "r1", driver: "d1", driver_name: "Musa Bello", scheduled_for: "2026-08-05", name: "", departs_at: null,
         status: "PLANNED", started_at: null, completed_at: null, notes: "",
         stops: [], stop_count: 0 },
     ]);
@@ -785,7 +787,7 @@ describe("delivery dispatch", () => {
     // The goods came back and the order is still owed. "Failed" reads as
     // finished-with unless the screen says otherwise.
     admin.listRuns.mockResolvedValue([
-      { id: "r1", driver: "d1", driver_name: "Musa", scheduled_for: "2026-08-05",
+      { id: "r1", driver: "d1", driver_name: "Musa", scheduled_for: "2026-08-05", name: "", departs_at: null,
         status: "OUT", started_at: null, completed_at: null, notes: "", stop_count: 1,
         stops: [{ id: "st1", order_number: "KF-1", sequence: 0, status: "FAILED",
           recipient_name: "Ada", address: "22 Awolowo Road", phone: "08039876543",
@@ -802,7 +804,9 @@ describe("delivery dispatch", () => {
     admin.listRuns.mockResolvedValue([]);
     render(<DeliveryClient />);
 
-    expect(await screen.findByText("No drivers yet. An administrator adds drivers.")).toBeInTheDocument();
+    expect(
+      await screen.findByText("No drivers yet. You can plan a run now; an administrator adds drivers."),
+    ).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^add driver$/i })).not.toBeInTheDocument();
   });
 
@@ -856,7 +860,7 @@ describe("delivery dispatch", () => {
   it("loads an order onto a planned run from an inline form", async () => {
     admin.addStop.mockResolvedValue({});
     admin.listRuns.mockResolvedValue([
-      { id: "r1", driver: "d1", driver_name: "Musa Bello", scheduled_for: "2026-08-05",
+      { id: "r1", driver: "d1", driver_name: "Musa Bello", scheduled_for: "2026-08-05", name: "", departs_at: null,
         status: "PLANNED", started_at: null, completed_at: null, notes: "",
         stops: [], stop_count: 0 },
     ]);
@@ -879,7 +883,7 @@ describe("delivery dispatch", () => {
 
   it("sends nothing when loading an order is cancelled", async () => {
     admin.listRuns.mockResolvedValue([
-      { id: "r1", driver: "d1", driver_name: "Musa Bello", scheduled_for: "2026-08-05",
+      { id: "r1", driver: "d1", driver_name: "Musa Bello", scheduled_for: "2026-08-05", name: "", departs_at: null,
         status: "PLANNED", started_at: null, completed_at: null, notes: "",
         stops: [], stop_count: 0 },
     ]);
