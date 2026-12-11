@@ -1,403 +1,591 @@
 "use client";
 
 /**
- * The order queue.
+ * The orders list (spec 23 SA-7, approved; built in SA-8c).
  *
- * Status changes go through `/staff/orders/{n}/status/`, which refuses
- * anything the state machine forbids. The client deliberately does not know
- * that machine: duplicating it here means two definitions that drift, and the
- * one in the browser is the one that can be edited. A refused transition is a
- * 400 with a message, which is shown as-is.
+ * Tabs are stages, each with the count the API gives; the filters narrow
+ * every tab at once. A row opens the order's own page, where it is moved
+ * along, refunded, shipped or paid for in cash. The list itself only offers
+ * the two moves people make many at a time: mark packed, and put on a run.
+ * There is no bulk endpoint, so a bulk move is one request per order, and
+ * the result says which went through and why any did not (owner, SA-8c).
+ *
+ * The server owns the state machine. A refused move is its 400, shown as-is.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { RefreshCw, Search } from "lucide-react";
+import { Banknote, Check, ChevronLeft, ChevronRight, CreditCard, MapPin, Search, Truck, X } from "lucide-react";
 
 import { ApiError } from "@kuyash/api/client";
-import { listStaffOrders, recordCash, setOrderStatus, type StaffOrder } from "@kuyash/api/admin";
-import type { OrderStatus, PaymentStatus } from "@kuyash/api/types";
-import { AdminTable } from "../parts/AdminTable";
-import { DataScreen } from "../parts/DataScreen";
-import { Button } from "@kuyash/ui/Button";
-import { ConfirmDialog } from "@kuyash/ui/ConfirmDialog";
-import { Input, Select } from "@kuyash/ui/Field";
-import { Price } from "@kuyash/ui/Price";
-import { StatusPill } from "@kuyash/ui/StatusPill";
-import { statusLabel } from "@kuyash/ui/status";
-import { useAuth } from "@kuyash/auth/AuthContext";
+import {
+  addStop,
+  getOrderCounts,
+  getSettings,
+  listRuns,
+  listStaffOrders,
+  setOrderStatus,
+  type DeliveryRun,
+  type OrderCounts,
+  type StaffOrder,
+} from "@kuyash/api/admin";
 import { holds } from "@kuyash/auth/abilities";
-import { formatPrice } from "@kuyash/ui/utils";
-import { RefundDialog } from "./RefundDialog";
-import { ShipmentDialog } from "./ShipmentDialog";
+import { useAuth } from "@kuyash/auth/AuthContext";
+import { Button } from "@kuyash/ui/Button";
+import { Input, Select } from "@kuyash/ui/Field";
+import { IconButton } from "@kuyash/ui/IconButton";
+import { Price } from "@kuyash/ui/Price";
+import { cn } from "@kuyash/ui/utils";
+
+import { clock, clockOf, isoDay, minutesOf, runTitle } from "../overview/farmDay";
+import { TonePill } from "../parts/TonePill";
 import { useBackofficeRouting } from "../routing";
+import { ORDER_TABS, methodLabel, pathToPacked, stageOf, tabCount, type OrderTab } from "./stages";
 
-/**
- * `OrderStatus`, copied from the server.
- *
- * The first version of this list was invented rather than checked, and had
- * `PENDING_PAYMENT` and `PAID` in it — those are *payment* statuses, a
- * separate field, kept separate because a despatched order can still be
- * refunded. It also omitted `CONFIRMED` and `PACKED`, which meant staff could
- * not pack an order at all: the transition an order must pass through before
- * it can go on a van was simply not offered.
- *
- * Nothing failed. The dropdown rendered, the options looked plausible, and
- * choosing one returned a 400 the screen displayed as the server's refusal.
- * The end-to-end run is what found it.
- */
-/**
- * The payment states from which money can still come back.
- *
- * `PaymentStatus` in `orders.models`, minus the three that never took money
- * (`UNPAID`, `AUTHORIZED`, `FAILED`) and minus `REFUNDED`, which has already
- * given all of it back. `PARTIALLY_REFUNDED` stays: there is a balance left.
- */
-const REFUNDABLE = new Set(["PAID", "PARTIALLY_REFUNDED"]);
+const PAGE_SIZE = 20;
 
-/**
- * An unpaid cash order in one of these is owed cash, and the server accepts
- * cash recorded against it (`CASH_DUE_STATUSES` in `orders.services`).
- */
-const CASH_DUE_STATUSES = new Set(["CONFIRMED", "PROCESSING", "PACKED", "SHIPPED", "DELIVERED"]);
+/** The payment filter. "Cash due" is the server's own filter, not a method. */
+const PAYMENTS = [
+  { value: "", label: "Any payment" },
+  { value: "PAYSTACK", label: "Paystack" },
+  { value: "COD", label: "Cash" },
+  { value: "CASH_DUE", label: "Cash still owed" },
+];
 
-function owesCash(order: StaffOrder): boolean {
-  return (
-    order.payment_method === "COD" &&
-    order.payment_status === "UNPAID" &&
-    CASH_DUE_STATUSES.has(order.status)
-  );
+const DAYS = [
+  { value: "", label: "Any day" },
+  { value: "today", label: "Today" },
+  { value: "yesterday", label: "Yesterday" },
+];
+
+function dayOf(choice: string): string | undefined {
+  if (!choice) return undefined;
+  const date = new Date();
+  if (choice === "yesterday") date.setDate(date.getDate() - 1);
+  return isoDay(date);
 }
 
-/** The payment filter. "Cash due" is its own server filter, not a status. */
-const PAYMENT_FILTERS = [
-  { value: "", label: "All payments" },
-  { value: "UNPAID", label: "Unpaid" },
-  { value: "PAID", label: "Paid" },
-  { value: "CASH_DUE", label: "Cash due" },
-];
+/** "9:12am" today, "Yesterday", else "8 Dec". */
+function placed(iso: string): string {
+  const at = new Date(iso);
+  const today = isoDay(new Date());
+  const yesterday = dayOf("yesterday");
+  if (isoDay(at) === today) return clockOf(at);
+  if (isoDay(at) === yesterday) return "Yesterday";
+  return at.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+}
 
-const STATUSES = [
-  "PENDING",
-  "CONFIRMED",
-  "PROCESSING",
-  "PACKED",
-  "SHIPPED",
-  "DELIVERED",
-  "CANCELLED",
-  "REFUNDED",
-];
+/** The account type as a tag, for anything but an ordinary shopper. */
+function accountTag(type: string | null): string | null {
+  if (!type || type === "RETAIL" || type === "CUSTOMER") return null;
+  return type.charAt(0) + type.slice(1).toLowerCase();
+}
+
+/** Where the order is, delivery-wise: the run, when it arrived, or nothing yet. */
+function deliveryText(order: StaffOrder): string {
+  const delivery = order.delivery;
+  if (!delivery) return "No run yet";
+  if (delivery.status === "DELIVERED" && delivery.delivered_at) {
+    return `Delivered ${clockOf(new Date(delivery.delivered_at))}`;
+  }
+  return delivery.run_name || "On a run";
+}
+
+function MethodIcon({ method }: { method: string }) {
+  const Icon = method === "COD" ? Banknote : CreditCard;
+  return <Icon aria-hidden className="h-4 w-4 shrink-0 text-body" />;
+}
+
+interface BulkResult {
+  done: string[];
+  refused: { order: string; reason: string }[];
+}
 
 export default function OrdersClient() {
   const routing = useBackofficeRouting();
-  const [orders, setOrders] = useState<StaffOrder[]>([]);
-  const [status, setStatus] = useState("");
+  const { user } = useAuth();
+  const canUpdate = holds(user, "orders.update");
+  const canPlan = holds(user, "delivery.plan");
+
+  // The top bar's search links here with `?search=`, the overview with `?tab=`.
+  const params = useSearchParams();
+  const initialTab = ORDER_TABS.find((tab) => tab.key === params?.get("tab")) ?? ORDER_TABS[ORDER_TABS.length - 1]!;
+
+  const [tab, setTab] = useState<OrderTab>(initialTab);
+  const [search, setSearch] = useState(params?.get("search") ?? "");
+  const [day, setDay] = useState("");
+  const [city, setCity] = useState("");
   const [payment, setPayment] = useState("");
-  const [collecting, setCollecting] = useState<StaffOrder | null>(null);
-  const [collectBusy, setCollectBusy] = useState(false);
-  // The top bar's search links here with `?search=` (SA-8b).
-  const initialSearch = useSearchParams()?.get("search") ?? "";
-  const [search, setSearch] = useState(initialSearch);
+  const [page, setPage] = useState(1);
+
+  const [orders, setOrders] = useState<StaffOrder[]>([]);
+  const [count, setCount] = useState(0);
+  const [counts, setCounts] = useState<{ all: OrderCounts | null; cash: OrderCounts | null }>({ all: null, cash: null });
+  const [today, setToday] = useState<{ placed: number | null; cutoff: number | null }>({ placed: null, cutoff: null });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
-  const [refunding, setRefunding] = useState<StaffOrder | null>(null);
-  const [shipping, setShipping] = useState<StaffOrder | null>(null);
 
-  /**
-   * Refunds are administrator-only.
-   *
-   * `StaffRefundView` uses `IsAdmin` while the rest of this screen is
-   * `IsStaff`, so a warehouse hand can move an order along but cannot pay
-   * anybody. Hiding the button matches what the API would answer; it is not
-   * the control, and is not relied on as one — the server refuses regardless
-   * of what this renders.
-   */
-  const { user } = useAuth();
-  const canRefund = holds(user, "orders.refund");
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [runs, setRuns] = useState<DeliveryRun[] | null>(null);
+  const [runChoice, setRunChoice] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<BulkResult | null>(null);
+
+  // The filters every tab shares; the tab adds its own on top.
+  const shared = useMemo(
+    () => ({
+      search: search.trim() || undefined,
+      placedOn: dayOf(day),
+      city: city.trim() || undefined,
+      paymentMethod: payment === "CASH_DUE" ? undefined : payment || undefined,
+      cashDue: payment === "CASH_DUE" || undefined,
+    }),
+    [search, day, city, payment],
+  );
 
   const load = useCallback(async () => {
     setLoading(true);
-    try {
-      const page = await listStaffOrders({
-        status: status || undefined,
-        paymentStatus: payment && payment !== "CASH_DUE" ? payment : undefined,
-        cashDue: payment === "CASH_DUE" || undefined,
-        search: search.trim() || undefined,
-      });
-      setOrders(page.results);
+    const filter = { ...shared, ...tab.filter };
+    // A tab's own method wins over the payment filter ("To confirm" is cash).
+    if (tab.filter.paymentMethod) filter.paymentMethod = tab.filter.paymentMethod;
+    const [list, all, cash] = await Promise.all([
+      listStaffOrders({ ...filter, ordering: "-placed_at", page, pageSize: PAGE_SIZE }).then(
+        (value) => ({ ok: true as const, value }),
+        (caught: unknown) => ({ ok: false as const, caught }),
+      ),
+      getOrderCounts(shared).catch(() => null),
+      getOrderCounts({ ...shared, paymentMethod: "COD" }).catch(() => null),
+    ]);
+    if (list.ok) {
+      setOrders(list.value.results);
+      setCount(list.value.count);
       setError("");
-    } catch (caught) {
-      setError(caught instanceof ApiError ? caught.message : "Could not load orders.");
-    } finally {
-      setLoading(false);
+    } else {
+      // A failed request must not read as a quiet day.
+      setError(list.caught instanceof ApiError ? list.caught.message : "Could not load orders.");
+      setOrders([]);
+      setCount(0);
     }
-  }, [status, payment, search]);
+    setCounts({ all, cash });
+    setLoading(false);
+  }, [shared, tab, page]);
 
   useEffect(() => {
     const timer = setTimeout(() => void load(), 300);
     return () => clearTimeout(timer);
   }, [load]);
 
-  async function advance(order: StaffOrder, next: string) {
-    setMessage("");
-    try {
-      await setOrderStatus(order.order_number, next);
-      setMessage(`${order.order_number} is now ${next.replace(/_/g, " ").toLowerCase()}.`);
-      void load();
-    } catch (caught) {
-      // The server owns the state machine, so its refusal is the explanation.
-      setError(caught instanceof ApiError ? caught.message : "Could not update that order.");
-    }
+  // The sentence under the heading: today's orders and the cut-off.
+  useEffect(() => {
+    let current = true;
+    void Promise.all([
+      getOrderCounts({ placedOn: isoDay(new Date()) }).catch(() => null),
+      holds(user, "settings.view") ? getSettings().catch(() => null) : Promise.resolve(null),
+    ]).then(([placedToday, settings]) => {
+      if (!current) return;
+      setToday({ placed: placedToday?.total ?? null, cutoff: minutesOf(settings?.packing_cutoff) });
+    });
+    return () => {
+      current = false;
+    };
+  }, [user]);
+
+  // Runs to move orders onto, fetched once something is ticked.
+  useEffect(() => {
+    if (selected.size === 0 || runs !== null || !canPlan) return;
+    let current = true;
+    listRuns("PLANNED")
+      .then((planned) => current && setRuns(planned))
+      .catch(() => current && setRuns([]));
+    return () => {
+      current = false;
+    };
+  }, [selected.size, runs, canPlan]);
+
+  function changeFilter(apply: () => void) {
+    apply();
+    setPage(1);
+    setSelected(new Set());
   }
 
-  async function collect(order: StaffOrder) {
-    setCollectBusy(true);
-    setMessage("");
-    try {
-      await recordCash(order.order_number, order.grand_total);
-      setMessage(`${order.order_number} is paid: ${formatPrice(order.grand_total)} cash recorded.`);
-      void load();
-    } catch (caught) {
-      setError(caught instanceof ApiError ? caught.message : "Could not record that cash.");
-    } finally {
-      setCollectBusy(false);
-      setCollecting(null);
-    }
+  function toggle(number: string) {
+    setSelected((previous) => {
+      const next = new Set(previous);
+      if (next.has(number)) next.delete(number);
+      else next.add(number);
+      return next;
+    });
   }
+
+  const allTicked = orders.length > 0 && orders.every((order) => selected.has(order.order_number));
+
+  async function bulk(work: (order: StaffOrder) => Promise<unknown>) {
+    setBusy(true);
+    setResult(null);
+    const outcome: BulkResult = { done: [], refused: [] };
+    for (const order of orders.filter((row) => selected.has(row.order_number))) {
+      try {
+        await work(order);
+        outcome.done.push(order.order_number);
+      } catch (caught) {
+        outcome.refused.push({
+          order: order.order_number,
+          reason: caught instanceof ApiError ? caught.message : "It did not go through.",
+        });
+      }
+    }
+    setResult(outcome);
+    setSelected(new Set(outcome.refused.map((entry) => entry.order)));
+    setBusy(false);
+    void load();
+  }
+
+  async function markPacked(order: StaffOrder) {
+    const steps = pathToPacked(order.status);
+    if (steps.length === 0) {
+      throw new ApiError(order.status === "PACKED" ? "It is already packed." : "Only an order to pack can be marked packed.", 400);
+    }
+    for (const status of steps) await setOrderStatus(order.order_number, status);
+  }
+
+  const toPack = tabCount(ORDER_TABS[1]!, counts.all, counts.cash);
+  const toConfirm = tabCount(ORDER_TABS[0]!, counts.all, counts.cash);
+  const firstShown = count === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
+  const lastShown = Math.min(page * PAGE_SIZE, count);
 
   return (
-    <DataScreen
-      title="Orders"
-      description="Everything customers have placed, newest first."
-      loading={loading}
-      error={error}
-      message={message}
-      empty={orders.length === 0}
-      emptyMessage="No orders match that."
-      toolbar={
-        <>
-          <div className="w-72 max-w-full">
+    <div className="space-y-6 pb-24">
+      <header>
+        <h1 className="text-h3 font-semibold text-ink">Orders</h1>
+        {today.placed !== null && toPack !== null && (
+          <p className="mt-2 max-w-[62ch] text-base text-body">
+            <b className="font-semibold text-ink">
+              {today.placed} {today.placed === 1 ? "order" : "orders"}
+            </b>{" "}
+            today. {toPack} to pack
+            {toConfirm ? ` and ${toConfirm} to confirm` : ""}
+            {today.cutoff !== null ? ` before the ${clock(today.cutoff)} cut-off` : ""}.
+          </p>
+        )}
+      </header>
+
+      {result && (
+        <div
+          role={result.refused.length ? "alert" : "status"}
+          className={cn(
+            "rounded-input px-4 py-3 text-small",
+            result.refused.length ? "bg-tone-warning-bg text-tone-warning" : "bg-tone-success-bg text-tone-success",
+          )}
+        >
+          {result.done.length > 0 && (
+            <p>
+              Done for {result.done.length} {result.done.length === 1 ? "order" : "orders"}: {result.done.join(", ")}.
+            </p>
+          )}
+          {result.refused.length > 0 && (
+            <>
+              <p className="font-semibold">
+                {result.refused.length} {result.refused.length === 1 ? "order was" : "orders were"} refused, and
+                {result.refused.length === 1 ? " is" : " are"} still ticked:
+              </p>
+              <ul className="mt-1 list-disc pl-5">
+                {result.refused.map((entry) => (
+                  <li key={entry.order}>
+                    <span className="font-code">{entry.order}</span>: {entry.reason}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
+      )}
+
+      <section aria-label="Orders" className="min-w-0 rounded-card border border-border bg-white shadow-card">
+        <nav aria-label="Order status" className="flex gap-1 overflow-x-auto border-b border-border px-3 min-[760px]:px-4">
+          {ORDER_TABS.map((entry) => {
+            const n = tabCount(entry, counts.all, counts.cash);
+            const current = entry.key === tab.key;
+            return (
+              <button
+                key={entry.key}
+                type="button"
+                aria-pressed={current}
+                onClick={() => changeFilter(() => setTab(entry))}
+                className={cn(
+                  "-mb-px inline-flex min-h-12 shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-3 text-small font-semibold",
+                  current ? "border-action text-ink" : "border-transparent text-body hover:text-ink",
+                )}
+              >
+                {entry.label}
+                {n !== null && entry.key !== "delivered" && (
+                  <span
+                    className={cn(
+                      "rounded-pill px-2 text-caption tabular-nums",
+                      entry.key === "failed" && n > 0 ? "bg-tone-danger-bg text-tone-danger" : "bg-canvas text-body",
+                    )}
+                  >
+                    {n}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="flex flex-wrap items-center gap-2 p-3 min-[760px]:px-4">
+          <div className="w-full min-[760px]:w-80">
             <Input
               type="search"
               icon={Search}
               value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Order number, e.g. KF-20260915-00042"
+              onChange={(event) => changeFilter(() => setSearch(event.target.value))}
+              placeholder="Order number, name or email"
               aria-label="Search orders"
               className="text-small"
             />
           </div>
-          <div className="min-w-44">
+          <div className="min-w-36">
             <Select
-              value={status}
-              onChange={(event) => setStatus(event.target.value)}
-              aria-label="Filter by status"
+              value={day}
+              onChange={(event) => changeFilter(() => setDay(event.target.value))}
+              aria-label="Placed on"
               className="text-small"
             >
-              <option value="">All statuses</option>
-              {STATUSES.map((value) => (
-                <option key={value} value={value}>
-                  {statusLabel(value)}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div className="min-w-40">
-            <Select
-              value={payment}
-              onChange={(event) => setPayment(event.target.value)}
-              aria-label="Filter by payment"
-              className="text-small"
-            >
-              {PAYMENT_FILTERS.map((option) => (
+              {DAYS.map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
                 </option>
               ))}
             </Select>
           </div>
-          <Button variant="secondary" size="sm" onClick={() => void load()}>
-            <RefreshCw aria-hidden className="h-4 w-4" /> Refresh
+          <div className="w-40">
+            <Input
+              icon={MapPin}
+              value={city}
+              onChange={(event) => changeFilter(() => setCity(event.target.value))}
+              placeholder="Any city"
+              aria-label="City"
+              className="text-small"
+            />
+          </div>
+          <div className="min-w-40">
+            <Select
+              value={payment}
+              onChange={(event) => changeFilter(() => setPayment(event.target.value))}
+              aria-label="Filter by payment"
+              className="text-small"
+            >
+              {PAYMENTS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </Select>
+          </div>
+        </div>
+
+        {error ? (
+          <p role="alert" className="mx-4 mb-4 rounded-input bg-tone-danger-bg px-4 py-3 text-small text-tone-danger">
+            {error}
+          </p>
+        ) : !loading && orders.length === 0 ? (
+          <p className="px-4 pb-8 pt-4 text-center text-small text-body">No orders match that.</p>
+        ) : (
+          <>
+            <div className="hidden overflow-x-auto min-[760px]:block">
+              <table aria-label="Orders" className="w-full text-small">
+                <thead>
+                  <tr className="border-y border-border bg-canvas text-left text-caption font-semibold text-label">
+                    <th scope="col" className="w-11 pl-4">
+                      {canUpdate && (
+                        <label className="grid h-11 w-11 place-items-center">
+                          <input
+                            type="checkbox"
+                            checked={allTicked}
+                            onChange={() =>
+                              setSelected(allTicked ? new Set() : new Set(orders.map((order) => order.order_number)))
+                            }
+                            className="h-4 w-4 accent-action"
+                          />
+                          <span className="sr-only">Select every order on this page</span>
+                        </label>
+                      )}
+                    </th>
+                    <th scope="col" className="px-3 py-2.5">Order</th>
+                    <th scope="col" className="px-3 py-2.5">Customer</th>
+                    <th scope="col" className="px-3 py-2.5">Delivery</th>
+                    <th scope="col" className="px-3 py-2.5 text-right">Items</th>
+                    <th scope="col" className="px-3 py-2.5 text-right">Total</th>
+                    <th scope="col" className="px-3 py-2.5">Payment</th>
+                    <th scope="col" className="px-3 py-2.5 pr-4">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {orders.map((order) => {
+                    const stage = stageOf(order);
+                    const tag = accountTag(order.account_type);
+                    const ticked = selected.has(order.order_number);
+                    return (
+                      <tr key={order.id} className={cn("border-b border-border last:border-b-0", ticked ? "bg-wash" : "hover:bg-canvas")}>
+                        <td className="pl-4">
+                          {canUpdate && (
+                            <label className="grid h-11 w-11 place-items-center">
+                              <input
+                                type="checkbox"
+                                checked={ticked}
+                                onChange={() => toggle(order.order_number)}
+                                className="h-4 w-4 accent-action"
+                              />
+                              <span className="sr-only">Select {order.order_number}</span>
+                            </label>
+                          )}
+                        </td>
+                        <td className="px-3 py-2">
+                          <Link
+                            href={routing.href(`/orders/${encodeURIComponent(order.order_number)}`)}
+                            className="font-code font-semibold text-action hover:underline"
+                          >
+                            {order.order_number}
+                          </Link>
+                          <span className="block text-caption text-body">{placed(order.placed_at)}</span>
+                        </td>
+                        <td className="px-3 py-2">
+                          <span className="font-semibold text-ink">{order.customer_name || order.email}</span>
+                          {tag && (
+                            <span className="ml-2 rounded-pill bg-wheat/40 px-2 py-0.5 text-caption font-semibold text-ink">{tag}</span>
+                          )}
+                        </td>
+                        <td className="px-3 py-2 text-body">
+                          <span className="inline-flex items-center gap-1.5">
+                            <Truck aria-hidden className="h-4 w-4 shrink-0" />
+                            {deliveryText(order)}
+                          </span>
+                        </td>
+                        <td className="px-3 py-2 text-right tabular-nums">{order.item_count}</td>
+                        <td className="px-3 py-2 text-right font-semibold">
+                          <Price amount={order.grand_total} size="sm" />
+                        </td>
+                        <td className="px-3 py-2 text-body">
+                          <span className="inline-flex items-center gap-1.5">
+                            <MethodIcon method={order.payment_method} />
+                            {methodLabel(order.payment_method)}
+                          </span>
+                        </td>
+                        <td className="px-3 py-2 pr-4">
+                          <TonePill tone={stage.tone}>{stage.label}</TonePill>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            <ul aria-label="Orders" className="divide-y divide-border min-[760px]:hidden">
+              {orders.map((order) => {
+                const stage = stageOf(order);
+                const tag = accountTag(order.account_type);
+                return (
+                  <li key={order.id}>
+                    <Link
+                      href={routing.href(`/orders/${encodeURIComponent(order.order_number)}`)}
+                      className="flex items-center gap-3 px-4 py-3 hover:bg-canvas"
+                    >
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-small font-semibold text-ink">
+                          {order.customer_name || order.email}
+                          {tag && <span className="ml-2 text-caption font-semibold text-label">{tag}</span>}
+                        </span>
+                        <span className="block truncate text-caption text-body">
+                          <span className="font-code">{order.order_number.split("-").pop()}</span> · {deliveryText(order)} ·{" "}
+                          {order.item_count} {order.item_count === 1 ? "item" : "items"}
+                        </span>
+                      </span>
+                      <span className="flex shrink-0 flex-col items-end gap-1 text-small font-semibold">
+                        <Price amount={order.grand_total} size="sm" />
+                        <TonePill tone={stage.tone}>{stage.label}</TonePill>
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </>
+        )}
+
+        <div className="flex items-center justify-between gap-3 border-t border-border px-4 py-2 text-small text-body">
+          <span aria-live="polite">
+            {loading ? "Loading…" : count === 0 ? "No orders" : `Showing ${firstShown} to ${lastShown} of ${count}`}
+          </span>
+          <div className="flex gap-1">
+            <IconButton
+              icon={ChevronLeft}
+              label="Previous page"
+              disabled={page <= 1 || loading}
+              onClick={() => setPage((value) => value - 1)}
+              className="rounded-pill border border-border"
+            />
+            <IconButton
+              icon={ChevronRight}
+              label="Next page"
+              disabled={lastShown >= count || loading}
+              onClick={() => setPage((value) => value + 1)}
+              className="rounded-pill border border-border"
+            />
+          </div>
+        </div>
+      </section>
+
+      {selected.size > 0 && (
+        <div
+          role="region"
+          aria-label={`${selected.size} ${selected.size === 1 ? "order" : "orders"} selected`}
+          className="fixed inset-x-4 bottom-20 z-30 mx-auto flex max-w-max flex-wrap items-center gap-3 rounded-card bg-ink px-4 py-2 text-small text-white shadow-dropdown min-[760px]:bottom-6"
+        >
+          <span className="font-semibold">{selected.size} selected</span>
+          <span aria-hidden className="h-6 w-px bg-white/20" />
+          <Button size="sm" onDark disabled={busy} onClick={() => void bulk(markPacked)}>
+            <Check aria-hidden className="h-4 w-4" /> Mark packed
           </Button>
-        </>
-      }
-    >
-      <AdminTable
-        label="Orders"
-        rows={orders}
-        rowKey={(order) => order.id}
-        columns={[
-          {
-            key: "order",
-            header: "Order",
-            cell: (order) => (
-              <>
-                <Link
-                  href={routing.site(`/orders/${order.order_number}`)}
-                  className="inline-flex min-h-11 items-center font-code font-medium text-action hover:underline"
-                >
-                  {order.order_number}
-                </Link>
-                <div className="text-caption text-body">
-                  {new Date(order.placed_at).toLocaleDateString("en-NG")}
-                </div>
-              </>
-            ),
-          },
-          {
-            // The list endpoint does not return the customer's email, and it
-            // should not: this table is a queue, not a mailing list. Open the
-            // order to see who placed it.
-            key: "items",
-            header: "Items",
-            className: "text-body",
-            cell: (order) => `${order.item_count} item${order.item_count === 1 ? "" : "s"}`,
-          },
-          {
-            // Money is a decimal string from the API and is never turned into
-            // a Number — Price takes the string as it came.
-            key: "total",
-            header: "Total",
-            cell: (order) => <Price amount={order.grand_total} size="sm" />,
-          },
-          {
-            key: "payment",
-            header: "Payment",
-            cell: (order) => (
-              <>
-                <StatusPill kind="payment" status={order.payment_status as PaymentStatus} />
-                {order.payment_method === "COD" && (
-                  <div className="mt-1 text-caption text-body">Cash on delivery</div>
-                )}
-              </>
-            ),
-          },
-          {
-            key: "status",
-            header: "Status",
-            cell: (order) => <StatusPill kind="order" status={order.status as OrderStatus} />,
-          },
-          {
-            key: "move",
-            header: "Move to",
-            cell: (order) => (
-              <div className="flex flex-wrap items-center justify-end gap-2 md:justify-start">
-                <div className="min-w-36">
-                  <Select
-                    value=""
-                    onChange={(event) => event.target.value && void advance(order, event.target.value)}
-                    aria-label={`Change status of ${order.order_number}`}
-                    className="text-small"
-                  >
-                    <option value="">Change…</option>
-                    {STATUSES.filter((value) => value !== order.status).map((value) => (
-                      <option key={value} value={value}>
-                        {statusLabel(value)}
-                      </option>
-                    ))}
-                  </Select>
-                </div>
-                {/* A packed order goes to a courier through this, or onto a
-                    van through Delivery. The API refuses SHIPPED until a
-                    shipment with a tracking number exists. */}
-                {/* Cash that reached the farm some other way: paid at the
-                    gate, or a driver who could not tick it (CD-5). */}
-                {owesCash(order) && (
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => setCollecting(order)}
-                    aria-label={`Record cash received for ${order.order_number}`}
-                  >
-                    Record cash…
-                  </Button>
-                )}
-                {order.status === "PACKED" && (
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => setShipping(order)}
-                    aria-label={`Ship ${order.order_number} by courier`}
-                  >
-                    Ship…
-                  </Button>
-                )}
-              </div>
-            ),
-          },
-          ...(canRefund
-            ? [
-                {
-                  key: "refund",
-                  header: "Refund",
-                  align: "end" as const,
-                  // Only for an order that has actually taken money. Offering
-                  // it on an unpaid one invites a refusal that reads as a bug
-                  // rather than as the obvious truth it is.
-                  //
-                  // Exact membership, not a pattern. This was written as
-                  // `/paid|part/i.test(...)` and offered a refund on every
-                  // order in the queue, because **"UNPAID" contains "paid"**.
-                  // A substring test against a status enum is a trap wherever
-                  // one value is a negation of another, and it fails in the
-                  // expensive direction: the button appeared on seventeen
-                  // orders that had never taken a naira.
-                  cell: (order: StaffOrder) =>
-                    REFUNDABLE.has(order.payment_status) ? (
-                      <button
-                        type="button"
-                        onClick={() => setRefunding(order)}
-                        className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-pill px-4 text-small font-semibold text-tone-danger hover:bg-tone-danger-bg"
-                      >
-                        Refund…
-                      </button>
-                    ) : (
-                      <span className="text-body">—</span>
-                    ),
-                },
-              ]
-            : []),
-        ]}
-      />
-
-      <ConfirmDialog
-        open={collecting !== null}
-        title="Record cash received?"
-        description={
-          collecting &&
-          `Record ${formatPrice(collecting.grand_total)} in cash for ${collecting.order_number}? The order becomes paid and its stock is taken. Only do this once the cash is in hand.`
-        }
-        confirmLabel={collecting ? `Record ${formatPrice(collecting.grand_total)}` : "Record"}
-        busy={collectBusy}
-        onConfirm={() => collecting && void collect(collecting)}
-        onCancel={() => setCollecting(null)}
-      />
-
-      {shipping && (
-        <ShipmentDialog
-          order={shipping}
-          onCancel={() => setShipping(null)}
-          onDone={(text) => {
-            setShipping(null);
-            setMessage(text);
-            void load();
-          }}
-        />
+          {canPlan && (
+            <span className="flex items-center gap-2">
+              <label htmlFor="bulk-run" className="sr-only">
+                Run to move them to
+              </label>
+              <select
+                id="bulk-run"
+                value={runChoice}
+                onChange={(event) => setRunChoice(event.target.value)}
+                className="h-11 rounded-input border border-control-on-dark bg-ink px-3 text-small text-white"
+              >
+                <option value="">{runs === null ? "Loading runs…" : runs.length ? "Choose a run" : "No planned runs"}</option>
+                {(runs ?? []).map((run) => (
+                  <option key={run.id} value={run.id}>
+                    {runTitle(run)} · {new Date(run.scheduled_for).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
+                    {run.driver_name ? ` · ${run.driver_name}` : " · no driver"}
+                  </option>
+                ))}
+              </select>
+              <Button
+                size="sm"
+                variant="secondary"
+                onDark
+                disabled={busy || !runChoice}
+                onClick={() => void bulk((order) => addStop(runChoice, order.order_number))}
+              >
+                <Truck aria-hidden className="h-4 w-4" /> Move to the run
+              </Button>
+            </span>
+          )}
+          <IconButton
+            icon={X}
+            label="Clear selection"
+            onClick={() => setSelected(new Set())}
+            className="rounded-pill text-white hover:bg-white/10 hover:text-white"
+          />
+        </div>
       )}
-
-      {refunding && (
-        <RefundDialog
-          order={refunding}
-          onCancel={() => setRefunding(null)}
-          onDone={(text) => {
-            setRefunding(null);
-            setMessage(text);
-            void load();
-          }}
-        />
-      )}
-    </DataScreen>
+    </div>
   );
 }

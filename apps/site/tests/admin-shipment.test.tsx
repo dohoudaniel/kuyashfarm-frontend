@@ -3,6 +3,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { ApiError } from "@kuyash/api/client";
+import { abilitiesOf } from "./accounts";
 
 /**
  * Recording a courier shipment (Phase 4 task 4; A1 section 8, "manual
@@ -14,62 +15,91 @@ import { ApiError } from "@kuyash/api/client";
  * courier order could not be marked shipped at all; only the farm's own
  * delivery runs could. The dialog records the despatch and then moves the
  * order to SHIPPED, which is what emails the customer.
+ *
+ * SA-8c moved the button from the orders list to the order's own page
+ * ("Ship by courier…"); the dialog and what it sends are unchanged.
  */
 
 const admin = {
-  listStaffOrders: vi.fn(),
+  getStaffOrder: vi.fn(),
+  getSettings: vi.fn(),
+  listRuns: vi.fn(),
   setOrderStatus: vi.fn(),
   refundOrder: vi.fn(),
   recordShipment: vi.fn(),
 };
 vi.mock("@kuyash/api/admin", () => ({
-  listStaffOrders: (...a: unknown[]) => admin.listStaffOrders(...a),
+  getStaffOrder: (...a: unknown[]) => admin.getStaffOrder(...a),
+  getSettings: (...a: unknown[]) => admin.getSettings(...a),
+  listRuns: (...a: unknown[]) => admin.listRuns(...a),
+  addStop: vi.fn(),
+  recordCash: vi.fn(),
   setOrderStatus: (...a: unknown[]) => admin.setOrderStatus(...a),
   refundOrder: (...a: unknown[]) => admin.refundOrder(...a),
   recordShipment: (...a: unknown[]) => admin.recordShipment(...a),
 }));
 
 vi.mock("@kuyash/auth/AuthContext", () => ({
-  useAuth: () => ({ isLoading: false, isAuthenticated: true, isBackOffice: true, user: { role: "STAFF" } }),
+  useAuth: () => ({ isLoading: false, isAuthenticated: true, isBackOffice: true, user: { role: "STAFF", abilities: abilitiesOf("STAFF") } }),
 }));
 
-const OrdersClient = (await import("@kuyash/backoffice/orders/OrdersClient")).default;
+const OrderDetailClient = (await import("@kuyash/backoffice/orders/OrderDetailClient")).default;
 
 function order(status: string, number = "KF-1001") {
   return {
+    id: number,
     order_number: number,
     status,
     payment_status: "PAID",
+    payment_method: "PAYSTACK",
     grand_total: "12500.00",
-    item_count: 2,
-    created_at: "2026-12-01T10:00:00Z",
+    subtotal: "12000.00",
+    shipping_total: "500.00",
+    tax_total: "0.00",
+    discount_total: "0.00",
+    currency: "NGN",
+    email: "ada@example.com",
+    placed_at: "2026-12-01T10:00:00Z",
+    customer_notes: "",
+    shipping_address: { recipient_name: "Ada Obi", city: "Abuja", phone: "0803 555 0142" },
+    billing_address: null,
+    items: [],
+    payments: [],
+    shipments: [],
+    status_events: [],
+    disputes: [],
+    delivery: null,
+    customer: null,
+    is_cancellable: false,
   };
-}
-
-function page(results: unknown[]) {
-  return { results, count: results.length, page: 1, pages: 1, next: null, previous: null };
 }
 
 beforeEach(() => {
   vi.clearAllMocks();
   admin.recordShipment.mockResolvedValue({});
   admin.setOrderStatus.mockResolvedValue({});
+  admin.getSettings.mockResolvedValue({ packing_cutoff: null });
+  admin.listRuns.mockResolvedValue([]);
 });
 
 describe("recording a shipment", () => {
   it("is offered on a packed order, and only there", async () => {
-    admin.listStaffOrders.mockResolvedValue(page([order("PACKED", "KF-1"), order("PROCESSING", "KF-2")]));
-    render(<OrdersClient />);
+    admin.getStaffOrder.mockResolvedValue(order("PACKED", "KF-1"));
+    const { unmount } = render(<OrderDetailClient orderNumber="KF-1" />);
+    expect(await screen.findByRole("button", { name: /ship by courier/i })).toBeInTheDocument();
+    unmount();
 
-    expect(await screen.findByRole("button", { name: /ship KF-1/i })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /ship KF-2/i })).not.toBeInTheDocument();
+    admin.getStaffOrder.mockResolvedValue(order("PROCESSING", "KF-2"));
+    render(<OrderDetailClient orderNumber="KF-2" />);
+    expect(await screen.findByRole("button", { name: /mark packed/i })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /ship by courier/i })).not.toBeInTheDocument();
   });
 
   it("records the despatch, then marks the order shipped", async () => {
-    admin.listStaffOrders.mockResolvedValue(page([order("PACKED")]));
-    render(<OrdersClient />);
+    admin.getStaffOrder.mockResolvedValue(order("PACKED"));
+    render(<OrderDetailClient orderNumber="KF-1001" />);
 
-    await userEvent.click(await screen.findByRole("button", { name: /ship KF-1001/i }));
+    await userEvent.click(await screen.findByRole("button", { name: /ship by courier/i }));
     await userEvent.type(screen.getByLabelText(/carrier/i), "GIG Logistics");
     await userEvent.type(screen.getByLabelText(/tracking number/i), "GIG123456");
     await userEvent.type(screen.getByLabelText(/tracking link/i), "https://giglogistics.com/track/GIG123456");
@@ -91,10 +121,10 @@ describe("recording a shipment", () => {
   });
 
   it("needs a carrier and a tracking number before it calls the API", async () => {
-    admin.listStaffOrders.mockResolvedValue(page([order("PACKED")]));
-    render(<OrdersClient />);
+    admin.getStaffOrder.mockResolvedValue(order("PACKED"));
+    render(<OrderDetailClient orderNumber="KF-1001" />);
 
-    await userEvent.click(await screen.findByRole("button", { name: /ship KF-1001/i }));
+    await userEvent.click(await screen.findByRole("button", { name: /ship by courier/i }));
     await userEvent.click(screen.getByRole("button", { name: /record and mark shipped/i }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(/carrier and a tracking number/i);
@@ -102,11 +132,11 @@ describe("recording a shipment", () => {
   });
 
   it("shows the server's refusal and does not change the status", async () => {
-    admin.listStaffOrders.mockResolvedValue(page([order("PACKED")]));
+    admin.getStaffOrder.mockResolvedValue(order("PACKED"));
     admin.recordShipment.mockRejectedValue(new ApiError("Enter a valid URL.", 400));
-    render(<OrdersClient />);
+    render(<OrderDetailClient orderNumber="KF-1001" />);
 
-    await userEvent.click(await screen.findByRole("button", { name: /ship KF-1001/i }));
+    await userEvent.click(await screen.findByRole("button", { name: /ship by courier/i }));
     await userEvent.type(screen.getByLabelText(/carrier/i), "GIG");
     await userEvent.type(screen.getByLabelText(/tracking number/i), "1");
     await userEvent.click(screen.getByRole("button", { name: /record and mark shipped/i }));
@@ -116,11 +146,11 @@ describe("recording a shipment", () => {
   });
 
   it("says so plainly when the shipment saved but the status change was refused", async () => {
-    admin.listStaffOrders.mockResolvedValue(page([order("PACKED")]));
+    admin.getStaffOrder.mockResolvedValue(order("PACKED"));
     admin.setOrderStatus.mockRejectedValue(new ApiError("Cannot move from PACKED to SHIPPED.", 400));
-    render(<OrdersClient />);
+    render(<OrderDetailClient orderNumber="KF-1001" />);
 
-    await userEvent.click(await screen.findByRole("button", { name: /ship KF-1001/i }));
+    await userEvent.click(await screen.findByRole("button", { name: /ship by courier/i }));
     await userEvent.type(screen.getByLabelText(/carrier/i), "GIG");
     await userEvent.type(screen.getByLabelText(/tracking number/i), "GIG1");
     await userEvent.click(screen.getByRole("button", { name: /record and mark shipped/i }));

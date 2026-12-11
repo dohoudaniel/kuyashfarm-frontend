@@ -45,6 +45,7 @@ import { IconButton } from "@kuyash/ui/IconButton";
 import { cn, formatPrice, initials } from "@kuyash/ui/utils";
 
 import { DayLine } from "./overview/DayLine";
+import { TonePill } from "./parts/TonePill";
 import {
   clock,
   driversOnDuty,
@@ -214,7 +215,7 @@ export default function AdminOverviewClient() {
             takings={day.figures?.net_revenue ?? null}
             failed={day.counts?.payment_failed ?? null}
             drivers={day.runs ? driversOnDuty(day.runs) : null}
-            failedHref={routing.href("/orders?payment_failed=true")}
+            failedHref={routing.href("/orders?tab=failed")}
           />
         </Panel>
       )}
@@ -347,26 +348,6 @@ function DayFoot({
 
 type Href = (path: string) => string;
 
-function Pill({ tone, children }: { tone: "neutral" | "info" | "success" | "warning" | "danger"; children: React.ReactNode }) {
-  const tones = {
-    neutral: "bg-tone-neutral-bg text-tone-neutral",
-    info: "bg-tone-info-bg text-tone-info",
-    success: "bg-tone-success-bg text-tone-success",
-    warning: "bg-tone-warning-bg text-tone-warning",
-    danger: "bg-tone-danger-bg text-tone-danger",
-  };
-  return (
-    <span
-      className={cn(
-        "inline-flex h-6 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-pill px-2.5 text-caption font-semibold before:h-1.5 before:w-1.5 before:rounded-pill before:bg-current",
-        tones[tone],
-      )}
-    >
-      {children}
-    </span>
-  );
-}
-
 function Row({ lead, title, detail, end }: { lead?: React.ReactNode; title: React.ReactNode; detail: React.ReactNode; end?: React.ReactNode }) {
   return (
     <li className="flex items-center gap-3 border-t border-border py-3 first:border-t-0">
@@ -422,7 +403,7 @@ function OrdersQueue({
             {order.delivery ? ` · ${order.delivery.run_name || "on a run"}` : " · no run yet"}
           </>
         }
-        end={<Pill tone={order.payment_status === "PAID" ? "info" : "neutral"}>{order.payment_status === "PAID" ? "Paid" : "Cash"}</Pill>}
+        end={<TonePill tone={order.payment_status === "PAID" ? "info" : "neutral"}>{order.payment_status === "PAID" ? "Paid" : "Cash"}</TonePill>}
       />
     )),
     ...(cashToConfirm ?? []).map((order) => (
@@ -442,7 +423,7 @@ function OrdersQueue({
         key={`f-${order.id}`}
         title={<OrderLink order={order} href={href} />}
         detail={<span className="font-code">{order.order_number}</span>}
-        end={<Pill tone="danger">Payment failed</Pill>}
+        end={<TonePill tone="danger">Payment failed</TonePill>}
       />
     )),
   ];
@@ -566,7 +547,7 @@ function WaitingOnYou({
                 </Link>
               }
               detail={`${app.application_type === "DISTRIBUTOR" ? "Distributor" : "Wholesale"} · ${sinceDays(app.submitted_at, now)}`}
-              end={<Pill tone="neutral">To review</Pill>}
+              end={<TonePill tone="neutral">To review</TonePill>}
             />
           ))}
           {soon.map((c) => (
@@ -583,7 +564,7 @@ function WaitingOnYou({
                 </Link>
               }
               detail={`Class on ${new Date(c.scheduled_date).toLocaleDateString("en-GB", { day: "numeric", month: "long" })} · ${plural(c.seats_left, "seat")} left`}
-              end={<Pill tone="warning">Filling</Pill>}
+              end={<TonePill tone="warning">Filling</TonePill>}
             />
           ))}
           {applications && applications.count > apps.length && (

@@ -22,7 +22,8 @@ import { Button } from "@kuyash/ui/Button";
 import { Field, Input } from "@kuyash/ui/Field";
 
 interface Props {
-  order: StaffOrder;
+  /** A list row or the order's page: only its number and total are used. */
+  order: Pick<StaffOrder, "order_number" | "grand_total">;
   onDone: (message: string) => void;
   onCancel: () => void;
 }
