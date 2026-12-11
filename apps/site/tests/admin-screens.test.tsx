@@ -904,12 +904,13 @@ describe("the driver's round", () => {
   // the UTC date, a day behind from midnight to 1 am there.
   const farmToday = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" }).format(new Date());
   const run = {
-    id: "r1", driver: "d1", driver_name: "Musa", scheduled_for: farmToday,
+    id: "r1", driver: "d1", driver_name: "Musa", name: "", departs_at: null, scheduled_for: farmToday,
     status: "OUT" as const, started_at: null, completed_at: null, notes: "", stop_count: 1,
     stops: [{ id: "st1", order_number: "KF-1", sequence: 0, status: "PENDING" as const,
       recipient_name: "Ada Okoro", address: "22 Awolowo Road", phone: "08039876543",
       delivered_at: null, received_by: "", failure_reason: "", notes: "",
-      amount_to_collect: null as string | null, cash_collected: null as string | null }],
+      amount_to_collect: null as string | null, cash_collected: null as string | null,
+      items: [], customer_notes: "" }],
   };
   const cashStop = { ...run.stops[0]!, amount_to_collect: "15000.00" };
 
@@ -977,11 +978,11 @@ describe("the driver's round", () => {
 
     await userEvent.click(await screen.findByRole("button", { name: /couldn.t deliver/i }));
     const form = screen.getByRole("form", { name: /why could KF-1 not be delivered/i });
-    await userEvent.click(within(form).getByRole("button", { name: "Mark as failed" }));
+    await userEvent.click(within(form).getByRole("button", { name: "Mark as not delivered" }));
     expect(admin.markFailed).not.toHaveBeenCalled();
 
     await userEvent.type(within(form).getByRole("textbox", { name: /why/i }), "Nobody home");
-    await userEvent.click(within(form).getByRole("button", { name: "Mark as failed" }));
+    await userEvent.click(within(form).getByRole("button", { name: "Mark as not delivered" }));
     await waitFor(() => expect(admin.markFailed).toHaveBeenCalledWith("st1", "Nobody home"));
   });
 
@@ -1011,7 +1012,8 @@ describe("the driver's round", () => {
     admin.myRuns.mockResolvedValue([{ ...run, stops: [cashStop] }]);
     render(<DriverClient />);
 
-    expect(await screen.findByText("Collect ₦15,000.00 cash")).toBeInTheDocument();
+    // SA-8e mockup: a wheat box on the current stop, the amount beside the words.
+    expect((await screen.findByText("Collect in cash")).parentElement).toHaveTextContent("₦15,000.00");
   });
 
   it("will not deliver a cash order until the cash is ticked as collected", async () => {
@@ -1056,7 +1058,8 @@ describe("the driver's round", () => {
     ]);
     render(<DriverClient />);
 
-    expect(await screen.findByText("Cash collected: ₦20,000.50")).toBeInTheDocument();
+    // SA-8e mockup: in the run's header line.
+    expect((await screen.findByText("₦20,000.50")).parentElement).toHaveTextContent("₦20,000.50 cash collected");
   });
 
   it("keeps a finished round on screen", async () => {
@@ -1068,7 +1071,7 @@ describe("the driver's round", () => {
     ]);
     render(<DriverClient />);
 
-    expect(await screen.findByText(/round finished/i)).toBeInTheDocument();
+    expect(await screen.findByText(/run finished/i)).toBeInTheDocument();
     expect(screen.getByText(/received by ada okoro/i)).toBeInTheDocument();
   });
 
@@ -1090,7 +1093,8 @@ describe("the driver's round", () => {
 
       expect(await screen.findByText(/KF-TODAY/)).toBeInTheDocument();
       expect(screen.queryByText(/KF-YESTERDAY/)).not.toBeInTheDocument();
-      expect(screen.getByRole("heading", { name: "Wednesday, 9 December" })).toBeInTheDocument();
+      // SA-8e mockup: the run's name is the heading, the day is under it.
+      expect(screen.getByText(/^Wednesday, 9 December/)).toBeInTheDocument();
     } finally {
       vi.useRealTimers();
     }
