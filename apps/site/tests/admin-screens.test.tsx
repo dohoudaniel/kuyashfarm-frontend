@@ -167,10 +167,10 @@ describe("settings", () => {
     admin.updateSettings.mockResolvedValue(SETTINGS);
     render(<SettingsClient />);
 
-    const threshold = await screen.findByLabelText(/free delivery over/i);
+    const threshold = await screen.findByLabelText(/free delivery from/i);
     await userEvent.clear(threshold);
     await userEvent.type(threshold, "50000");
-    await userEvent.click(screen.getByRole("button", { name: /save settings/i }));
+    await userEvent.click(screen.getByRole("button", { name: /save changes/i }));
 
     await waitFor(() =>
       expect(admin.updateSettings).toHaveBeenCalledWith(
@@ -187,7 +187,7 @@ describe("settings", () => {
 
     await userEvent.type(await screen.findByLabelText(/registration \(rc\) number/i), "RC 1234567");
     await userEvent.type(screen.getByLabelText(/reconciliation report to/i), "finance@example.com");
-    await userEvent.click(screen.getByRole("button", { name: /save settings/i }));
+    await userEvent.click(screen.getByRole("button", { name: /save changes/i }));
 
     await waitFor(() =>
       expect(admin.updateSettings).toHaveBeenCalledWith(
@@ -207,7 +207,7 @@ describe("settings", () => {
 
     await userEvent.type(await screen.findByLabelText(/^address/i), "Km 5, Keffi Road, Nasarawa");
     await userEvent.type(screen.getByLabelText(/opening hours/i), "Mon - Fri: 8:00 AM - 6:00 PM");
-    await userEvent.click(screen.getByRole("button", { name: /save settings/i }));
+    await userEvent.click(screen.getByRole("button", { name: /save changes/i }));
 
     await waitFor(() =>
       expect(admin.updateSettings).toHaveBeenCalledWith(
@@ -226,7 +226,7 @@ describe("settings", () => {
     render(<SettingsClient />);
 
     await userEvent.type(await screen.findByLabelText(/delivery days/i), "Tuesdays and Fridays");
-    await userEvent.click(screen.getByRole("button", { name: /save settings/i }));
+    await userEvent.click(screen.getByRole("button", { name: /save changes/i }));
 
     await waitFor(() =>
       expect(admin.updateSettings).toHaveBeenCalledWith(
@@ -241,7 +241,7 @@ describe("settings", () => {
 
     await userEvent.type(await screen.findByLabelText(/whatsapp number/i), "+2349028991521");
     await userEvent.type(screen.getByLabelText(/map link/i), "https://maps.google.com/?q=Uke+Karu");
-    await userEvent.click(screen.getByRole("button", { name: /save settings/i }));
+    await userEvent.click(screen.getByRole("button", { name: /save changes/i }));
 
     await waitFor(() =>
       expect(admin.updateSettings).toHaveBeenCalledWith(
@@ -263,7 +263,7 @@ describe("settings", () => {
     await userEvent.type(screen.getByLabelText(/area in use/i), "25.5");
     await userEvent.clear(screen.getByLabelText(/team size/i));
     await userEvent.type(screen.getByLabelText(/screen houses/i), "13");
-    await userEvent.click(screen.getByRole("button", { name: /save settings/i }));
+    await userEvent.click(screen.getByRole("button", { name: /save changes/i }));
 
     await waitFor(() =>
       expect(admin.updateSettings).toHaveBeenCalledWith(

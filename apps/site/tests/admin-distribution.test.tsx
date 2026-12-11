@@ -252,15 +252,23 @@ describe("the cash-on-delivery switch", () => {
     admin.listTaxRules.mockResolvedValue([]);
   });
 
-  it("warns that stock leaks before anyone saves it on", async () => {
+  // The warning that cash collection was not built went when it was: a
+  // delivered cash order is paid when the driver records the cash, and staff
+  // can record it on the order (CD-1 to CD-4). Since SA-8d the setting is the
+  // mockup's switch, saved with the rest of the settings.
+  it("switches cash on delivery on and saves it, with no warning about collecting cash", async () => {
+    admin.updateSettings.mockImplementation(async (input: object) => ({ ...SETTINGS, ...input }));
     render(<SettingsClient />);
+    const cash = await screen.findByRole("switch", { name: /cash on delivery/i });
+    expect(cash).toHaveAttribute("aria-checked", "false");
+
+    await userEvent.click(cash);
+    expect(cash).toHaveAttribute("aria-checked", "true");
+    expect(screen.queryByRole("note", { name: /cash on delivery/i })).not.toBeInTheDocument();
     expect(screen.queryByText(/cash collection is not built/i)).not.toBeInTheDocument();
 
-    await userEvent.click(await screen.findByLabelText(/offer cash on delivery/i));
-
-    const warning = await screen.findByRole("note", { name: /cash on delivery/i });
-    expect(warning).toHaveTextContent(/cash collection is not built/i);
-    expect(warning).toHaveTextContent(/stock stays reserved/i);
+    await userEvent.click(screen.getByRole("button", { name: /save changes/i }));
+    await waitFor(() => expect(admin.updateSettings).toHaveBeenCalledWith(expect.objectContaining({ cod_enabled: true })));
   });
 
   it("asks before deleting a delivery fee, and Cancel or Escape send nothing (BF-1)", async () => {
@@ -282,10 +290,10 @@ describe("the cash-on-delivery switch", () => {
     expect(await screen.findByText(/rule removed/i)).toBeInTheDocument();
   });
 
-  it("keeps warning while it is on", async () => {
+  it("shows it on while it is on", async () => {
     admin.getSettings.mockResolvedValue({ ...SETTINGS, cod_enabled: true });
     render(<SettingsClient />);
 
-    expect(await screen.findByText(/cash collection is not built/i)).toBeInTheDocument();
+    expect(await screen.findByRole("switch", { name: /cash on delivery/i })).toHaveAttribute("aria-checked", "true");
   });
 });

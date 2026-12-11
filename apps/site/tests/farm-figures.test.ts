@@ -27,7 +27,8 @@ const PATTERNS: RegExp[] = [
 ];
 
 /** Files that may hold such figures: the facts module, and generated API types. */
-const EXEMPT_FILES = new Set(["lib/facts.ts", "../../packages/api/schema.d.ts"]);
+// The module moved to site-kit in SA-8d; `lib/facts.ts` only re-exports it.
+const EXEMPT_FILES = new Set(["../../packages/site-kit/lib/facts.ts", "../../packages/api/schema.d.ts"]);
 
 /**
  * No exceptions since Phase 7 step 4 (SP-5): the service pages that held
