@@ -273,8 +273,33 @@ export function recordCash(orderNumber: string, amount: string): Promise<unknown
   return apiClient.post(`/staff/orders/${orderNumber}/record-cash/`, { amount });
 }
 
-export function getStaffOrder(orderNumber: string): Promise<Record<string, unknown>> {
-  return apiClient.get(`/staff/orders/${orderNumber}/`);
+/** Where the order goes, as checkout saved it. */
+export interface OrderAddress {
+  recipient_name?: string;
+  street?: string;
+  city?: string;
+  state?: string;
+  postal_code?: string;
+  country?: string;
+  phone?: string;
+}
+
+/** One order in full, for its back-office page (SA-8c). */
+export type StaffOrderDetail = Omit<
+  components["schemas"]["StaffOrderDetail"],
+  "shipping_address" | "billing_address" | "delivery" | "customer"
+> & {
+  shipping_address: OrderAddress | null;
+  billing_address: OrderAddress | null;
+  delivery: OrderDelivery | null;
+  /** Null without `customers.view`, and for a guest order (SA-8a.6). */
+  customer: OrderCustomer | null;
+};
+
+export type OrderCustomer = components["schemas"]["OrderCustomer"];
+
+export function getStaffOrder(orderNumber: string): Promise<StaffOrderDetail> {
+  return apiClient.get<StaffOrderDetail>(`/staff/orders/${encodeURIComponent(orderNumber)}/`);
 }
 
 /**
