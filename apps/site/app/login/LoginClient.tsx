@@ -25,6 +25,7 @@ import { useAuth } from "@kuyash/auth/AuthContext";
 import { Mail, Lock, AlertCircle, ArrowRight, ShieldCheck } from "lucide-react";
 import { isValid, validateEmail, validateFields, type FieldErrors } from "@kuyash/site-kit/lib/validation";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
+import { SignInHandoff } from "@/components/auth/SignInHandoff";
 import { AuthField, AuthHeading, AuthShell } from "@/components/auth/AuthShell";
 import { ApiError } from "@kuyash/api/client";
 import { resendVerification } from "@kuyash/api/auth";
@@ -58,6 +59,9 @@ export default function LoginClient() {
   /** Which code is being typed: six digits from the app, or a recovery code (TF-1). */
   const [codeKind, setCodeKind] = useState<"app" | "recovery">("app");
 
+  /** Bound for an app: the hand-off card shows where, then goes (SA-8f). */
+  const [handoff, setHandoff] = useState<{ user: Pick<User, "apps" | "full_name">; destination: string } | null>(null);
+
   /**
    * Where to go afterwards. The back-office guard sends people here with
    * `?next=/admin`, and dropping it would land an administrator on the shop
@@ -70,12 +74,13 @@ export default function LoginClient() {
   /**
    * Off to wherever this account belongs (SA-5): an administrator, staff
    * member or driver to their app, by a full page load because it is another
-   * origin; anyone else to `next` on this site. `packages/auth/destination.ts`
-   * holds the rules, including the open-redirect ones.
+   * origin, after the hand-off card (SA-8f); anyone else to `next` on this
+   * site. `packages/auth/destination.ts` holds the rules, including the
+   * open-redirect ones.
    */
-  const go = (user: Pick<User, "apps"> | undefined) => {
+  const go = (user: Pick<User, "apps" | "full_name"> | undefined) => {
     const destination = destinationAfterSignIn(user, rawNext, configuredAppUrls());
-    if (leavesTheSite(destination)) window.location.assign(destination);
+    if (leavesTheSite(destination)) setHandoff({ user: user ?? { apps: [], full_name: "" }, destination });
     else router.push(destination);
   };
 
@@ -176,6 +181,10 @@ export default function LoginClient() {
     }));
     setFieldErrors((current) => ({ ...current, [e.target.name]: "" }));
   };
+
+  if (handoff) {
+    return <SignInHandoff user={handoff.user} destination={handoff.destination} urls={configuredAppUrls()} />;
+  }
 
   return (
     <AuthShell

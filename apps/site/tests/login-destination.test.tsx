@@ -1,11 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 /**
  * SA-5: the sign-in page sends each account to its app, by a full page load
  * (another origin), and keeps the router for paths on the site. The rules
  * themselves are in sign-in-destination.test.ts; this pins that every way of
  * signing in uses them: password, password then a second factor, and Google.
+ *
+ * SA-8f (owner, 11 December): an account bound for its app first sees the
+ * hand-off card for 2.5 seconds, so these wait for it before the page leaves.
  */
 
 const login = vi.fn();
@@ -36,6 +39,7 @@ const realLocation = window.location;
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.useFakeTimers({ shouldAdvanceTime: true });
   search = "";
   googleSignedIn = undefined;
   vi.stubEnv("ADMIN_APP_URL", "https://admin.kuyashfarm.com");
@@ -48,9 +52,17 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllEnvs();
   Object.defineProperty(window, "location", { configurable: true, value: realLocation });
 });
+
+/** The hand-off card is showing; let its 2.5 seconds run out. */
+async function handedOff() {
+  await screen.findByRole("button", { name: /go now/i });
+  expect(assign).not.toHaveBeenCalled();
+  act(() => void vi.advanceTimersByTime(2500));
+}
 
 function submitPassword() {
   render(<LoginClient />);
@@ -63,6 +75,7 @@ describe("signing in with a password", () => {
   it("sends an administrator to the admin app", async () => {
     login.mockResolvedValue({ twoFactorRequired: false, user: { apps: ["admin"] } });
     submitPassword();
+    await handedOff();
     await waitFor(() => expect(assign).toHaveBeenCalledWith("https://admin.kuyashfarm.com/"));
     expect(push).not.toHaveBeenCalled();
   });
@@ -71,6 +84,7 @@ describe("signing in with a password", () => {
     search = `next=${encodeURIComponent("https://staff.kuyashfarm.com/orders?status=paid")}`;
     login.mockResolvedValue({ twoFactorRequired: false, user: { apps: ["staff"] } });
     submitPassword();
+    await handedOff();
     await waitFor(() =>
       expect(assign).toHaveBeenCalledWith("https://staff.kuyashfarm.com/orders?status=paid"),
     );
@@ -82,6 +96,7 @@ describe("signing in with a password", () => {
     submitPassword();
     await waitFor(() => expect(push).toHaveBeenCalledWith("/saved"));
     expect(assign).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: /go now/i })).not.toBeInTheDocument();
   });
 });
 
@@ -93,6 +108,7 @@ describe("signing in with a second factor", () => {
     const box = await screen.findByLabelText("Authentication code");
     fireEvent.change(box, { target: { value: "123456" } });
     fireEvent.click(screen.getByRole("button", { name: /verify/i }));
+    await handedOff();
     await waitFor(() => expect(assign).toHaveBeenCalledWith("https://admin.kuyashfarm.com/"));
   });
 });
@@ -101,7 +117,8 @@ describe("signing in with Google", () => {
   it("sends a driver to the driver app", async () => {
     render(<LoginClient />);
     expect(googleSignedIn).toBeTypeOf("function");
-    googleSignedIn!({ apps: ["driver"] });
+    act(() => googleSignedIn!({ apps: ["driver"] }));
+    await handedOff();
     await waitFor(() => expect(assign).toHaveBeenCalledWith("https://driver.kuyashfarm.com/"));
   });
 });
