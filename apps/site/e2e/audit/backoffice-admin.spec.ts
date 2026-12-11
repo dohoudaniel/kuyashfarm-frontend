@@ -1,9 +1,10 @@
 import { test as base, expect, type Browser, type Page } from "@playwright/test";
 
 import { emailedSubjects } from "../verify-email";
+import { api } from "./api";
 import { signInWithCode } from "./personas";
 import { guestCashOrder } from "./shop";
-import { AUDIT_ADMIN_URL as ADMIN, AUDIT_API_URL, AUDIT_SITE_URL } from "./stack";
+import { AUDIT_ADMIN_URL as ADMIN, AUDIT_SITE_URL } from "./stack";
 
 /**
  * Area F, the back office as an administrator (spec 25 §5; walked 11 December 2026).
@@ -52,16 +53,6 @@ async function newGuestOrder(browser: Browser, tag: string): Promise<{ number: s
   const number = await guestCashOrder(await context.newPage(), email);
   await context.close();
   return { number, email };
-}
-
-/** The `data` of an API answer, read with a token from the admin's refresh cookie. */
-async function api<T>(page: Page, path: string): Promise<T> {
-  const refresh = await page.request.post(`${AUDIT_API_URL}/auth/refresh/`);
-  expect(refresh.ok(), "refresh").toBe(true);
-  const token = ((await refresh.json()) as { data: { access_token: string } }).data.access_token;
-  const response = await page.request.get(`${AUDIT_API_URL}${path}`, { headers: { Authorization: `Bearer ${token}` } });
-  expect(response.ok(), path).toBe(true);
-  return ((await response.json()) as { data: T }).data;
 }
 
 const dialog = (page: Page) => page.getByRole("dialog");
