@@ -35,7 +35,7 @@ export function SaveBar({ changes, idle, children, dark = false, label = "Unsave
       className={cn(
         "flex flex-wrap items-center justify-between gap-3 px-4 py-3 min-[760px]:pl-6",
         dark
-          ? "rounded-card bg-ink text-white shadow-dropdown"
+          ? "rounded-card bg-dark2 text-white shadow-dropdown"
           : "border-t border-border bg-white",
         className,
       )}

@@ -356,7 +356,7 @@ export default function ProductImagesClient() {
               className="text-small"
             />
           </div>
-          <nav aria-label="Filter products" className="flex gap-1 overflow-x-auto border-b border-border px-3">
+          <nav aria-label="Filter products" className="flex overflow-x-auto border-b border-border px-2">
             {TABS.map((entry) => {
               const current = entry.key === tab;
               return (
@@ -366,7 +366,7 @@ export default function ProductImagesClient() {
                   aria-pressed={current}
                   onClick={() => setTab(entry.key)}
                   className={cn(
-                    "-mb-px inline-flex min-h-12 shrink-0 items-center gap-2 whitespace-nowrap border-b-2 px-3 text-small font-semibold",
+                    "-mb-px inline-flex min-h-12 shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-2.5 text-small font-semibold",
                     current ? "border-action text-ink" : "border-transparent text-body hover:text-ink",
                   )}
                 >
@@ -608,7 +608,7 @@ export default function ProductImagesClient() {
                 }}
               />
 
-              <div className="space-y-6 border-t border-border p-4 min-[760px]:p-6">
+              <div className="space-y-6 px-4 pb-4 min-[760px]:px-6 min-[760px]:pb-6">
                 {/* Keyed on the slug so switching products builds a fresh panel
                     rather than showing the previous product's tiers until its
                     own request lands. */}

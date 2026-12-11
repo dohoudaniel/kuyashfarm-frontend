@@ -326,7 +326,7 @@ export default function SettingsClient() {
     : [];
 
   return (
-    <div className="space-y-6 pb-28">
+    <div className="space-y-6 pb-8">
       <header>
         <h1 className="text-h3 font-semibold text-ink">Settings</h1>
         <p className="mt-2 max-w-[62ch] text-base text-body">
@@ -491,7 +491,7 @@ export default function SettingsClient() {
                     )}
                   </ul>
 
-                  <div className="flex flex-wrap items-end gap-3">
+                  <div className="grid items-end gap-3 sm:grid-cols-3">
                     <FormField
                       label="Name"
                       name="rule_name"
@@ -528,6 +528,7 @@ export default function SettingsClient() {
                     <Button
                       size="sm"
                       variant="secondary"
+                      className="justify-self-start sm:col-span-3"
                       disabled={busy || !newRule.name || !newRule.flat_rate}
                       onClick={() =>
                         void run(async () => {
@@ -610,7 +611,7 @@ export default function SettingsClient() {
                 why="The figures on the home page, About, the sign-in page and the academy. Leave one empty to hide it everywhere."
               >
                 <Panel>
-                  <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2 xl:grid-cols-3">
+                  <div className="grid gap-x-5 gap-y-4 sm:grid-cols-2">
                     <Field label={<Changed text="Farm size" on={changed("farm_size_hectares")} />} id="farm_size_hectares">
                       <AffixInput
                         name="farm_size_hectares"
@@ -676,7 +677,7 @@ export default function SettingsClient() {
                   <div
                     role="group"
                     aria-label="How the site shows them"
-                    className="mt-5 flex flex-wrap gap-x-8 gap-y-3 rounded-input bg-dark px-5 py-4 text-white"
+                    className="mt-5 flex flex-wrap gap-x-8 gap-y-3 rounded-input bg-dark2 px-5 py-4 text-white"
                   >
                     <span className="w-full text-caption font-semibold text-on-dark-label">How the site shows them</span>
                     {shown.length === 0 ? (
@@ -749,7 +750,7 @@ export default function SettingsClient() {
                 {taxRules.length === 0 && <li className="py-2 text-small text-body">No tax rate configured.</li>}
               </ul>
 
-              <div className="flex flex-wrap items-end gap-3">
+              <div className="grid items-end gap-3 sm:grid-cols-3">
                 <FormField
                   label="Name"
                   name="tax_name"
@@ -775,6 +776,7 @@ export default function SettingsClient() {
                 <Button
                   size="sm"
                   variant="secondary"
+                  className="justify-self-start sm:col-span-3"
                   disabled={busy || !newTax.name || !newTax.rate || !newTax.effective_from}
                   onClick={() =>
                     void run(async () => {
@@ -829,23 +831,26 @@ export default function SettingsClient() {
               </Panel>
             </Section>
           )}
+
+          {/* In the content column, held at the bottom of the window while
+              there is something to save. */}
+          {changes > 0 && (
+            <SaveBar
+              dark
+              changes={changes}
+              className="sticky bottom-20 z-30 min-[760px]:bottom-6"
+            >
+              <Button variant="secondary" onDark size="sm" disabled={busy} onClick={() => draft && saved && setDraft(saved)}>
+                Discard
+              </Button>
+              <Button variant="gold" size="sm" loading={busy} onClick={() => void save()}>
+                Save changes
+              </Button>
+            </SaveBar>
+          )}
         </div>
       </div>
 
-      {changes > 0 && (
-        <SaveBar
-          dark
-          changes={changes}
-          className="fixed inset-x-4 bottom-20 z-30 mx-auto max-w-3xl min-[760px]:bottom-6"
-        >
-          <Button variant="secondary" onDark size="sm" disabled={busy} onClick={() => draft && saved && setDraft(saved)}>
-            Discard
-          </Button>
-          <Button variant="gold" size="sm" loading={busy} onClick={() => void save()}>
-            Save changes
-          </Button>
-        </SaveBar>
-      )}
 
       <ConfirmDialog
         open={deleting !== null}

@@ -326,12 +326,18 @@ export function ProductForm({ product, categories, onSaved, onCancel }: Props) {
             <ReadOnly
               label="In stock"
               note={
-                <Link href={href("/inventory")} className="font-semibold text-label underline-offset-4 hover:underline">
-                  Restock or adjust on the inventory screen
-                </Link>
+                <>
+                  {/* The list shows what is free to sell; say why the two differ. */}
+                  {product.quantity_available !== product.quantity_on_hand &&
+                    `${product.quantity_available} free to sell, the rest held for orders. `}
+                  <Link href={href("/inventory")} className="font-semibold text-label underline-offset-4 hover:underline">
+                    Restock or adjust on the inventory screen
+                  </Link>
+                </>
               }
             >
               <span className="tabular-nums">{product.quantity_on_hand}</span>
+              <span className="ml-1.5 text-small text-body">on hand</span>
             </ReadOnly>
           )}
 
@@ -416,7 +422,8 @@ export function ProductForm({ product, categories, onSaved, onCancel }: Props) {
         changes={changes}
         idle={product ? "No unsaved changes" : undefined}
         label={product ? "Unsaved changes" : "Create the product"}
-        className="sticky bottom-0 z-10 rounded-b-card"
+        // Above the phone tab bar, at the bottom of the window on a desk.
+        className="sticky bottom-18 z-10 min-[760px]:bottom-0"
       >
         {product ? (
           <Button variant="quiet" size="sm" disabled={busy || changes === 0} onClick={discard}>
