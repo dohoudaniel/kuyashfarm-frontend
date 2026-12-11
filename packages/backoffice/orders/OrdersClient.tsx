@@ -11,6 +11,7 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { RefreshCw, Search } from "lucide-react";
 
@@ -95,7 +96,9 @@ export default function OrdersClient() {
   const [payment, setPayment] = useState("");
   const [collecting, setCollecting] = useState<StaffOrder | null>(null);
   const [collectBusy, setCollectBusy] = useState(false);
-  const [search, setSearch] = useState("");
+  // The top bar's search links here with `?search=` (SA-8b).
+  const initialSearch = useSearchParams()?.get("search") ?? "";
+  const [search, setSearch] = useState(initialSearch);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");

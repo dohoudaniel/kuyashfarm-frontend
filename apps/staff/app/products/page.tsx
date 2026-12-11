@@ -4,8 +4,16 @@
  * a staff token used from a Server Component would leak between visitors.
  */
 
+import { Suspense } from "react";
+
 import ProductImagesClient from "@kuyash/backoffice/products/ProductImagesClient";
 
 export default function AdminProductsPage() {
-  return <ProductImagesClient />;
+  // The top bar's search links here with `?search=` (SA-8b), read with
+  // `useSearchParams`, which needs a Suspense boundary.
+  return (
+    <Suspense fallback={null}>
+      <ProductImagesClient />
+    </Suspense>
+  );
 }
