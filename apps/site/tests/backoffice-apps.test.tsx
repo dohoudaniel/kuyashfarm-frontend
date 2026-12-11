@@ -14,14 +14,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const APPS = join(__dirname, "..", "..");
 
-/** The screen paths an app has a page for: "/" for app/page.tsx, "/orders" for app/orders/page.tsx. */
+/**
+ * The screen paths an app has a page for: "/" for app/page.tsx, "/orders" for
+ * app/orders/page.tsx. A page under a dynamic segment, such as one order at
+ * app/orders/[orderNumber] (SA-8c), belongs to its screen and is not one.
+ */
 function pagesOf(app: string): string[] {
   const root = join(APPS, app, "app");
   const out: string[] = [];
   const walk = (dir: string) => {
     for (const entry of readdirSync(dir)) {
       const path = join(dir, entry);
-      if (statSync(path).isDirectory()) walk(path);
+      if (statSync(path).isDirectory()) {
+        if (!/^\[.+\]$/.test(entry)) walk(path);
+      }
       else if (entry === "page.tsx") {
         const folder = relative(root, dir).split(sep).join("/");
         out.push(folder ? `/${folder}` : "/");

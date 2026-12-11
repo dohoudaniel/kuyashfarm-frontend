@@ -87,6 +87,8 @@ export const FLOW_ONLY_ROUTES = [
   "/reset-password",
   "/verify-email",
   "/academy/registrations/[reference]",
+  // One order in the back office (SA-8c), reached from the orders list.
+  "/admin/orders/[orderNumber]",
 ];
 
 /** The dynamic pages `dynamicRoutes()` resolves, one record each. */
