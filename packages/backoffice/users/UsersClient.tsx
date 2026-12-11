@@ -59,6 +59,7 @@ import type { ApplicationStatus } from "@kuyash/api/applications";
 import type { Role } from "@kuyash/api/types";
 import { cn } from "@kuyash/ui/utils";
 import { useBackofficeRouting } from "../routing";
+import { useSearchLoad } from "../parts/useSearchLoad";
 
 /**
  * What each account type is called, and what it means.
@@ -129,11 +130,8 @@ export default function UsersClient() {
     }
   }, [search, role, accountType, verified]);
 
-  useEffect(() => {
-    // Debounced: this fires on every keystroke in the search box otherwise.
-    const timer = setTimeout(() => void load(), 300);
-    return () => clearTimeout(timer);
-  }, [load]);
+  // At once when the screen opens; a search waits for typing to stop.
+  useSearchLoad(load);
 
   useEffect(() => {
     getUserSummary().then(setSummary, () => setSummary(null));

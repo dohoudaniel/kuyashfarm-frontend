@@ -42,6 +42,7 @@ import { clock, clockOf, isoDay, minutesOf, runTitle } from "../overview/farmDay
 import { TonePill } from "../parts/TonePill";
 import { useBackofficeRouting } from "../routing";
 import { ORDER_TABS, methodLabel, pathToPacked, stageOf, tabCount, type OrderTab } from "./stages";
+import { useSearchLoad } from "../parts/useSearchLoad";
 
 const PAGE_SIZE = 20;
 
@@ -171,10 +172,8 @@ export default function OrdersClient() {
     setLoading(false);
   }, [shared, tab, page]);
 
-  useEffect(() => {
-    const timer = setTimeout(() => void load(), 300);
-    return () => clearTimeout(timer);
-  }, [load]);
+  // At once when the screen opens; a search waits for typing to stop.
+  useSearchLoad(load);
 
   // The sentence under the heading: today's orders and the cut-off.
   useEffect(() => {

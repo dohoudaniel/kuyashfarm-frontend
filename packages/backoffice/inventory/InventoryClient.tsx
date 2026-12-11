@@ -31,6 +31,7 @@ import { Field, Input } from "@kuyash/ui/Field";
 import { StatusPill } from "@kuyash/ui/StatusPill";
 import type { StockStatus } from "@kuyash/api/types";
 import { LedgerPanel } from "./LedgerPanel";
+import { useSearchLoad } from "../parts/useSearchLoad";
 
 type StockAction = "restock" | "adjust";
 
@@ -65,10 +66,8 @@ export default function InventoryClient() {
     }
   }, [search, lowOnly]);
 
-  useEffect(() => {
-    const timer = setTimeout(() => void load(), 300);
-    return () => clearTimeout(timer);
-  }, [load]);
+  // At once when the screen opens; a search waits for typing to stop.
+  useSearchLoad(load);
 
   function openForm(row: InventoryRow, action: StockAction, button: HTMLButtonElement) {
     opener.current = button;
