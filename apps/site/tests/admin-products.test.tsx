@@ -5,7 +5,8 @@ import userEvent from "@testing-library/user-event";
 /**
  * The products screen's two deletes (BO-4): a product and one of its
  * photographs. Each asks first in a ConfirmDialog, not the browser's
- * confirm(), and Cancel deletes nothing.
+ * confirm(), and Cancel deletes nothing. Since SA-8d the mockup's words:
+ * a photo is "removed", and the product's button says "Delete product".
  */
 
 vi.mock("@kuyash/auth/AuthContext", () => ({
@@ -14,6 +15,7 @@ vi.mock("@kuyash/auth/AuthContext", () => ({
 
 const admin = vi.hoisted(() => ({
   listStaffProducts: vi.fn(),
+  getProductCounts: vi.fn(),
   listStaffCategories: vi.fn(),
   listProductImages: vi.fn(),
   deleteProduct: vi.fn(),
@@ -39,6 +41,9 @@ const PRODUCT = {
   id: "p1", sku: "VEG-1", name: "Peppers", slug: "peppers", category: "vegetables",
   description: "", long_description: "", origin: "", size: "", freshness: "", storage: "",
   unit: "per kg", base_price: "3500.00", is_active: true, quantity_on_hand: 4, has_image: true, created_at: "",
+  category_name: "Vegetables", quantity_available: 4, stock_status: "LOW_STOCK", low_stock_threshold: 10,
+  primary_image: "https://abcd.supabase.co/storage/v1/object/public/p/peppers.webp",
+  updated_at: "2026-12-10T09:00:00Z", updated_by_name: null,
 };
 const IMAGE = {
   id: "i1", image: "https://abcd.supabase.co/storage/v1/object/public/p/peppers.webp",
@@ -47,7 +52,8 @@ const IMAGE = {
 
 beforeEach(() => {
   Object.values(admin).forEach((fn) => fn.mockReset());
-  admin.listStaffProducts.mockResolvedValue({ results: [PRODUCT], count: 1 });
+  admin.listStaffProducts.mockResolvedValue({ results: [PRODUCT], count: 1, next: null });
+  admin.getProductCounts.mockResolvedValue({ total: 1, low_stock: 1, missing_image: 0, hidden: 0 });
   admin.listStaffCategories.mockResolvedValue([]);
   admin.listProductImages.mockResolvedValue([IMAGE]);
   admin.listTiers.mockResolvedValue([]);
@@ -65,24 +71,24 @@ async function openPeppers() {
 describe("deleting on the products screen", () => {
   it("deletes a photograph only after confirming; Cancel deletes nothing", async () => {
     await openPeppers();
-    const button = await screen.findByRole("button", { name: "Delete photograph" });
+    const button = await screen.findByRole("button", { name: /remove\s*the main photo/i });
 
     await userEvent.click(button);
-    let dialog = screen.getByRole("dialog", { name: "Delete photograph" });
-    expect(dialog).toHaveTextContent("Delete this photograph?");
+    let dialog = screen.getByRole("dialog", { name: "Remove photo" });
+    expect(dialog).toHaveTextContent("Remove the main photo?");
     await userEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(admin.deleteProductImage).not.toHaveBeenCalled();
 
     await userEvent.click(button);
-    dialog = screen.getByRole("dialog", { name: "Delete photograph" });
-    await userEvent.click(within(dialog).getByRole("button", { name: "Delete photograph" }));
+    dialog = screen.getByRole("dialog", { name: "Remove photo" });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Remove photo" }));
     await waitFor(() => expect(admin.deleteProductImage).toHaveBeenCalledWith("peppers", "i1"));
   });
 
   it("deletes a product only after confirming; Cancel deletes nothing", async () => {
     await openPeppers();
-    const button = screen.getByRole("button", { name: "Delete" });
+    const button = screen.getByRole("button", { name: "Delete product" });
 
     await userEvent.click(button);
     let dialog = screen.getByRole("dialog", { name: "Delete product" });
@@ -101,7 +107,7 @@ describe("deleting on the products screen", () => {
     admin.deleteProduct.mockRejectedValue(new ApiError("This product has orders. Retire it instead.", 400));
     await openPeppers();
 
-    await userEvent.click(screen.getByRole("button", { name: "Delete" }));
+    await userEvent.click(screen.getByRole("button", { name: "Delete product" }));
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Delete product" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Retire it instead");

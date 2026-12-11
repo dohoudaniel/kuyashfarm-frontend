@@ -312,7 +312,7 @@ describe("editing an existing product", () => {
     );
 
     expect(screen.queryByLabelText(/choose photographs/i)).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /save changes/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /save product/i })).toBeInTheDocument();
   });
 });
 
