@@ -179,6 +179,8 @@
   --color-error-border: #dc2626;
   --color-error-on-dark: #fca5a5;
   --color-canvas: #f4f6f5;              /* The back office's page background, behind white panels (BO-1). */
+  --color-wash: #eef5f1;                /* Pale green behind a selected row, a tag or a soft button (SA-8). */
+  --color-wash-edge: #c6dece;           /* The border that goes with wash. */
 
   /* Status tones, shared by the shop and the back office (stock, orders). */
   --color-tone-neutral: #374151;

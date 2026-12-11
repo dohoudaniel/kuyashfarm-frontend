@@ -6,8 +6,7 @@
  * mirroring what the API enforces; hiding a link is not the control (see
  * `AdminGuard`). Analytics stays in "Today": staff have always seen it.
  *
- * On a phone, four screens are tabs (the warehouse and dispatch work) and
- * "More" opens every group.
+ * On a phone, four screens are tabs and "More" opens every group.
  */
 
 import {
@@ -105,10 +104,17 @@ export const ADMIN_NAV: AdminNavGroup[] = [
 
 const byHref = new Map(ADMIN_NAV.flatMap((group) => group.items).map((item) => [item.href, item]));
 
-/** The phone's tabs: the screens used standing up, in the warehouse or on dispatch. */
-export const PHONE_TABS: AdminNavItem[] = ["/", "/orders", "/delivery", "/inventory"].map(
-  (href) => byHref.get(href)!,
-);
+/**
+ * The phone's tabs (spec 23 SA-7, approved): Today, Orders, Products and
+ * Customers, then More. Each keeps its ability, so staff, who have no
+ * customer list, get three tabs and More. Delivery and Inventory are in More.
+ */
+export const PHONE_TABS: (AdminNavItem & { tab: string })[] = [
+  { href: "/", tab: "Today" },
+  { href: "/orders", tab: "Orders" },
+  { href: "/products", tab: "Products" },
+  { href: "/users", tab: "Customers" },
+].map(({ href, tab }) => ({ ...byHref.get(href)!, tab }));
 
 /**
  * The groups this person may use, in this app: each link needs its ability.

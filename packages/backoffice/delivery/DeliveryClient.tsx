@@ -19,6 +19,7 @@ import { ArrowDown, ArrowUp, Plus, RefreshCw, Truck } from "lucide-react";
 import { ApiError } from "@kuyash/api/client";
 import {
   addStop,
+  assignDriver,
   createDriver,
   listDrivers,
   listRuns,
@@ -37,6 +38,7 @@ import { validatePersonName, validatePhone } from "@kuyash/site-kit/lib/validati
 import { InlineForm } from "../parts/InlineForm";
 import { useAuth } from "@kuyash/auth/AuthContext";
 import { holds } from "@kuyash/auth/abilities";
+import { clock, minutesOf, runTitle } from "../overview/farmDay";
 
 const NO_DRIVER = { name: "", phone: "", registration: "" };
 
@@ -51,7 +53,9 @@ export default function DeliveryClient() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
-  const [newRun, setNewRun] = useState({ driver: "", scheduled_for: today() });
+  // A run may be planned before its driver is known (SA-8a.2): the overview
+  // then says it still needs one, and the driver is set on the run below.
+  const [newRun, setNewRun] = useState({ driver: "", scheduled_for: today(), name: "", departs_at: "" });
 
   // The add-driver form, open or not, and what is typed in it.
   const [addingDriver, setAddingDriver] = useState(false);
@@ -199,53 +203,63 @@ export default function DeliveryClient() {
         <section className="rounded-card bg-white p-5 shadow-card">
           <h2 className="mb-3 text-base font-semibold text-ink">Plan a run</h2>
 
-          {drivers.length === 0 ? (
-            <p className="text-small text-body">
+          {drivers.length === 0 && (
+            <p className="mb-3 text-small text-body">
               {managesDrivers
-                ? "No drivers yet. Add one before planning a run."
-                : "No drivers yet. An administrator adds drivers."}
+                ? "No drivers yet. You can plan a run now and add a driver before it leaves."
+                : "No drivers yet. You can plan a run now; an administrator adds drivers."}
             </p>
-          ) : (
-            <div className="flex flex-wrap items-end gap-3">
-              <Field label="Driver" id="run-driver" className="min-w-56">
-                <Select
-                  value={newRun.driver}
-                  onChange={(event) => setNewRun({ ...newRun, driver: event.target.value })}
-                  className="text-small"
-                >
-                  <option value="">Choose a driver</option>
-                  {drivers
-                    .filter((entry) => entry.is_active)
-                    .map((entry) => (
-                      <option key={entry.id} value={entry.id}>
-                        {entry.full_name}
-                        {entry.vehicle_registration ? ` — ${entry.vehicle_registration}` : ""}
-                      </option>
-                    ))}
-                </Select>
-              </Field>
-              <Field label="Date" id="run-date">
-                <Input
-                  type="date"
-                  value={newRun.scheduled_for}
-                  onChange={(event) => setNewRun({ ...newRun, scheduled_for: event.target.value })}
-                  className="text-small"
-                />
-              </Field>
-              <Button
-                size="sm"
-                disabled={!newRun.driver}
-                onClick={() =>
-                  void run(
-                    () => planRun({ driver: newRun.driver, scheduled_for: newRun.scheduled_for }),
-                    "Run planned. Load it with orders that are packed.",
-                  )
-                }
-              >
-                Plan run
-              </Button>
-            </div>
           )}
+          <div className="flex flex-wrap items-end gap-3">
+            <Field label="Name (optional)" id="run-name" className="min-w-48">
+              <Input
+                value={newRun.name}
+                onChange={(event) => setNewRun({ ...newRun, name: event.target.value })}
+                placeholder="Run 1 · Abuja"
+                autoComplete="off"
+                className="text-small"
+              />
+            </Field>
+            <Field label="Date" id="run-date">
+              <Input
+                type="date"
+                value={newRun.scheduled_for}
+                onChange={(event) => setNewRun({ ...newRun, scheduled_for: event.target.value })}
+                className="text-small"
+              />
+            </Field>
+            <Field label="Leaves at (optional)" id="run-departs">
+              <Input
+                type="time"
+                value={newRun.departs_at}
+                onChange={(event) => setNewRun({ ...newRun, departs_at: event.target.value })}
+                className="text-small"
+              />
+            </Field>
+            <Field label="Driver (optional)" id="run-driver" className="min-w-56">
+              <DriverSelect drivers={drivers} value={newRun.driver} onChange={(value) => setNewRun({ ...newRun, driver: value })} />
+            </Field>
+            <Button
+              size="sm"
+              disabled={!newRun.scheduled_for}
+              onClick={() =>
+                void run(
+                  () =>
+                    planRun({
+                      driver: newRun.driver || null,
+                      scheduled_for: newRun.scheduled_for,
+                      name: newRun.name.trim(),
+                      departs_at: newRun.departs_at || null,
+                    }),
+                  newRun.driver
+                    ? "Run planned. Load it with confirmed orders."
+                    : "Run planned. Load it with confirmed orders, and give it a driver before it leaves.",
+                )
+              }
+            >
+              Plan run
+            </Button>
+          </div>
         </section>
 
         {runs.length === 0 ? (
@@ -260,21 +274,35 @@ export default function DeliveryClient() {
                   <div>
                     <h2 className="flex flex-wrap items-center gap-2 text-base font-semibold text-ink">
                       <Truck aria-hidden className="h-4 w-4 text-body" />
-                      {entry.driver_name}
+                      {runTitle(entry)}
                       <StatusPill status={entry.status} />
                     </h2>
                     <p className="mt-0.5 text-caption text-body">
+                      {entry.driver_name ?? <span className="font-semibold text-tone-danger">No driver yet</span>} ·{" "}
                       {new Date(entry.scheduled_for).toLocaleDateString("en-NG", {
                         weekday: "short",
                         day: "numeric",
                         month: "short",
-                      })}{" "}
+                      })}
+                      {minutesOf(entry.departs_at) !== null && ` · leaves ${clock(minutesOf(entry.departs_at)!)}`}{" "}
                       · {entry.stop_count} stop{entry.stop_count === 1 ? "" : "s"}
                     </p>
                   </div>
 
                   {entry.status === "PLANNED" && (
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap items-end gap-2">
+                      <Field label="Driver" id={`run-${entry.id}-driver`} className="min-w-48">
+                        <DriverSelect
+                          drivers={drivers}
+                          value={entry.driver ?? ""}
+                          onChange={(value) =>
+                            void run(
+                              () => assignDriver(entry.id, value || null),
+                              value ? "Driver set." : "Driver taken off the run.",
+                            )
+                          }
+                        />
+                      </Field>
                       <Button
                         variant="secondary"
                         size="sm"
@@ -285,7 +313,7 @@ export default function DeliveryClient() {
                       </Button>
                       <Button
                         size="sm"
-                        disabled={ordered.length === 0}
+                        disabled={ordered.length === 0 || !entry.driver}
                         onClick={() =>
                           void run(() => startRun(entry.id), "The van has left. Orders are shipped.")
                         }
@@ -298,13 +326,13 @@ export default function DeliveryClient() {
 
                 {loadingInto === entry.id && (
                   <InlineForm
-                    label={`Load an order onto ${entry.driver_name}'s run`}
+                    label={`Load an order onto ${runTitle(entry)}`}
                     submitLabel="Load order"
                     onSubmit={() => onLoadOrder(entry.id)}
                     onCancel={() => setLoadingInto("")}
                     className="mb-4 max-w-md bg-canvas shadow-none"
                   >
-                    <Field label="Order number" hint="It must be packed.">
+                    <Field label="Order number" hint="It must be confirmed, and packed before the run leaves.">
                       <Input
                         value={orderNumber}
                         onChange={(event) => setOrderNumber(event.target.value)}
@@ -318,7 +346,7 @@ export default function DeliveryClient() {
 
                 {ordered.length === 0 ? (
                   <p className="text-small text-body">
-                    Nothing loaded yet. Only packed orders can go on a van.
+                    Nothing loaded yet. Confirmed orders can go on a run; all must be packed before it leaves.
                   </p>
                 ) : (
                   <ol className="divide-y divide-border rounded-input border border-border">
@@ -376,6 +404,31 @@ export default function DeliveryClient() {
         )}
       </div>
     </DataScreen>
+  );
+}
+
+/** The active drivers, with "No driver yet" as the empty choice. */
+function DriverSelect({
+  drivers,
+  value,
+  onChange,
+}: {
+  drivers: Driver[];
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <Select value={value} onChange={(event) => onChange(event.target.value)} className="text-small">
+      <option value="">No driver yet</option>
+      {drivers
+        .filter((entry) => entry.is_active || entry.id === value)
+        .map((entry) => (
+          <option key={entry.id} value={entry.id}>
+            {entry.full_name}
+            {entry.vehicle_registration ? ` — ${entry.vehicle_registration}` : ""}
+          </option>
+        ))}
+    </Select>
   );
 }
 

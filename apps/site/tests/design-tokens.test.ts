@@ -87,6 +87,10 @@ describe("colour roles meet contrast", () => {
     ["secondary text on canvas", () => token("--color-body"), () => token("--color-canvas"), TEXT],
     ["label on canvas", () => token("--color-label"), () => token("--color-canvas"), TEXT],
     ["control border on canvas", () => token("--color-control"), () => token("--color-canvas"), NON_TEXT],
+    // The redesign's wash (SA-8): selected rows, tags and soft buttons.
+    ["text on wash", () => token("--color-ink"), () => token("--color-wash"), TEXT],
+    ["label on wash", () => token("--color-label"), () => token("--color-wash"), TEXT],
+    ["secondary text on wash", () => token("--color-body"), () => token("--color-wash"), TEXT],
   ];
 
   it.each(pairs)("%s", (_name, fg, bg, minimum) => {

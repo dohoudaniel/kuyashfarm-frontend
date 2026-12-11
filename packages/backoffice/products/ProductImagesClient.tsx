@@ -19,6 +19,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Image from "next/image";
 import { Loader2, Star, Trash2, Upload } from "lucide-react";
 
@@ -59,7 +60,9 @@ export default function ProductImagesClient() {
   /** "new" while creating, the product while editing, null otherwise. */
   const [editing, setEditing] = useState<StaffProduct | "new" | null>(null);
   const [images, setImages] = useState<ProductImage[]>([]);
-  const [search, setSearch] = useState("");
+  // The top bar's search links here with `?search=` (SA-8b).
+  const initialSearch = useSearchParams()?.get("search") ?? "";
+  const [search, setSearch] = useState(initialSearch);
 
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);

@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
  * delivery, analytics, users, applications, the newsletter and /driver.
  *
  * Nothing here may reach for a Tailwind grey or a raw colour, a size off the
- * type scale, a serif headline, monospace, a raw hex value, or a browser
+ * type scale, a serif below headline size, monospace, a raw hex value, or a browser
  * prompt. BO-7 widens the colour and prompt guards to the whole back office.
  */
 
@@ -53,7 +53,10 @@ const RULES: [string, RegExp][] = [
   ],
   ["black or white with opacity as a colour", /\bbg-black\b/],
   ["a size off the type scale", /\btext-(xs|sm|lg|xl|2xl|3xl|4xl|\[\d+px\])(?![\w-])/],
-  ["a serif headline", /\bfont-serif\b/],
+  // Playfair is for headlines of 24px and up (spec 09). The approved SA-7
+  // overview sets its date in it (SA-8b, owner-approved mockup), so a serif
+  // is allowed on a line that also sets text-h1 or text-h2, and nowhere else.
+  ["a serif below headline size", /^(?!.*\btext-h[12]\b).*\bfont-serif\b/],
   ["monospace", /\bfont-mono\b/],
   ["a radius off the tokens", /\brounded-(sm|md|lg|xl|2xl|3xl|full)\b/],
   ["a shadow off the tokens", /\bshadow-(sm|md|lg|xl|2xl)\b/],

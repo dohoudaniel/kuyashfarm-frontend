@@ -2724,6 +2724,26 @@ export interface paths {
         patch: operations["staff_catalogue_products_tiers_partial_update"];
         trace?: never;
     };
+    "/api/v1/staff/catalogue/products/counts/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Product counts per filter (staff)
+         * @description How many products each filter on the products screen holds (SA-8a.8).
+         */
+        get: operations["staff_catalogue_products_counts_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/staff/delivery-runs/": {
         parameters: {
             query?: never;
@@ -2742,6 +2762,26 @@ export interface paths {
          * @description List and plan delivery runs.
          */
         post: operations["staff_delivery_runs_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/delivery-runs/{id}/driver/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Assign a run's driver
+         * @description Only while the run is planned. Send `null` to clear it. An inactive driver is refused.
+         */
+        post: operations["staff_delivery_runs_driver_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2799,7 +2839,7 @@ export interface paths {
         put?: never;
         /**
          * Add an order to a run
-         * @description Refuses an order that is not packed yet, and one already on an unfinished run — two drivers carrying the same parcel is the failure this prevents.
+         * @description Refuses an order that is not confirmed yet, and one already on an unfinished run — two drivers carrying the same parcel is the failure this prevents. A confirmed order may be planned before it is packed; the run cannot start until everything on it is packed.
          */
         post: operations["staff_delivery_runs_stops_create"];
         delete?: never;
@@ -3216,6 +3256,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/staff/orders/counts/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Order counts per tab (staff)
+         * @description How many orders each tab of the orders list holds (SA-8a.4).
+         *
+         *     Takes the list's filters except `status`, because the tabs are the status
+         *     filter: "To pack 11" must not drop to 0 the moment "Packed" is selected.
+         */
+        get: operations["staff_orders_counts_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/staff/payments/reconciliation/": {
         parameters: {
             query?: never;
@@ -3299,6 +3362,26 @@ export interface paths {
          * @description Set the gallery order.
          */
         post: operations["staff_product_images_reorder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/search/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search the back office
+         * @description Up to five orders (order number, email, customer name), products (name, SKU) and people (name, email). `products` is null without `catalog.edit` and `people` without `customers.view`. A query shorter than two characters returns empty sections.
+         */
+        get: operations["staff_search_retrieve"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4083,6 +4166,11 @@ export interface components {
          * @enum {string}
          */
         AppliesToEnum: "WHOLESALE" | "DISTRIBUTOR" | "BOTH";
+        /** @description Who drives a planned run; null takes the driver off it. */
+        AssignDriverRequest: {
+            /** Format: uuid */
+            driver: string | null;
+        };
         /** @description Optionally, the payment taken at the gate, for a booking not yet paid. */
         AttendedRequest: {
             method?: components["schemas"]["MethodEnum"];
@@ -4100,6 +4188,32 @@ export interface components {
         AvatarUploadRequest: {
             /** Format: binary */
             file: string;
+        };
+        BackOfficeSearch: {
+            orders: components["schemas"]["BackOfficeSearchOrder"][];
+            people: components["schemas"]["BackOfficeSearchPerson"][] | null;
+            products: components["schemas"]["BackOfficeSearchProduct"][] | null;
+        };
+        BackOfficeSearchOrder: {
+            customer_name: string;
+            order_number: string;
+            /** Format: date-time */
+            placed_at: string;
+            status: string;
+        };
+        BackOfficeSearchPerson: {
+            /** Format: email */
+            email: string;
+            full_name: string;
+            /** Format: uuid */
+            id: string;
+            role: string;
+        };
+        BackOfficeSearchProduct: {
+            is_active: boolean;
+            name: string;
+            sku: string;
+            slug: string;
         };
         /** @description Account number in, never out. Staff see only the last four digits. */
         BankDetail: {
@@ -4458,11 +4572,14 @@ export interface components {
              * Format: date-time
              */
             readonly completed_at: string | null;
+            /** Format: time */
+            departs_at?: string | null;
             /** Format: uuid */
-            driver: string;
-            readonly driver_name: string;
+            driver?: string | null;
+            readonly driver_name: string | null;
             /** Format: uuid */
             readonly id: string;
+            name?: string;
             notes?: string;
             /** Format: date */
             scheduled_for: string;
@@ -4497,11 +4614,13 @@ export interface components {
             readonly amount_to_collect: string | null;
             /** Format: decimal */
             readonly cash_collected: string | null;
+            readonly customer_notes: string;
             /** Format: date-time */
             readonly delivered_at: string | null;
             readonly failure_reason: string;
             /** Format: uuid */
             readonly id: string;
+            readonly items: components["schemas"]["StopItem"][];
             readonly notes: string;
             readonly order_number: string;
             readonly phone: string;
@@ -4835,6 +4954,33 @@ export interface components {
             /** @default  */
             reference: string;
         };
+        /** @description Who placed the order, for the order page's customer panel (SA-8a.6). */
+        OrderCustomer: {
+            /** Format: date */
+            customer_since: string;
+            /** @description Orders placed before this one, cancelled ones left out. */
+            earlier_orders: number;
+            full_name: string;
+            /** Format: uuid */
+            user_id: string;
+        };
+        /** @description The run an order is on, or was last on (SA-8a.2). */
+        OrderDelivery: {
+            /** Format: date-time */
+            delivered_at: string | null;
+            /** Format: time */
+            departs_at: string | null;
+            driver_name: string | null;
+            /** Format: uuid */
+            run_id: string;
+            run_name: string;
+            run_status: string;
+            /** Format: date */
+            scheduled_for: string;
+            sequence: number;
+            /** @description The stop's state: PENDING, DELIVERED or FAILED. */
+            status: string;
+        };
         /** @description The full order: lines, timeline, shipment and payments. */
         OrderDetail: {
             billing_address?: unknown;
@@ -5127,6 +5273,21 @@ export interface components {
             previous?: string | null;
             results: components["schemas"]["StaffBlogPost"][];
         };
+        PaginatedStaffOrderListList: {
+            /** @example 123 */
+            count: number;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=4
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?page=2
+             */
+            previous?: string | null;
+            results: components["schemas"]["StaffOrderList"][];
+        };
         PaginatedStaffProductList: {
             /** @example 123 */
             count: number;
@@ -5324,6 +5485,12 @@ export interface components {
             map_url?: string;
             /** @description Shown in the footer, e.g. Mon - Fri: 8:00 AM - 6:00 PM. */
             opening_hours?: string;
+            /**
+             * Packing cut-off
+             * Format: time
+             * @description Orders are packed by this time for the day's runs. Empty: not shown.
+             */
+            packing_cutoff?: string | null;
             /** @description People the academy has trained. Empty: not shown. */
             people_trained?: number | null;
             /** @description Receives the daily Paystack reconciliation report, clean days included. Empty: nobody is emailed. */
@@ -5505,6 +5672,8 @@ export interface components {
             is_active?: boolean;
             /** Full description */
             long_description?: string;
+            /** @description The running-low alert, saved with the product. Needs inventory.manage. */
+            low_stock_threshold?: number;
             name?: string;
             /** @description Where it comes from, e.g. Our ponds, Uke Karu. */
             origin?: string;
@@ -5689,10 +5858,14 @@ export interface components {
             payment_method: components["schemas"]["PaymentMethodEnum"];
             shipping_address: components["schemas"]["ShippingAddressRequest"];
         };
-        /** @description Input for creating a run: which driver, which date. */
+        /** @description Input for creating a run: which date, and optionally who, what it is called and when. */
         PlanRunRequest: {
+            /** Format: time */
+            departs_at?: string | null;
             /** Format: uuid */
-            driver: string;
+            driver?: string | null;
+            /** @default  */
+            name: string;
             /** @default  */
             notes: string;
             /** Format: date */
@@ -6332,6 +6505,12 @@ export interface components {
             map_url?: string;
             /** @description Shown in the footer, e.g. Mon - Fri: 8:00 AM - 6:00 PM. */
             opening_hours?: string;
+            /**
+             * Packing cut-off
+             * Format: time
+             * @description Orders are packed by this time for the day's runs. Empty: not shown.
+             */
+            packing_cutoff?: string | null;
             /** @description People the academy has trained. Empty: not shown. */
             people_trained?: number | null;
             /** @description Receives the daily Paystack reconciliation report, clean days included. Empty: nobody is emailed. */
@@ -6400,6 +6579,12 @@ export interface components {
             map_url?: string;
             /** @description Shown in the footer, e.g. Mon - Fri: 8:00 AM - 6:00 PM. */
             opening_hours?: string;
+            /**
+             * Packing cut-off
+             * Format: time
+             * @description Orders are packed by this time for the day's runs. Empty: not shown.
+             */
+            packing_cutoff?: string | null;
             /** @description People the academy has trained. Empty: not shown. */
             people_trained?: number | null;
             /** @description Receives the daily Paystack reconciliation report, clean days included. Empty: nobody is emailed. */
@@ -6806,11 +6991,20 @@ export interface components {
             readonly role: components["schemas"]["RoleEnum"];
             readonly status: string;
         };
+        StaffOrderCounts: {
+            by_status: {
+                [key: string]: number;
+            };
+            payment_failed: number;
+            total: number;
+        };
         /** @description The order as staff see it: everything a customer sees, plus money movements and disputes. */
         StaffOrderDetail: {
             billing_address?: unknown;
             currency?: string;
+            readonly customer: components["schemas"]["OrderCustomer"] | null;
             customer_notes?: string;
+            readonly delivery: components["schemas"]["OrderDelivery"] | null;
             /**
              * Discount
              * Format: decimal
@@ -6851,6 +7045,37 @@ export interface components {
              */
             tax_total: string;
         };
+        /**
+         * @description A row of the back office's orders list (SA-8a.4).
+         *
+         *     Separate from `OrderListSerializer` because that one is the customer's own
+         *     order history, which has no reason to carry these.
+         */
+        StaffOrderList: {
+            readonly account_type: string | null;
+            readonly city: string;
+            currency?: string;
+            readonly customer_name: string;
+            readonly delivery: components["schemas"]["OrderDelivery"] | null;
+            /** Format: email */
+            email: string;
+            /**
+             * Total
+             * Format: decimal
+             */
+            grand_total: string;
+            /** Format: uuid */
+            readonly id: string;
+            readonly item_count: number;
+            order_number: string;
+            /** @description Unpaid Paystack order whose latest attempt failed (SA-8a.5). */
+            readonly payment_failed: boolean;
+            payment_method?: components["schemas"]["PaymentMethodEnum"];
+            payment_status?: components["schemas"]["PaymentStatusEnum"];
+            /** Format: date-time */
+            readonly placed_at: string;
+            status?: components["schemas"]["OrderStatusEnum"];
+        };
         /** @description A charge, attempt or refund row, as staff need to see it. Refunds are negative. */
         StaffPayment: {
             /** Format: decimal */
@@ -6884,6 +7109,7 @@ export interface components {
              */
             base_price: string;
             category: string;
+            readonly category_name: string;
             /** Format: date-time */
             readonly created_at: string;
             /** Short description */
@@ -6897,9 +7123,13 @@ export interface components {
             is_active?: boolean;
             /** Full description */
             long_description?: string;
+            /** @description The running-low alert, saved with the product. Needs inventory.manage. */
+            low_stock_threshold?: number;
             name: string;
             /** @description Where it comes from, e.g. Our ponds, Uke Karu. */
             origin?: string;
+            readonly primary_image: string | null;
+            readonly quantity_available: number;
             /** @description Shown, never written. Read-only here on purpose — see the docstring. */
             readonly quantity_on_hand: number;
             /**
@@ -6909,10 +7139,20 @@ export interface components {
             size?: string;
             sku: string;
             readonly slug: string;
+            readonly stock_status: string;
             /** @description e.g. Refrigerate; use within 3 days. */
             storage?: string;
             /** @description per kg, per dozen, per litre */
             unit: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+            readonly updated_by_name: string | null;
+        };
+        StaffProductCounts: {
+            hidden: number;
+            low_stock: number;
+            missing_image: number;
+            total: number;
         };
         /**
          * @description A product as the back office edits it.
@@ -6938,6 +7178,8 @@ export interface components {
             is_active?: boolean;
             /** Full description */
             long_description?: string;
+            /** @description The running-low alert, saved with the product. Needs inventory.manage. */
+            low_stock_threshold?: number;
             name: string;
             /** @description Where it comes from, e.g. Our ponds, Uke Karu. */
             origin?: string;
@@ -7288,6 +7530,12 @@ export interface components {
              */
             quantity_delta: number;
             reference_type?: string;
+        };
+        /** @description One line of what a stop receives. */
+        StopItem: {
+            name: string;
+            quantity: number;
+            unit: string;
         };
         StoreConfig: {
             address: string;
@@ -15756,9 +16004,61 @@ export interface operations {
             };
         };
     };
+    staff_catalogue_products_counts_retrieve: {
+        parameters: {
+            query?: {
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["StaffProductCounts"];
+                        /** @example [] */
+                        errors: unknown[];
+                        /** @example OK */
+                        message: string;
+                        /** @example true */
+                        success: boolean;
+                    };
+                };
+            };
+            /** @description No credentials, or an expired access token. Refresh via `POST /auth/refresh/` and replay the request once. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Authenticated, but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     staff_delivery_runs_list: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Only runs scheduled for this day. */
+                date?: string;
+                /** @description Only runs in this state. */
+                status?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -15852,6 +16152,77 @@ export interface operations {
             };
             /** @description Authenticated, but not allowed to do this. */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    staff_delivery_runs_driver_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignDriverRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["AssignDriverRequest"];
+                "multipart/form-data": components["schemas"]["AssignDriverRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["DeliveryRun"];
+                        /** @example [] */
+                        errors: unknown[];
+                        /** @example OK */
+                        message: string;
+                        /** @example true */
+                        success: boolean;
+                    };
+                };
+            };
+            /** @description Validation failed. `errors` names the offending fields. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No credentials, or an expired access token. Refresh via `POST /auth/refresh/` and replay the request once. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Authenticated, but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No such object — or one that exists but is not yours to see. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -16454,11 +16825,13 @@ export interface operations {
         parameters: {
             query?: {
                 category?: string;
+                low_stock?: boolean;
                 needs_reorder?: boolean;
                 /** @description A page number within the paginated result set. */
                 page?: number;
                 /** @description Number of results to return per page. */
                 page_size?: number;
+                search?: string;
             };
             header?: never;
             path?: never;
@@ -16975,6 +17348,7 @@ export interface operations {
             query?: {
                 /** @description Cash orders still owed their cash (spec 18 CD-5). */
                 cash_due?: boolean;
+                city?: string;
                 customer?: string;
                 /** @description Which field to use when ordering the results. */
                 ordering?: string;
@@ -16982,11 +17356,16 @@ export interface operations {
                 page?: number;
                 /** @description Number of results to return per page. */
                 page_size?: number;
+                /** @description Unpaid Paystack orders whose latest attempt failed (SA-8a.5). */
+                payment_failed?: boolean;
+                payment_method?: string;
                 payment_status?: string;
                 placed_after?: string;
                 placed_before?: string;
+                placed_on?: string;
                 /** @description A search term. */
                 search?: string;
+                /** @description One status, or several separated by commas (CONFIRMED,PROCESSING). */
                 status?: string;
             };
             header?: never;
@@ -17001,7 +17380,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["PaginatedOrderListList"];
+                        data: components["schemas"]["PaginatedStaffOrderListList"];
                         /** @example [] */
                         errors: unknown[];
                         /** @example OK */
@@ -17371,6 +17750,56 @@ export interface operations {
             };
         };
     };
+    staff_orders_counts_retrieve: {
+        parameters: {
+            query?: {
+                city?: string;
+                payment_method?: string;
+                placed_on?: string;
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["StaffOrderCounts"];
+                        /** @example [] */
+                        errors: unknown[];
+                        /** @example OK */
+                        message: string;
+                        /** @example true */
+                        success: boolean;
+                    };
+                };
+            };
+            /** @description No credentials, or an expired access token. Refresh via `POST /auth/refresh/` and replay the request once. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Authenticated, but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
     staff_payments_reconciliation_list: {
         parameters: {
             query?: {
@@ -17723,6 +18152,53 @@ export interface operations {
             };
             /** @description No such object — or one that exists but is not yours to see. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    staff_search_retrieve: {
+        parameters: {
+            query: {
+                q: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["BackOfficeSearch"];
+                        /** @example [] */
+                        errors: unknown[];
+                        /** @example OK */
+                        message: string;
+                        /** @example true */
+                        success: boolean;
+                    };
+                };
+            };
+            /** @description No credentials, or an expired access token. Refresh via `POST /auth/refresh/` and replay the request once. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Authenticated, but not allowed to do this. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
