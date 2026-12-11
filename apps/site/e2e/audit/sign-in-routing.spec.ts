@@ -1,7 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
-import { hydrated } from "../hydrated";
-import { auditPassword, auditTotpSecret, freshTotp, persona, signIn, submitPassword } from "./personas";
+import { auditPassword, persona, signIn, signInWithCode, submitPassword } from "./personas";
 import { AUDIT_ADMIN_URL, AUDIT_DRIVER_URL, AUDIT_SITE_URL, AUDIT_STAFF_URL } from "./stack";
 
 /**
@@ -19,14 +18,6 @@ test.describe.configure({ timeout: 120_000 });
 
 const ORDERS_PENDING = `${AUDIT_ADMIN_URL}/orders?status=PENDING`;
 const escape = (url: string) => url.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
-/** Password, then the authenticator code, for the personas with two-factor on. */
-async function signInWithCode(page: Page, name: string, next?: string) {
-  await submitPassword(page, persona(name), auditPassword(), next);
-  const code = await hydrated(page.locator("#code"));
-  await code.fill(await freshTotp(page, auditTotpSecret()));
-  await code.press("Enter");
-}
 
 test("old back-office addresses on the site redirect to the apps", async ({ page }) => {
   const moves: Array<[string, string]> = [

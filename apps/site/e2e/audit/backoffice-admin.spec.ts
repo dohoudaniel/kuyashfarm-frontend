@@ -1,0 +1,381 @@
+import { test as base, expect, type Browser, type Page } from "@playwright/test";
+
+import { emailedSubjects } from "../verify-email";
+import { signInWithCode } from "./personas";
+import { guestCashOrder } from "./shop";
+import { AUDIT_ADMIN_URL as ADMIN, AUDIT_API_URL, AUDIT_SITE_URL } from "./stack";
+
+/**
+ * Area F, the back office as an administrator (spec 25 §5; walked 11 December 2026).
+ *
+ * Needs the site and the admin app (guide section 8), `seed_audit`, and the
+ * delivery rules the guide adds (guest orders go to Nasarawa). The admin signs
+ * in once, through two-factor, and every test reuses that page.
+ *
+ * Each run places three guest cash orders (one is cancelled, one delivered,
+ * one left on a new planned run), plans a run, and sends and withdraws an
+ * invitation. The shared personas are left as they were.
+ *
+ * Open findings are `test.fail`: P8-F-1 to P8-F-7, P8-F-11 and P8-F-12 in
+ * FINDINGS.md. Not here: P8-F-8 (needs a rule with its own threshold),
+ * P8-F-9 and P8-F-10 (checked in the code; marking attendance would change a
+ * shared persona's booking).
+ */
+
+const stamp = Date.now();
+
+/**
+ * The admin's page, signed in once per worker and shared by every test.
+ *
+ * The API keeps the access token in the page's memory and rotates the refresh
+ * cookie on each use, so a saved session cannot be handed to fresh contexts:
+ * the first one to refresh would void the others'.
+ */
+const test = base.extend<object, { adminPage: Page }>({
+  adminPage: [
+    async ({ browser }, use) => {
+      const context = await browser.newContext({ baseURL: AUDIT_SITE_URL });
+      const page = await context.newPage();
+      await signInWithCode(page, "admin", `${ADMIN}/`);
+      await expect(page).toHaveURL(`${ADMIN}/`, { timeout: 20_000 });
+      await use(page);
+      await context.close();
+    },
+    { scope: "worker", timeout: 90_000 },
+  ],
+});
+
+/** A guest's cash order, placed in a context of its own. */
+async function newGuestOrder(browser: Browser, tag: string): Promise<{ number: string; email: string }> {
+  const email = `audit-guest-${stamp}-${tag}@kuyashfarms.test`;
+  const context = await browser.newContext({ baseURL: AUDIT_SITE_URL, storageState: { cookies: [], origins: [] } });
+  const number = await guestCashOrder(await context.newPage(), email);
+  await context.close();
+  return { number, email };
+}
+
+/** The `data` of an API answer, read with a token from the admin's refresh cookie. */
+async function api<T>(page: Page, path: string): Promise<T> {
+  const refresh = await page.request.post(`${AUDIT_API_URL}/auth/refresh/`);
+  expect(refresh.ok(), "refresh").toBe(true);
+  const token = ((await refresh.json()) as { data: { access_token: string } }).data.access_token;
+  const response = await page.request.get(`${AUDIT_API_URL}${path}`, { headers: { Authorization: `Bearer ${token}` } });
+  expect(response.ok(), path).toBe(true);
+  return ((await response.json()) as { data: T }).data;
+}
+
+const dialog = (page: Page) => page.getByRole("dialog");
+
+test.describe.configure({ timeout: 120_000 });
+
+// The page is shared, so a phone-sized test must not leave the next one on a phone.
+test.afterEach(async ({ adminPage }) => {
+  await adminPage.setViewportSize({ width: 1280, height: 720 });
+});
+
+test("overview: today's sections are there", async ({ adminPage: page }) => {
+  await page.goto(`${ADMIN}/`);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  for (const section of [/orders to pack/i, /running low/i, /waiting on you/i]) {
+    await expect(page.getByText(section).first()).toBeVisible();
+  }
+  await expect(page.getByText(/taken so far/)).toBeVisible();
+});
+
+test("orders: a tab from the address, and search narrows to one order", async ({ adminPage: page }) => {
+  await page.goto(`${ADMIN}/orders?tab=failed`);
+  await expect(page.getByRole("button", { name: /^Payment failed/ })).toHaveAttribute("aria-pressed", "true");
+
+  await page.goto(`${ADMIN}/orders`);
+  const first = (await page.getByRole("link", { name: /^KF-/ }).first().textContent())!.trim();
+  await page.getByPlaceholder("Order number, name or email").fill(first);
+  await expect(page.getByRole("link", { name: /^KF-/ })).toHaveCount(1);
+  await expect(page.getByRole("link", { name: first })).toBeVisible();
+});
+
+test("an order from placed to delivered: pack, cash, refund, courier, delivered", async ({ adminPage: page, browser }) => {
+  const { number, email } = await newGuestOrder(browser, "life");
+  await page.goto(`${ADMIN}/orders/${number}`);
+
+  await page.getByRole("button", { name: "Start packing" }).click();
+  await page.getByRole("button", { name: "Mark packed" }).click();
+  await expect(page.getByRole("button", { name: /ship by courier/i })).toBeVisible();
+
+  await page.getByRole("button", { name: /record cash/i }).click();
+  await dialog(page).getByRole("button", { name: /^Record ₦/ }).click();
+  await expect(page.getByText(`${number} is paid`)).toBeVisible();
+
+  // More than was paid is refused; part of it goes through.
+  await page.getByRole("button", { name: /^Refund/ }).click();
+  await dialog(page).getByLabel("Amount (₦)").fill("999999");
+  await dialog(page).getByLabel(/^Reason/).fill("Audit: over-refund check");
+  await dialog(page).getByRole("button", { name: "Refund", exact: true }).click();
+  await expect(dialog(page).getByText(/remains refundable/)).toBeVisible();
+  await dialog(page).getByLabel("Amount (₦)").fill("1000");
+  await dialog(page).getByRole("button", { name: "Refund", exact: true }).click();
+  await expect(page.getByText(`Refunded ₦1,000.00 on ${number}.`)).toBeVisible();
+
+  // A script address is not a tracking link.
+  await page.getByRole("button", { name: /ship by courier/i }).click();
+  await dialog(page).getByLabel(/^Carrier/).fill("GIG Logistics");
+  await dialog(page).getByLabel(/^Tracking number/).fill(`AUD-${stamp}`);
+  await dialog(page).getByLabel("Tracking link (optional)").fill("javascript:alert(document.cookie)");
+  await dialog(page).getByRole("button", { name: "Record and mark shipped" }).click();
+  await expect(dialog(page).getByText("Enter a valid URL.")).toBeVisible();
+  await dialog(page).getByLabel("Tracking link (optional)").fill(`https://giglogistics.example/track/AUD-${stamp}`);
+  await dialog(page).getByRole("button", { name: "Record and mark shipped" }).click();
+  await expect(page.getByText(`${number} is shipped.`)).toBeVisible();
+  await expect.poll(() => emailedSubjects(email)).toContain(`Order ${number} is on its way`);
+
+  await page.getByRole("button", { name: "Mark delivered" }).click();
+  await expect(page.getByText(`${number} is now delivered.`)).toBeVisible();
+});
+
+test("cancelling an order releases the stock it held", async ({ adminPage: page, browser }) => {
+  // The staff inventory, not the public product: the public figure is capped.
+  type Stock = { results: { product_slug: string; quantity_available: number }[] };
+  const bananas = async () =>
+    (await api<Stock>(page, "/staff/inventory/?search=Bananas")).results.find((item) => item.product_slug === "bananas")!
+      .quantity_available;
+  const { number } = await newGuestOrder(browser, "cancel");
+  const before = await bananas();
+
+  await page.goto(`${ADMIN}/orders/${number}`);
+  await page.getByRole("button", { name: "Cancel order" }).click();
+  await dialog(page).getByRole("button", { name: "Cancel order" }).click();
+  await expect(page.getByText(`${number} is cancelled.`)).toBeVisible();
+
+  expect(await bananas()).toBe(before + 1);
+});
+
+test("delivery: a run refuses a cancelled order and will not leave with one unpacked", async ({ adminPage: page, browser }) => {
+  const { number } = await newGuestOrder(browser, "run");
+  const cancelled = await api<{ results: { order_number: string }[] }>(page, "/staff/orders/?status=CANCELLED");
+  test.skip(cancelled.results.length === 0, "No cancelled order on this stack.");
+
+  await page.goto(`${ADMIN}/delivery`);
+  const name = `Audit run ${stamp}`;
+  await page.getByLabel("Name (optional)").fill(name);
+  await page.getByRole("button", { name: "Plan run" }).click();
+  await expect(page.getByText(/Run planned/)).toBeVisible();
+
+  const run = page.locator("section").filter({ has: page.getByRole("heading", { name: new RegExp(name) }) });
+  await run.getByRole("button", { name: "Load an order" }).click();
+  await run.getByLabel("Order number").fill(cancelled.results[0]!.order_number);
+  await run.getByRole("button", { name: "Load order" }).click();
+  await expect(page.getByText(/is not ready to go out \(it is cancelled\)/)).toBeVisible();
+
+  await run.getByRole("button", { name: "Load an order" }).click();
+  await run.getByLabel("Order number").fill(number);
+  await run.getByRole("button", { name: "Load order" }).click();
+  await expect(page.getByText(`${number} loaded.`)).toBeVisible();
+
+  await run.getByRole("combobox").selectOption({ label: "Danjuma Driver — LAG-101-AUD" });
+  await expect(run.getByRole("button", { name: "Start run" })).toBeEnabled();
+  await run.getByRole("button", { name: "Start run" }).click();
+  await expect(page.getByText("1 order on this run is not packed yet.")).toBeVisible();
+});
+
+test("products: a bulk price above the retail price is refused", async ({ adminPage: page }) => {
+  await page.goto(`${ADMIN}/products`);
+  await page.getByRole("button", { name: /^Bananas/ }).click();
+  await page.getByLabel("From quantity").fill("100");
+  await page.getByLabel("Price each (₦)").fill("9000");
+  await page.getByRole("button", { name: "Add tier" }).click();
+  await expect(page.getByText(/A bulk price must be below the base price/)).toBeVisible();
+});
+
+test("categories: one with products in it cannot be deleted", async ({ adminPage: page }) => {
+  await page.goto(`${ADMIN}/categories`);
+  await page.getByRole("button", { name: "Delete Fishery" }).click();
+  await dialog(page).getByRole("button", { name: "Delete category" }).click();
+  await expect(page.getByText(/Products are still in this category/)).toBeVisible();
+});
+
+test("inventory: the stock history adds up to the count on hand", async ({ adminPage: page }) => {
+  await page.goto(`${ADMIN}/inventory`);
+  await page.getByRole("row", { name: /Bananas/ }).getByRole("button", { name: "History" }).click();
+  await expect(dialog(page).getByText(/The ledger adds up to \d+, the count on hand\./)).toBeVisible();
+});
+
+test("users: reactivate and deactivate again, with a reason", async ({ adminPage: page }) => {
+  await page.goto(`${ADMIN}/users`);
+  await page.getByLabel("Search users").fill("audit-deactivated");
+  await page.getByRole("button", { name: /Dele Deactivated/ }).click();
+  await dialog(page).getByRole("button", { name: "Reactivate account" }).click();
+  await dialog(page).getByRole("button", { name: "Deactivate account" }).click();
+  await dialog(page).getByLabel(/Reason/).fill("Audit: restore the deactivated persona");
+  await dialog(page).getByRole("button", { name: "Confirm deactivation" }).click();
+  await expect(dialog(page).getByText("Deactivated", { exact: true })).toBeVisible();
+});
+
+test("applications: a rejection needs a reason", async ({ adminPage: page }) => {
+  await page.goto(`${ADMIN}/applications`);
+  const row = page.locator("tbody").filter({ hasText: "Ada Applicant Foods Ltd" });
+  await row.getByRole("button", { name: "Reject" }).click();
+  await row.getByRole("button", { name: "Reject application" }).click();
+  await expect(row.getByText("Say why. The applicant is sent this reason.")).toBeVisible();
+  await row.getByRole("button", { name: "Cancel" }).click();
+});
+
+test("staff: an invitation is sent and withdrawn", async ({ adminPage: page }) => {
+  const email = `audit-invite-${stamp}@kuyashfarms.test`;
+  await page.goto(`${ADMIN}/staff`);
+  await page.getByLabel("Email address").fill(email);
+  await page.getByRole("button", { name: "Send invitation" }).click();
+  await expect(page.getByText(`Invitation sent to ${email}.`)).toBeVisible();
+  await expect.poll(() => emailedSubjects(email).length).toBeGreaterThan(0);
+
+  await page.getByRole("row", { name: new RegExp(email) }).getByRole("button", { name: "Withdraw" }).click();
+  await dialog(page).getByRole("button", { name: "Withdraw invitation" }).click();
+  await expect(page.getByText("Invitation withdrawn. The link no longer works.")).toBeVisible();
+});
+
+test("tiers and states: a band whose maximum is below its minimum is refused", async ({ adminPage: page }) => {
+  await page.goto(`${ADMIN}/distribution`);
+  await page.getByLabel(/^Code/).first().fill(`AUDIT_${stamp}`);
+  await page.getByLabel(/^Name/).first().fill("Audit bad band");
+  await page.getByLabel(/^Fewest states/).fill("5");
+  await page.getByLabel("Most states (empty for no limit)").fill("2");
+  await page.getByRole("button", { name: "Add tier" }).click();
+  await expect(page.getByText("The maximum cannot be below the minimum. Leave it empty for no limit.")).toBeAttached();
+});
+
+test("system: a test email reaches the mail folder", async ({ adminPage: page }) => {
+  await page.goto(`${ADMIN}/system`);
+  await expect(page.getByText("The database is up.", { exact: false })).toBeVisible();
+  const before = emailedSubjects("audit-admin@kuyashfarms.test").length;
+  await page.getByRole("button", { name: "Send me a test email" }).click();
+  await expect(page.getByText(/Test email accepted by the provider/)).toBeVisible();
+  await expect.poll(() => emailedSubjects("audit-admin@kuyashfarms.test").length).toBe(before + 1);
+});
+
+test("search: '/' focuses it, and people and orders are found", async ({ adminPage: page }) => {
+  await page.goto(`${ADMIN}/orders`);
+  await page.getByRole("heading", { name: "Orders", level: 1 }).waitFor();
+  await page.keyboard.press("/");
+  await expect(page.getByRole("combobox", { name: "Search the back office" })).toBeFocused();
+  await page.keyboard.type("Chioma");
+  await expect(page.getByText("audit-customer@kuyashfarms.test")).toBeVisible();
+});
+
+test("every screen fits a 375 px phone", async ({ adminPage: page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  const screens = ["/", "/orders", "/delivery", "/analytics", "/products", "/categories", "/inventory", "/users",
+    "/applications", "/subscribers", "/academy", "/showcase", "/photos", "/blog", "/staff", "/distribution",
+    "/settings", "/system"];
+  for (const screen of screens) {
+    await page.goto(`${ADMIN}${screen}`);
+    await page.getByRole("heading", { level: 1 }).first().waitFor();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow, screen).toBeLessThanOrEqual(0);
+  }
+});
+
+test.fail("P8-F-1: a price below the bulk tiers is refused", async ({ adminPage: page }) => {
+  await page.goto(`${ADMIN}/products`);
+  await page.getByRole("button", { name: /^Bananas/ }).click();
+  const price = page.getByRole("textbox", { name: /^Price( \*)?$/ });
+  const original = await price.inputValue();
+  try {
+    await price.fill("3000");
+    await page.getByRole("button", { name: "Save product" }).click();
+    await expect(page.getByRole("alert").filter({ hasText: /tier|bulk/i })).toBeVisible({ timeout: 5_000 });
+  } finally {
+    // Saved or not, put the shared catalogue back as it was.
+    if ((await price.inputValue()) !== original) {
+      await price.fill(original);
+      await page.getByRole("button", { name: "Save product" }).click();
+      await expect(page.getByText("No unsaved changes")).toBeVisible();
+    }
+  }
+});
+
+test.fail("P8-F-2: net revenue counts a fully refunded order's refund against its own takings", async ({ adminPage: page }) => {
+  type Overview = { gross_revenue: string; refunds: string; net_revenue: string };
+  type Orders = { count: number; results: { grand_total: string }[] };
+  const overview = await api<Overview>(page, "/staff/analytics/overview/");
+  const refunded = await api<Orders>(page, "/staff/orders/?payment_status=REFUNDED&page_size=100");
+  test.skip(refunded.count === 0, "No fully refunded order on this stack.");
+  const fullyRefunded = refunded.results.reduce((sum, order) => sum + Number(order.grand_total), 0);
+  // Each fully refunded order earned its total and gave it back: it nets to zero.
+  const expected = Number(overview.gross_revenue) + fullyRefunded - Number(overview.refunds);
+  expect(Number(overview.net_revenue)).toBeCloseTo(expected, 2);
+});
+
+test.fail("P8-F-3: a driver can be linked to an account from the back office", async ({ adminPage: page }) => {
+  await page.goto(`${ADMIN}/delivery`);
+  await page.getByRole("button", { name: "Add driver" }).click();
+  await expect(page.getByRole("heading", { name: "Add a driver" })).toBeVisible();
+  await expect(page.getByLabel(/email/i)).toBeVisible({ timeout: 5_000 });
+});
+
+test.fail("P8-F-4: on a phone, the back office offers sign-out", async ({ adminPage: page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto(`${ADMIN}/`);
+  await page.getByRole("button", { name: "More" }).click();
+  await expect(page.getByText("All screens")).toBeVisible();
+  await expect(page.getByRole("button", { name: /sign out/i }).filter({ visible: true })).toBeVisible({ timeout: 5_000 });
+});
+
+test.fail("P8-F-5: the users list reaches past its first page", async ({ adminPage: page }) => {
+  await page.goto(`${ADMIN}/users`);
+  const line = page.getByText(/^\d+ of \d+ shown\.$/);
+  await expect(line).toBeVisible();
+  const [shown, total] = (await line.textContent())!.match(/\d+/g)!.map(Number);
+  test.skip(total! <= shown!, "Every account fits on one page here.");
+  await expect(page.getByRole("button", { name: /next|more/i }).or(page.getByRole("link", { name: /next|more/i }))).toBeVisible({
+    timeout: 5_000,
+  });
+});
+
+test.fail("P8-F-6: a refused load keeps the order number in the form", async ({ adminPage: page }) => {
+  const cancelled = await api<{ results: { order_number: string }[] }>(page, "/staff/orders/?status=CANCELLED");
+  test.skip(cancelled.results.length === 0, "No cancelled order on this stack.");
+  await page.goto(`${ADMIN}/delivery`);
+  await page.getByRole("button", { name: "Load an order" }).first().click();
+  const field = page.getByLabel("Order number");
+  await field.fill(cancelled.results[0]!.order_number);
+  await page.getByRole("button", { name: "Load order" }).click();
+  await expect(page.getByText(/is not ready to go out/)).toBeVisible();
+  await expect(field).toHaveValue(cancelled.results[0]!.order_number, { timeout: 5_000 });
+});
+
+test.fail("P8-F-6: a refused tier is reported where the form is", async ({ adminPage: page }) => {
+  await page.goto(`${ADMIN}/distribution`);
+  await page.getByLabel(/^Code/).first().fill(`AUDIT_${stamp}`);
+  await page.getByLabel(/^Name/).first().fill("Audit bad band");
+  await page.getByLabel(/^Fewest states/).fill("5");
+  await page.getByLabel("Most states (empty for no limit)").fill("2");
+  await page.getByRole("button", { name: "Add tier" }).click();
+  await expect(page.getByText("The maximum cannot be below the minimum.", { exact: false })).toBeInViewport({ timeout: 5_000 });
+});
+
+test.fail("P8-F-7: a count below what orders hold is explained, not a negative number", async ({ adminPage: page }) => {
+  await page.goto(`${ADMIN}/inventory`);
+  const row = page.getByRole("row", { name: /Bananas/ });
+  await row.getByRole("button", { name: "Adjust" }).click();
+  await page.getByLabel(/Counted how many/).fill("0");
+  await page.getByRole("button", { name: "Adjust stock" }).click();
+  const message = page.getByRole("alert").filter({ hasText: /Bananas/ });
+  await expect(message).toBeVisible();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(message).not.toContainText(/-\d/, { timeout: 5_000 });
+});
+
+test.fail("P8-F-11: each category's Hide button names its category", async ({ adminPage: page }) => {
+  await page.goto(`${ADMIN}/categories`);
+  await expect(page.getByRole("button", { name: "Edit Vegetables" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Hide Vegetables" })).toBeVisible({ timeout: 5_000 });
+});
+
+test.fail("P8-F-12: the orders header keeps today's figure while searching", async ({ adminPage: page }) => {
+  await page.goto(`${ADMIN}/orders`);
+  const header = page.getByText(/orders? today\./).first();
+  await expect(header).toContainText(/\d+ to pack/);
+  const before = (await header.textContent())!.match(/(\d+) to pack/)![1];
+  const first = (await page.getByRole("link", { name: /^KF-/ }).first().textContent())!.trim();
+  await page.getByPlaceholder("Order number, name or email").fill(first);
+  await expect(page.getByRole("link", { name: /^KF-/ })).toHaveCount(1);
+  await expect(header).toContainText(`${before} to pack`, { timeout: 5_000 });
+});
