@@ -6,6 +6,7 @@ import {
   DAY_START,
   clock,
   driversOnDuty,
+  clockOf,
   duration,
   longDay,
   leadOf,
@@ -62,6 +63,10 @@ describe("times", () => {
 
   it("names the day as the overview's headline does", () => {
     expect(longDay(new Date(2026, 11, 10, 10, 34))).toBe("Thursday, 10 December");
+  });
+
+  it("says a moment's time the same way", () => {
+    expect(clockOf(new Date(2026, 11, 10, 19, 17))).toBe("7:17pm");
   });
 
   it("says a duration in words", () => {

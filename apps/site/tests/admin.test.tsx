@@ -9,6 +9,10 @@ import { abilitiesOf, appsOf } from "./accounts";
 /**
  * The back office.
  *
+ * SA-8c moved the orders list's own tests to admin-orders-list.test.tsx, and
+ * the per-order ones (refunds and cash among them) to
+ * admin-order-detail.test.tsx, with the order's new page.
+ *
  * These screens are the answer to PRD §13 Q4 and the reason Django Admin is
  * off in production. They had no tests at all until now.
  *
@@ -29,6 +33,9 @@ const admin = {
   setPrimaryImage: vi.fn(),
   deleteProductImage: vi.fn(),
   listStaffOrders: vi.fn(),
+  getOrderCounts: vi.fn(),
+  getSettings: vi.fn(),
+  listRuns: vi.fn(),
   setOrderStatus: vi.fn(),
   refundOrder: vi.fn(),
   recordCash: vi.fn(),
@@ -54,6 +61,10 @@ vi.mock("@kuyash/api/admin", () => ({
   setPrimaryImage: (...a: unknown[]) => admin.setPrimaryImage(...a),
   deleteProductImage: (...a: unknown[]) => admin.deleteProductImage(...a),
   listStaffOrders: (...a: unknown[]) => admin.listStaffOrders(...a),
+  getOrderCounts: (...a: unknown[]) => admin.getOrderCounts(...a),
+  getSettings: (...a: unknown[]) => admin.getSettings(...a),
+  listRuns: (...a: unknown[]) => admin.listRuns(...a),
+  addStop: vi.fn(),
   setOrderStatus: (...a: unknown[]) => admin.setOrderStatus(...a),
   refundOrder: (...a: unknown[]) => admin.refundOrder(...a),
   recordCash: (...a: unknown[]) => admin.recordCash(...a),
@@ -98,6 +109,9 @@ beforeEach(() => {
   vi.clearAllMocks();
   auth = { isLoading: false, isAuthenticated: true, isBackOffice: true, user: { role: "ADMIN", abilities: abilitiesOf("ADMIN"), apps: appsOf("ADMIN") } };
   admin.listStaffOrders.mockResolvedValue({ results: [], count: 0 });
+  admin.getOrderCounts.mockResolvedValue({ total: 0, by_status: {}, payment_failed: 0 });
+  admin.getSettings.mockResolvedValue({ packing_cutoff: null });
+  admin.listRuns.mockResolvedValue([]);
   admin.listStaffApplications.mockResolvedValue({ results: [], count: 0 });
   admin.listStaffPosts.mockResolvedValue({ results: [], count: 0 });
 });
@@ -174,220 +188,6 @@ describe("failures are not shown as emptiness", () => {
     render(<OrdersClient />);
 
     expect(await screen.findByText(/no orders match/i)).toBeInTheDocument();
-  });
-});
-
-describe("orders", () => {
-  it("shows the server's refusal when a transition is illegal", async () => {
-    // The state machine lives on the server. Duplicating it here would create
-    // a second definition that drifts — and the one in the browser is the one
-    // that can be edited.
-    admin.listStaffOrders.mockResolvedValue({
-      results: [
-        {
-          id: "o1",
-          order_number: "KF-20260805-00001",
-          status: "PENDING",
-          payment_status: "UNPAID",
-          currency: "NGN",
-          grand_total: "15000.00",
-          item_count: 2,
-          placed_at: new Date("2026-08-05T10:00:00Z").toISOString(),
-        },
-      ],
-      count: 1,
-    });
-    admin.setOrderStatus.mockRejectedValue(
-      new ApiError("Cannot move an order from PENDING to DELIVERED.", 400),
-    );
-
-    render(<OrdersClient />);
-    await screen.findByText("KF-20260805-00001");
-
-    await userEvent.selectOptions(
-      screen.getByRole("combobox", { name: /change status/i }),
-      "DELIVERED",
-    );
-
-    expect(await screen.findByRole("alert")).toHaveTextContent(/cannot move an order/i);
-  });
-
-  it("renders money from the decimal string without doing arithmetic on it", async () => {
-    admin.listStaffOrders.mockResolvedValue({
-      results: [
-        {
-          id: "o1",
-          order_number: "KF-1",
-          status: "PAID",
-          payment_status: "PAID",
-          currency: "NGN",
-          grand_total: "7500.00",
-          item_count: 1,
-          placed_at: new Date("2026-08-05T10:00:00Z").toISOString(),
-        },
-      ],
-      count: 1,
-    });
-
-    render(<OrdersClient />);
-
-    expect(await screen.findByText(/7,500/)).toBeInTheDocument();
-  });
-
-  it("renders the date from the field the API actually sends", async () => {
-    /*
-     * These fixtures were written from the *client's* interface rather than
-     * the API, and the interface had `created_at` where the server sends
-     * `placed_at`. The screen rendered "Invalid Date" to real staff and every
-     * test still passed — a mocked test can only be as right as the shape it
-     * was given.
-     *
-     * This assertion would have caught it; the end-to-end run is what actually
-     * did.
-     */
-    admin.listStaffOrders.mockResolvedValue({
-      results: [
-        {
-          id: "o1",
-          order_number: "KF-1",
-          status: "PAID",
-          payment_status: "PAID",
-          currency: "NGN",
-          grand_total: "7500.00",
-          item_count: 1,
-          placed_at: new Date("2026-08-05T10:00:00Z").toISOString(),
-        },
-      ],
-      count: 1,
-    });
-
-    render(<OrdersClient />);
-
-    await screen.findByText("KF-1");
-    expect(screen.queryByText(/invalid date/i)).not.toBeInTheDocument();
-  });
-
-  it("shows order and payment statuses in their shared tones", async () => {
-    // STATUS_TONES is the one map: a packed order is "info", a partly
-    // refunded payment "neutral". The free-form guess read the first as
-    // neutral and the second as a success, because it contains "paid".
-    admin.listStaffOrders.mockResolvedValue({
-      results: [
-        {
-          id: "o1",
-          order_number: "KF-1",
-          status: "PACKED",
-          payment_status: "PARTIALLY_REFUNDED",
-          currency: "NGN",
-          grand_total: "7500.00",
-          item_count: 1,
-          placed_at: new Date("2026-08-05T10:00:00Z").toISOString(),
-        },
-      ],
-      count: 1,
-    });
-
-    render(<OrdersClient />);
-
-    expect(await screen.findByText("Packed", { selector: "span" })).toHaveClass("bg-tone-info-bg");
-    expect(screen.getByText("Partially refunded", { selector: "span" })).toHaveClass("bg-tone-neutral-bg");
-  });
-
-  it("is on AdminTable: each order a card on a phone, with its select and refund (BF-3)", async () => {
-    admin.listStaffOrders.mockResolvedValue({
-      results: [
-        {
-          id: "o1",
-          order_number: "KF-1",
-          status: "PACKED",
-          payment_status: "PAID",
-          currency: "NGN",
-          grand_total: "7500.00",
-          item_count: 1,
-          placed_at: new Date("2026-08-05T10:00:00Z").toISOString(),
-        },
-      ],
-      count: 1,
-    });
-    render(<OrdersClient />);
-
-    const table = await expectOnAdminTable("Orders", [
-      "Order",
-      "Items",
-      "Total",
-      "Payment",
-      "Status",
-      "Move to",
-      "Refund",
-    ]);
-    expect(within(table).getByRole("link", { name: "KF-1" })).toHaveAttribute("href", "/orders/KF-1");
-    // On a phone the order number is a 44 px tap target, not a 21 px line of text.
-    expect(within(table).getByRole("link", { name: "KF-1" })).toHaveClass("min-h-11");
-    expect(within(table).getByRole("combobox", { name: "Change status of KF-1" })).toBeInTheDocument();
-    expect(within(table).getByRole("button", { name: "Ship KF-1 by courier" })).toBeInTheDocument();
-    expect(within(table).getByRole("button", { name: "Refund…" })).toBeInTheDocument();
-  });
-});
-
-describe("cash owed on cash-on-delivery orders (spec 18 CD-5)", () => {
-  const cashOrder = {
-    id: "o1",
-    order_number: "KF-CASH",
-    status: "DELIVERED",
-    payment_status: "UNPAID",
-    payment_method: "COD",
-    currency: "NGN",
-    grand_total: "15000.00",
-    item_count: 2,
-    placed_at: new Date("2026-12-09T10:00:00Z").toISOString(),
-  };
-
-  it("filters to the cash still owed", async () => {
-    render(<OrdersClient />);
-    await waitFor(() => expect(admin.listStaffOrders).toHaveBeenCalled());
-
-    await userEvent.selectOptions(
-      screen.getByRole("combobox", { name: /filter by payment/i }),
-      "Cash due",
-    );
-
-    await waitFor(() =>
-      expect(admin.listStaffOrders).toHaveBeenLastCalledWith(
-        expect.objectContaining({ cashDue: true }),
-      ),
-    );
-  });
-
-  it("records cash received after confirming the amount", async () => {
-    admin.listStaffOrders.mockResolvedValue({ results: [cashOrder], count: 1 });
-    admin.recordCash.mockResolvedValue({});
-    render(<OrdersClient />);
-
-    expect(await screen.findByText("Cash on delivery")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: /record cash received for KF-CASH/i }));
-
-    const dialog = screen.getByRole("dialog");
-    expect(dialog).toHaveTextContent("₦15,000.00");
-    expect(admin.recordCash).not.toHaveBeenCalled();
-    await userEvent.click(within(dialog).getByRole("button", { name: "Record ₦15,000.00" }));
-
-    await waitFor(() => expect(admin.recordCash).toHaveBeenCalledWith("KF-CASH", "15000.00"));
-    expect(await screen.findByText(/KF-CASH is paid/i)).toBeInTheDocument();
-  });
-
-  it("offers nothing on a paid order or a card order", async () => {
-    admin.listStaffOrders.mockResolvedValue({
-      results: [
-        { ...cashOrder, id: "o2", order_number: "KF-PAID", payment_status: "PAID" },
-        { ...cashOrder, id: "o3", order_number: "KF-CARD", payment_method: "PAYSTACK" },
-        { ...cashOrder, id: "o4", order_number: "KF-GONE", status: "CANCELLED" },
-      ],
-      count: 3,
-    });
-    render(<OrdersClient />);
-
-    await screen.findByText("KF-PAID");
-    expect(screen.queryByRole("button", { name: /record cash/i })).toBeNull();
   });
 });
 
@@ -661,74 +461,6 @@ describe("reviewing an application in full (spec 18 AR-2, AR-3)", () => {
       expect(screen.queryByRole("button", { name })).toBeNull();
     }
     expect(screen.getByRole("button", { name: "Details for Kuyash Foods" })).toBeInTheDocument();
-  });
-});
-
-describe("refunds are administrator-only", () => {
-  /**
-   * `StaffRefundView` uses `IsAdmin` while the rest of the orders screen is
-   * `IsStaff`. The button is courtesy, not the control — but if it appears for
-   * a warehouse hand, they get a 403 for doing what the screen invited, which
-   * reads as a broken back office rather than as a permission boundary.
-   */
-  const paidOrder = {
-    id: "1",
-    order_number: "KF-1001",
-    status: "PROCESSING",
-    payment_status: "PAID",
-    currency: "NGN",
-    grand_total: "7500.00",
-    item_count: 2,
-    placed_at: "2026-08-01T10:00:00Z",
-  };
-
-  it("offers the control to an administrator", async () => {
-    admin.listStaffOrders.mockResolvedValue({ results: [paidOrder], count: 1 });
-
-    render(<OrdersClient />);
-
-    expect(await screen.findByRole("button", { name: /refund/i })).toBeInTheDocument();
-  });
-
-  it("hides it from staff, who the API would refuse", async () => {
-    auth = { ...auth, user: { role: "STAFF", abilities: abilitiesOf("STAFF"), apps: appsOf("STAFF") } };
-    admin.listStaffOrders.mockResolvedValue({ results: [paidOrder], count: 1 });
-
-    render(<OrdersClient />);
-
-    // The row still renders — staff can still move the order along.
-    expect(await screen.findByText("KF-1001")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /refund/i })).not.toBeInTheDocument();
-  });
-
-  /**
-   * The values here are the real ones from `orders.models.PaymentStatus`, and
-   * that matters more than it looks.
-   *
-   * This was first written with an invented `"PENDING"` and passed while the
-   * screen was offering a refund on every order in the queue — the check was
-   * `/paid/i`, and **"UNPAID" contains "paid"**. A test using a status the
-   * server never sends cannot catch a bug about the statuses it does.
-   */
-  it.each([
-    ["UNPAID", false],
-    ["AUTHORIZED", false],
-    ["FAILED", false],
-    ["REFUNDED", false],
-    ["PAID", true],
-    ["PARTIALLY_REFUNDED", true],
-  ])("payment_status %s -> refund offered: %s", async (payment_status, offered) => {
-    admin.listStaffOrders.mockResolvedValue({
-      results: [{ ...paidOrder, payment_status }],
-      count: 1,
-    });
-
-    render(<OrdersClient />);
-
-    expect(await screen.findByText("KF-1001")).toBeInTheDocument();
-    const button = screen.queryByRole("button", { name: /refund/i });
-    if (offered) expect(button).toBeInTheDocument();
-    else expect(button).not.toBeInTheDocument();
   });
 });
 

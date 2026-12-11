@@ -51,6 +51,11 @@ export function clock(minutes: number): string {
   return mins === 0 ? `${twelve}${suffix}` : `${twelve}:${String(mins).padStart(2, "0")}${suffix}`;
 }
 
+/** A moment's time of day the way the back office says it: "9:50am". */
+export function clockOf(date: Date): string {
+  return clock(minutesOfDate(date));
+}
+
 /** "3 hours 26 minutes", "1 hour", "45 minutes". */
 export function duration(minutes: number): string {
   const hours = Math.floor(minutes / 60);
