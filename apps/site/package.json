@@ -14,6 +14,7 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:staging": "playwright test --config playwright.staging.config.ts",
+    "test:e2e:audit": "playwright test --config playwright.audit.config.ts",
     "api:sync": "npm run api:sync -w @kuyash/api",
     "api:check": "npm run api:check -w @kuyash/api"
   },
