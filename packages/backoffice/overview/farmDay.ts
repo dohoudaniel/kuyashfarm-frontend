@@ -72,6 +72,15 @@ export function isoDay(date: Date): string {
   return local.toISOString().slice(0, 10);
 }
 
+/** "today", "yesterday" or "on 8 Dec", for "edited by Amaka Obi yesterday". */
+export function dayPhrase(date: Date, now = new Date()): string {
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  if (isoDay(date) === isoDay(now)) return "today";
+  if (isoDay(date) === isoDay(yesterday)) return "yesterday";
+  return `on ${date.getDate()} ${date.toLocaleDateString("en-GB", { month: "short" })}`;
+}
+
 /** "Thursday, 10 December". */
 export function longDay(date: Date): string {
   // Built from parts: ICU versions disagree on the comma after the weekday.

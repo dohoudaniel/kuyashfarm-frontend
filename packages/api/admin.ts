@@ -1123,6 +1123,7 @@ export type ProductInput = Partial<
     | "unit"
     | "base_price"
     | "is_active"
+    | "low_stock_threshold"
   >
 >;
 

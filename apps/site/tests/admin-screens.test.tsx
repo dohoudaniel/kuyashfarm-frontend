@@ -429,7 +429,7 @@ describe("the product form", () => {
     await userEvent.type(screen.getByLabelText(/^name/i), "Peppers");
     await userEvent.type(screen.getByLabelText(/sku/i), "VEG-1");
     await userEvent.selectOptions(screen.getByLabelText(/category/i), "vegetables");
-    await userEvent.type(screen.getByLabelText(/^unit/i), "per kg");
+    await userEvent.type(screen.getByLabelText(/what one unit is/i), "per kg");
     await userEvent.type(screen.getByLabelText(/price/i), "0");
     await userEvent.click(screen.getByRole("button", { name: /create product/i }));
 
@@ -443,7 +443,7 @@ describe("the product form", () => {
     await userEvent.type(screen.getByLabelText(/^name/i), "Peppers");
     await userEvent.type(screen.getByLabelText(/sku/i), "VEG-1");
     await userEvent.selectOptions(screen.getByLabelText(/category/i), "vegetables");
-    await userEvent.type(screen.getByLabelText(/^unit/i), "per kg");
+    await userEvent.type(screen.getByLabelText(/what one unit is/i), "per kg");
     await userEvent.type(screen.getByLabelText(/price/i), "3500.00");
     await userEvent.click(screen.getByRole("button", { name: /create product/i }));
 

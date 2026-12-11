@@ -41,6 +41,7 @@ import { statusLabel } from "@kuyash/ui/status";
 import { cn, formatPrice, initials } from "@kuyash/ui/utils";
 
 import { clock, clockOf, isoDay, minutesOf, minutesOfDate, runTitle } from "../overview/farmDay";
+import { priceEach } from "../parts/money";
 import { TonePill } from "../parts/TonePill";
 import { useBackofficeRouting } from "../routing";
 import { RefundDialog } from "./RefundDialog";
@@ -64,12 +65,6 @@ function when(iso: string): string {
 
 function timeOf(iso: string): string {
   return clockOf(new Date(iso));
-}
-
-/** "₦4,800.00 a crate", "₦9,000.00 per kg": the unit as the catalogue wrote it. */
-function priceEach(price: string, unit: string): string {
-  const name = unit.trim() || "unit";
-  return /^per\b/i.test(name) ? `${formatPrice(price)} ${name}` : `${formatPrice(price)} a ${name}`;
 }
 
 /** What a move means, in the history. */
