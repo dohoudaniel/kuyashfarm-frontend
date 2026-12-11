@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { abilitiesOf, appsOf } from "./accounts";
 
@@ -12,6 +12,11 @@ import { abilitiesOf, appsOf } from "./accounts";
  * and on a phone four tabs plus "More", which opens every group in a sheet.
  * Who sees what does not change: the Admin group is for administrators, as
  * the API enforces, and Analytics stays open to staff.
+ *
+ * SA-8b (spec 23, approved SA-7 mockups) changed three things listed in the
+ * PR: the phone tabs are Today, Orders, Products and Customers; the top bar's
+ * link reads "View the shop"; the rail gained a brand link to the overview
+ * and counts beside Orders, Inventory and Applications.
  */
 
 let role = "ADMIN";
@@ -32,12 +37,29 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@kuyash/site-kit/notifications/NotificationBell", () => ({ NotificationBell: () => null }));
 
+// The rail's counts (SA-8b). Each is asked for only with its ability.
+const counts = vi.hoisted(() => ({
+  getOrderCounts: vi.fn(),
+  listInventory: vi.fn(),
+  listStaffApplications: vi.fn(),
+  searchBackOffice: vi.fn(),
+}));
+vi.mock("@kuyash/api/admin", () => counts);
+
 const { AdminShell } = await import("@kuyash/backoffice/AdminShell");
 const { ADMIN_NAV, PHONE_TABS } = await import("@kuyash/backoffice/nav");
 
 beforeEach(() => {
   role = "ADMIN";
   pathname = "/admin/orders";
+  vi.clearAllMocks();
+  counts.getOrderCounts.mockResolvedValue({
+    total: 30,
+    by_status: { CONFIRMED: 4, PROCESSING: 3, PACKED: 2 },
+    payment_failed: 1,
+  });
+  counts.listInventory.mockResolvedValue({ count: 5, next: null, previous: null, results: [] });
+  counts.listStaffApplications.mockResolvedValue({ count: 2, next: null, previous: null, results: [] });
 });
 
 function sidebar() {
@@ -79,9 +101,10 @@ describe("the back office's groups", () => {
       .getAllByRole("link")
       .map((link) => link.getAttribute("href"))
       .sort();
+    // The first "/admin" is the brand at the top of the rail.
     expect(hrefs).toEqual(
       [
-        "/admin", "/admin/analytics", "/admin/orders", "/admin/products", "/admin/categories",
+        "/admin", "/admin", "/admin/analytics", "/admin/orders", "/admin/products", "/admin/categories",
         "/admin/inventory", "/admin/delivery", "/admin/applications", "/admin/academy",
         "/admin/showcase", "/admin/photos", "/admin/blog", "/admin/subscribers", "/admin/users",
         "/admin/staff", "/admin/distribution", "/admin/settings", "/admin/system",
@@ -159,14 +182,14 @@ describe("a screen the role does not include", () => {
 
 describe("on a phone", () => {
   it("has four tabs and More, each with its full label", () => {
-    expect(PHONE_TABS.map((tab) => tab.label)).toEqual(["Overview", "Orders", "Delivery", "Inventory"]);
+    expect(PHONE_TABS.map((tab) => tab.tab)).toEqual(["Today", "Orders", "Products", "Customers"]);
     render(<AdminShell>page</AdminShell>);
     const bar = tabBar();
     expect(bar.getAllByRole("link").map((link) => link.textContent?.trim())).toEqual([
-      "Overview",
+      "Today",
       "Orders",
-      "Delivery",
-      "Inventory",
+      "Products",
+      "Customers",
     ]);
     expect(bar.getByRole("button", { name: "More" })).toHaveAttribute("aria-expanded", "false");
   });
@@ -213,6 +236,31 @@ describe("the top bar", () => {
     render(<AdminShell>page</AdminShell>);
     expect(screen.getByText("Ada Obi")).toBeInTheDocument();
     expect(screen.getByText("Administrator")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "View site" })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "View the shop" })).toHaveAttribute("href", "/");
+  });
+
+  it("offers one search box for orders, products and people", () => {
+    render(<AdminShell>page</AdminShell>);
+    expect(screen.getByRole("combobox", { name: "Search the back office" })).toBeInTheDocument();
+  });
+});
+
+describe("the rail's counts", () => {
+  it("shows what is waiting beside Orders, Inventory and Applications, and says what each means", async () => {
+    render(<AdminShell>page</AdminShell>);
+    // Confirmed and processing orders are the packing queue; packed ones are not.
+    await waitFor(() => expect(sidebar().getByRole("link", { name: "Orders" })).toHaveAccessibleDescription("7 to pack"));
+    expect(sidebar().getByRole("link", { name: "Inventory" })).toHaveAccessibleDescription("5 running low");
+    expect(sidebar().getByRole("link", { name: "Applications" })).toHaveAccessibleDescription("2 to review");
+    expect(counts.listInventory).toHaveBeenCalledWith({ low_stock: true });
+    expect(counts.listStaffApplications).toHaveBeenCalledWith({ status: "PENDING" });
+  });
+
+  it("leaves a count out when it fails to load, rather than showing 0", async () => {
+    counts.getOrderCounts.mockRejectedValue(new Error("down"));
+    render(<AdminShell>page</AdminShell>);
+    await waitFor(() => expect(sidebar().getByRole("link", { name: "Inventory" })).toHaveAccessibleDescription("5 running low"));
+    expect(sidebar().getByRole("link", { name: "Orders" })).not.toHaveAccessibleDescription(/to pack/);
+    expect(sidebar().getByRole("link", { name: "Orders" })).not.toHaveTextContent(/\d/);
   });
 });
