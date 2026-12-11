@@ -13,7 +13,7 @@
  * They are not on the list and must not be mailed.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { RefreshCw, Search } from "lucide-react";
 
 import { ApiError } from "@kuyash/api/client";
@@ -22,6 +22,7 @@ import { AdminTable } from "../parts/AdminTable";
 import { DataScreen, StatusPill } from "../parts/DataScreen";
 import { Button } from "@kuyash/ui/Button";
 import { Input, Select } from "@kuyash/ui/Field";
+import { useSearchLoad } from "../parts/useSearchLoad";
 
 export default function SubscribersClient() {
   const [rows, setRows] = useState<Subscriber[]>([]);
@@ -46,10 +47,8 @@ export default function SubscribersClient() {
     }
   }, [status, search]);
 
-  useEffect(() => {
-    const timer = setTimeout(() => void load(), 300);
-    return () => clearTimeout(timer);
-  }, [load]);
+  // At once when the screen opens; a search waits for typing to stop.
+  useSearchLoad(load);
 
   const confirmed = rows.filter((row) => row.status === "SUBSCRIBED").length;
 

@@ -9,7 +9,7 @@
  * a record of what happened rather than an editable field.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { Banknote, CheckCircle2, RefreshCw } from "lucide-react";
 
 import { ApiError } from "@kuyash/api/client";
@@ -33,6 +33,7 @@ import { StatusPill } from "@kuyash/ui/StatusPill";
 import { cx } from "@kuyash/ui/cx";
 import { statusText } from "@kuyash/ui/status";
 import { ManageClasses } from "./ManageClasses";
+import { useSearchLoad } from "../parts/useSearchLoad";
 
 /** Switch between the register and the calendar. */
 function Tabs({
@@ -113,10 +114,8 @@ export default function AcademyClient() {
     }
   }, [status, search]);
 
-  useEffect(() => {
-    const timer = setTimeout(() => void load(), 300);
-    return () => clearTimeout(timer);
-  }, [load]);
+  // At once when the screen opens; a search waits for typing to stop.
+  useSearchLoad(load);
 
   /**
    * Give a held seat back (Phase 1, ACAD-2). A guest or unverified booking of a

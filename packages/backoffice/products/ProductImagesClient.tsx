@@ -52,6 +52,7 @@ import { useBackofficeRouting } from "../routing";
 import { BulkTiers } from "./BulkTiers";
 import { ProductForm } from "./ProductForm";
 import { ACCEPTED_TYPES, MAX_BYTES } from "./PhotoPicker";
+import { useSearchLoad } from "../parts/useSearchLoad";
 
 const ACCEPTED = ACCEPTED_TYPES.join(",");
 
@@ -147,12 +148,9 @@ export default function ProductImagesClient() {
     [search, tab],
   );
 
-  useEffect(() => {
-    // Debounced: this fires on every keystroke in the search box otherwise,
-    // and the endpoint is paginated and not free.
-    const timer = setTimeout(() => void load(1), 300);
-    return () => clearTimeout(timer);
-  }, [load]);
+  const loadFirstPage = useCallback(() => load(1), [load]);
+  // The first page at once; a search waits for typing to stop.
+  useSearchLoad(loadFirstPage);
 
   useEffect(() => {
     // Needed before a product can be created: a product must have one.
