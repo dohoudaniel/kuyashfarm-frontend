@@ -1,25 +1,30 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { render, screen, waitFor, within } from "@testing-library/react";
 
 import { abilitiesOf } from "./accounts";
 
 /**
- * The back-office landing page.
+ * The back-office landing page: today on the farm (spec 23, SA-7 approved,
+ * built in SA-8b). Replaces the Stat tiles that read `/staff/analytics/`.
  *
- * Local testing on 7 December 2026 found it empty: `/staff/analytics/` groups
- * its figures (`overview`, `alerts`, `academy`), and the page only rendered
- * top-level numbers, so every figure was skipped and only the photographs
- * banner showed. These tests feed it the payload the API really sends.
+ * What it must never do: show a figure the API did not send (a failed piece is
+ * left out, not shown as 0), fetch what the account may not see (staff never
+ * ask for takings), or invent a time (a run without one has no place on the
+ * line).
  */
 
-const admin = { getDashboard: vi.fn(), refreshAnalytics: vi.fn() };
-
-vi.mock("@kuyash/api/admin", () => ({
-  getDashboard: (...a: unknown[]) => admin.getDashboard(...a),
-  refreshAnalytics: (...a: unknown[]) => admin.refreshAnalytics(...a),
+const api = vi.hoisted(() => ({
+  getSettings: vi.fn(),
+  getOrderCounts: vi.fn(),
+  listStaffOrders: vi.fn(),
+  listRunsOn: vi.fn(),
+  listStaffProducts: vi.fn(),
+  listStaffApplications: vi.fn(),
+  listStaffClasses: vi.fn(),
+  getFiguresFor: vi.fn(),
 }));
+vi.mock("@kuyash/api/admin", () => api);
 
-// RB-6: the takings show only with `analytics.finance`.
 let role = "ADMIN";
 vi.mock("@kuyash/auth/AuthContext", () => ({
   useAuth: () => ({ user: { role, abilities: abilitiesOf(role) } }),
@@ -27,97 +32,218 @@ vi.mock("@kuyash/auth/AuthContext", () => ({
 
 const AdminOverviewClient = (await import("@kuyash/backoffice/AdminOverviewClient")).default;
 
-/** The shape `core/analytics_views.py` `AnalyticsDashboardView._build` returns. */
-const DASHBOARD = {
-  computed_at: "2026-12-07T17:35:20.461181+00:00",
-  cached: true,
-  stale_after_seconds: 60,
-  overview: {
-    net_revenue: "125000.50",
-    paid_orders: 7,
-    pending_orders: 4,
-    average_order_value: "17857.21",
-    items_sold: 31,
-    distinct_customers: 5,
-  },
-  alerts: {
-    products_needing_reorder: 2,
-    out_of_stock: 1,
-    pending: 2,
-    under_review: 1,
-    approved: 9,
-    rejected: 3,
-  },
-  sales: [],
-  top_products: [],
-  academy: {
-    upcoming_classes: 3,
-    seats_offered: 60,
-    seats_taken: 21,
-    fill_rate: 0.35,
-    awaiting_payment: 6,
-  },
-};
-
-function tile(label: string): HTMLElement {
-  const node = screen.getByText(label, { selector: "p" });
-  return node.parentElement as HTMLElement;
+function page<T>(results: T[]) {
+  return { count: results.length, next: null, previous: null, results };
 }
 
-describe("Admin overview", () => {
-  beforeEach(() => {
-    role = "ADMIN";
-    admin.getDashboard.mockReset().mockResolvedValue(DASHBOARD);
+function order(number: string, extra: Record<string, unknown> = {}) {
+  return {
+    id: number,
+    order_number: number,
+    status: "CONFIRMED",
+    payment_status: "PAID",
+    payment_method: "PAYSTACK",
+    currency: "NGN",
+    grand_total: "1000.00",
+    item_count: 6,
+    placed_at: "2026-12-10T08:00:00Z",
+    payment_failed: false,
+    email: "buyer@example.com",
+    customer_name: "Adaeze Okoro",
+    account_type: "RETAIL",
+    city: "Abuja",
+    delivery: null,
+    ...extra,
+  };
+}
+
+function run(id: string, extra: Record<string, unknown> = {}) {
+  return {
+    id,
+    driver: null,
+    driver_name: null,
+    scheduled_for: "2026-12-10",
+    name: "",
+    departs_at: null,
+    status: "PLANNED",
+    started_at: null,
+    completed_at: null,
+    notes: "",
+    stops: [],
+    stop_count: 0,
+    ...extra,
+  };
+}
+
+const RUNS = [
+  run("r1", { name: "Run 1 · Abuja", driver: "d1", driver_name: "Emeka Musa", departs_at: "14:05:00", stop_count: 8 }),
+  run("r2", { name: "Run 2 · Keffi", departs_at: "15:00:00", stop_count: 5 }),
+];
+
+beforeEach(() => {
+  role = "ADMIN";
+  vi.clearAllMocks();
+  // Only the clock is fake: the screen's own timers run as usual.
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date(2026, 11, 10, 10, 34));
+
+  api.getSettings.mockResolvedValue({ packing_cutoff: "14:00:00" });
+  api.getOrderCounts.mockImplementation(async (params?: { placedOn?: string }) =>
+    params?.placedOn
+      ? { total: 19, by_status: {}, payment_failed: 0 }
+      : { total: 40, by_status: { CONFIRMED: 8, PROCESSING: 4, PACKED: 7 }, payment_failed: 1 },
+  );
+  api.listStaffOrders.mockImplementation(async (params: { status?: string; paymentFailed?: boolean }) => {
+    if (params.paymentFailed) {
+      return page([order("KF-3", { customer_name: "Tunde Adeyemi", payment_status: "PENDING", payment_failed: true })]);
+    }
+    if (params.status === "PENDING") {
+      return page([order("KF-2", { customer_name: "Ifeoma Nwosu", status: "PENDING", payment_method: "COD" })]);
+    }
+    return page([order("KF-1")]);
+  });
+  api.listRunsOn.mockResolvedValue([...RUNS].reverse());
+  api.listStaffProducts.mockResolvedValue(
+    page([
+      {
+        id: "p1", sku: "EGG-1", name: "Fresh Eggs", unit: "crate", quantity_available: 4,
+        low_stock_threshold: 10, primary_image: null,
+      },
+    ]),
+  );
+  api.listStaffApplications.mockResolvedValue(
+    page([
+      {
+        id: "a1", business_name: "Ngozi Farms Ltd", application_type: "DISTRIBUTOR",
+        submitted_at: "2026-12-08T09:00:00Z",
+      },
+    ]),
+  );
+  api.listStaffClasses.mockResolvedValue(
+    page([
+      { id: "c1", title: "Soil Health", scheduled_date: "2027-01-15", seats_left: 3, is_active: true },
+      { id: "c2", title: "Plenty of room", scheduled_date: "2027-01-20", seats_left: 30, is_active: true },
+    ]),
+  );
+  api.getFiguresFor.mockResolvedValue({ computed_at: "", gross_revenue: "0", net_revenue: "412600.00", paid_orders: 9 });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe("today on the farm", () => {
+  it("heads the day with its date and one sentence of what needs doing", async () => {
+    render(<AdminOverviewClient />);
+
+    expect(screen.getByRole("heading", { level: 1, name: "Thursday, 10 December" })).toBeInTheDocument();
+    // Confirmed and processing orders are the packing queue; packed ones are done.
+    expect(
+      await screen.findByText(
+        (_, element) =>
+          element?.tagName === "P" &&
+          element.textContent ===
+            "12 orders to pack before the 2pm cut-off, 3 hours 26 minutes from now. Run 2 · Keffi still needs a driver.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /assign a driver/i })).toHaveAttribute("href", "/admin/delivery");
   });
 
-  it("leaves the takings out for staff, as the API does (spec 24, decision 3)", async () => {
+  it("draws the day as a picture with a spoken summary, from the API's own times", async () => {
+    render(<AdminOverviewClient />);
+
+    const line = await screen.findByRole("img", { name: /^Packing:/ });
+    const summary = line.getAttribute("aria-label") ?? "";
+    expect(summary).toContain("Packing: 7 packed, 12 to pack before the 2pm cut-off.");
+    expect(summary).toContain("Run 1 · Abuja leaves at 2:05pm with Emeka Musa, 8 stops.");
+    expect(summary).toContain("Run 2 · Keffi at 3pm has no driver yet, 5 stops.");
+    expect(summary).toContain("It is 10:34am.");
+    // In the order they leave, whatever order the API sent them in.
+    expect(summary.indexOf("Run 1 · Abuja")).toBeLessThan(summary.indexOf("Run 2 · Keffi"));
+  });
+
+  it("asks for today's runs and today's orders by the farm's date", async () => {
+    render(<AdminOverviewClient />);
+    await waitFor(() => expect(api.listRunsOn).toHaveBeenCalledWith("2026-12-10"));
+    expect(api.getOrderCounts).toHaveBeenCalledWith({ placedOn: "2026-12-10" });
+    expect(api.getFiguresFor).toHaveBeenCalledWith("2026-12-10", "2026-12-10");
+  });
+
+  it("sums up the day underneath: orders, takings, failed payments, drivers", async () => {
+    render(<AdminOverviewClient />);
+    const day = await screen.findByRole("region", { name: /today on the farm/i });
+    await waitFor(() => expect(within(day).getByText(/taken so far/)).toBeInTheDocument());
+    const foot = within(day).getAllByRole("listitem").map((item) => item.textContent);
+    expect(foot).toContain("19 orders today");
+    expect(foot).toContain("1 failed payment");
+    expect(foot).toContain("1 driver on duty");
+    expect(foot.find((text) => text?.includes("taken so far"))).toMatch(/412,600/);
+  });
+
+  it("lists what is waiting: orders to pack, cash to confirm, failed payments", async () => {
+    render(<AdminOverviewClient />);
+    const queue = await screen.findByRole("region", { name: /orders to pack/i });
+    expect(await within(queue).findByText("Adaeze Okoro")).toBeInTheDocument();
+    expect(within(queue).getByText("Cash on delivery · call to confirm")).toBeInTheDocument();
+    expect(within(queue).getByText("Payment failed")).toBeInTheDocument();
+    expect(api.listStaffOrders).toHaveBeenCalledWith(
+      expect.objectContaining({ status: "CONFIRMED,PROCESSING", ordering: "placed_at" }),
+    );
+  });
+
+  it("lists stock running low and who is waiting on a decision", async () => {
+    render(<AdminOverviewClient />);
+    const low = await screen.findByRole("region", { name: "Running low" });
+    expect(await within(low).findByText(/4 crate left · alert at 10/)).toBeInTheDocument();
+    expect(within(low).getByRole("link", { name: "Restock Fresh Eggs" })).toHaveAttribute("href", "/admin/inventory");
+
+    const waiting = screen.getByRole("region", { name: "Waiting on you" });
+    expect(await within(waiting).findByText("Ngozi Farms Ltd")).toBeInTheDocument();
+    // Only a class that is nearly full is waiting on anyone.
+    expect(within(waiting).getByText("Soil Health")).toBeInTheDocument();
+    expect(within(waiting).queryByText("Plenty of room")).not.toBeInTheDocument();
+  });
+});
+
+describe("for staff", () => {
+  it("leaves the takings out, and never asks for them (spec 24, decision 3)", async () => {
     role = "STAFF";
-    const operations: Record<string, unknown> = { ...DASHBOARD.overview };
-    delete operations.net_revenue;
-    delete operations.average_order_value;
-    admin.getDashboard.mockResolvedValue({ ...DASHBOARD, overview: operations });
+    render(<AdminOverviewClient />);
+    const day = await screen.findByRole("region", { name: /today on the farm/i });
+    await waitFor(() =>
+      expect(within(day).getAllByRole("listitem").map((item) => item.textContent)).toContain("19 orders today"),
+    );
+    expect(within(day).queryByText(/taken so far/)).not.toBeInTheDocument();
+    expect(api.getFiguresFor).not.toHaveBeenCalled();
+  });
+});
+
+describe("when something is missing", () => {
+  it("leaves out a piece that fails to load rather than showing 0", async () => {
+    api.getOrderCounts.mockRejectedValue(new Error("down"));
     render(<AdminOverviewClient />);
 
-    expect(await screen.findByText("Paid orders")).toBeInTheDocument();
-    expect(screen.queryByText("Net revenue")).not.toBeInTheDocument();
-    expect(screen.queryByText(/average/)).not.toBeInTheDocument();
-    expect(screen.queryByText(/NaN/)).not.toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Analytics" })).not.toBeInTheDocument();
+    const day = await screen.findByRole("region", { name: /today on the farm/i });
+    await waitFor(() => expect(within(day).getByText(/drivers? on duty/)).toBeInTheDocument());
+    expect(within(day).queryByText(/orders today/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/to pack before/)).not.toBeInTheDocument();
+    expect(screen.queryByText("Nothing is waiting to be packed.")).not.toBeInTheDocument();
   });
 
-  it("shows the figures the API sends, grouped as it groups them", async () => {
+  it("says nothing about a cut-off the farm has not set", async () => {
+    api.getSettings.mockResolvedValue({ packing_cutoff: null });
     render(<AdminOverviewClient />);
-
-    await screen.findByText("Net revenue");
-    expect(tile("Net revenue")).toHaveTextContent("₦125,000.50");
-    expect(tile("Paid orders")).toHaveTextContent("7");
-    expect(tile("Awaiting payment")).toHaveTextContent("4");
-    expect(tile("Applications to review")).toHaveTextContent("3");
-    expect(tile("Out of stock")).toHaveTextContent("1");
-    expect(tile("Academy seats unpaid")).toHaveTextContent("6");
+    expect(
+      await screen.findByText((_, element) => element?.tagName === "P" && element.textContent?.startsWith("12 orders to pack.") === true),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/cut-off/)).not.toBeInTheDocument();
   });
 
-  it("does not print the payload's own keys", async () => {
+  it("says so when nothing is waiting to be packed and every run has a driver", async () => {
+    api.getOrderCounts.mockResolvedValue({ total: 0, by_status: {}, payment_failed: 0 });
+    api.listRunsOn.mockResolvedValue([RUNS[0]]);
     render(<AdminOverviewClient />);
-
-    await screen.findByText("Net revenue");
-    expect(screen.queryByText(/stale after seconds/i)).toBeNull();
-    // The page heading says "Overview"; nothing else should.
-    expect(screen.getAllByText(/^overview$/i)).toEqual([
-      screen.getByRole("heading", { name: "Overview" }),
-    ]);
-    expect(screen.queryByText(/^alerts$/i)).toBeNull();
-  });
-
-  it("renders an empty deployment rather than failing", async () => {
-    admin.getDashboard.mockResolvedValue({
-      ...DASHBOARD,
-      overview: { ...DASHBOARD.overview, net_revenue: "0.00", paid_orders: 0 },
-    });
-
-    render(<AdminOverviewClient />);
-
-    await screen.findByText("Net revenue");
-    expect(tile("Net revenue")).toHaveTextContent("₦0.00");
+    expect(await screen.findByText("Nothing is waiting to be packed.")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /assign a driver/i })).not.toBeInTheDocument();
   });
 });
