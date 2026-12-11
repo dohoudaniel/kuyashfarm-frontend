@@ -3,6 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { hydrated } from "../hydrated";
 import { emailedSubjects } from "../verify-email";
 import { auditPassword, persona, signIn } from "./personas";
+import { addToCart, fillDelivery, guestCashOrder } from "./shop";
 import { AUDIT_API_URL, AUDIT_SITE_URL } from "./stack";
 
 /**
@@ -36,42 +37,11 @@ async function apiData<T>(page: Page, path: string): Promise<T> {
   return ((await response.json()) as { data: T }).data;
 }
 
-/** Put `quantity` of a product in the basket from its page. */
-async function addToCart(page: Page, path: string, quantity = 1) {
-  await page.goto(path);
-  const field = await hydrated(page.getByLabel("Quantity", { exact: true }));
-  await field.fill(String(quantity));
-  await page.getByRole("button", { name: /^add to cart$/i }).click();
-  await expect(page.getByText("Added to cart").first()).toBeVisible();
-}
-
-/** Fill the delivery details of an open checkout. */
-async function fillDelivery(page: Page, email: string, state: string) {
-  await (await hydrated(page.locator("#recipient_name"))).fill("Audit Guest");
-  await page.locator("#email").fill(email);
-  await page.locator("#street").fill("1 Farm Road");
-  await page.locator("#city").fill("Lafia");
-  await page.locator("#state").selectOption(state);
-  await page.locator("#phone").fill("08030000000");
-}
-
 /** The order summary's text, once a quote has arrived. */
 async function summary(page: Page): Promise<string> {
   const box = page.getByRole("complementary", { name: "Order summary" });
   await expect(box.getByText("Total", { exact: true })).toBeVisible();
   return box.innerText();
-}
-
-/** A guest's cash-on-delivery order for one bunch of bananas. Returns its number. */
-async function guestCashOrder(page: Page, email: string): Promise<string> {
-  await addToCart(page, "/shop/fruits/bananas");
-  await page.goto("/checkout");
-  await fillDelivery(page, email, "Nasarawa");
-  await page.getByRole("button", { name: /cash on delivery/i }).click();
-  await page.locator("#accept_terms").check();
-  await page.getByRole("button", { name: /^place order$/i }).click();
-  await expect(page).toHaveURL(/\/orders\/KF-[\d-]+\?placed=1/, { timeout: 20_000 });
-  return page.url().match(/KF-[\d-]+/)![0];
 }
 
 test("stock limits: the quantity is capped at what is left, and a second add is refused", async ({ page }) => {

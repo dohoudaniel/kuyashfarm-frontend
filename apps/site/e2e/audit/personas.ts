@@ -100,3 +100,11 @@ export async function signOut(page: Page) {
   await page.getByRole("button", { name: /^sign out$/i }).click();
   await expect(page.getByRole("link", { name: /^sign in$/i }).first()).toBeVisible();
 }
+
+/** Password, then the authenticator code, for the personas with two-factor on. */
+export async function signInWithCode(page: Page, name: string, next?: string) {
+  await submitPassword(page, persona(name), auditPassword(), next);
+  const code = await hydrated(page.locator("#code"));
+  await code.fill(await freshTotp(page, auditTotpSecret()));
+  await code.press("Enter");
+}
