@@ -217,6 +217,21 @@
       transform: none;
     }
   }
+
+  /*
+   * The sign-in hand-off's bar (SA-8f): it fills in the time the page waits
+   * before going, so it must match HANDOFF_MS in SignInHandoff.tsx.
+   */
+  --animate-handoff-fill: handoff-fill 2500ms linear both;
+
+  @keyframes handoff-fill {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
 }
 
 /* Page gutters by breakpoint (16 / 24 / 32) inside the content width. */

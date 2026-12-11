@@ -131,3 +131,30 @@ export function backOfficeHref(
   const app = homeApp(user, urls);
   return app ? `${originOf(urls[app])}/` : (user.admin_url ?? null);
 }
+
+/** The app a destination is on, or null for the site or anywhere unknown. */
+export function appOf(destination: string, urls: AppUrls): BackofficeApp | null {
+  if (!leavesTheSite(destination)) return null;
+  let origin: string;
+  try {
+    origin = new URL(destination).origin;
+  } catch {
+    return null;
+  }
+  return ORDER.find((app) => originOf(urls[app]) === origin) ?? null;
+}
+
+/**
+ * The apps this account has besides `except`, that this build has an address
+ * for, back office first: the hand-off card's "somewhere else" (SA-8f).
+ */
+export function otherApps(
+  user: { apps?: string[] } | null | undefined,
+  urls: AppUrls,
+  except: BackofficeApp | null,
+): { app: BackofficeApp; origin: string }[] {
+  return ORDER.filter((app) => app !== except && user?.apps?.includes(app)).flatMap((app) => {
+    const origin = originOf(urls[app]);
+    return origin ? [{ app, origin }] : [];
+  });
+}
