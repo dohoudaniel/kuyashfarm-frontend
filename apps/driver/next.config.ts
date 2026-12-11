@@ -41,7 +41,17 @@ const nextConfig: NextConfig = {
   },
 
   async headers() {
-    return [{ source: "/:path*", headers: [...securityHeaders(), NOINDEX_HEADER] }];
+    return [
+      { source: "/:path*", headers: [...securityHeaders(), NOINDEX_HEADER] },
+      // The service worker (SA-8e): always fetched fresh, so a fix reaches every phone.
+      {
+        source: "/sw.js",
+        headers: [
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+        ],
+      },
+    ];
   },
 };
 
