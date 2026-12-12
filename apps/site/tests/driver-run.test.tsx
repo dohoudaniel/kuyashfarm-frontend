@@ -35,7 +35,7 @@ vi.mock("@kuyash/api/admin", () => ({
 }));
 
 const DriverClient = (await import("@kuyash/backoffice/driver/DriverClient")).default;
-const { farmToday, enqueue, saveRound, QUEUE_KEY, ROUND_KEY } = await import("@kuyash/backoffice/driver/offline");
+const { farmToday, enqueue, saveRound, QUEUE_KEY, ROUND_KEY, RETRY_MS } = await import("@kuyash/backoffice/driver/offline");
 
 function stop(id: string, sequence: number, extra: Partial<DeliveryStop> = {}): DeliveryStop {
   return {
@@ -209,6 +209,59 @@ describe("without signal", () => {
     await waitFor(() => expect(admin.markFailed).toHaveBeenCalledTimes(2));
     await waitFor(() => expect(screen.getByRole("status", { name: "Connection" })).toHaveTextContent("All sent"));
     expect(localStorage.getItem(QUEUE_KEY)).toBeNull();
+  });
+
+  it("tries a waiting tap again on its own, though the phone never says it is back online", async () => {
+    // P8-H-1: a phone on a weak connection reports itself online all along, so
+    // no "online" event comes. The tap must not wait for the next one.
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      admin.markFailed.mockRejectedValueOnce(new NetworkError());
+      await ready();
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      await user.click(screen.getByRole("button", { name: /couldn't deliver/i }));
+      await user.type(within(screen.getByRole("dialog")).getByRole("textbox"), "Gate locked");
+      await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: /mark as not delivered/i }));
+      await screen.findByText("Waiting to send");
+      expect(admin.markFailed).toHaveBeenCalledTimes(1);
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(RETRY_MS);
+      });
+      await waitFor(() => expect(admin.markFailed).toHaveBeenCalledTimes(2));
+      await waitFor(() => expect(screen.getByRole("status", { name: "Connection" })).toHaveTextContent("All sent"));
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("tries a waiting tap again when the driver comes back to the app", async () => {
+    admin.markFailed.mockRejectedValueOnce(new NetworkError());
+    await ready();
+    await userEvent.click(screen.getByRole("button", { name: /couldn't deliver/i }));
+    await userEvent.type(within(screen.getByRole("dialog")).getByRole("textbox"), "Gate locked");
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: /mark as not delivered/i }));
+    await screen.findByText("Waiting to send");
+
+    await act(async () => {
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    await waitFor(() => expect(admin.markFailed).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(screen.getByRole("status", { name: "Connection" })).toHaveTextContent("All sent"));
+  });
+
+  it("does not keep trying once every tap is sent", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      await ready();
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(RETRY_MS * 3);
+      });
+      expect(admin.markFailed).not.toHaveBeenCalled();
+      expect(admin.markDelivered).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("reloads the run only after the waiting taps have landed", async () => {

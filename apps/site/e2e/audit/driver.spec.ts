@@ -14,8 +14,9 @@ import { AUDIT_ADMIN_URL, AUDIT_DRIVER_URL as DRIVER, AUDIT_SITE_URL } from "./s
  * persona, which is then started. The tests work through it in order, so the
  * file runs serially; the shared personas are left as they were.
  *
- * Open findings are `test.fail`: P8-H-1 to P8-H-4 in FINDINGS.md. P8-H-5 was
- * fixed by the route-line redesign and is an ordinary test.
+ * Open findings are `test.fail`: P8-H-2 to P8-H-4 in FINDINGS.md. P8-H-1 (a
+ * waiting tap retried on a timer) and P8-H-5 (the route-line redesign) are
+ * fixed and are ordinary tests.
  */
 
 const stamp = Date.now();
@@ -201,7 +202,7 @@ test("the run and a waiting tap survive a reload with no signal", async ({ drive
   await expect(doneRow(page, round.orders[4]!)).toContainText("Waiting to send");
 });
 
-test.fail("P8-H-1: a waiting tap is sent when the signal returns, even if the phone never said it was offline", async ({ driverPage: page, round }) => {
+test("P8-H-1 (fixed): a waiting tap is sent when the signal returns, even if the phone never said it was offline", async ({ driverPage: page, round }) => {
   // After the reload above the browser reports itself online while nothing gets
   // through, as a phone on a weak connection does, and no "online" event follows.
   await page.context().setOffline(false);
