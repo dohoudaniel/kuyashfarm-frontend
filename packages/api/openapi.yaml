@@ -10215,6 +10215,141 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorEnvelope'
+  /api/v1/staff/delivery-runs/{id}/stops/{stop_pk}/:
+    delete:
+      operationId: staff_delivery_runs_stops_destroy
+      description: Only while the run is planned (P8-G-2). The order keeps its status
+        and can be loaded onto another run.
+      summary: Take an order off a run
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: stop_pk
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Staff
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: OK
+                  data:
+                    nullable: true
+                    example: null
+                  errors:
+                    type: array
+                    items: {}
+                    example: []
+                required:
+                - success
+                - message
+                - data
+                - errors
+        '401':
+          description: No credentials, or an expired access token. Refresh via `POST
+            /auth/refresh/` and replay the request once.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: Authenticated, but not allowed to do this.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: No such object — or one that exists but is not yours to see.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/v1/staff/delivery-runs/{id}/cancel/:
+    post:
+      operationId: staff_delivery_runs_cancel_create
+      description: Only while the run is planned (P8-G-2). Its orders come off it
+        and can be loaded onto another run; the run stays, cancelled.
+      summary: Cancel a delivery run
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Staff
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: OK
+                  data:
+                    $ref: '#/components/schemas/DeliveryRun'
+                  errors:
+                    type: array
+                    items: {}
+                    example: []
+                required:
+                - success
+                - message
+                - data
+                - errors
+          description: ''
+        '400':
+          description: Validation failed. `errors` names the offending fields.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: No credentials, or an expired access token. Refresh via `POST
+            /auth/refresh/` and replay the request once.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: Authenticated, but not allowed to do this.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: No such object — or one that exists but is not yours to see.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
   /api/v1/staff/delivery-runs/{id}/route/:
     post:
       operationId: staff_delivery_runs_route_create

@@ -11,28 +11,36 @@
  * the order things were added. A list that sorts itself by creation time is a
  * van doing an extra forty kilometres, and nobody notices because all the
  * deliveries still happen.
+ *
+ * While a run is planned, an order can be taken off it and the run itself
+ * cancelled (P8-G-2). Cancelled runs are not listed: the overview leaves them
+ * out too, and the board is for what is going out.
  */
 
 import { useCallback, useEffect, useState } from "react";
-import { ArrowDown, ArrowUp, Plus, RefreshCw, Truck } from "lucide-react";
+import { ArrowDown, ArrowUp, Plus, RefreshCw, Truck, X } from "lucide-react";
 
 import { ApiError } from "@kuyash/api/client";
 import {
   addStop,
   assignDriver,
+  cancelRun,
   createDriver,
   listDrivers,
   listRuns,
   planRun,
+  removeStop,
   reorderStops,
   startRun,
   type DeliveryRun,
+  type DeliveryStop,
   type Driver,
 } from "@kuyash/api/admin";
 import { DataScreen, StatusPill } from "../parts/DataScreen";
 import { Button } from "@kuyash/ui/Button";
 import { IconButton } from "@kuyash/ui/IconButton";
 import { EmptyState } from "@kuyash/ui/EmptyState";
+import { ConfirmDialog } from "@kuyash/ui/ConfirmDialog";
 import { Field, Input, Select } from "@kuyash/ui/Field";
 import { validatePersonName, validatePhone } from "@kuyash/site-kit/lib/validation";
 import { InlineForm } from "../parts/InlineForm";
@@ -66,11 +74,17 @@ export default function DeliveryClient() {
   const [loadingInto, setLoadingInto] = useState("");
   const [orderNumber, setOrderNumber] = useState("");
 
+  // The run whose cancel confirmation is open, and the stop whose take-off
+  // confirmation is open. Every back-office delete asks first (BF-1).
+  const [cancelling, setCancelling] = useState<DeliveryRun | null>(null);
+  const [takingOff, setTakingOff] = useState<{ run: DeliveryRun; stop: DeliveryStop } | null>(null);
+  const [busy, setBusy] = useState(false);
+
   const load = useCallback(async () => {
     setLoading(true);
     try {
       const [fetchedRuns, fetchedDrivers] = await Promise.all([listRuns(), listDrivers()]);
-      setRuns(fetchedRuns);
+      setRuns(fetchedRuns.filter((entry) => entry.status !== "CANCELLED"));
       setDrivers(fetchedDrivers);
       setError("");
     } catch (caught) {
@@ -130,6 +144,23 @@ export default function DeliveryClient() {
     if (!number) return;
     setLoadingInto("");
     void run(() => addStop(runId, number), `${number} loaded.`);
+  }
+
+  async function onCancelRun(target: DeliveryRun) {
+    setBusy(true);
+    await run(() => cancelRun(target.id), `${runTitle(target)} is cancelled. Its orders can go on another run.`);
+    setBusy(false);
+    setCancelling(null);
+  }
+
+  async function onTakeOff(target: { run: DeliveryRun; stop: DeliveryStop }) {
+    setBusy(true);
+    await run(
+      () => removeStop(target.run.id, target.stop.id),
+      `${target.stop.order_number} is off the run. It can go on another one.`,
+    );
+    setBusy(false);
+    setTakingOff(null);
   }
 
   /** Move one stop up or down, and send the whole order back. */
@@ -320,6 +351,9 @@ export default function DeliveryClient() {
                       >
                         Start run
                       </Button>
+                      <Button variant="quiet" size="sm" onClick={() => setCancelling(entry)}>
+                        Cancel run
+                      </Button>
                     </div>
                   )}
                 </header>
@@ -353,7 +387,7 @@ export default function DeliveryClient() {
                     {ordered.map((stop, index) => (
                       <li key={stop.id} className="flex flex-wrap items-center gap-3 px-3 py-2 text-small">
                         <span className="w-6 shrink-0 text-center text-body">{index + 1}</span>
-                        <div className="min-w-0 flex-1">
+                        <div className="min-w-48 flex-1">
                           <p className="font-medium text-ink">
                             <span className="font-code">{stop.order_number}</span>
                             <span className="ml-2 font-normal text-body">{stop.recipient_name}</span>
@@ -392,6 +426,12 @@ export default function DeliveryClient() {
                               onClick={() => void move(entry, index, 1)}
                               className="border border-control text-ink"
                             />
+                            <IconButton
+                              icon={X}
+                              label={`Take ${stop.order_number} off the run`}
+                              onClick={() => setTakingOff({ run: entry, stop })}
+                              className="border border-control text-ink"
+                            />
                           </div>
                         )}
                       </li>
@@ -403,8 +443,44 @@ export default function DeliveryClient() {
           })
         )}
       </div>
+
+      <ConfirmDialog
+        open={cancelling !== null}
+        title="Cancel this run?"
+        description={cancelling ? cancelDescription(cancelling) : ""}
+        confirmLabel="Cancel run"
+        cancelLabel="Keep it"
+        destructive
+        busy={busy}
+        onConfirm={() => cancelling && void onCancelRun(cancelling)}
+        onCancel={() => setCancelling(null)}
+      />
+      <ConfirmDialog
+        open={takingOff !== null}
+        title="Take this order off the run?"
+        description={
+          takingOff
+            ? `${takingOff.stop.order_number} (${takingOff.stop.recipient_name}) comes off ${runTitle(takingOff.run)}. It keeps its status and can go on another run.`
+            : ""
+        }
+        confirmLabel="Take it off"
+        cancelLabel="Keep it"
+        busy={busy}
+        onConfirm={() => takingOff && void onTakeOff(takingOff)}
+        onCancel={() => setTakingOff(null)}
+      />
     </DataScreen>
   );
+}
+
+/** What cancelling does to this run, in its own numbers. */
+function cancelDescription(target: DeliveryRun): string {
+  const count = target.stops.length;
+  const orders =
+    count === 0
+      ? "Nothing is loaded on it."
+      : `${count} order${count === 1 ? " comes" : "s come"} off it and can go on another run.`;
+  return `${runTitle(target)} will not go out. ${orders}`;
 }
 
 /** The active drivers, with "No driver yet" as the empty choice. */
