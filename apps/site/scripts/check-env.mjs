@@ -167,6 +167,21 @@ export function checkEnv(env) {
     warn("REVALIDATE_SECRET", "is not set: edits in the back office show on the site only when its cache expires.");
   }
 
+  // P8-A-1: names the site's server to the API, so page renders get their own
+  // rate-limit bucket instead of sharing one anonymous visitor's.
+  const serverToken = (env.SITE_SERVER_TOKEN || "").trim();
+  if (serverToken && serverToken.length < 32) {
+    error(
+      "SITE_SERVER_TOKEN",
+      `is ${serverToken.length} characters; it needs at least 32, and the same value as the backend's. Generate with: openssl rand -hex 32`,
+    );
+  } else if (!serverToken && onVercel) {
+    warn(
+      "SITE_SERVER_TOKEN",
+      "is not set: the API rate-limits all page renders as one visitor, and busy pages fail with errors.",
+    );
+  }
+
   // Leftovers and misspellings among the public names.
   for (const name of Object.keys(env).sort()) {
     if (!name.startsWith("NEXT_PUBLIC_") || name.startsWith("NEXT_PUBLIC_VERCEL_")) continue;

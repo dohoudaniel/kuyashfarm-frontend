@@ -17,6 +17,7 @@ const production: Env = {
   SITE_URL: "https://kuyashfarm.com",
   GOOGLE_CLIENT_ID: "1234-abc.apps.googleusercontent.com",
   REVALIDATE_SECRET: "r".repeat(64),
+  SITE_SERVER_TOKEN: "t".repeat(64),
 };
 
 const staging: Env = {
@@ -26,6 +27,7 @@ const staging: Env = {
   SESSION_HINT_COOKIE: "kuyash_session_staging",
   GOOGLE_CLIENT_ID: "1234-abc.apps.googleusercontent.com",
   REVALIDATE_SECRET: "s".repeat(64),
+  SITE_SERVER_TOKEN: "u".repeat(64),
 };
 
 function names(env: Env, kind: "errors" | "warnings" = "errors"): string[] {
@@ -50,7 +52,11 @@ describe("good environments pass", () => {
   });
 
   it("the old NEXT_PUBLIC_ names still count", () => {
-    const legacy: Env = { VERCEL: "1", REVALIDATE_SECRET: "r".repeat(64) };
+    const legacy: Env = {
+      VERCEL: "1",
+      REVALIDATE_SECRET: "r".repeat(64),
+      SITE_SERVER_TOKEN: "t".repeat(64),
+    };
     for (const name of ["API_URL", "SITE_URL", "GOOGLE_CLIENT_ID"]) {
       legacy[`NEXT_PUBLIC_${name}`] = production[name];
     }
@@ -153,6 +159,16 @@ describe("other values", () => {
   it("no revalidation secret on Vercel is a warning", () => {
     expect(names({ ...production, REVALIDATE_SECRET: undefined }, "warnings")).toContain(
       "REVALIDATE_SECRET",
+    );
+  });
+
+  it("a short site server token", () => {
+    expect(names({ ...production, SITE_SERVER_TOKEN: "short" })).toContain("SITE_SERVER_TOKEN");
+  });
+
+  it("no site server token on Vercel is a warning (P8-A-1)", () => {
+    expect(names({ ...production, SITE_SERVER_TOKEN: undefined }, "warnings")).toContain(
+      "SITE_SERVER_TOKEN",
     );
   });
 

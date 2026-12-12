@@ -123,8 +123,8 @@ the staging project, "Production" means staging: it is the environment its
 `SITE_URL`, `GOOGLE_CLIENT_ID`, `SESSION_HINT_COOKIE`, `SENTRY_*`) into the
 JavaScript the browser downloads, so **they are still public**: the browser
 needs them to call the API. Vercel's Config type suits them; Secret also
-works, but hides nothing from visitors. `REVALIDATE_SECRET` is the one real
-secret. The old `NEXT_PUBLIC_` names are still read when the new one is
+works, but hides nothing from visitors. `REVALIDATE_SECRET` and
+`SITE_SERVER_TOKEN` are the real secrets. The old `NEXT_PUBLIC_` names are still read when the new one is
 unset, so a project not yet renamed builds the same site; once renamed,
 delete the old ones.
 
@@ -165,6 +165,7 @@ bind address no browser can connect to.
 | `ADMIN_APP_URL`, `STAFF_APP_URL`, `DRIVER_APP_URL` | Production `https://admin.kuyashfarm.com` (and `staff.`, `driver.`); staging `https://staging.admin.kuyashfarm.com` (and so on) | **The site project only.** Sign-in sends each administrator, staff member or driver to their app (SA-5). Unset, that app's accounts sign in on the site as before, so set each one only once its app is live and the API's matching `*_APP_URL` is set (SA-3). Must share the site's domain |
 | `GOOGLE_CLIENT_ID` | Google OAuth client ID | Unset is a working state: the Google button renders nothing at all rather than failing when pressed (`components/auth/GoogleSignInButton.tsx`). Leave it unset on staging |
 | `REVALIDATE_SECRET` | `openssl rand -hex 32`, one per environment | **Server-only: never in `PUBLIC_ENV`.** Must equal the API's `REVALIDATE_SECRET`; the API's `FRONTEND_REVALIDATE_URL` must be this site's `/api/revalidate`. Then a back-office save shows on the next page load. Unset, `/api/revalidate` answers 503 and edits appear 60 to 300 seconds later |
+| `SITE_SERVER_TOKEN` | `openssl rand -hex 32`, one per environment | **Server-only: never in `PUBLIC_ENV`.** Must equal the API's `SITE_SERVER_TOKEN` (P8-A-1). The site's server sends it on its reads, and the API gives page renders their own rate-limit bucket (`THROTTLE_SITE_SERVER`, 1200/min). Unset, every visitor's render counts as one anonymous visitor, and a busy minute makes pages fail with errors |
 
 Sentry is configured in `lib/observability/sentry.ts` and initialised by
 `instrumentation.ts` (server) and `instrumentation-client.ts` (browser). It
@@ -622,6 +623,7 @@ Vercel project
   [ ] SITE_URL set: exactly https://kuyashfarm.com on production
   [ ] SENTRY_ENVIRONMENT=staging on the staging project
   [ ] REVALIDATE_SECRET set (server-only), same value as the API's
+  [ ] SITE_SERVER_TOKEN set (server-only), same value as the API's
   [ ] No secrets in any public variable (PUBLIC_ENV in next.config.ts)
   [ ] NEXT_PRERENDER_OFFLINE not set
   [ ] Domain(s) added and DNS records in place
@@ -631,6 +633,7 @@ API side
   [ ] FRONTEND_URL, CORS_ALLOWED_ORIGINS, CSRF_TRUSTED_ORIGINS name this site
   [ ] REFRESH_COOKIE_SAMESITE=Lax, REFRESH_COOKIE_SECURE=True
   [ ] FRONTEND_REVALIDATE_URL=<site>/api/revalidate and REVALIDATE_SECRET match this project
+  [ ] SITE_SERVER_TOKEN matches this project
 
 After deploying
   [ ] Console free of CSP violations

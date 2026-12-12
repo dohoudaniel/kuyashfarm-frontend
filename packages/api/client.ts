@@ -547,6 +547,21 @@ function errorCode(envelope: ApiEnvelope<unknown>): string | undefined {
 export const apiClient = new ApiClient(API_BASE_URL);
 
 /**
+ * Headers for a public read. On the site's server this adds
+ * `X-Site-Server-Token` (P8-A-1): every visitor's render comes from the same
+ * server address, so without it the API counts them all as one anonymous
+ * visitor and rate-limits the site's own pages. The token puts the renders in
+ * their own, larger bucket. The variable has no NEXT_PUBLIC_ prefix, so it is
+ * never in browser code; in a browser it is undefined and nothing is added.
+ */
+function publicHeaders(): Record<string, string> {
+  const headers: Record<string, string> = { Accept: "application/json" };
+  const token = process.env.SITE_SERVER_TOKEN?.trim();
+  if (token) headers["X-Site-Server-Token"] = token;
+  return headers;
+}
+
+/**
  * Fetch public data from a Server Component.
  *
  * Deliberately separate from `apiClient`: that singleton holds a token in
@@ -603,7 +618,7 @@ export async function fetchPublic<T>(
   let response: Response;
   try {
     response = await fetch(url, {
-      headers: { Accept: "application/json" },
+      headers: publicHeaders(),
       next: { revalidate: init?.revalidate ?? 60, tags: init?.tags },
       // Bounded, because a page that can degrade must not hang while it waits
       // to find out that it should. Measured at 5.7s for a dynamic route
