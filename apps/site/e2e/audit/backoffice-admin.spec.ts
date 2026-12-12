@@ -1,10 +1,12 @@
 import { test as base, expect, type Browser, type Page } from "@playwright/test";
 
+import { hydrated } from "../hydrated";
 import { emailedSubjects } from "../verify-email";
 import { api } from "./api";
+import { tokenLinks } from "./mail";
 import { signInWithCode } from "./personas";
 import { guestCashOrder } from "./shop";
-import { AUDIT_ADMIN_URL as ADMIN, AUDIT_SITE_URL } from "./stack";
+import { AUDIT_ADMIN_URL as ADMIN, AUDIT_SITE_URL, AUDIT_STAFF_URL as STAFF } from "./stack";
 
 /**
  * Area F, the back office as an administrator (spec 25 §5; walked 11 December 2026).
@@ -14,8 +16,10 @@ import { AUDIT_ADMIN_URL as ADMIN, AUDIT_SITE_URL } from "./stack";
  * in once, through two-factor, and every test reuses that page.
  *
  * Each run places three guest cash orders (one is cancelled, one delivered,
- * one left on a new planned run), plans a run, and sends and withdraws an
- * invitation. The shared personas are left as they were.
+ * one left on a new planned run), plans a run, sends and withdraws an
+ * invitation, and sends one that is accepted, which leaves a new staff account
+ * (`audit-invite-<stamp>-accept`, without two-factor). The shared personas are
+ * left as they were.
  *
  * Open findings are `test.fail`: P8-F-1 to P8-F-7, P8-F-11 and P8-F-12 in
  * FINDINGS.md. Not here: P8-F-8 (needs a rule with its own threshold),
@@ -220,6 +224,46 @@ test("staff: an invitation is sent and withdrawn", async ({ adminPage: page }) =
   await page.getByRole("row", { name: new RegExp(email) }).getByRole("button", { name: "Withdraw" }).click();
   await dialog(page).getByRole("button", { name: "Withdraw invitation" }).click();
   await expect(page.getByText("Invitation withdrawn. The link no longer works.")).toBeVisible();
+});
+
+test("staff: an invitation is accepted, and the new person reaches the staff app", async ({ adminPage: page, browser }) => {
+  const email = `audit-invite-${stamp}-accept@kuyashfarms.test`;
+  const password = `Invite-Audit-${stamp % 10_000}!`;
+  await page.goto(`${ADMIN}/staff`);
+  await page.getByLabel("Email address").fill(email);
+  await page.getByRole("button", { name: "Send invitation" }).click();
+  await expect(page.getByText(`Invitation sent to ${email}.`)).toBeVisible();
+  await expect.poll(() => tokenLinks(email, "/accept-invitation").length).toBeGreaterThan(0);
+  const link = tokenLinks(email, "/accept-invitation").at(-1)!;
+
+  // The invitee has no account and nobody is signed in on their browser.
+  const context = await browser.newContext({ baseURL: AUDIT_SITE_URL, storageState: { cookies: [], origins: [] } });
+  const invitee = await context.newPage();
+  await invitee.goto(link);
+  await expect(invitee.getByRole("heading", { name: "Set up your back-office account" })).toBeVisible();
+  await (await hydrated(invitee.locator("#full_name"))).fill("Audit Invitee");
+  await invitee.locator("#password").fill(password);
+  await invitee.locator("#confirm").fill(password);
+  await invitee.getByRole("button", { name: "Create my account" }).click();
+  await expect(invitee.getByRole("heading", { name: "Your account is ready" })).toBeVisible();
+
+  // Accepting does not sign in: the person signs in, and lands in the staff app.
+  await invitee.getByRole("link", { name: "Sign in" }).last().click();
+  const form = invitee.locator("form:visible").filter({ has: invitee.locator("#password") });
+  await (await hydrated(form.locator("#email"))).fill(email);
+  await form.locator("#password").fill(password);
+  await form.getByRole("button", { name: /^sign in$/i }).click();
+  await expect(invitee).toHaveURL(new RegExp(`^${STAFF}/`), { timeout: 20_000 });
+  await expect(invitee.getByRole("heading", { level: 1 })).toBeVisible();
+
+  // The link works once.
+  await invitee.goto(`${AUDIT_SITE_URL}${link}`);
+  await (await hydrated(invitee.locator("#full_name"))).fill("Audit Invitee");
+  await invitee.locator("#password").fill(password);
+  await invitee.locator("#confirm").fill(password);
+  await invitee.getByRole("button", { name: "Create my account" }).click();
+  await expect(invitee.getByRole("alert").filter({ hasText: "That invitation has already been used." })).toBeVisible();
+  await context.close();
 });
 
 test("tiers and states: a band whose maximum is below its minimum is refused", async ({ adminPage: page }) => {
