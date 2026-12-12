@@ -14,7 +14,8 @@ import { AUDIT_ADMIN_URL, AUDIT_DRIVER_URL as DRIVER, AUDIT_SITE_URL } from "./s
  * persona, which is then started. The tests work through it in order, so the
  * file runs serially; the shared personas are left as they were.
  *
- * Open findings are `test.fail`: P8-H-1 to P8-H-5 in FINDINGS.md.
+ * Open findings are `test.fail`: P8-H-1 to P8-H-4 in FINDINGS.md. P8-H-5 was
+ * fixed by the route-line redesign and is an ordinary test.
  */
 
 const stamp = Date.now();
@@ -106,7 +107,13 @@ const doneRow = (page: Page, number: string) => page.getByRole("list", { name: "
 async function onTheRound(page: Page) {
   await page.goto(`${DRIVER}/`);
   const runs = page.getByRole("navigation", { name: "Today's runs" });
-  await runs.getByRole("button", { name: new RegExp(runName) }).click();
+  // The run picker is a native select, shown only when the driver has more than one run today.
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 20_000 });
+  const picker = runs.getByRole("combobox");
+  if (await picker.count()) {
+    const label = await picker.locator("option", { hasText: runName }).textContent();
+    await picker.selectOption({ label: label! });
+  }
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(runName);
 }
 
@@ -213,8 +220,7 @@ test("signing out with a tap unsent warns first; a tap the office refuses can be
   await page.getByRole("button", { name: /Sign out/ }).click();
   const warning = page.getByRole("dialog", { name: "Sign out?" });
   await expect(warning).toContainText("1 tap has not been sent");
-  // Escape, not a tap on Cancel: the page is pushed sideways (P8-H-5), so a
-  // synthetic tap at the button's centre lands on the dialog text instead.
+  // Cancel has focus, so Escape closes the warning without signing out.
   await expect(warning.getByRole("button", { name: "Cancel" })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(warning).toHaveCount(0);
@@ -238,7 +244,7 @@ test("signing out with a tap unsent warns first; a tap the office refuses can be
   await expect(page.getByText(/Run finished|Every stop is done/)).toBeVisible();
 });
 
-test.fail("P8-H-5: the run fits a phone without scrolling sideways", async ({ driverPage: page }) => {
+test("P8-H-5: the run fits a phone without scrolling sideways", async ({ driverPage: page }) => {
   for (const width of [390, 360, 320]) {
     await page.setViewportSize({ width, height: 800 });
     await onTheRound(page);
