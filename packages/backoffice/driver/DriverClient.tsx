@@ -64,6 +64,7 @@ import {
   overlay,
   readQueue,
   retry,
+  RETRY_MS,
   saveRound,
   type Tap,
   type TapInput,
@@ -224,6 +225,24 @@ export default function DriverClient() {
       window.removeEventListener("online", onOnline);
     };
   }, [load, send]);
+
+  // A waiting tap is tried again on a timer and whenever the driver comes back
+  // to the app, not only on the "online" event, which a phone on a weak
+  // connection may never fire (P8-H-1). Only while a tap is waiting, and not
+  // once the session has ended: those wait for the driver to sign in again.
+  const waitingToSend = queue.some((entry) => !entry.refused);
+  useEffect(() => {
+    if (!waitingToSend || sessionGone) return;
+    const timer = setInterval(() => void send(), RETRY_MS);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void send();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [waitingToSend, sessionGone, send]);
 
   // ── What is on screen ──────────────────────────────────────────────────
   const { runs: shownRuns, waiting } = useMemo(() => overlay(runs, queue), [runs, queue]);

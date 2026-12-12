@@ -30,6 +30,13 @@ import type { DeliveryRun, DeliveryStop } from "@kuyash/api/admin";
 export const ROUND_KEY = "kuyash.driver.round";
 export const QUEUE_KEY = "kuyash.driver.queue";
 
+/**
+ * How often a waiting tap is tried again while one is waiting (P8-H-1). A phone
+ * on a weak connection often reports itself online all along, so the browser's
+ * "online" event cannot be relied on to say when to send.
+ */
+export const RETRY_MS = 15_000;
+
 export interface SavedRound {
   userId: string;
   /** The farm's day it was saved on, `yyyy-mm-dd`. */
