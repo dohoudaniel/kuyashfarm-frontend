@@ -134,6 +134,8 @@ export default function DriverClient() {
    */
   const confirmed = useRef<DeliveryStop[]>([]);
   const currentCard = useRef<HTMLElement>(null);
+  /** The run whose stop in hand has been scrolled into view on opening. */
+  const scrolledFor = useRef<string | null>(null);
   /** The button that opened the sheet, to give focus back to when it closes. */
   const opener = useRef<HTMLButtonElement | null>(null);
 
@@ -325,6 +327,19 @@ export default function DriverClient() {
     await logout();
   }
 
+  /**
+   * Opening the app halfway through a run puts the stop in hand in view, once
+   * per run: the done stops above it would otherwise push Call and Directions
+   * under the thumb bar.
+   */
+  const shownRun = current?.id ?? null;
+  const doneCount = done.length;
+  useEffect(() => {
+    if (loading || !shownRun || !doneCount || scrolledFor.current === shownRun) return;
+    scrolledFor.current = shownRun;
+    currentCard.current?.scrollIntoView?.({ block: "nearest" });
+  }, [loading, shownRun, doneCount]);
+
   if (loading) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-canvas">
@@ -334,289 +349,189 @@ export default function DriverClient() {
     );
   }
 
+  const runState = (entry: DeliveryRun) => (entry.status === "OUT" ? "out" : entry.status === "PLANNED" ? "not left" : "finished");
+  /** The switcher's order: runs on the road first, then those not yet left, then finished ones. */
+  const rank = { OUT: 0, PLANNED: 1 } as Record<string, number>;
+  const switcher = [...active].sort((a, b) => (rank[a.status] ?? 2) - (rank[b.status] ?? 2));
+
   return (
     <div className="min-h-screen bg-canvas pb-32 text-ink">
-      <header className="bg-dark2 px-4 pb-6 pt-2 text-white">
-        <div className="mx-auto max-w-xl">
-          <div className="flex min-h-13 items-center justify-between gap-3">
-            <span className="flex items-center gap-2.5 whitespace-nowrap text-small font-semibold text-on-dark-label">
-              <span className="grid h-8 w-8 place-items-center rounded-input bg-white/10">
-                <BrandLeaf className="h-4 w-4" />
-              </span>
-              Kuyash driver
+      <header className="border-b border-border bg-white">
+        <div className="mx-auto max-w-xl px-4 pb-4 pt-2">
+          <div className="flex min-h-12 items-center gap-2">
+            <BrandLeaf aria-hidden className="h-5 w-5 shrink-0 text-action" />
+            <span className="sr-only">Kuyash driver</span>
+            <span
+              role="status"
+              aria-label="Connection"
+              className={cn(
+                "ml-auto inline-flex h-8 min-w-0 items-center gap-1.5 whitespace-nowrap rounded-pill px-3 text-small font-semibold",
+                refusedCount
+                  ? "bg-tone-danger-bg text-tone-danger"
+                  : offline || toSend
+                    ? "bg-tone-warning-bg text-tone-warning"
+                    : "bg-tone-success-bg text-tone-success",
+              )}
+            >
+              {offline ? <CloudOff aria-hidden className="h-4 w-4 shrink-0" /> : toSend ? null : <Check aria-hidden className="h-4 w-4 shrink-0" />}
+              <span className="truncate">{connection}</span>
             </span>
-            <span className="flex items-center">
-              <span
-                role="status"
-                aria-label="Connection"
-                className={cn(
-                  "inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-pill px-3 text-small font-semibold",
-                  offline || refusedCount ? "bg-wheat/15 text-wheat" : "text-on-dark-label",
-                )}
-              >
-                {offline ? <CloudOff aria-hidden className="h-4 w-4" /> : toSend ? null : <Check aria-hidden className="h-4 w-4" />}
-                {connection}
-              </span>
-              <Button
-                variant="quiet"
-                onDark
-                size="sm"
-                className="whitespace-nowrap px-3"
-                onClick={() => {
-                  // Storage, not the mirror: another tab may have queued a tap.
-                  const unsent = readQueue();
-                  setQueue(unsent);
-                  if (unsent.length) setSigningOut(true);
-                  else void signOut();
-                }}
-              >
-                <LogOut aria-hidden className="h-4 w-4" /> Sign out
-              </Button>
-            </span>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="shrink-0 px-3 text-body"
+              onClick={() => {
+                // Storage, not the mirror: another tab may have queued a tap.
+                const unsent = readQueue();
+                setQueue(unsent);
+                if (unsent.length) setSigningOut(true);
+                else void signOut();
+              }}
+            >
+              <LogOut aria-hidden className="h-4 w-4" /> Sign out
+            </Button>
           </div>
 
           {current ? (
             <>
-              <h1 className="mt-2 text-h3 font-semibold text-white">{runTitle(current)}</h1>
-              <p className="mt-1 text-base text-on-dark-label">
+              <h1 className="mt-1 text-h4 font-bold leading-tight text-ink [overflow-wrap:anywhere]">{runTitle(current)}</h1>
+              <p className="mt-0.5 text-small text-body">
                 {longDay(new Date(`${current.scheduled_for}T12:00:00`))}
                 {current.driver_name ? ` · ${current.driver_name}` : ""}
               </p>
-              <Progress stops={stops} next={stopNow} />
-              <div className="mt-3.5 flex flex-wrap justify-between gap-x-4 gap-y-1 text-small text-on-dark-label">
+              <p className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-small text-body">
+                <span>
+                  <b className="font-semibold tabular-nums text-ink">
+                    {done.length} of {stops.length}
+                  </b>{" "}
+                  done
+                </span>
                 <span>
                   {current.started_at ? (
                     <>
-                      Left <b className="font-semibold text-white">{clockOf(new Date(current.started_at))}</b>
+                      Left <b className="font-semibold tabular-nums text-ink">{clockOf(new Date(current.started_at))}</b>
                     </>
                   ) : (
                     "Not left yet"
                   )}
                 </span>
                 <span>
-                  <b className="font-semibold text-white">
-                    {done.length} of {stops.length}
-                  </b>{" "}
-                  done
+                  <b className="font-semibold tabular-nums text-ink">{formatPrice(cashKobo / 100)}</b> cash collected
                 </span>
-                <span>
-                  <b className="font-semibold text-white">{formatPrice(cashKobo / 100)}</b> cash collected
-                </span>
-              </div>
+              </p>
             </>
           ) : (
-            <h1 className="mt-2 text-h3 font-semibold text-white">My run</h1>
+            <h1 className="mt-1 text-h4 font-bold text-ink">My run</h1>
+          )}
+
+          {active.length > 1 && (
+            <nav aria-label="Today's runs" className="mt-2">
+              <label className="block">
+                <span className="sr-only">{`Run on screen, one of ${active.length} today`}</span>
+                <select
+                  value={current?.id ?? ""}
+                  onChange={(event) => {
+                    setRunId(event.target.value);
+                    setChosen(null);
+                  }}
+                  className="h-12 w-full min-w-0 truncate rounded-input border border-control bg-white px-3 text-base text-ink focus:border-action focus:outline-none focus:ring-3 focus:ring-action/15"
+                >
+                  {switcher.map((entry) => (
+                    <option key={entry.id} value={entry.id}>
+                      {runTitle(entry)} ({runState(entry)})
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </nav>
           )}
         </div>
       </header>
 
-      <main className="mx-auto flex max-w-xl flex-col gap-4 p-4">
-        {active.length > 1 && (
-          <nav aria-label="Today's runs" className="-mx-4 flex gap-2 overflow-x-auto px-4 [&>*]:shrink-0">
-            {active.map((entry) => (
-              <Button
-                key={entry.id}
-                size="sm"
-                variant={entry.id === current?.id ? "primary" : "secondary"}
-                onClick={() => {
-                  setRunId(entry.id);
-                  setChosen(null);
-                }}
-              >
-                {runTitle(entry)}
-                <span className="font-normal">
-                  {"· "}
-                  {entry.status === "OUT" ? "Out" : entry.status === "PLANNED" ? "Not left" : "Finished"}
-                </span>
-              </Button>
-            ))}
-          </nav>
-        )}
-
+      <main className="mx-auto flex max-w-xl flex-col gap-3 px-4 pt-4">
         {savedAt && (
-          <p className="rounded-input bg-white px-4 py-3 text-base text-body shadow-card">
+          <p className="flex gap-2 rounded-card bg-tone-warning-bg px-4 py-3 text-base text-tone-warning">
+            <CloudOff aria-hidden className="mt-1 h-4 w-4 shrink-0" />
             Saved on this phone at {clockOf(new Date(savedAt))}. It updates when you have signal.
           </p>
         )}
         {sessionGone && (
-          <div role="alert" className="rounded-input bg-tone-warning-bg px-4 py-3 text-base text-tone-warning">
-            <p>
-              You are signed out, so your taps are kept on this phone. Sign in again to send them.
-            </p>
+          <div role="alert" className="rounded-card bg-tone-warning-bg px-4 py-3 text-base text-tone-warning">
+            <p>You are signed out, so your taps are kept on this phone. Sign in again to send them.</p>
             <Button className="mt-2" size="sm" href={routing.signIn(typeof window === "undefined" ? "" : window.location.href)}>
               Sign in
             </Button>
           </div>
         )}
         {error && (
-          <p role="alert" className="rounded-input bg-tone-danger-bg px-4 py-3 text-base text-tone-danger">
+          <p role="alert" className="rounded-card bg-tone-danger-bg px-4 py-3 text-base text-tone-danger">
             {error}
           </p>
         )}
         {message && (
-          <p role="status" className="rounded-input bg-tone-success-bg px-4 py-3 text-base text-tone-success">
+          <p role="status" className="flex gap-2 rounded-card bg-tone-success-bg px-4 py-3 text-base text-tone-success">
+            <Check aria-hidden className="mt-1 h-4 w-4 shrink-0" />
             {message}
           </p>
         )}
 
         {!current ? (
-          !error && <p className="rounded-card bg-white p-6 text-center text-base text-body shadow-card">Nothing to deliver right now.</p>
+          !error && (
+            <section className="rounded-card bg-white px-5 py-8 text-center shadow-card">
+              <Package aria-hidden className="mx-auto h-8 w-8 text-control" />
+              <h2 className="mt-3 text-lead font-semibold text-ink">Nothing to deliver right now</h2>
+              <p className="mt-1 text-base text-body">When the office gives you a run, it appears here.</p>
+            </section>
+          )
         ) : (
           <>
             {current.status === "PLANNED" && (
-              <p className="rounded-input bg-tone-warning-bg px-4 py-3 text-base text-tone-warning">
+              <p className="rounded-card bg-tone-warning-bg px-4 py-3 text-base text-tone-warning">
                 This run hasn&apos;t left the farm yet. You can mark stops once it has.
               </p>
             )}
 
-            {stopNow ? (
-              <section
-                ref={currentCard}
-                aria-label="Current stop"
-                className="scroll-mt-4 rounded-card border-2 border-action bg-white p-5 shadow-card">
-                <h2 className="text-h4 font-bold leading-tight text-ink">{stopNow.recipient_name}</h2>
-                <p className="mt-1 text-lead text-ink">{stopNow.address}</p>
-                <p className="mt-0.5 text-base text-body">
-                  Stop {position(stopNow)} · <span className="font-code">{stopNow.order_number}</span>
-                </p>
+            <section aria-labelledby="route-title">
+              <h2 id="route-title" className="sr-only">
+                The route
+              </h2>
+              {stopNow && <p className="sr-only">{`Stop ${position(stopNow)} is next.`}</p>}
 
-                {stopNow.amount_to_collect && (
-                  <div className="mt-4 flex items-center justify-between gap-3 rounded-input bg-wheat px-4 py-3.5 text-ink">
-                    <span className="text-base font-semibold">Collect in cash</span>
-                    <b className="text-h4 font-bold tabular-nums">{formatPrice(stopNow.amount_to_collect)}</b>
-                  </div>
-                )}
-
-                {(stopNow.items ?? []).length > 0 && (
-                  <ul aria-label="What to hand over" className="mt-4">
-                    {stopNow.items.map((item, index) => (
-                      <li
-                        key={`${item.name}-${index}`}
-                        className="flex min-h-12 items-center gap-3 border-t border-border first:border-t-0"
-                      >
-                        <Package aria-hidden className="h-5 w-5 shrink-0 text-body" />
-                        <span className="text-lead">
-                          {item.quantity} × {item.name}
-                        </span>
-                        {item.unit && <span className="ml-auto text-small text-body">{perUnit(item.unit)}</span>}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-
-                {stopNow.customer_notes && (
-                  <p className="mt-3 flex gap-3 rounded-input border border-border bg-canvas px-4 py-3 text-base text-ink">
-                    <MessageSquareText aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-body" />
-                    {stopNow.customer_notes}
-                  </p>
-                )}
-
-                <div className="mt-4 grid grid-cols-2 gap-2">
-                  {telHref(stopNow.phone) ? (
-                    <Button href={telHref(stopNow.phone)!} variant="secondary" size="lg" aria-label={`Call ${stopNow.phone}`}>
-                      <Phone aria-hidden className="h-5 w-5" /> Call
-                    </Button>
-                  ) : (
-                    <span className="flex items-center justify-center text-small text-body">No phone number</span>
-                  )}
-                  <Button href={directionsHref(stopNow.address)} external variant="secondary" size="lg">
-                    <Navigation aria-hidden className="h-5 w-5" /> Directions
-                  </Button>
-                </div>
-              </section>
-            ) : (
-              <section aria-label="Current stop" className="rounded-card bg-white p-5 text-center shadow-card">
-                <h2 className="text-lead font-semibold text-ink">
-                  {current.status === "COMPLETED" ? "Run finished. Every stop is done." : "Every stop is done."}
-                </h2>
-                {cashKobo > 0 && (
-                  <p className="mt-2 flex items-center justify-center gap-2 text-base text-body">
-                    <Banknote aria-hidden className="h-5 w-5" />
-                    Hand in {formatPrice(cashKobo / 100)} at the farm.
-                  </p>
-                )}
-              </section>
-            )}
-
-            {toGo.length > 0 && (
-              <section aria-labelledby="to-go">
-                <h2 id="to-go" className="px-1 py-2 text-lead font-semibold text-ink">
-                  Still to go
-                </h2>
-                <ol aria-label="Still to go" className="rounded-card border border-border bg-white px-4">
-                  {toGo.map((entry) => (
-                    <li key={entry.id} className="border-t border-border first:border-t-0">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setChosen(entry.id);
-                          currentCard.current?.scrollIntoView?.({ block: "start", behavior: "smooth" });
-                        }}
-                        className="flex min-h-18 w-full items-center gap-3.5 py-3 text-left"
-                      >
-                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-pill border-2 border-border text-small font-bold text-label">
-                          {position(entry)}
-                        </span>
-                        <span className="min-w-0">
-                          <span className="block text-lead font-semibold text-ink">{entry.recipient_name}</span>
-                          <span className="block text-small text-body">
-                            {entry.address} ·{" "}
-                            {entry.amount_to_collect ? `Collect ${formatPrice(entry.amount_to_collect)}` : "Paid"}
-                          </span>
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ol>
-              </section>
-            )}
-
-            {done.length > 0 && (
-              <section aria-labelledby="done">
-                <h2 id="done" className="px-1 py-2 text-lead font-semibold text-ink">
-                  Done
-                </h2>
-                <ol aria-label="Done" className="overflow-hidden rounded-card border border-border bg-canvas">
-                  {done.map((entry) => {
+              {done.length > 0 && (
+                <ol aria-label="Done">
+                  {done.map((entry, index) => {
                     const state = waiting[entry.id];
                     const queued = queue.find((item) => item.stopId === entry.id);
+                    const delivered = entry.status === "DELIVERED";
                     return (
-                      <li key={entry.id} className="border-t border-border first:border-t-0">
-                        {/* Full contrast on a canvas surface, never faded: a phone in daylight (BO-8). */}
-                        <article className="bg-canvas px-4 py-3">
-                          <div className="flex min-h-12 items-center gap-3.5">
-                            <span
-                              className={cn(
-                                "grid h-9 w-9 shrink-0 place-items-center rounded-pill text-white",
-                                entry.status === "DELIVERED" ? "bg-action" : "bg-tone-danger",
-                              )}
-                            >
-                              {entry.status === "DELIVERED" ? (
-                                <Check aria-hidden className="h-5 w-5" />
-                              ) : (
-                                <X aria-hidden className="h-5 w-5" />
-                              )}
-                            </span>
-                            <span className="min-w-0 flex-1">
-                              <span className="block text-lead font-semibold text-ink">{entry.recipient_name}</span>
-                              <span className="block text-small text-body">
-                                <span className="font-code">{entry.order_number}</span> ·{" "}
-                                <span className="font-semibold text-ink">
-                                  {entry.status === "DELIVERED" ? "Delivered" : "Not delivered"}
-                                </span>
-                                {entry.status === "DELIVERED"
-                                  ? `${entry.delivered_at ? ` ${clockOf(new Date(entry.delivered_at))}` : ""} · received by ${entry.received_by}`
-                                  : `: ${entry.failure_reason}`}
+                      <li key={entry.id} className="relative grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-3 pb-2 pt-2">
+                        <Rail above={index > 0 ? "done" : null} below="done" />
+                        <span
+                          className={cn(
+                            "relative z-10 grid h-8 w-8 place-items-center justify-self-center rounded-pill text-white",
+                            delivered ? "bg-action" : "bg-tone-danger",
+                          )}
+                        >
+                          {delivered ? <Check aria-hidden className="h-4 w-4" /> : <X aria-hidden className="h-4 w-4" />}
+                        </span>
+                        <article className="min-w-0 bg-canvas pt-1">
+                          <span className="sr-only">{delivered ? "Delivered" : "Not delivered"}</span>
+                          <div className="flex min-h-6 min-w-0 items-baseline gap-2">
+                            <h3 className="max-w-[55%] shrink-0 truncate text-base font-semibold text-ink">{entry.recipient_name}</h3>
+                            <p className="min-w-0 flex-1 truncate text-small text-body">
+                              <span className="sr-only">{entry.order_number}, </span>
+                              {delivered ? `received by ${entry.received_by}` : `Not delivered: ${entry.failure_reason}`}
+                            </p>
+                            <span className="shrink-0">
+                            {state === "refused" ? (
+                              <TonePill tone="danger">Not sent</TonePill>
+                            ) : state === "waiting" ? (
+                              <TonePill tone="warning">Waiting to send</TonePill>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 text-small font-semibold text-tone-success">
+                                <Check aria-hidden className="h-3.5 w-3.5" /> Sent
                               </span>
-                              <span className="mt-1.5 block">
-                                {state === "refused" ? (
-                                  <TonePill tone="danger">Not sent</TonePill>
-                                ) : state === "waiting" ? (
-                                  <TonePill tone="warning">Waiting to send</TonePill>
-                                ) : (
-                                  <TonePill tone="success">Sent</TonePill>
-                                )}
-                              </span>
+                            )}
                             </span>
                           </div>
                           {state === "refused" && queued?.refused && (
@@ -624,8 +539,9 @@ export default function DriverClient() {
                               <p>{queued.refused}</p>
                               <div className="mt-1 flex flex-wrap gap-2">
                                 <Button
-                                  variant="quiet"
+                                  variant="ghost"
                                   size="sm"
+                                  className="bg-white"
                                   onClick={() => {
                                     retry(entry.id);
                                     setQueue(readQueue());
@@ -634,7 +550,7 @@ export default function DriverClient() {
                                 >
                                   Try again
                                 </Button>
-                                <Button variant="quiet" size="sm" className="text-tone-danger" onClick={() => setRemoving(entry)}>
+                                <Button variant="ghost" size="sm" className="text-tone-danger" onClick={() => setRemoving(entry)}>
                                   Remove
                                 </Button>
                               </div>
@@ -645,19 +561,151 @@ export default function DriverClient() {
                     );
                   })}
                 </ol>
-              </section>
-            )}
+              )}
+
+              {stopNow ? (
+                <section
+                  ref={currentCard}
+                  aria-label="Current stop"
+                  className="relative grid scroll-mb-28 scroll-mt-4 grid-cols-[2.75rem_minmax(0,1fr)] gap-x-3 pb-2 pt-2"
+                >
+                  <Rail above={done.length ? "done" : null} below={toGo.length ? "todo" : null} node="large" />
+                  <span className="relative z-10 mt-2 grid h-11 w-11 place-items-center justify-self-center rounded-pill bg-wheat text-lead font-bold tabular-nums text-ink ring-4 ring-canvas">
+                    {position(stopNow)}
+                  </span>
+                  <div className="min-w-0 rounded-card bg-white p-4 shadow-card">
+                    <h2 className="text-h4 font-bold leading-tight text-ink [overflow-wrap:anywhere]">{stopNow.recipient_name}</h2>
+                    <p className="mt-1 text-lead leading-snug text-ink">{stopNow.address}</p>
+                    <p className="mt-1 text-small text-body">
+                      Stop {position(stopNow)} · <span className="font-code">{stopNow.order_number}</span>
+                    </p>
+
+                    {stopNow.amount_to_collect ? (
+                      <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 rounded-input bg-wheat px-4 py-3 text-ink">
+                        <span className="text-base font-semibold">Collect in cash</span>
+                        <b className="text-h4 font-bold tabular-nums">{formatPrice(stopNow.amount_to_collect)}</b>
+                      </div>
+                    ) : (
+                      <p className="mt-3 inline-flex items-center gap-1.5 text-base font-semibold text-tone-success">
+                        <Check aria-hidden className="h-4 w-4" /> Paid. Nothing to collect.
+                      </p>
+                    )}
+
+                    {(stopNow.items ?? []).length > 0 && (
+                      <ul aria-label="What to hand over" className="mt-3">
+                        {stopNow.items.map((item, index) => (
+                          <li
+                            key={`${item.name}-${index}`}
+                            className="flex min-h-11 items-center gap-3 border-t border-border first:border-t-0"
+                          >
+                            <span className="text-base text-ink">
+                              <b className="font-semibold tabular-nums">{item.quantity} ×</b> {item.name}
+                            </span>
+                            {item.unit && <span className="ml-auto text-small text-body">{perUnit(item.unit)}</span>}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+
+                    {stopNow.customer_notes && (
+                      <p className="mt-2 flex gap-2.5 rounded-input bg-canvas px-3 py-2.5 text-base text-ink">
+                        <MessageSquareText aria-hidden className="mt-1 h-4 w-4 shrink-0 text-body" />
+                        {stopNow.customer_notes}
+                      </p>
+                    )}
+
+                    <div className="mt-4 grid grid-cols-1 gap-2 min-[360px]:grid-cols-2">
+                      {telHref(stopNow.phone) ? (
+                        <Button
+                          href={telHref(stopNow.phone)!}
+                          variant="ghost"
+                          size="lg"
+                          className="bg-wash px-3 active:scale-[0.98]"
+                          aria-label={`Call ${stopNow.phone}`}
+                        >
+                          <Phone aria-hidden className="h-5 w-5 shrink-0" /> Call
+                        </Button>
+                      ) : (
+                        <span className="flex items-center justify-center text-small text-body">No phone number</span>
+                      )}
+                      <Button href={directionsHref(stopNow.address)} external variant="ghost" size="lg" className="bg-wash px-3 active:scale-[0.98]">
+                        <Navigation aria-hidden className="h-5 w-5 shrink-0" /> Directions
+                      </Button>
+                    </div>
+                  </div>
+                </section>
+              ) : (
+                <section aria-label="Current stop" className="relative grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-3 pt-2">
+                  <Rail above={done.length ? "done" : null} below={null} node="large" />
+                  <span className="relative z-10 mt-2 grid h-11 w-11 place-items-center justify-self-center rounded-pill bg-action text-white ring-4 ring-canvas">
+                    <Check aria-hidden className="h-5 w-5" />
+                  </span>
+                  <div className="rounded-card bg-white p-4 shadow-card">
+                    <h2 className="text-lead font-semibold text-ink">
+                      {current.status === "COMPLETED" ? "Run finished. Every stop is done." : "Every stop is done."}
+                    </h2>
+                    {cashKobo > 0 && (
+                      <p className="mt-2 flex gap-2 text-lead font-semibold tabular-nums text-ink">
+                        <Banknote aria-hidden className="mt-1 h-5 w-5 shrink-0 text-body" />
+                        {`Hand in ${formatPrice(cashKobo / 100)} at the farm.`}
+                      </p>
+                    )}
+                  </div>
+                </section>
+              )}
+
+              {toGo.length > 0 && (
+                <ol aria-label="Still to go">
+                  {toGo.map((entry, index) => (
+                    <li key={entry.id} className="relative grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-3">
+                      <Rail above="todo" below={index < toGo.length - 1 ? "todo" : null} />
+                      <span className="relative z-10 mt-2 grid h-8 w-8 place-items-center justify-self-center rounded-pill border-2 border-control bg-white text-small font-bold tabular-nums text-label">
+                        {position(entry)}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setChosen(entry.id);
+                          currentCard.current?.scrollIntoView?.({ block: "start", behavior: "smooth" });
+                        }}
+                        className="-mx-2 flex min-h-14 min-w-0 flex-col justify-center rounded-card px-2 py-2 text-left hover:bg-white active:bg-white focus-visible:bg-white focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-action/25"
+                      >
+                        <span className="flex min-w-0 items-baseline justify-between gap-3">
+                          <span className="truncate text-base font-semibold text-ink">{entry.recipient_name}</span>
+                          <span className="shrink-0 text-small text-body">
+                            {entry.amount_to_collect ? (
+                              <>
+                                Collect <b className="font-semibold tabular-nums text-ink">{formatPrice(entry.amount_to_collect)}</b>
+                              </>
+                            ) : (
+                              "Paid"
+                            )}
+                          </span>
+                        </span>
+                        <span className="block truncate text-small text-body">{entry.address}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </section>
           </>
         )}
       </main>
 
       {canMark && (
-        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-white px-4 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 shadow-dropdown">
-          <div className="mx-auto grid max-w-xl grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-2">
-            <Button variant="secondary" size="lg" className="whitespace-nowrap px-4" aria-expanded={asking === "fail"} onClick={(event) => ask("fail", event.currentTarget)}>
+        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-white pb-[calc(12px+env(safe-area-inset-bottom))] pt-3">
+          <div className="mx-auto grid max-w-xl grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] gap-2 px-4">
+            <Button
+              variant="ghost"
+              size="lg"
+              className="border border-control bg-white px-2 leading-tight text-ink hover:bg-canvas active:scale-[0.98]"
+              aria-expanded={asking === "fail"}
+              onClick={(event) => ask("fail", event.currentTarget)}
+            >
               Couldn&apos;t deliver
             </Button>
-            <Button size="lg" className="whitespace-nowrap px-4" aria-expanded={asking === "deliver"} onClick={(event) => ask("deliver", event.currentTarget)}>
+            <Button size="lg" className="px-2 leading-tight active:scale-[0.98]" aria-expanded={asking === "deliver"} onClick={(event) => ask("deliver", event.currentTarget)}>
               <Check aria-hidden className="h-5 w-5" /> Delivered
             </Button>
           </div>
@@ -674,8 +722,9 @@ export default function DriverClient() {
             onKeyDown={(event) => {
               if (event.key === "Escape") closeSheet();
             }}
-            className="mx-auto w-full max-w-xl rounded-t-card bg-white p-5 pb-[calc(20px+env(safe-area-inset-bottom))] shadow-dropdown"
+            className="mx-auto w-full max-w-xl motion-safe:animate-rise-in rounded-t-card bg-white px-5 pb-[calc(20px+env(safe-area-inset-bottom))] pt-3 shadow-dropdown"
           >
+            <span aria-hidden className="mx-auto mb-3 block h-1 w-10 rounded-pill bg-border" />
             <form
               onSubmit={submit}
               noValidate
@@ -685,7 +734,7 @@ export default function DriverClient() {
                   : `Why could ${stopNow.order_number} not be delivered?`
               }
             >
-              <h2 id="sheet-title" className="text-h4 font-semibold text-ink">
+              <h2 id="sheet-title" className="text-h4 font-bold text-ink">
                 {asking === "deliver" ? "Who took it?" : "Why couldn't it be delivered?"}
               </h2>
               <p className="mt-1 text-base text-body">
@@ -701,13 +750,13 @@ export default function DriverClient() {
                 autoComplete="off"
                 autoFocus
                 className="mt-4 min-h-12 text-lead"
-                placeholder={asking === "deliver" ? "Their name" : "Nobody home, gate locked, wrong address"}
+                placeholder={asking === "deliver" ? "Their name" : "Gate locked, nobody home"}
               />
               {asking === "deliver" && stopNow.amount_to_collect && (
-                <label className="mt-3 flex min-h-12 items-center gap-3 text-lead font-semibold text-ink">
+                <label className="mt-3 flex min-h-14 items-center gap-3 rounded-input bg-wheat/50 px-3 text-lead font-semibold text-ink">
                   <input
                     type="checkbox"
-                    className="h-6 w-6 accent-action"
+                    className="h-6 w-6 shrink-0 accent-action"
                     checked={collected}
                     onChange={(event) => {
                       setCollected(event.target.checked);
@@ -723,13 +772,13 @@ export default function DriverClient() {
                 </p>
               )}
               <div className="mt-5 grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-2">
-                <Button variant="secondary" size="lg" className="px-4" onClick={closeSheet}>
+                <Button variant="ghost" size="lg" className="px-3 text-body hover:bg-canvas" onClick={closeSheet}>
                   Cancel
                 </Button>
                 <Button
                   type="submit"
                   size="lg"
-                  className="whitespace-nowrap px-4"
+                  className="px-2 leading-tight"
                   variant={asking === "fail" ? "destructive" : "primary"}
                 >
                   {asking === "deliver" ? "Mark as delivered" : "Mark as not delivered"}
@@ -767,51 +816,28 @@ export default function DriverClient() {
   );
 }
 
-/** The run as a line of stops: done, the next one large, the rest to come. */
-function Progress({ stops, next }: { stops: DeliveryStop[]; next: DeliveryStop | null }) {
-  const doneCount = stops.filter((entry) => entry.status !== "PENDING").length;
-  const nextAt = next ? stops.indexOf(next) + 1 : null;
-  const label = `${doneCount} of ${stops.length} stops done${nextAt ? `, stop ${nextAt} is next` : ""}`;
-
-  // Past nine stops the circles no longer fit a phone: a bar says the same.
-  if (stops.length > 9 || stops.length === 0) {
-    return (
-      <div role="img" aria-label={label} className="mt-6 h-1 rounded-pill bg-white/20">
-        <div
-          className="h-1 rounded-pill bg-on-dark-label"
-          style={{ width: `${stops.length ? (doneCount / stops.length) * 100 : 0}%` }}
-        />
-      </div>
-    );
-  }
-
+/**
+ * One stretch of the route line, behind a stop's node: green where the run has
+ * been, pale where it is still to go. Each row draws the half above its node
+ * and the half below, so the line runs unbroken from the first stop to the last.
+ */
+function Rail({
+  above,
+  below,
+  node = "small",
+}: {
+  above: "done" | "todo" | null;
+  below: "done" | "todo" | null;
+  node?: "small" | "large";
+}) {
+  // The node's centre: 8 px of padding plus half a 32 px node, or 16 px plus half a 44 px one.
+  const centre = node === "large" ? "h-[2.375rem]" : "h-6";
+  const fromCentre = node === "large" ? "top-[2.375rem]" : "top-6";
+  const tone = (part: "done" | "todo") => (part === "done" ? "bg-action" : "bg-wash-edge");
   return (
-    <ol aria-label={label} className="relative mt-6 flex items-center justify-between">
-      <span aria-hidden className="absolute inset-x-3.5 top-1/2 h-1 -translate-y-1/2 rounded-pill bg-white/20" />
-      {stops.map((entry, index) => {
-        const isNext = entry === next;
-        const isDone = entry.status !== "PENDING";
-        return (
-          <li
-            key={entry.id}
-            aria-label={`Stop ${index + 1}, ${isDone ? (entry.status === "DELIVERED" ? "delivered" : "not delivered") : isNext ? "next" : "to come"}`}
-            className={cn(
-              "relative z-10 grid place-items-center rounded-pill text-caption font-bold",
-              isNext
-                ? "h-11 w-11 bg-wheat text-lead text-ink ring-6 ring-wheat/20"
-                : isDone
-                  ? "h-7 w-7 bg-on-dark-label text-dark2"
-                  : "h-7 w-7 border-2 border-white/35 bg-dark2 text-white",
-            )}
-          >
-            {isDone ? (
-              entry.status === "DELIVERED" ? <Check aria-hidden className="h-4 w-4" /> : <X aria-hidden className="h-4 w-4" />
-            ) : (
-              index + 1
-            )}
-          </li>
-        );
-      })}
-    </ol>
+    <>
+      {above && <span aria-hidden className={cn("absolute left-[1.375rem] top-0 w-1 -translate-x-1/2", centre, tone(above))} />}
+      {below && <span aria-hidden className={cn("absolute bottom-0 left-[1.375rem] w-1 -translate-x-1/2", fromCentre, tone(below))} />}
+    </>
   );
 }

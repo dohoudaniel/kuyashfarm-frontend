@@ -92,8 +92,8 @@ describe("the run", () => {
     await ready();
     expect(screen.getByRole("heading", { level: 1, name: "Run 1 · Abuja" })).toBeInTheDocument();
     expect(screen.getByText(/· Emeka Musa/)).toBeInTheDocument();
-    expect(screen.getByRole("list", { name: "1 of 3 stops done, stop 2 is next" })).toBeInTheDocument();
-    expect(screen.getByText(/1 of 3/)).toBeInTheDocument();
+    expect(screen.getByText("Stop 2 is next.")).toBeInTheDocument();
+    expect(screen.getByText(/^1 of 3$/)).toBeInTheDocument();
     expect(screen.getByText(/^Left/)).toBeInTheDocument();
     expect(document.body).not.toHaveTextContent(/\bkm\b|about \d|back about/i);
   });
