@@ -229,31 +229,30 @@ test("shopping pages fit a 375 px screen", async ({ page }) => {
   }
 });
 
+test("P8-C-9 (fixed, BE #69): cash on delivery after a failed card start makes a cash order", async ({ page }) => {
+  const email = `audit-guest-${stamp}-c9@kuyashfarms.test`;
+  await addToCart(page, "/shop/fruits/bananas");
+  await page.goto("/checkout");
+  await fillDelivery(page, email, "Nasarawa");
+  await page.locator("#accept_terms").check();
+  await page.getByRole("button", { name: /pay with paystack/i }).click();
+  // No Paystack keys on the audit stack: the payment start is refused.
+  await expect(page.getByRole("alert").filter({ hasText: /payments cannot be taken/i })).toBeVisible();
+
+  await page.getByRole("button", { name: /cash on delivery/i }).click();
+  await page.getByRole("button", { name: /^place order$/i }).click();
+  await expect(page).toHaveURL(/\/orders\/KF-[\d-]+/, { timeout: 20_000 });
+  const orderNumber = page.url().match(/KF-[\d-]+/)![0];
+  const order = await apiData<{ payment_method: string }>(
+    page,
+    `/orders/${orderNumber}/?email=${encodeURIComponent(email)}`,
+  );
+  expect(order.payment_method).toBe("COD");
+});
+
 // ── Open findings (FINDINGS.md). Each fails until its fix lands. ─────────────
 
 test.describe("open findings", () => {
-  test("P8-C-9: cash on delivery after a failed card start makes a cash order", async ({ page }) => {
-    test.fail(true, "P8-C-9: the card order is confirmed as cash but keeps payment_method PAYSTACK");
-    const email = `audit-guest-${stamp}-c9@kuyashfarms.test`;
-    await addToCart(page, "/shop/fruits/bananas");
-    await page.goto("/checkout");
-    await fillDelivery(page, email, "Nasarawa");
-    await page.locator("#accept_terms").check();
-    await page.getByRole("button", { name: /pay with paystack/i }).click();
-    // No Paystack keys on the audit stack: the payment start is refused.
-    await expect(page.getByRole("alert").filter({ hasText: /payments cannot be taken/i })).toBeVisible();
-
-    await page.getByRole("button", { name: /cash on delivery/i }).click();
-    await page.getByRole("button", { name: /^place order$/i }).click();
-    await expect(page).toHaveURL(/\/orders\/KF-[\d-]+/, { timeout: 20_000 });
-    const orderNumber = page.url().match(/KF-[\d-]+/)![0];
-    const order = await apiData<{ payment_method: string }>(
-      page,
-      `/orders/${orderNumber}/?email=${encodeURIComponent(email)}`,
-    );
-    expect(order.payment_method).toBe("COD");
-  });
-
   test("P8-C-1: 'Free' delivery is never shown beside 'add more for free delivery'", async ({ page }) => {
     test.fail(true, "P8-C-1: with no matching rule the quote is 0 and both lines show");
     // The API answers this way when no delivery rule matches (orders/services.py

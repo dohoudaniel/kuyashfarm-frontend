@@ -21,7 +21,7 @@ import { AUDIT_ADMIN_URL as ADMIN, AUDIT_SITE_URL, AUDIT_STAFF_URL as STAFF } fr
  * (`audit-invite-<stamp>-accept`, without two-factor). The shared personas are
  * left as they were.
  *
- * Open findings are `test.fail`: P8-F-1 to P8-F-7, P8-F-11 and P8-F-12 in
+ * Open findings are `test.fail`: P8-F-2 to P8-F-7, P8-F-11 and P8-F-12 in
  * FINDINGS.md. Not here: P8-F-8 (needs a rule with its own threshold),
  * P8-F-9 and P8-F-10 (checked in the code; marking attendance would change a
  * shared persona's booking).
@@ -307,15 +307,17 @@ test("every screen fits a 375 px phone", async ({ adminPage: page }) => {
   }
 });
 
-test.fail("P8-F-1: a price below the bulk tiers is refused", async ({ adminPage: page }) => {
+test("P8-F-1 (fixed, BE #70): a price below the bulk tiers is refused", async ({ adminPage: page }) => {
   await page.goto(`${ADMIN}/products`);
   await page.getByRole("button", { name: /^Bananas/ }).click();
-  const price = page.getByRole("textbox", { name: /^Price( \*)?$/ });
+  // Once edited, the field is named "PriceChanged *", so the name may carry that marker.
+  const price = page.getByRole("textbox", { name: /^Price(Changed)?( \*)?$/ });
   const original = await price.inputValue();
   try {
     await price.fill("3000");
     await page.getByRole("button", { name: "Save product" }).click();
-    await expect(page.getByRole("alert").filter({ hasText: /tier|bulk/i })).toBeVisible({ timeout: 5_000 });
+    // The refusal is shown twice, in the form's banner and under the price field.
+    await expect(page.getByRole("alert").filter({ hasText: /tier|bulk/i }).first()).toBeVisible({ timeout: 5_000 });
   } finally {
     // Saved or not, put the shared catalogue back as it was.
     if ((await price.inputValue()) !== original) {
