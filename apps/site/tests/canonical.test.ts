@@ -35,6 +35,8 @@ vi.mock("@kuyash/api/catalogue", async (original) => ({
 vi.mock("@kuyash/api/academy", async (original) => ({
   ...(await original<typeof import("@kuyash/api/academy")>()),
   fetchClassPublic: (...a: unknown[]) => fetchClassPublic(...a),
+  // The class page reads through this since P8-A-1.
+  fetchClassPublicOrNull: (...a: unknown[]) => fetchClassPublic(...a),
 }));
 vi.mock("@/lib/api/blog", async (original) => ({
   ...(await original<typeof import("@/lib/api/blog")>()),

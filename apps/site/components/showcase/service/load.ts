@@ -32,10 +32,15 @@ async function settle<T>(promise: Promise<T>, fallback: T): Promise<T> {
   }
 }
 
-/** The service record for a slug, or null (none, a project's, or the API down). */
+/**
+ * The service record for a slug, or null (none, or a project's). A built-in
+ * service also gets null when the API is down or rate-limiting, and shows its
+ * own content; any other slug throws then, rather than becoming a cached 404
+ * (P8-A-1).
+ */
 export async function serviceRecord(slug: string): Promise<ShowcaseRecord | null> {
   if (!SLUG.test(slug)) return null;
-  const record = await fetchShowcaseRecord(slug);
+  const record = await fetchShowcaseRecord(slug, { builtIn: Boolean(builtInService(slug)) });
   return record?.kind === "SERVICE" ? record : null;
 }
 

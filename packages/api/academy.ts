@@ -10,7 +10,7 @@
  * lock server-side, so the last seat can only be sold once.
  */
 
-import { apiClient, fetchPublic } from "./client";
+import { ApiError, apiClient, fetchPublic } from "./client";
 import { TAGS } from "./cache-tags";
 
 export type RegistrationStatus =
@@ -135,6 +135,20 @@ export function fetchClassPublic(slug: string): Promise<AcademyClassDetail> {
   return fetchPublic<AcademyClassDetail>(`/academy/classes/${slug}/`, {
     tags: [TAGS.academy],
   });
+}
+
+/**
+ * A class for its public page, or null when the API says there is no such
+ * class (404). Any other failure is thrown (P8-A-1), so a rate limit or an
+ * outage is an error page Next does not cache, never a "not found".
+ */
+export async function fetchClassPublicOrNull(slug: string): Promise<AcademyClassDetail | null> {
+  try {
+    return await fetchClassPublic(slug);
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
+  }
 }
 
 // ── Client-side ──────────────────────────────────────────────────────────────

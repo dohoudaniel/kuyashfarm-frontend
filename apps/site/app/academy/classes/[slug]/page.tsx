@@ -8,7 +8,7 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 
-import { fetchClassesPublic, fetchClassPublic } from "@kuyash/api/academy";
+import { fetchClassesPublic, fetchClassPublicOrNull } from "@kuyash/api/academy";
 import { canonical } from "@/lib/canonical";
 import { ClassDetailClient } from "./ClassDetailClient";
 
@@ -23,12 +23,13 @@ interface PageProps {
  * id, which meant a class added through the admin was unreachable and the
  * "8 seats left" badge was a string in the source that never moved.
  */
-async function load(slug: string) {
-  try {
-    return await fetchClassPublic(slug);
-  } catch {
-    return null;
-  }
+/**
+ * Null only when the API says the class does not exist. A rate limit or an
+ * outage throws, so Next shows an error it does not cache instead of caching
+ * "Class not found" for a class that is open for booking (P8-A-1).
+ */
+function load(slug: string) {
+  return fetchClassPublicOrNull(slug);
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {

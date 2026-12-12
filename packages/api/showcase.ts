@@ -3,11 +3,14 @@
  *
  * Staff write these in the back office. A page with a published record shows
  * the record's hero and blocks in its own layout; a page without one shows
- * its built-in content. Both reads degrade to "no record" on any failure, so
- * an API outage shows the built-in pages rather than broken ones.
+ * its built-in content. The list degrades to empty on any failure. A single
+ * record is "none" only when the API answers 404 (P8-A-1): any other failure
+ * is thrown, so a rate limit or an outage never turns a published page into a
+ * cached "not found". A built-in page, which renders without its record,
+ * still falls back to its own content.
  */
 
-import { fetchPublic } from "./client";
+import { ApiError, fetchPublic } from "./client";
 import { TAGS } from "./cache-tags";
 
 export type ShowcaseKind = "SERVICE" | "PROJECT";
@@ -72,13 +75,26 @@ export async function fetchShowcaseList(): Promise<ShowcaseSummary[]> {
   }
 }
 
-/** The published record for a page, or null (none published, or the API is down). */
-export async function fetchShowcaseRecord(slug: string): Promise<ShowcaseRecord | null> {
+/**
+ * The published record for a page, or null when none is published.
+ *
+ * `builtIn`: the page has built-in content to show without a record, so any
+ * failure falls back to it. Otherwise only a 404 is null and the rest throw.
+ */
+export async function fetchShowcaseRecord(
+  slug: string,
+  { builtIn = false }: { builtIn?: boolean } = {},
+): Promise<ShowcaseRecord | null> {
   try {
     return await fetchPublic<ShowcaseRecord>(`/showcase/${slug}/`, {
       tags: [TAGS.services, TAGS.service(slug)],
     });
-  } catch {
-    return null;
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null;
+    if (builtIn) {
+      console.warn(`[api] /showcase/${slug}/ unavailable; showing the built-in page.`);
+      return null;
+    }
+    throw error;
   }
 }

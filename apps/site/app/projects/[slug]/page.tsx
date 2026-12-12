@@ -59,7 +59,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
-  const view = projectView(slug, await fetchShowcaseRecord(slug));
+  const view = projectView(slug, await projectRecord(slug));
   if (!view) return { title: "Page not found" };
   const description = view.summary || `${view.title}: a project at Kuyash Integrated Farm.`;
   return {
@@ -77,9 +77,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+/**
+ * The project's record. A built-in project renders without one, so any failure
+ * falls back to its own content; for any other slug only a 404 is "none", and
+ * a rate limit or outage throws rather than becoming a cached 404 (P8-A-1).
+ */
+function projectRecord(slug: string) {
+  return fetchShowcaseRecord(slug, { builtIn: Boolean(builtInProject(slug)) });
+}
+
 export default async function ProjectPage({ params }: Props) {
   const { slug } = await params;
-  const view = projectView(slug, await fetchShowcaseRecord(slug));
+  const view = projectView(slug, await projectRecord(slug));
   if (!view) notFound();
   return <ProjectTemplate view={view} />;
 }

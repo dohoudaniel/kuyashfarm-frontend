@@ -9,9 +9,9 @@ import { AUDIT_API_URL } from "./stack";
  * Uses the `seed_audit` data: the published service and project, the live and
  * the draft blog post, the open and the full class.
  *
- * Not here: P8-A-1 (a rate-limited server fetch renders a published page as a
- * 404) happens inside the site's server, where a browser test cannot reach;
- * its test belongs beside the fix, in `fetchShowcaseRecord`. The API-down
+ * Not here: P8-A-1 (a rate-limited server fetch rendered a published page as a
+ * 404, fixed) happens inside the site's server, where a browser test cannot
+ * reach; its tests are in `tests/render-not-404.test.ts`. The API-down
  * banner is server-rendered for the same reason; it was walked by stopping the
  * API and is covered by `tests/api-banner-layout.test.tsx`.
  */

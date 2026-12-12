@@ -45,9 +45,11 @@ describe("public variables without the NEXT_PUBLIC_ prefix", () => {
 
   it("builds nothing server-only into the bundle", async () => {
     vi.stubEnv("REVALIDATE_SECRET", "x".repeat(64));
+    vi.stubEnv("SITE_SERVER_TOKEN", "y".repeat(64));
 
     const config = await loadConfig();
 
     expect(Object.keys(config.env ?? {})).not.toContain("REVALIDATE_SECRET");
+    expect(Object.keys(config.env ?? {})).not.toContain("SITE_SERVER_TOKEN");
   });
 });
