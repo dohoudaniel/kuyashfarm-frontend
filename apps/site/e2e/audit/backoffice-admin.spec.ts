@@ -21,7 +21,7 @@ import { AUDIT_ADMIN_URL as ADMIN, AUDIT_SITE_URL, AUDIT_STAFF_URL as STAFF } fr
  * (`audit-invite-<stamp>-accept`, without two-factor). The shared personas are
  * left as they were.
  *
- * Open findings are `test.fail`: P8-F-2 to P8-F-7, P8-F-11 and P8-F-12 in
+ * Open findings are `test.fail`: P8-F-3 to P8-F-7, P8-F-11 and P8-F-12 in
  * FINDINGS.md. Not here: P8-F-8 (needs a rule with its own threshold),
  * P8-F-9 and P8-F-10 (checked in the code; marking attendance would change a
  * shared persona's booking).
@@ -328,16 +328,30 @@ test("P8-F-1 (fixed, BE #70): a price below the bulk tiers is refused", async ({
   }
 });
 
-test.fail("P8-F-2: net revenue counts a fully refunded order's refund against its own takings", async ({ adminPage: page }) => {
+test("P8-F-2 (fixed, BE #71): a fully refunded order nets to zero in revenue", async ({ adminPage: page }) => {
   type Overview = { gross_revenue: string; refunds: string; net_revenue: string };
-  type Orders = { count: number; results: { grand_total: string }[] };
+  type Order = { grand_total: string; status: string };
+  type Orders = { results: Order[]; next: string | null };
+  /** The totals of every order with this payment status, across all pages. */
+  async function totals(paymentStatus: string, skipCancelled: boolean): Promise<number> {
+    let sum = 0;
+    for (let page_ = 1; ; page_ += 1) {
+      const orders = await api<Orders>(page, `/staff/orders/?payment_status=${paymentStatus}&page_size=100&page=${page_}`);
+      for (const order of orders.results) {
+        if (!(skipCancelled && order.status === "CANCELLED")) sum += Number(order.grand_total);
+      }
+      if (!orders.next) return sum;
+    }
+  }
   const overview = await api<Overview>(page, "/staff/analytics/overview/");
-  const refunded = await api<Orders>(page, "/staff/orders/?payment_status=REFUNDED&page_size=100");
-  test.skip(refunded.count === 0, "No fully refunded order on this stack.");
-  const fullyRefunded = refunded.results.reduce((sum, order) => sum + Number(order.grand_total), 0);
-  // Each fully refunded order earned its total and gave it back: it nets to zero.
-  const expected = Number(overview.gross_revenue) + fullyRefunded - Number(overview.refunds);
-  expect(Number(overview.net_revenue)).toBeCloseTo(expected, 2);
+  // Gross is every naira taken: the earning orders (not cancelled) and the
+  // orders refunded in full since. Net is gross less every refund, so a fully
+  // refunded order adds its total to both and nets to zero.
+  let earning = 0;
+  for (const status of ["PAID", "PARTIALLY_REFUNDED", "REFUND_PENDING"]) earning += await totals(status, true);
+  const refundedInFull = await totals("REFUNDED", false);
+  expect(Number(overview.gross_revenue)).toBeCloseTo(earning + refundedInFull, 2);
+  expect(Number(overview.net_revenue)).toBeCloseTo(Number(overview.gross_revenue) - Number(overview.refunds), 2);
 });
 
 test.fail("P8-F-3: a driver can be linked to an account from the back office", async ({ adminPage: page }) => {
