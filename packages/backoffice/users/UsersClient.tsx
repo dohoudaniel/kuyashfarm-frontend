@@ -109,24 +109,35 @@ export default function UsersClient() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  // The list arrives a page at a time (P8-F-5): "Show more" appends the next
+  // one, so "N of M shown" counts up to everyone. A new search or filter, a
+  // refresh and a change to one account start again from the first page.
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+
+  const load = useCallback(async (pageNumber = 1) => {
+    const more = pageNumber > 1;
+    (more ? setLoadingMore : setLoading)(true);
     try {
-      const page = await listStaffUsers({
+      const result = await listStaffUsers({
         search: search.trim() || undefined,
         role: role || undefined,
         account_type: accountType || undefined,
         // `""` means "no filter"; `"false"` means "show me the unverified".
         // Passing a boolean rather than the string keeps the query readable.
         is_email_verified: verified === "" ? undefined : verified === "true",
+        page: pageNumber,
       });
-      setRows(page.results);
-      setCount(page.count);
+      setRows((shown) => (more ? [...shown, ...result.results] : result.results));
+      setCount(result.count);
+      setHasMore(Boolean(result.next));
+      setPage(pageNumber);
       setError("");
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : "Could not load users.");
     } finally {
-      setLoading(false);
+      (more ? setLoadingMore : setLoading)(false);
     }
   }, [search, role, accountType, verified]);
 
@@ -299,9 +310,16 @@ export default function UsersClient() {
         ]}
       />
 
-      <p className="mt-3 text-caption text-body">
-        {rows.length} of {count} shown.
-      </p>
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <p className="text-caption text-body" aria-live="polite">
+          {rows.length} of {count} shown.
+        </p>
+        {hasMore && (
+          <Button variant="secondary" size="sm" disabled={loadingMore} onClick={() => void load(page + 1)}>
+            {loadingMore ? "Loading…" : "Show more"}
+          </Button>
+        )}
+      </div>
 
       {selected && (
         <Detail

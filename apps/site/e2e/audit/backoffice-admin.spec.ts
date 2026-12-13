@@ -21,8 +21,8 @@ import { AUDIT_ADMIN_URL as ADMIN, AUDIT_SITE_URL, AUDIT_STAFF_URL as STAFF } fr
  * (`audit-invite-<stamp>-accept`, without two-factor). The shared personas are
  * left as they were.
  *
- * Open findings are `test.fail`: P8-F-3 to P8-F-7, P8-F-11 and P8-F-12 in
- * FINDINGS.md. Not here: P8-F-8 (needs a rule with its own threshold),
+ * Open findings are `test.fail`, and a fixed one becomes an ordinary test
+ * (FINDINGS.md says which are fixed). Not here: P8-F-8 (needs a rule with its own threshold),
  * P8-F-9 and P8-F-10 (checked in the code; marking attendance would change a
  * shared persona's booking).
  */
@@ -369,7 +369,7 @@ test.fail("P8-F-4: on a phone, the back office offers sign-out", async ({ adminP
   await expect(page.getByRole("button", { name: /sign out/i }).filter({ visible: true })).toBeVisible({ timeout: 5_000 });
 });
 
-test.fail("P8-F-5: the users list reaches past its first page", async ({ adminPage: page }) => {
+test("P8-F-5: the users list reaches past its first page", async ({ adminPage: page }) => {
   await page.goto(`${ADMIN}/users`);
   const line = page.getByText(/^\d+ of \d+ shown\.$/);
   await expect(line).toBeVisible();
