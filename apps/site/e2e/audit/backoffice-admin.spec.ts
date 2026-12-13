@@ -354,7 +354,7 @@ test("P8-F-2 (fixed, BE #71): a fully refunded order nets to zero in revenue", a
   expect(Number(overview.net_revenue)).toBeCloseTo(Number(overview.gross_revenue) - Number(overview.refunds), 2);
 });
 
-test.fail("P8-F-3: a driver can be linked to an account from the back office", async ({ adminPage: page }) => {
+test("P8-F-3: a driver can be linked to an account from the back office", async ({ adminPage: page }) => {
   await page.goto(`${ADMIN}/delivery`);
   await page.getByRole("button", { name: "Add driver" }).click();
   await expect(page.getByRole("heading", { name: "Add a driver" })).toBeVisible();
