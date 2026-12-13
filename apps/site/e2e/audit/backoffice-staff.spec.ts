@@ -14,7 +14,8 @@ import { AUDIT_SITE_URL, AUDIT_STAFF_URL as STAFF } from "./stack";
  * Reads only, except one claim on an application a test sign-up made
  * (skipped when there is none). The staff persona is left as it was.
  *
- * Open findings are `test.fail`: P8-G-1 and P8-G-2 in FINDINGS.md.
+ * Open findings are `test.fail`: P8-G-1 in FINDINGS.md. P8-G-2 is fixed (BE and FE,
+ * "Take … off the run" and "Cancel run") and its test is an ordinary one.
  */
 
 const test = base.extend<object, { staffPage: Page }>({
@@ -127,7 +128,7 @@ test.fail("P8-G-1: staff can read the delivery fees and tiers their role may vie
   await expect(page.getByRole("heading", { level: 1, name: /settings/i })).toBeVisible({ timeout: 5_000 });
 });
 
-test.fail("P8-G-2: an order can be taken off a planned run", async ({ staffPage: page }) => {
+test("P8-G-2: an order can be taken off a planned run", async ({ staffPage: page }) => {
   await page.goto(`${STAFF}/delivery`);
   await expect(page.getByRole("button", { name: /^Move KF-.* later$/ }).first()).toBeVisible();
   await expect(page.getByRole("button", { name: /^(Remove|Take) KF-/ }).first()).toBeVisible({ timeout: 5_000 });
