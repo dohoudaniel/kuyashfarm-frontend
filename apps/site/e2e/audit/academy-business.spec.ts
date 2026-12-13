@@ -186,7 +186,6 @@ test.describe("open findings", () => {
   });
 
   test("P8-D-3: supporting documents can be chosen from the keyboard", async ({ page }) => {
-    test.fail(true, "P8-D-3: the file inputs are display:none and named 'Upload'");
     // The document step appears once, after an application, so this needs an
     // account of its own.
     await signUpVerified(page, `audit-new-${stamp}-d3@kuyashfarms.test`, applicantPassword);
@@ -196,6 +195,7 @@ test.describe("open findings", () => {
       .first()
       .evaluate((input) => getComputedStyle(input).display !== "none" && input.tabIndex >= 0);
     expect(tabbable).toBe(true);
+    await expect(page.getByLabel("Upload CAC certificate")).toBeAttached();
   });
 
   test("P8-D-5: the academy dashboard fits a 375 px screen", async ({ page }) => {

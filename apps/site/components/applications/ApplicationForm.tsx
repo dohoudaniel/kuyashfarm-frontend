@@ -759,7 +759,7 @@ export function SubmittedPanel({
         </p>
 
         {uploadError && (
-          <div className="mb-4 rounded-lg border border-tone-danger/20 bg-tone-danger-bg px-3 py-2 text-sm text-tone-danger">
+          <div role="alert" className="mb-4 rounded-lg border border-tone-danger/20 bg-tone-danger-bg px-3 py-2 text-sm text-tone-danger">
             {uploadError}
           </div>
         )}
@@ -779,7 +779,9 @@ export function SubmittedPanel({
                     <span className="max-w-[12rem] truncate">{existing.original_filename}</span>
                   </span>
                 ) : (
-                  <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-primary hover:underline">
+                  // The input is visually hidden, not `display: none`, so Tab
+                  // reaches it and the label's ring shows where focus is (P8-D-3).
+                  <label className="relative flex cursor-pointer items-center gap-2 rounded text-sm font-semibold text-primary hover:underline focus-within:ring-2 focus-within:ring-accent focus-within:ring-offset-2">
                     {uploading === type ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
                     ) : (
@@ -789,7 +791,8 @@ export function SubmittedPanel({
                     <input
                       type="file"
                       accept=".pdf,image/jpeg,image/png,image/webp"
-                      className="hidden"
+                      aria-label={`Upload ${DOCUMENT_LABELS[type]}`}
+                      className="sr-only"
                       disabled={uploading !== null}
                       onChange={(event) => void onPick(type, event.target.files?.[0])}
                     />
