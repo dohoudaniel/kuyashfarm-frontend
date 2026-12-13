@@ -369,7 +369,7 @@ test("P8-F-4: on a phone, the back office offers sign-out", async ({ adminPage: 
   await expect(page.getByRole("button", { name: /sign out/i }).filter({ visible: true })).toBeVisible({ timeout: 5_000 });
 });
 
-test.fail("P8-F-5: the users list reaches past its first page", async ({ adminPage: page }) => {
+test("P8-F-5: the users list reaches past its first page", async ({ adminPage: page }) => {
   await page.goto(`${ADMIN}/users`);
   const line = page.getByText(/^\d+ of \d+ shown\.$/);
   await expect(line).toBeVisible();

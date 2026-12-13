@@ -239,6 +239,41 @@ describe("the user directory", () => {
     expect(screen.queryByText("WHOLESALE_VERIFIED")).not.toBeInTheDocument();
   });
 
+  // P8-F-5: the list stopped at its first page ("20 of 34 shown.") with no way
+  // to the rest except searching for them.
+  it("shows the next page of accounts on request, after the first (P8-F-5)", async () => {
+    const second = { ...USER, id: "u2", email: "bola@example.com", full_name: "Bola Ade" };
+    admin.listStaffUsers.mockImplementation(async (params?: { page?: number }) =>
+      (params?.page ?? 1) === 1
+        ? { results: [USER], count: 2, next: "page=2", previous: null }
+        : { results: [second], count: 2, next: null, previous: "page=1" },
+    );
+    render(<UsersClient />);
+    await screen.findByText("Ada Okafor");
+    expect(screen.getByText("1 of 2 shown.")).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Show more" }));
+
+    expect(await screen.findByText("Bola Ade")).toBeInTheDocument();
+    expect(screen.getByText("Ada Okafor")).toBeInTheDocument();
+    expect(admin.listStaffUsers).toHaveBeenLastCalledWith(expect.objectContaining({ page: 2 }));
+    expect(screen.getByText("2 of 2 shown.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Show more" })).toBeNull();
+  });
+
+  it("starts again from the first page when a filter changes (P8-F-5)", async () => {
+    admin.listStaffUsers.mockResolvedValue({ results: [USER], count: 2, next: "page=2", previous: null });
+    render(<UsersClient />);
+    await userEvent.click(await screen.findByRole("button", { name: "Show more" }));
+    await waitFor(() => expect(admin.listStaffUsers).toHaveBeenLastCalledWith(expect.objectContaining({ page: 2 })));
+
+    await userEvent.selectOptions(screen.getByLabelText(/filter by role/i), "STAFF");
+
+    await waitFor(() =>
+      expect(admin.listStaffUsers).toHaveBeenLastCalledWith(expect.objectContaining({ role: "STAFF", page: 1 })),
+    );
+  });
+
   it("filters by role and by account type independently", async () => {
     // The two are separate powers: a wholesaler is a CUSTOMER by role. A
     // combined control would have to flatten them and misreport somebody.
