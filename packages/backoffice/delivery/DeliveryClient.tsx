@@ -34,13 +34,14 @@ import { Button } from "@kuyash/ui/Button";
 import { IconButton } from "@kuyash/ui/IconButton";
 import { EmptyState } from "@kuyash/ui/EmptyState";
 import { Field, Input, Select } from "@kuyash/ui/Field";
-import { validatePersonName, validatePhone } from "@kuyash/site-kit/lib/validation";
+import { validateEmail, validatePersonName, validatePhone } from "@kuyash/site-kit/lib/validation";
 import { InlineForm } from "../parts/InlineForm";
+import { DriversPanel } from "./DriversPanel";
 import { useAuth } from "@kuyash/auth/AuthContext";
 import { holds } from "@kuyash/auth/abilities";
 import { clock, minutesOf, runTitle } from "../overview/farmDay";
 
-const NO_DRIVER = { name: "", phone: "", registration: "" };
+const NO_DRIVER = { name: "", phone: "", registration: "", email: "" };
 
 export default function DeliveryClient() {
   // Staff see drivers and plan runs; only an administrator adds a driver
@@ -60,7 +61,7 @@ export default function DeliveryClient() {
   // The add-driver form, open or not, and what is typed in it.
   const [addingDriver, setAddingDriver] = useState(false);
   const [driver, setDriver] = useState(NO_DRIVER);
-  const [driverErrors, setDriverErrors] = useState<{ name?: string; phone?: string }>({});
+  const [driverErrors, setDriverErrors] = useState<{ name?: string; phone?: string; email?: string }>({});
 
   // The run whose load-an-order form is open, and the order number typed.
   const [loadingInto, setLoadingInto] = useState("");
@@ -105,18 +106,31 @@ export default function DeliveryClient() {
 
   async function onAddDriver() {
     // Name and phone are required and checked as before; the registration
-    // is optional and sent empty when left blank.
+    // is optional and sent empty when left blank. The account email is
+    // optional too, and sent only when given (P8-F-3): it links that account,
+    // which then signs in to the driver app.
     const { name, phone, registration } = driver;
-    const problems = { name: validatePersonName(name), phone: validatePhone(phone) };
-    if (problems.name || problems.phone) {
+    const email = driver.email.trim();
+    const problems = {
+      name: validatePersonName(name),
+      phone: validatePhone(phone),
+      email: email ? validateEmail(email) : undefined,
+    };
+    if (problems.name || problems.phone || problems.email) {
       setDriverErrors(problems);
       return;
     }
 
     setAddingDriver(false);
     await run(
-      () => createDriver({ full_name: name, phone, vehicle_registration: registration }),
-      `${name} added to the fleet.`,
+      () =>
+        createDriver({
+          full_name: name,
+          phone,
+          vehicle_registration: registration,
+          ...(email ? { user_email: email } : {}),
+        }),
+      email ? `${name} added to the fleet. ${email} can now sign in to the driver app.` : `${name} added to the fleet.`,
     );
   }
 
@@ -194,6 +208,18 @@ export default function DeliveryClient() {
               <Input
                 value={driver.registration}
                 onChange={(event) => setDriver({ ...driver, registration: event.target.value })}
+                autoComplete="off"
+              />
+            </Field>
+            <Field
+              label="Account email (optional)"
+              hint="The email they signed up with. That account then signs in to the driver app."
+              error={driverErrors.email}
+            >
+              <Input
+                type="email"
+                value={driver.email}
+                onChange={(event) => setDriver({ ...driver, email: event.target.value })}
                 autoComplete="off"
               />
             </Field>
@@ -402,6 +428,16 @@ export default function DeliveryClient() {
             );
           })
         )}
+
+        <DriversPanel
+          drivers={drivers}
+          canManage={managesDrivers}
+          onChanged={(text) => {
+            setError("");
+            setMessage(text);
+            void load();
+          }}
+        />
       </div>
     </DataScreen>
   );

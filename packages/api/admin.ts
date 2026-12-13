@@ -915,6 +915,8 @@ export interface Driver {
   vehicle_registration: string;
   vehicle_description: string;
   is_active: boolean;
+  /** The account that signs in to the driver app as this driver; null when none is linked. */
+  login_email: string | null;
 }
 
 export interface DeliveryStop {
@@ -967,8 +969,30 @@ export function createDriver(input: {
   phone: string;
   vehicle_registration?: string;
   vehicle_description?: string;
+  /** Links an existing account, which then signs in to the driver app (administrators only). */
+  user_email?: string;
 }): Promise<Driver> {
   return apiClient.post<Driver>("/staff/drivers/", input);
+}
+
+/**
+ * Edit a driver, deactivate one, or link and unlink the account that signs in
+ * (P8-F-3). `user_email: null` unlinks; leaving it out keeps the link as it is.
+ * Administrators only; the API refuses an email no account uses, a deactivated
+ * account, and one already linked to another driver.
+ */
+export function updateDriver(
+  id: string,
+  input: {
+    full_name?: string;
+    phone?: string;
+    vehicle_registration?: string;
+    vehicle_description?: string;
+    is_active?: boolean;
+    user_email?: string | null;
+  },
+): Promise<Driver> {
+  return apiClient.patch<Driver>(`/staff/drivers/${id}/`, input);
 }
 
 export function listRuns(status?: string): Promise<DeliveryRun[]> {
