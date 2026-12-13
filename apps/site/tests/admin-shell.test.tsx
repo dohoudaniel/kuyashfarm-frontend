@@ -21,13 +21,14 @@ import { abilitiesOf, appsOf } from "./accounts";
 
 let role = "ADMIN";
 let pathname = "/admin/orders";
+const logout = vi.hoisted(() => vi.fn());
 vi.mock("@kuyash/auth/AuthContext", () => ({
   useAuth: () => ({
     isLoading: false,
     isAuthenticated: true,
     isBackOffice: true,
     user: { role, full_name: "Ada Obi", email: "ada@example.com", abilities: abilitiesOf(role), apps: appsOf(role) },
-    logout: vi.fn(),
+    logout,
   }),
 }));
 vi.mock("next/navigation", () => ({
@@ -220,6 +221,21 @@ describe("on a phone", () => {
     await userEvent.keyboard("{Escape}");
     expect(screen.queryByRole("dialog", { name: "All screens" })).not.toBeInTheDocument();
     expect(document.activeElement).toBe(more);
+  });
+
+  // P8-F-4: the rail is hidden on a phone, and it held the only sign-out and
+  // the only way back to the shop. A shared phone could not sign out.
+  it("says who is signed in, and offers the shop and sign-out (P8-F-4)", async () => {
+    render(<AdminShell>page</AdminShell>);
+    await userEvent.click(tabBar().getByRole("button", { name: "More" }));
+    const sheet = within(screen.getByRole("dialog", { name: "All screens" }));
+
+    expect(sheet.getByText("Ada Obi")).toBeInTheDocument();
+    expect(sheet.getByText("Administrator")).toBeInTheDocument();
+    expect(sheet.getByRole("link", { name: "View the shop" })).toHaveAttribute("href", "/");
+
+    await userEvent.click(sheet.getByRole("button", { name: "Sign out" }));
+    expect(logout).toHaveBeenCalledTimes(1);
   });
 
   it("closes the sheet when a link in it is followed", async () => {

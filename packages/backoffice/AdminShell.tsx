@@ -6,8 +6,9 @@
  * A deep-green rail on the left holds the grouped screens, the numbers that
  * need someone (orders to pack, stock running low, applications to review)
  * and who is signed in. Under 1180 px it folds to icons; on a phone it goes,
- * and four tabs and "More" take its place. The top bar holds the one search
- * box, the way back to the shop and the notifications.
+ * and four tabs and "More" take its place; "More" ends with the account,
+ * the way back to the shop and sign-out (P8-F-4). The top bar holds the one
+ * search box, the way back to the shop and the notifications.
  *
  * Deliberately not the storefront chrome: a customer wants the shop, a packer
  * wants the queue, and nobody should edit live stock believing they are
@@ -122,14 +123,21 @@ function RailLinks({
   );
 }
 
-/** The phone's "More": every group in a sheet, a modal dialog. */
+/**
+ * The phone's "More": every group in a sheet, a modal dialog, and below them
+ * who is signed in, the way back to the shop and sign-out. On a phone the rail
+ * is hidden, and it held the only sign-out (P8-F-4): a shared phone in the
+ * warehouse could not be signed out.
+ */
 function MoreSheet({
   groups,
   pathname,
+  account,
   onClose,
 }: {
   groups: AdminNavGroup[];
   pathname: string;
+  account: { name: string; role: string; onSignOut: () => void };
   onClose: () => void;
 }) {
   const routing = useBackofficeRouting();
@@ -182,6 +190,43 @@ function MoreSheet({
               </ul>
             </section>
           ))}
+
+          <section aria-label="Your account" className="border-t border-border pt-4">
+            <div className="flex items-center gap-3 px-3">
+              <span
+                aria-hidden
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-pill bg-wheat text-small font-bold text-dark2"
+              >
+                {initials(account.name)}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-base font-semibold text-ink">{account.name}</p>
+                <p className="text-caption text-body">{account.role}</p>
+              </div>
+            </div>
+            <ul className="mt-2 space-y-0.5">
+              <li>
+                <Link
+                  href={routing.site("/")}
+                  onClick={onClose}
+                  className="flex min-h-12 items-center gap-3 rounded-input px-3 text-base text-ink hover:bg-white"
+                >
+                  <Store aria-hidden className="h-5 w-5 shrink-0 text-label" />
+                  View the shop
+                </Link>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={account.onSignOut}
+                  className="flex min-h-12 w-full items-center gap-3 rounded-input px-3 text-left text-base text-ink hover:bg-white"
+                >
+                  <LogOut aria-hidden className="h-5 w-5 shrink-0 text-label" />
+                  Sign out
+                </button>
+              </li>
+            </ul>
+          </section>
         </div>
       </div>
     </div>
@@ -423,7 +468,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         </ul>
       </nav>
 
-      {sheet === "more" && <MoreSheet groups={groups} pathname={pathname} onClose={closeSheet} />}
+      {sheet === "more" && (
+        <MoreSheet
+          groups={groups}
+          pathname={pathname}
+          account={{ name, role: roleName, onSignOut: () => void logout() }}
+          onClose={closeSheet}
+        />
+      )}
       {sheet === "search" && <SearchSheet onClose={closeSheet} />}
     </div>
   );
