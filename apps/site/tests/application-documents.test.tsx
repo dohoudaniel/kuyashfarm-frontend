@@ -72,3 +72,42 @@ describe("Application received", () => {
     expect(screen.getByRole("heading", { name: "Application received" })).toHaveFocus();
   });
 });
+
+describe("Supporting documents from the keyboard (P8-D-3)", () => {
+  // The file inputs were `display: none` inside their label, so Tab skipped
+  // all four, each was named just "Upload", and a refused file's message was
+  // a plain div nobody heard (Phase 8 audit, 11 December 2026).
+  it("reaches every document with Tab, each named for its document", async () => {
+    render(<SubmittedPanel application={APPLICATION} onDone={() => {}} />);
+    const user = userEvent.setup();
+    const reached: string[] = [];
+    for (let step = 0; step < 4; step++) {
+      await user.tab();
+      const focused = document.activeElement as HTMLElement;
+      expect(focused).toHaveAttribute("type", "file");
+      reached.push(focused.getAttribute("aria-label") ?? "");
+    }
+    expect(reached).toEqual([
+      "Upload CAC certificate",
+      "Upload Tax clearance",
+      "Upload Utility bill",
+      "Upload Other supporting document",
+    ]);
+    for (const input of document.querySelectorAll('input[type="file"]')) {
+      expect(input).not.toHaveClass("hidden");
+    }
+  });
+
+  it("announces a refused file", async () => {
+    const { ApiError } = await import("@kuyash/api/client");
+    api.uploadDocument.mockReset().mockRejectedValue(
+      new ApiError("That file is not a PDF or an image.", 400),
+    );
+    render(<SubmittedPanel application={APPLICATION} onDone={() => {}} />);
+    await userEvent.upload(
+      screen.getByLabelText("Upload CAC certificate"),
+      new File(["hello"], "fake.pdf", { type: "application/pdf" }),
+    );
+    expect(await screen.findByRole("alert")).toHaveTextContent("That file is not a PDF or an image.");
+  });
+});
