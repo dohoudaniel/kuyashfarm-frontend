@@ -59,6 +59,8 @@ const admin = {
   addStop: vi.fn(),
   startRun: vi.fn(),
   reorderStops: vi.fn(),
+  removeStop: vi.fn(),
+  cancelRun: vi.fn(),
   createDriver: vi.fn(),
   myRuns: vi.fn(),
   markDelivered: vi.fn(),
@@ -879,6 +881,73 @@ describe("delivery dispatch", () => {
     await userEvent.type(field, " KF-1001 ");
     await userEvent.click(within(form).getByRole("button", { name: "Load order" }));
     await waitFor(() => expect(admin.addStop).toHaveBeenCalledWith("r1", "KF-1001"));
+  });
+
+  // P8-G-2: an order loaded by mistake, and a run planned by mistake, can be
+  // undone while the run is still planned.
+  const plannedWithStop = (status = "PLANNED") => ({
+    id: "r1", driver: "d1", driver_name: "Musa Bello", scheduled_for: "2026-08-05", name: "", departs_at: null,
+    status, started_at: null, completed_at: null, notes: "", stop_count: 1,
+    stops: [{ id: "st1", order_number: "KF-1", sequence: 0, status: "PENDING",
+      recipient_name: "Ada", address: "22 Awolowo Road", phone: "08039876543",
+      delivered_at: null, received_by: "", failure_reason: "", notes: "" }],
+  });
+
+  it("takes an order off a planned run (P8-G-2)", async () => {
+    admin.removeStop.mockResolvedValue(null);
+    admin.listRuns.mockResolvedValue([plannedWithStop()]);
+    render(<DeliveryClient />);
+
+    await userEvent.click(await screen.findByRole("button", { name: "Take KF-1 off the run" }));
+    // Every back-office delete asks first (BF-1).
+    const dialog = await screen.findByRole("dialog");
+    expect(admin.removeStop).not.toHaveBeenCalled();
+    await userEvent.click(within(dialog).getByRole("button", { name: "Take it off" }));
+
+    await waitFor(() => expect(admin.removeStop).toHaveBeenCalledWith("r1", "st1"));
+    expect(await screen.findByText(/KF-1 is off the run/i)).toBeInTheDocument();
+  });
+
+  it("offers no taking off or cancelling once the van has left (P8-G-2)", async () => {
+    admin.listRuns.mockResolvedValue([plannedWithStop("OUT")]);
+    render(<DeliveryClient />);
+
+    expect(await screen.findByText("KF-1")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /off the run/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /cancel run/i })).toBeNull();
+  });
+
+  it("cancels a planned run after asking (P8-G-2)", async () => {
+    admin.cancelRun.mockResolvedValue({});
+    admin.listRuns.mockResolvedValue([plannedWithStop()]);
+    render(<DeliveryClient />);
+
+    await userEvent.click(await screen.findByRole("button", { name: /cancel run/i }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText(/1 order comes off it/i)).toBeInTheDocument();
+    expect(admin.cancelRun).not.toHaveBeenCalled();
+
+    await userEvent.click(within(dialog).getByRole("button", { name: "Cancel run" }));
+    await waitFor(() => expect(admin.cancelRun).toHaveBeenCalledWith("r1"));
+  });
+
+  it("keeps the run when cancelling is called off (P8-G-2)", async () => {
+    admin.listRuns.mockResolvedValue([plannedWithStop()]);
+    render(<DeliveryClient />);
+
+    await userEvent.click(await screen.findByRole("button", { name: /cancel run/i }));
+    await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Keep it" }));
+
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(admin.cancelRun).not.toHaveBeenCalled();
+  });
+
+  it("does not list cancelled runs (P8-G-2)", async () => {
+    admin.listRuns.mockResolvedValue([{ ...plannedWithStop("CANCELLED"), stops: [], stop_count: 0, name: "Dropped run" }]);
+    render(<DeliveryClient />);
+
+    expect(await screen.findByText("No runs yet.")).toBeInTheDocument();
+    expect(screen.queryByText(/Dropped run/)).toBeNull();
   });
 
   it("sends nothing when loading an order is cancelled", async () => {

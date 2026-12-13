@@ -1019,6 +1019,22 @@ export function reorderStops(runId: string, stopIds: string[]): Promise<Delivery
 }
 
 /**
+ * Take an order off a planned run (P8-G-2). The order keeps its status and
+ * can go on another run. Refused (400) once the run has left.
+ */
+export function removeStop(runId: string, stopId: string): Promise<null> {
+  return apiClient.delete<null>(`/staff/delivery-runs/${runId}/stops/${stopId}/`);
+}
+
+/**
+ * Cancel a planned run (P8-G-2). Its orders come off it and can go on another
+ * run; the run stays, cancelled. Refused (400) once the run has left.
+ */
+export function cancelRun(runId: string): Promise<DeliveryRun> {
+  return apiClient.post<DeliveryRun>(`/staff/delivery-runs/${runId}/cancel/`);
+}
+
+/**
  * The van has left.
  *
  * Moves every packed order on the run to SHIPPED and records a despatch
