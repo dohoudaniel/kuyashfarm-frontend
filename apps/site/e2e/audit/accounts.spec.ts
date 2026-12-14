@@ -248,16 +248,6 @@ test.describe("open findings", () => {
     await expect(code).toHaveValue("123456", { timeout: 2_000 });
   });
 
-  test("P8-B-5: a Security error shows next to the form that caused it", async ({ page }) => {
-    await signIn(page, persona("customer"), auditPassword());
-    await openSecurity(page);
-    await page.locator("#current").fill("not-my-password-1");
-    await page.locator("#next").fill(changedPassword);
-    await page.locator("#confirm").fill(changedPassword);
-    await page.getByRole("button", { name: /^change password$/i }).click();
-    await expect(page.getByText(/current password is incorrect/i)).toBeInViewport({ timeout: 5_000 });
-  });
-
   test("P8-B-6: deleting an account ends with a confirmation", async ({ page }) => {
     const email = `audit-new-${stamp}-b6@kuyashfarms.test`;
     await signUp(page, email, firstPassword);
@@ -270,4 +260,15 @@ test.describe("open findings", () => {
     await page.getByRole("button", { name: /delete my account permanently/i }).click();
     await expect(page.getByText(/account (has been|was) deleted/i)).toBeVisible({ timeout: 5_000 });
   });
+});
+
+// Fixed (FINDINGS.md says when), so an ordinary test now.
+test("P8-B-5: a Security error shows next to the form that caused it", async ({ page }) => {
+  await signIn(page, persona("customer"), auditPassword());
+  await openSecurity(page);
+  await page.locator("#current").fill("not-my-password-1");
+  await page.locator("#next").fill(changedPassword);
+  await page.locator("#confirm").fill(changedPassword);
+  await page.getByRole("button", { name: /^change password$/i }).click();
+  await expect(page.getByText(/current password is incorrect/i)).toBeInViewport({ timeout: 5_000 });
 });

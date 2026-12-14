@@ -47,6 +47,7 @@ import {
   statusLabel,
   type Tone,
 } from "@kuyash/ui";
+import { ActionMessage, type Notice } from "@kuyash/ui/ActionMessage";
 import { FormField } from "@kuyash/ui/FormField";
 import { Tabs, tabPanelProps } from "@kuyash/ui/Tabs";
 import { AvatarUploader } from "@/components/account/AvatarUploader";
@@ -151,13 +152,15 @@ export default function ProfileClient() {
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  /** One entry point for both banners, so a success cannot sit under a failure. */
+  /**
+   * The latest result, and where it belongs (P8-B-5). It used to be one banner
+   * above the tabs for everything, so a refusal of Change password showed a
+   * screen above the button. `top` is the card's own (photograph, verification
+   * email), `details` the profile form, `password` the password form.
+   */
+  const [notice, setNotice] = useState<Notice | null>(null);
   const announce = useCallback((text: string, bad = false) => {
-    setMessage(bad ? null : text);
-    setError(bad ? text : null);
+    setNotice({ at: "top", tone: bad ? "danger" : "success", text });
   }, []);
 
   /**
@@ -172,17 +175,18 @@ export default function ProfileClient() {
 
   async function resendVerification() {
     setResendState("sending");
-    setError(null);
+    setNotice(null);
     try {
       await authApi.resendVerification();
       setResendState("sent");
     } catch (caught) {
       // The server's own message is shown: a 429 says how long to wait, and
       // "that did not work" would hide the one useful thing in the response.
-      setError(
+      announce(
         caught instanceof ApiError
           ? caught.message
           : "Could not send that email. Please try again shortly.",
+        true,
       );
       setResendState("idle");
     }
@@ -234,8 +238,7 @@ export default function ProfileClient() {
 
   async function handleSaveProfile(event: React.FormEvent) {
     event.preventDefault();
-    setMessage(null);
-    setError(null);
+    setNotice(null);
 
     const problems = validateFields(profileRules, { full_name: fullName, phone });
     if (!isValid(problems)) {
@@ -248,9 +251,13 @@ export default function ProfileClient() {
     setSaving(true);
     try {
       await updateProfile({ full_name: fullName, phone });
-      announce("Profile updated.");
+      setNotice({ at: "details", tone: "success", text: "Profile updated." });
     } catch (err) {
-      announce(err instanceof ApiError ? err.message : "Could not save your profile.", true);
+      setNotice({
+        at: "details",
+        tone: "danger",
+        text: err instanceof ApiError ? err.message : "Could not save your profile.",
+      });
     } finally {
       setSaving(false);
     }
@@ -258,8 +265,7 @@ export default function ProfileClient() {
 
   async function handleChangePassword(event: React.FormEvent) {
     event.preventDefault();
-    setMessage(null);
-    setError(null);
+    setNotice(null);
 
     const problems = validateFields(
       {
@@ -284,9 +290,29 @@ export default function ProfileClient() {
         new_password_confirm: passwords.confirm,
       });
       setPasswords({ current: "", next: "", confirm: "" });
-      announce("Password changed.");
+      setNotice({ at: "password", tone: "success", text: "Password changed." });
     } catch (err) {
-      announce(err instanceof ApiError ? err.message : "Could not change your password.", true);
+      // The API names the field it refuses ("current_password"): mark that
+      // field and put the cursor in it, as the form's own checks do.
+      const fromApi: FieldErrors =
+        err instanceof ApiError
+          ? {
+              current: err.fieldError("current_password") ?? "",
+              next: err.fieldError("new_password") ?? "",
+              confirm: err.fieldError("new_password_confirm") ?? "",
+            }
+          : {};
+      const marked = Object.keys(fromApi).filter((key) => fromApi[key]);
+      if (marked.length > 0) {
+        setFieldErrors(fromApi);
+        document.getElementById(marked[0]!)?.focus();
+      } else {
+        setNotice({
+          at: "password",
+          tone: "danger",
+          text: err instanceof ApiError ? err.message : "Could not change your password.",
+        });
+      }
     } finally {
       setSaving(false);
     }
@@ -395,26 +421,9 @@ export default function ProfileClient() {
           </div>
         </Card>
 
-        {/* ── Announcements ────────────────────────────────────────────────
-            `role="status"` on the success and `role="alert"` on the failure:
-            a screen reader announces both without the focus having to move,
-            which it does not, because saving leaves you where you were. */}
-        {message && (
-          <p
-            role="status"
-            className={cx("mt-6 rounded-card p-4 text-small", TONE_CLASSES.success)}
-          >
-            {message}
-          </p>
-        )}
-        {error && (
-          <p
-            role="alert"
-            className={cx("mt-6 rounded-card p-4 text-small", TONE_CLASSES.danger)}
-          >
-            {error}
-          </p>
-        )}
+        {/* The card's own results: the photograph and the verification
+            email, both just above. A form's results sit in the form. */}
+        <ActionMessage notice={notice} at="top" className="mt-6" />
 
         {!user.is_email_verified && (
           <div
@@ -458,7 +467,11 @@ export default function ProfileClient() {
             <Tabs
               items={tabs}
               value={tab}
-              onChange={setTab}
+              onChange={(next) => {
+                // A result belongs to the tab it came from.
+                setNotice(null);
+                setTab(next);
+              }}
               idPrefix="account"
               label="Account sections"
               orientation="vertical"
@@ -533,7 +546,8 @@ export default function ProfileClient() {
                     changed here. Your account type changes when an application is approved.
                   </p>
 
-                  <div className="flex items-center gap-3 border-t border-border pt-5">
+                  <div className="space-y-3 border-t border-border pt-5">
+                    <ActionMessage notice={notice} at="details" />
                     <Button type="submit" loading={saving}>
                       {saving ? "Saving…" : "Save changes"}
                     </Button>
@@ -792,7 +806,8 @@ export default function ProfileClient() {
                       autoComplete="new-password"
                     />
 
-                    <div className="border-t border-border pt-5">
+                    <div className="space-y-3 border-t border-border pt-5">
+                      <ActionMessage notice={notice} at="password" />
                       <Button type="submit" loading={saving}>
                         {saving ? "Saving…" : "Change password"}
                       </Button>
