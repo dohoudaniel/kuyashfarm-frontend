@@ -95,7 +95,7 @@ const EMPTY_ADDRESS = {
 export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | null }) {
   const router = useRouter();
   const { user, isAuthenticated } = useAuth();
-  const { cart, load: loadCart } = useCartStore();
+  const { cart, error: cartError, load: loadCart } = useCartStore();
 
   const [address, setAddress] = useState(EMPTY_ADDRESS);
   const [email, setEmail] = useState("");
@@ -338,6 +338,30 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
       if (placed) void loadCart();
       setSubmitting(false);
     }
+  }
+
+  // Not loaded yet is not empty (P8-C-5): the page said "Your cart is empty"
+  // for about a second before the form, on every full page load.
+  if (!cart) {
+    return (
+      <main className="min-h-screen bg-cream pt-24 pb-section-sm">
+        <div className="content-container max-w-3xl text-center">
+          {cartError ? (
+            <div role="alert">
+              <p className="mb-4 text-base text-ink">We could not load your cart. {cartError}</p>
+              <Button variant="secondary" onClick={() => void loadCart()}>
+                Try again
+              </Button>
+            </div>
+          ) : (
+            <p role="status" className="inline-flex items-center gap-2 text-base text-body">
+              <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+              Loading your cart…
+            </p>
+          )}
+        </div>
+      </main>
+    );
   }
 
   const items = cart?.items ?? [];

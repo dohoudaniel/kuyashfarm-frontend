@@ -271,7 +271,6 @@ test.describe("open findings", () => {
   });
 
   test("P8-C-5: checkout never says the basket is empty while it loads", async ({ page }) => {
-    test.fail(true, "P8-C-5: 'Your cart is empty' shows until the cart loads");
     await addToCart(page, "/shop/fruits/bananas");
     await page.addInitScript(() => {
       const w = window as unknown as { __sawEmpty: boolean };
