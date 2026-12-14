@@ -28,13 +28,19 @@ import {
 } from "@kuyash/ui";
 
 import { ApiError } from "@kuyash/api/client";
+import { ActionMessage, type Notice } from "@kuyash/ui/ActionMessage";
 import { cancelOrder, getGuestOrder, getOrder, reorder, startPayment } from "@kuyash/api/orders";
 import { guestEmailFor, rememberGuestOrder } from "@kuyash/api/guest-order";
 import { useAuth } from "@kuyash/auth/AuthContext";
 import { useCartStore } from "@kuyash/site-kit/store/useCartStore";
-import type { Order } from "@kuyash/api/types";
+import type { Cart, Order } from "@kuyash/api/types";
 import { BuyAgainButton } from "@/components/orders/BuyAgainButton";
 import { formatPrice } from "@kuyash/ui/utils";
+
+/** How many of each product a basket holds. */
+function quantities(cart: Pick<Cart, "items"> | null): Map<string, number> {
+  return new Map((cart?.items ?? []).map((item) => [item.product_slug, item.quantity]));
+}
 
 /** A payment the API will refund in full if the order is cancelled (`cancel_order`). */
 const REFUNDED_ON_CANCEL = ["PAID", "PARTIALLY_REFUNDED", "REFUND_PENDING"];
@@ -64,6 +70,8 @@ export default function OrderDetailClient({
   const [confirmingCancel, setConfirmingCancel] = useState(false);
   const [cancelError, setCancelError] = useState("");
   const [reordering, setReordering] = useState(false);
+  /** What "Order these again" did, shown beside it (P8-C-10). */
+  const [reorderNotice, setReorderNotice] = useState<Notice | null>(null);
   const loadCart = useCartStore((state) => state.load);
 
   const load = useCallback(async () => {
@@ -164,12 +172,38 @@ export default function OrderDetailClient({
     }
   }
 
+  /**
+   * Refill the basket from this order (P8-C-10). It used to say nothing, so a
+   * refusal, or a line the server skipped, looked like a button that did
+   * nothing. The client keeps only the response's data, not the server's
+   * message, so what was added is read from the basket before and after.
+   */
   async function handleReorder() {
+    if (!order) return;
     setBusy(true);
     setReordering(true);
+    setReorderNotice(null);
     try {
-      await reorder(orderNumber);
       await loadCart();
+      const before = quantities(useCartStore.getState().cart);
+      const after = quantities(await reorder(orderNumber));
+      const short = order.items
+        .filter((item) => (after.get(item.product_slug) ?? 0) - (before.get(item.product_slug) ?? 0) < item.quantity)
+        .map((item) => item.product_name_snapshot);
+      await loadCart();
+      setReorderNotice({
+        at: "reorder",
+        tone: "success",
+        text: short.length
+          ? `Added to your cart, except ${short.join(", ")}: not enough in stock, or no longer sold.`
+          : "Added to your cart.",
+      });
+    } catch (err) {
+      setReorderNotice({
+        at: "reorder",
+        tone: "danger",
+        text: err instanceof ApiError ? err.message : "Could not add these to your cart. Please try again.",
+      });
     } finally {
       setBusy(false);
       setReordering(false);
@@ -475,6 +509,7 @@ export default function OrderDetailClient({
               : "Print order summary"}
           </Button>
         </div>
+        <ActionMessage notice={reorderNotice} at="reorder" className="mt-4" />
 
         <ConfirmDialog
           open={confirmingCancel}

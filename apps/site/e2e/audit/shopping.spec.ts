@@ -312,7 +312,6 @@ test.describe("open findings", () => {
   });
 
   test("P8-C-10: 'Order these again' says what it did", async ({ page }) => {
-    test.fail(true, "P8-C-10: no message after reordering");
     await signIn(page, persona("customer"), auditPassword(), "/orders");
     const first = page.getByRole("link").filter({ hasText: /KF-[\d-]+/ }).first();
     await first.click();
