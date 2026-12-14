@@ -4435,6 +4435,8 @@ export interface components {
             /** @description Decimal string, never a float. */
             amount_to_free_shipping: string;
             currency: string;
+            /** @description False when no delivery rule covers the state: an order there is refused, and shipping_total means nothing yet (P8-C-1). */
+            delivers: boolean;
             /** @description Decimal string, never a float. */
             discount_total: string;
             /** @description Decimal string, never a float. */
