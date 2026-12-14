@@ -16,9 +16,13 @@ export const metadata: Metadata = {
 
 export default async function OrderDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ orderNumber: string }>;
+  searchParams: Promise<{ placed?: string | string[] }>;
 }) {
   const { orderNumber } = await params;
-  return <OrderDetailClient orderNumber={orderNumber} />;
+  // Checkout opens the page with ?placed=1 after a cash-on-delivery order (P8-C-3).
+  const { placed } = await searchParams;
+  return <OrderDetailClient orderNumber={orderNumber} placed={placed === "1"} />;
 }
