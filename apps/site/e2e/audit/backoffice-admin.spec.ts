@@ -204,13 +204,35 @@ test("users: reactivate and deactivate again, with a reason", async ({ adminPage
   await expect(dialog(page).getByText("Deactivated", { exact: true })).toBeVisible();
 });
 
+/** Press "Show more" until the list is whole (P8-F-13). */
+async function showAll(page: Page) {
+  const more = page.getByRole("button", { name: "Show more" });
+  while (await more.isVisible()) {
+    await more.click();
+    await expect(page.getByRole("button", { name: "Loading…" })).toHaveCount(0);
+  }
+}
+
 test("applications: a rejection needs a reason", async ({ adminPage: page }) => {
   await page.goto(`${ADMIN}/applications`);
+  // Every audit run adds applications, so the seeded one moves down the list.
+  await expect(page.getByText(/^\d+ of \d+ shown\.$/)).toBeVisible();
+  await showAll(page);
   const row = page.locator("tbody").filter({ hasText: "Ada Applicant Foods Ltd" });
   await row.getByRole("button", { name: "Reject" }).click();
   await row.getByRole("button", { name: "Reject application" }).click();
   await expect(row.getByText("Say why. The applicant is sent this reason.")).toBeVisible();
   await row.getByRole("button", { name: "Cancel" }).click();
+});
+
+test("P8-F-13 (fixed): every application can be reached from the list", async ({ adminPage: page }) => {
+  await page.goto(`${ADMIN}/applications`);
+  const line = page.getByText(/^\d+ of \d+ shown\.$/);
+  await expect(line).toBeVisible();
+  await showAll(page);
+  const [shown, total] = (await line.textContent())!.match(/\d+/g)!.map(Number);
+  expect(shown).toBe(total);
+  await expect(page.locator("tbody")).toHaveCount(total!);
 });
 
 test("staff: an invitation is sent and withdrawn", async ({ adminPage: page }) => {

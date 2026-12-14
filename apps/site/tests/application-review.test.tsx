@@ -154,3 +154,45 @@ describe("the screen", () => {
     expect((await screen.findByText(/Checked CAC\./)).textContent).toMatch(/internal/i);
   });
 });
+
+describe("more than one page of applications (P8-F-13)", () => {
+  // The screen showed the API's first page of 20 with no count and no way to
+  // the rest; the 21st application could not be reached (found while fixing
+  // P8-F-6, 14 December 2026). P8-F-5 was the same gap on Users.
+  const second = { ...application, id: "a2", business_name: "Lafia Greens" };
+
+  function twoPages() {
+    get.mockImplementation(async (url: string) =>
+      url.includes("page=2")
+        ? { results: [second], count: 2, next: null, previous: "page=1" }
+        : { results: [application], count: 2, next: "page=2", previous: null },
+    );
+  }
+
+  it("says how many are shown and fetches the next page on request", async () => {
+    twoPages();
+    render(<ApplicationsClient />);
+    await screen.findByText("Kuyash Foods");
+    expect(screen.getByText("1 of 2 shown.")).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Show more" }));
+
+    expect(await screen.findByText("Lafia Greens")).toBeInTheDocument();
+    expect(screen.getByText("Kuyash Foods")).toBeInTheDocument();
+    expect(get).toHaveBeenLastCalledWith(expect.stringContaining("page=2"));
+    expect(screen.getByText("2 of 2 shown.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Show more" })).toBeNull();
+  });
+
+  it("starts again from the first page when the status filter changes", async () => {
+    twoPages();
+    render(<ApplicationsClient />);
+    await userEvent.click(await screen.findByRole("button", { name: "Show more" }));
+    await screen.findByText("Lafia Greens");
+
+    await userEvent.selectOptions(screen.getByLabelText(/filter by status/i), "PENDING");
+
+    await waitFor(() => expect(get).toHaveBeenLastCalledWith(expect.stringContaining("status=PENDING")));
+    expect(get.mock.lastCall![0]).not.toContain("page=2");
+  });
+});
