@@ -237,7 +237,7 @@ test("P8-C-9 (fixed, BE #69): cash on delivery after a failed card start makes a
   await page.locator("#accept_terms").check();
   await page.getByRole("button", { name: /pay with paystack/i }).click();
   // No Paystack keys on the audit stack: the payment start is refused.
-  await expect(page.getByRole("alert").filter({ hasText: /payments cannot be taken/i })).toBeVisible();
+  await expect(page.getByRole("alert").filter({ hasText: /card payment is not available/i })).toBeVisible();
 
   await page.getByRole("button", { name: /cash on delivery/i }).click();
   await page.getByRole("button", { name: /^place order$/i }).click();
@@ -311,13 +311,12 @@ test.describe("open findings", () => {
   });
 
   test("P8-C-8: a refused card start is reported in view, without naming a setting", async ({ page }) => {
-    test.fail(true, "P8-C-8: the message is at the top of the page and names PAYSTACK_SECRET_KEY");
     await addToCart(page, "/shop/fruits/bananas");
     await page.goto("/checkout");
     await fillDelivery(page, `audit-guest-${stamp}-c8@kuyashfarms.test`, "Nasarawa");
     await page.locator("#accept_terms").check();
     await page.getByRole("button", { name: /pay with paystack/i }).click();
-    const message = page.getByRole("alert").filter({ hasText: /payments cannot be taken/i });
+    const message = page.getByRole("alert").filter({ hasText: /card payment is not available/i });
     await expect(message).toBeVisible();
     await expect(message).toBeInViewport();
     await expect(message).not.toContainText("PAYSTACK_SECRET_KEY");
