@@ -39,7 +39,14 @@ import { formatPrice } from "@kuyash/ui/utils";
 /** A payment the API will refund in full if the order is cancelled (`cancel_order`). */
 const REFUNDED_ON_CANCEL = ["PAID", "PARTIALLY_REFUNDED", "REFUND_PENDING"];
 
-export default function OrderDetailClient({ orderNumber }: { orderNumber: string }) {
+export default function OrderDetailClient({
+  orderNumber,
+  placed = false,
+}: {
+  orderNumber: string;
+  /** Opened from checkout just after the order was placed (P8-C-3). */
+  placed?: boolean;
+}) {
   const { isLoading: authLoading, isAuthenticated } = useAuth();
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
@@ -239,6 +246,31 @@ export default function OrderDetailClient({ orderNumber }: { orderNumber: string
             className="mb-4"
             items={[{ label: "Order history", href: "/orders" }, { label: `Order ${order.order_number}` }]}
           />
+        )}
+
+        {/*
+          Straight from checkout (P8-C-3): a cash-on-delivery order lands
+          here, and the plain order page thanked no one and said nothing of
+          the email or of what comes next. The API emails the confirmation
+          when the order is placed.
+        */}
+        {placed && (
+          <section
+            role="status"
+            aria-labelledby="order-placed-heading"
+            className="mb-8 flex items-start gap-3 rounded-card bg-tone-success-bg p-6 text-tone-success"
+          >
+            <CheckCircle2 className="mt-1 h-5 w-5 shrink-0" aria-hidden="true" />
+            <div>
+              <h2 id="order-placed-heading" className="mb-1 text-h4 font-semibold text-ink">
+                Thank you, your order is placed
+              </h2>
+              <p className="text-base text-ink">
+                We have sent a confirmation to <span className="font-semibold">{order.email}</span>. The farm
+                prepares your order next, and we will email you when it leaves the farm.
+              </p>
+            </div>
+          </section>
         )}
 
         <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
