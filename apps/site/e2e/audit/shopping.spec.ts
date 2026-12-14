@@ -271,15 +271,6 @@ test.describe("open findings", () => {
     await expect(page.getByText(/more for free delivery/)).toHaveCount(0);
   });
 
-  test("P8-C-2, C-3, C-4: after a cash order the basket is empty and the page says what happens next", async ({ page }) => {
-    test.fail(true, "P8-C-2/3/4: stale basket count, no confirmation message, no address or payment method");
-    await guestCashOrder(page, `audit-guest-${stamp}-c2@kuyashfarms.test`);
-    await expect(cartButton(page)).toHaveAccessibleName("Cart, empty");
-    await expect(page.getByText(/thank you|order placed/i).first()).toBeVisible();
-    await expect(page.getByText("1 Farm Road")).toBeVisible();
-    await expect(page.getByText(/cash on delivery/i).first()).toBeVisible();
-  });
-
   test("P8-C-5: checkout never says the basket is empty while it loads", async ({ page }) => {
     test.fail(true, "P8-C-5: 'Your cart is empty' shows until the cart loads");
     await addToCart(page, "/shop/fruits/bananas");

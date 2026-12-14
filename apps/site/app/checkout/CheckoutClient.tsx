@@ -18,7 +18,7 @@
  *    chatbot quoted.
  */
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -123,6 +123,13 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
    * what happens when the two are kept apart.
    */
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  /**
+   * Set once the order exists (P8-C-2). The server empties the basket then and
+   * the store is fetched again, so the header stops counting the items; this
+   * keeps the page from turning into "Your cart is empty" while it leaves, or
+   * after a failed card start, when the order can still be paid in cash.
+   */
+  const orderPlaced = useRef(false);
 
   /**
    * The real states, for the delivery select.
@@ -184,6 +191,8 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
   // Re-quote whenever the delivery state changes: shipping is per-state, and
   // the threshold for free delivery can be overridden per rule.
   const refreshQuote = useCallback(async () => {
+    // The order's totals are fixed once it is placed; the emptied basket has none.
+    if (orderPlaced.current) return;
     setQuoting(true);
     try {
       setQuote(await getQuote(address.state));
@@ -289,8 +298,10 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
         rememberGuestOrder(order.order_number, email);
       }
       placed = true;
+      orderPlaced.current = true;
 
       if (paymentMethod === "COD") {
+        await loadCart();
         router.push(`/orders/${order.order_number}?placed=1`);
         return;
       }
@@ -316,13 +327,15 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
       } else {
         refuse("Something went wrong placing your order. Please try again.");
       }
+      // The order took the basket either way; let the header say so.
+      if (placed) void loadCart();
       setSubmitting(false);
     }
   }
 
   const items = cart?.items ?? [];
 
-  if (items.length === 0) {
+  if (items.length === 0 && !orderPlaced.current) {
     return (
       <main className="min-h-screen bg-cream pt-24 pb-section-sm">
         <div className="content-container max-w-3xl">
