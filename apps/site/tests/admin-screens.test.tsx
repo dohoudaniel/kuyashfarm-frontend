@@ -968,6 +968,67 @@ describe("delivery dispatch", () => {
   });
 });
 
+describe("delivery results where the action is (P8-F-6)", () => {
+  // Every result went to the banner at the top of Delivery, a screen above
+  // the run; a refused load also closed the form and lost the order number,
+  // and every reload swapped the page for a spinner, jumping to the top
+  // (Phase 8 audit, 11 December 2026).
+  const planned = (stops: unknown[] = []) => ({
+    id: "r1", driver: "d1", driver_name: "Musa Bello", scheduled_for: "2026-08-05", name: "Run 1", departs_at: null,
+    status: "PLANNED", started_at: null, completed_at: null, notes: "", stops, stop_count: stops.length,
+  });
+  const STOP = { id: "st1", order_number: "KF-1", sequence: 0, status: "PENDING",
+    recipient_name: "Ada", address: "22 Awolowo Road", phone: "08039876543",
+    delivered_at: null, received_by: "", failure_reason: "", notes: "" };
+
+  it("keeps a refused load's form open with the number, and says why inside it", async () => {
+    admin.listRuns.mockResolvedValue([planned()]);
+    admin.addStop.mockRejectedValue(
+      new ApiError("Order KF-9 is not ready to go out (it is cancelled).", 400),
+    );
+    render(<DeliveryClient />);
+    await userEvent.click(await screen.findByRole("button", { name: /load an order/i }));
+    const form = screen.getByRole("form", { name: /load an order/i });
+    await userEvent.type(within(form).getByLabelText(/order number/i), "KF-9");
+    await userEvent.click(within(form).getByRole("button", { name: "Load order" }));
+
+    expect(await within(form).findByRole("alert")).toHaveTextContent(/not ready to go out/);
+    expect(within(form).getByLabelText(/order number/i)).toHaveValue("KF-9");
+  });
+
+  it("reports a refused start on the run's own card", async () => {
+    admin.listDrivers.mockResolvedValue([
+      { id: "d1", full_name: "Musa Bello", phone: "08039876543",
+        vehicle_registration: "", vehicle_description: "", is_active: true, login_email: null },
+    ]);
+    admin.listRuns.mockResolvedValue([planned([STOP])]);
+    admin.startRun.mockRejectedValue(new ApiError("KF-1 is not packed yet.", 400));
+    render(<DeliveryClient />);
+    await userEvent.click(await screen.findByRole("button", { name: /start run/i }));
+
+    const card = screen.getByRole("heading", { name: /run 1/i }).closest("section")!;
+    expect(await within(card).findByRole("alert")).toHaveTextContent("KF-1 is not packed yet.");
+  });
+
+  it("keeps the runs on screen while it reloads after an action", async () => {
+    admin.listRuns.mockResolvedValue([planned([STOP])]);
+    admin.reorderStops.mockResolvedValue({});
+    render(<DeliveryClient />);
+    await screen.findByText("KF-1");
+    let release: () => void = () => {};
+    admin.listRuns.mockReturnValue(new Promise((resolve) => { release = () => resolve([planned([STOP])]); }));
+    admin.removeStop.mockResolvedValue(null);
+
+    await userEvent.click(screen.getByRole("button", { name: "Take KF-1 off the run" }));
+    await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Take it off" }));
+    await waitFor(() => expect(admin.listRuns).toHaveBeenCalledTimes(2));
+
+    // Still there while the reload is in flight: no spinner in its place.
+    expect(screen.getByRole("heading", { name: /run 1/i })).toBeInTheDocument();
+    release();
+  });
+});
+
 describe("the driver's round", () => {
   // Today on the farm (Lagos), as the API dates rounds: toISOString() gives
   // the UTC date, a day behind from midnight to 1 am there.

@@ -297,3 +297,47 @@ describe("the cash-on-delivery switch", () => {
     expect(await screen.findByRole("switch", { name: /cash on delivery/i })).toHaveAttribute("aria-checked", "true");
   });
 });
+
+describe("results where the form is (P8-F-6)", () => {
+  // Every result went to the banner at the top of the screen. "Add tier" is
+  // ~500 px down, so a refused band looked like nothing happened (Phase 8
+  // audit, 11 December 2026).
+  it("reports a refused new tier inside the new-tier form", async () => {
+    admin.createDistributorTier.mockRejectedValue(
+      new ApiError("The maximum cannot be below the minimum.", 400),
+    );
+    render(<DistributionClient />);
+    const form = await screen.findByRole("form", { name: /new tier/i });
+    await userEvent.type(within(form).getByLabelText(/code/i), "BAD");
+    await userEvent.type(within(form).getByLabelText(/^name/i), "Bad band");
+    await userEvent.type(within(form).getByLabelText(/fewest states/i), "5");
+    await userEvent.type(within(form).getByLabelText(/most states/i), "2");
+    await userEvent.click(within(form).getByRole("button", { name: /add tier/i }));
+
+    expect(await within(form).findByRole("alert")).toHaveTextContent("The maximum cannot be below the minimum.");
+  });
+
+  it("reports a refused delete on the tier's own row", async () => {
+    admin.deleteDistributorTier.mockRejectedValue(
+      new ApiError("Applications have this tier. Deactivate it instead.", 400),
+    );
+    render(<DistributionClient />);
+    await userEvent.click(await screen.findByRole("button", { name: /delete local/i }));
+    await userEvent.click(await screen.findByRole("button", { name: "Delete tier" }));
+
+    const row = screen.getByText("Local").closest("li")!;
+    expect(await within(row).findByRole("alert")).toHaveTextContent(/deactivate it instead/i);
+  });
+
+  it("reports a new state beside the new-state form", async () => {
+    render(<DistributionClient />);
+    const form = await screen.findByRole("form", { name: /new state/i });
+    await userEvent.type(within(form).getByLabelText(/^name/i), "Testland");
+    await userEvent.type(within(form).getByLabelText(/code/i), "TL");
+    await userEvent.selectOptions(within(form).getByLabelText(/zone/i), "NORTH_CENTRAL");
+    await userEvent.click(within(form).getByRole("button", { name: /add state/i }));
+
+    const section = form.closest("section")!;
+    expect(await within(section).findByRole("status")).toHaveTextContent("Testland added.");
+  });
+});
