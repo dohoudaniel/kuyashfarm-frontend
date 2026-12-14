@@ -244,6 +244,12 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
     if (message) setFieldErrors((current) => ({ ...current, [field]: message }));
   }
 
+  // No delivery fee covers the chosen state: refused, as the API refuses it
+  // (P8-C-1). Before a state is chosen there is nothing to refuse yet.
+  const notDelivered = quote?.delivers === false;
+  const stateRefusal =
+    notDelivered && address.state ? `We don't deliver to ${address.state} yet.` : "";
+
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     setSubmitNotice(null);
@@ -254,6 +260,7 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
     if (!acceptTerms) {
       problems.accept_terms = "Accept the terms and privacy policy to place an order.";
     }
+    if (stateRefusal && !problems.state) problems.state = stateRefusal;
     if (!isValid(problems)) {
       setFieldErrors(problems);
       refuse("Please correct the highlighted fields.");
@@ -519,7 +526,7 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
                 {/* A select, not a text box: shipping is looked up by exact
                     state name, so a typo silently quotes the wrong fee. The
                     text fallback keeps checkout usable if /states/ fails. */}
-                <Field label="State" id="state" error={fieldErrors.state} required>
+                <Field label="State" id="state" error={fieldErrors.state || stateRefusal || undefined} required>
                   {states.length > 0 ? (
                     <Select name="state" value={address.state}
                       onChange={(e) => { setAddress({ ...address, state: e.target.value }); clearFieldError("state"); }}
@@ -631,7 +638,14 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
                     <div className="flex flex-wrap justify-between gap-y-3">
                       <dt className="text-body">Delivery</dt>
                       <dd className="font-semibold text-ink">
-                        {Number(quote.shipping_total) === 0 ? (
+                        {notDelivered ? (
+                          // No fee covers it: never "Free" (P8-C-1).
+                          address.state ? (
+                            <span className="text-tone-danger">Not delivered there</span>
+                          ) : (
+                            <span className="font-normal text-body">Choose a state</span>
+                          )
+                        ) : Number(quote.shipping_total) === 0 ? (
                           <span className="text-tone-success">Free</span>
                         ) : (
                           formatPrice(quote.shipping_total)
@@ -639,7 +653,10 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
                       </dd>
                       {/* A <dl> may hold only dt/dd groups, so the hint is a
                           second description of the delivery line. */}
-                      {Number(quote.amount_to_free_shipping) > 0 && (
+                      {/* Only while delivery costs something: beside "Free" (a ₦0
+                          fee) or a refused state it was nonsense (P8-C-1). */}
+                      {!notDelivered && Number(quote.shipping_total) > 0 &&
+                        Number(quote.amount_to_free_shipping) > 0 && (
                         <dd className="w-full text-caption text-tone-warning">
                           Add {formatPrice(quote.amount_to_free_shipping)} more for free delivery.
                         </dd>

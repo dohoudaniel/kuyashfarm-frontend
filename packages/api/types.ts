@@ -223,6 +223,12 @@ export interface CheckoutQuote {
   currency: string;
   free_shipping_threshold: string;
   amount_to_free_shipping: string;
+  /**
+   * False when no delivery fee covers the state (nor an "everywhere else"
+   * one): an order there is refused and `shipping_total` means nothing yet
+   * (P8-C-1).
+   */
+  delivers: boolean;
 }
 
 export interface ShippingAddressInput {

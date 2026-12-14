@@ -254,7 +254,6 @@ test("P8-C-9 (fixed, BE #69): cash on delivery after a failed card start makes a
 
 test.describe("open findings", () => {
   test("P8-C-1: 'Free' delivery is never shown beside 'add more for free delivery'", async ({ page }) => {
-    test.fail(true, "P8-C-1: with no matching rule the quote is 0 and both lines show");
     // The API answers this way when no delivery rule matches (orders/services.py
     // `_shipping_for`); the response is shaped here so the test does not depend
     // on which rules this stack has.

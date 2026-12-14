@@ -80,6 +80,7 @@ const QUOTE: CheckoutQuote = {
   currency: "NGN",
   free_shipping_threshold: "80000.00",
   amount_to_free_shipping: "65000.00",
+  delivers: true,
 };
 
 function fill(label: RegExp, value: string) {

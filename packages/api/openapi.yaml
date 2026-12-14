@@ -16266,9 +16266,14 @@ components:
         amount_to_free_shipping:
           type: string
           description: Decimal string, never a float.
+        delivers:
+          type: boolean
+          description: 'False when no delivery rule covers the state: an order there
+            is refused, and shipping_total means nothing yet (P8-C-1).'
       required:
       - amount_to_free_shipping
       - currency
+      - delivers
       - discount_total
       - free_shipping_threshold
       - grand_total

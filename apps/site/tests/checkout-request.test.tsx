@@ -81,6 +81,7 @@ const QUOTE: CheckoutQuote = {
   currency: "NGN",
   free_shipping_threshold: "80000.00",
   amount_to_free_shipping: "65000.00",
+  delivers: true,
 };
 
 function fill(label: RegExp, value: string) {
@@ -225,5 +226,48 @@ describe("a refused card start (P8-C-8)", () => {
     const alert = await refuse({ cod_enabled: false, free_shipping_threshold: "80000.00" });
     expect(alert).toHaveTextContent(UNAVAILABLE);
     expect(alert).not.toHaveTextContent(/cash on delivery/i);
+  });
+});
+
+describe("a state no delivery fee covers (P8-C-1)", () => {
+  // With no fee for the state (and none for "everywhere else"), delivery
+  // showed "Free" beside "Add ₦10,000 more for free delivery". The owner
+  // decided on 14 December 2026 that such a state is refused.
+  const NOT_COVERED = { ...QUOTE, shipping_total: "0.00", delivers: false };
+
+  it("asks for a state instead of saying delivery is free", async () => {
+    api.getQuote.mockResolvedValue(NOT_COVERED);
+    render(<CheckoutClient delivery={null} />);
+    await screen.findByRole("heading", { name: "Order summary" });
+
+    // The summary's own Delivery line, once the quote is in.
+    await waitFor(() => expect(api.getQuote).toHaveBeenCalled());
+    const row = (await screen.findByText("Delivery", { selector: "dt" })).parentElement!;
+    await waitFor(() => expect(row).toHaveTextContent("Choose a state"));
+    expect(row).not.toHaveTextContent("Free");
+    expect(row).not.toHaveTextContent(/more for free delivery/);
+  });
+
+  it("never offers 'more for free delivery' when delivery is already free", async () => {
+    // A fee of ₦0 for the state is free delivery; the hint beside it was
+    // nonsense.
+    api.getQuote.mockResolvedValue({ ...QUOTE, shipping_total: "0.00", amount_to_free_shipping: "10000.00" });
+    render(<CheckoutClient delivery={null} />);
+    const row = (await screen.findByText("Delivery", { selector: "dt" })).parentElement!;
+    await waitFor(() => expect(row).toHaveTextContent("Free"));
+    expect(row).not.toHaveTextContent(/more for free delivery/);
+  });
+
+  it("says the chosen state is not delivered to, and sends nothing", async () => {
+    api.getQuote.mockResolvedValue(NOT_COVERED);
+    await fillForm();
+
+    const state = screen.getByLabelText(/^State/);
+    await waitFor(() => expect(state).toHaveAttribute("aria-invalid", "true"));
+    expect(screen.getByText("We don't deliver to Lagos yet.")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Pay with Paystack" }));
+    await act(async () => {});
+    expect(api.placeOrder).not.toHaveBeenCalled();
   });
 });
