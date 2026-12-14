@@ -48,6 +48,7 @@ import { randomUUID } from "@kuyash/api/uuid";
 import { listStates, type State } from "@kuyash/api/applications";
 import { listAddresses } from "@kuyash/api/auth";
 import { AcceptTermsField } from "@kuyash/ui/AcceptTermsField";
+import { ActionMessage, type Notice } from "@kuyash/ui/ActionMessage";
 import type { Address } from "@kuyash/api/types";
 import {
   fromApiFieldErrors,
@@ -107,6 +108,13 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
   const [quoting, setQuoting] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /**
+   * The result of pressing the button, shown beside it (P8-C-8). It used to
+   * share the banner above the form, a screen away on a phone, so a refused
+   * card start looked like a button that did nothing.
+   */
+  const [submitNotice, setSubmitNotice] = useState<Notice | null>(null);
+  const refuse = (text: string) => setSubmitNotice({ at: "submit", tone: "danger", text });
   /**
    * One place for both sources of error.
    *
@@ -238,7 +246,7 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
-    setError(null);
+    setSubmitNotice(null);
 
     // Check before spending a network round-trip, a reservation and — for
     // Paystack — a redirect away from the site.
@@ -248,7 +256,7 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
     }
     if (!isValid(problems)) {
       setFieldErrors(problems);
-      setError("Please correct the highlighted fields.");
+      refuse("Please correct the highlighted fields.");
       // Without this the message can render below the fold on a phone, and the
       // form looks like it silently did nothing.
       document.getElementById(Object.keys(problems)[0]!)?.focus();
@@ -257,6 +265,9 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
 
     setSubmitting(true);
     setFieldErrors({});
+    // Set once the order exists, so a failure after it can say the order is
+    // kept and how else it can be paid.
+    let placed = false;
 
     try {
       const order = await placeOrder(
@@ -277,6 +288,7 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
       if (!isAuthenticated) {
         rememberGuestOrder(order.order_number, email);
       }
+      placed = true;
 
       if (paymentMethod === "COD") {
         router.push(`/orders/${order.order_number}?placed=1`);
@@ -293,10 +305,16 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
         : `/checkout/confirm?reference=${encodeURIComponent(order.order_number)}`;
     } catch (err) {
       if (err instanceof ApiError) {
-        setError(err.message);
+        // A card start that fails leaves the order waiting; choosing cash on
+        // delivery then places it as that (P8-C-9), so say so when it is offered.
+        const instead =
+          placed && config?.cod_enabled
+            ? " Your order is saved: you can choose Cash on delivery and place it now."
+            : "";
+        refuse(err.message + instead);
         setFieldErrors(fromApiFieldErrors(err.fieldErrors));
       } else {
-        setError("Something went wrong placing your order. Please try again.");
+        refuse("Something went wrong placing your order. Please try again.");
       }
       setSubmitting(false);
     }
@@ -662,9 +680,12 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
                 />
               </div>
 
-              <Button type="submit" size="lg" className="w-full" loading={submitting} disabled={quoting || !quote}>
-                {submitting ? "Placing order…" : paymentMethod === "COD" ? "Place order" : "Pay with Paystack"}
-              </Button>
+              <div className="space-y-3">
+                <ActionMessage notice={submitNotice} at="submit" />
+                <Button type="submit" size="lg" className="w-full" loading={submitting} disabled={quoting || !quote}>
+                  {submitting ? "Placing order…" : paymentMethod === "COD" ? "Place order" : "Pay with Paystack"}
+                </Button>
+              </div>
 
               <p className="mt-4 text-center text-caption text-body">
                 Totals are calculated by Kuyash Integrated Farm and confirmed before payment.

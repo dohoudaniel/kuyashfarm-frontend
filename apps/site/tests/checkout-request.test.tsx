@@ -192,3 +192,38 @@ describe("the checkout request", () => {
     expect(name).toHaveFocus();
   });
 });
+
+describe("a refused card start (P8-C-8)", () => {
+  // The refusal went to the banner at the top of the form, a screen above
+  // "Pay with Paystack", so the button seemed to do nothing (Phase 8 audit,
+  // 11 December 2026).
+  const UNAVAILABLE = "Card payment is not available right now. Please try again later.";
+
+  async function refuse(config = { cod_enabled: true, free_shipping_threshold: "80000.00" }) {
+    const { ApiError } = await import("@kuyash/api/client");
+    api.getStoreConfig.mockResolvedValue(config);
+    api.startPayment.mockRejectedValue(new ApiError(UNAVAILABLE, 503));
+    await fillForm();
+    fireEvent.click(screen.getByRole("button", { name: "Pay with Paystack" }));
+    return screen.findByRole("alert");
+  }
+
+  it("is reported beside the pay button", async () => {
+    const alert = await refuse();
+    expect(alert).toHaveTextContent(UNAVAILABLE);
+    const button = screen.getByRole("button", { name: "Pay with Paystack" });
+    // In the same box as the button, so it is in view when the button is.
+    expect(button.parentElement).toContainElement(alert);
+  });
+
+  it("says the order can still be paid in cash on delivery, when that is offered", async () => {
+    const alert = await refuse();
+    expect(alert).toHaveTextContent(/cash on delivery/i);
+  });
+
+  it("does not offer cash on delivery when the farm has it off", async () => {
+    const alert = await refuse({ cod_enabled: false, free_shipping_threshold: "80000.00" });
+    expect(alert).toHaveTextContent(UNAVAILABLE);
+    expect(alert).not.toHaveTextContent(/cash on delivery/i);
+  });
+});
