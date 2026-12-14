@@ -316,6 +316,8 @@ export interface OrderSummary {
 
 export interface Order extends OrderSummary {
   email: string;
+  /** How the customer chose to pay; the order page says so (P8-C-4). */
+  payment_method: PaymentMethod;
   subtotal: string;
   discount_total: string;
   shipping_total: string;

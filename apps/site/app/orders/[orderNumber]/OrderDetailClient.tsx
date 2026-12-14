@@ -368,6 +368,47 @@ export default function OrderDetailClient({
         </section>
 
         {/*
+          Where it is going and how it is paid (P8-C-4). The API returns both;
+          the page showed neither, so a cash customer was never told here what
+          is due on arrival.
+        */}
+        <section aria-labelledby="delivery-payment-heading" className="mb-6">
+          <Card className="p-6">
+            <h2 id="delivery-payment-heading" className="mb-4 text-h4 font-semibold text-ink">
+              Delivery and payment
+            </h2>
+            <dl className="grid gap-6 text-base sm:grid-cols-2">
+              <div>
+                <dt className="mb-1 text-small text-body">Delivering to</dt>
+                <dd className="text-ink">
+                  <address className="not-italic">
+                    {order.shipping_address.recipient_name}
+                    <br />
+                    {order.shipping_address.street}
+                    <br />
+                    {[order.shipping_address.city, order.shipping_address.state].filter(Boolean).join(", ")}
+                    <br />
+                    {order.shipping_address.phone}
+                  </address>
+                </dd>
+              </div>
+              <div>
+                <dt className="mb-1 text-small text-body">Payment</dt>
+                <dd className="text-ink">
+                  {order.payment_method === "COD" ? "Cash on delivery" : "Card, through Paystack"}
+                  {order.payment_method === "COD" && order.payment_status === "UNPAID" && (
+                    <p className="mt-1 text-small text-body">
+                      Pay <span className="font-semibold text-ink">{formatPrice(order.grand_total)}</span> in cash when it
+                      arrives.
+                    </p>
+                  )}
+                </dd>
+              </div>
+            </dl>
+          </Card>
+        </section>
+
+        {/*
           Only a card payment that did not complete leaves an order
           pending and unpaid: the API confirms a cash-on-delivery order at
           checkout, and it is paid on handover. Each attempt has its own
