@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
 import { ApiError } from "@kuyash/api/client";
 import userEvent from "@testing-library/user-event";
@@ -36,6 +36,12 @@ vi.mock("@kuyash/api/applications", () => ({
   listStates: () => Promise.resolve([]),
 }));
 vi.mock("@kuyash/api/academy", () => ({ myRegistrations: () => Promise.resolve([]) }));
+// The Security tab holds "Your data", whose account deletion navigates away.
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  usePathname: () => "/profile",
+  useSearchParams: () => new URLSearchParams(),
+}));
 
 const setAvatar = vi.fn();
 const clearAvatar = vi.fn();
@@ -270,5 +276,62 @@ describe("the account page", () => {
     render(<ProfileClient />);
 
     expect(await screen.findByText(/not verified yet/i)).toBeInTheDocument();
+  });
+});
+
+describe("results beside the action (P8-B-5)", () => {
+  // Every result went to one banner above the tabs, ~500 px over the Change
+  // password button: a wrong current password looked like nothing happened,
+  // no field was marked, and "Password changed." stayed up afterwards
+  // (Phase 8 audit, 11 December 2026).
+  async function openSecurity() {
+    render(<ProfileClient />);
+    await userEvent.click(await screen.findByRole("tab", { name: /security/i }));
+    return screen.getByRole("button", { name: "Change password" }).closest("form") as HTMLFormElement;
+  }
+
+  async function fillPasswords(form: HTMLFormElement) {
+    await userEvent.type(within(form).getByLabelText(/current password/i), "Wrong-Pass-123!");
+    await userEvent.type(within(form).getByLabelText(/^new password/i), "Fresh-Pass-456!");
+    await userEvent.type(within(form).getByLabelText(/confirm new password/i), "Fresh-Pass-456!");
+  }
+
+  it("marks a wrong current password on its field, in the form, and moves focus there", async () => {
+    authApi.changePassword.mockRejectedValue(
+      new ApiError("Current password is incorrect.", 400, {
+        current_password: ["Current password is incorrect."],
+      }),
+    );
+    const form = await openSecurity();
+    await fillPasswords(form);
+    await userEvent.click(within(form).getByRole("button", { name: "Change password" }));
+
+    const current = within(form).getByLabelText(/current password/i);
+    await waitFor(() => expect(current).toHaveAttribute("aria-invalid", "true"));
+    expect(current).toHaveFocus();
+    expect(within(form).getByText("Current password is incorrect.")).toBeInTheDocument();
+  });
+
+  it("says a password was changed inside the password form", async () => {
+    authApi.changePassword.mockResolvedValue(undefined);
+    const form = await openSecurity();
+    await fillPasswords(form);
+    await userEvent.click(within(form).getByRole("button", { name: "Change password" }));
+
+    expect(await within(form).findByRole("status")).toHaveTextContent("Password changed.");
+  });
+
+  it("reports a failed save inside the details form", async () => {
+    auth = {
+      ...auth,
+      user: { ...BASE_USER, full_name: "Ejiro Castro" },
+      updateProfile: vi.fn().mockRejectedValue(new ApiError("The server is busy.", 503)),
+    };
+    render(<ProfileClient />);
+    const save = await screen.findByRole("button", { name: "Save changes" });
+    await userEvent.click(save);
+
+    const form = save.closest("form") as HTMLFormElement;
+    expect(await within(form).findByRole("alert")).toHaveTextContent("The server is busy.");
   });
 });
