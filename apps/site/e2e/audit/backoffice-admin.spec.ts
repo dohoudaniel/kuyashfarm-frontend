@@ -380,7 +380,7 @@ test("P8-F-5: the users list reaches past its first page", async ({ adminPage: p
   });
 });
 
-test.fail("P8-F-6: a refused load keeps the order number in the form", async ({ adminPage: page }) => {
+test("P8-F-6: a refused load keeps the order number in the form", async ({ adminPage: page }) => {
   const cancelled = await api<{ results: { order_number: string }[] }>(page, "/staff/orders/?status=CANCELLED");
   test.skip(cancelled.results.length === 0, "No cancelled order on this stack.");
   await page.goto(`${ADMIN}/delivery`);
@@ -392,7 +392,7 @@ test.fail("P8-F-6: a refused load keeps the order number in the form", async ({ 
   await expect(field).toHaveValue(cancelled.results[0]!.order_number, { timeout: 5_000 });
 });
 
-test.fail("P8-F-6: a refused tier is reported where the form is", async ({ adminPage: page }) => {
+test("P8-F-6: a refused tier is reported where the form is", async ({ adminPage: page }) => {
   await page.goto(`${ADMIN}/distribution`);
   await page.getByLabel(/^Code/).first().fill(`AUDIT_${stamp}`);
   await page.getByLabel(/^Name/).first().fill("Audit bad band");

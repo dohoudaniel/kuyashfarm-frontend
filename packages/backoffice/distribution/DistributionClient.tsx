@@ -13,10 +13,11 @@
  * because rules match states by exact name.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 
 import { ApiError } from "@kuyash/api/client";
+import { ActionMessage, type Notice } from "@kuyash/ui/ActionMessage";
 import {
   createState,
   createDistributorTier,
@@ -58,7 +59,13 @@ export default function DistributionClient() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
+  /**
+   * The latest result and where it belongs (P8-F-6): `tier-<id>` and
+   * `state-<id>` (that row), `tier-new` and `state-new` (the add forms), and
+   * `tiers` and `states` (the top of a list, for one that was deleted). It
+   * used to be the banner at the top of the screen, ~500 px above "Add tier".
+   */
+  const [notice, setNotice] = useState<Notice | null>(null);
   const [editingTier, setEditingTier] = useState<string | null>(null);
   /** The tier or state the delete dialog is asking about. */
   const [deleting, setDeleting] = useState<
@@ -82,17 +89,26 @@ export default function DistributionClient() {
     if (isAdministrator) void load();
   }, [isAdministrator, load]);
 
-  async function run(action: () => Promise<unknown>, success: string): Promise<boolean> {
+  /** Do one thing and report it at `at`, or at `doneAt` when it worked. */
+  async function run(
+    action: () => Promise<unknown>,
+    success: string,
+    at: string,
+    doneAt = at,
+  ): Promise<boolean> {
     setBusy(true);
-    setMessage("");
-    setError("");
+    setNotice(null);
     try {
       await action();
-      setMessage(success);
+      setNotice({ at: doneAt, tone: "success", text: success });
       void load();
       return true;
     } catch (caught) {
-      setError(caught instanceof ApiError ? caught.message : "That did not work.");
+      setNotice({
+        at,
+        tone: "danger",
+        text: caught instanceof ApiError ? caught.message : "That did not work.",
+      });
       return false;
     } finally {
       setBusy(false);
@@ -117,7 +133,6 @@ export default function DistributionClient() {
       description="Which tier a distributor lands in, and which states applicants can cover."
       loading={loading}
       error={error}
-      message={message}
     >
       <section className="rounded-card bg-white p-6 shadow-card">
         <h2 className="mb-1 text-lead font-semibold text-ink">Distributor tiers</h2>
@@ -126,6 +141,7 @@ export default function DistributionClient() {
           serve. When bands overlap, the one with the higher minimum wins. A tier applications
           already have cannot be deleted; hide it instead.
         </p>
+        <ActionMessage notice={notice} at="tiers" className="mb-4" />
 
         <ul className="mb-6 divide-y divide-border">
           {tiers.map((tier) => (
@@ -151,6 +167,7 @@ export default function DistributionClient() {
                       void run(
                         () => updateDistributorTier(tier.id, { is_active: !tier.is_active }),
                         tier.is_active ? `${tier.name} is hidden.` : `${tier.name} is back.`,
+                        `tier-${tier.id}`,
                       )
                     }
                   >
@@ -165,17 +182,23 @@ export default function DistributionClient() {
                   />
                 </span>
               </div>
-              {editingTier === tier.id && (
+              {editingTier === tier.id ? (
                 <TierForm
                   label={`Edit ${tier.name}`}
                   tier={tier}
                   busy={busy}
                   submitLabel="Save"
+                  message={<ActionMessage notice={notice} at={`tier-${tier.id}`} />}
                   onSubmit={(input) =>
-                    void run(() => updateDistributorTier(tier.id, input), `${input.name ?? tier.name} saved.`)
-                      .then((saved) => saved && setEditingTier(null))
+                    void run(
+                      () => updateDistributorTier(tier.id, input),
+                      `${input.name ?? tier.name} saved.`,
+                      `tier-${tier.id}`,
+                    ).then((saved) => saved && setEditingTier(null))
                   }
                 />
+              ) : (
+                <ActionMessage notice={notice} at={`tier-${tier.id}`} className="mt-2" />
               )}
             </li>
           ))}
@@ -188,7 +211,8 @@ export default function DistributionClient() {
           busy={busy}
           submitLabel="Add tier"
           withCode
-          onSubmit={(input) => void run(() => createDistributorTier(input), "Tier added.")}
+          message={<ActionMessage notice={notice} at="tier-new" />}
+          onSubmit={(input) => void run(() => createDistributorTier(input), "Tier added.", "tier-new")}
         />
       </section>
 
@@ -199,10 +223,11 @@ export default function DistributionClient() {
           applicants. A state applications cover cannot be deleted, and a state a delivery rule
           names cannot be renamed or deleted: change the rule first.
         </p>
+        <ActionMessage notice={notice} at="states" className="mb-4" />
 
         <ul className="mb-6 grid gap-x-6 divide-y divide-border sm:grid-cols-2 sm:divide-y-0">
           {states.map((state) => (
-            <li key={state.id} className="flex items-center justify-between gap-3 py-1 text-small">
+            <li key={state.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-1 text-small">
               <span>
                 <strong className="font-semibold text-ink">{state.name}</strong>{" "}
                 <span className="text-body">
@@ -219,6 +244,7 @@ export default function DistributionClient() {
                     void run(
                       () => updateState(state.id, { is_active: !state.is_active }),
                       state.is_active ? `${state.name} is hidden.` : `${state.name} is back.`,
+                      `state-${state.id}`,
                     )
                   }
                 >
@@ -232,6 +258,7 @@ export default function DistributionClient() {
                   onClick={() => setDeleting({ kind: "state", state })}
                 />
               </span>
+              <ActionMessage notice={notice} at={`state-${state.id}`} className="w-full" />
             </li>
           ))}
         </ul>
@@ -239,11 +266,12 @@ export default function DistributionClient() {
         <NewStateForm
           busy={busy}
           onSubmit={(input, reset) =>
-            void run(() => createState(input), `${input.name} added.`).then(
+            void run(() => createState(input), `${input.name} added.`, "state-new").then(
               (saved) => saved && reset(),
             )
           }
         />
+        <ActionMessage notice={notice} at="state-new" className="mt-3" />
       </section>
 
       <ConfirmDialog
@@ -263,10 +291,22 @@ export default function DistributionClient() {
           const target = deleting;
           if (!target) return;
           const done = () => setDeleting(null);
+          // A refusal is read on the row; once deleted, the row is gone, so
+          // the list says so.
           if (target.kind === "tier") {
-            void run(() => deleteDistributorTier(target.tier.id), `${target.tier.name} deleted.`).finally(done);
+            void run(
+              () => deleteDistributorTier(target.tier.id),
+              `${target.tier.name} deleted.`,
+              `tier-${target.tier.id}`,
+              "tiers",
+            ).finally(done);
           } else {
-            void run(() => deleteState(target.state.id), `${target.state.name} deleted.`).finally(done);
+            void run(
+              () => deleteState(target.state.id),
+              `${target.state.name} deleted.`,
+              `state-${target.state.id}`,
+              "states",
+            ).finally(done);
           }
         }}
         onCancel={() => setDeleting(null)}
@@ -281,6 +321,7 @@ function TierForm({
   busy,
   submitLabel,
   withCode = false,
+  message,
   onSubmit,
 }: {
   label: string;
@@ -288,6 +329,8 @@ function TierForm({
   busy: boolean;
   submitLabel: string;
   withCode?: boolean;
+  /** This form's result, shown above its button (P8-F-6). */
+  message?: ReactNode;
   onSubmit: (input: TierInput) => void;
 }) {
   const [code, setCode] = useState("");
@@ -327,6 +370,7 @@ function TierForm({
       <FormTextarea label="Description" name={`${prefix}-description`} value={description}
         rows={2} onChange={(e) => setDescription(e.target.value)}
         placeholder="Shown to applicants beside the band." />
+      {message}
       <Button type="submit" size="sm" disabled={busy || !name.trim() || !min.trim() || (withCode && !code.trim())}>
         {withCode && <Plus className="h-4 w-4" aria-hidden />} {submitLabel}
       </Button>

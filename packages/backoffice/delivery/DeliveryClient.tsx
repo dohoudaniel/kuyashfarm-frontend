@@ -17,7 +17,7 @@
  * out too, and the board is for what is going out.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, Plus, RefreshCw, Truck, X } from "lucide-react";
 
 import { ApiError } from "@kuyash/api/client";
@@ -44,6 +44,7 @@ import { ConfirmDialog } from "@kuyash/ui/ConfirmDialog";
 import { Field, Input, Select } from "@kuyash/ui/Field";
 import { validateEmail, validatePersonName, validatePhone } from "@kuyash/site-kit/lib/validation";
 import { InlineForm } from "../parts/InlineForm";
+import { ActionMessage, type Notice } from "@kuyash/ui/ActionMessage";
 import { DriversPanel } from "./DriversPanel";
 import { useAuth } from "@kuyash/auth/AuthContext";
 import { holds } from "@kuyash/auth/abilities";
@@ -60,7 +61,17 @@ export default function DeliveryClient() {
   const [drivers, setDrivers] = useState<Driver[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
+  /**
+   * The latest result and where it belongs (P8-F-6): `driver-form` and
+   * `driver-added` (where that form was), `plan`,
+   * `runs` (above the list, for a run that is gone), `run-<id>`, `load-<id>`
+   * (inside that run's load form) and `drivers`. Everything used to go to the
+   * banner at the top of the screen, out of sight of the button pressed.
+   */
+  const [notice, setNotice] = useState<Notice | null>(null);
+  // The spinner is for the first load only. Swapping the runs for it on every
+  // reload after an action dropped the page back to the top (P8-F-6).
+  const loaded = useRef(false);
 
   // A run may be planned before its driver is known (SA-8a.2): the overview
   // then says it still needs one, and the driver is set on the run below.
@@ -82,11 +93,12 @@ export default function DeliveryClient() {
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
-    setLoading(true);
+    if (!loaded.current) setLoading(true);
     try {
       const [fetchedRuns, fetchedDrivers] = await Promise.all([listRuns(), listDrivers()]);
       setRuns(fetchedRuns.filter((entry) => entry.status !== "CANCELLED"));
       setDrivers(fetchedDrivers);
+      loaded.current = true;
       setError("");
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : "Could not load the delivery board.");
@@ -99,16 +111,26 @@ export default function DeliveryClient() {
     void load();
   }, [load]);
 
-  async function run<T>(action: () => Promise<T>, success: string) {
-    setMessage("");
+  /**
+   * Do one thing and report it at `at`, or at `doneAt` when it worked (a load
+   * form closes, a cancelled run goes). True when it worked.
+   */
+  async function run<T>(action: () => Promise<T>, success: string, at: string, doneAt = at) {
+    setNotice(null);
     try {
       await action();
-      setMessage(success);
+      setNotice({ at: doneAt, tone: "success", text: success });
       void load();
+      return true;
     } catch (caught) {
       // The server owns every rule here — not packed yet, already on a run,
       // nothing loaded — so its refusal is the explanation worth showing.
-      setError(caught instanceof ApiError ? caught.message : "That did not work.");
+      setNotice({
+        at,
+        tone: "danger",
+        text: caught instanceof ApiError ? caught.message : "That did not work.",
+      });
+      return false;
     }
   }
 
@@ -135,8 +157,9 @@ export default function DeliveryClient() {
       return;
     }
 
-    setAddingDriver(false);
-    await run(
+    // The form stays open until the driver is added, so a refusal is read
+    // beside what was typed and nothing has to be typed again.
+    const added = await run(
       () =>
         createDriver({
           full_name: name,
@@ -145,7 +168,10 @@ export default function DeliveryClient() {
           ...(email ? { user_email: email } : {}),
         }),
       email ? `${name} added to the fleet. ${email} can now sign in to the driver app.` : `${name} added to the fleet.`,
+      "driver-form",
+      "driver-added",
     );
+    if (added) setAddingDriver(false);
   }
 
   function openLoadForm(runId: string) {
@@ -153,16 +179,22 @@ export default function DeliveryClient() {
     setLoadingInto(runId);
   }
 
-  function onLoadOrder(runId: string) {
+  async function onLoadOrder(runId: string) {
     const number = orderNumber.trim();
     if (!number) return;
-    setLoadingInto("");
-    void run(() => addStop(runId, number), `${number} loaded.`);
+    // Closed only once it is loaded: a refusal keeps the number typed.
+    const loadedOne = await run(() => addStop(runId, number), `${number} loaded.`, `load-${runId}`, `run-${runId}`);
+    if (loadedOne) setLoadingInto("");
   }
 
   async function onCancelRun(target: DeliveryRun) {
     setBusy(true);
-    await run(() => cancelRun(target.id), `${runTitle(target)} is cancelled. Its orders can go on another run.`);
+    await run(
+      () => cancelRun(target.id),
+      `${runTitle(target)} is cancelled. Its orders can go on another run.`,
+      `run-${target.id}`,
+      "runs",
+    );
     setBusy(false);
     setCancelling(null);
   }
@@ -172,6 +204,7 @@ export default function DeliveryClient() {
     await run(
       () => removeStop(target.run.id, target.stop.id),
       `${target.stop.order_number} is off the run. It can go on another one.`,
+      `run-${target.run.id}`,
     );
     setBusy(false);
     setTakingOff(null);
@@ -187,6 +220,7 @@ export default function DeliveryClient() {
     await run(
       () => reorderStops(target.id, ordered.map((stop) => stop.id)),
       "Route updated.",
+      `run-${target.id}`,
     );
   }
 
@@ -196,7 +230,6 @@ export default function DeliveryClient() {
       description="One van, one day, several stops. The route order is the driving order."
       loading={loading}
       error={error}
-      message={message}
       toolbar={
         <>
           {managesDrivers && (
@@ -211,6 +244,8 @@ export default function DeliveryClient() {
       }
     >
       <div className="space-y-6">
+        {/* Where the add-driver form was, once it closes. */}
+        <ActionMessage notice={notice} at="driver-added" />
         {managesDrivers && addingDriver && (
           <InlineForm
             label="Add a driver"
@@ -254,6 +289,7 @@ export default function DeliveryClient() {
                 autoComplete="off"
               />
             </Field>
+            <ActionMessage notice={notice} at="driver-form" />
           </InlineForm>
         )}
 
@@ -311,13 +347,17 @@ export default function DeliveryClient() {
                   newRun.driver
                     ? "Run planned. Load it with confirmed orders."
                     : "Run planned. Load it with confirmed orders, and give it a driver before it leaves.",
+                  "plan",
                 )
               }
             >
               Plan run
             </Button>
           </div>
+          <ActionMessage notice={notice} at="plan" className="mt-3" />
         </section>
+
+        <ActionMessage notice={notice} at="runs" />
 
         {runs.length === 0 ? (
           <EmptyState title="No runs yet." />
@@ -356,6 +396,7 @@ export default function DeliveryClient() {
                             void run(
                               () => assignDriver(entry.id, value || null),
                               value ? "Driver set." : "Driver taken off the run.",
+                              `run-${entry.id}`,
                             )
                           }
                         />
@@ -372,7 +413,11 @@ export default function DeliveryClient() {
                         size="sm"
                         disabled={ordered.length === 0 || !entry.driver}
                         onClick={() =>
-                          void run(() => startRun(entry.id), "The van has left. Orders are shipped.")
+                          void run(
+                            () => startRun(entry.id),
+                            "The van has left. Orders are shipped.",
+                            `run-${entry.id}`,
+                          )
                         }
                       >
                         Start run
@@ -384,11 +429,13 @@ export default function DeliveryClient() {
                   )}
                 </header>
 
+                <ActionMessage notice={notice} at={`run-${entry.id}`} className="mb-4" />
+
                 {loadingInto === entry.id && (
                   <InlineForm
                     label={`Load an order onto ${runTitle(entry)}`}
                     submitLabel="Load order"
-                    onSubmit={() => onLoadOrder(entry.id)}
+                    onSubmit={() => void onLoadOrder(entry.id)}
                     onCancel={() => setLoadingInto("")}
                     className="mb-4 max-w-md bg-canvas shadow-none"
                   >
@@ -401,6 +448,7 @@ export default function DeliveryClient() {
                         className="font-code"
                       />
                     </Field>
+                    <ActionMessage notice={notice} at={`load-${entry.id}`} />
                   </InlineForm>
                 )}
 
@@ -469,12 +517,12 @@ export default function DeliveryClient() {
           })
         )}
 
+        <ActionMessage notice={notice} at="drivers" />
         <DriversPanel
           drivers={drivers}
           canManage={managesDrivers}
           onChanged={(text) => {
-            setError("");
-            setMessage(text);
+            setNotice({ at: "drivers", tone: "success", text });
             void load();
           }}
         />
