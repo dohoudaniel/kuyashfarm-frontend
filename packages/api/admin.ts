@@ -393,10 +393,13 @@ export type StaffApplication = components["schemas"]["StaffApplication"];
 export function listStaffApplications(params?: {
   status?: string;
   application_type?: string;
+  /** 1-based; the API sends 20 a page (P8-F-13). */
+  page?: number;
 }): Promise<Paginated<StaffApplication>> {
   const query = new URLSearchParams();
   if (params?.status) query.set("status", params.status);
   if (params?.application_type) query.set("application_type", params.application_type);
+  if (params?.page && params.page > 1) query.set("page", String(params.page));
 
   const suffix = query.toString() ? `?${query}` : "";
   return apiClient.get<Paginated<StaffApplication>>(`/staff/applications/${suffix}`);

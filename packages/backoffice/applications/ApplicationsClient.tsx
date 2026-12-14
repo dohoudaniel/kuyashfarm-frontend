@@ -183,16 +183,28 @@ export default function ApplicationsClient() {
   // approves or rejects (spec 24, decision 2). The API refuses it regardless.
   const decides = holds(user, "applications.decide");
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  // The list arrives 20 at a time (P8-F-13, as P8-F-5 on Users): "Show more"
+  // appends the next page, so "N of M shown" counts up to every application.
+  // A new filter, a refresh and a decision start again from the first page.
+  const [page, setPage] = useState(1);
+  const [count, setCount] = useState(0);
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+
+  const load = useCallback(async (pageNumber = 1) => {
+    const more = pageNumber > 1;
+    (more ? setLoadingMore : setLoading)(true);
     try {
-      const page = await listStaffApplications({ status: status || undefined });
-      setRows(page.results);
+      const result = await listStaffApplications({ status: status || undefined, page: pageNumber });
+      setRows((shown) => (more ? [...shown, ...result.results] : result.results));
+      setCount(result.count);
+      setHasMore(Boolean(result.next));
+      setPage(pageNumber);
       setError("");
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : "Could not load applications.");
     } finally {
-      setLoading(false);
+      (more ? setLoadingMore : setLoading)(false);
     }
   }, [status]);
 
@@ -440,6 +452,17 @@ export default function ApplicationsClient() {
           );
         }}
       />
+
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <p className="text-caption text-body" aria-live="polite">
+          {rows.length} of {count} shown.
+        </p>
+        {hasMore && (
+          <Button variant="secondary" size="sm" disabled={loadingMore} onClick={() => void load(page + 1)}>
+            {loadingMore ? "Loading…" : "Show more"}
+          </Button>
+        )}
+      </div>
     </DataScreen>
   );
 }
