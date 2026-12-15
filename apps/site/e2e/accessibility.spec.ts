@@ -180,7 +180,6 @@ for (const viewport of WIDTHS) {
       const SCREENS = [
         "/admin",
         "/admin/orders",
-        "/admin/delivery",
         "/admin/categories",
         "/admin/inventory",
         "/admin/users",

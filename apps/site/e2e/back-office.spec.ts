@@ -107,6 +107,10 @@ test.describe("the back office", () => {
 });
 
 test.describe("delivery, end to end", () => {
+  // Delivery is hidden while the driver app is suspended (owner, 15 December
+  // 2026; SUSPENDED_SCREENS). This journey also predates the driver redesign
+  // (Phase 8 report §6) and is a cleanup candidate.
+  test.skip(true, "Delivery is hidden while the driver app is suspended.");
   /**
    * The journey that had never been driven through a browser.
    *

@@ -54,7 +54,6 @@ export const CUSTOMER_ROUTES = [
 export const ADMIN_ROUTES = [
   "/admin",
   "/admin/orders",
-  "/admin/delivery",
   "/admin/analytics",
   "/admin/products",
   "/admin/categories",

@@ -20,6 +20,8 @@
 
 import { createContext, useContext, useMemo } from "react";
 
+import { SUSPENDED_SCREENS } from "./nav";
+
 export interface BackofficeRouting {
   /** Prefix of every screen: "/admin" on the site, "" in a back-office app. */
   base: string;
@@ -27,6 +29,8 @@ export interface BackofficeRouting {
   siteUrl: string;
   /** Screen paths this app mounts; undefined means every screen. */
   screens?: readonly string[];
+  /** Screens switched off everywhere; defaults to `SUSPENDED_SCREENS`. Tests of a suspended screen pass []. */
+  suspended?: readonly string[];
 }
 
 const SITE: BackofficeRouting = { base: "/admin", siteUrl: "" };
@@ -62,8 +66,9 @@ export function sectionOf(path: string): string {
   return first ? `/${first}` : "/";
 }
 
-export function routingHelpers({ base, siteUrl, screens }: BackofficeRouting) {
-  const mounted = (screen: string) => !screens || screens.includes(sectionOf(screen));
+export function routingHelpers({ base, siteUrl, screens, suspended = SUSPENDED_SCREENS }: BackofficeRouting) {
+  const mounted = (screen: string) =>
+    !suspended.includes(sectionOf(screen)) && (!screens || screens.includes(sectionOf(screen)));
 
   /** A screen's address in this app. "/" is the overview. */
   const href = (screen: string) => {
