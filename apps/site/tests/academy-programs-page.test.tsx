@@ -137,12 +137,27 @@ describe("the programme catalogue", () => {
 
     const level = screen.getByRole("combobox", { name: "Level" });
     expect(within(level).getAllByRole("option").map((o) => o.textContent)).toEqual([
-      "All levels",
+      "Any level",
       "Advanced",
       "Beginner",
     ]);
     await user.selectOptions(level, "BEGINNER");
     expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Broiler basics"]);
+  });
+
+  it("names the no-filter choice apart from the level 'All levels' (P8-D-4)", async () => {
+    // A programme open to every level is "All levels"; the no-filter choice
+    // used the same words, so the list read "All levels" twice.
+    fetchProgramsPublic.mockResolvedValue([
+      program("p1", "Catfish grow-out", "Aquaculture", "ALL_LEVELS"),
+      program("p2", "Layer management", "Poultry", "BEGINNER"),
+    ]);
+    render(await ProgramsPage());
+
+    const level = screen.getByRole("combobox", { name: "Level" });
+    const labels = within(level).getAllByRole("option").map((o) => o.textContent);
+    expect(labels[0]).toBe("Any level");
+    expect(labels.filter((label) => label === "All levels")).toHaveLength(1);
   });
 
   it("says when nothing matches, and clears the filters", async () => {
