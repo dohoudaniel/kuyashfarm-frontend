@@ -81,6 +81,12 @@ test("sign-up needs the terms, then asks the person to check their email", async
   await expect(page.getByRole("heading", { name: /check your email/i })).toBeAttached();
 });
 
+// Fixed: the heading takes focus, which brings it into view.
+test("P8-B-1: after sign-up, 'Check your email' is in view", async ({ page }) => {
+  await signUp(page, `audit-new-${stamp}-b1@kuyashfarms.test`, firstPassword);
+  await expect(page.getByRole("heading", { name: /check your email/i })).toBeInViewport({ timeout: 5_000 });
+});
+
 test("an unverified account cannot sign in, and can ask for the link again", async ({ page }) => {
   const before = emailedSubjects(newcomer).length;
   await submitPassword(page, newcomer, firstPassword);
@@ -226,10 +232,6 @@ test("P8-B-3: the forgot and reset pages promise the same link lifetime", async 
 test.describe("open findings", () => {
   test.fail();
 
-  test("P8-B-1: after sign-up, 'Check your email' is in view", async ({ page }) => {
-    await signUp(page, `audit-new-${stamp}-b1@kuyashfarms.test`, firstPassword);
-    await expect(page.getByRole("heading", { name: /check your email/i })).toBeInViewport({ timeout: 5_000 });
-  });
 
   test("P8-B-2: an old link tells a verified, signed-in person they are confirmed", async ({ page }) => {
     const email = `audit-new-${stamp}-b2@kuyashfarms.test`;

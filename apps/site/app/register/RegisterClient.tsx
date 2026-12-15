@@ -17,7 +17,7 @@
  * the emailed verification link carries it too (spec 17, NV-4). Only a path
  * on this site is kept (`withNext` uses sign-in's `safeNext`).
  */
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { safeNext, withNext } from "@kuyash/auth/safe-redirect";
@@ -74,6 +74,13 @@ export default function RegisterClient() {
   const [submitted, setSubmitted] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [acceptTerms, setAcceptTerms] = useState(false);
+  // "Check your email" replaces a long form: take the visitor to it, or the
+  // page stays scrolled where the button was, on the footer, and a screen
+  // reader hears nothing (P8-B-1). Focusing the heading scrolls it into view.
+  const doneHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (submitted) doneHeading.current?.focus();
+  }, [submitted]);
 
   /**
    * The rules, keyed by input name.
@@ -194,7 +201,13 @@ export default function RegisterClient() {
           <div className="mx-auto mb-6 inline-flex h-16 w-16 items-center justify-center rounded-full bg-mist text-primary">
             <Mail className="h-8 w-8" />
           </div>
-          <h1 className="font-serif text-3xl font-bold text-ink">Check your email</h1>
+          <h1
+            ref={doneHeading}
+            tabIndex={-1}
+            className="scroll-mt-24 font-serif text-3xl font-bold text-ink focus:outline-none"
+          >
+            Check your email
+          </h1>
           <p className="mt-3 text-sm leading-relaxed text-body">
             We&apos;ve sent a message to{" "}
             <span className="font-semibold text-ink">{formData.email}</span>. Open the link
