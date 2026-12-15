@@ -14,7 +14,7 @@ import {
   submitPassword,
   totp,
 } from "./personas";
-import { AUDIT_MAIL_DIR } from "./stack";
+import { AUDIT_MAIL_DIR, AUDIT_SITE_URL } from "./stack";
 
 /**
  * Area B, accounts (spec 25 §5; walked 11 December 2026).
@@ -271,4 +271,27 @@ test("P8-B-5: a Security error shows next to the form that caused it", async ({ 
   await page.locator("#confirm").fill(changedPassword);
   await page.getByRole("button", { name: /^change password$/i }).click();
   await expect(page.getByText(/current password is incorrect/i)).toBeInViewport({ timeout: 5_000 });
+});
+
+// Owner decision, 15 December 2026: "Sign out everywhere" in the Security tab.
+test("sign out everywhere: another device is signed out, this one stays", async ({ page, browser }) => {
+  const email = `audit-new-${stamp}-everywhere@kuyashfarms.test`;
+  await signUp(page, email, firstPassword);
+  await page.goto(await verificationLink(email));
+  await expect(page.getByRole("heading", { name: /you're all set/i })).toBeVisible();
+
+  const other = await browser.newContext({ baseURL: AUDIT_SITE_URL });
+  const elsewhere = await other.newPage();
+  await signIn(elsewhere, email, firstPassword);
+
+  await openSecurity(page);
+  await page.getByRole("button", { name: "Sign out everywhere else" }).click();
+  await expect(page.getByRole("status").filter({ hasText: /other devices are signed out/i })).toBeVisible();
+  expect(emailedSubjects(email)).toContain("You were signed out on your other devices");
+
+  await elsewhere.goto("/profile");
+  await expect(elsewhere.getByText(/sign in to manage your details/i)).toBeVisible({ timeout: 10_000 });
+  await page.goto("/profile");
+  await expect(page.getByRole("tab", { name: /security/i })).toBeVisible();
+  await other.close();
 });
