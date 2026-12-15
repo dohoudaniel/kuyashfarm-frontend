@@ -16,7 +16,7 @@
  * own dialog (D-18).
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AlertCircle, CalendarDays, Clock, Loader2, MapPin } from "lucide-react";
 
@@ -58,6 +58,20 @@ export default function RegistrationClient({ reference }: { reference: string })
   const [cancelling, setCancelling] = useState(false);
   const [askingToCancel, setAskingToCancel] = useState(false);
   const [paying, setPaying] = useState(false);
+  /**
+   * Set once a cancel succeeds. "Cancel booking" leaves the page with it, so
+   * focus would fall to the body (P8-C-11); the booking's heading takes it
+   * instead, once the cancelled booking is shown. In an effect, so it runs
+   * after the dialog has handed focus back.
+   */
+  const focusHeadingNext = useRef(false);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    if (!focusHeadingNext.current) return;
+    focusHeadingNext.current = false;
+    headingRef.current?.focus();
+  }, [registration]);
 
   const load = useCallback(
     async (email?: string) => {
@@ -114,7 +128,9 @@ export default function RegistrationClient({ reference }: { reference: string })
   async function onCancel() {
     setCancelling(true);
     try {
-      setRegistration(await cancelRegistration(reference));
+      const cancelled = await cancelRegistration(reference);
+      focusHeadingNext.current = true;
+      setRegistration(cancelled);
     } catch (caught) {
       setError(
         caught instanceof ApiError ? caught.message : "We couldn't cancel that booking.",
@@ -219,7 +235,13 @@ export default function RegistrationClient({ reference }: { reference: string })
               <div className={CARD}>
                 <div className="text-center">
                   <StatusPill kind="registration" status={registration.status} />
-                  <h1 className="mt-4 font-serif text-h3 font-bold text-ink">{registration.class_title}</h1>
+                  <h1
+                    ref={headingRef}
+                    tabIndex={-1}
+                    className="mt-4 font-serif text-h3 font-bold text-ink focus:outline-none"
+                  >
+                    {registration.class_title}
+                  </h1>
                   <p className="mt-2 text-base text-body">{blurb}</p>
                 </div>
 

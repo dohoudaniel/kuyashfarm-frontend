@@ -320,7 +320,6 @@ test.describe("open findings", () => {
   });
 
   test("P8-C-11: focus stays on the page after cancelling an order", async ({ page }) => {
-    test.fail(true, "P8-C-11: focus falls to the body");
     await addToCart(page, "/shop/fruits/oranges");
     await signIn(page, persona("customer"), auditPassword(), "/checkout");
     await page.getByRole("button", { name: /cash on delivery/i }).click();

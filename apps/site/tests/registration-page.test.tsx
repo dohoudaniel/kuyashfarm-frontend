@@ -97,6 +97,21 @@ describe("a booking page", () => {
     expect(confirmSpy).not.toHaveBeenCalled();
   });
 
+  // P8-C-11: the "Cancel booking" button is gone once the booking is
+  // cancelled, so focus moves to the booking's heading, not the body.
+  it("keeps focus on the page after cancelling", async () => {
+    const user = userEvent.setup();
+    render(<RegistrationClient reference="KFA-1001" />);
+    await user.click(await screen.findByRole("button", { name: "Cancel booking" }));
+    const dialog = screen.getByRole("dialog", { name: "Cancel this booking?" });
+    await user.click(within(dialog).getByRole("button", { name: "Cancel booking" }));
+
+    await screen.findByText("Cancelled");
+    await waitFor(() =>
+      expect(screen.getByRole("heading", { level: 1, name: "Poultry basics" })).toHaveFocus(),
+    );
+  });
+
   it("never calls the browser's confirm()", async () => {
     const { readFileSync } = await import("node:fs");
     const source = readFileSync("app/academy/registrations/[reference]/RegistrationClient.tsx", "utf8");

@@ -116,6 +116,18 @@ describe("the cancel prompt", () => {
     expect(screen.queryByRole("button", { name: "Cancel order" })).not.toBeInTheDocument();
   });
 
+  // P8-C-11: the "Cancel order" button is gone once the order is cancelled,
+  // so focus moves to the order's heading instead of falling to the body.
+  it("keeps focus on the page after cancelling", async () => {
+    await promptFor("CONFIRMED", "UNPAID");
+    orders.getOrder.mockResolvedValue(order("CANCELLED", "UNPAID"));
+
+    await userEvent.click(screen.getByRole("button", { name: "Yes, cancel order" }));
+
+    await screen.findByText("Cancelled");
+    await waitFor(() => expect(screen.getByRole("heading", { level: 1, name: "KF-1001" })).toHaveFocus());
+  });
+
   it("says why, in the page, when the API refuses", async () => {
     await promptFor("CONFIRMED", "UNPAID");
     orders.cancelOrder.mockRejectedValue(new Error("network"));

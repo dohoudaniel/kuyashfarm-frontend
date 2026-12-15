@@ -29,10 +29,13 @@ export function SaveButton({
   slug,
   productName,
   className,
+  onToggle,
 }: {
   slug: string;
   productName: string;
   className?: string;
+  /** Called on a press, with whether the product was saved before it. */
+  onToggle?: (wasSaved: boolean) => void;
 }) {
   const { isAuthenticated } = useAuth();
   const reduced = useReducedMotion();
@@ -50,6 +53,7 @@ export function SaveButton({
         // The heart usually sits inside a card that is itself a link.
         event.preventDefault();
         event.stopPropagation();
+        onToggle?.(saved);
         void toggle(slug);
       }}
       disabled={busy}

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 /**
@@ -80,6 +80,12 @@ const TOMATOES = {
     stock_status: "IN_STOCK",
     available_stock: 12,
   },
+};
+
+const PEPPERS = {
+  ...TOMATOES,
+  id: "w2",
+  product: { ...TOMATOES.product, name: "Bell peppers", slug: "bell-peppers" },
 };
 
 function signIn() {
@@ -205,6 +211,40 @@ describe("/saved", () => {
     expect(screen.getByText("In stock")).toBeInTheDocument();
     expect(screen.getByText(/4,500\.00/)).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1, name: "Saved for later" })).toBeInTheDocument();
+  });
+
+  // P8-C-11: the heart that had focus leaves with its card. Focus moves to the
+  // next saved product's heart, or to the empty page's next step.
+  it("moves focus to the next product's heart after removing one", async () => {
+    signIn();
+    store.saved = new Set(["roma-tomatoes", "bell-peppers"]);
+    wishlist.mockResolvedValue([TOMATOES, PEPPERS]);
+    const { rerender } = render(<SavedClient />);
+
+    const heart = await screen.findByRole("button", { name: "Remove Roma tomatoes from saved" });
+    heart.focus();
+    fireEvent.click(heart);
+    store.saved = new Set(["bell-peppers"]);
+    rerender(<SavedClient />);
+
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Remove Bell peppers from saved" })).toHaveFocus(),
+    );
+  });
+
+  it("moves focus to 'Browse the shop' after removing the last one", async () => {
+    signIn();
+    store.saved = new Set(["roma-tomatoes"]);
+    wishlist.mockResolvedValue([TOMATOES]);
+    const { rerender } = render(<SavedClient />);
+
+    const heart = await screen.findByRole("button", { name: "Remove Roma tomatoes from saved" });
+    heart.focus();
+    fireEvent.click(heart);
+    store.saved = new Set();
+    rerender(<SavedClient />);
+
+    await waitFor(() => expect(screen.getByRole("link", { name: "Browse the shop" })).toHaveFocus());
   });
 });
 

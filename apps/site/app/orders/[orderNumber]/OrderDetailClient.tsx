@@ -11,7 +11,7 @@
  * whether the customer will be refunded; it used the browser's `confirm()`.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, Loader2, Truck } from "lucide-react";
 
@@ -69,6 +69,15 @@ export default function OrderDetailClient({
   const [payError, setPayError] = useState("");
   const [confirmingCancel, setConfirmingCancel] = useState(false);
   const [cancelError, setCancelError] = useState("");
+  /**
+   * Set once a cancel succeeds. "Cancel order" leaves the page with it, so
+   * focus would fall to the body and a keyboard or screen-reader user would
+   * start again from the top (P8-C-11); the order's heading takes it instead,
+   * once the cancelled order is shown. In an effect, so it runs after the
+   * dialog has handed focus back.
+   */
+  const focusHeadingNext = useRef(false);
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const [reordering, setReordering] = useState(false);
   /** What "Order these again" did, shown beside it (P8-C-10). */
   const [reorderNotice, setReorderNotice] = useState<Notice | null>(null);
@@ -156,12 +165,19 @@ export default function OrderDetailClient({
     }
   }
 
+  useEffect(() => {
+    if (!focusHeadingNext.current) return;
+    focusHeadingNext.current = false;
+    headingRef.current?.focus();
+  }, [order]);
+
   async function handleCancel() {
     setBusy(true);
     setCancelError("");
     try {
       await cancelOrder(orderNumber);
       setConfirmingCancel(false);
+      focusHeadingNext.current = true;
       await load();
     } catch (err) {
       // Shown beside the actions, so the order stays on screen.
@@ -310,7 +326,9 @@ export default function OrderDetailClient({
         <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="eyebrow mb-2 text-label">Order</p>
-            <h1 className="font-code text-h3 font-semibold text-ink">{order.order_number}</h1>
+            <h1 ref={headingRef} tabIndex={-1} className="font-code text-h3 font-semibold text-ink focus:outline-none">
+              {order.order_number}
+            </h1>
             <p className="mt-2 flex flex-wrap items-center gap-2 text-small text-body">
               <StatusPill kind="order" status={order.status} /> · <StatusPill kind="payment" status={order.payment_status} />
             </p>

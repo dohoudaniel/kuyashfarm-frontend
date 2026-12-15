@@ -13,7 +13,7 @@
  * here updates the grid behind it without a refetch.
  */
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Heart, Loader2 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 
@@ -65,6 +65,38 @@ export function SavedClient() {
    */
   const visible = (items ?? []).filter((item) => savedSlugs.has(item.product.slug));
 
+  /*
+   * Where focus goes when an un-saved product leaves (P8-C-11).
+   *
+   * The heart that had focus leaves with its card, and focus would fall to
+   * the body, so a keyboard or screen-reader user starts again from the top.
+   * It moves instead to the next product's heart (the previous one's at the
+   * end of the list), or to the empty page's "Browse the shop".
+   */
+  const listRef = useRef<HTMLDivElement>(null);
+  const focusAfterRemoval = useRef<{ removed: string; next: string | null } | null>(null);
+
+  function rememberFocus(slug: string) {
+    const index = visible.findIndex((item) => item.product.slug === slug);
+    const neighbour = visible[index + 1] ?? visible[index - 1];
+    focusAfterRemoval.current = { removed: slug, next: neighbour?.product.slug ?? null };
+  }
+
+  useEffect(() => {
+    const pending = focusAfterRemoval.current;
+    if (!pending) return;
+    focusAfterRemoval.current = null;
+    // Un-saving is optimistic, so this is the change it made; a product that
+    // is still saved was not removed and keeps its own focus.
+    if (savedSlugs.has(pending.removed) || !listRef.current) return;
+    const target = pending.next
+      ? Array.from(listRef.current.querySelectorAll<HTMLElement>("[data-saved-slug]"))
+          .find((card) => card.dataset.savedSlug === pending.next)
+          ?.querySelector<HTMLElement>("button[aria-pressed]")
+      : listRef.current.querySelector<HTMLElement>("a[href]");
+    target?.focus();
+  }, [savedSlugs]);
+
   if (authLoading || (isAuthenticated && items === null)) {
     return (
       <main className="min-h-screen bg-cream pb-section pt-28">
@@ -111,38 +143,44 @@ export function SavedClient() {
           className="mb-8"
         />
 
-        {visible.length === 0 ? (
-          // Not a dead end: names the action that fills this page.
-          <EmptyState
-            icon={Heart}
-            title="Tap the heart on any product to keep it here for next time."
-            action={{ label: "Browse the shop", href: "/categories" }}
-          />
-        ) : (
-          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
-            <AnimatePresence mode="popLayout">
-              {visible.map((item) => (
-                <motion.li
-                  key={item.id}
-                  layout
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.94 }}
-                  transition={{ duration: DURATION.base, ease: EASE.out }}
-                  className="relative"
-                >
-                  <ProductCard product={item.product} headingLevel="h2" className="h-full" />
-                  {/* Above the card's stretched link, so it stays its own target. */}
-                  <SaveButton
-                    slug={item.product.slug}
-                    productName={item.product.name}
-                    className="absolute right-2 top-2 z-10 shadow-sm"
-                  />
-                </motion.li>
-              ))}
-            </AnimatePresence>
-          </ul>
-        )}
+        <div ref={listRef}>
+          {visible.length === 0 ? (
+            // Not a dead end: names the action that fills this page.
+            <EmptyState
+              icon={Heart}
+              title="Tap the heart on any product to keep it here for next time."
+              action={{ label: "Browse the shop", href: "/categories" }}
+            />
+          ) : (
+            <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
+              <AnimatePresence mode="popLayout">
+                {visible.map((item) => (
+                  <motion.li
+                    key={item.id}
+                    layout
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.94 }}
+                    transition={{ duration: DURATION.base, ease: EASE.out }}
+                    className="relative"
+                    data-saved-slug={item.product.slug}
+                  >
+                    <ProductCard product={item.product} headingLevel="h2" className="h-full" />
+                    {/* Above the card's stretched link, so it stays its own target. */}
+                    <SaveButton
+                      slug={item.product.slug}
+                      productName={item.product.name}
+                      className="absolute right-2 top-2 z-10 shadow-sm"
+                      onToggle={(wasSaved) => {
+                        if (wasSaved) rememberFocus(item.product.slug);
+                      }}
+                    />
+                  </motion.li>
+                ))}
+              </AnimatePresence>
+            </ul>
+          )}
+        </div>
       </div>
     </main>
   );
