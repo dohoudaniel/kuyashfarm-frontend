@@ -52,6 +52,7 @@ import { FormField } from "@kuyash/ui/FormField";
 import { Tabs, tabPanelProps } from "@kuyash/ui/Tabs";
 import { AvatarUploader } from "@/components/account/AvatarUploader";
 import { TwoFactorSection } from "@kuyash/auth/TwoFactorSection";
+import { SignOutEverywhereSection } from "@/components/account/SignOutEverywhereSection";
 import { YourDataSection } from "@/components/account/YourDataSection";
 import { BusinessDetailsSection } from "@/components/account/BusinessDetailsSection";
 import { AddressForm } from "@/components/account/AddressForm";
@@ -814,6 +815,8 @@ export default function ProfileClient() {
                     </div>
                   </form>
                 </Panel>
+
+                <SignOutEverywhereSection />
 
                 <YourDataSection />
               </div>

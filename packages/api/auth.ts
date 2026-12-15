@@ -138,6 +138,16 @@ export async function changePassword(input: {
 }
 
 /**
+ * End every other session without changing the password (owner, 15 December
+ * 2026). The server revokes every refresh token, emails the owner, and returns
+ * a fresh token for this device, with a new refresh cookie. Adopt it.
+ */
+export async function signOutEverywhere(): Promise<void> {
+  const result = await apiClient.post<{ access_token: string } | null>("/auth/sign-out-everywhere/");
+  if (result?.access_token) apiClient.setAccessToken(result.access_token);
+}
+
+/**
  * The result of following a verification link.
  *
  * `access_token` is null when the address was already verified — a replayed
