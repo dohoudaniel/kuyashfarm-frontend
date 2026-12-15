@@ -210,8 +210,11 @@ test("P8-B-3: the forgot and reset pages promise the same link lifetime", async 
   await page.goto("/forgot-password");
   await (await hydrated(page.locator("#email"))).fill(persona("customer"));
   await page.getByRole("button", { name: /send reset link/i }).click();
+  // Each page renders after it loads: wait for a lifetime before reading it.
+  await expect(page.locator("main")).toContainText(/an hour|three days/i);
   const forgot = (await page.locator("main").innerText()).match(/an hour|three days/i)?.[0];
   await page.goto(resetLinks(persona("customer")).at(-1)!);
+  await expect(page.locator("main")).toContainText(/an hour|three days/i);
   const reset = (await page.locator("main").innerText()).match(/an hour|three days/i)?.[0];
   expect(forgot?.toLowerCase()).toBe(reset?.toLowerCase());
 });
