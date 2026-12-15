@@ -20,9 +20,10 @@ import { render, screen, waitFor } from "@testing-library/react";
  */
 
 const completeEmailVerification = vi.fn();
+let user: { is_email_verified: boolean } | null = null;
 
 vi.mock("@kuyash/auth/AuthContext", () => ({
-  useAuth: () => ({ completeEmailVerification }),
+  useAuth: () => ({ completeEmailVerification, user }),
 }));
 
 const searchParams = new URLSearchParams();
@@ -37,6 +38,7 @@ beforeEach(() => {
   searchParams.set("uid", "abc");
   searchParams.set("token", "tok");
   searchParams.delete("next");
+  user = null;
 });
 
 describe("the verification landing page", () => {
@@ -143,5 +145,46 @@ describe("carrying on where you were (NV-6)", () => {
 
     expect(await screen.findByText(/you're all set/i)).toBeInTheDocument();
     expect(window.location.pathname).not.toBe("/become-distributor");
+  });
+});
+
+describe("a spent link for someone already confirmed (P8-B-2)", () => {
+  // Asking for the link twice and opening the newer one first verifies the
+  // address and signs the person in; the older link then fails. Telling a
+  // verified, signed-in person to "request a new link" sends them looking for
+  // a problem they do not have.
+  it("says the address is confirmed, not that the link failed", async () => {
+    user = { is_email_verified: true };
+    completeEmailVerification.mockRejectedValue(new Error("This link is invalid or has expired."));
+
+    render(<VerifyEmailClient />);
+
+    expect(await screen.findByText(/already confirmed/i)).toBeInTheDocument();
+    expect(screen.queryByText(/link didn't work/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /request a new link/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /start shopping/i })).toHaveAttribute("href", "/categories");
+  });
+
+  it("continues to the page the link carries", async () => {
+    user = { is_email_verified: true };
+    completeEmailVerification.mockRejectedValue(new Error("nope"));
+    searchParams.set("next", "/become-distributor");
+
+    render(<VerifyEmailClient />);
+
+    expect(await screen.findByRole("link", { name: /^continue$/i })).toHaveAttribute(
+      "href",
+      "/become-distributor",
+    );
+  });
+
+  it("still offers a new link to a signed-in person who is not confirmed", async () => {
+    user = { is_email_verified: false };
+    completeEmailVerification.mockRejectedValue(new Error("nope"));
+
+    render(<VerifyEmailClient />);
+
+    expect(await screen.findByText(/link didn't work/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /request a new link/i })).toBeInTheDocument();
   });
 });

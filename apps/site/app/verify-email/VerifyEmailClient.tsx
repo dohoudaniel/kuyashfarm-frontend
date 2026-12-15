@@ -22,7 +22,7 @@ type State = "working" | "done" | "failed" | "missing";
 
 export default function VerifyEmailClient() {
   const params = useSearchParams();
-  const { completeEmailVerification } = useAuth();
+  const { completeEmailVerification, user } = useAuth();
 
   const uid = params.get("uid");
   const token = params.get("token");
@@ -43,6 +43,11 @@ export default function VerifyEmailClient() {
   // signed in when they are not sends them to a page that bounces them back.
   const [signedIn, setSignedIn] = useState(false);
   const attempted = useRef(false);
+  // A link that fails for someone already signed in and confirmed is an old
+  // one: asking twice and opening the newer link first spends the older
+  // (P8-B-2). "Request a new link" would send them after a problem they do
+  // not have. Derived during render, so it holds once the session loads.
+  const alreadyConfirmed = (state === "failed" || state === "missing") && Boolean(user?.is_email_verified);
 
   useEffect(() => {
     if (!uid || !token) return;
@@ -98,7 +103,23 @@ export default function VerifyEmailClient() {
             </>
           )}
 
-          {(state === "failed" || state === "missing") && (
+          {alreadyConfirmed && (
+            <>
+              <CheckCircle2 className="mx-auto mb-4 h-12 w-12 text-tone-success" />
+              <h1 className="mb-2 text-2xl font-bold text-ink">You&apos;re all set</h1>
+              <p className="mb-6 text-body">
+                Your address is already confirmed and you are signed in, so this link is no longer needed.
+              </p>
+              <Link
+                href={hasNext ? next : "/categories"}
+                className="inline-block rounded-full bg-primary px-6 py-3 font-semibold text-white hover:bg-secondary"
+              >
+                {hasNext ? "Continue" : "Start shopping"}
+              </Link>
+            </>
+          )}
+
+          {(state === "failed" || state === "missing") && !alreadyConfirmed && (
             <>
               <XCircle className="mx-auto mb-4 h-12 w-12 text-tone-danger" />
               <h1 className="mb-2 text-2xl font-bold text-ink">
