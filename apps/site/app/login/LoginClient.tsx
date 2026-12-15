@@ -169,6 +169,11 @@ export default function LoginClient() {
       go(await completeTwoFactor(challengeToken, code));
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "That code is not right.");
+      // Empty the box and put the cursor back: kept, the wrong code fills it
+      // to its length, so the next one cannot be typed and Enter resends the
+      // wrong one (P8-B-4).
+      setCode("");
+      document.getElementById("code")?.focus();
     } finally {
       setIsLoading(false);
     }
@@ -202,7 +207,9 @@ export default function LoginClient() {
            and the challenge expires in five minutes. */
         <>
           <AuthHeading title="One more step">
-            Enter the code from your authenticator app to finish signing in.
+            {codeKind === "app"
+              ? "Enter the code from your authenticator app to finish signing in."
+              : "Enter one of your recovery codes to finish signing in."}
           </AuthHeading>
 
           {error && <ErrorNote>{error}</ErrorNote>}
