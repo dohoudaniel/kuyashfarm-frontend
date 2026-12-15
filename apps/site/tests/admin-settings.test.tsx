@@ -208,3 +208,54 @@ describe("farm facts", () => {
     expect(preview).not.toHaveTextContent("people");
   });
 });
+
+describe("a delivery rule's own free-delivery figure (P8-F-8)", () => {
+  const lagos = {
+    id: "rule-1",
+    name: "Lagos same-day",
+    state: "Lagos",
+    flat_rate: "2500.00",
+    free_threshold_override: "150000.00",
+    priority: 0,
+    is_active: true,
+  };
+
+  it("shows a rule's own figure, and the shop's figure says rules can override it", async () => {
+    admin.listShippingRules.mockResolvedValue([lagos, { ...lagos, id: "rule-2", name: "Everywhere", state: "", free_threshold_override: null }]);
+    await ready();
+
+    const rules = screen.getByRole("list", { name: "Delivery rules" });
+    const [own, plain] = within(rules).getAllByRole("listitem");
+    expect(own).toHaveTextContent("Lagos same-day Lagos · ₦2,500.00 · free from ₦150,000.00");
+    expect(plain).not.toHaveTextContent(/free from/);
+    expect(screen.getByText(/unless a delivery fee rule below sets its own/i)).toBeInTheDocument();
+    expect(screen.queryByText(/this one figure/i)).toBeNull();
+  });
+
+  it("sets a new rule's own figure, and sends none when it is left empty", async () => {
+    admin.createShippingRule.mockResolvedValue({});
+    await ready();
+    const name = screen.getByLabelText(/^name/i, { selector: "#rule_name" });
+    const own = screen.getByLabelText("Its own free-delivery figure (₦)");
+
+    await userEvent.type(name, "Lagos same-day");
+    await userEvent.type(screen.getByLabelText(/fee/i), "2500");
+    await userEvent.type(own, "150000");
+    await userEvent.click(screen.getByRole("button", { name: /add rule/i }));
+    await waitFor(() =>
+      expect(admin.createShippingRule).toHaveBeenLastCalledWith(
+        expect.objectContaining({ name: "Lagos same-day", flat_rate: "2500", free_threshold_override: "150000" }),
+      ),
+    );
+    await waitFor(() => expect(own).toHaveValue(""));
+
+    await userEvent.type(name, "Abuja");
+    await userEvent.type(screen.getByLabelText(/fee/i), "3000");
+    await userEvent.click(screen.getByRole("button", { name: /add rule/i }));
+    await waitFor(() =>
+      expect(admin.createShippingRule).toHaveBeenLastCalledWith(
+        expect.objectContaining({ name: "Abuja", free_threshold_override: null }),
+      ),
+    );
+  });
+});
