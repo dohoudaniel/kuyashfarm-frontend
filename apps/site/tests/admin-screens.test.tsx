@@ -655,6 +655,19 @@ describe("staff invitations", () => {
     expect(document.body.textContent).not.toMatch(/token/i);
   });
 
+  it("names who sent an invitation, by name when there is one (P8-F-12)", async () => {
+    admin.listInvitations.mockResolvedValue([
+      { id: "i1", email: "new@kuyashfarms.com", role: "STAFF", status: "PENDING",
+        invited_by_email: "ada@kuyashfarms.com", invited_by_name: "Ada Obi", expires_at: new Date().toISOString(),
+        accepted_at: null, revoked_at: null, created_at: new Date().toISOString() },
+    ]);
+    render(<StaffClient />);
+
+    await screen.findByText("new@kuyashfarms.com");
+    expect(screen.getByText("Ada Obi")).toBeInTheDocument();
+    expect(screen.queryByText("ada@kuyashfarms.com")).toBeNull();
+  });
+
   it("only offers to withdraw an invitation that is still pending", async () => {
     admin.listInvitations.mockResolvedValue([
       { id: "i1", email: "used@kuyashfarms.com", role: "STAFF", status: "ACCEPTED",

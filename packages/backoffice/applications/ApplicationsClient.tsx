@@ -337,7 +337,7 @@ export default function ApplicationsClient() {
               <div>
                 <StatusPill kind="application" status={row.status as ApplicationStatus} />
                 {row.reviewed_by_email && (
-                  <div className="mt-1 text-caption text-body">{row.reviewed_by_email}</div>
+                  <div className="mt-1 text-caption text-body">{row.reviewed_by_name || row.reviewed_by_email}</div>
                 )}
               </div>
             ),
@@ -469,7 +469,8 @@ export default function ApplicationsClient() {
 
 /** Who has it, or what was decided, by whom and when. */
 function decisionText(row: StaffApplication): string {
-  const by = row.reviewed_by_email || "a reviewer";
+  // By name where the account has one (P8-F-12); the address otherwise.
+  const by = row.reviewed_by_name || row.reviewed_by_email || "a reviewer";
   const on = row.reviewed_at ? ` on ${shortDate(row.reviewed_at)}` : "";
   switch (row.status) {
     case "UNDER_REVIEW":

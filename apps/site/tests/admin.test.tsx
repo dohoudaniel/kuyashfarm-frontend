@@ -419,6 +419,19 @@ describe("reviewing an application in full (spec 18 AR-2, AR-3)", () => {
     expect(screen.getByRole("button", { name: /^reject$/i })).toBeInTheDocument();
   });
 
+  it("names the reviewer by name when there is one (P8-F-12)", async () => {
+    withAuthEmail("me@kuyash.example");
+    admin.listStaffApplications.mockResolvedValue({
+      results: [
+        { ...full, status: "UNDER_REVIEW", reviewed_by_email: "bola@kuyash.example", reviewed_by_name: "Bola Ade" },
+      ],
+      count: 1,
+    });
+    render(<ApplicationsClient />);
+
+    expect(await screen.findByText("Being reviewed by Bola Ade")).toBeInTheDocument();
+  });
+
   it("leaves another reviewer's application alone", async () => {
     withAuthEmail("me@kuyash.example");
     admin.listStaffApplications.mockResolvedValue({

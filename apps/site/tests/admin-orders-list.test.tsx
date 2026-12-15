@@ -98,6 +98,21 @@ describe("the orders list", () => {
     ).toBeInTheDocument();
   });
 
+  it("keeps the header's figures for the whole day while searching (P8-F-12)", async () => {
+    query = "search=KF-20261210-00038";
+    const whole = api.getOrderCounts.getMockImplementation()!;
+    api.getOrderCounts.mockImplementation(async (params?: { search?: string }) =>
+      params?.search ? { total: 1, by_status: { DELIVERED: 1 }, payment_failed: 0 } : whole(params),
+    );
+    render(<OrdersClient />);
+    expect(
+      await screen.findByText(
+        (_, element) =>
+          element?.tagName === "P" && element.textContent === "19 orders today. 11 to pack and 1 to confirm before the 2pm cut-off.",
+      ),
+    ).toBeInTheDocument();
+  });
+
   it("has a tab per stage, each with the API's count", async () => {
     render(<OrdersClient />);
     const tabs = within(screen.getByRole("navigation", { name: "Order status" }));

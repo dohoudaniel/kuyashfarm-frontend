@@ -123,6 +123,8 @@ export default function OrdersClient() {
   const [orders, setOrders] = useState<StaffOrder[]>([]);
   const [count, setCount] = useState(0);
   const [counts, setCounts] = useState<{ all: OrderCounts | null; cash: OrderCounts | null }>({ all: null, cash: null });
+  // The header's "N to pack" is the whole queue, whatever the filters (P8-F-12).
+  const [queue, setQueue] = useState<{ all: OrderCounts | null; cash: OrderCounts | null }>({ all: null, cash: null });
   const [today, setToday] = useState<{ placed: number | null; cutoff: number | null }>({ placed: null, cutoff: null });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -150,13 +152,17 @@ export default function OrdersClient() {
     const filter = { ...shared, ...tab.filter };
     // A tab's own method wins over the payment filter ("To confirm" is cash).
     if (tab.filter.paymentMethod) filter.paymentMethod = tab.filter.paymentMethod;
-    const [list, all, cash] = await Promise.all([
+    const filtered = Object.values(shared).some((value) => value !== undefined);
+    const [list, all, cash, queueAll, queueCash] = await Promise.all([
       listStaffOrders({ ...filter, ordering: "-placed_at", page, pageSize: PAGE_SIZE }).then(
         (value) => ({ ok: true as const, value }),
         (caught: unknown) => ({ ok: false as const, caught }),
       ),
       getOrderCounts(shared).catch(() => null),
       getOrderCounts({ ...shared, paymentMethod: "COD" }).catch(() => null),
+      // Unfiltered, the tab counts are the queue already: no second call.
+      filtered ? getOrderCounts({}).catch(() => null) : null,
+      filtered ? getOrderCounts({ paymentMethod: "COD" }).catch(() => null) : null,
     ]);
     if (list.ok) {
       setOrders(list.value.results);
@@ -169,6 +175,7 @@ export default function OrdersClient() {
       setCount(0);
     }
     setCounts({ all, cash });
+    setQueue(filtered ? { all: queueAll, cash: queueCash } : { all, cash });
     setLoading(false);
   }, [shared, tab, page]);
 
@@ -248,8 +255,8 @@ export default function OrdersClient() {
     for (const status of steps) await setOrderStatus(order.order_number, status);
   }
 
-  const toPack = tabCount(ORDER_TABS[1]!, counts.all, counts.cash);
-  const toConfirm = tabCount(ORDER_TABS[0]!, counts.all, counts.cash);
+  const toPack = tabCount(ORDER_TABS[1]!, queue.all, queue.cash);
+  const toConfirm = tabCount(ORDER_TABS[0]!, queue.all, queue.cash);
   const firstShown = count === 0 ? 0 : (page - 1) * PAGE_SIZE + 1;
   const lastShown = Math.min(page * PAGE_SIZE, count);
 

@@ -155,7 +155,7 @@ export default function StaffClient() {
             {
               key: "invited-by",
               header: "Invited by",
-              cell: (row) => <span className="text-body">{row.invited_by_email ?? "—"}</span>,
+              cell: (row) => <span className="text-body">{row.invited_by_name || row.invited_by_email || "—"}</span>,
             },
             {
               key: "expires",

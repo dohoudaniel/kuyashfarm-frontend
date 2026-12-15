@@ -18,6 +18,7 @@ import { Loader2, Search, X } from "lucide-react";
 
 import { searchBackOffice, type SearchResults } from "@kuyash/api/admin";
 import { statusLabel } from "@kuyash/ui/status";
+import { stageOf } from "../orders/stages";
 import { IconButton } from "@kuyash/ui/IconButton";
 import { cn } from "@kuyash/ui/utils";
 
@@ -42,7 +43,8 @@ function optionsOf(results: SearchResults, href: (screen: string) => string, idB
       id: `${idBase}-o-${order.order_number}`,
       group: "Orders",
       title: order.customer_name,
-      detail: `${order.order_number} · ${statusLabel(order.status)}`,
+      // The stage the orders list shows ("Payment failed", "To confirm"), not the raw status (P8-F-12).
+      detail: `${order.order_number} · ${stageOf(order).label}`,
       href: href(`/orders?search=${encodeURIComponent(order.order_number)}`),
     }),
   );

@@ -108,6 +108,23 @@ describe("an order's page", () => {
     expect(within(items).getByText(/the gate is blue/i)).toBeInTheDocument();
   });
 
+  it("asks for no cash on a cancelled cash order (P8-F-12)", async () => {
+    api.getStaffOrder.mockResolvedValue(order({ status: "CANCELLED", is_cancellable: false }));
+    render(<OrderDetailClient orderNumber="KF-20261210-00038" />);
+    const items = await screen.findByRole("region", { name: /items/i });
+    expect(within(items).queryByText("To collect in cash")).toBeNull();
+    expect(within(items).getByText("Total")).toBeInTheDocument();
+  });
+
+  it("says packing has started in the words the badge uses (P8-F-12)", async () => {
+    api.getStaffOrder.mockResolvedValue(order({ status: "CONFIRMED" }));
+    render(<OrderDetailClient orderNumber="KF-20261210-00038" />);
+    await userEvent.click(await screen.findByRole("button", { name: "Start packing" }));
+    expect(api.setOrderStatus).toHaveBeenCalledWith("KF-20261210-00038", "PROCESSING");
+    expect(await screen.findByText("KF-20261210-00038 is being packed.")).toBeInTheDocument();
+    expect(screen.queryByText(/is now processing/i)).toBeNull();
+  });
+
   it("marks where the order is on its way, with no delivery estimate", async () => {
     render(<OrderDetailClient orderNumber="KF-20261210-00038" />);
     const progress = await screen.findByRole("region", { name: "Progress" });

@@ -15839,12 +15839,21 @@ components:
           type: string
         status:
           type: string
+        payment_method:
+          type: string
+        payment_status:
+          type: string
+        payment_failed:
+          type: boolean
         placed_at:
           type: string
           format: date-time
       required:
       - customer_name
       - order_number
+      - payment_failed
+      - payment_method
+      - payment_status
       - placed_at
       - status
     BackOfficeSearchPerson:
@@ -20711,6 +20720,10 @@ components:
           type: string
           readOnly: true
           default: ''
+        reviewed_by_name:
+          type: string
+          readOnly: true
+          default: ''
         has_cac_number:
           type: boolean
           readOnly: true
@@ -20736,6 +20749,7 @@ components:
       - review_notes
       - reviewed_at
       - reviewed_by_email
+      - reviewed_by_name
       - specialty_areas
       - states
       - status
@@ -21101,6 +21115,10 @@ components:
         invited_by_email:
           type: string
           readOnly: true
+        invited_by_name:
+          type: string
+          readOnly: true
+          default: ''
         expires_at:
           type: string
           format: date-time
@@ -21129,6 +21147,7 @@ components:
       - expires_at
       - id
       - invited_by_email
+      - invited_by_name
       - revoked_at
       - role
       - status
