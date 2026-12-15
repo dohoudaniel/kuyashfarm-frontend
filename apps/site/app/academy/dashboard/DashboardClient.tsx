@@ -275,7 +275,11 @@ export function DashboardClient() {
               action={{ label: "Browse classes", href: "/academy#classes" }}
             />
           ) : (
-            <div className="overflow-x-auto rounded-card border border-border bg-white">
+            // `relative`, so the sr-only "Details" header (absolutely
+            // positioned) is placed inside this scroll box and clipped by it.
+            // Without it the header sat against the page and widened a 375 px
+            // screen by the table's overflow (P8-D-5).
+            <div className="relative overflow-x-auto rounded-card border border-border bg-white">
               <table className="w-full text-left text-small">
                 <thead className="border-b border-border text-body">
                   <tr>
