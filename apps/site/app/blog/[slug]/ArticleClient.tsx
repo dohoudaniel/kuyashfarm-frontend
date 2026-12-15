@@ -19,6 +19,7 @@ import { motion } from "framer-motion";
 import { ArrowLeft, Calendar, Clock, User } from "lucide-react";
 
 import type { BlogPost } from "@/lib/api/blog";
+import { formatPostDate } from "@/lib/post-date";
 import { BlogContent } from "@kuyash/site-kit/blog/BlogContent";
 import { fromPlainText, type PublicBlogDoc } from "@kuyash/api/blog-content";
 
@@ -91,20 +92,8 @@ export function ArticleClient({ post, live }: { post: BlogPost; live: boolean })
             {post.published_at && (
               <span className="flex items-center gap-1.5">
                 <Calendar className="h-3.5 w-3.5" />
-                {/*
-                  Fixed locale and timezone, not the visitor's.
-                  `toLocaleDateString()` with neither renders on the server in
-                  the server's zone and in the browser in the reader's, so the
-                  two disagree and React abandons the tree — the same
-                  hydration failure class as the orbit diagram, arriving by a
-                  different route.
-                */}
-                {new Date(post.published_at).toLocaleDateString("en-NG", {
-                  timeZone: "Africa/Lagos",
-                  day: "numeric",
-                  month: "long",
-                  year: "numeric",
-                })}
+                {/* Fixed locale and timezone; see `formatPostDate`. */}
+                {formatPostDate(post.published_at)}
               </span>
             )}
             {post.read_minutes > 0 && (

@@ -79,6 +79,11 @@ test.describe("every public page", () => {
   }
 });
 
+test("P8-A-4: blog cards show a date, not a raw timestamp", async ({ page }) => {
+  await page.goto("/blog", { waitUntil: "networkidle" });
+  await expect(page.getByText(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/)).toHaveCount(0);
+});
+
 test.describe("on a phone (375 px)", () => {
   test.use({ viewport: { width: 375, height: 812 } });
 
@@ -152,10 +157,6 @@ test.describe("open findings", () => {
     expect(stacked).toBe(0);
   });
 
-  test("P8-A-4: blog cards show a date, not a raw timestamp", async ({ page }) => {
-    await page.goto("/blog", { waitUntil: "networkidle" });
-    await expect(page.getByText(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/)).toHaveCount(0);
-  });
 
   test("P8-A-5: a post without a cover shows no broken image", async ({ page }) => {
     await page.goto("/blog", { waitUntil: "networkidle" });
