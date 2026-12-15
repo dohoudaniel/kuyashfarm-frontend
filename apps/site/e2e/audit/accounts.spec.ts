@@ -97,12 +97,16 @@ test("the newest link verifies and signs in", async ({ page }) => {
   await expect(page.getByRole("button", { name: /nkechi/i })).toBeVisible();
 });
 
-test("a wrong password and a deactivated account get the same vague answer", async ({ page }) => {
+test("a closed account is told so after the right password; a wrong one learns nothing", async ({ page }) => {
+  // Owner decision, 15 December 2026: it used to get "Invalid email or password." too.
   await submitPassword(page, persona("customer"), "not-the-password-1");
   await expect(page.getByText("Invalid email or password.")).toBeVisible();
 
-  await submitPassword(page, persona("deactivated"), auditPassword());
+  await submitPassword(page, persona("deactivated"), "not-the-password-1");
   await expect(page.getByText("Invalid email or password.")).toBeVisible();
+
+  await submitPassword(page, persona("deactivated"), auditPassword());
+  await expect(page.getByText(/^This account is closed\. Contact us at .+ if you think this is a mistake\.$/)).toBeVisible();
 });
 
 test("forgot password does not say whether the account exists; the link resets it", async ({ page }) => {
