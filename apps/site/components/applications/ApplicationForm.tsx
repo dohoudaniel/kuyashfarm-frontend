@@ -28,6 +28,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertCircle, CheckCircle2, FileUp, Loader2, X } from "lucide-react";
 
@@ -49,6 +50,7 @@ import {
 import {
   listStates,
   listTiers,
+  myApplications,
   submitApplication,
   uploadDocument,
   type Application,
@@ -100,6 +102,9 @@ export function ApplicationForm({ applicationType }: Props) {
   const [submitted, setSubmitted] = useState<Application | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState("");
+  // The account's own applications, or null while they load (P8-D-2). A failure
+  // reads as none: the API still refuses a duplicate, so the form is safe.
+  const [mine, setMine] = useState<Application[] | null>(null);
   const [errors, setErrors] = useState<Record<string, string[]>>({});
 
   const [form, setForm] = useState({
@@ -125,6 +130,18 @@ export function ApplicationForm({ applicationType }: Props) {
     if (!isAuthenticated) return;
     void listStates().then(setStates, () => setStates([]));
     void listTiers().then(setTiers, () => setTiers([]));
+  }, [isAuthenticated]);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    let live = true;
+    myApplications().then(
+      (list) => live && setMine(list),
+      () => live && setMine([]),
+    );
+    return () => {
+      live = false;
+    };
   }, [isAuthenticated]);
 
   // Prefill from the signed-in account rather than making them retype it.
@@ -281,7 +298,7 @@ export function ApplicationForm({ applicationType }: Props) {
     }
   }
 
-  if (authLoading) {
+  if (authLoading || (isAuthenticated && mine === null && !submitted)) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-body" />
@@ -314,6 +331,25 @@ export function ApplicationForm({ applicationType }: Props) {
     return <SubmittedPanel application={submitted} onDone={() => router.push("/profile")} />;
   }
 
+  // The two refusals `submit_application` makes, said before the form rather
+  // than after it is filled in (P8-D-2): a verified account cannot apply, and
+  // nor can one with an application of this type still open.
+  const verifiedAs =
+    user?.account_type === "DISTRIBUTOR_VERIFIED"
+      ? "DISTRIBUTOR"
+      : user?.account_type === "WHOLESALE_VERIFIED"
+        ? "WHOLESALE"
+        : null;
+  if (verifiedAs) {
+    return <AlreadyVerified verifiedAs={verifiedAs} applicationType={applicationType} />;
+  }
+  const open = mine?.find(
+    (application) =>
+      application.application_type === applicationType &&
+      (application.status === "PENDING" || application.status === "UNDER_REVIEW"),
+  );
+  if (open) return <UnderReview application={open} />;
+
   const fieldClass = (name: string) =>
     `w-full rounded-lg border px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-primary/30 ${
       errors[name] ? "border-error-border" : "border-control"
@@ -339,12 +375,6 @@ export function ApplicationForm({ applicationType }: Props) {
   return (
     <div className="max-w-3xl">
 
-      {formError && (
-        <div className="mb-6 flex items-start gap-3 rounded-lg border border-tone-danger/20 bg-tone-danger-bg px-4 py-3 text-sm text-tone-danger">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>{formError}</span>
-        </div>
-      )}
 
       <form onSubmit={onSubmit} className="space-y-8">
         <section className="rounded-2xl bg-white p-6 shadow-sm">
@@ -681,6 +711,19 @@ export function ApplicationForm({ applicationType }: Props) {
           </p>
         </div>
 
+        {/* Next to the button, where the eye is when it is pressed, and
+            announced. At the top of the form it was some 3,000 px away
+            (P8-D-2). */}
+        {formError && (
+          <div
+            role="alert"
+            className="flex items-start gap-3 rounded-lg border border-tone-danger/20 bg-tone-danger-bg px-4 py-3 text-sm text-tone-danger"
+          >
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+            <span>{formError}</span>
+          </div>
+        )}
+
         <button
           type="submit"
           disabled={submitting}
@@ -694,6 +737,83 @@ export function ApplicationForm({ applicationType }: Props) {
           We usually review within two business days. You&apos;ll hear from us by email either way.
         </p>
       </form>
+    </div>
+  );
+}
+
+const ACCOUNT_NAME: Record<ApplicationType, string> = {
+  DISTRIBUTOR: "distributor",
+  WHOLESALE: "wholesale buyer",
+};
+
+/** A verified account, which the API will not let apply for either type. */
+function AlreadyVerified({
+  verifiedAs,
+  applicationType,
+}: {
+  verifiedAs: ApplicationType;
+  applicationType: ApplicationType;
+}) {
+  return (
+    <div className="max-w-2xl rounded-2xl bg-white p-6 shadow-sm">
+      <div className="flex items-start gap-3">
+        <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-tone-success" aria-hidden />
+        <div className="text-base text-body">
+          {verifiedAs === applicationType ? (
+            <p>
+              <span className="font-semibold text-ink">
+                This account is already a verified {ACCOUNT_NAME[verifiedAs]}.
+              </span>{" "}
+              You see bulk prices on products that have them; there is nothing more to apply for.
+            </p>
+          ) : (
+            <p>
+              <span className="font-semibold text-ink">
+                This account is already verified as a {ACCOUNT_NAME[verifiedAs]}
+              </span>
+              , so it cannot apply as a {ACCOUNT_NAME[applicationType]} as well. To change how you
+              buy from the farm,{" "}
+              <Link href="/contact" className="font-semibold text-label underline underline-offset-4">
+                contact us
+              </Link>
+              .
+            </p>
+          )}
+        </div>
+      </div>
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+        <Button href="/shop">Go to the shop</Button>
+        <Button href="/profile" variant="secondary">
+          Your profile
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/** An application of this type still open, which the API will not let repeat. */
+function UnderReview({ application }: { application: Application }) {
+  const submitted = new Date(application.submitted_at).toLocaleDateString("en-NG", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+  return (
+    <div className="max-w-2xl rounded-2xl bg-white p-6 shadow-sm">
+      <p className="text-base text-body">
+        <span className="font-semibold text-ink">
+          Your application for {application.business_name} is being reviewed.
+        </span>{" "}
+        You sent it on {submitted}. We usually review within two business days and email you the
+        decision either way.
+      </p>
+      <p className="mt-3 text-sm text-body">
+        Follow it under Applications in{" "}
+        <Link href="/profile" className="font-semibold text-label underline underline-offset-4">
+          your profile
+        </Link>
+        .
+      </p>
     </div>
   );
 }

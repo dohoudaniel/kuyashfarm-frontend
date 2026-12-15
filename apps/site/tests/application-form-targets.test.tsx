@@ -17,6 +17,7 @@ vi.mock("@kuyash/api/applications", async (original) => ({
       { id: "s2", name: "Kano", code: "KN", zone: "NORTH_WEST" },
     ]),
   listTiers: () => Promise.resolve([]),
+  myApplications: () => Promise.resolve([]),
 }));
 
 // One object for every render, as the real context gives: the form's prefill
