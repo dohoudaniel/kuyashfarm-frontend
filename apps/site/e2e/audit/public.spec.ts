@@ -122,6 +122,26 @@ test("the contact form refuses empty fields and sends a real message", async ({ 
   await expect(page.getByRole("heading", { name: /message sent/i })).toBeVisible();
 });
 
+test("P8-A-3: every product card keeps its price beside the Add button", async ({ page }) => {
+  // Seen at 1440 px, four cards to a row: "₦4,000.00 per bunch" was too
+  // wide, so Bananas put its price above the button while "per kg" cards
+  // kept it beside. The row no longer wraps; a long unit wraps inside the
+  // price (packages/ui/ProductCard.tsx).
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/market", { waitUntil: "networkidle" });
+  const stacked = await page
+    .getByRole("button", { name: /^add .* to cart$/i })
+    .evaluateAll((buttons) =>
+      buttons.slice(0, 8).filter((button) => {
+        // The action's wrapper follows the price in the row; its first
+        // child is the amount.
+        const price = button.parentElement?.previousElementSibling?.firstElementChild?.getBoundingClientRect();
+        return price !== undefined && price.bottom <= button.getBoundingClientRect().top;
+      }).length,
+    );
+  expect(stacked).toBe(0);
+});
+
 test.describe("open findings", () => {
   test.fail();
 
@@ -134,23 +154,6 @@ test.describe("open findings", () => {
     expect(asked).toEqual([]);
   });
 
-  test("P8-A-3: every product card keeps its price beside the Add button", async ({ page }) => {
-    // Seen at 1440 px, four cards to a row: "₦4,000.00 per bunch" is too wide,
-    // so Bananas puts its price above the button while "per kg" cards keep it
-    // beside. The price row is `flex-wrap` (packages/ui/ProductCard.tsx).
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto("/market", { waitUntil: "networkidle" });
-    const stacked = await page
-      .getByRole("button", { name: /^add .* to cart$/i })
-      .evaluateAll((buttons) =>
-        buttons.slice(0, 8).filter((button) => {
-          const row = button.closest("article")?.querySelector(".flex-wrap");
-          const price = row?.firstElementChild?.getBoundingClientRect();
-          return price !== undefined && price.bottom <= button.getBoundingClientRect().top;
-        }).length,
-      );
-    expect(stacked).toBe(0);
-  });
 
   test("P8-A-4: blog cards show a date, not a raw timestamp", async ({ page }) => {
     await page.goto("/blog", { waitUntil: "networkidle" });

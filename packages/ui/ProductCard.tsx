@@ -75,9 +75,14 @@ export function ProductCard({ product, href, was, action, headingLevel: Heading 
         <div>
           <StockBadge status={product.stock_status} available={product.available_stock} />
         </div>
-        <div className="mt-auto flex flex-wrap items-end justify-between gap-3 pt-2">
-          <Price amount={product.unit_price} was={was} unit={product.unit} />
-          {action && <div className="relative z-10">{action}</div>}
+        {/*
+          One row, never wrapped (P8-A-3): a long unit ("per bunch") wraps
+          inside the price, under the amount, so every card in a row keeps its
+          price beside the action instead of some stacking above it.
+        */}
+        <div className="mt-auto flex items-end justify-between gap-3 pt-2">
+          <Price amount={product.unit_price} was={was} unit={product.unit} className="min-w-0" />
+          {action && <div className="relative z-10 shrink-0">{action}</div>}
         </div>
       </div>
     </article>
