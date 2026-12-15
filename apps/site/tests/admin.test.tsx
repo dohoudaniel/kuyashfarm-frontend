@@ -255,7 +255,7 @@ describe("applications", () => {
     admin.rejectApplication.mockResolvedValue(application);
 
     render(<ApplicationsClient />);
-    await userEvent.click(await screen.findByRole("button", { name: /^reject$/i }));
+    await userEvent.click(await screen.findByRole("button", { name: /^reject kuyash foods$/i }));
 
     const form = screen.getByRole("form", { name: /reject kuyash foods/i });
     // One field only, and it is the first thing focused.
@@ -272,7 +272,7 @@ describe("applications", () => {
     admin.listStaffApplications.mockResolvedValue({ results: [application], count: 1 });
 
     render(<ApplicationsClient />);
-    await userEvent.click(await screen.findByRole("button", { name: /^reject$/i }));
+    await userEvent.click(await screen.findByRole("button", { name: /^reject kuyash foods$/i }));
     const form = screen.getByRole("form", { name: /reject kuyash foods/i });
     await userEvent.type(within(form).getByLabelText(/reason/i), "   ");
     await userEvent.click(within(form).getByRole("button", { name: "Reject application" }));
@@ -284,7 +284,7 @@ describe("applications", () => {
     admin.listStaffApplications.mockResolvedValue({ results: [application], count: 1 });
 
     render(<ApplicationsClient />);
-    const opener = await screen.findByRole("button", { name: /^reject$/i });
+    const opener = await screen.findByRole("button", { name: /^reject kuyash foods$/i });
     await userEvent.click(opener);
     await userEvent.type(screen.getByLabelText(/reason/i), "Changed my mind");
     await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
@@ -298,7 +298,7 @@ describe("applications", () => {
     admin.listStaffApplications.mockResolvedValue({ results: [application], count: 1 });
 
     render(<ApplicationsClient />);
-    const opener = await screen.findByRole("button", { name: /^approve$/i });
+    const opener = await screen.findByRole("button", { name: /^approve kuyash foods$/i });
     await userEvent.click(opener);
     expect(screen.getByRole("form", { name: /approve kuyash foods/i })).toBeInTheDocument();
     await userEvent.keyboard("{Escape}");
@@ -313,7 +313,7 @@ describe("applications", () => {
     admin.approveApplication.mockResolvedValue(application);
 
     render(<ApplicationsClient />);
-    await userEvent.click(await screen.findByRole("button", { name: /^approve$/i }));
+    await userEvent.click(await screen.findByRole("button", { name: /^approve kuyash foods$/i }));
     const form = screen.getByRole("form", { name: /approve kuyash foods/i });
     expect(within(form).getByLabelText(/internal note/i)).toHaveFocus();
     await userEvent.click(within(form).getByRole("button", { name: "Approve application" }));
@@ -414,9 +414,9 @@ describe("reviewing an application in full (spec 18 AR-2, AR-3)", () => {
     admin.listStaffApplications.mockResolvedValue({ results: [full], count: 1 });
     render(<ApplicationsClient />);
 
-    expect(await screen.findByRole("button", { name: /^claim$/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /^approve$/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /^reject$/i })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: /^claim kuyash foods$/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^approve kuyash foods$/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^reject kuyash foods$/i })).toBeInTheDocument();
   });
 
   it("names the reviewer by name when there is one (P8-F-12)", async () => {
@@ -441,7 +441,7 @@ describe("reviewing an application in full (spec 18 AR-2, AR-3)", () => {
     render(<ApplicationsClient />);
 
     expect(await screen.findByText(/being reviewed by bola@kuyash.example/i)).toBeInTheDocument();
-    for (const name of [/^claim$/i, /^approve$/i, /^reject$/i]) {
+    for (const name of [/^claim\b/i, /^approve\b/i, /^reject\b/i]) {
       expect(screen.queryByRole("button", { name })).toBeNull();
     }
   });
@@ -456,9 +456,9 @@ describe("reviewing an application in full (spec 18 AR-2, AR-3)", () => {
     });
     render(<ApplicationsClient />);
 
-    expect(await screen.findByRole("button", { name: /^approve$/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /^reject$/i })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /^claim$/i })).toBeNull();
+    expect(await screen.findByRole("button", { name: /^approve kuyash foods$/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^reject kuyash foods$/i })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^claim kuyash foods$/i })).toBeNull();
   });
 
   it("shows the decision, not the actions, once decided", async () => {
@@ -470,7 +470,7 @@ describe("reviewing an application in full (spec 18 AR-2, AR-3)", () => {
     render(<ApplicationsClient />);
 
     expect(await screen.findByText(/approved by bola@kuyash.example on 9 dec 2026/i)).toBeInTheDocument();
-    for (const name of [/^claim$/i, /^approve$/i, /^reject$/i]) {
+    for (const name of [/^claim\b/i, /^approve\b/i, /^reject\b/i]) {
       expect(screen.queryByRole("button", { name })).toBeNull();
     }
     expect(screen.getByRole("button", { name: "Details for Kuyash Foods" })).toBeInTheDocument();

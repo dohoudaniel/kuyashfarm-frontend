@@ -287,6 +287,7 @@ export function ManageClasses() {
                     Check seats
                   </Button>
                   <Button variant="secondary" size="sm" disabled={busy}
+                    aria-label={`${entry.is_active ? "Hide" : "Publish"} ${entry.title}`}
                     onClick={() =>
                       void run(
                         () => updateClass(entry.slug, { is_active: !entry.is_active }),

@@ -87,13 +87,13 @@ test("products: the price is shown, not editable, and bulk prices cannot be adde
 test("applications: staff claim one, and only an administrator decides", async ({ staffPage: page }) => {
   await page.goto(`${STAFF}/applications`);
   await expect(page.getByRole("button", { name: /^Details for/ }).first()).toBeVisible();
-  await expect(page.getByRole("button", { name: /^(Approve|Reject)$/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^(Approve|Reject)\b/ })).toHaveCount(0);
   await expect(page.getByText("An administrator approves or rejects").first()).toBeVisible();
 
   // Claim one a test sign-up made, never a shared persona's.
-  const row = page.getByRole("row").filter({ hasText: /audit-new-/ }).filter({ has: page.getByRole("button", { name: "Claim" }) }).first();
+  const row = page.getByRole("row").filter({ hasText: /audit-new-/ }).filter({ has: page.getByRole("button", { name: /^Claim / }) }).first();
   test.skip((await row.count()) === 0, "No unclaimed test application.");
-  await row.getByRole("button", { name: "Claim" }).click();
+  await row.getByRole("button", { name: /^Claim / }).click();
   await expect(page.getByText("Application claimed.")).toBeVisible();
 });
 

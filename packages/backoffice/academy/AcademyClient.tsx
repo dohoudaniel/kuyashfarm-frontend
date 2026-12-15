@@ -328,7 +328,12 @@ export default function AcademyClient() {
                   ) : row.status === "CONFIRMED" && beforeClassDay(row) ? (
                     <span className="text-caption text-body">Attendance from {classDayLabel(row)}</span>
                   ) : row.status === "CONFIRMED" ? (
-                    <Button variant="secondary" size="sm" onClick={() => void attend(row)}>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => void attend(row)}
+                      aria-label={`Mark attended: ${row.reference}`}
+                    >
                       <CheckCircle2 className="h-4 w-4" aria-hidden /> Mark attended
                     </Button>
                   ) : row.status === "PENDING_PAYMENT" ? (

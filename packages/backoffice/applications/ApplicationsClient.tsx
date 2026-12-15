@@ -383,6 +383,7 @@ export default function ApplicationsClient() {
                       variant="secondary"
                       size="sm"
                       onClick={() => void run(() => claimApplication(row.id), "Application claimed.")}
+                      aria-label={`Claim ${row.business_name}`}
                     >
                       <UserCheck aria-hidden className="h-4 w-4" /> Claim
                     </Button>
@@ -393,6 +394,7 @@ export default function ApplicationsClient() {
                         type="button"
                         aria-expanded={open === "approve"}
                         onClick={() => openForm(row.id, "approve")}
+                        aria-label={`Approve ${row.business_name}`}
                         className={APPROVE}
                       >
                         <Check aria-hidden className="h-4 w-4" /> Approve
@@ -403,6 +405,7 @@ export default function ApplicationsClient() {
                         className="px-4"
                         aria-expanded={open === "reject"}
                         onClick={() => openForm(row.id, "reject")}
+                        aria-label={`Reject ${row.business_name}`}
                       >
                         <X aria-hidden className="h-4 w-4" /> Reject
                       </Button>
