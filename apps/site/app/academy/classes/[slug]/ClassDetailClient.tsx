@@ -18,7 +18,7 @@
  * questions. The booking form and its behaviour are as they were.
  */
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { CalendarDays, CheckCircle2, Clock, MapPin, Monitor, Users } from "lucide-react";
@@ -27,7 +27,13 @@ import { Breadcrumb, Button, Field, Input, Price, Select } from "@kuyash/ui";
 import { ServiceFaq } from "@kuyash/site-kit/showcase/service/ServiceFaq";
 import { dateText, formatText, levelText, timeText } from "@/components/academy/format";
 import { ApiError } from "@kuyash/api/client";
-import { registerForClass, type AcademyClassDetail } from "@kuyash/api/academy";
+import {
+  getClass,
+  myRegistrations,
+  registerForClass,
+  type AcademyClassDetail,
+  type Registration,
+} from "@kuyash/api/academy";
 import { rememberRegistration } from "@kuyash/api/guest-registration";
 import { useAuth } from "@kuyash/auth/AuthContext";
 import { ACADEMY_FAQS } from "@/lib/data/academy";
@@ -52,16 +58,50 @@ const EXPERIENCE_OPTIONS = [
 
 const H2 = "font-serif text-h3 font-bold text-ink";
 
+/** A booking that still holds a seat; the API refuses a second one (P8-D-1). */
+function holdsASeat(registration: Registration, slug: string): boolean {
+  return (
+    registration.class_slug === slug &&
+    (registration.status === "CONFIRMED" ||
+      registration.status === "PENDING_PAYMENT" ||
+      registration.status === "ATTENDED")
+  );
+}
+
 function formatWhen(iso: string): { date: string; time: string } {
   return { date: dateText(iso, true), time: timeText(iso) };
 }
 
-export function ClassDetailClient({ cls }: { cls: AcademyClassDetail }) {
+export function ClassDetailClient({ cls: cached }: { cls: AcademyClassDetail }) {
   // `cls` is fixed for this route, so a plain flag is enough — a different
   // class is a different page and remounts this component.
   const [heroFailed, setHeroFailed] = useState(false);
   const router = useRouter();
   const { user, isAuthenticated } = useAuth();
+
+  // The page is cached for a minute, so for a signed-in visitor the seat count
+  // is read again and their own booking looked for: somebody just booked was
+  // offered the form again, with the old count, and refused on sending it
+  // (P8-D-1). Failures leave the cached page as it was.
+  const [fresh, setFresh] = useState<AcademyClassDetail | null>(null);
+  const [booking, setBooking] = useState<Registration | null>(null);
+  const cls = fresh ?? cached;
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    let live = true;
+    getClass(cached.slug).then(
+      (latest) => live && setFresh(latest),
+      () => {},
+    );
+    myRegistrations().then(
+      (mine) => live && setBooking(mine.find((r) => holdsASeat(r, cached.slug)) ?? null),
+      () => {},
+    );
+    return () => {
+      live = false;
+    };
+  }, [isAuthenticated, cached.slug]);
 
   const [form, setForm] = useState({
     full_name: "",
@@ -156,6 +196,13 @@ export function ClassDetailClient({ cls }: { cls: AcademyClassDetail }) {
       router.push(`/academy/registrations/${registration.reference}`);
     } catch (caught) {
       if (caught instanceof ApiError) {
+        // "Already registered": find the booking, so the page can point to it.
+        if (isAuthenticated) {
+          void myRegistrations().then(
+            (mine) => setBooking(mine.find((r) => holdsASeat(r, cls.slug)) ?? null),
+            () => {},
+          );
+        }
         setFormError(caught.message);
         setErrors(
           Object.fromEntries(
@@ -316,14 +363,30 @@ export function ClassDetailClient({ cls }: { cls: AcademyClassDetail }) {
                     Only {cls.seats_left} {cls.seats_left === 1 ? "seat" : "seats"} remaining
                   </p>
                 )}
-                {cls.is_open_for_registration && (
+                {cls.is_open_for_registration && !booking && (
                   <Button href="#book" className="mt-4 w-full">
                     Book a seat
                   </Button>
                 )}
               </div>
 
-              {!cls.is_open_for_registration ? (
+              {booking ? (
+                <div className="pt-6">
+                  <p className="flex items-center gap-2 text-base font-semibold text-ink">
+                    <CheckCircle2 className="h-5 w-5 shrink-0 text-tone-success" aria-hidden />
+                    You have a seat on this class
+                  </p>
+                  <p className="mt-2 text-small text-body">
+                    {booking.status === "PENDING_PAYMENT"
+                      ? "It is held for you until it is paid. "
+                      : ""}
+                    Reference <span className="font-code">{booking.reference}</span>.
+                  </p>
+                  <Button href={`/academy/registrations/${booking.reference}`} className="mt-6 w-full">
+                    See your booking
+                  </Button>
+                </div>
+              ) : !cls.is_open_for_registration ? (
                 <div className="pt-6 text-center">
                   <p className="mb-2 text-base font-semibold text-ink">
                     {cls.is_full ? "This class is full" : "Registration is closed"}

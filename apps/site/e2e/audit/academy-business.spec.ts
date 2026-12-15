@@ -33,7 +33,11 @@ const OPEN_CLASS = "/academy/classes/audit-open-class";
 /** Fill and send the booking form on a class page. */
 async function book(page: Page) {
   await page.goto(OPEN_CLASS);
-  await (await hydrated(page.getByLabel(/^full name/i))).fill("Dayo Distributor");
+  const name = await hydrated(page.getByLabel(/^full name/i));
+  // Wait for the session: pressed before it is restored, the form checks the
+  // fields as a guest's and asks for an email address.
+  await expect(page.getByText(/leave blank to use/i)).toBeVisible();
+  await name.fill("Dayo Distributor");
   await page.getByLabel(/^phone number/i).fill("08031112222");
   await page.getByRole("button", { name: /^confirm registration$/i }).click();
 }
@@ -91,7 +95,7 @@ test("a full class says so and offers no form", async ({ page }) => {
   await expect(page.getByRole("button", { name: /confirm registration/i })).toHaveCount(0);
 });
 
-test("a free class is booked, shown on the dashboard, refused twice, and cancelled", async ({ page }) => {
+test("a free class is booked, shown on the dashboard, not offered twice, and cancelled", async ({ page }) => {
   await signIn(page, persona("distributor"), auditPassword(), "/academy/dashboard");
   await clearOldBooking(page);
 
@@ -103,8 +107,10 @@ test("a free class is booked, shown on the dashboard, refused twice, and cancell
   await page.goto("/academy/dashboard");
   await expect(page.getByText("Layer management (audit)").first()).toBeVisible();
 
-  await book(page);
-  await expect(page.getByText("You are already registered for this class.").first()).toBeVisible();
+  // Booked, the class page points to the booking instead of the form (P8-D-1).
+  await page.goto(OPEN_CLASS);
+  await expect(page.getByText(/you have a seat on this class/i)).toBeVisible();
+  await expect(page.getByRole("button", { name: /^confirm registration$/i })).toHaveCount(0);
 
   await cancelBooking(page, bookingUrl);
 });
@@ -162,7 +168,6 @@ test("academy and business pages fit a 375 px screen", async ({ page }) => {
 
 test.describe("open findings", () => {
   test("P8-D-1: a booked person is told so on the class page", async ({ page }) => {
-    test.fail(true, "P8-D-1: the booking form is offered again");
     await signIn(page, persona("distributor"), auditPassword(), "/academy/dashboard");
     await clearOldBooking(page);
     await book(page);
@@ -171,6 +176,8 @@ test.describe("open findings", () => {
     try {
       await page.goto(OPEN_CLASS);
       await expect(page.getByRole("heading", { name: "Layer management (audit)", level: 1 })).toBeVisible();
+      await expect(page.getByText(/you have a seat on this class/i)).toBeVisible();
+      await expect(page.getByRole("link", { name: /see your booking/i })).toHaveAttribute("href", bookingUrl);
       await expect(page.getByRole("button", { name: /^confirm registration$/i })).toHaveCount(0);
     } finally {
       await cancelBooking(page, bookingUrl);
