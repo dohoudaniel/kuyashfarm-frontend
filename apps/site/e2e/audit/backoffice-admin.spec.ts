@@ -8,6 +8,8 @@ import { signInWithCode } from "./personas";
 import { guestCashOrder } from "./shop";
 import { AUDIT_ADMIN_URL as ADMIN, AUDIT_SITE_URL, AUDIT_STAFF_URL as STAFF } from "./stack";
 
+const DELIVERY_SUSPENDED = "Delivery is hidden while the driver app is suspended (owner, 15 December 2026; SUSPENDED_SCREENS).";
+
 /**
  * Area F, the back office as an administrator (spec 25 §5; walked 11 December 2026).
  *
@@ -144,6 +146,7 @@ test("cancelling an order releases the stock it held", async ({ adminPage: page,
 });
 
 test("delivery: a run refuses a cancelled order and will not leave with one unpacked", async ({ adminPage: page, browser }) => {
+  test.skip(true, DELIVERY_SUSPENDED);
   const { number } = await newGuestOrder(browser, "run");
   const cancelled = await api<{ results: { order_number: string }[] }>(page, "/staff/orders/?status=CANCELLED");
   test.skip(cancelled.results.length === 0, "No cancelled order on this stack.");
@@ -316,9 +319,18 @@ test("search: '/' focuses it, and people and orders are found", async ({ adminPa
   await expect(page.getByText("audit-customer@kuyashfarms.test")).toBeVisible();
 });
 
+test("Delivery is hidden while the driver app is suspended: no menu link, no page", async ({ adminPage: page }) => {
+  await page.goto(`${ADMIN}/`);
+  await page.getByRole("heading", { level: 1 }).first().waitFor();
+  await expect(page.getByRole("navigation", { name: "Back office" }).getByRole("link", { name: "Orders" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Delivery", exact: true })).toHaveCount(0);
+  const response = await page.goto(`${ADMIN}/delivery`);
+  expect(response?.status()).toBe(404);
+});
+
 test("every screen fits a 375 px phone", async ({ adminPage: page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  const screens = ["/", "/orders", "/delivery", "/analytics", "/products", "/categories", "/inventory", "/users",
+  const screens = ["/", "/orders", "/analytics", "/products", "/categories", "/inventory", "/users",
     "/applications", "/subscribers", "/academy", "/showcase", "/photos", "/blog", "/staff", "/distribution",
     "/settings", "/system"];
   for (const screen of screens) {
@@ -377,6 +389,7 @@ test("P8-F-2 (fixed, BE #71): a fully refunded order nets to zero in revenue", a
 });
 
 test("P8-F-3: a driver can be linked to an account from the back office", async ({ adminPage: page }) => {
+  test.skip(true, DELIVERY_SUSPENDED);
   await page.goto(`${ADMIN}/delivery`);
   await page.getByRole("button", { name: "Add driver" }).click();
   await expect(page.getByRole("heading", { name: "Add a driver" })).toBeVisible();
@@ -403,6 +416,7 @@ test("P8-F-5: the users list reaches past its first page", async ({ adminPage: p
 });
 
 test("P8-F-6: a refused load keeps the order number in the form", async ({ adminPage: page }) => {
+  test.skip(true, DELIVERY_SUSPENDED);
   const cancelled = await api<{ results: { order_number: string }[] }>(page, "/staff/orders/?status=CANCELLED");
   test.skip(cancelled.results.length === 0, "No cancelled order on this stack.");
   await page.goto(`${ADMIN}/delivery`);

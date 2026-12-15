@@ -31,6 +31,21 @@ vi.mock("@kuyash/auth/AuthContext", () => ({
 }));
 
 const AdminOverviewClient = (await import("@kuyash/backoffice/AdminOverviewClient")).default;
+const { BackofficeRoutingProvider } = await import("@kuyash/backoffice/routing");
+
+/**
+ * The overview with Delivery switched on. Delivery is suspended while the
+ * driver app is (owner, 15 December 2026; `SUSPENDED_SCREENS`), and these
+ * tests describe the runs it shows when it is back. The suspended overview is
+ * in delivery-hidden.test.tsx.
+ */
+function Overview() {
+  return (
+    <BackofficeRoutingProvider value={{ base: "/admin", siteUrl: "", suspended: [] }}>
+      <AdminOverviewClient />
+    </BackofficeRoutingProvider>
+  );
+}
 
 function page<T>(results: T[]) {
   return { count: results.length, next: null, previous: null, results };
@@ -134,7 +149,7 @@ afterEach(() => {
 
 describe("today on the farm", () => {
   it("heads the day with its date and one sentence of what needs doing", async () => {
-    render(<AdminOverviewClient />);
+    render(<Overview />);
 
     expect(screen.getByRole("heading", { level: 1, name: "Thursday, 10 December" })).toBeInTheDocument();
     // Confirmed and processing orders are the packing queue; packed ones are done.
@@ -150,7 +165,7 @@ describe("today on the farm", () => {
   });
 
   it("draws the day as a picture with a spoken summary, from the API's own times", async () => {
-    render(<AdminOverviewClient />);
+    render(<Overview />);
 
     const line = await screen.findByRole("img", { name: /^Packing:/ });
     const summary = line.getAttribute("aria-label") ?? "";
@@ -163,14 +178,14 @@ describe("today on the farm", () => {
   });
 
   it("asks for today's runs and today's orders by the farm's date", async () => {
-    render(<AdminOverviewClient />);
+    render(<Overview />);
     await waitFor(() => expect(api.listRunsOn).toHaveBeenCalledWith("2026-12-10"));
     expect(api.getOrderCounts).toHaveBeenCalledWith({ placedOn: "2026-12-10" });
     expect(api.getFiguresFor).toHaveBeenCalledWith("2026-12-10", "2026-12-10");
   });
 
   it("sums up the day underneath: orders, takings, failed payments, drivers", async () => {
-    render(<AdminOverviewClient />);
+    render(<Overview />);
     const day = await screen.findByRole("region", { name: /today on the farm/i });
     await waitFor(() => expect(within(day).getByText(/taken so far/)).toBeInTheDocument());
     const foot = within(day).getAllByRole("listitem").map((item) => item.textContent);
@@ -181,7 +196,7 @@ describe("today on the farm", () => {
   });
 
   it("lists what is waiting: orders to pack, cash to confirm, failed payments", async () => {
-    render(<AdminOverviewClient />);
+    render(<Overview />);
     const queue = await screen.findByRole("region", { name: /orders to pack/i });
     expect(await within(queue).findByText("Adaeze Okoro")).toBeInTheDocument();
     expect(within(queue).getByText("Cash on delivery · call to confirm")).toBeInTheDocument();
@@ -192,7 +207,7 @@ describe("today on the farm", () => {
   });
 
   it("lists stock running low and who is waiting on a decision", async () => {
-    render(<AdminOverviewClient />);
+    render(<Overview />);
     const low = await screen.findByRole("region", { name: "Running low" });
     expect(await within(low).findByText(/4 crate left · alert at 10/)).toBeInTheDocument();
     expect(within(low).getByRole("link", { name: "Restock Fresh Eggs" })).toHaveAttribute("href", "/admin/inventory");
@@ -208,7 +223,7 @@ describe("today on the farm", () => {
 describe("for staff", () => {
   it("leaves the takings out, and never asks for them (spec 24, decision 3)", async () => {
     role = "STAFF";
-    render(<AdminOverviewClient />);
+    render(<Overview />);
     const day = await screen.findByRole("region", { name: /today on the farm/i });
     await waitFor(() =>
       expect(within(day).getAllByRole("listitem").map((item) => item.textContent)).toContain("19 orders today"),
@@ -221,7 +236,7 @@ describe("for staff", () => {
 describe("when something is missing", () => {
   it("leaves out a piece that fails to load rather than showing 0", async () => {
     api.getOrderCounts.mockRejectedValue(new Error("down"));
-    render(<AdminOverviewClient />);
+    render(<Overview />);
 
     const day = await screen.findByRole("region", { name: /today on the farm/i });
     await waitFor(() => expect(within(day).getByText(/drivers? on duty/)).toBeInTheDocument());
@@ -232,7 +247,7 @@ describe("when something is missing", () => {
 
   it("says nothing about a cut-off the farm has not set", async () => {
     api.getSettings.mockResolvedValue({ packing_cutoff: null });
-    render(<AdminOverviewClient />);
+    render(<Overview />);
     expect(
       await screen.findByText((_, element) => element?.tagName === "P" && element.textContent?.startsWith("12 orders to pack.") === true),
     ).toBeInTheDocument();
@@ -242,7 +257,7 @@ describe("when something is missing", () => {
   it("says so when nothing is waiting to be packed and every run has a driver", async () => {
     api.getOrderCounts.mockResolvedValue({ total: 0, by_status: {}, payment_failed: 0 });
     api.listRunsOn.mockResolvedValue([RUNS[0]]);
-    render(<AdminOverviewClient />);
+    render(<Overview />);
     expect(await screen.findByText("Nothing is waiting to be packed.")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /assign a driver/i })).not.toBeInTheDocument();
   });

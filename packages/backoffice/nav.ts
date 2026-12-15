@@ -138,5 +138,18 @@ export function abilityFor(section: string): Ability | null {
   return byHref.get(section)?.ability ?? null;
 }
 
-/** Every screen path, for an app that mounts them all. */
-export const ALL_SCREENS: readonly string[] = ADMIN_NAV.flatMap((group) => group.items.map((item) => item.href));
+/**
+ * Screens switched off everywhere, on the site's /admin and in every app.
+ *
+ * Delivery plans runs for the driver app, which is suspended (owner, 15
+ * December 2026): with no driver app nobody can take a run out, so the
+ * screen, its menu link and the overview's runs are hidden. Orders are still
+ * completed from the order screen. The code and the API stay; emptying this
+ * list (and restoring the `delivery/page.tsx` routes) turns it back on.
+ */
+export const SUSPENDED_SCREENS: readonly string[] = ["/delivery"];
+
+/** Every screen path in use, for an app that mounts them all. */
+export const ALL_SCREENS: readonly string[] = ADMIN_NAV.flatMap((group) => group.items.map((item) => item.href)).filter(
+  (screen) => !SUSPENDED_SCREENS.includes(screen),
+);

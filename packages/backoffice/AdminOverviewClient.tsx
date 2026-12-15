@@ -135,7 +135,8 @@ export default function AdminOverviewClient() {
         when(orders, () => listStaffOrders({ status: "PENDING", paymentMethod: "COD", ordering: "placed_at", pageSize: 3 })),
         when(orders, () => listStaffOrders({ paymentFailed: true, ordering: "-placed_at", pageSize: 3 })),
         when(orders, () => listStaffOrders({ status: "CONFIRMED,PROCESSING", ordering: "placed_at", pageSize: 5 })),
-        when(can("delivery.plan"), () => listRunsOn(today)),
+        // Runs only while Delivery is on (SUSPENDED_SCREENS, 15 December 2026).
+        when(can("delivery.plan") && routing.mounted("/delivery"), () => listRunsOn(today)),
         when(can("catalog.edit"), () => listStaffProducts({ low_stock: true, pageSize: 4 })),
         when(can("applications.review"), () => listStaffApplications({ status: "PENDING" })),
         when(can("academy.manage"), listStaffClasses),
@@ -160,7 +161,7 @@ export default function AdminOverviewClient() {
     });
     setNow(new Date());
     setLoading(false);
-  }, [can]);
+  }, [can, routing]);
 
   // Deferred a tick, as the other screens do, so a remount in development
   // does not fetch everything twice.
@@ -235,6 +236,7 @@ export default function AdminOverviewClient() {
             cashToConfirm={day.cashToConfirm}
             failed={day.failed}
             cutoff={day.cutoff}
+            runs={routing.mounted("/delivery")}
             href={(path) => routing.href(path)}
           />
         )}
@@ -379,6 +381,7 @@ function OrdersQueue({
   cashToConfirm,
   failed,
   cutoff,
+  runs,
   href,
   className,
 }: {
@@ -387,6 +390,8 @@ function OrdersQueue({
   cashToConfirm: StaffOrder[] | null;
   failed: StaffOrder[] | null;
   cutoff: number | null;
+  /** Whether delivery runs are in use; while Delivery is suspended a line has no run to name. */
+  runs: boolean;
   href: Href;
   className?: string;
 }) {
@@ -400,7 +405,7 @@ function OrdersQueue({
         detail={
           <>
             <span className="font-code">{order.order_number}</span> · {plural(order.item_count, "item")}
-            {order.delivery ? ` · ${order.delivery.run_name || "on a run"}` : " · no run yet"}
+            {runs && (order.delivery ? ` · ${order.delivery.run_name || "on a run"}` : " · no run yet")}
           </>
         }
         end={<TonePill tone={order.payment_status === "PAID" ? "info" : "neutral"}>{order.payment_status === "PAID" ? "Paid" : "Cash"}</TonePill>}

@@ -49,6 +49,18 @@ vi.mock("@kuyash/api/admin", () => counts);
 
 const { AdminShell } = await import("@kuyash/backoffice/AdminShell");
 const { ADMIN_NAV, PHONE_TABS } = await import("@kuyash/backoffice/nav");
+const { BackofficeRoutingProvider } = await import("@kuyash/backoffice/routing");
+
+/**
+ * The shell with Delivery switched on: it is suspended while the driver app is
+ * (owner, 15 December 2026), and delivery-hidden.test.tsx checks it is gone.
+ * The tests that list every screen describe the back office with it on.
+ */
+function withDelivery(children: React.ReactNode) {
+  return (
+    <BackofficeRoutingProvider value={{ base: "/admin", siteUrl: "", suspended: [] }}>{children}</BackofficeRoutingProvider>
+  );
+}
 
 beforeEach(() => {
   role = "ADMIN";
@@ -97,7 +109,7 @@ describe("the back office's groups", () => {
       ].sort(),
     );
 
-    render(<AdminShell>page</AdminShell>);
+    render(withDelivery(<AdminShell>page</AdminShell>));
     const hrefs = sidebar()
       .getAllByRole("link")
       .map((link) => link.getAttribute("href"))
@@ -127,7 +139,7 @@ describe("the back office's groups", () => {
   // Analytics, Users and Newsletter here (before RB-6 they kept Analytics).
   it("show staff only the screens their abilities open", () => {
     role = "STAFF";
-    render(<AdminShell>page</AdminShell>);
+    render(withDelivery(<AdminShell>page</AdminShell>));
     const nav = sidebar();
     expect(nav.queryByRole("heading", { name: "Admin" })).not.toBeInTheDocument();
     for (const name of ["Staff", "Tiers and states", "Settings", "System", "Analytics", "Users", "Newsletter"]) {

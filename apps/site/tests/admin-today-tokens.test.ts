@@ -15,7 +15,7 @@ import { describe, expect, it } from "vitest";
 const ROOT = process.cwd();
 const FILES = [
   // The site's page files for these screens (SA-2 moved the screens themselves).
-  "app/admin/orders", "app/admin/delivery", "app/admin/analytics", "app/admin/users",
+  "app/admin/orders", "app/admin/analytics", "app/admin/users",
   "app/admin/applications", "app/admin/subscribers",
   "../../packages/backoffice/AdminOverviewClient.tsx",
   "../../packages/backoffice/AdminGuard.tsx",
