@@ -30,12 +30,13 @@ import { DURATION, EASE } from "@/lib/motion";
 export function CartButton({ onClick }: { onClick: () => void }) {
   const count = useCartStore((state) => state.cart?.item_count ?? 0);
   const reduced = useReducedMotion();
+  const counted = `${count} ${count === 1 ? "item" : "items"}`;
 
   return (
     <button
       type="button"
       onClick={onClick}
-      aria-label={count > 0 ? `Cart, ${count} items` : "Cart, empty"}
+      aria-label={count > 0 ? `Cart, ${counted}` : "Cart, empty"}
       className="relative flex min-h-11 min-w-11 items-center justify-center rounded-full p-2 text-white transition-colors hover:bg-white/20"
     >
       <ShoppingCart className="h-5 w-5" />
@@ -63,7 +64,7 @@ export function CartButton({ onClick }: { onClick: () => void }) {
         who cannot see a badge appear.
       */}
       <span aria-live="polite" className="sr-only">
-        {count > 0 ? `${count} items in your cart` : ""}
+        {count > 0 ? `${counted} in your cart` : ""}
       </span>
     </button>
   );

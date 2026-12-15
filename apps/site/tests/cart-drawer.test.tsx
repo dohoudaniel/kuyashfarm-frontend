@@ -115,6 +115,15 @@ describe("the cart button", () => {
     expect(screen.getByRole("button", { name: "Cart, 2 items" })).toBeInTheDocument();
     expect(screen.getByText("2 items in your cart")).toBeInTheDocument();
   });
+
+  // P8-C-6: one is "1 item", never "1 items".
+  it("says '1 item', singular, for one item", () => {
+    useCartStore.setState({ cart: { ...cart("25000.00"), item_count: 1 } });
+    render(<CartButton onClick={() => undefined} />);
+
+    expect(screen.getByRole("button", { name: "Cart, 1 item" })).toBeInTheDocument();
+    expect(screen.getByText("1 item in your cart")).toBeInTheDocument();
+  });
 });
 
 describe("the chat launcher", () => {
