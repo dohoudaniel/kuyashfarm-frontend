@@ -505,7 +505,13 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+        {/*
+          `noValidate`: handleSubmit checks every field, the terms box included,
+          and marks them top to bottom. The terms box is natively `required`,
+          and left to the browser it was the only control checked, so the first
+          press pointed at the bottom of the page (P8-C-7).
+        */}
+        <form noValidate onSubmit={handleSubmit} className="grid grid-cols-1 gap-8 lg:grid-cols-3">
           <div className="space-y-6 lg:col-span-2">
             <section className={PANEL}>
               <h2 id="checkout-delivery" className="mb-6 scroll-mt-28 text-h4 font-semibold text-ink">Delivery details</h2>
