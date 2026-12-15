@@ -91,6 +91,17 @@ test.describe("on a phone (375 px)", () => {
   }
 });
 
+test("P8-A-5: a post without a cover shows no broken image", async ({ page }) => {
+  await page.goto("/blog", { waitUntil: "networkidle" });
+  const broken = await page.locator("main img").evaluateAll((images) =>
+    images.filter((image) => {
+      const img = image as HTMLImageElement;
+      return img.complete && img.naturalWidth === 0;
+    }).length,
+  );
+  expect(broken).toBe(0);
+});
+
 test("a non-production build is not indexable", async ({ page, request }) => {
   const robots = await request.get("/robots.txt");
   expect(await robots.text()).toMatch(/Disallow: \/\s*$/m);
@@ -157,14 +168,4 @@ test.describe("open findings", () => {
     await expect(page.getByText(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/)).toHaveCount(0);
   });
 
-  test("P8-A-5: a post without a cover shows no broken image", async ({ page }) => {
-    await page.goto("/blog", { waitUntil: "networkidle" });
-    const broken = await page.locator("main img").evaluateAll((images) =>
-      images.filter((image) => {
-        const img = image as HTMLImageElement;
-        return img.complete && img.naturalWidth === 0;
-      }).length,
-    );
-    expect(broken).toBe(0);
-  });
 });
