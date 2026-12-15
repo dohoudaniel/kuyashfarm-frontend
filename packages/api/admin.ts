@@ -474,6 +474,8 @@ export interface StaffRegistration {
   id: string;
   reference: string;
   class_title: string;
+  /** When the class starts. Attendance is accepted from that day (P8-F-10). */
+  scheduled_date: string;
   full_name: string;
   email: string;
   phone: string;
