@@ -245,6 +245,7 @@ function StockForm({
   const [problem, setProblem] = useState("");
   const [sending, setSending] = useState(false);
   const field = useRef<HTMLInputElement>(null);
+  const held = row.quantity_reserved;
 
   useEffect(() => {
     field.current?.focus();
@@ -257,6 +258,14 @@ function StockForm({
     const quantity = Number(answer);
     if (restocking ? !Number.isInteger(quantity) || quantity <= 0 : !Number.isInteger(quantity) || quantity < 0) {
       setProblem(restocking ? "Enter a whole number greater than zero." : "Enter a whole number of zero or more.");
+      return;
+    }
+    // Units held for open orders cannot be counted away (P8-F-7): the API
+    // refuses, so say why here, where the count was typed.
+    if (!restocking && quantity < held) {
+      setProblem(
+        `${held} ${row.product_name} are held for orders, so the count cannot go below ${held}. Cancel or fulfil those orders first.`,
+      );
       return;
     }
 
@@ -285,7 +294,13 @@ function StockForm({
     >
       <Field
         label={restocking ? `How many ${row.product_name} arrived?` : `Counted how many ${row.product_name}?`}
-        hint={restocking ? undefined : "This sets the figure absolutely, it does not add."}
+        hint={
+          restocking
+            ? undefined
+            : `This sets the figure absolutely, it does not add.${
+                held > 0 ? ` ${held} are held for orders, so the count cannot go below ${held}.` : ""
+              }`
+        }
         error={problem || undefined}
         className="min-w-48 flex-1"
       >

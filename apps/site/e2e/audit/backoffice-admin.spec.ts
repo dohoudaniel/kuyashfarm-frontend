@@ -438,7 +438,7 @@ test("P8-F-6: a refused tier is reported where the form is", async ({ adminPage:
   await expect(page.getByText("The maximum cannot be below the minimum.", { exact: false })).toBeInViewport({ timeout: 5_000 });
 });
 
-test.fail("P8-F-7: a count below what orders hold is explained, not a negative number", async ({ adminPage: page }) => {
+test("P8-F-7: a count below what orders hold is explained, not a negative number", async ({ adminPage: page }) => {
   await page.goto(`${ADMIN}/inventory`);
   const row = page.getByRole("row", { name: /Bananas/ });
   await row.getByRole("button", { name: "Adjust" }).click();
@@ -446,8 +446,9 @@ test.fail("P8-F-7: a count below what orders hold is explained, not a negative n
   await page.getByRole("button", { name: "Adjust stock" }).click();
   const message = page.getByRole("alert").filter({ hasText: /Bananas/ });
   await expect(message).toBeVisible();
-  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(message).toContainText("held for orders");
   await expect(message).not.toContainText(/-\d/, { timeout: 5_000 });
+  await page.getByRole("button", { name: "Cancel" }).click();
 });
 
 test.fail("P8-F-11: each category's Hide button names its category", async ({ adminPage: page }) => {
