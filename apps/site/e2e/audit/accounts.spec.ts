@@ -206,6 +206,16 @@ test("deleting the account needs the password, signs out, and the account is gon
   await expect(page.getByText("Invalid email or password.")).toBeVisible();
 });
 
+test("P8-B-3: the forgot and reset pages promise the same link lifetime", async ({ page }) => {
+  await page.goto("/forgot-password");
+  await (await hydrated(page.locator("#email"))).fill(persona("customer"));
+  await page.getByRole("button", { name: /send reset link/i }).click();
+  const forgot = (await page.locator("main").innerText()).match(/an hour|three days/i)?.[0];
+  await page.goto(resetLinks(persona("customer")).at(-1)!);
+  const reset = (await page.locator("main").innerText()).match(/an hour|three days/i)?.[0];
+  expect(forgot?.toLowerCase()).toBe(reset?.toLowerCase());
+});
+
 test.describe("open findings", () => {
   test.fail();
 
@@ -226,16 +236,6 @@ test.describe("open findings", () => {
 
     await page.goto(first);
     await expect(page.getByText(/already confirmed/i)).toBeVisible({ timeout: 5_000 });
-  });
-
-  test("P8-B-3: the forgot and reset pages promise the same link lifetime", async ({ page }) => {
-    await page.goto("/forgot-password");
-    await (await hydrated(page.locator("#email"))).fill(persona("customer"));
-    await page.getByRole("button", { name: /send reset link/i }).click();
-    const forgot = (await page.locator("main").innerText()).match(/an hour|three days/i)?.[0];
-    await page.goto(resetLinks(persona("customer")).at(-1)!);
-    const reset = (await page.locator("main").innerText()).match(/an hour|three days/i)?.[0];
-    expect(forgot?.toLowerCase()).toBe(reset?.toLowerCase());
   });
 
   test("P8-B-4: after a wrong two-factor code, the next code can be typed", async ({ page }) => {
