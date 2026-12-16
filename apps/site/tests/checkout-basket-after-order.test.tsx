@@ -92,7 +92,7 @@ function fill(label: RegExp, value: string) {
 
 async function fillForm() {
   render(<CheckoutClient delivery={null} />);
-  await screen.findByRole("heading", { name: "Order summary" });
+  await screen.findByRole("heading", { name: "Your order" });
   await act(async () => {});
 
   fill(/^Recipient name/, "Adaeze Okonkwo");
@@ -103,7 +103,7 @@ async function fillForm() {
   fill(/^Phone/, "08031234567");
   fireEvent.click(screen.getByLabelText(/I accept the/));
   // The quote is debounced by 300 ms; the submit button waits for it.
-  await waitFor(() => expect(screen.getByRole("button", { name: /Place order|Pay with Paystack/ })).toBeEnabled(), {
+  await waitFor(() => expect(screen.getByRole("button", { name: /Place order|with Paystack/ })).toBeEnabled(), {
     timeout: 3000,
   });
 }
@@ -130,8 +130,8 @@ describe("the basket after an order (P8-C-2)", () => {
   it("is fetched again after a cash-on-delivery order, before the order page opens", async () => {
     await fillForm();
     load.mockClear();
-    fireEvent.click(screen.getByRole("button", { name: /Cash on delivery/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Place order" }));
+    fireEvent.click(screen.getByRole("radio", { name: /Cash on delivery/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Place order, pay on delivery" }));
 
     await waitFor(() => expect(push).toHaveBeenCalledWith("/orders/KF-1?placed=1"));
     expect(load).toHaveBeenCalledTimes(1);
@@ -145,7 +145,7 @@ describe("the basket after an order (P8-C-2)", () => {
     await fillForm();
     load.mockClear();
     api.getQuote.mockClear();
-    fireEvent.click(screen.getByRole("button", { name: /Pay with Paystack/ }));
+    fireEvent.click(screen.getByRole("button", { name: /with Paystack/ }));
 
     await screen.findByText(/Card payment is not available right now/);
     expect(load).toHaveBeenCalledTimes(1);
@@ -155,6 +155,6 @@ describe("the basket after an order (P8-C-2)", () => {
       await new Promise((resolve) => setTimeout(resolve, 400));
     });
     expect(api.getQuote).not.toHaveBeenCalled();
-    expect(screen.getByRole("button", { name: /Pay with Paystack|Place order/ })).toBeEnabled();
+    expect(screen.getByRole("button", { name: /with Paystack|Place order/ })).toBeEnabled();
   });
 });

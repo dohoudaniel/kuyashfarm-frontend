@@ -15,21 +15,30 @@
  *     wins the race, so a first look can legitimately show PENDING. We poll a
  *     few times before saying anything discouraging — telling someone their
  *     payment failed when it succeeded is the worst outcome available here.
+ *
+ * The states and their words are the customer area's (owner, 16 December
+ * 2026; design "Checkout and payment states"). A payment Paystack reports as
+ * failed can be tried again, or paid on delivery instead where the farm
+ * offers that; the API decides whether either is still possible and says why
+ * not.
  */
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import type { LucideIcon } from "lucide-react";
 import { AlertCircle, CheckCircle2, Clock, Loader2 } from "lucide-react";
 
-import { Button, Card, TONE_CLASSES, cx, type Tone } from "@kuyash/ui";
-
+import { Button, TONE_CLASSES, cx, type Tone } from "@kuyash/ui";
+import { formatPrice } from "@kuyash/ui/utils";
 import { ApiError } from "@kuyash/api/client";
-import { verifyPayment } from "@kuyash/api/orders";
+import { getStoreConfig } from "@kuyash/api/cart";
+import { payOnDeliveryInstead, startPayment, verifyPayment } from "@kuyash/api/orders";
 import { guestEmailFor } from "@kuyash/api/guest-order";
 import { useCartStore } from "@kuyash/site-kit/store/useCartStore";
 
-type Outcome = "checking" | "paid" | "pending" | "failed";
+import { InShell } from "@/components/account/AccountContext";
+
+type Outcome = "checking" | "paid" | "pending" | "failed" | "cancelled" | "unmatched" | "cash";
 
 /** Paystack's redirect usually beats its own webhook. Give it a moment. */
 const ATTEMPTS = 5;
@@ -37,6 +46,7 @@ const GAP_MS = 2000;
 
 export default function ConfirmClient() {
   const params = useSearchParams();
+  const inShell = useContext(InShell);
   const reloadCart = useCartStore((state) => state.load);
 
   // Paystack sends both; `reference` is ours, `trxref` is theirs.
@@ -44,12 +54,14 @@ export default function ConfirmClient() {
 
   // Derived during render: a missing reference is knowable from the URL on the
   // first pass, so setting it from an effect just costs a cascading render.
-  const [outcome, setOutcome] = useState<Outcome>(reference ? "checking" : "failed");
+  const [outcome, setOutcome] = useState<Outcome>(reference ? "checking" : "unmatched");
   const [orderNumber, setOrderNumber] = useState(reference);
-  const [message, setMessage] = useState(
-    reference ? "" : "This link is missing its payment reference.",
-  );
-  const [attempt, setAttempt] = useState(0);
+  const [message, setMessage] = useState(reference ? "" : "This link is missing its payment reference.");
+  const [attempt, setAttempt] = useState(1);
+  const [cashTotal, setCashTotal] = useState("");
+  const [codOffered, setCodOffered] = useState(false);
+  const [busy, setBusy] = useState<"" | "retry" | "cash">("");
+  const [problem, setProblem] = useState("");
   const started = useRef(false);
 
   const check = useCallback(async () => {
@@ -65,17 +77,19 @@ export default function ConfirmClient() {
           void reloadCart();
           return;
         }
-
-        if (result.payment_status === "FAILED" || result.status === "CANCELLED") {
+        if (result.status === "CANCELLED") {
+          setOutcome("cancelled");
+          return;
+        }
+        if (result.payment_status === "FAILED") {
           setOutcome("failed");
-          setMessage("Paystack reported that this payment did not go through.");
           return;
         }
       } catch (caught) {
         // A 403 means we cannot prove this order is theirs — no amount of
         // waiting fixes that, so stop rather than hammer the API.
         if (caught instanceof ApiError && (caught.status === 403 || caught.status === 404)) {
-          setOutcome("failed");
+          setOutcome("unmatched");
           setMessage(
             "We couldn't match that payment to an order. If you were charged, " +
               "contact us with the reference below and we'll sort it out.",
@@ -87,9 +101,7 @@ export default function ConfirmClient() {
 
       if (tries < ATTEMPTS) {
         await new Promise((resolve) => setTimeout(resolve, GAP_MS));
-        // Bumped after the wait, never synchronously on entry — the first
-        // attempt needs no counter, and updating state before the first await
-        // would make this effect render-cascading.
+        // Bumped after the wait, never synchronously on entry.
         setAttempt(tries + 1);
       }
     }
@@ -110,98 +122,235 @@ export default function ConfirmClient() {
     void check();
   }, [reference, check]);
 
+  // Cash on delivery is offered only where the farm delivers that way.
+  useEffect(() => {
+    if (outcome !== "failed") return;
+    let cancelled = false;
+    getStoreConfig().then(
+      (config) => !cancelled && setCodOffered(Boolean(config?.cod_enabled)),
+      () => !cancelled && setCodOffered(false),
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [outcome]);
+
+  async function tryAgain() {
+    setBusy("retry");
+    setProblem("");
+    try {
+      const payment = await startPayment(orderNumber, guestEmailFor(orderNumber));
+      if (payment) {
+        window.location.href = payment.authorization_url;
+        return;
+      }
+      // An earlier attempt was paid after all.
+      setOutcome("paid");
+      void reloadCart();
+    } catch (caught) {
+      setProblem(caught instanceof ApiError ? caught.message : "We could not start the payment. Please try again.");
+    }
+    setBusy("");
+  }
+
+  async function payCash() {
+    setBusy("cash");
+    setProblem("");
+    try {
+      const order = await payOnDeliveryInstead(orderNumber, guestEmailFor(orderNumber));
+      setCashTotal(order.grand_total);
+      setOutcome("cash");
+      void reloadCart();
+    } catch (caught) {
+      setProblem(
+        caught instanceof ApiError ? caught.message : "We could not switch this order to cash on delivery. Please try again.",
+      );
+    }
+    setBusy("");
+  }
+
+  const number = <span className="font-code text-ink">{orderNumber}</span>;
+
   return (
-    <main className="flex min-h-screen items-center justify-center bg-cream px-4 pt-24 pb-section-sm">
-      <Card className="w-full max-w-lg p-8 text-center">
-        {/* One live region for every outcome, so a screen reader hears the
-            check finish without moving focus. */}
-        <div role="status">
-          {outcome === "checking" && (
-            <>
-              <Loader2 className="mx-auto mb-4 h-12 w-12 animate-spin text-label" aria-hidden />
-              <h1 className={TITLE}>Confirming your payment</h1>
-              <p className="text-base text-body">
-                Please don&apos;t close this page or press back.
-              </p>
-              {attempt > 1 && (
-                <p className="mt-3 text-small text-body">
-                  Still checking with Paystack ({attempt} of {ATTEMPTS})…
+    <main className={cx("min-h-screen", !inShell && "bg-cream pt-28 pb-section-sm")}>
+      <div className="px-4 pt-6 pb-12 sm:px-6 lg:px-8 lg:pt-10">
+        <section className="flex max-w-2xl flex-col items-start gap-3.5 rounded-card border border-border bg-white p-6 sm:p-10">
+          {/* One live region for every outcome, so a screen reader hears the
+              check finish without moving focus. */}
+          <div role="status" className="flex flex-col items-start gap-3.5">
+            {outcome === "checking" && (
+              <>
+                <Badge tone="success" icon={Loader2} spin />
+                <h1 className={TITLE}>Checking your payment</h1>
+                <p className={BODY}>Paystack sent you back. We are confirming with them that the money arrived.</p>
+                <p className={SMALL}>This usually takes a few seconds. Please keep this page open.</p>
+                <div className="flex w-full max-w-sm gap-1.5" aria-hidden>
+                  {Array.from({ length: ATTEMPTS }, (_, index) => (
+                    <span
+                      key={index}
+                      className={cx("h-1.5 flex-1 rounded-pill", index < attempt ? "bg-action" : "bg-border")}
+                    />
+                  ))}
+                </div>
+                {attempt > 1 && (
+                  <p className={SMALL}>
+                    Check {attempt} of {ATTEMPTS} with Paystack.
+                  </p>
+                )}
+              </>
+            )}
+
+            {outcome === "paid" && (
+              <>
+                <Badge tone="success" icon={CheckCircle2} />
+                <h1 className={TITLE}>Paid. Your order is confirmed</h1>
+                <p className={BODY}>
+                  We have your payment and we have started on order {number}. A receipt is on its way to your email.
                 </p>
-              )}
-            </>
-          )}
+                <p className={SMALL}>You can follow it from Orders at any time.</p>
+              </>
+            )}
 
-          {outcome === "paid" && (
-            <>
-              <Badge tone="success" icon={CheckCircle2} />
-              <h1 className={TITLE}>Payment received</h1>
-              <p className="mb-1 text-base text-body">Thank you — your order is confirmed.</p>
-              <p className="mb-6 font-code text-small text-ink">{orderNumber}</p>
-              <p className="mb-6 text-small text-body">
-                A receipt is on its way to your email. We&apos;ll let you know as soon as it
-                leaves the farm.
-              </p>
-            </>
-          )}
-
-          {outcome === "pending" && (
-            <>
-              <Badge tone="warning" icon={Clock} />
-              <h1 className={TITLE}>Almost there</h1>
-              <p className="mb-4 text-base text-body">
-                Your bank is still confirming this payment. Your order is placed and held —
-                nothing is lost, and you will not be charged twice.
-              </p>
-              <p className="mb-6 font-code text-small text-ink">{orderNumber}</p>
-              <p className="mb-6 text-small text-body">
-                We&apos;ll email you the moment it clears, usually within a few minutes.
-              </p>
-            </>
-          )}
-
-          {outcome === "failed" && (
-            <>
-              <Badge tone="danger" icon={AlertCircle} />
-              <h1 className={TITLE}>We couldn&apos;t confirm this payment</h1>
-              <p className="mb-4 text-base text-body">{message}</p>
-              {reference && (
-                <p className="mb-6 text-small text-body">
-                  Reference: <span className="font-code text-ink">{reference}</span>
+            {outcome === "pending" && (
+              <>
+                <Badge tone="warning" icon={Clock} />
+                <h1 className={TITLE}>Your payment is still being processed</h1>
+                <p className={BODY}>
+                  Paystack has not confirmed it yet for order {number}. Bank transfers and USSD can take a few minutes.
+                  You do not need to pay again.
                 </p>
-              )}
-            </>
+                <p className={SMALL}>
+                  Your order shows Waiting for payment until it lands, then changes to Paid by itself. We will email
+                  you too.
+                </p>
+              </>
+            )}
+
+            {outcome === "failed" && (
+              <>
+                <Badge tone="danger" icon={AlertCircle} />
+                <h1 className={TITLE}>The payment did not go through</h1>
+                <p className={BODY}>
+                  Paystack reported it was declined or cancelled, so no money was taken. Your order {number} is kept and
+                  your stock is held for a while.
+                </p>
+                <p className={SMALL}>
+                  {codOffered
+                    ? "Try again with Paystack, or switch to cash on delivery."
+                    : "Try again with Paystack: card, bank transfer or USSD."}
+                </p>
+              </>
+            )}
+
+            {outcome === "cancelled" && (
+              <>
+                <Badge tone="neutral" icon={AlertCircle} />
+                <h1 className={TITLE}>This order was cancelled</h1>
+                <p className={BODY}>
+                  The payment for order {number} did not go through and the order was cancelled, so no money was
+                  taken.
+                </p>
+                <p className={SMALL}>The items went back on sale. You can order them again from the market.</p>
+              </>
+            )}
+
+            {outcome === "cash" && (
+              <>
+                <Badge tone="success" icon={CheckCircle2} />
+                <h1 className={TITLE}>Order placed. Pay when it arrives</h1>
+                <p className={BODY}>
+                  Order {number} is with us. Have {formatPrice(cashTotal)} ready in cash for the driver.
+                </p>
+                <p className={SMALL}>We confirm it and tell you when it is on the way.</p>
+              </>
+            )}
+
+            {outcome === "unmatched" && (
+              <>
+                <Badge tone="danger" icon={AlertCircle} />
+                <h1 className={TITLE}>We couldn&apos;t confirm this payment</h1>
+                <p className={BODY}>{message}</p>
+                {reference && (
+                  <p className={SMALL}>
+                    Reference: <span className="font-code text-ink">{reference}</span>
+                  </p>
+                )}
+              </>
+            )}
+          </div>
+
+          {problem && (
+            <p role="alert" className="w-full rounded-input bg-tone-danger-bg px-4 py-3 text-small text-tone-danger">
+              {problem}
+            </p>
           )}
-        </div>
 
-        {outcome === "paid" && (
-          <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
-            <Button href={`/orders/${orderNumber}`}>View your order</Button>
-            <Button href="/categories" variant="secondary">Keep shopping</Button>
+          <div className="mt-1.5 flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:flex-wrap">
+            {(outcome === "paid" || outcome === "cash") && (
+              <>
+                <Button href={`/orders/${orderNumber}`}>Follow your order</Button>
+                <Button href="/shop" variant="secondary">
+                  Keep shopping
+                </Button>
+              </>
+            )}
+            {outcome === "pending" && (
+              <>
+                <Button href={`/orders/${orderNumber}`}>See your order</Button>
+                <Button href="/shop" variant="secondary">
+                  Keep shopping
+                </Button>
+              </>
+            )}
+            {outcome === "failed" && (
+              <>
+                <Button onClick={() => void tryAgain()} loading={busy === "retry"} disabled={busy !== ""}>
+                  Try paying again
+                </Button>
+                {codOffered && (
+                  <Button
+                    variant="secondary"
+                    onClick={() => void payCash()}
+                    loading={busy === "cash"}
+                    disabled={busy !== ""}
+                  >
+                    Pay on delivery instead
+                  </Button>
+                )}
+              </>
+            )}
+            {outcome === "cancelled" && (
+              <>
+                <Button href="/shop">Keep shopping</Button>
+                <Button href={`/orders/${orderNumber}`} variant="secondary">
+                  See the order
+                </Button>
+              </>
+            )}
+            {outcome === "unmatched" && (
+              <>
+                <Button href="/checkout">Back to checkout</Button>
+                <Button href="/" variant="secondary">
+                  Back to home
+                </Button>
+              </>
+            )}
           </div>
-        )}
-
-        {outcome === "pending" && (
-          <Button href={`/orders/${orderNumber}`}>Check your order</Button>
-        )}
-
-        {outcome === "failed" && (
-          <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
-            <Button href="/checkout">Back to checkout</Button>
-            <Button href="/" variant="secondary">Back to home</Button>
-          </div>
-        )}
-      </Card>
+        </section>
+      </div>
     </main>
   );
 }
 
-const TITLE = "mb-2 font-serif text-h3 font-bold text-ink";
+const TITLE = "font-serif text-h3 font-bold text-ink";
+const BODY = "max-w-prose text-base text-ink";
+const SMALL = "max-w-prose text-small text-body";
 
 /** The outcome's icon on its status tone. */
-function Badge({ tone, icon: Icon }: { tone: Tone; icon: LucideIcon }) {
+function Badge({ tone, icon: Icon, spin = false }: { tone: Tone; icon: LucideIcon; spin?: boolean }) {
   return (
-    <span className={cx("mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-pill", TONE_CLASSES[tone])}>
-      <Icon className="h-8 w-8" aria-hidden />
+    <span className={cx("flex h-14 w-14 items-center justify-center rounded-pill", TONE_CLASSES[tone])}>
+      <Icon className={cx("h-7 w-7", spin && "animate-spin motion-reduce:animate-none")} aria-hidden />
     </span>
   );
 }
