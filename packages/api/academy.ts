@@ -241,3 +241,28 @@ export function fetchInstructorsPublic(): Promise<Instructor[]> {
     offlineFallback: [],
   });
 }
+
+/** A graduate's testimonial, as published by staff with the person's consent. */
+export interface Testimonial {
+  id: string;
+  quote: string;
+  name: string;
+  role: string;
+  location: string;
+  /** What changed for them, in their words, e.g. "Lower feed costs". */
+  result: string;
+  program_title: string | null;
+  photo: string | null;
+}
+
+/**
+ * Published graduate testimonials (BE #91). Unpaginated, like the
+ * instructors. Empty until staff publish one, and the page then shows no
+ * section: there is no seed and no fallback text.
+ */
+export function fetchTestimonialsPublic(): Promise<Testimonial[]> {
+  return fetchPublic<Testimonial[]>("/academy/testimonials/", {
+    tags: [TAGS.academy],
+    offlineFallback: [],
+  });
+}

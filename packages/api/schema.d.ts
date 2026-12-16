@@ -231,6 +231,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/academy/testimonials/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List graduate testimonials
+         * @description Graduates' testimonials for the academy page, published ones only.
+         *
+         *     Empty until staff add one, and the page then shows no section. Nothing is
+         *     seeded: these are real people's words, published with their consent.
+         *     Unpaginated, like the instructors: a short row of cards.
+         */
+        get: operations["academy_testimonials_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/applications/": {
         parameters: {
             query?: never;
@@ -2164,6 +2188,50 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/academy/testimonials/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List testimonials
+         * @description Every testimonial, drafts included. New ones start as drafts.
+         */
+        get: operations["staff_academy_testimonials_list"];
+        put?: never;
+        /**
+         * Add a testimonial
+         * @description Every testimonial, drafts included. New ones start as drafts.
+         */
+        post: operations["staff_academy_testimonials_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/academy/testimonials/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Edit, publish or delete a testimonial. Deleting removes it for good. */
+        get: operations["staff_academy_testimonials_retrieve"];
+        /** @description Edit, publish or delete a testimonial. Deleting removes it for good. */
+        put: operations["staff_academy_testimonials_update"];
+        post?: never;
+        /** @description Edit, publish or delete a testimonial. Deleting removes it for good. */
+        delete: operations["staff_academy_testimonials_destroy"];
+        options?: never;
+        head?: never;
+        /** @description Edit, publish or delete a testimonial. Deleting removes it for good. */
+        patch: operations["staff_academy_testimonials_partial_update"];
         trace?: never;
     };
     "/api/v1/staff/analytics/": {
@@ -5822,6 +5890,35 @@ export interface components {
             /** Geopolitical zone */
             zone?: components["schemas"]["ZoneEnum"];
         };
+        /** @description A graduate testimonial, with its consent record. */
+        PatchedStaffTestimonialRequest: {
+            /** @description The person agreed to their words, name and photograph appearing on the site. */
+            consent_confirmed?: boolean;
+            /** @description How and when they agreed, e.g. 'Signed form, 10 December 2026'. Staff only. */
+            consent_note?: string;
+            /** Published */
+            is_published?: boolean;
+            /** @description e.g. 'Ogun State'. */
+            location?: string;
+            name?: string;
+            /**
+             * Photograph
+             * Format: binary
+             */
+            photo?: string;
+            /**
+             * Programme
+             * Format: uuid
+             */
+            program?: string | null;
+            quote?: string;
+            /** @description What changed for them, in their words, e.g. 'Lower feed costs'. */
+            result?: string;
+            /** @description e.g. 'Poultry farmer'. */
+            role?: string;
+            /** Order */
+            sort_order?: number;
+        };
         PatchedStaffTierRequest: {
             code?: string;
             description?: string;
@@ -7413,6 +7510,66 @@ export interface components {
             /** Geopolitical zone */
             zone: components["schemas"]["ZoneEnum"];
         };
+        /** @description A graduate testimonial, with its consent record. */
+        StaffTestimonial: {
+            /** @description The person agreed to their words, name and photograph appearing on the site. */
+            consent_confirmed?: boolean;
+            /** @description How and when they agreed, e.g. 'Signed form, 10 December 2026'. Staff only. */
+            consent_note?: string;
+            /** Format: uuid */
+            readonly id: string;
+            /** Published */
+            is_published?: boolean;
+            /** @description e.g. 'Ogun State'. */
+            location?: string;
+            name: string;
+            /**
+             * Photograph
+             * Format: uri
+             */
+            photo?: string | null;
+            /**
+             * Programme
+             * Format: uuid
+             */
+            program?: string | null;
+            quote: string;
+            /** @description What changed for them, in their words, e.g. 'Lower feed costs'. */
+            result?: string;
+            /** @description e.g. 'Poultry farmer'. */
+            role?: string;
+            /** Order */
+            sort_order?: number;
+        };
+        /** @description A graduate testimonial, with its consent record. */
+        StaffTestimonialRequest: {
+            /** @description The person agreed to their words, name and photograph appearing on the site. */
+            consent_confirmed?: boolean;
+            /** @description How and when they agreed, e.g. 'Signed form, 10 December 2026'. Staff only. */
+            consent_note?: string;
+            /** Published */
+            is_published?: boolean;
+            /** @description e.g. 'Ogun State'. */
+            location?: string;
+            name: string;
+            /**
+             * Photograph
+             * Format: binary
+             */
+            photo?: string;
+            /**
+             * Programme
+             * Format: uuid
+             */
+            program?: string | null;
+            quote: string;
+            /** @description What changed for them, in their words, e.g. 'Lower feed costs'. */
+            result?: string;
+            /** @description e.g. 'Poultry farmer'. */
+            role?: string;
+            /** Order */
+            sort_order?: number;
+        };
         StaffTier: {
             readonly application_count: number;
             code: string;
@@ -7702,6 +7859,28 @@ export interface components {
              * @description As a fraction. 0.0750 is 7.5%.
              */
             rate: string;
+        };
+        /**
+         * @description A published graduate testimonial. Consent and staff notes stay private;
+         *     only entries with recorded consent are ever served.
+         */
+        Testimonial: {
+            /** Format: uuid */
+            readonly id: string;
+            /** @description e.g. 'Ogun State'. */
+            location?: string;
+            name: string;
+            /**
+             * Photograph
+             * Format: uri
+             */
+            photo?: string | null;
+            readonly program_title: string | null;
+            quote: string;
+            /** @description What changed for them, in their words, e.g. 'Lower feed costs'. */
+            result?: string;
+            /** @description e.g. 'Poultry farmer'. */
+            role?: string;
         };
         /**
          * @description The tier bands. Shown so an applicant can see roughly where they will
@@ -8276,6 +8455,33 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    academy_testimonials_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Testimonial"][];
+                        /** @example [] */
+                        errors: unknown[];
+                        /** @example OK */
+                        message: string;
+                        /** @example true */
+                        success: boolean;
+                    };
                 };
             };
         };
@@ -13780,6 +13986,356 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["Registration"];
+                        /** @example [] */
+                        errors: unknown[];
+                        /** @example OK */
+                        message: string;
+                        /** @example true */
+                        success: boolean;
+                    };
+                };
+            };
+            /** @description Validation failed. `errors` names the offending fields. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No credentials, or an expired access token. Refresh via `POST /auth/refresh/` and replay the request once. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Authenticated, but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No such object — or one that exists but is not yours to see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    staff_academy_testimonials_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["StaffTestimonial"][];
+                        /** @example [] */
+                        errors: unknown[];
+                        /** @example OK */
+                        message: string;
+                        /** @example true */
+                        success: boolean;
+                    };
+                };
+            };
+            /** @description No credentials, or an expired access token. Refresh via `POST /auth/refresh/` and replay the request once. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Authenticated, but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    staff_academy_testimonials_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffTestimonialRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["StaffTestimonialRequest"];
+                "multipart/form-data": components["schemas"]["StaffTestimonialRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["StaffTestimonial"];
+                        /** @example [] */
+                        errors: unknown[];
+                        /** @example OK */
+                        message: string;
+                        /** @example true */
+                        success: boolean;
+                    };
+                };
+            };
+            /** @description Validation failed. `errors` names the offending fields. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No credentials, or an expired access token. Refresh via `POST /auth/refresh/` and replay the request once. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Authenticated, but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    staff_academy_testimonials_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["StaffTestimonial"];
+                        /** @example [] */
+                        errors: unknown[];
+                        /** @example OK */
+                        message: string;
+                        /** @example true */
+                        success: boolean;
+                    };
+                };
+            };
+            /** @description No credentials, or an expired access token. Refresh via `POST /auth/refresh/` and replay the request once. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Authenticated, but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No such object — or one that exists but is not yours to see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    staff_academy_testimonials_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffTestimonialRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["StaffTestimonialRequest"];
+                "multipart/form-data": components["schemas"]["StaffTestimonialRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["StaffTestimonial"];
+                        /** @example [] */
+                        errors: unknown[];
+                        /** @example OK */
+                        message: string;
+                        /** @example true */
+                        success: boolean;
+                    };
+                };
+            };
+            /** @description Validation failed. `errors` names the offending fields. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No credentials, or an expired access token. Refresh via `POST /auth/refresh/` and replay the request once. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Authenticated, but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No such object — or one that exists but is not yours to see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    staff_academy_testimonials_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No credentials, or an expired access token. Refresh via `POST /auth/refresh/` and replay the request once. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Authenticated, but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No such object — or one that exists but is not yours to see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    staff_academy_testimonials_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedStaffTestimonialRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedStaffTestimonialRequest"];
+                "multipart/form-data": components["schemas"]["PatchedStaffTestimonialRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["StaffTestimonial"];
                         /** @example [] */
                         errors: unknown[];
                         /** @example OK */

@@ -1535,6 +1535,55 @@ export function deleteInstructor(id: string): Promise<null> {
   return apiClient.delete<null>(`/staff/academy/instructors/${id}/`);
 }
 
+/**
+ * A graduate testimonial (BE #91). Published only with consent recorded: the
+ * server and the database refuse otherwise, and new entries start as drafts.
+ */
+export interface StaffTestimonial {
+  id: string;
+  quote: string;
+  name: string;
+  role: string;
+  location: string;
+  result: string;
+  /** A programme's id, or null. */
+  program: string | null;
+  photo: string | null;
+  consent_confirmed: boolean;
+  /** How and when they agreed. Staff only; never on the site. */
+  consent_note: string;
+  is_published: boolean;
+  sort_order: number;
+}
+
+export type TestimonialInput = Partial<Omit<StaffTestimonial, "id" | "photo">>;
+
+export function listTestimonials(): Promise<StaffTestimonial[]> {
+  return apiClient.get<StaffTestimonial[]>("/staff/academy/testimonials/");
+}
+
+/** With `photo`, the entry and the photograph go as one multipart request. */
+export function createTestimonial(input: TestimonialInput, photo?: File): Promise<StaffTestimonial> {
+  const path = "/staff/academy/testimonials/";
+  if (!photo) return apiClient.post<StaffTestimonial>(path, input);
+  return apiClient.postForm<StaffTestimonial>(path, withFile(input, "photo", photo));
+}
+
+export function updateTestimonial(
+  id: string,
+  input: TestimonialInput,
+  photo?: File,
+): Promise<StaffTestimonial> {
+  const path = `/staff/academy/testimonials/${id}/`;
+  if (!photo) return apiClient.patch<StaffTestimonial>(path, input);
+  return apiClient.patchForm<StaffTestimonial>(path, withFile(input, "photo", photo));
+}
+
+/** Removes it for good: what a graduate who withdraws consent is owed. */
+export function deleteTestimonial(id: string): Promise<null> {
+  return apiClient.delete<null>(`/staff/academy/testimonials/${id}/`);
+}
+
 export interface TaxRule {
   id: string;
   name: string;

@@ -84,7 +84,7 @@ info:
     customer's anything. That is deliberate, not an oversight.
   contact:
     name: Kuyash Farms
-    url: http://localhost:3000
+    url: http://127.0.0.1:3005
 paths:
   /api/v1/blog/:
     get:
@@ -13134,6 +13134,408 @@ paths:
                 - data
                 - errors
           description: ''
+  /api/v1/academy/testimonials/:
+    get:
+      operationId: academy_testimonials_list
+      description: |-
+        Graduates' testimonials for the academy page, published ones only.
+
+        Empty until staff add one, and the page then shows no section. Nothing is
+        seeded: these are real people's words, published with their consent.
+        Unpaginated, like the instructors: a short row of cards.
+      summary: List graduate testimonials
+      tags:
+      - academy
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: OK
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Testimonial'
+                  errors:
+                    type: array
+                    items: {}
+                    example: []
+                required:
+                - success
+                - message
+                - data
+                - errors
+          description: ''
+  /api/v1/staff/academy/testimonials/:
+    get:
+      operationId: staff_academy_testimonials_list
+      description: Every testimonial, drafts included. New ones start as drafts.
+      summary: List testimonials
+      tags:
+      - Staff
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: OK
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/StaffTestimonial'
+                  errors:
+                    type: array
+                    items: {}
+                    example: []
+                required:
+                - success
+                - message
+                - data
+                - errors
+          description: ''
+        '401':
+          description: No credentials, or an expired access token. Refresh via `POST
+            /auth/refresh/` and replay the request once.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: Authenticated, but not allowed to do this.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+    post:
+      operationId: staff_academy_testimonials_create
+      description: Every testimonial, drafts included. New ones start as drafts.
+      summary: Add a testimonial
+      tags:
+      - Staff
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffTestimonialRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StaffTestimonialRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StaffTestimonialRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: OK
+                  data:
+                    $ref: '#/components/schemas/StaffTestimonial'
+                  errors:
+                    type: array
+                    items: {}
+                    example: []
+                required:
+                - success
+                - message
+                - data
+                - errors
+          description: ''
+        '400':
+          description: Validation failed. `errors` names the offending fields.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: No credentials, or an expired access token. Refresh via `POST
+            /auth/refresh/` and replay the request once.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: Authenticated, but not allowed to do this.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/v1/staff/academy/testimonials/{id}/:
+    get:
+      operationId: staff_academy_testimonials_retrieve
+      description: Edit, publish or delete a testimonial. Deleting removes it for
+        good.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - staff
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: OK
+                  data:
+                    $ref: '#/components/schemas/StaffTestimonial'
+                  errors:
+                    type: array
+                    items: {}
+                    example: []
+                required:
+                - success
+                - message
+                - data
+                - errors
+          description: ''
+        '401':
+          description: No credentials, or an expired access token. Refresh via `POST
+            /auth/refresh/` and replay the request once.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: Authenticated, but not allowed to do this.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: No such object — or one that exists but is not yours to see.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+    put:
+      operationId: staff_academy_testimonials_update
+      description: Edit, publish or delete a testimonial. Deleting removes it for
+        good.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - staff
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffTestimonialRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StaffTestimonialRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StaffTestimonialRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: OK
+                  data:
+                    $ref: '#/components/schemas/StaffTestimonial'
+                  errors:
+                    type: array
+                    items: {}
+                    example: []
+                required:
+                - success
+                - message
+                - data
+                - errors
+          description: ''
+        '400':
+          description: Validation failed. `errors` names the offending fields.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: No credentials, or an expired access token. Refresh via `POST
+            /auth/refresh/` and replay the request once.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: Authenticated, but not allowed to do this.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: No such object — or one that exists but is not yours to see.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+    patch:
+      operationId: staff_academy_testimonials_partial_update
+      description: Edit, publish or delete a testimonial. Deleting removes it for
+        good.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - staff
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedStaffTestimonialRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedStaffTestimonialRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedStaffTestimonialRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: OK
+                  data:
+                    $ref: '#/components/schemas/StaffTestimonial'
+                  errors:
+                    type: array
+                    items: {}
+                    example: []
+                required:
+                - success
+                - message
+                - data
+                - errors
+          description: ''
+        '400':
+          description: Validation failed. `errors` names the offending fields.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: No credentials, or an expired access token. Refresh via `POST
+            /auth/refresh/` and replay the request once.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: Authenticated, but not allowed to do this.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: No such object — or one that exists but is not yours to see.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+    delete:
+      operationId: staff_academy_testimonials_destroy
+      description: Edit, publish or delete a testimonial. Deleting removes it for
+        good.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - staff
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+        '401':
+          description: No credentials, or an expired access token. Refresh via `POST
+            /auth/refresh/` and replay the request once.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: Authenticated, but not allowed to do this.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: No such object — or one that exists but is not yours to see.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
   /api/v1/staff/academy/instructors/:
     get:
       operationId: staff_academy_instructors_list
@@ -18796,6 +19198,56 @@ components:
         is_active:
           type: boolean
           title: Active
+    PatchedStaffTestimonialRequest:
+      type: object
+      description: A graduate testimonial, with its consent record.
+      properties:
+        quote:
+          type: string
+          minLength: 1
+          maxLength: 600
+        name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        role:
+          type: string
+          description: e.g. 'Poultry farmer'.
+          maxLength: 150
+        location:
+          type: string
+          description: e.g. 'Ogun State'.
+          maxLength: 100
+        result:
+          type: string
+          description: What changed for them, in their words, e.g. 'Lower feed costs'.
+          maxLength: 80
+        program:
+          type: string
+          format: uuid
+          nullable: true
+          title: Programme
+        photo:
+          type: string
+          format: binary
+          title: Photograph
+        consent_confirmed:
+          type: boolean
+          description: The person agreed to their words, name and photograph appearing
+            on the site.
+        consent_note:
+          type: string
+          description: How and when they agreed, e.g. 'Signed form, 10 December 2026'.
+            Staff only.
+          maxLength: 200
+        is_published:
+          type: boolean
+          title: Published
+        sort_order:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          title: Order
     PatchedStaffTierRequest:
       type: object
       properties:
@@ -21912,6 +22364,116 @@ components:
       - code
       - name
       - zone
+    StaffTestimonial:
+      type: object
+      description: A graduate testimonial, with its consent record.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        quote:
+          type: string
+          maxLength: 600
+        name:
+          type: string
+          maxLength: 150
+        role:
+          type: string
+          description: e.g. 'Poultry farmer'.
+          maxLength: 150
+        location:
+          type: string
+          description: e.g. 'Ogun State'.
+          maxLength: 100
+        result:
+          type: string
+          description: What changed for them, in their words, e.g. 'Lower feed costs'.
+          maxLength: 80
+        program:
+          type: string
+          format: uuid
+          nullable: true
+          title: Programme
+        photo:
+          type: string
+          format: uri
+          nullable: true
+          title: Photograph
+        consent_confirmed:
+          type: boolean
+          description: The person agreed to their words, name and photograph appearing
+            on the site.
+        consent_note:
+          type: string
+          description: How and when they agreed, e.g. 'Signed form, 10 December 2026'.
+            Staff only.
+          maxLength: 200
+        is_published:
+          type: boolean
+          title: Published
+        sort_order:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          title: Order
+      required:
+      - id
+      - name
+      - quote
+    StaffTestimonialRequest:
+      type: object
+      description: A graduate testimonial, with its consent record.
+      properties:
+        quote:
+          type: string
+          minLength: 1
+          maxLength: 600
+        name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        role:
+          type: string
+          description: e.g. 'Poultry farmer'.
+          maxLength: 150
+        location:
+          type: string
+          description: e.g. 'Ogun State'.
+          maxLength: 100
+        result:
+          type: string
+          description: What changed for them, in their words, e.g. 'Lower feed costs'.
+          maxLength: 80
+        program:
+          type: string
+          format: uuid
+          nullable: true
+          title: Programme
+        photo:
+          type: string
+          format: binary
+          title: Photograph
+        consent_confirmed:
+          type: boolean
+          description: The person agreed to their words, name and photograph appearing
+            on the site.
+        consent_note:
+          type: string
+          description: How and when they agreed, e.g. 'Signed form, 10 December 2026'.
+            Staff only.
+          maxLength: 200
+        is_published:
+          type: boolean
+          title: Published
+        sort_order:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          title: Order
+      required:
+      - name
+      - quote
     StaffTier:
       type: object
       properties:
@@ -22510,6 +23072,48 @@ components:
       required:
       - effective_from
       - rate
+    Testimonial:
+      type: object
+      description: |-
+        A published graduate testimonial. Consent and staff notes stay private;
+        only entries with recorded consent are ever served.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        quote:
+          type: string
+          maxLength: 600
+        name:
+          type: string
+          maxLength: 150
+        role:
+          type: string
+          description: e.g. 'Poultry farmer'.
+          maxLength: 150
+        location:
+          type: string
+          description: e.g. 'Ogun State'.
+          maxLength: 100
+        result:
+          type: string
+          description: What changed for them, in their words, e.g. 'Lower feed costs'.
+          maxLength: 80
+        program_title:
+          type: string
+          readOnly: true
+          nullable: true
+        photo:
+          type: string
+          format: uri
+          nullable: true
+          title: Photograph
+      required:
+      - id
+      - name
+      - program_title
+      - quote
     Tier:
       type: object
       description: |-

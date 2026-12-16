@@ -43,8 +43,16 @@ function offenders(pattern: RegExp): string[] {
 }
 
 describe("no invented proof", () => {
-  it("shows no testimonials: nobody has graduated to give one (D-01)", () => {
-    expect(existsSync(join(ROOT, "app", "academy", "sections", "AcademyTestimonials.tsx"))).toBe(false);
+  it("shows no invented testimonials: only published ones from the API (D-01, BE #91)", () => {
+    // The section exists since 16 December 2026 (owner), but only as a reader:
+    // the page passes it what `/academy/testimonials/` returns, which staff
+    // publish with the graduate's consent. It holds no quotes of its own.
+    const section = join(ROOT, "app", "academy", "sections", "AcademyTestimonials.tsx");
+    if (existsSync(section)) {
+      const text = readFileSync(section, "utf8");
+      expect(text).toMatch(/import type \{[^}]*\bTestimonial\b[^}]*\} from "@kuyash\/api\/academy"/);
+      expect(text).not.toMatch(/quote:\s*["'`]/);
+    }
     // "Adaeze Okonkwo" survives as a form placeholder ("e.g. Adaeze Okonkwo"),
     // which claims nothing; her testimonial's byline does.
     expect(offenders(/\bTESTIMONIALS\b|Poultry Farmer, Ogun State|Emeka Nwachukwu|Fatima Bello/)).toEqual([]);

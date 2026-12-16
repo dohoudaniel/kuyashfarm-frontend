@@ -3,7 +3,8 @@
  *
  * Eight blocks, in order: hero, programmes (API), what you get (the six
  * claims), next classes (API), how joining works, instructors (API, only
- * when there are any), questions, newsletter. Programmes, classes and
+ * when there are any), graduate testimonials (API, only when published),
+ * questions, newsletter. Programmes, classes and
  * instructors are fetched here and passed down, so the sections stay
  * presentational and the page keeps a single source for each.
  */
@@ -14,6 +15,7 @@ import {
   fetchClassesPublic,
   fetchInstructorsPublic,
   fetchProgramsPublic,
+  fetchTestimonialsPublic,
 } from "@kuyash/api/academy";
 import { AcademyHero } from "./sections/AcademyHero";
 import { AcademyPrograms } from "./sections/AcademyPrograms";
@@ -21,6 +23,7 @@ import { WhatYouGet } from "./sections/WhatYouGet";
 import { UpcomingClasses } from "./sections/UpcomingClasses";
 import { HowJoiningWorks } from "./sections/HowJoiningWorks";
 import { AcademyInstructors } from "./sections/AcademyInstructors";
+import { AcademyTestimonials } from "./sections/AcademyTestimonials";
 import { AcademyFAQ } from "./sections/AcademyFAQ";
 import { AcademyNewsletter } from "./sections/AcademyNewsletter";
 import { canonical } from "@/lib/canonical";
@@ -54,7 +57,7 @@ export default async function AcademyPage() {
   // hid until now.
   // Both in parallel: two sequential round-trips would double the time to
   // first byte for a page that is mostly static marketing either side of them.
-  const [classes, instructors, programs] = await Promise.all([
+  const [classes, instructors, programs, testimonials] = await Promise.all([
     fetchClassesPublic().then(
       (list) => list,
       () => [],
@@ -72,6 +75,11 @@ export default async function AcademyPage() {
       (list) => list,
       () => [],
     ),
+    // Real graduates' words, published with consent; none means no section.
+    fetchTestimonialsPublic().then(
+      (list) => list,
+      () => [],
+    ),
   ]);
 
   return (
@@ -82,6 +90,7 @@ export default async function AcademyPage() {
       <UpcomingClasses classes={classes} />
       <HowJoiningWorks />
       <AcademyInstructors instructors={instructors} />
+      <AcademyTestimonials testimonials={testimonials} />
       <AcademyFAQ />
       <AcademyNewsletter />
     </main>
