@@ -55,6 +55,12 @@ export function useAccountArea(): AccountArea {
   return useContext(AccountAreaContext);
 }
 
+/**
+ * True inside the account shell. A customer-area page also renders signed
+ * out, under the public header, and needs room for it there.
+ */
+export const InShell = createContext(false);
+
 /** "Orders, 2 waiting for payment": the link's whole name, badge included. */
 export function ordersLinkName(label: string, waitingCount: number): string {
   return waitingCount > 0 ? `${label}, ${waitingCount} waiting for payment` : label;

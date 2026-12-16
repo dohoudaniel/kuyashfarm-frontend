@@ -114,7 +114,7 @@ export function AccountHome() {
           </h1>
           <p className="mt-2 text-base text-body">{summaryLine(onTheWay, nextClass)}</p>
         </div>
-        <Button href="/market" className="max-sm:w-full">
+        <Button href="/shop" className="max-sm:w-full">
           Shop the market
           <ArrowRight className="h-4 w-4" aria-hidden />
         </Button>
@@ -409,7 +409,7 @@ function SavedForLater({ items }: { items: Load<WishlistItem[]> }) {
       {items && items.length === 0 && (
         <p className="mt-4 text-small text-body">
           Nothing saved yet. Tap the heart on a product in the{" "}
-          <Link href="/market" className="font-semibold text-label hover:underline">
+          <Link href="/shop" className="font-semibold text-label hover:underline">
             market
           </Link>{" "}
           to keep it here.

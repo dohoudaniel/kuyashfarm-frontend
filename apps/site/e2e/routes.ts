@@ -39,6 +39,8 @@ export const PUBLIC_ROUTES = [
 export const CUSTOMER_ROUTES = [
   // Home in the customer area: where signing in lands.
   "/account",
+  // The market inside the customer area.
+  "/shop",
   "/profile",
   "/saved",
   "/orders",

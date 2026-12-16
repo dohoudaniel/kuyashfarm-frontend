@@ -139,8 +139,13 @@ export function ChatWidget() {
           className={cx(
             "group fixed right-4 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-ink text-white shadow-xl transition-colors duration-300 hover:bg-primary sm:right-6 sm:h-auto sm:min-h-11 sm:w-auto sm:gap-2.5 sm:py-3 sm:pl-4 sm:pr-5",
             // The customer area's phone tab bar sits at the foot of the
-            // screen below the large breakpoint; clear it there.
-            inCustomerArea(pathname) ? "bottom-28 lg:bottom-6" : "bottom-4 sm:bottom-6",
+            // screen below the large breakpoint; clear it there, and on the
+            // market also the cart bar above it.
+            pathname === "/shop"
+              ? "bottom-44 lg:bottom-6"
+              : inCustomerArea(pathname)
+                ? "bottom-28 lg:bottom-6"
+                : "bottom-4 sm:bottom-6",
           )}
         >
           {/*

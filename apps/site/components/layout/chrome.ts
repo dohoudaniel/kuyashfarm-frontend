@@ -21,15 +21,21 @@ const BARE = ["/admin", "/driver"];
 /**
  * Pages in the customer area. Each page joins when it is rebuilt for the
  * shell; until then it keeps the public chrome it was designed for.
+ *
+ * `nested: false` takes the page alone: `/shop` is the in-app market, while
+ * `/shop/<category>` and the product pages are still the public ones.
  */
-export const CUSTOMER_AREA = ["/account"];
+export const CUSTOMER_AREA: { path: string; nested: boolean }[] = [
+  { path: "/account", nested: true },
+  { path: "/shop", nested: false },
+];
 
 function under(pathname: string, prefix: string): boolean {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);
 }
 
 export function inCustomerArea(pathname: string): boolean {
-  return CUSTOMER_AREA.some((prefix) => under(pathname, prefix));
+  return CUSTOMER_AREA.some(({ path, nested }) => (nested ? under(pathname, path) : pathname === path));
 }
 
 export function chromeFor(pathname: string, session: Session): Chrome {

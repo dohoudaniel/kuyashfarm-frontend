@@ -7,7 +7,8 @@ import { render, screen } from "@testing-library/react";
  * wide screen, where the sidebar replaces the tab bar, it stays in its corner.
  */
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/account" }));
+const nav = vi.hoisted(() => ({ pathname: "/account" }));
+vi.mock("next/navigation", () => ({ usePathname: () => nav.pathname }));
 vi.mock("@kuyash/auth/AuthContext", () => ({ useAuth: () => ({ user: null }) }));
 vi.mock("@kuyash/api/cart", () => ({ getStoreConfig: () => Promise.resolve(null) }));
 
@@ -19,5 +20,14 @@ describe("the chat button in the customer area", () => {
     const button = screen.getByRole("button", { name: "Chat with us" });
     expect(button).toHaveClass("bottom-28", "lg:bottom-6");
     expect(button).not.toHaveClass("bottom-4");
+  });
+
+  it("clears the market's cart bar too, which sits above the tab bar", () => {
+    nav.pathname = "/shop";
+    render(<ChatWidget />);
+    const button = screen.getByRole("button", { name: "Chat with us" });
+    expect(button).toHaveClass("bottom-44", "lg:bottom-6");
+    expect(button).not.toHaveClass("bottom-28");
+    nav.pathname = "/account";
   });
 });

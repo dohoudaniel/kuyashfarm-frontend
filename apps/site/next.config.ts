@@ -90,16 +90,17 @@ const nextConfig: NextConfig = {
   /**
    * Links in DESIGN's pages that have no page behind them here.
    *
-   * DESIGN's markup links to a shop index (`/shop`, `/shop/all`) and a
-   * services index (`/services`) that exist in neither repository. Redirects
-   * keep that markup untouched instead of editing a dozen pages: the catalogue
-   * index is `/categories`, and the services overview is the homepage section.
+   * DESIGN's markup links to a shop index (`/shop/all`) and a services index
+   * (`/services`) that exist in neither repository. Redirects keep that markup
+   * untouched instead of editing a dozen pages: the catalogue index is
+   * `/categories`, and the services overview is the homepage section. `/shop`
+   * itself redirected here too until it became the market inside the customer
+   * area (16 December 2026).
    * `/admin/wholesale-applications` was DESIGN's mock screen; the real one is
    * `/admin/applications`. Not permanent, so the targets can change later.
    */
   async redirects() {
     return [
-      { source: "/shop", destination: "/categories", permanent: false },
       { source: "/shop/all", destination: "/categories", permanent: false },
       { source: "/services", destination: "/#services", permanent: false },
       ...backOfficeRedirects(),

@@ -32,10 +32,23 @@ export interface ProductCardProps {
   /** The add-to-cart control. */
   action?: ReactNode;
   headingLevel?: "h2" | "h3" | "h4";
+  /**
+   * Price on its own line and the action full width beneath it, for a narrow
+   * card (two to a row on a phone), where the two side by side do not fit.
+   */
+  stacked?: boolean;
   className?: string;
 }
 
-export function ProductCard({ product, href, was, action, headingLevel: Heading = "h3", className }: ProductCardProps) {
+export function ProductCard({
+  product,
+  href,
+  was,
+  action,
+  headingLevel: Heading = "h3",
+  stacked = false,
+  className,
+}: ProductCardProps) {
   const link = href ?? `/shop/${product.category_slug}/${product.slug}`;
 
   return (
@@ -80,10 +93,17 @@ export function ProductCard({ product, href, was, action, headingLevel: Heading 
           inside the price, under the amount, so every card in a row keeps its
           price beside the action instead of some stacking above it.
         */}
-        <div className="mt-auto flex items-end justify-between gap-3 pt-2">
-          <Price amount={product.unit_price} was={was} unit={product.unit} className="min-w-0" />
-          {action && <div className="relative z-10 shrink-0">{action}</div>}
-        </div>
+        {stacked ? (
+          <div className="mt-auto flex flex-col gap-3 pt-1">
+            <Price amount={product.unit_price} was={was} unit={product.unit} className="min-w-0" />
+            {action && <div className="relative z-10 *:w-full">{action}</div>}
+          </div>
+        ) : (
+          <div className="mt-auto flex items-end justify-between gap-3 pt-2">
+            <Price amount={product.unit_price} was={was} unit={product.unit} className="min-w-0" />
+            {action && <div className="relative z-10 shrink-0">{action}</div>}
+          </div>
+        )}
       </div>
     </article>
   );
