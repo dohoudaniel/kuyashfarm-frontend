@@ -180,8 +180,7 @@ describe("the checkout request", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: "Pay with Paystack" })).toBeEnabled(), {
       timeout: 3000,
     });
-    // Submitted directly: jsdom, like a browser, holds back a click while the
-    // terms box (natively `required`) is unticked.
+    // Submitted directly; the press itself is the P8-C-7 test below.
     fireEvent.submit(screen.getByRole("button", { name: "Pay with Paystack" }).closest("form")!);
 
     expect(api.placeOrder).not.toHaveBeenCalled();
@@ -191,6 +190,25 @@ describe("the checkout request", () => {
     expect(describedBy).not.toBe("");
     expect(document.getElementById(describedBy.split(" ").at(-1)!)?.textContent).toMatch(/\S/);
     expect(name).toHaveFocus();
+  });
+
+  // P8-C-7: the first press on an empty form marks the first empty field. The
+  // terms box used to be the only natively `required` control, so the browser
+  // held the press back and pointed at it, at the bottom of the page.
+  it("marks the first empty field on the first press, not the terms box", async () => {
+    render(<CheckoutClient delivery={null} />);
+    await screen.findByRole("heading", { name: "Order summary" });
+    await waitFor(() => expect(screen.getByRole("button", { name: "Pay with Paystack" })).toBeEnabled(), {
+      timeout: 3000,
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Pay with Paystack" }));
+
+    expect(api.placeOrder).not.toHaveBeenCalled();
+    const name = screen.getByLabelText(/^Recipient name/);
+    expect(name).toHaveAttribute("aria-invalid", "true");
+    expect(name).toHaveFocus();
+    expect(screen.getByLabelText(/I accept the/)).toHaveAttribute("aria-invalid", "true");
   });
 });
 

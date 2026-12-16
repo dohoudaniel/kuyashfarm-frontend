@@ -290,7 +290,6 @@ test.describe("open findings", () => {
   });
 
   test("P8-C-7: the first press on an empty checkout marks the first empty field", async ({ page }) => {
-    test.fail(true, "P8-C-7: the browser stops at the terms box first");
     await addToCart(page, "/shop/fruits/bananas");
     await page.goto("/checkout");
     await hydrated(page.locator("#recipient_name"));
