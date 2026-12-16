@@ -242,6 +242,20 @@ test("deleting the account needs the password, signs out, and the account is gon
   await expect(page.getByText("Invalid email or password.")).toBeVisible();
 });
 
+// Fixed: a toast confirms the deletion on the home page.
+test("P8-B-6: deleting an account ends with a confirmation", async ({ page }) => {
+  const email = `audit-new-${stamp}-b6@kuyashfarms.test`;
+  await signUp(page, email, firstPassword);
+  await page.goto(await verificationLink(email));
+  // Let the sign-in land before the next page load discards it.
+  await expect(page.getByRole("heading", { name: /you're all set/i })).toBeVisible();
+  await openSecurity(page);
+  await page.getByRole("button", { name: /^delete my account$/i }).click();
+  await page.getByLabel(/your password/i).fill(firstPassword);
+  await page.getByRole("button", { name: /delete my account permanently/i }).click();
+  await expect(page.getByText(/account (has been|was) deleted/i)).toBeVisible({ timeout: 5_000 });
+});
+
 test("P8-B-3: the forgot and reset pages promise the same link lifetime", async ({ page }) => {
   await page.goto("/forgot-password");
   await (await hydrated(page.locator("#email"))).fill(persona("customer"));
@@ -261,18 +275,6 @@ test.describe("open findings", () => {
 
 
 
-  test("P8-B-6: deleting an account ends with a confirmation", async ({ page }) => {
-    const email = `audit-new-${stamp}-b6@kuyashfarms.test`;
-    await signUp(page, email, firstPassword);
-    await page.goto(await verificationLink(email));
-    // Let the sign-in land before the next page load discards it.
-    await expect(page.getByRole("heading", { name: /you're all set/i })).toBeVisible();
-    await openSecurity(page);
-    await page.getByRole("button", { name: /^delete my account$/i }).click();
-    await page.getByLabel(/your password/i).fill(firstPassword);
-    await page.getByRole("button", { name: /delete my account permanently/i }).click();
-    await expect(page.getByText(/account (has been|was) deleted/i)).toBeVisible({ timeout: 5_000 });
-  });
 });
 
 // Fixed (FINDINGS.md says when), so an ordinary test now.

@@ -13,6 +13,7 @@ import { useRouter } from "next/navigation";
 import { Download, Loader2, Trash2 } from "lucide-react";
 
 import { FormField } from "@kuyash/ui/FormField";
+import { showToast } from "@kuyash/ui/Toast";
 import { ApiError } from "@kuyash/api/client";
 import { deleteMyAccount, exportMyData } from "@kuyash/api/auth";
 import { useAuth } from "@kuyash/auth/AuthContext";
@@ -81,6 +82,14 @@ export function YourDataSection() {
       // Expected: the refresh token is already dead.
     }
     router.replace("/");
+    // Signed out on the home page with no word, nothing says it worked
+    // (P8-B-6). The site-wide Toaster stays mounted across the move.
+    showToast({
+      tone: "success",
+      title: "Your account has been deleted",
+      message: "Your personal details are removed and you are signed out everywhere.",
+      duration: 10000,
+    });
   }
 
   return (

@@ -3,6 +3,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { ApiError } from "@kuyash/api/client";
+import { Toaster } from "@kuyash/ui/Toast";
 
 /** F3: download a copy of your data, and delete your account. */
 
@@ -88,5 +89,46 @@ describe("your data", () => {
 
     expect(screen.queryByRole("button", { name: /delete my account/i })).toBeNull();
     expect(screen.getByText(/back-office access/i)).toBeInTheDocument();
+  });
+});
+
+describe("after deleting (P8-B-6)", () => {
+  // The person was signed out and sent home with no word, so nothing said the
+  // deletion had worked. The toast is raised on the site-wide Toaster, which
+  // stays mounted across the move to the home page.
+  it("says the account was deleted", async () => {
+    auth.deleteMyAccount.mockResolvedValue(undefined);
+    render(
+      <>
+        <Toaster />
+        <YourDataSection />
+      </>,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: /delete my account$/i }));
+    await userEvent.type(screen.getByLabelText(/your password/i), "test-pass-1234");
+    await userEvent.click(screen.getByRole("button", { name: /permanently/i }));
+
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/"));
+    expect(await screen.findByText(/your account has been deleted/i)).toBeInTheDocument();
+  });
+
+  it("says nothing of the kind when the deletion was refused", async () => {
+    auth.deleteMyAccount.mockRejectedValue(
+      new ApiError("Validation failed", 400, { password: ["That password is not right."] }),
+    );
+    render(
+      <>
+        <Toaster />
+        <YourDataSection />
+      </>,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: /delete my account$/i }));
+    await userEvent.type(screen.getByLabelText(/your password/i), "nope");
+    await userEvent.click(screen.getByRole("button", { name: /permanently/i }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/not right/i);
+    expect(screen.queryByText(/your account has been deleted/i)).not.toBeInTheDocument();
   });
 });
