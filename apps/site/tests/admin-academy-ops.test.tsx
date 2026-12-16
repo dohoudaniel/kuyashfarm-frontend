@@ -50,7 +50,9 @@ function page(results: unknown[]) {
   return { results, count: results.length, page: 1, pages: 1, next: null, previous: null };
 }
 
-function registration(status: string) {
+// A class already held unless a test says otherwise: attendance is recorded
+// from the day of the class (P8-F-10).
+function registration(status: string, scheduled_date = "2026-01-10T09:00:00Z") {
   return {
     id: `r-${status}`,
     reference: `KFA-${status}`,
@@ -58,6 +60,7 @@ function registration(status: string) {
     email: "ada@example.com",
     phone: "08030000000",
     class_title: "Poultry basics",
+    scheduled_date,
     status,
   };
 }
@@ -225,6 +228,39 @@ describe("paying at the farm (spec 18 AP-3)", () => {
     await userEvent.click(await screen.findByRole("button", { name: /^mark attended/i }));
 
     await waitFor(() => expect(admin.markAttended).toHaveBeenCalledWith("KFA-CONFIRMED"));
+  });
+});
+
+describe("attendance waits for the day of the class (P8-F-10)", () => {
+  const nextYear = `${new Date().getFullYear() + 1}-01-01T09:00:00Z`;
+
+  it("offers no check-in on a booking for a class still to come", async () => {
+    admin.listRegistrations.mockResolvedValue(
+      page([
+        { ...registration("CONFIRMED", nextYear), id: "r-c", reference: "KFA-LATER-C" },
+        { ...registration("PENDING_PAYMENT", nextYear), id: "r-p", reference: "KFA-LATER-P" },
+      ]),
+    );
+    render(<AcademyClient />);
+
+    const confirmed = (await screen.findByText("KFA-LATER-C")).closest("tr")!;
+    expect(within(confirmed).queryByRole("button", { name: /mark attended/i })).toBeNull();
+    expect(confirmed).toHaveTextContent(/attendance from 1 jan/i);
+
+    const pending = screen.getByText("KFA-LATER-P").closest("tr")!;
+    expect(within(pending).queryByRole("button", { name: /paid and attended/i })).toBeNull();
+    // Paying ahead and giving the seat back still make sense before the day.
+    expect(within(pending).getByRole("button", { name: /^record payment/i })).toBeInTheDocument();
+    expect(within(pending).getByRole("button", { name: /^release seat/i })).toBeInTheDocument();
+  });
+
+  it("offers it on the day itself", async () => {
+    admin.listRegistrations.mockResolvedValue(
+      page([registration("CONFIRMED", new Date(Date.now() + 60_000).toISOString())]),
+    );
+    render(<AcademyClient />);
+
+    expect(await screen.findByRole("button", { name: /mark attended/i })).toBeInTheDocument();
   });
 });
 

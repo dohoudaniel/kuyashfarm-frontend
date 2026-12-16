@@ -2117,7 +2117,7 @@ export interface paths {
         put?: never;
         /**
          * Mark an attendee present
-         * @description A confirmed booking needs no body. An unpaid one is refused unless the payment taken at the gate is sent with it (`method`, optional `reference`): that records the payment and the attendance together. 409 if a payment is sent for a booking that is not awaiting one.
+         * @description A confirmed booking needs no body. An unpaid one is refused unless the payment taken at the gate is sent with it (`method`, optional `reference`): that records the payment and the attendance together. 409 if a payment is sent for a booking that is not awaiting one. 400 before the day of the class.
          */
         post: operations["staff_academy_registrations_attended_create"];
         delete?: never;

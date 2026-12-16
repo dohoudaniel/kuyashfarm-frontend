@@ -34,6 +34,25 @@ import { cx } from "@kuyash/ui/cx";
 import { statusText } from "@kuyash/ui/status";
 import { ManageClasses } from "./ManageClasses";
 import { useSearchLoad } from "../parts/useSearchLoad";
+import { farmToday } from "../driver/offline";
+
+/**
+ * Nobody can have turned up to a class still to come, so attendance opens on
+ * the day of the class, on the farm's calendar (P8-F-10; the API refuses it
+ * before then too).
+ */
+function beforeClassDay(row: StaffRegistration): boolean {
+  const day = new Date(row.scheduled_date);
+  return !Number.isNaN(day.getTime()) && farmToday() < farmToday(day);
+}
+
+function classDayLabel(row: StaffRegistration): string {
+  return new Date(row.scheduled_date).toLocaleDateString("en-GB", {
+    timeZone: "Africa/Lagos",
+    day: "numeric",
+    month: "short",
+  });
+}
 
 /** Switch between the register and the calendar. */
 function Tabs({
@@ -306,21 +325,25 @@ export default function AcademyClient() {
                 cell: (row) =>
                   row.status === "ATTENDED" ? (
                     <span className="text-caption text-body">Attended</span>
+                  ) : row.status === "CONFIRMED" && beforeClassDay(row) ? (
+                    <span className="text-caption text-body">Attendance from {classDayLabel(row)}</span>
                   ) : row.status === "CONFIRMED" ? (
                     <Button variant="secondary" size="sm" onClick={() => void attend(row)}>
                       <CheckCircle2 className="h-4 w-4" aria-hidden /> Mark attended
                     </Button>
                   ) : row.status === "PENDING_PAYMENT" ? (
                     <div className="flex flex-wrap justify-end gap-2 md:justify-start">
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => openPayment(row, true)}
-                        aria-expanded={paying?.id === row.id && paying.attend}
-                        aria-label={`Paid and attended: ${row.reference}`}
-                      >
-                        <CheckCircle2 className="h-4 w-4" aria-hidden /> Paid and attended
-                      </Button>
+                      {beforeClassDay(row) ? null : (
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => openPayment(row, true)}
+                          aria-expanded={paying?.id === row.id && paying.attend}
+                          aria-label={`Paid and attended: ${row.reference}`}
+                        >
+                          <CheckCircle2 className="h-4 w-4" aria-hidden /> Paid and attended
+                        </Button>
+                      )}
                       <Button
                         variant="secondary"
                         size="sm"
