@@ -2,7 +2,7 @@
 
 import { Fragment, useId } from "react";
 import Link from "next/link";
-import { User, LogOut, Heart, Package, Truck, LayoutDashboard, ShieldCheck } from "lucide-react";
+import { House, User, LogOut, Heart, Package, Truck, LayoutDashboard, ShieldCheck } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 import { cn } from "@kuyash/ui/utils";
@@ -114,6 +114,7 @@ function MobilePanel({
                 </div>
               </div>
 
+              <MobileLink href="/account" icon={House} label="Your account" onClick={onClose} />
               <MobileLink href="/profile" icon={User} label="My profile" onClick={onClose} />
               <MobileLink href="/saved" icon={Heart} label="Saved items" onClick={onClose} />
               <MobileLink href="/orders" icon={Package} label="My orders" onClick={onClose} />

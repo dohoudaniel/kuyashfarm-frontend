@@ -4,7 +4,7 @@
  * Administrators go to the admin app, staff to the staff app, drivers to the
  * driver app; an administrator or staff member who also drives lands on the
  * back office (owner's decision, 10 December 2026). Everyone else goes where
- * `?next=` says, as before.
+ * `?next=` says, or to their own Home (`CUSTOMER_HOME`) when it says nothing.
  *
  * The open-redirect fix (F7) holds: an absolute `next` is followed only when it
  * is on the person's own app, and that app's address comes from this build's
@@ -77,13 +77,23 @@ function under(path: string, prefix: string): string | null {
  * Where to send this account after it signs in. A path on the site (for the
  * router), or an absolute URL on the account's own app (for a full page load).
  */
+/**
+ * Where a signed-in customer lands when nothing asked for somewhere else: their
+ * own Home in the customer area, not the public home page (owner, 16 December
+ * 2026). Also where a refused `next` goes.
+ */
+export const CUSTOMER_HOME = "/account";
+
 export function destinationAfterSignIn(
   user: { apps?: string[] } | null | undefined,
   rawNext: string | null | undefined,
   urls: AppUrls,
 ): string {
   const app = homeApp(user, urls);
-  if (!app) return safeNext(rawNext);
+  if (!app) {
+    const path = safeNext(rawNext);
+    return path === "/" ? CUSTOMER_HOME : path;
+  }
 
   const origin = originOf(urls[app])!;
   const home = `${origin}/`;

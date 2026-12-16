@@ -37,6 +37,8 @@ export const PUBLIC_ROUTES = [
 
 /** Signed in as a customer with one order placed. `{order}` is its number. */
 export const CUSTOMER_ROUTES = [
+  // Home in the customer area: where signing in lands.
+  "/account",
   "/profile",
   "/saved",
   "/orders",

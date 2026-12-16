@@ -308,6 +308,12 @@ export interface OrderSummary {
   order_number: string;
   status: OrderStatus;
   payment_status: PaymentStatus;
+  /**
+   * How the customer chose to pay. The list has always sent it; the customer
+   * area needs it to tell an unfinished card payment from a new cash order,
+   * which also starts pending and unpaid. Optional as in the schema.
+   */
+  payment_method?: PaymentMethod;
   grand_total: string;
   currency: string;
   item_count: number;

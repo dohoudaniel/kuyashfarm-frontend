@@ -19,8 +19,9 @@
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { inCustomerArea } from "@/components/layout/chrome";
 import { X, Send, Bot, User as UserIcon } from "lucide-react";
-import { BrandLeaf } from "@kuyash/ui";
+import { BrandLeaf, cx } from "@kuyash/ui";
 import { useAuth } from "@kuyash/auth/AuthContext";
 import { getStoreConfig } from "@kuyash/api/cart";
 import type { StoreConfig } from "@kuyash/api/types";
@@ -135,7 +136,12 @@ export function ChatWidget() {
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
-          className="group fixed bottom-4 right-4 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-ink text-white shadow-xl transition-colors duration-300 hover:bg-primary sm:bottom-6 sm:right-6 sm:h-auto sm:min-h-11 sm:w-auto sm:gap-2.5 sm:py-3 sm:pl-4 sm:pr-5"
+          className={cx(
+            "group fixed right-4 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-ink text-white shadow-xl transition-colors duration-300 hover:bg-primary sm:right-6 sm:h-auto sm:min-h-11 sm:w-auto sm:gap-2.5 sm:py-3 sm:pl-4 sm:pr-5",
+            // The customer area's phone tab bar sits at the foot of the
+            // screen below the large breakpoint; clear it there.
+            inCustomerArea(pathname) ? "bottom-28 lg:bottom-6" : "bottom-4 sm:bottom-6",
+          )}
         >
           {/*
             On a phone the pill covered product names and prices at the
