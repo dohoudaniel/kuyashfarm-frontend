@@ -118,3 +118,14 @@ describe("sign-in's own link to registration", () => {
     );
   });
 });
+
+describe("after submitting (P8-B-1)", () => {
+  // The form is long and the message replaces it: without moving focus the
+  // page stays scrolled where the button was, on the footer, and a screen
+  // reader hears nothing.
+  it("takes the visitor to 'Check your email'", async () => {
+    await register_(null);
+    const heading = await submit();
+    expect(heading).toHaveFocus();
+  });
+});
