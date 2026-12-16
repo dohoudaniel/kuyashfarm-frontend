@@ -100,6 +100,15 @@ test("a non-production build is not indexable", async ({ page, request }) => {
   expect(response?.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
 });
 
+test("P8-A-2: a guest's shop grid does not ask for saved items", async ({ page }) => {
+  const asked: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().startsWith(`${AUDIT_API_URL}/wishlist/`)) asked.push(request.url());
+  });
+  await page.goto("/shop/fruits", { waitUntil: "networkidle" });
+  expect(asked).toEqual([]);
+});
+
 test("the contact form refuses empty fields and sends a real message", async ({ page }) => {
   await page.goto("/contact");
   const name = await hydrated(page.getByLabel(/full name/i));
@@ -125,14 +134,6 @@ test("the contact form refuses empty fields and sends a real message", async ({ 
 test.describe("open findings", () => {
   test.fail();
 
-  test("P8-A-2: a guest's shop grid does not ask for saved items", async ({ page }) => {
-    const asked: string[] = [];
-    page.on("request", (request) => {
-      if (request.url().startsWith(`${AUDIT_API_URL}/wishlist/`)) asked.push(request.url());
-    });
-    await page.goto("/shop/fruits", { waitUntil: "networkidle" });
-    expect(asked).toEqual([]);
-  });
 
   test("P8-A-3: every product card keeps its price beside the Add button", async ({ page }) => {
     // Seen at 1440 px, four cards to a row: "₦4,000.00 per bunch" is too wide,

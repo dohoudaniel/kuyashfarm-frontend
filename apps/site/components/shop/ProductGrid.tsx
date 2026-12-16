@@ -54,15 +54,18 @@ function GridState({ initialProducts, categorySlug, categoryName, initialQuery }
   const [query, setQuery] = useState(initialQuery);
   const pathname = usePathname();
 
-  const { getsBulkPricing } = useAuth();
+  const { getsBulkPricing, isAuthenticated } = useAuth();
   const loadWishlist = useWishlistStore((state) => state.load);
   const cartError = useCartStore((state) => state.error);
 
   // Once per session — the store's own `loaded` guard stops several mounted
-  // grids each firing the same request.
+  // grids each firing the same request. Only for someone signed in: a guest
+  // has nothing saved, and asking anyway logged a 401 on every grid and spent
+  // a request from the guest's rate limit (P8-A-2). Signing in re-runs this.
   useEffect(() => {
+    if (!isAuthenticated) return;
     void loadWishlist();
-  }, [loadWishlist]);
+  }, [isAuthenticated, loadWishlist]);
 
   // Back and Forward between this page's own entries (a sort, a filter).
   useEffect(() => {
