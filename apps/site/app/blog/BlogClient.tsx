@@ -112,6 +112,39 @@ function CategoryPill({ name }: { name: string }) {
 }
 
 /* ─── article card ─── */
+/**
+ * A card's cover, or the "No photograph yet" placeholder other screens use
+ * (P8-A-5). A post may have no cover, and an empty `src` draws the browser's
+ * broken-image icon. `compact` is the sidebar's 56 px thumbnail: icon only.
+ */
+function Cover({
+  post,
+  sizes,
+  className,
+  priority,
+  compact = false,
+}: {
+  post: BlogPost;
+  sizes: string;
+  className: string;
+  priority?: boolean;
+  compact?: boolean;
+}) {
+  if (post.image) {
+    return <Image src={post.image} alt={post.title} fill sizes={sizes} className={className} priority={priority} />;
+  }
+  return (
+    <div
+      role="img"
+      aria-label={`No photo of ${post.title}`}
+      className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-tone-neutral-bg text-small text-tone-neutral"
+    >
+      <Leaf className={compact ? "h-5 w-5" : "h-6 w-6"} aria-hidden />
+      {!compact && <span aria-hidden>No photograph yet</span>}
+    </div>
+  );
+}
+
 function ArticleCard({ post, index }: { post: BlogPost; index: number }) {
   return (
     <motion.article
@@ -123,12 +156,12 @@ function ArticleCard({ post, index }: { post: BlogPost; index: number }) {
     >
       {/* Image */}
       <div className="relative h-52 overflow-hidden shrink-0">
-        <Image
-          src={post.image} alt={post.title} fill
+        <Cover
+          post={post}
           sizes="(max-width:640px) 100vw,(max-width:1024px) 50vw,33vw"
           className="object-cover transition-transform duration-500 group-hover:scale-105"
         />
-        <div className="absolute inset-0 bg-linear-to-t from-black/30 to-transparent" />
+        {post.image && <div className="absolute inset-0 bg-linear-to-t from-black/30 to-transparent" />}
         <div className="absolute top-3 left-3">
           <CategoryPill name={post.category} />
         </div>
@@ -339,13 +372,15 @@ export function BlogClient({
                 >
                   {/* Image */}
                   <div className="relative h-64 md:h-full min-h-[280px] overflow-hidden">
-                    <Image
-                      src={featuredPost.image} alt={featuredPost.title} fill
+                    <Cover
+                      post={featuredPost}
                       sizes="(max-width:768px) 100vw, 50vw"
                       className="object-cover transition-transform duration-500 group-hover:scale-105"
                       priority
                     />
-                    <div className="absolute inset-0 bg-linear-to-t from-black/40 to-transparent" />
+                    {featuredPost.image && (
+                      <div className="absolute inset-0 bg-linear-to-t from-black/40 to-transparent" />
+                    )}
                   </div>
 
                   {/* Content */}
@@ -497,7 +532,7 @@ export function BlogClient({
                   <Link key={post.id} href={`/blog/${post.slug}`}
                     className="group flex items-start gap-3 px-5 py-4 hover:bg-canvas/50 transition-colors">
                     <div className="relative w-14 h-14 rounded-xl overflow-hidden shrink-0">
-                      <Image src={post.image} alt={post.title} fill className="object-cover" sizes="56px" />
+                      <Cover post={post} className="object-cover" sizes="56px" compact />
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-semibold text-ink leading-snug group-hover:text-primary transition-colors line-clamp-2 mb-1">
