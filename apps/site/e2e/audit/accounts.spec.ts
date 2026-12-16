@@ -103,6 +103,21 @@ test("the newest link verifies and signs in", async ({ page }) => {
   await expect(page.getByRole("button", { name: /nkechi/i })).toBeVisible();
 });
 
+// Fixed: a failed link for a confirmed, signed-in person says so.
+test("P8-B-2: an old link tells a verified, signed-in person they are confirmed", async ({ page }) => {
+  const email = `audit-new-${stamp}-b2@kuyashfarms.test`;
+  await signUp(page, email, firstPassword);
+  const first = await verificationLink(email);
+  await submitPassword(page, email, firstPassword);
+  await page.getByRole("button", { name: /send the link again/i }).click();
+  await expect.poll(() => emailedSubjects(email).length).toBe(2);
+  await page.goto(await verificationLink(email));
+  await expect(page.getByRole("heading", { name: /you're all set/i })).toBeVisible();
+
+  await page.goto(first);
+  await expect(page.getByText(/already confirmed/i)).toBeVisible({ timeout: 5_000 });
+});
+
 test("a closed account is told so after the right password; a wrong one learns nothing", async ({ page }) => {
   // Owner decision, 15 December 2026: it used to get "Invalid email or password." too.
   await submitPassword(page, persona("customer"), "not-the-password-1");
@@ -233,19 +248,6 @@ test.describe("open findings", () => {
   test.fail();
 
 
-  test("P8-B-2: an old link tells a verified, signed-in person they are confirmed", async ({ page }) => {
-    const email = `audit-new-${stamp}-b2@kuyashfarms.test`;
-    await signUp(page, email, firstPassword);
-    const first = await verificationLink(email);
-    await submitPassword(page, email, firstPassword);
-    await page.getByRole("button", { name: /send the link again/i }).click();
-    await expect.poll(() => emailedSubjects(email).length).toBe(2);
-    await page.goto(await verificationLink(email));
-    await expect(page.getByRole("heading", { name: /you're all set/i })).toBeVisible();
-
-    await page.goto(first);
-    await expect(page.getByText(/already confirmed/i)).toBeVisible({ timeout: 5_000 });
-  });
 
   test("P8-B-4: after a wrong two-factor code, the next code can be typed", async ({ page }) => {
     await submitPassword(page, persona("two-factor"), auditPassword());
