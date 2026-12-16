@@ -4,8 +4,8 @@ import { Briefcase, GraduationCap, Heart, House, Package, ShoppingBag, UserRound
 /**
  * The customer area's places, shared by the sidebar and the phone tab bar.
  *
- * Some still point at pages outside the shell (the market, orders, saved,
- * classes and settings keep the public chrome until each is rebuilt for it);
+ * Some still point at pages outside the shell (orders, saved, classes and
+ * settings keep the public chrome until each is rebuilt for it);
  * the links are right either way.
  */
 
@@ -22,7 +22,7 @@ export interface AccountLink {
 
 const LINKS: Record<AccountPlace, AccountLink> = {
   home: { id: "home", label: "Home", href: "/account", icon: House, matches: ["/account"] },
-  market: { id: "market", label: "Market", href: "/market", icon: ShoppingBag, matches: ["/market", "/categories", "/shop"] },
+  market: { id: "market", label: "Market", href: "/shop", icon: ShoppingBag, matches: ["/shop", "/market", "/categories"] },
   orders: { id: "orders", label: "Orders", href: "/orders", icon: Package, matches: ["/orders"] },
   saved: { id: "saved", label: "Saved", href: "/saved", icon: Heart, matches: ["/saved"] },
   classes: { id: "classes", label: "My classes", href: "/academy/dashboard", icon: GraduationCap, matches: ["/academy/dashboard"] },

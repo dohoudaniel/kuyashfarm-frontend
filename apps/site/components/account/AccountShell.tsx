@@ -15,7 +15,7 @@ import { useCartStore } from "@kuyash/site-kit/store/useCartStore";
 import CartDrawer from "@/components/cart/CartDrawer";
 import { useCartDrawer } from "@/lib/store/useCartDrawer";
 
-import { AccountAreaProvider } from "./AccountContext";
+import { AccountAreaProvider, InShell } from "./AccountContext";
 import { AccountSidebar } from "./AccountSidebar";
 import { AccountTabBar } from "./AccountTabBar";
 import { AccountTopBar } from "./AccountTopBar";
@@ -40,7 +40,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
           {/* `tabIndex={-1}` so the skip link moves focus here. Room at the
               foot for the phone tab bar. */}
           <div id="main-content" tabIndex={-1} className="flex-1 pb-28 outline-none lg:pb-0">
-            {children}
+            <InShell.Provider value={true}>{children}</InShell.Provider>
           </div>
         </div>
         <AccountTabBar className="lg:hidden" />
