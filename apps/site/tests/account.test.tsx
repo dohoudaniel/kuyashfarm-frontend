@@ -245,29 +245,21 @@ describe("the account page", () => {
     expect(screen.queryByText("WHOLESALE_PENDING")).not.toBeInTheDocument();
   });
 
-  it("says which section is showing", async () => {
-    // The sections were five unlabelled buttons in a list, so a screen reader
-    // announced "Addresses, button" with nothing saying it selected a panel
-    // or which one was open.
+  // The sections were tabs; the approved customer-area design (part E,
+  // 16 December 2026) shows them all, each a region named by its heading.
+  it("names each section", async () => {
     render(<ProfileClient />);
 
-    const profileTab = await screen.findByRole("tab", { name: /profile/i });
-    expect(profileTab).toHaveAttribute("aria-selected", "true");
-
-    await userEvent.click(screen.getByRole("tab", { name: /addresses/i }));
-
-    expect(screen.getByRole("tab", { name: /addresses/i })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
-    expect(profileTab).toHaveAttribute("aria-selected", "false");
+    for (const name of ["Profile", "Delivery addresses", "Sign-in and security"]) {
+      expect(await screen.findByRole("region", { name })).toBeInTheDocument();
+    }
   });
 
   it("does not offer to resend a verification link to a verified address", async () => {
     render(<ProfileClient />);
 
     await waitFor(() => expect(authApi.listAddresses).toHaveBeenCalled());
-    expect(screen.queryByText(/not verified yet/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/not verified/i)).not.toBeInTheDocument();
   });
 
   it("offers one when the address is unverified", async () => {
@@ -275,7 +267,7 @@ describe("the account page", () => {
 
     render(<ProfileClient />);
 
-    expect(await screen.findByText(/not verified yet/i)).toBeInTheDocument();
+    expect(await screen.findByText(/not verified/i)).toBeInTheDocument();
   });
 });
 
@@ -286,8 +278,9 @@ describe("results beside the action (P8-B-5)", () => {
   // (Phase 8 audit, 11 December 2026).
   async function openSecurity() {
     render(<ProfileClient />);
-    await userEvent.click(await screen.findByRole("tab", { name: /security/i }));
-    return screen.getByRole("button", { name: "Change password" }).closest("form") as HTMLFormElement;
+    // Part E: the password form opens from its row in Sign-in and security.
+    await userEvent.click(await screen.findByRole("button", { name: "Change password" }));
+    return screen.getByRole("button", { name: "Save new password" }).closest("form") as HTMLFormElement;
   }
 
   async function fillPasswords(form: HTMLFormElement) {
@@ -304,7 +297,7 @@ describe("results beside the action (P8-B-5)", () => {
     );
     const form = await openSecurity();
     await fillPasswords(form);
-    await userEvent.click(within(form).getByRole("button", { name: "Change password" }));
+    await userEvent.click(within(form).getByRole("button", { name: "Save new password" }));
 
     const current = within(form).getByLabelText(/current password/i);
     await waitFor(() => expect(current).toHaveAttribute("aria-invalid", "true"));
@@ -316,7 +309,7 @@ describe("results beside the action (P8-B-5)", () => {
     authApi.changePassword.mockResolvedValue(undefined);
     const form = await openSecurity();
     await fillPasswords(form);
-    await userEvent.click(within(form).getByRole("button", { name: "Change password" }));
+    await userEvent.click(within(form).getByRole("button", { name: "Save new password" }));
 
     expect(await within(form).findByRole("status")).toHaveTextContent("Password changed.");
   });

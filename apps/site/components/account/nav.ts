@@ -4,9 +4,8 @@ import { Briefcase, GraduationCap, Heart, House, Package, ShoppingBag, UserRound
 /**
  * The customer area's places, shared by the sidebar and the phone tab bar.
  *
- * Some still point at pages outside the shell (orders, saved, classes and
- * settings keep the public chrome until each is rebuilt for it);
- * the links are right either way.
+ * Saved and My classes still keep the public chrome until part F rebuilds
+ * them for the shell; the links are right either way.
  */
 
 export type AccountPlace = "home" | "market" | "orders" | "saved" | "classes" | "business" | "settings";

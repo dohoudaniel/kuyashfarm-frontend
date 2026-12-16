@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 
 /**
  * The account pages (SH-11): `/profile` and `/saved` on the components.
@@ -8,7 +7,8 @@ import userEvent from "@testing-library/user-event";
  * - Each has an h1 in every state, signed out included (D-20): a signed-out
  *   `/profile` had none, and a screen-reader user arriving there confused had
  *   nothing to orient by.
- * - The account sections are a tablist the arrow keys move through.
+ * - The account sections are one page of named regions, reached from a
+ *   Settings nav (part E replaced the tablist with the approved design).
  * - Statuses read as StatusPill, in sentence case, from the shared map.
  * - Saved items are ProductCards, with the heart still on each.
  * - The password show/hide control is a 44 px target (D-21), on the account
@@ -24,6 +24,7 @@ const auth = {
   clearAvatar: vi.fn(),
 };
 vi.mock("@kuyash/auth/AuthContext", () => ({ useAuth: () => auth }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/profile" }));
 
 vi.mock("@kuyash/api/auth", () => ({
   listAddresses: () => Promise.resolve({ results: [], count: 0 }),
@@ -126,20 +127,17 @@ describe("/profile", () => {
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
   });
 
-  it("moves between sections with the arrow keys", async () => {
+  // The tablist (arrow keys between tabs) was replaced by the approved
+  // customer-area design (part E, 16 December 2026): every section is on the
+  // page, and a Settings nav links to each one.
+  it("reaches each section from the Settings nav", async () => {
     signIn();
     render(<ProfileClient />);
 
-    const list = await screen.findByRole("tablist", { name: "Account sections" });
-    const tabs = within(list).getAllByRole("tab");
-    expect(tabs.map((t) => t.tabIndex)).toEqual(tabs.map((_, i) => (i === 0 ? 0 : -1)));
-
-    tabs[0]!.focus();
-    await userEvent.keyboard("{ArrowDown}");
-    expect(tabs[1]).toHaveFocus();
-    expect(tabs[1]).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByRole("tabpanel")).toHaveAttribute("aria-labelledby", tabs[1]!.id);
-    expect(screen.getByRole("heading", { name: "Delivery addresses" })).toBeInTheDocument();
+    const nav = await screen.findByRole("navigation", { name: "Settings" });
+    const link = within(nav).getByRole("link", { name: "Delivery addresses" });
+    expect(link).toHaveAttribute("href", "#addresses");
+    expect(screen.getByRole("region", { name: "Delivery addresses" })).toHaveAttribute("id", "addresses");
   });
 
   it("shows an application's status as a pill in sentence case", async () => {
@@ -159,8 +157,6 @@ describe("/profile", () => {
     ]);
     render(<ProfileClient />);
 
-    await userEvent.click(await screen.findByRole("tab", { name: /applications/i }));
-
     expect(await screen.findByText("Under review")).toHaveClass("bg-tone-info-bg");
   });
 
@@ -168,9 +164,7 @@ describe("/profile", () => {
     signIn();
     render(<ProfileClient />);
 
-    await userEvent.click(await screen.findByRole("tab", { name: /addresses/i }));
-
-    expect(await screen.findByText("No saved addresses yet.")).toBeInTheDocument();
+    expect(await screen.findByText(/No saved addresses yet\. Add one and checkout fills it in/)).toBeInTheDocument();
   });
 });
 

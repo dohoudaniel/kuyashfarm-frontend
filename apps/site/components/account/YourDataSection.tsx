@@ -30,7 +30,9 @@ function saveAsFile(data: unknown, name: string) {
   URL.revokeObjectURL(url);
 }
 
-export function YourDataSection() {
+/** `bare`: part of a larger settings card, with no card of its own (part E). */
+export function YourDataSection({ bare = false }: { bare?: boolean } = {}) {
+  const Heading = bare ? "h3" : "h2";
   const { user, logout } = useAuth();
   const router = useRouter();
 
@@ -93,13 +95,16 @@ export function YourDataSection() {
   }
 
   return (
-    <section className="overflow-hidden rounded-2xl border border-edge/60 bg-white shadow-sm" aria-labelledby="your-data-title">
-      <div className="border-b border-edge/50 px-6 py-4">
-        <h2 id="your-data-title" className="font-semibold text-ink">Your data</h2>
+    <section
+      className={bare ? "border-t border-border pt-4" : "overflow-hidden rounded-2xl border border-edge/60 bg-white shadow-sm"}
+      aria-labelledby="your-data-title"
+    >
+      <div className={bare ? "" : "border-b border-edge/50 px-6 py-4"}>
+        <Heading id="your-data-title" className="font-semibold text-ink">Your data</Heading>
         <p className="mt-0.5 text-small text-body">A copy of what we hold about you, or deleting your account.</p>
       </div>
 
-      <div className="space-y-6 p-6">
+      <div className={bare ? "space-y-6 pt-4" : "space-y-6 p-6"}>
         <div>
           <button
             type="button"

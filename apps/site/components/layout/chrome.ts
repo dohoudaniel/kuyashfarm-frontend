@@ -30,6 +30,8 @@ export const CUSTOMER_AREA: { path: string; depth: number | "any" }[] = [
   { path: "/account", depth: "any" },
   { path: "/shop", depth: 0 },
   { path: "/orders", depth: 1 },
+  // Profile and settings (part E).
+  { path: "/profile", depth: 0 },
 ];
 
 function within(pathname: string, path: string, depth: number | "any"): boolean {

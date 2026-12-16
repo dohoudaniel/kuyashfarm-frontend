@@ -20,7 +20,7 @@ import { Loader2 } from "lucide-react";
 import { FormField } from "@kuyash/ui/FormField";
 import { FormSelect } from "@kuyash/ui/FormSelect";
 import { ApiError } from "@kuyash/api/client";
-import { createAddress } from "@kuyash/api/auth";
+import { createAddress, updateAddress } from "@kuyash/api/auth";
 import { listStates, type State } from "@kuyash/api/applications";
 import type { Address } from "@kuyash/api/types";
 import {
@@ -46,20 +46,43 @@ const EMPTY = {
   phone: "",
 };
 
-export function AddressForm({ onSaved }: { onSaved: (address: Address) => void }) {
-  const [open, setOpen] = useState(false);
-  const [form, setForm] = useState(EMPTY);
+/**
+ * Adds an address, or edits `initial` (part E). The page decides when it is
+ * open: "Add an address" and each row's Edit open it, and Cancel or a save
+ * closes it through `onCancel` and `onSaved`.
+ */
+export function AddressForm({
+  initial,
+  onSaved,
+  onCancel,
+}: {
+  initial?: Address;
+  onSaved: (address: Address) => void;
+  onCancel: () => void;
+}) {
+  const [form, setForm] = useState(
+    initial
+      ? {
+          label: initial.label,
+          recipient_name: initial.recipient_name,
+          street: initial.street,
+          city: initial.city,
+          state: initial.state,
+          postal_code: initial.postal_code ?? "",
+          country: initial.country || "NG",
+          phone: initial.phone,
+        }
+      : EMPTY,
+  );
   const [states, setStates] = useState<State[]>([]);
-  const [isDefault, setIsDefault] = useState(false);
+  const [isDefault, setIsDefault] = useState(initial?.is_default ?? false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
   useEffect(() => {
-    if (open && states.length === 0) {
-      listStates().then(setStates).catch(() => undefined);
-    }
-  }, [open, states.length]);
+    listStates().then(setStates).catch(() => undefined);
+  }, []);
 
   const rules = {
     label: (value: string) => (value.trim() ? undefined : "Give it a name, like Home or Shop."),
@@ -94,11 +117,10 @@ export function AddressForm({ onSaved }: { onSaved: (address: Address) => void }
 
     setBusy(true);
     try {
-      const saved = await createAddress({ ...form, is_default: isDefault });
+      const saved = initial
+        ? await updateAddress(initial.id, { ...form, is_default: isDefault })
+        : await createAddress({ ...form, is_default: isDefault });
       onSaved(saved);
-      setForm(EMPTY);
-      setIsDefault(false);
-      setOpen(false);
     } catch (caught) {
       if (caught instanceof ApiError) {
         setError(caught.message);
@@ -111,20 +133,8 @@ export function AddressForm({ onSaved }: { onSaved: (address: Address) => void }
     }
   }
 
-  if (!open) {
-    return (
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="rounded-full bg-action min-h-11 px-5 py-2.5 text-small font-semibold text-white hover:bg-action-hover"
-      >
-        Add an address
-      </button>
-    );
-  }
-
   return (
-    <form onSubmit={onSubmit} className="space-y-4 rounded-xl border border-border p-4">
+    <form onSubmit={onSubmit} aria-label={initial ? `Edit ${initial.label}` : "New address"} className="space-y-4 rounded-input border border-border p-4">
       {error && (
         <p role="alert" className="rounded-input bg-tone-danger-bg px-3 py-2 text-small text-tone-danger">
           {error}
@@ -177,8 +187,9 @@ export function AddressForm({ onSaved }: { onSaved: (address: Address) => void }
           error={fieldErrors.phone} required autoComplete="tel" placeholder="e.g. 08039876543" />
       </div>
 
-      <label className="flex items-center gap-2 text-small text-body">
+      <label className="flex min-h-11 items-center gap-2 text-small text-body">
         <input
+          className="h-4 w-4 accent-action"
           type="checkbox"
           checked={isDefault}
           onChange={(event) => setIsDefault(event.target.checked)}
@@ -190,15 +201,15 @@ export function AddressForm({ onSaved }: { onSaved: (address: Address) => void }
         <button
           type="submit"
           disabled={busy}
-          className="flex items-center gap-2 rounded-full bg-action min-h-11 px-5 py-2.5 text-small font-semibold text-white hover:bg-action-hover disabled:opacity-60"
+          className="flex min-h-11 items-center gap-2 rounded-pill bg-action px-5 py-2.5 text-small font-semibold text-white hover:bg-action-hover disabled:opacity-60"
         >
-          {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+          {busy && <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden />}
           Save address
         </button>
         <button
           type="button"
-          onClick={() => setOpen(false)}
-          className="rounded-full min-h-11 px-5 py-2.5 text-small font-medium text-body hover:text-ink"
+          onClick={onCancel}
+          className="rounded-pill min-h-11 px-5 py-2.5 text-small font-medium text-body hover:text-ink"
         >
           Cancel
         </button>

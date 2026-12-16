@@ -75,12 +75,12 @@ beforeEach(() => {
 
 async function openSecurity() {
   render(<ProfileClient />);
-  await userEvent.click(await screen.findByRole("tab", { name: /security/i }));
-  return screen.getByRole("region", { name: "Signed-in devices" });
+  // Part E: Sign-in and security is a section of the page, not a tab.
+  return screen.findByRole("region", { name: "Signed-in devices" });
 }
 
 describe("sign out everywhere", () => {
-  it("is in the Security tab, and says this device stays signed in", async () => {
+  it("is in Sign-in and security, and says this device stays signed in", async () => {
     const section = await openSecurity();
 
     expect(section).toHaveTextContent(/this device stays signed in/i);

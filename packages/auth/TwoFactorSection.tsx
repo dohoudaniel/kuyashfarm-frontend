@@ -65,10 +65,17 @@ const CODE_ACTION =
 
 export function TwoFactorSection({
   onStatus,
+  bare = false,
 }: {
   /** Told each time the status is (re)loaded: the admin gate waits on it. */
   onStatus?: (status: TwoFactorStatus) => void;
+  /**
+   * Drawn as a part of a larger settings card (the customer's Sign-in and
+   * security): no card of its own, an h3, and the customer-facing name.
+   */
+  bare?: boolean;
 } = {}) {
+  const Heading = bare ? "h3" : "h2";
   const [status, setStatus] = useState<TwoFactorStatus | null>(null);
   const [pwVisible, setPwVisible] = useState(false);
   const [enrolment, setEnrolment] = useState<TwoFactorEnrolment | null>(null);
@@ -163,7 +170,10 @@ export function TwoFactorSection({
   }
 
   return (
-    <section className="rounded-2xl bg-white p-6 shadow-sm">
+    <section
+      aria-labelledby="two-factor-title"
+      className={bare ? "border-t border-border pt-4" : "rounded-2xl bg-white p-6 shadow-sm"}
+    >
       <div className="mb-4 flex items-start gap-3">
         {status?.enabled ? (
           <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-tone-success" />
@@ -171,7 +181,9 @@ export function TwoFactorSection({
           <ShieldOff className="mt-0.5 h-5 w-5 shrink-0 text-body" />
         )}
         <div>
-          <h2 className="font-semibold text-ink">Two-factor authentication</h2>
+          <Heading id="two-factor-title" className="font-semibold text-ink">
+            {bare ? "Two-step sign-in" : "Two-factor authentication"}
+          </Heading>
           <p className="mt-1 text-small text-body">
             {status?.enabled
               ? "On. You will be asked for a code from your app each time you sign in."
