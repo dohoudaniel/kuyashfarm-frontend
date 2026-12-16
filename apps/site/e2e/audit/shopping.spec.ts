@@ -285,7 +285,6 @@ test.describe("open findings", () => {
   });
 
   test("P8-C-6: one item is 'Cart, 1 item'", async ({ page }) => {
-    test.fail(true, "P8-C-6: 'Cart, 1 items'");
     await addToCart(page, "/shop/fruits/bananas");
     await expect(cartButton(page)).toHaveAccessibleName("Cart, 1 item");
   });
