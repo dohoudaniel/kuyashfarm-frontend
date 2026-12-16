@@ -79,7 +79,7 @@ describe("signed out", () => {
     auth.isAuthenticated = false;
     render(<OrdersClient />);
 
-    expect(screen.getByRole("heading", { level: 1, name: "Order history" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Orders" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/login?next=/orders");
     expect(listOrders).not.toHaveBeenCalled();
   });
@@ -98,12 +98,13 @@ describe("signed in", () => {
   it("lists every order under All", async () => {
     render(<OrdersClient />);
 
-    expect(screen.getByRole("heading", { level: 1, name: "Order history" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Orders" })).toBeInTheDocument();
     expect(await screen.findByText("KF-1001")).toBeInTheDocument();
     expect(screen.getByText("KF-1000")).toBeInTheDocument();
     expect(listOrders).toHaveBeenCalledWith(1, undefined);
     // The status reads as a pill from the shared map, in sentence case.
-    expect(screen.getByText("Shipped")).toBeInTheDocument();
+    // The customer's words for SHIPPED (stages.ts), not the warehouse's.
+    expect(screen.getByText("On the way")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /KF-1001/ })).toHaveAttribute("href", "/orders/KF-1001");
   });
 
@@ -178,7 +179,8 @@ describe("signed in", () => {
     render(<OrdersClient />);
 
     expect(await screen.findByText("You haven't placed an order yet.")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Browse the shop" })).toHaveAttribute("href", "/categories");
+    // The market inside the account (owner, 16 December 2026).
+    expect(screen.getByRole("link", { name: "Browse the shop" })).toHaveAttribute("href", "/shop");
   });
 
   it("loads the next page on request", async () => {

@@ -78,11 +78,12 @@ describe("paying again for an unpaid order", () => {
     orders.getOrder.mockResolvedValue(order("PENDING", "UNPAID"));
     render(<OrderDetailClient orderNumber="KF-1001" />);
 
-    expect(await screen.findByRole("button", { name: /pay online now/i })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: /^pay ₦12,500\.00 now$/i })).toBeInTheDocument();
     // Only a card payment that did not complete leaves an order pending: the
     // API confirms a cash-on-delivery order at checkout (CONFIRMED, UNPAID,
     // below). So the copy is about the card, not about cash.
-    expect(screen.getByText(/card payment did not go through/i)).toBeInTheDocument();
+    // The design's wording (owner, 16 December 2026): nothing was taken.
+    expect(screen.getByText(/online payment did not finish, so nothing was taken/i)).toBeInTheDocument();
     expect(screen.queryByText(/cash on delivery/i)).not.toBeInTheDocument();
   });
 
@@ -95,7 +96,7 @@ describe("paying again for an unpaid order", () => {
     render(<OrderDetailClient orderNumber="KF-1001" />);
 
     await screen.findByText(/KF-1001/);
-    expect(screen.queryByRole("button", { name: /pay online now/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^pay ₦12,500\.00 now$/i })).not.toBeInTheDocument();
   });
 
   it("sends the customer to Paystack", async () => {
@@ -103,7 +104,7 @@ describe("paying again for an unpaid order", () => {
     orders.startPayment.mockResolvedValue({ authorization_url: "https://checkout.paystack.com/abc", reference: "KF-1001-02" });
     render(<OrderDetailClient orderNumber="KF-1001" />);
 
-    await userEvent.click(await screen.findByRole("button", { name: /pay online now/i }));
+    await userEvent.click(await screen.findByRole("button", { name: /^pay ₦12,500\.00 now$/i }));
 
     await waitFor(() => expect(location.href).toBe("https://checkout.paystack.com/abc"));
     expect(orders.startPayment).toHaveBeenCalledWith("KF-1001", undefined);
@@ -115,7 +116,7 @@ describe("paying again for an unpaid order", () => {
     orders.startPayment.mockResolvedValue({ authorization_url: "https://checkout.paystack.com/abc", reference: "KF-1001-02" });
     render(<OrderDetailClient orderNumber="KF-1001" />);
 
-    await userEvent.click(await screen.findByRole("button", { name: /pay online now/i }));
+    await userEvent.click(await screen.findByRole("button", { name: /^pay ₦12,500\.00 now$/i }));
     await waitFor(() => expect(orders.startPayment).toHaveBeenCalledWith("KF-1001", "ada@example.com"));
   });
 
@@ -126,7 +127,7 @@ describe("paying again for an unpaid order", () => {
     );
     render(<OrderDetailClient orderNumber="KF-1001" />);
 
-    await userEvent.click(await screen.findByRole("button", { name: /pay online now/i }));
+    await userEvent.click(await screen.findByRole("button", { name: /^pay ₦12,500\.00 now$/i }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(/place the order again/i);
     expect(screen.getByText(/KF-1001/)).toBeInTheDocument();
@@ -138,7 +139,7 @@ describe("paying again for an unpaid order", () => {
     orders.startPayment.mockResolvedValue(null);
     render(<OrderDetailClient orderNumber="KF-1001" />);
 
-    await userEvent.click(await screen.findByRole("button", { name: /pay online now/i }));
+    await userEvent.click(await screen.findByRole("button", { name: /^pay ₦12,500\.00 now$/i }));
 
     await waitFor(() => expect(orders.getOrder).toHaveBeenCalledTimes(2));
     expect(location.href).toBe("");

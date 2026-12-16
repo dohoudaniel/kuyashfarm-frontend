@@ -317,6 +317,13 @@ export interface OrderSummary {
   grand_total: string;
   currency: string;
   item_count: number;
+  /**
+   * The first line's product name as ordered, and how many lines there are,
+   * so a row in the customer's order list says what it was ("Brown rice and
+   * 2 more"). Optional until every API serving the site sends them.
+   */
+  lead_item?: string;
+  line_count?: number;
   placed_at: string;
 }
 

@@ -1,12 +1,12 @@
 /**
- * Order history for the signed-in user.
+ * The signed-in customer's orders.
  */
 
 import type { Metadata } from "next";
 import OrdersClient from "./OrdersClient";
 
 export const metadata: Metadata = {
-  title: "Order history",
+  title: "Orders",
   robots: { index: false, follow: false },
 };
 
