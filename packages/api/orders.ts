@@ -59,6 +59,18 @@ export function startPayment(orderNumber: string, email?: string): Promise<Payme
 }
 
 /**
+ * "Pay on delivery instead" (16 December 2026): a card order whose payment
+ * failed or never started becomes a confirmed cash order. The API refuses
+ * (400, with the reason) while a card payment could still complete, where cash
+ * on delivery is not offered, or once the order is paid or no longer pending.
+ * Guests prove the order is theirs with the email it was placed with.
+ */
+export function payOnDeliveryInstead(orderNumber: string, email?: string): Promise<Order> {
+  const query = email ? `?email=${encodeURIComponent(email)}` : "";
+  return apiClient.post<Order>(`/orders/${orderNumber}/pay-on-delivery/${query}`);
+}
+
+/**
  * Confirm after the redirect. The webhook is authoritative; this is the UX path.
  *
  * Guests must pass the email the order was placed with — the API checks

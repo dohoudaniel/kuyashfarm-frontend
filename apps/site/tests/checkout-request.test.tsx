@@ -90,7 +90,7 @@ function fill(label: RegExp, value: string) {
 
 async function fillForm() {
   render(<CheckoutClient delivery={null} />);
-  await screen.findByRole("heading", { name: "Order summary" });
+  await screen.findByRole("heading", { name: "Your order" });
   await act(async () => {});
 
   fill(/^Recipient name/, "Adaeze Okonkwo");
@@ -101,7 +101,7 @@ async function fillForm() {
   fill(/^Phone/, "08031234567");
   fireEvent.click(screen.getByLabelText(/I accept the/));
   // The quote is debounced by 300 ms; the submit button waits for it.
-  await waitFor(() => expect(screen.getByRole("button", { name: /Place order|Pay with Paystack/ })).toBeEnabled(), {
+  await waitFor(() => expect(screen.getByRole("button", { name: /Place order|with Paystack/ })).toBeEnabled(), {
     timeout: 3000,
   });
 }
@@ -131,8 +131,8 @@ beforeEach(() => {
 describe("the checkout request", () => {
   it("sends a guest's cash-on-delivery order exactly as before", async () => {
     await fillForm();
-    fireEvent.click(screen.getByRole("button", { name: /Cash on delivery/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Place order" }));
+    fireEvent.click(screen.getByRole("radio", { name: /Cash on delivery/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Place order, pay on delivery" }));
 
     await waitFor(() => expect(api.placeOrder).toHaveBeenCalledTimes(1));
     expect(api.placeOrder).toHaveBeenCalledWith(
@@ -152,7 +152,7 @@ describe("the checkout request", () => {
 
   it("starts a Paystack payment for a card order, as the guest who placed it", async () => {
     await fillForm();
-    fireEvent.click(screen.getByRole("button", { name: "Pay with Paystack" }));
+    fireEvent.click(screen.getByRole("button", { name: /with Paystack$/ }));
 
     await waitFor(() => expect(api.startPayment).toHaveBeenCalledWith("KF-1", "ada@example.com"));
     expect(api.placeOrder.mock.calls[0]![0]).toMatchObject({ payment_method: "PAYSTACK", email: "ada@example.com" });
@@ -161,8 +161,8 @@ describe("the checkout request", () => {
   it("sends no email for a signed-in customer", async () => {
     auth.value = { user: { email: "chidi@example.com" }, isAuthenticated: true };
     await fillForm();
-    fireEvent.click(screen.getByRole("button", { name: /Cash on delivery/ }));
-    fireEvent.click(screen.getByRole("button", { name: "Place order" }));
+    fireEvent.click(screen.getByRole("radio", { name: /Cash on delivery/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Place order, pay on delivery" }));
 
     await waitFor(() => expect(api.placeOrder).toHaveBeenCalledTimes(1));
     expect(api.placeOrder.mock.calls[0]![0]).toEqual({
@@ -176,12 +176,12 @@ describe("the checkout request", () => {
 
   it("sends nothing while a field is wrong, and points at the field", async () => {
     render(<CheckoutClient delivery={null} />);
-    await screen.findByRole("heading", { name: "Order summary" });
-    await waitFor(() => expect(screen.getByRole("button", { name: "Pay with Paystack" })).toBeEnabled(), {
+    await screen.findByRole("heading", { name: "Your order" });
+    await waitFor(() => expect(screen.getByRole("button", { name: /with Paystack$/ })).toBeEnabled(), {
       timeout: 3000,
     });
     // Submitted directly; the press itself is the P8-C-7 test below.
-    fireEvent.submit(screen.getByRole("button", { name: "Pay with Paystack" }).closest("form")!);
+    fireEvent.submit(screen.getByRole("button", { name: /with Paystack$/ }).closest("form")!);
 
     expect(api.placeOrder).not.toHaveBeenCalled();
     const name = screen.getByLabelText(/^Recipient name/);
@@ -197,12 +197,12 @@ describe("the checkout request", () => {
   // held the press back and pointed at it, at the bottom of the page.
   it("marks the first empty field on the first press, not the terms box", async () => {
     render(<CheckoutClient delivery={null} />);
-    await screen.findByRole("heading", { name: "Order summary" });
-    await waitFor(() => expect(screen.getByRole("button", { name: "Pay with Paystack" })).toBeEnabled(), {
+    await screen.findByRole("heading", { name: "Your order" });
+    await waitFor(() => expect(screen.getByRole("button", { name: /with Paystack$/ })).toBeEnabled(), {
       timeout: 3000,
     });
 
-    fireEvent.click(screen.getByRole("button", { name: "Pay with Paystack" }));
+    fireEvent.click(screen.getByRole("button", { name: /with Paystack$/ }));
 
     expect(api.placeOrder).not.toHaveBeenCalled();
     const name = screen.getByLabelText(/^Recipient name/);
@@ -223,14 +223,14 @@ describe("a refused card start (P8-C-8)", () => {
     api.getStoreConfig.mockResolvedValue(config);
     api.startPayment.mockRejectedValue(new ApiError(UNAVAILABLE, 503));
     await fillForm();
-    fireEvent.click(screen.getByRole("button", { name: "Pay with Paystack" }));
+    fireEvent.click(screen.getByRole("button", { name: /with Paystack$/ }));
     return screen.findByRole("alert");
   }
 
   it("is reported beside the pay button", async () => {
     const alert = await refuse();
     expect(alert).toHaveTextContent(UNAVAILABLE);
-    const button = screen.getByRole("button", { name: "Pay with Paystack" });
+    const button = screen.getByRole("button", { name: /with Paystack$/ });
     // In the same box as the button, so it is in view when the button is.
     expect(button.parentElement).toContainElement(alert);
   });
@@ -256,7 +256,7 @@ describe("a state no delivery fee covers (P8-C-1)", () => {
   it("asks for a state instead of saying delivery is free", async () => {
     api.getQuote.mockResolvedValue(NOT_COVERED);
     render(<CheckoutClient delivery={null} />);
-    await screen.findByRole("heading", { name: "Order summary" });
+    await screen.findByRole("heading", { name: "Your order" });
 
     // The summary's own Delivery line, once the quote is in.
     await waitFor(() => expect(api.getQuote).toHaveBeenCalled());
@@ -284,7 +284,7 @@ describe("a state no delivery fee covers (P8-C-1)", () => {
     await waitFor(() => expect(state).toHaveAttribute("aria-invalid", "true"));
     expect(screen.getByText("We don't deliver to Lagos yet.")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Pay with Paystack" }));
+    fireEvent.click(screen.getByRole("button", { name: /with Paystack$/ }));
     await act(async () => {});
     expect(api.placeOrder).not.toHaveBeenCalled();
   });

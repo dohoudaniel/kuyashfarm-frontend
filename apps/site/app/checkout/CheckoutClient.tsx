@@ -18,24 +18,14 @@
  *    chatbot quoted.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  ArrowLeft,
-  Banknote,
-  Check,
-  ChevronRight,
-  Loader2,
-  Lock,
-  ShoppingBag,
-  ShoppingBasket,
-  Truck,
-  Wallet,
-} from "lucide-react";
+import { ArrowLeft, Loader2, ShoppingBag, ShoppingBasket, Truck } from "lucide-react";
 
-import { Button, Card, EmptyState, Field, Input, SectionHeader, Select, Textarea, cx } from "@kuyash/ui";
+import { Button, Card, EmptyState, Field, Input, Select, Textarea, cx } from "@kuyash/ui";
+import { InShell } from "@/components/account/AccountContext";
 import { ApiError } from "@kuyash/api/client";
 import { getQuote, getStoreConfig, placeOrder } from "@kuyash/api/cart";
 import { startPayment } from "@kuyash/api/orders";
@@ -94,6 +84,10 @@ const EMPTY_ADDRESS = {
 
 export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | null }) {
   const router = useRouter();
+  const inShell = useContext(InShell);
+  // Inside the customer shell the shell gives the page its room; outside it,
+  // the public header needs clearing.
+  const mainClass = cx("min-h-screen", !inShell && "bg-cream pt-24 pb-section-sm");
   const { user, isAuthenticated } = useAuth();
   const { cart, error: cartError, load: loadCart } = useCartStore();
 
@@ -150,6 +144,17 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
    * the profile can now save them.
    */
   const [saved, setSaved] = useState<Address[]>([]);
+  /**
+   * The saved address checkout started from, shown as a card until the
+   * customer presses Change (part D). Null for a guest, a customer with no
+   * saved address, or once the form is open.
+   */
+  const [startedFrom, setStartedFrom] = useState<Address | null>(null);
+  /**
+   * Paystack's page, once the payment has started. The page says so while the
+   * browser leaves, with a link in case it does not.
+   */
+  const [leavingFor, setLeavingFor] = useState<string | null>(null);
 
   /**
    * One key per checkout attempt, reused across retries.
@@ -179,6 +184,8 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
         const preferred = page.results.find((entry) => entry.is_default) ?? page.results[0];
         if (preferred) {
           setAddress((current) => (current.street ? current : toFormAddress(preferred)));
+          // Shown as a card only while the form still holds it (see below).
+          setStartedFrom(preferred);
         }
       })
       .catch(() => undefined);
@@ -275,7 +282,14 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
       refuse("Please correct the highlighted fields.");
       // Without this the message can render below the fold on a phone, and the
       // form looks like it silently did nothing.
-      document.getElementById(Object.keys(problems)[0]!)?.focus();
+      const first = Object.keys(problems)[0]!;
+      if (document.getElementById(first)) {
+        document.getElementById(first)?.focus();
+      } else {
+        // A saved address the rules refuse: open the form so it can be fixed.
+        setStartedFrom(null);
+        setTimeout(() => document.getElementById(first)?.focus(), 0);
+      }
       return;
     }
 
@@ -318,9 +332,11 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
       // other guest order call.
       const payment = await startPayment(order.order_number, isAuthenticated ? undefined : email);
       // `null`: already paid. Let the confirmation page say so.
-      window.location.href = payment
+      const next = payment
         ? payment.authorization_url
         : `/checkout/confirm?reference=${encodeURIComponent(order.order_number)}`;
+      if (payment) setLeavingFor(next);
+      window.location.href = next;
     } catch (err) {
       if (err instanceof ApiError) {
         // A card start that fails leaves the order waiting; choosing cash on
@@ -344,7 +360,7 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
   // for about a second before the form, on every full page load.
   if (!cart) {
     return (
-      <main className="min-h-screen bg-cream pt-24 pb-section-sm">
+      <main className={mainClass}>
         <div className="content-container max-w-3xl text-center">
           {cartError ? (
             <div role="alert">
@@ -368,7 +384,7 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
 
   if (items.length === 0 && !orderPlaced.current) {
     return (
-      <main className="min-h-screen bg-cream pt-24 pb-section-sm">
+      <main className={mainClass}>
         <div className="content-container max-w-3xl">
           <h1 className="mb-8 text-center font-serif text-h2 font-bold text-ink md:text-h1">Your cart is empty</h1>
           <EmptyState
@@ -385,71 +401,66 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
   // Photos come from the cart; the quote lines carry no image of their own.
   const photos = new Map(items.map((item) => [item.product_slug, item.image]));
 
-  // The step indicator follows the form. Delivery is done once every field
-  // it asks for has something in it; payment always has a method chosen, so
-  // the customer is then at the review and the button.
-  const deliveryFilled =
-    [address.recipient_name, address.street, address.city, address.state, address.phone].every((value) =>
-      value.trim(),
-    ) && (isAuthenticated || email.trim() !== "");
-  const steps = [
-    { id: "checkout-delivery", label: "Delivery details", done: deliveryFilled },
-    { id: "checkout-payment", label: "Payment", done: deliveryFilled },
-    { id: "checkout-review", label: "Review and place order", done: false },
-  ];
-  const currentStep = deliveryFilled ? 2 : 0;
+  // The saved address stays a card while the form still holds it unchanged.
+  const showCard =
+    startedFrom !== null && JSON.stringify(toFormAddress(startedFrom)) === JSON.stringify(address);
 
   const deliveryDays = delivery?.delivery_days || config?.delivery_days || "";
   const areas = delivery?.areas ?? [];
   const everywhereElse = delivery?.everywhere_else ?? null;
   const areaCount = areas.length + (everywhereElse ? 1 : 0);
 
+  // Between a started payment and Paystack's page (part D). The order exists
+  // and its stock is held; the link covers a browser that does not move.
+  if (leavingFor) {
+    return (
+      <main className={mainClass}>
+        <div className="content-container max-w-2xl">
+          <section
+            aria-live="polite"
+            className="flex flex-col items-start gap-4 rounded-card border border-border bg-white p-8 md:p-10"
+          >
+            <span className="flex h-14 w-14 items-center justify-center rounded-pill bg-brand-bg text-label">
+              <Loader2 className="h-7 w-7 motion-safe:animate-spin" aria-hidden />
+            </span>
+            <h1 className="font-serif text-h3 font-bold text-ink">Taking you to Paystack</h1>
+            <p className="text-base text-ink">
+              Your order is placed and your stock is held. Paystack opens in a moment to take the payment.
+            </p>
+            <p className="text-small text-body">
+              If nothing happens in a few seconds, use the button below. Do not pay twice: if you already
+              paid, check your order first.
+            </p>
+            <a
+              href={leavingFor}
+              className="mt-2 inline-flex min-h-12 items-center rounded-pill bg-action px-6 text-base font-semibold text-white hover:bg-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+            >
+              Open Paystack
+            </a>
+          </section>
+        </div>
+      </main>
+    );
+  }
+
   return (
-    <main className="min-h-screen bg-cream pt-24 pb-section-sm">
+    <main className={mainClass}>
       <div className="content-container">
         <Link
-          href="/categories"
+          href={inShell ? "/shop" : "/categories"}
           className="mb-6 inline-flex min-h-11 items-center gap-2 text-small font-semibold text-label hover:underline"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden /> Continue shopping
         </Link>
 
-        <SectionHeader as="h1" title="Checkout" className="mb-6" />
+        <header className="mb-6">
+          <h1 className="font-serif text-h2 font-bold text-ink">Check out</h1>
+          <p className="mt-2 text-base text-body">Two steps: where it goes, then how you pay.</p>
+        </header>
 
-        <nav aria-label="Checkout steps" className="mb-8">
-          <ol className="flex flex-wrap items-center gap-x-2 gap-y-2">
-            {steps.map((step, index) => {
-              const current = index === currentStep;
-              return (
-                <li key={step.id} className="inline-flex items-center gap-2">
-                  {index > 0 && <ChevronRight className="h-4 w-4 text-body" aria-hidden />}
-                  <a
-                    href={`#${step.id}`}
-                    aria-current={current ? "step" : undefined}
-                    className={cx(
-                      "inline-flex min-h-11 items-center gap-2 rounded-pill px-3 text-small font-semibold",
-                      current ? "bg-action text-white" : "text-ink hover:bg-white",
-                    )}
-                  >
-                    <span
-                      aria-hidden
-                      className={cx(
-                        "flex h-6 w-6 items-center justify-center rounded-pill text-caption",
-                        current ? "bg-white text-label" : step.done ? "bg-tone-success-bg text-tone-success" : "border border-control text-body",
-                      )}
-                    >
-                      {step.done ? <Check className="h-3.5 w-3.5" /> : index + 1}
-                    </span>
-                    {step.label}
-                    {step.done && <span className="sr-only">(done)</span>}
-                  </a>
-                </li>
-              );
-            })}
-          </ol>
-        </nav>
-
-        {(deliveryDays || areaCount > 0) && (
+        {/* With a saved address the card below already names the fee, so the
+            farm-wide table would only push the form down. */}
+        {!showCard && (deliveryDays || areaCount > 0) && (
           <section aria-labelledby="delivery-info-heading" className="mb-8">
             <Card className="p-6">
               <h2 id="delivery-info-heading" className="mb-3 flex items-center gap-2 text-h4 font-semibold text-ink">
@@ -511,8 +522,37 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
           and left to the browser it was the only control checked, so the first
           press pointed at the bottom of the page (P8-C-7).
         */}
-        <form noValidate onSubmit={handleSubmit} className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-          <div className="space-y-6 lg:col-span-2">
+        <form noValidate onSubmit={handleSubmit} className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
+          <div className="min-w-0 space-y-6">
+            {showCard && startedFrom ? (
+              <section
+                aria-labelledby="checkout-delivery"
+                className="flex flex-wrap items-center gap-3 rounded-card border border-border bg-white p-6"
+              >
+                <div className="min-w-0 flex-1">
+                  <h2 id="checkout-delivery" className="scroll-mt-28 text-base font-bold text-ink">
+                    Delivering to {startedFrom.label}
+                  </h2>
+                  <p className="mt-1 text-small text-ink">
+                    {startedFrom.recipient_name}, {startedFrom.street}, {startedFrom.city}, {startedFrom.state}
+                  </p>
+                  {quote?.delivers && (
+                    <p className="mt-1 text-small text-body">
+                      {Number(quote.shipping_total) === 0
+                        ? "Delivery is free."
+                        : `Delivery ${formatPrice(quote.shipping_total)}.`}
+                    </p>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setStartedFrom(null)}
+                  className="inline-flex min-h-11 items-center rounded-pill px-3 text-small font-semibold text-label hover:underline"
+                >
+                  Change
+                </button>
+              </section>
+            ) : (
             <section className={PANEL}>
               <h2 id="checkout-delivery" className="mb-6 scroll-mt-28 text-h4 font-semibold text-ink">Delivery details</h2>
 
@@ -599,37 +639,41 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
                 </Field>
               </div>
             </section>
+            )}
 
             <section className={PANEL}>
-              <h2 id="checkout-payment" className="mb-6 scroll-mt-28 text-h4 font-semibold text-ink">Payment</h2>
+              <h2 id="checkout-payment" className="mb-4 scroll-mt-28 text-base font-bold text-ink">How you pay</h2>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <button type="button" onClick={() => setPaymentMethod("PAYSTACK")}
-                  aria-pressed={paymentMethod === "PAYSTACK"}
-                  className={paymentOptionClasses(paymentMethod === "PAYSTACK")}>
-                  <Wallet className={cx("mb-2 h-6 w-6", paymentMethod === "PAYSTACK" ? "text-label" : "text-body")} aria-hidden />
-                  <p className="font-semibold text-ink">Card or transfer</p>
-                  <p className="text-caption text-body">Secured by Paystack</p>
-                </button>
-
-                {config?.cod_enabled && (
-                  <button type="button" onClick={() => setPaymentMethod("COD")}
-                    aria-pressed={paymentMethod === "COD"}
-                    className={paymentOptionClasses(paymentMethod === "COD")}>
-                    <Banknote className={cx("mb-2 h-6 w-6", paymentMethod === "COD" ? "text-label" : "text-body")} aria-hidden />
-                    <p className="font-semibold text-ink">Cash on delivery</p>
-                    <p className="text-caption text-body">Pay when it arrives</p>
-                  </button>
-                )}
+              <div role="radiogroup" aria-labelledby="checkout-payment" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {METHODS.filter((method) => method.value === "PAYSTACK" || config?.cod_enabled).map((method) => (
+                  <label
+                    key={method.value}
+                    className={cx(
+                      "flex min-h-22 cursor-pointer flex-col gap-1 rounded-input border-2 bg-white p-4 transition-colors",
+                      "border-border hover:border-action",
+                      "has-[input:checked]:border-action has-[input:checked]:bg-brand-bg",
+                      "has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-action",
+                    )}
+                  >
+                    <input
+                      type="radio"
+                      name="payment_method"
+                      value={method.value}
+                      checked={paymentMethod === method.value}
+                      onChange={() => setPaymentMethod(method.value)}
+                      className="sr-only"
+                    />
+                    <span className="text-base font-bold text-ink">{method.title}</span>
+                    <span className="text-small text-body">{method.body}</span>
+                  </label>
+                ))}
               </div>
 
-              {paymentMethod === "PAYSTACK" && (
-                <p className="mt-4 flex items-start gap-2 rounded-input bg-tone-info-bg p-4 text-small text-tone-info">
-                  <Lock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-                  You will be taken to Paystack to pay. Your card details are entered there and
-                  never reach Kuyash Integrated Farm.
-                </p>
-              )}
+              <p className="mt-3 text-small text-body">
+                {paymentMethod === "COD"
+                  ? `Have ${quote ? formatPrice(quote.grand_total) : "the total"} ready in cash for the driver.`
+                  : "You leave Kuyash for Paystack to pay, then come straight back here. We never see your card."}
+              </p>
             </section>
 
             <section className={PANEL}>
@@ -641,9 +685,9 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
             </section>
           </div>
 
-          <aside aria-labelledby="checkout-review" className="lg:col-span-1">
+          <aside aria-labelledby="checkout-review" className="min-w-0">
             <Card className="sticky top-24 p-6">
-              <h2 id="checkout-review" className="mb-6 scroll-mt-28 text-h4 font-semibold text-ink">Order summary</h2>
+              <h2 id="checkout-review" className="mb-6 scroll-mt-28 font-serif text-h4 font-bold text-ink">Your order</h2>
 
               <ul className="mb-6 max-h-72 space-y-3 overflow-y-auto">
                 {(quote?.lines ?? []).map((line) => {
@@ -742,13 +786,19 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
 
               <div className="space-y-3">
                 <ActionMessage notice={submitNotice} at="submit" />
-                <Button type="submit" size="lg" className="w-full" loading={submitting} disabled={quoting || !quote}>
-                  {submitting ? "Placing order…" : paymentMethod === "COD" ? "Place order" : "Pay with Paystack"}
+                <Button type="submit" size="md" className="w-full" loading={submitting} disabled={quoting || !quote}>
+                  {submitting
+                    ? "Placing order…"
+                    : paymentMethod === "COD"
+                      ? "Place order, pay on delivery"
+                      : quote
+                        ? `Pay ${formatPrice(quote.grand_total)} with Paystack`
+                        : "Pay with Paystack"}
                 </Button>
               </div>
 
               <p className="mt-4 text-center text-caption text-body">
-                Totals are calculated by Kuyash Integrated Farm and confirmed before payment.
+                Stock is held for you while you pay. Totals are calculated by Kuyash Integrated Farm.
               </p>
             </Card>
           </aside>
@@ -761,10 +811,8 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
 /** A form panel: the Card surface, as a `section`. */
 const PANEL = "rounded-card border border-border bg-white p-6";
 
-/** A payment method: a pressed button, outlined in the action colour when chosen. */
-function paymentOptionClasses(selected: boolean): string {
-  return cx(
-    "rounded-card border-2 p-4 text-left transition-colors",
-    selected ? "border-action bg-tone-success-bg" : "border-control bg-white hover:border-action",
-  );
-}
+/** The payment methods, as the design words them. Cash only where it is offered. */
+const METHODS: { value: PaymentMethod; title: string; body: string }[] = [
+  { value: "PAYSTACK", title: "Pay online now", body: "Card, bank transfer or USSD through Paystack." },
+  { value: "COD", title: "Cash on delivery", body: "Pay the driver when it arrives." },
+];
