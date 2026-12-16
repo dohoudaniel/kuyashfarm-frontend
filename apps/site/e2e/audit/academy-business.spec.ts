@@ -185,10 +185,10 @@ test.describe("open findings", () => {
   });
 
   test("P8-D-2: a verified distributor is not asked to apply again", async ({ page }) => {
-    test.fail(true, "P8-D-2: the application form ignores the account's status");
     await signIn(page, persona("distributor"), auditPassword(), "/become-distributor");
     await expect(page.getByRole("heading", { name: "Become a distributor", level: 1 })).toBeVisible();
     await page.waitForLoadState("networkidle");
+    await expect(page.getByText(/already a verified distributor/i)).toBeVisible();
     await expect(page.getByRole("button", { name: /^submit application$/i })).toHaveCount(0);
   });
 
