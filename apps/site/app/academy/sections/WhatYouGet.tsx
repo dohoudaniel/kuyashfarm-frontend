@@ -1,5 +1,5 @@
 /**
- * What you get (AB-2): the six claims the owner confirmed on 8 December
+ * Why Kuyash Academy (AB-2): the six claims the owner confirmed on 8 December
  * 2026, read from `ACADEMY_CLAIMS` and never written here, so a claim that
  * stops being true is changed in one place.
  */
@@ -13,7 +13,17 @@ export function WhatYouGet() {
   return (
     <section aria-labelledby="claims-heading" className="bg-white py-section">
       <div className="content-container">
-        <SectionHeader id="claims-heading" eyebrow="Why train with us" title="What you get" />
+        {/* DESIGN's heading (owner, 16 December 2026); the claims below stay ours. */}
+        <SectionHeader
+          id="claims-heading"
+          eyebrow="Why Kuyash Academy"
+          title={
+            <>
+              More than a class —{" "}
+              <span className="block text-primary">a career transformation.</span>
+            </>
+          }
+        />
         <ul className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {ACADEMY_CLAIMS.map((claim) => (
             <li key={claim.title} className="rounded-card border border-border bg-cream p-6">

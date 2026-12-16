@@ -120,7 +120,7 @@ describe("/academy", () => {
       .map((h) => h.textContent);
     expect(h2s).toEqual([
       "Programmes",
-      "What you get",
+      "More than a class — a career transformation.",
       "Next classes",
       "How joining works",
       "Instructors",
@@ -169,9 +169,11 @@ describe("/academy", () => {
     expect(within(programmes).queryAllByRole("heading", { level: 3 })).toHaveLength(0);
   });
 
-  it("names every claim the owner confirmed in what you get", async () => {
+  it("names every claim the owner confirmed under the why-the-academy heading", async () => {
     render(await AcademyPage());
-    const block = section("What you get");
+    const block = section("More than a class — a career transformation.");
+    // DESIGN's heading, chosen by the owner on 16 December 2026.
+    expect(within(block).getByText("Why Kuyash Academy")).toBeInTheDocument();
     for (const claim of ACADEMY_CLAIMS) {
       expect(within(block).getByRole("heading", { level: 3, name: claim.title })).toBeInTheDocument();
       expect(within(block).getByText(claim.text)).toBeInTheDocument();
