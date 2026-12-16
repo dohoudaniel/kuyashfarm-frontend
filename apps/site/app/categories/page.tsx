@@ -31,7 +31,8 @@ export const metadata: Metadata = {
 };
 
 const SIZES = "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw";
-const PHOTO = "object-cover transition-transform duration-300 group-hover:scale-105";
+const PHOTO =
+  "object-cover transition-transform duration-500 group-hover:scale-105 group-has-[:focus-visible]:scale-105 motion-reduce:transform-none";
 
 function CategoryPhoto({ category }: { category: Category }) {
   // DESIGN's photograph is the place's built-in file; the category's own
@@ -82,16 +83,32 @@ export default async function CategoriesPage() {
         ) : (
           <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {categories.map((category) => (
-              <li key={category.id}>
+              // The card lights up on hover and on keyboard focus, like DESIGN's:
+              // it lifts, a green wash comes over the photograph and a glow
+              // shows beneath it. The glow sits beside the link so the lifted
+              // card never paints over it.
+              <li key={category.id} className="group relative isolate h-full">
+                <span
+                  aria-hidden="true"
+                  data-light="glow"
+                  className="pointer-events-none absolute -bottom-4 left-1/2 -z-10 h-14 w-4/5 -translate-x-1/2 rounded-full bg-primary/55 opacity-0 blur-xl transition-opacity duration-300 group-hover:opacity-100 group-has-[:focus-visible]:opacity-100"
+                />
                 <Link
                   href={`/shop/${category.slug}`}
-                  className="group flex h-full flex-col overflow-hidden rounded-card border border-border bg-white transition-all duration-300 hover:border-brand-border hover:shadow-card-hover"
+                  className="flex h-full flex-col overflow-hidden rounded-card border border-border bg-white transition-[translate,border-color,box-shadow] duration-300 hover:-translate-y-1.5 hover:border-brand-border hover:shadow-card-hover focus-visible:-translate-y-1.5 focus-visible:border-brand-border focus-visible:shadow-card-hover motion-reduce:transform-none motion-reduce:transition-none"
                 >
                   <div className="relative aspect-4/3 overflow-hidden bg-tone-neutral-bg">
                     <CategoryPhoto category={category} />
+                    <span
+                      aria-hidden="true"
+                      data-light="wash"
+                      className="pointer-events-none absolute inset-0 bg-linear-to-br from-primary/50 via-primary/15 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-has-[:focus-visible]:opacity-100"
+                    />
                   </div>
                   <div className="flex flex-1 flex-col gap-2 p-5">
-                    <h2 className="font-serif text-h4 font-bold text-ink">{category.name}</h2>
+                    <h2 className="font-serif text-h4 font-bold text-ink transition-colors duration-300 group-hover:text-primary group-has-[:focus-visible]:text-primary">
+                      {category.name}
+                    </h2>
                     {category.description && (
                       <p className="line-clamp-2 text-small text-body">{category.description}</p>
                     )}

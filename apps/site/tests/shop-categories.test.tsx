@@ -57,6 +57,28 @@ describe("/categories", () => {
     }
   });
 
+  it("lights each card up on hover and on keyboard focus, like DESIGN's", async () => {
+    render(await CategoriesPage());
+    const link = document.querySelector<HTMLAnchorElement>('a[href="/shop/vegetables"]')!;
+    // The card lifts and takes the brand border for a mouse and for the keyboard alike.
+    for (const state of ["hover", "focus-visible"]) {
+      expect(link.className).toContain(`${state}:-translate-y-1.5`);
+      expect(link.className).toContain(`${state}:border-brand-border`);
+    }
+    expect(link.className).not.toContain("transition-all");
+    // A green wash over the photograph and a glow under the card, shown only then.
+    for (const part of ["wash", "glow"]) {
+      const element = link.parentElement!.querySelector(`[data-light="${part}"]`)!;
+      expect(element, part).not.toBeNull();
+      expect(element).toHaveAttribute("aria-hidden", "true");
+      expect(element.className).toContain("opacity-0");
+      expect(element.className).toContain("group-hover:opacity-100");
+      expect(element.className).toContain("group-has-[:focus-visible]:opacity-100");
+    }
+    // Still still for people who ask for less motion.
+    expect(link.className).toContain("motion-reduce:transform-none");
+  });
+
   it("says so, with a next step, when there are no categories", async () => {
     fetchCategoriesPublic.mockResolvedValue([]);
     render(await CategoriesPage());
