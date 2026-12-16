@@ -122,7 +122,7 @@ describe("/academy", () => {
       "How joining works",
       "Instructors",
       "Questions",
-      "Hear about new classes",
+      "Get agricultural insights delivered to your inbox.",
     ]);
   });
 
@@ -194,7 +194,11 @@ describe("/academy", () => {
     const classes = section("Next classes");
     expect(within(classes).getByText("No classes are scheduled right now.")).toBeInTheDocument();
     expect(within(classes).getByRole("link", { name: /hear about new classes/i })).toHaveAttribute("href", "#newsletter");
-    expect(section("Hear about new classes").id).toBe("newsletter");
+    const newsletter = section("Get agricultural insights delivered to your inbox.");
+    expect(newsletter.id).toBe("newsletter");
+    // DESIGN's block, chosen by the owner on 16 December 2026.
+    expect(within(newsletter).getByText("Stay connected")).toBeInTheDocument();
+    expect(within(newsletter).getByText("No spam. Unsubscribe anytime.")).toBeInTheDocument();
   });
 
   it("keeps its sections when the API cannot be reached", async () => {
