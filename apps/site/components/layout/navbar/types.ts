@@ -10,12 +10,16 @@ export interface NavMenuProps {
   /** The panel's id, for the button's `aria-controls`. */
   id: string;
   label: string;
+  /** Shown with the label at the top of the panel when set. */
+  description?: string;
   sections: NavSection[];
   pathname: string;
   /** False on a 404 and before hydration: then nothing is marked current (D-28). */
   showActive: boolean;
   isOpen: boolean;
   onToggle: () => void;
+  /** Opens this menu (and closes any other); used when the mouse moves over it. */
+  onOpen: () => void;
   onClose: () => void;
 }
 

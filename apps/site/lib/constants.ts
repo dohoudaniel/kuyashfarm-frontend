@@ -95,7 +95,12 @@ export interface NavLink {
  */
 export type NavEntry =
   | NavLink
-  | { label: string; items: readonly (NavLink | "divisions" | "projects")[] };
+  | {
+      label: string;
+      /** One line under the menu's name at the top of its panel. */
+      description?: string;
+      items: readonly (NavLink | "divisions" | "projects")[];
+    };
 
 /**
  * Primary navigation (Phase 7 step 3, HN-3; spec 22, LK-1):
@@ -109,10 +114,11 @@ export type NavEntry =
  */
 export const NAV_LINKS: readonly NavEntry[] = [
   { label: "Shop", href: "/market", section: "/shop" },
-  { label: "Our work", items: ["divisions", "projects"] },
+  { label: "Our work", description: "What Kuyash grows, raises and builds.", items: ["divisions", "projects"] },
   { label: "Academy", href: "/academy", section: "/academy" },
   {
     label: "For businesses",
+    description: "Buy in bulk, or sell our produce in your area.",
     items: [
       { label: "Buy wholesale", href: "/become-wholesaler" },
       { label: "Become a distributor", href: "/become-distributor" },
@@ -120,6 +126,7 @@ export const NAV_LINKS: readonly NavEntry[] = [
   },
   {
     label: "About",
+    description: "Our story, our blog and how to reach us.",
     items: [
       { label: "Our story", href: "/about" },
       { label: "Blog", href: "/blog", section: "/blog" },

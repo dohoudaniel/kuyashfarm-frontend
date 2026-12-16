@@ -190,11 +190,13 @@ export function Navbar({ showcase = [] }: { showcase?: ShowcaseSummary[] } = {})
                       <NavMenu
                         id={entry.id}
                         label={entry.label}
+                        description={entry.description}
                         sections={entry.sections}
                         pathname={pathname}
                         showActive={showActive}
                         isOpen={openMenuId === entry.id}
                         onToggle={() => setOpenMenuId(openMenuId === entry.id ? null : entry.id)}
+                        onOpen={() => setOpenMenuId(entry.id)}
                         onClose={closeMenu}
                       />
                     </li>
