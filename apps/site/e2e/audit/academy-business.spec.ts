@@ -206,7 +206,6 @@ test.describe("open findings", () => {
   });
 
   test("P8-D-5: the academy dashboard fits a 375 px screen", async ({ page }) => {
-    test.fail(true, "P8-D-5: the registration history table widens the page by 73 px");
     await page.setViewportSize({ width: 375, height: 812 });
     await signIn(page, persona("distributor"), auditPassword(), "/academy/dashboard");
     await expect(page.getByRole("heading", { name: "Registration history" })).toBeVisible();

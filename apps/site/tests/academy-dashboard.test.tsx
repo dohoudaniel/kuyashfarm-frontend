@@ -132,6 +132,23 @@ describe("the dashboard page", () => {
     expect(screen.getByText("Cancelled", { selector: "span" })).toHaveClass("text-tone-danger");
   });
 
+  it("keeps the history table's scroll box positioned, so its hidden header stays inside it (P8-D-5)", async () => {
+    // The table's last header is "Details" in an `sr-only` span, which is
+    // absolutely positioned. With no positioned ancestor it was placed
+    // against the page, beyond the scroll box's clip, and widened a 375 px
+    // page by the table's overflow. Layout cannot be measured in jsdom; the
+    // audit spec measures the page, this pins the cause.
+    auth.value = { user: { full_name: "Chidi Nwosu" }, isAuthenticated: true, isLoading: false };
+    academyApi.myRegistrations.mockResolvedValue([registration({ reference: "R-1" })]);
+
+    render(<DashboardClient />);
+
+    const table = await screen.findByRole("table");
+    const scroller = table.parentElement!;
+    expect(scroller).toHaveClass("overflow-x-auto");
+    expect(scroller).toHaveClass("relative");
+  });
+
   it("says so when the registrations cannot be loaded, instead of claiming there are none", async () => {
     auth.value = { user: { full_name: "Chidi Nwosu" }, isAuthenticated: true, isLoading: false };
     academyApi.myRegistrations.mockRejectedValue(new Error("down"));
