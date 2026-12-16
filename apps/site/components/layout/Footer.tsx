@@ -91,8 +91,10 @@ function contactLines(config: StoreConfig | null) {
   ].filter((line) => Boolean(line.text?.trim()));
 }
 
+// 44 px tall on touch screens; with a mouse, DESIGN's tighter 32 px rows, so
+// the footer is not twice the height of DESIGN's (owner, 16 December 2026).
 const LINK_CLASSES =
-  "group inline-flex min-h-11 min-w-11 items-center gap-1.5 py-1.5 font-sans text-small text-white/70 transition-colors duration-200 hover:text-white";
+  "group inline-flex min-h-11 min-w-11 items-center gap-1.5 py-1.5 pointer-fine:min-h-8 pointer-fine:py-1 font-sans text-small text-white/70 transition-colors duration-200 hover:text-white";
 
 function FooterLink({ link }: { link: NavLink }) {
   return (
@@ -133,10 +135,12 @@ export function Footer({
     <footer className="bg-ink text-white">
       {/* Main Footer */}
       <div className="mx-auto max-w-7xl 2xl:max-w-[1536px] px-6 pt-16 pb-10 lg:px-8 lg:pt-20">
-        <div className="grid grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-4 lg:gap-8 xl:grid-cols-[1.3fr_1fr_1fr_1.3fr] xl:gap-12">
+        {/* Phones: the brand, then Quick links and Our businesses side by side,
+            then contact; four columns from lg. */}
+        <div className="grid grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-4 lg:gap-8 xl:grid-cols-[1.3fr_1fr_1fr_1.3fr] xl:gap-12">
 
           {/* Col 1 — Brand */}
-          <div>
+          <div className="col-span-2 lg:col-span-1">
             {/* Named by its own words plus a hidden "home"; an aria-label
                 that left out the visible text failed WCAG 2.5.3. */}
             <Link href="/" className="mb-4 inline-flex items-center gap-2">
@@ -188,7 +192,7 @@ export function Footer({
           <FooterColumn title="Our businesses" links={footerServiceLinks(showcase)} />
 
           {/* Contact, each line only when its setting is filled in, over Resources. */}
-          <div className="space-y-10">
+          <div className="col-span-2 space-y-10 lg:col-span-1">
             <div>
               <h2 className="mb-5 eyebrow text-on-dark-label">Contact</h2>
               <ul className="space-y-4">
