@@ -102,13 +102,13 @@ describe("the screen", () => {
     reviewerRole = "STAFF";
     render(<ApplicationsClient />);
     expect(await screen.findByText("An administrator approves or rejects")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /^approve$/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /^reject$/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^approve\b/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^reject\b/i })).not.toBeInTheDocument();
   });
 
   it("asks once for the reason, which the applicant reads, and sends it", async () => {
     render(<ApplicationsClient />);
-    await userEvent.click(await screen.findByRole("button", { name: /^reject$/i }));
+    await userEvent.click(await screen.findByRole("button", { name: /^reject\b/i }));
 
     // One field, and it says the applicant reads it. No second, "internal"
     // field: the API has nowhere to keep it. (BO-3: an inline form, not prompt().)

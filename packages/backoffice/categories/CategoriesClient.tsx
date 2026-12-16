@@ -143,6 +143,7 @@ export default function CategoriesClient() {
                     size="sm"
                     disabled={busy}
                     className="px-3"
+                    aria-label={`${category.is_active ? "Hide" : "Show"} ${category.name}`}
                     onClick={() =>
                       void run(
                         () => updateCategory(category.slug, { is_active: !category.is_active }),

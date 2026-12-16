@@ -139,17 +139,17 @@ test.describe("reviewing an application (AR-1 to AR-3)", () => {
     expect((await download).suggestedFilename()).toBe("cac.pdf");
 
     // Claimed by this reviewer, it can be decided but not claimed again.
-    await row.getByRole("button", { name: /^claim$/i }).click();
+    await row.getByRole("button", { name: `Claim ${business}` }).click();
     await expect(page.getByText(/application claimed/i)).toBeVisible();
-    await expect(row.getByRole("button", { name: /^claim$/i })).toHaveCount(0);
+    await expect(row.getByRole("button", { name: `Claim ${business}` })).toHaveCount(0);
 
-    await row.getByRole("button", { name: /^approve$/i }).click();
+    await row.getByRole("button", { name: `Approve ${business}` }).click();
     const approve = page.getByRole("form", { name: `Approve ${business}` });
     await approve.getByRole("button", { name: "Approve application" }).click();
     await expect(page.getByText(`${business} approved.`)).toBeVisible();
 
     // Decided: the decision shows, the actions do not.
     await expect(row.getByText(/^Approved by E2E Administrator on /)).toBeVisible();
-    await expect(row.getByRole("button", { name: /^(approve|reject|claim)$/i })).toHaveCount(0);
+    await expect(row.getByRole("button", { name: /^(approve|reject|claim)\b/i })).toHaveCount(0);
   });
 });

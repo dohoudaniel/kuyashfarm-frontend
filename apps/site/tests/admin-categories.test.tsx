@@ -182,6 +182,15 @@ describe("the categories screen", () => {
     expect(await screen.findByText(/vegetables removed/i)).toBeInTheDocument();
   });
 
+  it("names each Hide and Show button after its category (P8-F-11)", async () => {
+    admin.listStaffCategories.mockResolvedValue([VEG, { ...VEG, id: "c2", name: "Fruit", slug: "fruit", is_active: false }]);
+    render(<CategoriesClient />);
+
+    expect(await screen.findByRole("button", { name: "Hide Vegetables" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Show Fruit" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^(hide|show)$/i })).toBeNull();
+  });
+
   it("adds a category by name", async () => {
     admin.createCategory.mockResolvedValue({ ...VEG, id: "c2", name: "Herbs", slug: "herbs" });
     render(<CategoriesClient />);

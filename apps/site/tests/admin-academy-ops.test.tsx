@@ -369,6 +369,18 @@ describe("programmes", () => {
   });
 });
 
+describe("names per row (P8-F-11)", () => {
+  it("names a class's Hide button after the class", async () => {
+    render(<ManageClasses />);
+    expect(await screen.findByRole("button", { name: "Hide Poultry basics" })).toBeInTheDocument();
+  });
+
+  it("names Mark attended after the booking", async () => {
+    render(<AcademyClient />);
+    expect(await screen.findByRole("button", { name: "Mark attended: KFA-CONFIRMED" })).toBeInTheDocument();
+  });
+});
+
 describe("deleting a class", () => {
   it("asks in a dialog first, then deletes", async () => {
     const native = vi.spyOn(window, "confirm");

@@ -451,7 +451,7 @@ test("P8-F-7: a count below what orders hold is explained, not a negative number
   await page.getByRole("button", { name: "Cancel" }).click();
 });
 
-test.fail("P8-F-11: each category's Hide button names its category", async ({ adminPage: page }) => {
+test("P8-F-11 (fixed): each category's Hide button names its category", async ({ adminPage: page }) => {
   await page.goto(`${ADMIN}/categories`);
   await expect(page.getByRole("button", { name: "Edit Vegetables" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Hide Vegetables" })).toBeVisible({ timeout: 5_000 });
