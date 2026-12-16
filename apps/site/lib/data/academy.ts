@@ -8,7 +8,7 @@
  *
  * **The claims (AB-1, `product-docs/13_ACADEMY_BUSINESS_SPEC.md`).** The
  * owner confirmed these six on 8 December 2026. They live only here: the
- * "What you get" block and the FAQ read them, so a claim that stops being
+ * "Why Kuyash Academy" block and the FAQ read them, so a claim that stops being
  * true is changed in one place. `tests/academy-claims.test.ts` pins it.
  */
 
