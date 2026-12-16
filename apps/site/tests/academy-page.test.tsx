@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { AcademyClass, Instructor, Program } from "@kuyash/api/academy";
+import type { AcademyClass, Instructor, Program, Testimonial } from "@kuyash/api/academy";
 import { ACADEMY_CLAIMS, ACADEMY_FAQS, ADMISSION_STEPS } from "@/lib/data/academy";
 
 /**
@@ -21,6 +21,7 @@ const api = vi.hoisted(() => ({
   fetchClassesPublic: vi.fn(),
   fetchInstructorsPublic: vi.fn(),
   fetchProgramsPublic: vi.fn(),
+  fetchTestimonialsPublic: vi.fn(),
 }));
 vi.mock("@kuyash/api/academy", () => api);
 vi.mock("@kuyash/api/store-config", () => ({ storeConfig: async () => null }));
@@ -98,6 +99,8 @@ beforeEach(() => {
   api.fetchProgramsPublic.mockResolvedValue([program("p1", "Poultry production", { certification: "NABTEB certificate" })]);
   api.fetchClassesPublic.mockResolvedValue([cls("c1", "Layer management day")]);
   api.fetchInstructorsPublic.mockResolvedValue([INSTRUCTOR]);
+  // None by default: no cohort has run, and nothing is seeded.
+  api.fetchTestimonialsPublic.mockResolvedValue([]);
 });
 
 describe("/academy", () => {
@@ -240,5 +243,53 @@ describe("/academy", () => {
     for (const name of ["AcademyStats", "WhyAcademy", "LearningExperience", "AcademyMethodology", "AcademyNav"]) {
       expect(existsSync(join(process.cwd(), "app", "academy", "sections", `${name}.tsx`)), name).toBe(false);
     }
+  });
+});
+
+describe("graduate testimonials (BE #91, owner 16 December 2026)", () => {
+  const STORY: Testimonial = {
+    id: "t1",
+    quote: "The poultry class changed how I feed my birds.",
+    name: "A real graduate",
+    role: "Poultry farmer",
+    location: "Nasarawa State",
+    result: "Lower feed costs",
+    program_title: "Poultry production",
+    photo: null,
+  };
+
+  it("shows no section until staff publish one", async () => {
+    render(await AcademyPage());
+    expect(screen.queryByText("Student success")).toBeNull();
+  });
+
+  it("shows each published testimonial with its result, programme and byline", async () => {
+    api.fetchTestimonialsPublic.mockResolvedValue([STORY]);
+    render(await AcademyPage());
+    const block = section("Farmers who transformed their practice and income.");
+    expect(within(block).getByText("Student success")).toBeInTheDocument();
+    const card = within(block).getByRole("figure");
+    expect(within(card).getByText(/The poultry class changed how I feed my birds\./)).toBeInTheDocument();
+    expect(within(card).getByText("Lower feed costs")).toBeInTheDocument();
+    expect(within(card).getByText("Poultry production")).toBeInTheDocument();
+    expect(within(card).getByText("A real graduate")).toBeInTheDocument();
+    expect(within(card).getByText("Poultry farmer, Nasarawa State")).toBeInTheDocument();
+  });
+
+  it("shows no stars or ratings: the API has none", async () => {
+    api.fetchTestimonialsPublic.mockResolvedValue([STORY]);
+    render(await AcademyPage());
+    const block = section("Farmers who transformed their practice and income.");
+    expect(within(block).queryByLabelText(/star|rating/i)).toBeNull();
+  });
+
+  it("sits after the instructors and before the questions", async () => {
+    api.fetchTestimonialsPublic.mockResolvedValue([STORY]);
+    render(await AcademyPage());
+    const h2s = within(screen.getByRole("main"))
+      .getAllByRole("heading", { level: 2 })
+      .map((h) => h.textContent);
+    expect(h2s.indexOf("Farmers who transformed their practice and income.")).toBe(h2s.indexOf("Instructors") + 1);
+    expect(h2s.indexOf("Questions")).toBe(h2s.indexOf("Instructors") + 2);
   });
 });

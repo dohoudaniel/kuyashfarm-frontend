@@ -33,6 +33,7 @@ import { StatusPill } from "@kuyash/ui/StatusPill";
 import { cx } from "@kuyash/ui/cx";
 import { statusText } from "@kuyash/ui/status";
 import { ManageClasses } from "./ManageClasses";
+import { ManageTestimonials } from "./ManageTestimonials";
 import { useSearchLoad } from "../parts/useSearchLoad";
 import { farmToday } from "../driver/offline";
 
@@ -204,6 +205,7 @@ export default function AcademyClient() {
       <div className="space-y-6">
         <Tabs tab={tab} onChange={setTab} />
         <ManageClasses />
+        <ManageTestimonials />
       </div>
     );
   }
