@@ -28,7 +28,7 @@
 
 import { usePathname } from "next/navigation";
 
-import { Suspense } from "react";
+import { Suspense, useSyncExternalStore } from "react";
 
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
@@ -37,16 +37,21 @@ import { RouteProgress } from "@/components/layout/RouteProgress";
 import { PageTransition } from "@/components/layout/PageTransition";
 import { ApiStatusBanner } from "@/components/layout/ApiStatusBanner";
 import type { StoreConfig } from "@kuyash/api/types";
+import { hasSessionHint } from "@kuyash/api/client";
+import { useAuth } from "@kuyash/auth/AuthContext";
+import { AccountShell } from "@/components/account/AccountShell";
+import { chromeFor, inCustomerArea, type Session } from "@/components/layout/chrome";
 
-/**
- * Sections that bring their own chrome.
- *
- * The back office has `AdminShell` — its own sidebar and header — and the
- * driver screen is a single-purpose view used one-handed at a gate. Rendering
- * a storefront header over either would be worse than untidy: on the driver's
- * phone it costs vertical space that the delivery buttons need.
+/*
+ * Sections that bring their own chrome (`chrome.ts`): the back office has
+ * `AdminShell`, its own sidebar and header, and the driver screen is a
+ * single-purpose view used one-handed at a gate. Rendering a storefront header
+ * over either would be worse than untidy: on the driver's phone it costs
+ * vertical space that the delivery buttons need. The signed-in customer area
+ * has `AccountShell`.
  */
-const BARE = ["/admin", "/driver"];
+
+const subscribeNothing = () => () => {};
 
 export function SiteChrome({
   children,
@@ -76,7 +81,7 @@ export function SiteChrome({
   showcase?: ShowcaseSummary[];
 }) {
   const pathname = usePathname();
-  const bare = BARE.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+  const bare = chromeFor(pathname, "out") === "bare";
 
   // The progress bar rides above *everything*, including the back office and
   // the driver screen — those navigate too, and the reason for it (no feedback
@@ -106,7 +111,7 @@ export function SiteChrome({
     );
   }
 
-  return (
+  const site = (
     <>
       {/* WCAG 2.4.1: the first focusable element, so keyboard and switch
           users can pass the header instead of tabbing through every link
@@ -125,6 +130,54 @@ export function SiteChrome({
         <PageTransition>{children}</PageTransition>
       </div>
       <Footer config={config} showcase={showcase} />
+    </>
+  );
+
+  // Only customer pages ask about the session, so the rest of the site
+  // (static marketing pages included) renders exactly as before.
+  if (inCustomerArea(pathname)) {
+    return (
+      <CustomerChrome chrome={chrome} site={site}>
+        {children}
+      </CustomerChrome>
+    );
+  }
+
+  return site;
+}
+
+/**
+ * A customer page: the account shell while someone is, or may be, signed in;
+ * the public chrome once it is clear nobody is.
+ */
+function CustomerChrome({
+  chrome,
+  site,
+  children,
+}: {
+  chrome: React.ReactNode;
+  site: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  const pathname = usePathname();
+  const { isAuthenticated, isLoading } = useAuth();
+  // `true` on the server, so a signed-in customer's first paint is the shell;
+  // in the browser it is read from the readable session cookie at once.
+  const mayHaveSession = useSyncExternalStore(subscribeNothing, hasSessionHint, () => true);
+  const session: Session = isAuthenticated ? "in" : isLoading && mayHaveSession ? "unknown" : "out";
+
+  if (chromeFor(pathname, session) !== "customer") return site;
+
+  return (
+    <>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-primary"
+      >
+        Skip to main content
+      </a>
+      {chrome}
+      <AccountShell>{children}</AccountShell>
     </>
   );
 }

@@ -59,7 +59,9 @@ describe("where sign-in sends you", () => {
     [staff, "https://staff.kuyashfarm.com/"],
     [driver, "https://driver.kuyashfarm.com/"],
     [adminWhoDrives, "https://admin.kuyashfarm.com/"],
-    [customer, "/"],
+    // Owner, 16 December 2026: a customer lands on their own Home, not the
+    // public home page.
+    [customer, "/account"],
   ])("with no next: %j → %s", (user, to) => {
     expect(destinationAfterSignIn(user, null, URLS)).toBe(to);
   });
@@ -87,7 +89,7 @@ describe("where sign-in sends you", () => {
     "javascript:alert(1)",
   ])("refuses %s", (next) => {
     expect(destinationAfterSignIn(admin, next, URLS)).toBe("https://admin.kuyashfarm.com/");
-    expect(destinationAfterSignIn(customer, next, URLS)).toBe("/");
+    expect(destinationAfterSignIn(customer, next, URLS)).toBe("/account");
   });
 
   it("moves the site's old back-office addresses to the same screen on the app", () => {
@@ -112,6 +114,12 @@ describe("where sign-in sends you", () => {
     expect(destinationAfterSignIn(customer, "/saved", URLS)).toBe("/saved");
   });
 
+  it("treats a next of the home page as no next", () => {
+    // `withNext` never writes `?next=/`, so one only comes from a hand-made
+    // link; the customer still lands on their Home.
+    expect(destinationAfterSignIn(customer, "/", URLS)).toBe("/account");
+  });
+
   it("sends a driver who followed an old /admin link to the driver app", () => {
     expect(destinationAfterSignIn(driver, "/admin/orders", URLS)).toBe(
       "https://driver.kuyashfarm.com/",
@@ -120,8 +128,10 @@ describe("where sign-in sends you", () => {
 
   it("behaves as before while no app is configured", () => {
     expect(destinationAfterSignIn(admin, "/admin/orders", {})).toBe("/admin/orders");
-    expect(destinationAfterSignIn(admin, "https://admin.kuyashfarm.com/", {})).toBe("/");
-    expect(destinationAfterSignIn(admin, null, {})).toBe("/");
+    // Until the app is configured, a member of staff signs in as a customer
+    // does, so they land on their own Home too.
+    expect(destinationAfterSignIn(admin, "https://admin.kuyashfarm.com/", {})).toBe("/account");
+    expect(destinationAfterSignIn(admin, null, {})).toBe("/account");
   });
 });
 

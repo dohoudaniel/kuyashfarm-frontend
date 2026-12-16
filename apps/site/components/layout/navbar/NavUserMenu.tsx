@@ -2,7 +2,7 @@
 
 import { useRef, useEffect, useState } from "react";
 import Link from "next/link";
-import { User, LogOut, Heart, Package, Truck, LayoutDashboard, ChevronDown, ShieldCheck } from "lucide-react";
+import { House, User, LogOut, Heart, Package, Truck, LayoutDashboard, ChevronDown, ShieldCheck } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@kuyash/ui/utils";
 import { Avatar } from "@kuyash/ui/Avatar";
@@ -88,6 +88,7 @@ export function NavUserMenu({ user, isBackOffice, onLogout }: NavUserMenuProps) 
             </div>
 
             <div className="py-1">
+              <DropdownLink href="/account" icon={House} label="Your account" onClick={() => setIsOpen(false)} />
               <DropdownLink href="/profile" icon={User} label="My profile" onClick={() => setIsOpen(false)} />
               <DropdownLink href="/saved" icon={Heart} label="Saved items" onClick={() => setIsOpen(false)} />
               <DropdownLink href="/orders" icon={Package} label="My orders" onClick={() => setIsOpen(false)} />

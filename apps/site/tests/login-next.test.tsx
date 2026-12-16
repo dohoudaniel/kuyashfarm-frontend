@@ -49,7 +49,9 @@ describe("where sign-in sends you", () => {
   });
 
   it("never leaves the site", async () => {
-    expect(await signInWith("https://evil.example/login")).toBe("/");
+    // A refused link lands on the customer's own Home (owner, 16 December
+    // 2026), which is still this site.
+    expect(await signInWith("https://evil.example/login")).toBe("/account");
   });
 });
 
