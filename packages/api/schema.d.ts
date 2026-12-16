@@ -1630,6 +1630,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orders/{order_number}/pay-on-delivery/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pay on delivery instead of by card
+         * @description "Pay on delivery instead": a card order whose payment failed or never
+         *     started becomes a confirmed cash order (`services.pay_on_delivery_instead`).
+         *     Guests prove the order is theirs with `?email=`, as for paying.
+         */
+        post: operations["orders_pay_on_delivery_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orders/{order_number}/reorder/": {
         parameters: {
             query?: never;
@@ -12080,6 +12102,62 @@ export interface operations {
         };
     };
     orders_cancel_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_number: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["OrderDetail"];
+                        /** @example [] */
+                        errors: unknown[];
+                        /** @example OK */
+                        message: string;
+                        /** @example true */
+                        success: boolean;
+                    };
+                };
+            };
+            /** @description Validation failed. `errors` names the offending fields. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No credentials, or an expired access token. Refresh via `POST /auth/refresh/` and replay the request once. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No such object — or one that exists but is not yours to see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    orders_pay_on_delivery_create: {
         parameters: {
             query?: never;
             header?: never;

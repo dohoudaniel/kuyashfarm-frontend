@@ -9131,6 +9131,69 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorEnvelope'
+  /api/v1/orders/{order_number}/pay-on-delivery/:
+    post:
+      operationId: orders_pay_on_delivery_create
+      description: |-
+        "Pay on delivery instead": a card order whose payment failed or never
+        started becomes a confirmed cash order (`services.pay_on_delivery_instead`).
+        Guests prove the order is theirs with `?email=`, as for paying.
+      summary: Pay on delivery instead of by card
+      parameters:
+      - in: path
+        name: order_number
+        schema:
+          type: string
+        required: true
+      tags:
+      - orders
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: OK
+                  data:
+                    $ref: '#/components/schemas/OrderDetail'
+                  errors:
+                    type: array
+                    items: {}
+                    example: []
+                required:
+                - success
+                - message
+                - data
+                - errors
+          description: ''
+        '400':
+          description: Validation failed. `errors` names the offending fields.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: No credentials, or an expired access token. Refresh via `POST
+            /auth/refresh/` and replay the request once.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: No such object — or one that exists but is not yours to see.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
   /api/v1/orders/{order_number}/reorder/:
     post:
       operationId: orders_reorder_create

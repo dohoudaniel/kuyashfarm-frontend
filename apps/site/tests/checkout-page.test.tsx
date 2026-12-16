@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { Cart, CheckoutQuote, DeliveryInfo } from "@kuyash/api/types";
@@ -83,10 +83,6 @@ const QUOTE: CheckoutQuote = {
   delivers: true,
 };
 
-function fill(label: RegExp, value: string) {
-  fireEvent.change(screen.getByLabelText(label), { target: { value } });
-}
-
 beforeEach(() => {
   vi.clearAllMocks();
   auth.value = { user: null, isAuthenticated: false };
@@ -111,7 +107,7 @@ const DELIVERY: DeliveryInfo = {
 
 async function show(delivery: DeliveryInfo | null = DELIVERY) {
   const view = render(<CheckoutClient delivery={delivery} />);
-  await screen.findByRole("heading", { name: "Order summary" });
+  await screen.findByRole("heading", { name: "Your order" });
   await act(async () => {});
   return view;
 }
@@ -124,30 +120,15 @@ describe("the checkout page", () => {
     expect(container.textContent).not.toMatch(/basket(?! of)/i);
   });
 
-  it("shows the steps the form has, starting at delivery", async () => {
+  // The step bar ("Delivery details", "Payment", "Review and place order")
+  // was replaced by the owner-approved customer-area design (part D,
+  // 16 December 2026): one line under the title names the two steps, and
+  // the sections themselves are "Delivery details" and "How you pay".
+  it("names its two steps under the title, and has a section for each", async () => {
     await show();
-    const steps = screen.getByRole("navigation", { name: /checkout steps/i });
-    const items = within(steps).getAllByRole("listitem");
-    expect(items.map((item) => item.textContent?.replace(/^\d+/, "").trim())).toEqual([
-      "Delivery details",
-      "Payment",
-      "Review and place order",
-    ]);
-    expect(within(steps).getByRole("link", { name: /delivery details/i })).toHaveAttribute("aria-current", "step");
-  });
-
-  it("moves the current step on once the delivery details are filled in", async () => {
-    await show();
-    fill(/^Recipient name/, "Adaeze Okonkwo");
-    fill(/^Email/, "ada@example.com");
-    fill(/^Street address/, "14 Ikorodu Road");
-    fill(/^City/, "Lagos");
-    fill(/^State/, "Lagos");
-    fill(/^Phone/, "08031234567");
-
-    const steps = screen.getByRole("navigation", { name: /checkout steps/i });
-    expect(within(steps).getByRole("link", { name: /delivery details/i })).not.toHaveAttribute("aria-current");
-    expect(within(steps).getByRole("link", { name: /review/i })).toHaveAttribute("aria-current", "step");
+    expect(screen.getByText("Two steps: where it goes, then how you pay.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Delivery details" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "How you pay" })).toBeInTheDocument();
   });
 
   it("says when and where the farm delivers, before the form", async () => {
@@ -183,7 +164,7 @@ describe("the checkout page", () => {
 
   it("shows a photo of each item in the summary", async () => {
     await show();
-    const summary = screen.getByRole("complementary", { name: "Order summary" });
+    const summary = screen.getByRole("complementary", { name: "Your order" });
     await waitFor(() => expect(within(summary).getByText("Tomatoes")).toBeInTheDocument(), { timeout: 3000 });
     const img = summary.querySelector("img");
     expect(img).not.toBeNull();
@@ -192,7 +173,7 @@ describe("the checkout page", () => {
 
   it("hides a VAT line at 0 % (D-26)", async () => {
     await show();
-    const summary = screen.getByRole("complementary", { name: "Order summary" });
+    const summary = screen.getByRole("complementary", { name: "Your order" });
     await waitFor(() => expect(within(summary).getByText("Subtotal")).toBeInTheDocument(), { timeout: 3000 });
     expect(within(summary).queryByText(/VAT/)).toBeNull();
   });
@@ -200,7 +181,7 @@ describe("the checkout page", () => {
   it("shows VAT when it is charged", async () => {
     api.getQuote.mockResolvedValue({ ...QUOTE, tax_rate: "0.0750", tax_total: "1125.00" });
     await show();
-    const summary = screen.getByRole("complementary", { name: "Order summary" });
+    const summary = screen.getByRole("complementary", { name: "Your order" });
     expect(await within(summary).findByText(/VAT \(7\.5%\)/, {}, { timeout: 3000 })).toBeInTheDocument();
   });
 
@@ -209,6 +190,6 @@ describe("the checkout page", () => {
     render(<CheckoutClient delivery={DELIVERY} />);
     expect(screen.getByRole("heading", { level: 1, name: "Your cart is empty" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Browse the shop" })).toHaveAttribute("href", "/categories");
-    expect(screen.queryByRole("button", { name: "Place order" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Place order, pay on delivery" })).toBeNull();
   });
 });
