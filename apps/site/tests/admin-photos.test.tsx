@@ -195,3 +195,82 @@ describe("places", () => {
     await waitFor(() => expect(admin.clearPlace).toHaveBeenCalledWith(PLACE.key));
   });
 });
+
+describe("uploading straight into a place", () => {
+  const name = () => `Upload a photograph for ${PLACE.page}: ${PLACE.label}`;
+
+  it("offers an upload on every place, even with an empty library", async () => {
+    admin.listSitePhotos.mockResolvedValue([]);
+    render(<PhotosClient />);
+    await openPage(PLACE.page);
+    const button = await screen.findByRole("button", { name: name() });
+    expect(button).toBeEnabled();
+    // The picker says why it is empty instead of sending staff elsewhere.
+    expect(screen.getByLabelText(`Photograph for ${PLACE.page}: ${PLACE.label}`)).toHaveTextContent(
+      "Library is empty",
+    );
+  });
+
+  it("uploads the photograph with its alt text and uses it for the place, in one step", async () => {
+    admin.listSitePhotos.mockResolvedValue([]);
+    admin.uploadSitePhoto.mockResolvedValue(GOATS);
+    admin.choosePhotoForPlace.mockResolvedValue({});
+    render(<PhotosClient />);
+    await openPage(PLACE.page);
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole("button", { name: name() }));
+    const form = screen.getByRole("form", { name: name() });
+    const file = photoFile();
+    await user.upload(within(form).getByLabelText("New photograph"), file);
+    await user.type(within(form).getByLabelText("What it shows"), "  Goats grazing in a paddock  ");
+    await user.click(within(form).getByRole("button", { name: "Upload and use" }));
+
+    await waitFor(() =>
+      expect(admin.uploadSitePhoto).toHaveBeenCalledWith(file, { alt_text: "Goats grazing in a paddock", label: "" }),
+    );
+    await waitFor(() => expect(admin.choosePhotoForPlace).toHaveBeenCalledWith(PLACE.key, GOATS.id));
+    expect(await screen.findByRole("status")).toHaveTextContent(`${PLACE.page}: ${PLACE.label} updated`);
+  });
+
+  it("asks for the file and for what it shows before calling the server", async () => {
+    render(<PhotosClient />);
+    await openPage(PLACE.page);
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole("button", { name: name() }));
+    const form = screen.getByRole("form", { name: name() });
+    await user.click(within(form).getByRole("button", { name: "Upload and use" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Choose a photograph to upload.");
+
+    await user.upload(within(form).getByLabelText("New photograph"), photoFile());
+    await user.type(within(form).getByLabelText("What it shows"), "   ");
+    await user.click(within(form).getByRole("button", { name: "Upload and use" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Say what the photograph shows (alt text).");
+    expect(admin.uploadSitePhoto).not.toHaveBeenCalled();
+  });
+
+  it("shows the server's refusal inside the place's form", async () => {
+    admin.uploadSitePhoto.mockRejectedValue(new ApiError("Upload a JPEG, PNG or WebP photograph.", 400));
+    render(<PhotosClient />);
+    await openPage(PLACE.page);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: name() }));
+    const form = screen.getByRole("form", { name: name() });
+    await user.upload(within(form).getByLabelText("New photograph"), photoFile());
+    await user.type(within(form).getByLabelText("What it shows"), "Goats");
+    await user.click(within(form).getByRole("button", { name: "Upload and use" }));
+    expect(await within(form).findByRole("alert")).toHaveTextContent("Upload a JPEG, PNG or WebP photograph.");
+    expect(admin.choosePhotoForPlace).not.toHaveBeenCalled();
+  });
+
+  it("closes the form on Cancel without uploading", async () => {
+    render(<PhotosClient />);
+    await openPage(PLACE.page);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: name() }));
+    await user.click(within(screen.getByRole("form", { name: name() })).getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("form", { name: name() })).not.toBeInTheDocument();
+    expect(admin.uploadSitePhoto).not.toHaveBeenCalled();
+  });
+});

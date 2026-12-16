@@ -8,6 +8,9 @@
  * - **Places:** every spot on the public pages that shows a photograph,
  *   grouped by page. Staff choose a library photograph for a place, or go
  *   back to the built-in one. Pages refresh within moments of a change.
+ *   Each place can also take a new photograph directly: it is uploaded to
+ *   the library and chosen for the place in one step, so staff never have to
+ *   find the library first.
  */
 
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -61,6 +64,12 @@ export default function PhotosClient() {
   const [openPages, setOpenPages] = useState<Set<string>>(new Set());
   // The photograph waiting on the delete dialog.
   const [deleting, setDeleting] = useState<StaffSitePhoto | null>(null);
+  // The place whose own upload form is open, and that form's fields.
+  const [uploadingKey, setUploadingKey] = useState<string | null>(null);
+  const [placeFile, setPlaceFile] = useState<File | null>(null);
+  const [placeAlt, setPlaceAlt] = useState("");
+  // Shown inside the place's form: the page's own alert is far above it.
+  const [placeError, setPlaceError] = useState("");
 
   const load = useCallback(async () => {
     try {
@@ -114,13 +123,45 @@ export default function PhotosClient() {
     }
   }
 
+  function openPlaceUpload(key: string) {
+    setUploadingKey(key);
+    setPlaceFile(null);
+    setPlaceAlt("");
+    setPlaceError("");
+  }
+
+  async function uploadIntoPlace(event: React.FormEvent, key: string, page: string, label: string) {
+    event.preventDefault();
+    if (!placeFile) return setPlaceError("Choose a photograph to upload.");
+    const problem = photoProblem(placeFile);
+    if (problem) return setPlaceError(problem);
+    const alt = placeAlt.trim();
+    if (!alt) return setPlaceError("Say what the photograph shows (alt text).");
+    setBusy(true);
+    setMessage("");
+    setPlaceError("");
+    try {
+      const photo = await uploadSitePhoto(placeFile, { alt_text: alt, label: "" });
+      await choosePhotoForPlace(key, photo.id);
+      setUploadingKey(null);
+      setMessage(`${page}: ${label} updated. The page refreshes within moments.`);
+      await load();
+    } catch (caught) {
+      setPlaceError(describe(caught, "The photograph could not be uploaded."));
+      // The upload may have landed before the choice failed: show the library as it is.
+      await load();
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const chosenByKey = useMemo(() => new Map(slots.map((slot) => [slot.key, slot])), [slots]);
   const groups = useMemo(() => placesByPage(), []);
 
   return (
     <DataScreen
       title="Site photos"
-      description="The photographs on the public pages. Upload to the library, then choose a photograph for any place. A place with nothing chosen shows its built-in photograph."
+      description="The photographs on the public pages. Upload a new photograph straight into any place, or choose one already in the library. A place with nothing chosen shows its built-in photograph."
       loading={loading}
       error={error}
       message={message}
@@ -252,13 +293,25 @@ export default function PhotosClient() {
                       }}
                       className="min-h-11 max-w-56 rounded-input border border-control bg-white px-3 text-small text-ink focus:outline-none focus:ring-2 focus:ring-action disabled:opacity-60"
                     >
-                      <option value="">{photos.length === 0 ? "Upload a photograph first" : "Choose from library…"}</option>
+                      <option value="">{photos.length === 0 ? "Library is empty" : "Choose from library…"}</option>
                       {photos.map((photo) => (
                         <option key={photo.id} value={photo.id}>
                           {photoName(photo)}
                         </option>
                       ))}
                     </select>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      disabled={busy}
+                      aria-label={`Upload a photograph for ${page}: ${place.label}`}
+                      aria-expanded={uploadingKey === place.key}
+                      onClick={() =>
+                        uploadingKey === place.key ? setUploadingKey(null) : openPlaceUpload(place.key)
+                      }
+                    >
+                      <Upload aria-hidden className="h-4 w-4" /> Upload new
+                    </Button>
                     {chosen && (
                       <Button
                         variant="quiet"
@@ -273,6 +326,44 @@ export default function PhotosClient() {
                       >
                         Use the built-in photograph
                       </Button>
+                    )}
+                    {uploadingKey === place.key && (
+                      <form
+                        aria-label={`Upload a photograph for ${page}: ${place.label}`}
+                        onSubmit={(event) => void uploadIntoPlace(event, place.key, page, place.label)}
+                        className="grid w-full gap-3 rounded-input bg-canvas p-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
+                      >
+                        <Field label="New photograph" id={`upload-${place.key}`}>
+                          <FileInput
+                            id={`upload-${place.key}`}
+                            buttonLabel="Choose a photograph"
+                            accept={PHOTO_ACCEPT}
+                            onChange={(event) => setPlaceFile(event.target.files?.[0] ?? null)}
+                          />
+                        </Field>
+                        <Field label="What it shows" id={`upload-alt-${place.key}`}>
+                          <Input
+                            id={`upload-alt-${place.key}`}
+                            value={placeAlt}
+                            onChange={(event) => setPlaceAlt(event.target.value)}
+                            maxLength={200}
+                            placeholder="Hens in the laying house"
+                          />
+                        </Field>
+                        {placeError && (
+                          <p role="alert" className="text-small text-tone-danger sm:col-span-3">
+                            {placeError}
+                          </p>
+                        )}
+                        <span className="flex gap-2">
+                          <Button type="submit" size="sm" disabled={busy} className="rounded-input">
+                            Upload and use
+                          </Button>
+                          <Button type="button" variant="quiet" size="sm" onClick={() => setUploadingKey(null)}>
+                            Cancel
+                          </Button>
+                        </span>
+                      </form>
                     )}
                   </li>
                 );
