@@ -16,7 +16,7 @@ export interface NavSection {
 
 export type ResolvedNavEntry =
   | ({ kind: "link" } & NavLink)
-  | { kind: "menu"; id: string; label: string; sections: NavSection[] };
+  | { kind: "menu"; id: string; label: string; description?: string; sections: NavSection[] };
 
 export function buildNav(services: NavLink[], projects: NavLink[]): ResolvedNavEntry[] {
   return NAV_LINKS.map((entry) => {
@@ -42,7 +42,7 @@ export function buildNav(services: NavLink[], projects: NavLink[]): ResolvedNavE
       }
     }
     const id = `nav-menu-${entry.label.toLowerCase().replace(/[^a-z]+/g, "-")}`;
-    return { kind: "menu", id, label: entry.label, sections };
+    return { kind: "menu", id, label: entry.label, description: entry.description, sections };
   });
 }
 

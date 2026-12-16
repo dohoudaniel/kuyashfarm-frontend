@@ -176,6 +176,57 @@ describe("the menus", () => {
     expect(desktop().getByRole("button", { name: "Our work" })).toHaveAttribute("aria-expanded", "false");
   });
 
+  it("opens when the mouse moves over it and closes when the mouse leaves, like DESIGN's", async () => {
+    render(<Navbar />);
+    const button = desktop().getByRole("button", { name: "Our work" });
+    await userEvent.hover(button);
+    expect(button).toHaveAttribute("aria-expanded", "true");
+    await userEvent.unhover(button);
+    expect(button).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("stays open when a mouse user clicks the button the hover opened", async () => {
+    render(<Navbar />);
+    const button = desktop().getByRole("button", { name: "Our work" });
+    await userEvent.hover(button);
+    await userEvent.click(button);
+    expect(button).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("Our work opens with a short header and its two groups side by side", async () => {
+    render(<Navbar />);
+    const button = desktop().getByRole("button", { name: "Our work" });
+    await userEvent.click(button);
+    const panel = document.getElementById(button.getAttribute("aria-controls")!)!;
+    expect(within(panel).getByText("What Kuyash grows, raises and builds.")).toBeInTheDocument();
+    const columns = within(panel).getByRole("list", { name: "Our services" }).closest("[data-columns]");
+    expect(columns).toHaveAttribute("data-columns", "2");
+  });
+
+  it("About opens with the same short header as Our work", async () => {
+    render(<Navbar />);
+    const button = desktop().getByRole("button", { name: "About" });
+    await userEvent.click(button);
+    const panel = document.getElementById(button.getAttribute("aria-controls")!)!;
+    expect(within(panel).getByText("Our story, our blog and how to reach us.")).toBeInTheDocument();
+  });
+
+  it("For businesses opens with the same short header", async () => {
+    render(<Navbar />);
+    const button = desktop().getByRole("button", { name: "For businesses" });
+    await userEvent.click(button);
+    const panel = document.getElementById(button.getAttribute("aria-controls")!)!;
+    expect(within(panel).getByText("Buy in bulk, or sell our produce in your area.")).toBeInTheDocument();
+  });
+
+  it("a one-group menu keeps a single column", async () => {
+    render(<Navbar />);
+    const button = desktop().getByRole("button", { name: "About" });
+    await userEvent.click(button);
+    const panel = document.getElementById(button.getAttribute("aria-controls")!)!;
+    expect(panel.querySelector("[data-columns]")).toHaveAttribute("data-columns", "1");
+  });
+
   it("opens one menu at a time", async () => {
     render(<Navbar />);
     await userEvent.click(desktop().getByRole("button", { name: "Our work" }));
