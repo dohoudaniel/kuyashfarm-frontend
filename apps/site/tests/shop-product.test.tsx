@@ -122,6 +122,23 @@ describe("product main block", () => {
     expect(screen.getByRole("spinbutton", { name: /quantity/i })).toHaveValue(1);
   });
 
+  it("words a bulk price as a quantity, then the price per unit (P8-D-4)", () => {
+    // "10+ per bunch" read as a unit called "per bunch"; the unit is already
+    // worded ("per kg"), so it follows the price.
+    render(
+      <ProductDetailClient
+        initialProduct={detail({
+          has_bulk_pricing: true,
+          bulk_tiers: [{ min_quantity: 10, price_per_unit: "4000.00", saving_per_unit: "500.00" }],
+        })}
+        categorySlug="fish"
+      />,
+    );
+    const line = screen.getByText(/10 or more/).closest("li")!;
+    expect(line).toHaveTextContent("10 or more: ₦4,000.00 per kg (save ₦500.00 each)");
+    expect(line).not.toHaveTextContent("10+");
+  });
+
   it("lists only the buyer facts that are filled in", () => {
     render(<ProductDetailClient initialProduct={detail()} categorySlug="fish" />);
     const facts = screen.getByRole("list", { name: /about this product/i });

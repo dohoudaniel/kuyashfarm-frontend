@@ -402,7 +402,10 @@ export default function OrderDetailClient({
               </div>
               <div className="flex justify-between">
                 <dt className="text-body">Delivery</dt>
-                <dd className="text-ink">{formatPrice(order.shipping_total)}</dd>
+                {/* "Free", as checkout says it, not "₦0.00" (P8-D-4). */}
+                <dd className="text-ink">
+                  {Number(order.shipping_total) === 0 ? "Free" : formatPrice(order.shipping_total)}
+                </dd>
               </div>
               {/* A VAT line at 0% is noise in the most important box (D-26). */}
               {Number(order.tax_total) > 0 && (

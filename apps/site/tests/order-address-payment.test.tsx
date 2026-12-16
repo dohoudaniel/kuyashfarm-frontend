@@ -98,3 +98,20 @@ describe("delivery and payment on the order page (P8-C-4)", () => {
     expect(box).not.toHaveTextContent(/Cash on delivery/);
   });
 });
+
+describe("the delivery line in the order summary (P8-D-4)", () => {
+  async function deliveryLine() {
+    render(<OrderDetailClient orderNumber="KF-1001" />);
+    const term = await screen.findByText("Delivery", { selector: "dt" });
+    return term.nextElementSibling!;
+  }
+
+  it("says Free for free delivery, as checkout does, not ₦0.00", async () => {
+    expect(await deliveryLine()).toHaveTextContent(/^Free$/);
+  });
+
+  it("shows the fee when there is one", async () => {
+    orders.getGuestOrder.mockResolvedValue({ ...ORDER, shipping_total: "1500.00" });
+    expect(await deliveryLine()).toHaveTextContent("₦1,500.00");
+  });
+});

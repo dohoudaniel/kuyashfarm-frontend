@@ -140,4 +140,18 @@ describe("the dashboard page", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent(/couldn.t load your registrations/i);
   });
+
+  it("shows a free class as Free, not ₦0.00, as the class page does (P8-D-4)", async () => {
+    auth.value = { user: { full_name: "Chidi Nwosu" }, isAuthenticated: true, isLoading: false };
+    academyApi.myRegistrations.mockResolvedValue([
+      registration({ reference: "FREE-1", price: "0.00", scheduled_date: "2099-01-10" }),
+    ]);
+
+    render(<DashboardClient />);
+
+    await screen.findByRole("heading", { name: /welcome back, chidi/i });
+    expect(screen.queryByText("₦0.00")).not.toBeInTheDocument();
+    // The upcoming card and the history row.
+    expect(screen.getAllByText("Free")).toHaveLength(2);
+  });
 });

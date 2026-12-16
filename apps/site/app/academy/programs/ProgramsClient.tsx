@@ -50,7 +50,7 @@ export function ProgramsClient({ programs }: { programs: Program[] }) {
           <Select
             value={level}
             onChange={(e) => setLevel(e.target.value)}
-            options={[{ value: ANY, label: "All levels" }, ...levels.map((l) => ({ value: l, label: levelText(l) }))]}
+            options={[{ value: ANY, label: "Any level" }, ...levels.map((l) => ({ value: l, label: levelText(l) }))]}
           />
         </Field>
       </div>

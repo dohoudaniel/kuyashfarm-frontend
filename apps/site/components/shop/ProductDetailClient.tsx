@@ -205,7 +205,11 @@ export function ProductDetailClient({ initialProduct, categorySlug, delivery }: 
               <ul className="mt-2 space-y-1 text-small text-ink">
                 {product.bulk_tiers.map((tier) => (
                   <li key={tier.min_quantity}>
-                    {tier.min_quantity}+ {product.unit}: <strong>{formatPrice(tier.price_per_unit)}</strong>{" "}
+                    {/* "10 or more: ₦X per bunch". The unit is already worded
+                        ("per bunch"), so it follows the price; "10+ per
+                        bunch" read as a unit of its own (P8-D-4). */}
+                    {tier.min_quantity} or more: <strong>{formatPrice(tier.price_per_unit)}</strong>{" "}
+                    {product.unit}{" "}
                     <span className="text-label">(save {formatPrice(tier.saving_per_unit)} each)</span>
                   </li>
                 ))}

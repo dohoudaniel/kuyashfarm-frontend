@@ -215,7 +215,6 @@ test.describe("open findings", () => {
   });
 
   test("P8-D-4: 'All levels' appears once in the programmes filter", async ({ page }) => {
-    test.fail(true, "P8-D-4: the filter lists 'All levels' twice");
     await page.goto("/academy/programs");
     const level = page.getByRole("combobox").filter({ has: page.locator("option", { hasText: "Beginner" }) });
     await expect(level.locator("option", { hasText: /^All levels$/ })).toHaveCount(1);

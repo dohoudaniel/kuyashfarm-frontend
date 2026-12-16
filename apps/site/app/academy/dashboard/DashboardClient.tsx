@@ -66,6 +66,15 @@ function Section({ id, title, lead, children }: { id: string; title: string; lea
   );
 }
 
+/** "Free" for a free class, as the class page says, never "₦0.00" (P8-D-4). */
+function ClassPrice({ amount }: { amount: string }) {
+  return Number(amount) === 0 ? (
+    <span className="text-small font-semibold text-ink">Free</span>
+  ) : (
+    <Price amount={amount} size="sm" />
+  );
+}
+
 function bookingHref(r: Registration) {
   return `/academy/registrations/${r.reference}`;
 }
@@ -88,7 +97,7 @@ function UpcomingClassCard({ registration, isNext }: { registration: Registratio
               <CalendarDays className="h-4 w-4 shrink-0 text-label" aria-hidden />
               {fmtDate(registration.scheduled_date)}
             </span>
-            <Price amount={registration.price} size="sm" />
+            <ClassPrice amount={registration.price} />
           </p>
           <p className="mt-3 text-caption text-body">
             Reference <span className="font-code">{registration.reference}</span>
@@ -291,7 +300,7 @@ export function DashboardClient() {
                     <tr key={r.id}>
                       <td className="px-5 py-3 font-medium text-ink">{r.class_title}</td>
                       <td className="px-5 py-3 text-body">{fmtDate(r.scheduled_date)}</td>
-                      <td className="px-5 py-3"><Price amount={r.price} size="sm" /></td>
+                      <td className="px-5 py-3"><ClassPrice amount={r.price} /></td>
                       <td className="px-5 py-3"><StatusPill kind="registration" status={r.status} /></td>
                       <td className="px-5 py-3 text-right">
                         <Link
