@@ -101,4 +101,24 @@ describe("ProductCard", () => {
     render(<ProductCard product={product} action={<button type="button">Add to cart</button>} />);
     expect(screen.getByRole("button", { name: "Add to cart" })).toBeInTheDocument();
   });
+
+  it("keeps the price beside the action however long the unit is (P8-A-3)", () => {
+    // jsdom has no layout, so this pins the rule rather than the pixels (the
+    // audit spec measures them): the row never wraps, the action keeps its
+    // width, and a long unit wraps inside the price, under the amount.
+    render(
+      <ProductCard
+        product={{ ...product, unit: "per bunch of twelve" }}
+        action={<button type="button">Add to cart</button>}
+      />,
+    );
+    const action = screen.getByRole("button", { name: "Add to cart" }).parentElement!;
+    const row = action.parentElement!;
+    const price = action.previousElementSibling!;
+    expect(price).toHaveTextContent("per bunch of twelve");
+    expect(row).not.toHaveClass("flex-wrap");
+    expect(row).toHaveClass("flex");
+    expect(action).toHaveClass("shrink-0");
+    expect(price).toHaveClass("min-w-0", "flex-wrap");
+  });
 });
