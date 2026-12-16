@@ -16,6 +16,7 @@ import type { BlogCategory as ApiBlogCategory, BlogPost as ApiBlogPost } from "@
 import { EmptyState } from "@kuyash/ui";
 import { BlogNewsletter } from "./BlogNewsletter";
 import { initials } from "@kuyash/ui/utils";
+import { formatPostDate } from "@/lib/post-date";
 
 /**
  * The card shape this page renders.
@@ -40,7 +41,7 @@ function fromApi(post: ApiBlogPost): BlogPost {
     author: post.author_name,
     authorRole: post.author_role,
     authorInitials: initials(post.author_name),
-    date: post.published_at,
+    date: formatPostDate(post.published_at),
     readTime: `${post.read_minutes} min read`,
     image: post.cover_image ?? "",
     featured: post.is_featured,
