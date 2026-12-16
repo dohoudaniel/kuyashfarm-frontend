@@ -615,6 +615,27 @@ describe("inventory", () => {
     await waitFor(() => expect(admin.adjustStock).toHaveBeenCalledWith("tomatoes", 37, "Stocktake correction"));
   });
 
+  it("says what orders hold, and refuses a count below it in the form (P8-F-7)", async () => {
+    admin.listInventory.mockResolvedValue({ results: [row], count: 1 });
+    render(<InventoryClient />);
+
+    await userEvent.click(await screen.findByRole("button", { name: /adjust/i }));
+    const form = screen.getByRole("form", { name: /adjust stock/i });
+    expect(form).toHaveTextContent("3 are held for orders, so the count cannot go below 3.");
+
+    const field = within(form).getByLabelText("Counted how many Tomatoes?");
+    await userEvent.clear(field);
+    await userEvent.type(field, "2");
+    await userEvent.click(within(form).getByRole("button", { name: "Adjust stock" }));
+
+    expect(admin.adjustStock).not.toHaveBeenCalled();
+    const alert = await within(form).findByRole("alert");
+    expect(alert).toHaveTextContent(
+      "3 Tomatoes are held for orders, so the count cannot go below 3. Cancel or fulfil those orders first.",
+    );
+    expect(alert.textContent).not.toMatch(/-\d/);
+  });
+
   it("sends nothing when an adjustment is cancelled", async () => {
     admin.listInventory.mockResolvedValue({ results: [row], count: 1 });
     render(<InventoryClient />);
