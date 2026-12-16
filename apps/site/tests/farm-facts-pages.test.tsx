@@ -115,18 +115,19 @@ describe("the academy", () => {
 });
 
 describe("/about", () => {
-  // AB-7: the pull-stat row ("Farm land", "Divisions") is gone; the story
-  // names the farm's size from the facts instead.
+  // The stat row is back with DESIGN's page (16 December 2026), filled from
+  // the facts and the published division count; never DESIGN's "7+ enterprises".
   const contact = { address: "", opening_hours: "", support_phone: "", support_email: "", whatsapp_number: "", map_url: "" };
 
   it("names the farm's size from the facts", () => {
-    const { container } = render(<AboutClient config={{ ...WITH, ...contact } as StoreConfig} />);
+    const { container } = render(<AboutClient config={{ ...WITH, ...contact } as StoreConfig} divisions={8} />);
     expect(container.textContent).toContain("our 56-hectare working farm");
-    expect(container.textContent).not.toMatch(/divisions|enterprises/i);
+    expect(container.textContent).toContain("Farm land");
+    expect(container.textContent).not.toMatch(/enterprises/i);
   });
 
   it("reads well without it", () => {
-    const { container } = render(<AboutClient config={{ ...WITHOUT, ...contact } as StoreConfig} />);
+    const { container } = render(<AboutClient config={{ ...WITHOUT, ...contact } as StoreConfig} divisions={0} />);
     expect(container.textContent).toContain("our working farm");
     expect(container.textContent).not.toMatch(/hectare|acre|farm land|divisions|enterprises/i);
     expect(container.textContent).toContain("Nasarawa");
