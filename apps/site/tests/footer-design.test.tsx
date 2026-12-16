@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { render, screen, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 
 import { Footer } from "@/components/layout/Footer";
 import type { StoreConfig } from "@kuyash/api/types";
@@ -8,16 +7,14 @@ import { BUILT_IN_PROJECTS, BUILT_IN_SERVICES } from "@kuyash/site-kit/lib/showc
 import { useCartDrawer } from "@/lib/store/useCartDrawer";
 
 /**
- * The footer (Phase 7 step 3, HN-4; `product-docs/11_HOME_NAV_SPEC.md`).
+ * The footer: four columns, after DESIGN's (owner, 16 December 2026).
  *
- * It mirrors the header: Shop, Our work, For businesses and About, then
- * the contact details from the store settings, each line only when its
- * setting is filled in. The tagline is DESIGN's (owner, 8 December), the
- * legal links and the registration line stay.
- *
- * This replaced the "Quick Links" column of the route comparison (8 December),
- * DESIGN's six links merged with ours; the owner's navigation decision of the
- * same day supersedes it.
+ * Brand, Quick links, Our businesses, then Contact over Resources. This
+ * replaces HN-4 (`product-docs/11_HOME_NAV_SPEC.md`), where the columns
+ * mirrored the header. What carries over: the divisions come from the same
+ * published records as the header, the contact lines from the store settings,
+ * each only when it is filled in; the tagline, the legal links, the
+ * registration line and the big outlined "Kuyash" stay.
  */
 
 const EMPTY: StoreConfig = {
@@ -63,50 +60,47 @@ beforeEach(() => {
 });
 
 describe("the footer's columns", () => {
-  it("Shop: the market, all categories, the cart and order history", async () => {
+  it("Quick links: shop, academy, our story, blog, contact and order history", () => {
     render(<Footer />);
-    expect(column("Shop")).toEqual([
-      ["Market", "/market"],
-      ["All categories", "/categories"],
-      ["Order history", "/orders"],
-    ]);
-
-    const shop = within(screen.getByRole("heading", { name: "Shop" }).parentElement!);
-    await userEvent.click(shop.getByRole("button", { name: "Cart" }));
-    expect(useCartDrawer.getState().isOpen).toBe(true);
-  });
-
-  it("Our work: the divisions, then the projects (spec 22, LK-1)", () => {
-    render(<Footer />);
-    expect(column("Our work")).toEqual([
-      ...BUILT_IN_SERVICES.map((s) => [s.label, s.href]),
-      ...BUILT_IN_PROJECTS.map((p) => [p.label, p.href]),
-    ]);
-    expect(screen.getByRole("list", { name: "Our services" })).toBeInTheDocument();
-    expect(screen.getByRole("list", { name: "Coming soon" })).toBeInTheDocument();
-  });
-
-  it("For businesses: wholesale and distributor", () => {
-    render(<Footer />);
-    expect(column("For businesses")).toEqual([
-      ["Buy wholesale", "/become-wholesaler"],
-      ["Become a distributor", "/become-distributor"],
-    ]);
-  });
-
-  it("About: our story, blog and contact", () => {
-    render(<Footer />);
-    expect(column("About")).toEqual([
+    expect(column("Quick links")).toEqual([
+      ["Shop", "/market"],
+      ["Academy", "/academy"],
       ["Our story", "/about"],
       ["Blog", "/blog"],
       ["Contact", "/contact"],
+      ["Order history", "/orders"],
     ]);
   });
 
-  it("has no Investor relations and no Quick links", () => {
+  it("Our businesses: the divisions, without the coming-soon projects", () => {
+    render(<Footer />);
+    expect(column("Our businesses")).toEqual(BUILT_IN_SERVICES.map((s) => [s.label, s.href]));
+    for (const project of BUILT_IN_PROJECTS) {
+      expect(screen.queryByRole("link", { name: project.label })).not.toBeInTheDocument();
+    }
+  });
+
+  it("Resources: wholesale, distributor and the legal pages", () => {
+    render(<Footer />);
+    expect(column("Resources")).toEqual([
+      ["Buy wholesale", "/become-wholesaler"],
+      ["Become a distributor", "/become-distributor"],
+      ["Privacy policy", "/privacy"],
+      ["Terms and conditions", "/terms"],
+      ["Cookie policy", "/cookies"],
+    ]);
+  });
+
+  it("has four columns: no header-mirroring groups, no cart button, no Investor relations", () => {
     render(<Footer config={FULL} />);
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual([
+      "Quick links",
+      "Our businesses",
+      "Contact",
+      "Resources",
+    ]);
+    expect(screen.queryByRole("button", { name: "Cart" })).not.toBeInTheDocument();
     expect(screen.queryByText(/investor relations/i)).not.toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: /quick links/i })).not.toBeInTheDocument();
   });
 });
 
