@@ -159,6 +159,17 @@ test("two-factor: a wrong code is refused, the app's code signs in", async ({ pa
   await expect(page.getByRole("button", { name: /tunde/i })).toBeVisible();
 });
 
+// Fixed: a wrong code is cleared and the box focused.
+test("P8-B-4: after a wrong two-factor code, the next code can be typed", async ({ page }) => {
+  await submitPassword(page, persona("two-factor"), auditPassword());
+  const code = await hydrated(page.locator("#code"));
+  await code.fill("000000");
+  await code.press("Enter");
+  await expect(page.getByText("That code is not right.")).toBeVisible();
+  await code.pressSequentially("123456");
+  await expect(code).toHaveValue("123456", { timeout: 2_000 });
+});
+
 test("two-factor: a recovery code signs in once, and the count drops", async ({ page }) => {
   await submitPassword(page, persona("two-factor"), auditPassword());
   await page.getByRole("button", { name: /use a recovery code instead/i }).click();
@@ -249,15 +260,6 @@ test.describe("open findings", () => {
 
 
 
-  test("P8-B-4: after a wrong two-factor code, the next code can be typed", async ({ page }) => {
-    await submitPassword(page, persona("two-factor"), auditPassword());
-    const code = await hydrated(page.locator("#code"));
-    await code.fill("000000");
-    await code.press("Enter");
-    await expect(page.getByText("That code is not right.")).toBeVisible();
-    await code.pressSequentially("123456");
-    await expect(code).toHaveValue("123456", { timeout: 2_000 });
-  });
 
   test("P8-B-6: deleting an account ends with a confirmation", async ({ page }) => {
     const email = `audit-new-${stamp}-b6@kuyashfarms.test`;

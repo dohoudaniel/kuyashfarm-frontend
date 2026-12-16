@@ -91,3 +91,40 @@ describe("a recovery code", () => {
     expect((screen.getByLabelText("Authentication code") as HTMLInputElement).value).toBe("");
   });
 });
+
+describe("after a wrong code (P8-B-4)", () => {
+  // The box kept the six wrong digits, and at six it takes no more, so the
+  // next code could not be typed until the old one was deleted by hand.
+  it("empties the box and puts the cursor back in it", async () => {
+    const box = await reachCodeStep();
+    completeTwoFactor.mockRejectedValue(new Error("That code is not right."));
+    fireEvent.change(box, { target: { value: "000000" } });
+    fireEvent.click(screen.getByRole("button", { name: "Verify" }));
+
+    expect(await screen.findByText("That code is not right.")).toBeInTheDocument();
+    const again = screen.getByLabelText("Authentication code") as HTMLInputElement;
+    expect(again.value).toBe("");
+    expect(again).toHaveFocus();
+  });
+
+  it("empties a wrong recovery code too", async () => {
+    await reachCodeStep();
+    completeTwoFactor.mockRejectedValue(new Error("That code is not right."));
+    fireEvent.click(screen.getByRole("button", { name: "Use a recovery code instead" }));
+    fireEvent.change(screen.getByLabelText("Recovery code"), { target: { value: "ABCD-EFGH-2345-WXYZ" } });
+    fireEvent.click(screen.getByRole("button", { name: "Verify" }));
+
+    expect(await screen.findByText("That code is not right.")).toBeInTheDocument();
+    expect((screen.getByLabelText("Recovery code") as HTMLInputElement).value).toBe("");
+  });
+});
+
+describe("the step's own instructions", () => {
+  it("ask for a recovery code once the box takes one", async () => {
+    await reachCodeStep();
+    expect(screen.getByText(/code from your authenticator app/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Use a recovery code instead" }));
+    expect(screen.queryByText(/code from your authenticator app/i)).not.toBeInTheDocument();
+    expect(screen.getByText(/one of your recovery codes/i)).toBeInTheDocument();
+  });
+});
