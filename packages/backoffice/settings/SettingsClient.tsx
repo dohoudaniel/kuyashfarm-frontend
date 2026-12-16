@@ -222,7 +222,7 @@ export default function SettingsClient() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
-  const [newRule, setNewRule] = useState({ name: "", state: "", flat_rate: "" });
+  const [newRule, setNewRule] = useState({ name: "", state: "", flat_rate: "", free_threshold_override: "" });
   const [newTax, setNewTax] = useState({ name: "", rate: "", effective_from: "" });
   /** The tax rate whose end-date form is open, and the buttons that open them. */
   const [ending, setEnding] = useState<string | null>(null);
@@ -422,7 +422,7 @@ export default function SettingsClient() {
                       hint={
                         changed("free_shipping_threshold")
                           ? `Was ${formatPrice(saved.free_shipping_threshold)}.`
-                          : "Checkout, delivery quotes and the support chat all read this one figure."
+                          : "Checkout, delivery quotes and the support chat read this figure, unless a delivery fee rule below sets its own."
                       }
                     >
                       <AffixInput
@@ -467,15 +467,18 @@ export default function SettingsClient() {
                 <Panel title="Delivery fees">
                   <p className="mb-3 text-small text-body">
                     A rule with no state is the nationwide fallback. A rule naming a state only applies if that state
-                    matches exactly, which is why it is chosen from a list rather than typed.
+                    matches exactly, which is why it is chosen from a list rather than typed. A rule&apos;s own
+                    free-delivery figure replaces the shop&apos;s for orders it applies to.
                   </p>
-                  <ul className="mb-4 divide-y divide-border">
+                  <ul aria-label="Delivery rules" className="mb-4 divide-y divide-border">
                     {rules.map((rule) => (
                       <li key={rule.id} className="flex items-center justify-between gap-3 py-2 text-small">
                         <span>
                           <strong className="font-semibold text-ink">{rule.name}</strong>{" "}
                           <span className="text-body">
                             {rule.state || "nationwide"} · {formatPrice(rule.flat_rate)}
+                            {rule.free_threshold_override !== null &&
+                              ` · free from ${formatPrice(rule.free_threshold_override)}`}
                           </span>
                         </span>
                         <IconButton
@@ -491,7 +494,7 @@ export default function SettingsClient() {
                     )}
                   </ul>
 
-                  <div className="grid items-end gap-3 sm:grid-cols-3">
+                  <div className="grid items-end gap-3 sm:grid-cols-2">
                     <FormField
                       label="Name"
                       name="rule_name"
@@ -525,15 +528,25 @@ export default function SettingsClient() {
                       onChange={(e) => setNewRule({ ...newRule, flat_rate: e.target.value })}
                       placeholder="e.g. 2000.00"
                     />
+                    <FormField
+                      label="Its own free-delivery figure (₦)"
+                      name="rule_free_threshold"
+                      value={newRule.free_threshold_override}
+                      onChange={(e) => setNewRule({ ...newRule, free_threshold_override: e.target.value })}
+                      placeholder="Empty: the shop's figure"
+                    />
                     <Button
                       size="sm"
                       variant="secondary"
-                      className="justify-self-start sm:col-span-3"
+                      className="justify-self-start sm:col-span-2"
                       disabled={busy || !newRule.name || !newRule.flat_rate}
                       onClick={() =>
                         void run(async () => {
-                          await createShippingRule(newRule);
-                          setNewRule({ name: "", state: "", flat_rate: "" });
+                          await createShippingRule({
+                            ...newRule,
+                            free_threshold_override: newRule.free_threshold_override.trim() || null,
+                          });
+                          setNewRule({ name: "", state: "", flat_rate: "", free_threshold_override: "" });
                         }, "Rule added.")
                       }
                     >
