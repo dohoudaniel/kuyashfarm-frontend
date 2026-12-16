@@ -18018,7 +18018,12 @@ components:
       - unit_snapshot
     OrderList:
       type: object
-      description: Summary shape for order history.
+      description: |-
+        Summary shape for order history.
+
+        `lead_item` names the first line as it was ordered (the snapshot) and
+        `line_count` counts the lines, so a row can say "Brown rice and 2 more".
+        Both read the lines the list view prefetches: no query per row.
       properties:
         id:
           type: string
@@ -18044,6 +18049,12 @@ components:
         item_count:
           type: integer
           readOnly: true
+        lead_item:
+          type: string
+          readOnly: true
+        line_count:
+          type: integer
+          readOnly: true
         placed_at:
           type: string
           format: date-time
@@ -18052,6 +18063,8 @@ components:
       - grand_total
       - id
       - item_count
+      - lead_item
+      - line_count
       - order_number
       - placed_at
     OrderStatusEnum:
@@ -21763,6 +21776,12 @@ components:
         item_count:
           type: integer
           readOnly: true
+        lead_item:
+          type: string
+          readOnly: true
+        line_count:
+          type: integer
+          readOnly: true
         placed_at:
           type: string
           format: date-time
@@ -21799,6 +21818,8 @@ components:
       - grand_total
       - id
       - item_count
+      - lead_item
+      - line_count
       - order_number
       - payment_failed
       - placed_at

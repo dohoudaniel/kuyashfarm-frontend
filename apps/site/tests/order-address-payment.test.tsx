@@ -61,14 +61,16 @@ beforeEach(() => {
   orders.getGuestOrder.mockResolvedValue(ORDER);
 });
 
-async function section() {
+// The customer-area redesign (owner, 16 December 2026) splits the old
+// "Delivery and payment" box: payment leads the page, the address has its own.
+async function section(name = "Payment") {
   render(<OrderDetailClient orderNumber="KF-1001" />);
-  return screen.findByRole("region", { name: "Delivery and payment" });
+  return screen.findByRole("region", { name });
 }
 
 describe("delivery and payment on the order page (P8-C-4)", () => {
   it("shows the delivery address", async () => {
-    const box = await section();
+    const box = await section("Delivering to");
 
     for (const part of ["Ada Obi", "1 Farm Road", "Lafia", "Nasarawa", "08031234567"]) {
       expect(within(box).getByText(new RegExp(part))).toBeInTheDocument();
@@ -79,7 +81,7 @@ describe("delivery and payment on the order page (P8-C-4)", () => {
     const box = await section();
 
     expect(box).toHaveTextContent(/Cash on delivery/);
-    expect(box).toHaveTextContent(/₦12,500\.00.*when it arrives/);
+    expect(box).toHaveTextContent(/Have ₦12,500\.00 ready in cash for the driver/);
   });
 
   it("says nothing is due once a cash order is paid", async () => {
@@ -87,14 +89,15 @@ describe("delivery and payment on the order page (P8-C-4)", () => {
     const box = await section();
 
     expect(box).toHaveTextContent(/Cash on delivery/);
-    expect(box).not.toHaveTextContent(/when it arrives/);
+    expect(box).toHaveTextContent(/Paid in cash to our driver on delivery/);
+    expect(box).not.toHaveTextContent(/ready in cash/);
   });
 
   it("names a card payment", async () => {
     orders.getGuestOrder.mockResolvedValue({ ...ORDER, payment_method: "PAYSTACK", payment_status: "PAID" });
     const box = await section();
 
-    expect(box).toHaveTextContent(/Card, through Paystack/);
+    expect(box).toHaveTextContent(/Online with Paystack/);
     expect(box).not.toHaveTextContent(/Cash on delivery/);
   });
 });

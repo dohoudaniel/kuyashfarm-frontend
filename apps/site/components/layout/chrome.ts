@@ -22,24 +22,30 @@ const BARE = ["/admin", "/driver"];
  * Pages in the customer area. Each page joins when it is rebuilt for the
  * shell; until then it keeps the public chrome it was designed for.
  *
- * `nested: false` takes the page alone: `/shop` is the in-app market, while
- * `/shop/<category>` and the product pages are still the public ones.
+ * `depth` is how many path segments below `path` also join: `/shop` alone is
+ * the in-app market (the category and product pages are still the public
+ * ones), and `/orders` takes each order but not its printable receipt.
  */
-export const CUSTOMER_AREA: { path: string; nested: boolean }[] = [
-  { path: "/account", nested: true },
-  { path: "/shop", nested: false },
+export const CUSTOMER_AREA: { path: string; depth: number | "any" }[] = [
+  { path: "/account", depth: "any" },
+  { path: "/shop", depth: 0 },
+  { path: "/orders", depth: 1 },
 ];
 
-function under(pathname: string, prefix: string): boolean {
-  return pathname === prefix || pathname.startsWith(`${prefix}/`);
+function within(pathname: string, path: string, depth: number | "any"): boolean {
+  if (pathname === path) return true;
+  if (!pathname.startsWith(`${path}/`)) return false;
+  if (depth === "any") return true;
+  const below = pathname.slice(path.length + 1).split("/").filter(Boolean).length;
+  return below <= depth;
 }
 
 export function inCustomerArea(pathname: string): boolean {
-  return CUSTOMER_AREA.some(({ path, nested }) => (nested ? under(pathname, path) : pathname === path));
+  return CUSTOMER_AREA.some(({ path, depth }) => within(pathname, path, depth));
 }
 
 export function chromeFor(pathname: string, session: Session): Chrome {
-  if (BARE.some((prefix) => under(pathname, prefix))) return "bare";
+  if (BARE.some((prefix) => within(pathname, prefix, "any"))) return "bare";
   if (inCustomerArea(pathname) && session !== "out") return "customer";
   return "public";
 }

@@ -5186,7 +5186,13 @@ export interface components {
             /** Unit */
             unit_snapshot: string;
         };
-        /** @description Summary shape for order history. */
+        /**
+         * @description Summary shape for order history.
+         *
+         *     `lead_item` names the first line as it was ordered (the snapshot) and
+         *     `line_count` counts the lines, so a row can say "Brown rice and 2 more".
+         *     Both read the lines the list view prefetches: no query per row.
+         */
         OrderList: {
             currency?: string;
             /**
@@ -5197,6 +5203,8 @@ export interface components {
             /** Format: uuid */
             readonly id: string;
             readonly item_count: number;
+            readonly lead_item: string;
+            readonly line_count: number;
             order_number: string;
             payment_method?: components["schemas"]["PaymentMethodEnum"];
             payment_status?: components["schemas"]["PaymentStatusEnum"];
@@ -7233,6 +7241,8 @@ export interface components {
             /** Format: uuid */
             readonly id: string;
             readonly item_count: number;
+            readonly lead_item: string;
+            readonly line_count: number;
             order_number: string;
             /** @description Unpaid Paystack order whose latest attempt failed (SA-8a.5). */
             readonly payment_failed: boolean;
