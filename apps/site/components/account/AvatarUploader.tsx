@@ -60,7 +60,14 @@ function uploadProblem(caught: unknown, verb: "upload" | "remove" = "upload"): s
   return `Could not ${verb} that photograph. Check your connection and try again.`;
 }
 
-export function AvatarUploader({ onMessage }: { onMessage: (text: string, bad?: boolean) => void }) {
+export function AvatarUploader({
+  onMessage,
+  size = 96,
+}: {
+  onMessage: (text: string, bad?: boolean) => void;
+  /** The photograph's width and height, in pixels. */
+  size?: number;
+}) {
   const { user, setAvatar, clearAvatar } = useAuth();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -114,7 +121,7 @@ export function AvatarUploader({ onMessage }: { onMessage: (text: string, bad?: 
           src={user?.avatar}
           name={user?.full_name}
           email={user?.email}
-          size={96}
+          size={size}
           className="ring-4 ring-white"
         />
 

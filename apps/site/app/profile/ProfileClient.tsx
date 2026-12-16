@@ -20,37 +20,24 @@
  * pending, red for a rejection, green for an approval. Those mean *state*, not
  * brand, and a rejection rendered in the brand's own green would be actively
  * misleading. Application statuses use StatusPill and its shared map.
+ *
+ * **Part E (16 December 2026).** The approved customer-area design replaces the
+ * tabs with one page of sections: Profile, Delivery addresses, Sign-in and
+ * security, Business accounts. A Settings nav jumps between them on a wide
+ * screen; on a phone the design's menu sits above them, with Saved, My
+ * classes, the public site and Sign out. Class bookings moved to My classes.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  BadgeCheck,
-  Briefcase,
-  Building2,
-  GraduationCap,
-  Loader2,
-  MapPin,
-  Settings,
-  Trash2,
-  User as UserIcon,
-} from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ChevronRight, Loader2, Pencil, Trash2, User as UserIcon } from "lucide-react";
 
-import {
-  Button,
-  Card,
-  EmptyState,
-  PILL_CLASSES,
-  StatusPill,
-  TONE_CLASSES,
-  cx,
-  statusLabel,
-  type Tone,
-} from "@kuyash/ui";
+import { Button, PILL_CLASSES, StatusPill, TONE_CLASSES, cx } from "@kuyash/ui";
 import { ActionMessage, type Notice } from "@kuyash/ui/ActionMessage";
 import { FormField } from "@kuyash/ui/FormField";
-import { Tabs, tabPanelProps } from "@kuyash/ui/Tabs";
 import { AvatarUploader } from "@/components/account/AvatarUploader";
+import { InShell } from "@/components/account/AccountContext";
 import { TwoFactorSection } from "@kuyash/auth/TwoFactorSection";
 import { SignOutEverywhereSection } from "@/components/account/SignOutEverywhereSection";
 import { YourDataSection } from "@/components/account/YourDataSection";
@@ -70,29 +57,12 @@ import * as authApi from "@kuyash/api/auth";
 import { useAuth } from "@kuyash/auth/AuthContext";
 import type { AccountType, Address } from "@kuyash/api/types";
 import { myApplications, type Application } from "@kuyash/api/applications";
-import { myRegistrations, type Registration } from "@kuyash/api/academy";
-import { formatPrice } from "@kuyash/ui/utils";
-
-type Tab = "profile" | "addresses" | "applications" | "business" | "academy" | "settings";
 
 /** Approved accounts only: the API refuses business details to anyone else (F7). */
 const VERIFIED_BUSINESS: ReadonlySet<AccountType> = new Set([
   "WHOLESALE_VERIFIED",
   "DISTRIBUTOR_VERIFIED",
 ]);
-
-/**
- * Class bookings are not in StatusPill's shared map (it covers orders,
- * payments and applications), so their tones are named here and drawn with
- * the same pill classes.
- */
-const REGISTRATION_TONE: Record<string, Tone> = {
-  PENDING_PAYMENT: "warning",
-  CONFIRMED: "success",
-  ATTENDED: "info",
-  CANCELLED: "neutral",
-  NO_SHOW: "neutral",
-};
 
 /**
  * What the account type is called to the person who has it.
@@ -110,45 +80,77 @@ const ACCOUNT_TYPE_LABEL: Record<AccountType, string> = {
   DISTRIBUTOR_VERIFIED: "Distributor account",
 };
 
-/**
- * A titled white card. Every panel on this page is one, which is the whole
- * point — the previous version gave each tab its own padding and heading
- * markup, so the four of them drifted into four slightly different cards.
- */
-function Panel({
+/** The settings sections, for the wide-screen nav. */
+const SECTIONS = [
+  { id: "profile", label: "Profile" },
+  { id: "addresses", label: "Delivery addresses" },
+  { id: "security", label: "Sign-in and security" },
+  { id: "business", label: "Business accounts" },
+] as const;
+
+/** A white settings card, with its serif heading as the region's name. */
+function Section({
+  id,
   title,
-  description,
+  action,
   children,
 }: {
+  id: string;
   title: string;
-  description?: string;
+  action?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
-    <section>
-      <Card className="overflow-hidden">
-        <header className="border-b border-border bg-cream px-6 py-5">
-          <h2 className="text-h4 font-semibold text-ink">{title}</h2>
-          {description && <p className="mt-1 text-small text-body">{description}</p>}
-        </header>
-        <div className="p-6">{children}</div>
-      </Card>
+    <section
+      id={id}
+      aria-labelledby={`${id}-title`}
+      className="scroll-mt-24 rounded-card border border-border bg-white p-6"
+    >
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <h2 id={`${id}-title`} className="font-serif text-h4 font-bold text-ink">
+          {title}
+        </h2>
+        {action}
+      </div>
+      {children}
     </section>
   );
 }
 
-/** What the page shows before it knows who is signed in, and after it knows nobody is. */
-function AccountShell({ children }: { children: React.ReactNode }) {
+/** A row in a settings card: what it is, where it stands, and its button. */
+function Row({ title, body, children }: { title: string; body: string; children?: React.ReactNode }) {
   return (
-    <main className="min-h-screen bg-cream pb-section pt-28">
-      <div className="mx-auto max-w-md px-4 text-center">{children}</div>
+    <div className="flex flex-wrap items-center gap-3 pb-4">
+      <div className="flex min-w-56 flex-1 flex-col gap-1">
+        <span className="text-base font-semibold text-ink">{title}</span>
+        <span className="text-small text-body">{body}</span>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+/** A secondary pill button, as the design draws its row actions. */
+const ROW_BUTTON =
+  "inline-flex min-h-11 items-center rounded-pill border border-action bg-white px-5 text-small font-semibold text-label transition-colors hover:bg-brand-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action";
+
+/** What the page shows before it knows who is signed in, and after it knows nobody is. */
+function SignedOutShell({ children }: { children: React.ReactNode }) {
+  const inShell = useContext(InShell);
+  return (
+    <main className={cx("min-h-screen", !inShell && "bg-cream pb-section pt-28")}>
+      <div className="mx-auto max-w-md px-4 py-section-sm text-center">{children}</div>
     </main>
   );
 }
 
 export default function ProfileClient() {
-  const { user, isAuthenticated, isLoading, updateProfile } = useAuth();
-  const [tab, setTab] = useState<Tab>("profile");
+  const { user, isAuthenticated, isLoading, updateProfile, logout } = useAuth();
+  const router = useRouter();
+  const inShell = useContext(InShell);
+  /** The address being edited, "new" for one being added, or null. */
+  const [editing, setEditing] = useState<Address | "new" | null>(null);
+  const [passwordOpen, setPasswordOpen] = useState(false);
 
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
@@ -201,7 +203,6 @@ export default function ProfileClient() {
   // looked at — approvals were written into the reviewer's own browser and
   // never surfaced anywhere the applicant could reach (audit §3.5).
   const [applications, setApplications] = useState<Application[]>([]);
-  const [registrations, setRegistrations] = useState<Registration[]>([]);
 
   useEffect(() => {
     if (user) {
@@ -215,7 +216,7 @@ export default function ProfileClient() {
       const page = await authApi.listAddresses();
       setAddresses(page.results);
     } catch {
-      /* the addresses tab simply stays empty */
+      /* the address list simply stays empty */
     }
   }, []);
 
@@ -223,7 +224,6 @@ export default function ProfileClient() {
     if (!isAuthenticated) return;
     void loadAddresses();
     void myApplications().then(setApplications, () => setApplications([]));
-    void myRegistrations().then(setRegistrations, () => setRegistrations([]));
   }, [isAuthenticated, loadAddresses]);
 
   /**
@@ -327,19 +327,19 @@ export default function ProfileClient() {
   // Every state has the page's h1 (D-20): signed out, it had none.
   if (isLoading) {
     return (
-      <AccountShell>
+      <SignedOutShell>
         <h1 className="mb-6 font-serif text-h3 font-bold text-ink">Your account</h1>
         <div role="status" className="flex justify-center">
           <Loader2 className="h-6 w-6 animate-spin text-label" aria-hidden />
           <span className="sr-only">Loading your account</span>
         </div>
-      </AccountShell>
+      </SignedOutShell>
     );
   }
 
   if (!isAuthenticated || !user) {
     return (
-      <AccountShell>
+      <SignedOutShell>
         <span className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-pill bg-brand-bg text-label">
           <UserIcon className="h-6 w-6" aria-hidden />
         </span>
@@ -348,182 +348,131 @@ export default function ProfileClient() {
           Sign in to manage your details, delivery addresses and applications.
         </p>
         <Button href="/login?next=/profile">Sign in</Button>
-      </AccountShell>
+      </SignedOutShell>
     );
   }
 
-  const tabs: { id: Tab; label: string; hint: string; icon: typeof UserIcon }[] = [
-    { id: "profile", label: "Profile", hint: "Name, phone, photograph", icon: UserIcon },
-    { id: "addresses", label: "Addresses", hint: "Where deliveries go", icon: MapPin },
-    { id: "applications", label: "Applications", hint: "Wholesale & distributor", icon: Briefcase },
-    ...(VERIFIED_BUSINESS.has(user.account_type)
-      ? [
-          {
-            id: "business" as const,
-            label: "Business",
-            hint: "Business details & bank accounts",
-            icon: Building2,
-          },
-        ]
-      : []),
-    { id: "academy", label: "Academy", hint: "Your class bookings", icon: GraduationCap },
-    { id: "settings", label: "Security", hint: "Password, two-factor & your data", icon: Settings },
+  const verifiedBusiness = VERIFIED_BUSINESS.has(user.account_type);
+  const isRetail = user.account_type === "RETAIL";
+  const defaultAddress = addresses.find((entry) => entry.is_default) ?? addresses[0];
+
+  /** The phone menu's rows: [title, note, warn, href]. */
+  const menu: { name: string; rows: { title: string; note: string; warn?: boolean; href: string }[] }[] = [
+    {
+      name: "Your things",
+      rows: [
+        { title: "Saved for later", note: "Products you kept for another day", href: "/saved" },
+        { title: "My classes", note: "Your academy bookings", href: "/academy/dashboard" },
+      ],
+    },
+    {
+      name: "Settings",
+      rows: [
+        {
+          title: "Profile",
+          note: user.phone ? "Name, phone and photograph" : "Add a phone number so our driver can call you",
+          warn: !user.phone,
+          href: "#profile",
+        },
+        {
+          title: "Delivery addresses",
+          note: defaultAddress
+            ? `${defaultAddress.label}, ${defaultAddress.state}${defaultAddress.is_default ? " (default)" : ""}`
+            : "None saved yet",
+          href: "#addresses",
+        },
+        { title: "Sign-in and security", note: "Password, two-step sign-in, devices", href: "#security" },
+      ],
+    },
   ];
 
   return (
-    <main className="min-h-screen bg-cream pb-section pt-28">
-      <div className="mx-auto max-w-content px-4 sm:px-6 lg:px-8">
-        {/* ── Identity ──────────────────────────────────────────────────────
-            The photograph, the name and what kind of account this is, in one
-            card at the top. Previously the page opened with an `<h1>` reading
-            "My account" and the email underneath in grey — true, and it told
-            you nothing you did not already know about yourself. */}
-        <Card className="overflow-hidden">
-          <div className="relative h-24 bg-linear-to-r from-primary via-secondary to-primary">
-            {/* Drawn, not fetched — same weave as the service page CTA. */}
-            <div
-              className="absolute inset-0 opacity-10"
-              style={{
-                backgroundImage:
-                  "linear-gradient(rgba(255,255,255,0.6) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.6) 1px, transparent 1px)",
-                backgroundSize: "40px 40px",
-              }}
-            />
-          </div>
+    <main className={cx("min-h-screen", !inShell && "bg-cream pb-section pt-28")}>
+      <div className="mx-auto flex max-w-content flex-col gap-8 px-4 pt-6 pb-12 sm:px-6 lg:flex-row lg:items-start lg:px-8 lg:pt-8">
+        {/* Wide screens: the design's Settings nav, beside the sections. */}
+        <nav aria-label="Settings" className="hidden shrink-0 lg:sticky lg:top-24 lg:flex lg:w-52 lg:flex-col lg:gap-0.5">
+          <p className="mb-4 font-serif text-h3 font-bold text-ink" aria-hidden>
+            Account
+          </p>
+          {SECTIONS.map((section) => (
+            <a
+              key={section.id}
+              href={`#${section.id}`}
+              className="flex min-h-11 items-center rounded-input px-3.5 text-small font-semibold text-ink transition-colors hover:bg-brand-bg hover:text-label focus-visible:outline-2 focus-visible:outline-action"
+            >
+              {section.label}
+            </a>
+          ))}
+        </nav>
 
-          <div className="px-6 pb-6">
-            <div className="-mt-12 flex flex-wrap items-end justify-between gap-4">
-              <AvatarUploader onMessage={announce} />
-
-              <div className="flex flex-wrap items-center gap-2 pb-1">
-                <span className={cx(PILL_CLASSES, "gap-1.5 bg-brand-bg text-label")}>
-                  <BadgeCheck className="h-3.5 w-3.5" aria-hidden />
-                  {ACCOUNT_TYPE_LABEL[user.account_type]}
-                </span>
+        <div className="flex min-w-0 max-w-3xl flex-1 flex-col gap-6">
+          {/* Who this is: the photograph, the name and the kind of account. */}
+          <header className="flex flex-wrap items-end gap-4">
+            <AvatarUploader onMessage={announce} size={72} />
+            <div className="min-w-0 flex-1 pb-1">
+              <h1 className="font-serif text-h3 font-bold text-ink md:text-h2">{user.full_name || "Your account"}</h1>
+              <p className="mt-1 flex flex-wrap items-center gap-2 text-small text-body">
+                <span>{ACCOUNT_TYPE_LABEL[user.account_type]}</span>
                 {user.gets_bulk_pricing && (
                   <span className={cx(PILL_CLASSES, TONE_CLASSES.success)}>Bulk pricing active</span>
                 )}
-              </div>
-            </div>
-
-            <div className="mt-4">
-              <h1 className="font-serif text-h3 font-bold text-ink md:text-h2">
-                {user.full_name || "Your account"}
-              </h1>
-              <p className="mt-1 text-base text-body">{user.email}</p>
-              <p className="mt-1 text-small text-body">
+              </p>
+              <p className="mt-1 text-caption text-body">
                 Member since{" "}
-                {new Date(user.date_joined).toLocaleDateString("en-NG", {
-                  month: "long",
-                  year: "numeric",
-                })}
+                {new Date(user.date_joined).toLocaleDateString("en-NG", { month: "long", year: "numeric" })}
               </p>
             </div>
-          </div>
-        </Card>
+          </header>
 
-        {/* The card's own results: the photograph and the verification
-            email, both just above. A form's results sit in the form. */}
-        <ActionMessage notice={notice} at="top" className="mt-6" />
+          {/* The photograph's and the verification email's results. */}
+          <ActionMessage notice={notice} at="top" />
 
-        {!user.is_email_verified && (
-          <div
-            className={cx(
-              "mt-6 flex flex-wrap items-center justify-between gap-4 rounded-card p-4 text-small",
-              TONE_CLASSES.warning,
-            )}
-          >
-            <span>
-              {resendState === "sent"
-                ? "Sent. Check your inbox — and your spam folder."
-                : "Your email address is not verified yet."}
-            </span>
-            {/* Was `onClick={() => authApi.resendVerification()}`: no await,
-                no state, no catch. Clicking did nothing visible, so people
-                clicked again — and the API throttles this at 3/min, so the
-                rejection became an unhandled promise nobody ever saw. A
-                button that silently fails is worse than no button. */}
-            <button
-              type="button"
-              disabled={resendState === "sending" || resendState === "sent"}
-              onClick={resendVerification}
-              className="inline-flex min-h-11 items-center font-semibold underline disabled:no-underline disabled:opacity-60"
-            >
-              {resendState === "sending"
-                ? "Sending…"
-                : resendState === "sent"
-                  ? "Sent"
-                  : "Resend the link"}
-            </button>
-          </div>
-        )}
-
-        <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-4">
-          {/* ── Navigation ──────────────────────────────────────────────────
-              A `tablist`, because that is what it is. The previous version was
-              five unlabelled buttons in a `<ul>`, so a screen reader announced
-              "Addresses, button" with nothing saying it selected a panel or
-              which one was showing. */}
-          <div className="lg:col-span-1">
-            <Tabs
-              items={tabs}
-              value={tab}
-              onChange={(next) => {
-                // A result belongs to the tab it came from.
-                setNotice(null);
-                setTab(next);
-              }}
-              idPrefix="account"
-              label="Account sections"
-              orientation="vertical"
-              className="space-y-1 lg:sticky lg:top-24"
-              tabClassName={(selected) =>
-                cx(
-                  "flex min-h-11 w-full items-start gap-3 rounded-card px-4 py-3 text-left transition-colors duration-200",
-                  selected ? "bg-action text-white" : "text-ink hover:bg-brand-bg",
-                )
-              }
-              renderTab={({ label, hint, icon: Icon }, selected) => (
-                <>
-                  <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-                  <span className="min-w-0">
-                    <span className="block text-small font-semibold">{label}</span>
-                    <span className={cx("block truncate text-caption", selected ? "text-white" : "text-body")}>
-                      {hint}
-                    </span>
-                  </span>
-                </>
-              )}
-            />
+          {/* Phones: the design's menu, then the same sections below it. */}
+          <div className="flex flex-col gap-4 lg:hidden">
+            {menu.map((group) => (
+              <section key={group.name} aria-label={group.name} className="flex flex-col gap-1.5">
+                <h2 className="mx-1 text-small font-semibold text-body">{group.name}</h2>
+                <ul className="rounded-card border border-border bg-white px-4">
+                  {group.rows.map((row) => (
+                    <li key={row.title} className="border-t border-border first:border-t-0">
+                      <Link
+                        href={row.href}
+                        className="flex min-h-14 items-center gap-2.5 py-2 text-ink focus-visible:outline-2 focus-visible:outline-action"
+                      >
+                        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                          <span className="text-base font-semibold">{row.title}</span>
+                          <span className={cx("text-small", row.warn ? "text-tone-warning" : "text-body")}>
+                            {row.note}
+                          </span>
+                        </span>
+                        <ChevronRight className="h-4 w-4 shrink-0 text-body" aria-hidden />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
           </div>
 
-          <div className="lg:col-span-3" {...tabPanelProps("account", tab)}>
-            {tab === "profile" && (
-              <Panel
-                title="Your details"
-                description="How we address you, and how we reach you about an order."
-              >
-                <form onSubmit={handleSaveProfile} className="space-y-5">
+          <Section id="profile" title="Profile">
+            <form onSubmit={handleSaveProfile} className="flex flex-col gap-5">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <FormField
+                  label="Full name"
+                  name="full_name"
+                  value={fullName}
+                  onChange={(e) => {
+                    setFullName(e.target.value);
+                    setFieldErrors((c) => ({ ...c, full_name: "" }));
+                  }}
+                  onBlur={() => setFieldErrors((c) => ({ ...c, full_name: validatePersonName(fullName) ?? "" }))}
+                  error={fieldErrors.full_name}
+                  required
+                  autoComplete="name"
+                />
+                <div className="flex flex-col gap-1.5">
                   <FormField
-                    label="Full name"
-                    name="full_name"
-                    value={fullName}
-                    onChange={(e) => {
-                      setFullName(e.target.value);
-                      setFieldErrors((c) => ({ ...c, full_name: "" }));
-                    }}
-                    onBlur={() =>
-                      setFieldErrors((c) => ({
-                        ...c,
-                        full_name: validatePersonName(fullName) ?? "",
-                      }))
-                    }
-                    error={fieldErrors.full_name}
-                    required
-                    autoComplete="name"
-                  />
-                  <FormField
-                    label="Phone"
+                    label="Phone number"
                     name="phone"
                     type="tel"
                     value={phone}
@@ -532,298 +481,323 @@ export default function ProfileClient() {
                       setFieldErrors((c) => ({ ...c, phone: "" }));
                     }}
                     onBlur={() =>
-                      setFieldErrors((c) => ({
-                        ...c,
-                        phone: (phone.trim() ? validatePhone(phone) : undefined) ?? "",
-                      }))
+                      setFieldErrors((c) => ({ ...c, phone: (phone.trim() ? validatePhone(phone) : undefined) ?? "" }))
                     }
                     error={fieldErrors.phone}
                     autoComplete="tel"
                     placeholder="e.g. 08039876543"
                   />
-
-                  <p className="rounded-input bg-cream p-3 text-small text-body">
-                    Your email address and account type are set by Kuyash Integrated Farm and cannot be
-                    changed here. Your account type changes when an application is approved.
-                  </p>
-
-                  <div className="space-y-3 border-t border-border pt-5">
-                    <ActionMessage notice={notice} at="details" />
-                    <Button type="submit" loading={saving}>
-                      {saving ? "Saving…" : "Save changes"}
-                    </Button>
-                  </div>
-                </form>
-              </Panel>
-            )}
-
-            {tab === "addresses" && (
-              <Panel
-                title="Delivery addresses"
-                description="Saving one here fills in your details at checkout."
-              >
-                <div className="space-y-6">
-                  <AddressForm onSaved={(saved) => setAddresses((current) => [...current, saved])} />
-
-                  {addresses.length === 0 ? (
-                    <EmptyState
-                      icon={MapPin}
-                      surface="cream"
-                      title="No saved addresses yet."
-                      description="Add one above and checkout fills it in for you."
-                    />
-                  ) : (
-                    <ul className="divide-y divide-border border-t border-border">
-                      {addresses.map((address) => (
-                        <li key={address.id} className="flex items-start justify-between gap-4 py-4">
-                          <div>
-                            <p className="font-semibold text-ink">
-                              {address.label}
-                              {address.is_default && (
-                                <span className={cx(PILL_CLASSES, TONE_CLASSES.success, "ml-2")}>Default</span>
-                              )}
-                            </p>
-                            <p className="mt-0.5 text-small text-body">
-                              {address.recipient_name} · {address.street}, {address.city},{" "}
-                              {address.state}
-                            </p>
-                          </div>
-                          <button
-                            type="button"
-                            aria-label={`Delete ${address.label}`}
-                            onClick={() => handleDeleteAddress(address.id)}
-                            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-pill text-tone-danger transition-colors duration-200 hover:bg-tone-danger-bg"
-                          >
-                            <Trash2 className="h-4 w-4" aria-hidden />
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
+                  {!user.phone && (
+                    <p className="text-caption text-body">Add one so our driver can call you at the gate.</p>
                   )}
                 </div>
-              </Panel>
-            )}
+              </div>
 
-            {tab === "applications" && (
-              <Panel
-                title="Wholesale & distributor applications"
-                description="The status here is the real one, read from our records — not from this browser."
-              >
-                {applications.length === 0 ? (
-                  // Two next steps, so not EmptyState (it takes one action).
-                  <div className="flex flex-col items-center rounded-card border border-dashed border-control bg-cream px-6 py-12 text-center">
-                    <span className="mb-4 flex h-12 w-12 items-center justify-center rounded-pill bg-tone-neutral-bg text-tone-neutral">
-                      <Briefcase className="h-6 w-6" aria-hidden />
-                    </span>
-                    <p className="mb-6 text-lead font-semibold text-ink">You haven&apos;t applied yet.</p>
-                    <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
-                      <Button href="/become-wholesaler" size="sm">
-                        Apply for wholesale
-                      </Button>
-                      <Button href="/become-distributor" size="sm" variant="secondary">
-                        Become a distributor
-                      </Button>
-                    </div>
-                  </div>
+              <div className="flex flex-wrap items-center gap-2.5 text-small">
+                <span className="text-body">Email address</span>
+                <span className="font-semibold text-ink">{user.email}</span>
+                {user.is_email_verified ? (
+                  <span className={cx(PILL_CLASSES, TONE_CLASSES.success)}>Verified</span>
                 ) : (
-                  <ul className="divide-y divide-border">
-                    {applications.map((application) => (
-                      <li key={application.id} className="py-4 first:pt-0">
-                        <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-                          <span className="font-semibold text-ink">
-                            {application.business_name}
-                          </span>
-                          <StatusPill kind="application" status={application.status} />
-                        </div>
-                        <p className="text-small text-body">
-                          {application.application_type === "DISTRIBUTOR"
-                            ? "Distributor"
-                            : "Wholesale"}
-                          {application.computed_tier ? ` · ${application.computed_tier.name}` : ""}
-                          {application.states.length > 0
-                            ? ` · ${application.states.length} ${
-                                application.states.length === 1 ? "state" : "states"
-                              }`
-                            : ""}
-                        </p>
-                        {/* The reason, when there is one. Without this a
-                            rejected applicant sees a red chip and nothing
-                            else — no explanation, no way forward — which is
-                            the worst moment in the product to go silent.
-                            `decision_reason` is populated only on rejection
-                            and is written for the applicant; the internal
-                            `review_notes` are never sent here. */}
-                        {application.status === "REJECTED" && application.decision_reason && (
-                          <div className={cx("mt-3 rounded-card p-3", TONE_CLASSES.danger)}>
-                            <p className="text-small font-semibold">Why this was not approved</p>
-                            <p className="mt-1 text-small">{application.decision_reason}</p>
-                            <p className="mt-2 text-small">
-                              You are welcome to apply again once this is resolved.{" "}
-                              <Link
-                                href={
-                                  application.application_type === "DISTRIBUTOR"
-                                    ? "/become-distributor"
-                                    : "/become-wholesaler"
-                                }
-                                className="font-semibold underline"
-                              >
-                                Start a new application
-                              </Link>
-                              .
-                            </p>
-                          </div>
-                        )}
-
-                        <p className="mt-1 text-caption text-body">
-                          Submitted{" "}
-                          {new Date(application.submitted_at).toLocaleDateString("en-NG", {
-                            day: "numeric",
-                            month: "long",
-                            year: "numeric",
-                          })}
-                          {application.reviewed_at
-                            ? ` · reviewed ${new Date(
-                                application.reviewed_at,
-                              ).toLocaleDateString("en-NG", {
-                                day: "numeric",
-                                month: "long",
-                                year: "numeric",
-                              })}`
-                            : " · not yet reviewed"}
-                        </p>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </Panel>
-            )}
-
-            {tab === "business" && VERIFIED_BUSINESS.has(user.account_type) && (
-              <Panel
-                title="Business details"
-                description="CAC, tax and bank account numbers are stored encrypted and shown by their last four characters."
-              >
-                <BusinessDetailsSection />
-              </Panel>
-            )}
-
-            {tab === "academy" && (
-              <Panel
-                title="Your class bookings"
-                description="Bookings are held on our system, so they survive clearing your browser."
-              >
-                {registrations.length === 0 ? (
-                  <EmptyState
-                    icon={GraduationCap}
-                    surface="cream"
-                    title="No bookings yet."
-                    action={{ label: "Browse upcoming classes", href: "/academy#classes" }}
-                  />
-                ) : (
-                  <ul className="divide-y divide-border">
-                    {registrations.map((registration) => (
-                      <li
-                        key={registration.id}
-                        className="flex flex-wrap items-center justify-between gap-3 py-4 first:pt-0"
+                  <>
+                    <span className={cx(PILL_CLASSES, TONE_CLASSES.warning)}>Not verified</span>
+                    {/* "sent" is sticky: the API allows three a minute, and the
+                        sending domain's reputation carries every customer's mail. */}
+                    {resendState === "sent" ? (
+                      <span role="status" className="text-body">
+                        Sent. Check your inbox, and your spam folder.
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={resendState === "sending"}
+                        onClick={resendVerification}
+                        className="inline-flex min-h-11 items-center font-semibold text-label underline disabled:no-underline disabled:opacity-60"
                       >
-                        <div>
-                          <Link
-                            href={`/academy/registrations/${registration.reference}`}
-                            className="font-semibold text-ink underline-offset-4 transition-colors duration-200 hover:text-label hover:underline"
-                          >
-                            {registration.class_title}
-                          </Link>
-                          <p className="mt-0.5 text-small text-body">
-                            {new Date(registration.scheduled_date).toLocaleDateString("en-NG", {
-                              weekday: "short",
-                              day: "numeric",
-                              month: "long",
-                              year: "numeric",
-                            })}
-                            {" · "}
-                            {Number(registration.price) === 0
-                              ? "Free"
-                              : formatPrice(Number(registration.price))}
-                          </p>
-                        </div>
-                        <span
-                          className={cx(PILL_CLASSES, TONE_CLASSES[REGISTRATION_TONE[registration.status] ?? "neutral"])}
-                        >
-                          {statusLabel(registration.status)}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
+                        {resendState === "sending" ? "Sending…" : "Resend the link"}
+                      </button>
+                    )}
+                  </>
                 )}
-              </Panel>
-            )}
+              </div>
+              <p className="text-caption text-body">
+                Your email address and account type are set by Kuyash Integrated Farm. Your account type changes when
+                an application is approved.
+              </p>
 
-            {tab === "settings" && (
-              <div className="space-y-6">
-                <TwoFactorSection />
+              <div className="flex flex-col gap-3">
+                <ActionMessage notice={notice} at="details" />
+                <div>
+                  <Button type="submit" loading={saving}>
+                    {saving ? "Saving…" : "Save changes"}
+                  </Button>
+                </div>
+              </div>
+            </form>
+          </Section>
 
-                <Panel
-                  title="Change password"
-                  description="You will stay signed in on this device."
-                >
-                  <form onSubmit={handleChangePassword} className="space-y-5">
-                    <FormField
-                      label="Current password"
-                      name="current"
-                      type="password"
-                      value={passwords.current}
-                      onChange={(e) => {
-                        setPasswords({ ...passwords, current: e.target.value });
-                        setFieldErrors((c) => ({ ...c, current: "" }));
-                      }}
-                      error={fieldErrors.current}
-                      required
-                      autoComplete="current-password"
-                    />
-                    <FormField
-                      label="New password"
-                      name="next"
-                      type="password"
-                      value={passwords.next}
-                      onChange={(e) => {
-                        setPasswords({ ...passwords, next: e.target.value });
-                        setFieldErrors((c) => ({ ...c, next: "" }));
-                      }}
-                      error={fieldErrors.next}
-                      required
-                      autoComplete="new-password"
-                    />
-                    <FormField
-                      label="Confirm new password"
-                      name="confirm"
-                      type="password"
-                      value={passwords.confirm}
-                      onChange={(e) => {
-                        setPasswords({ ...passwords, confirm: e.target.value });
-                        setFieldErrors((c) => ({ ...c, confirm: "" }));
-                      }}
-                      error={fieldErrors.confirm}
-                      required
-                      autoComplete="new-password"
-                    />
-
-                    <div className="space-y-3 border-t border-border pt-5">
-                      <ActionMessage notice={notice} at="password" />
-                      <Button type="submit" loading={saving}>
-                        {saving ? "Saving…" : "Change password"}
-                      </Button>
-                    </div>
-                  </form>
-                </Panel>
-
-                <SignOutEverywhereSection />
-
-                <YourDataSection />
+          <Section
+            id="addresses"
+            title="Delivery addresses"
+            action={
+              editing === null && (
+                <button type="button" onClick={() => setEditing("new")} className={ROW_BUTTON}>
+                  Add an address
+                </button>
+              )
+            }
+          >
+            {editing === "new" && (
+              <div className="mb-4">
+                <AddressForm
+                  onSaved={() => {
+                    setEditing(null);
+                    void loadAddresses();
+                  }}
+                  onCancel={() => setEditing(null)}
+                />
               </div>
             )}
+
+            {addresses.length === 0 ? (
+              editing === null && (
+                <p className="text-small text-body">
+                  No saved addresses yet. Add one and checkout fills it in for you.
+                </p>
+              )
+            ) : (
+              <ul className="flex flex-col">
+                {addresses.map((address) => (
+                  <li key={address.id} className="border-t border-border py-4 first:border-t-0 first:pt-0">
+                    {editing !== null && editing !== "new" && editing.id === address.id ? (
+                      <AddressForm
+                        initial={address}
+                        onSaved={() => {
+                          setEditing(null);
+                          // Making one the default changes the others: read them again.
+                          void loadAddresses();
+                        }}
+                        onCancel={() => setEditing(null)}
+                      />
+                    ) : (
+                      <div className="flex flex-wrap items-center gap-3">
+                        <div className="flex min-w-0 flex-1 flex-col gap-1">
+                          <span className="flex flex-wrap items-center gap-2 text-base font-semibold text-ink">
+                            {address.label}
+                            {address.is_default && (
+                              <span className={cx(PILL_CLASSES, "bg-brand-bg text-label")}>Default</span>
+                            )}
+                          </span>
+                          <span className="text-small text-body">
+                            {address.recipient_name}, {address.street}, {address.city}, {address.state}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          aria-label={`Edit ${address.label}`}
+                          onClick={() => setEditing(address)}
+                          className="inline-flex min-h-11 items-center gap-1.5 rounded-pill px-3 text-small font-semibold text-label hover:bg-brand-bg focus-visible:outline-2 focus-visible:outline-action"
+                        >
+                          <Pencil className="h-4 w-4" aria-hidden />
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={`Delete ${address.label}`}
+                          onClick={() => handleDeleteAddress(address.id)}
+                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-pill text-tone-danger transition-colors hover:bg-tone-danger-bg focus-visible:outline-2 focus-visible:outline-action"
+                        >
+                          <Trash2 className="h-4 w-4" aria-hidden />
+                        </button>
+                      </div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Section>
+
+          <Section id="security" title="Sign-in and security">
+            {/* Each part below draws a rule above itself. */}
+            <Row title="Password" body="Change it any time. You stay signed in on this device.">
+              <button
+                type="button"
+                aria-expanded={passwordOpen}
+                aria-controls="password-form"
+                onClick={() => {
+                  setPasswordOpen((open) => !open);
+                  setNotice(null);
+                }}
+                className={ROW_BUTTON}
+              >
+                Change password
+              </button>
+            </Row>
+
+            {passwordOpen && (
+              <form id="password-form" onSubmit={handleChangePassword} className="mb-4 flex flex-col gap-4 rounded-input border border-border p-4">
+                <FormField
+                  label="Current password"
+                  name="current"
+                  type="password"
+                  value={passwords.current}
+                  onChange={(e) => {
+                    setPasswords({ ...passwords, current: e.target.value });
+                    setFieldErrors((c) => ({ ...c, current: "" }));
+                  }}
+                  error={fieldErrors.current}
+                  required
+                  autoComplete="current-password"
+                />
+                <FormField
+                  label="New password"
+                  name="next"
+                  type="password"
+                  value={passwords.next}
+                  onChange={(e) => {
+                    setPasswords({ ...passwords, next: e.target.value });
+                    setFieldErrors((c) => ({ ...c, next: "" }));
+                  }}
+                  error={fieldErrors.next}
+                  required
+                  autoComplete="new-password"
+                />
+                <FormField
+                  label="Confirm new password"
+                  name="confirm"
+                  type="password"
+                  value={passwords.confirm}
+                  onChange={(e) => {
+                    setPasswords({ ...passwords, confirm: e.target.value });
+                    setFieldErrors((c) => ({ ...c, confirm: "" }));
+                  }}
+                  error={fieldErrors.confirm}
+                  required
+                  autoComplete="new-password"
+                />
+                <div className="flex flex-col gap-3">
+                  <ActionMessage notice={notice} at="password" />
+                  <div>
+                    <Button type="submit" loading={saving}>
+                      {saving ? "Saving…" : "Save new password"}
+                    </Button>
+                  </div>
+                </div>
+              </form>
+            )}
+
+            <div className="flex flex-col gap-4">
+              <TwoFactorSection bare />
+              <SignOutEverywhereSection bare />
+              <YourDataSection bare />
+            </div>
+          </Section>
+
+          {verifiedBusiness ? (
+            <Section id="business" title="Business accounts">
+              <BusinessDetailsSection />
+            </Section>
+          ) : (
+            <section
+              id="business"
+              aria-labelledby="business-title"
+              className="flex scroll-mt-24 flex-col gap-3.5 rounded-card bg-primary-dark p-7 text-white"
+            >
+              <h2 id="business-title" className="font-serif text-h4 font-bold text-wheat">
+                {isRetail ? "Buying for a business?" : "Business accounts"}
+              </h2>
+              <p className="max-w-xl text-base text-on-dark-body">
+                {isRetail
+                  ? "You have a retail account. Apply below and we review it; you keep shopping as usual while you wait."
+                  : "Your application is with us. You keep shopping at your current prices until it is approved."}
+              </p>
+
+              {applications.map((application) => (
+                <div key={application.id} className="flex flex-col gap-1.5 border-t border-on-dark-body/20 pt-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-base font-semibold">
+                      {application.application_type === "DISTRIBUTOR" ? "Distributor" : "Wholesale"}:{" "}
+                      {application.business_name}
+                    </span>
+                    <StatusPill kind="application" status={application.status} />
+                  </div>
+                  <p className="text-small text-on-dark-body">
+                    Submitted{" "}
+                    {new Date(application.submitted_at).toLocaleDateString("en-NG", {
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
+                    })}
+                    {application.reviewed_at ? ", reviewed" : ", not yet reviewed"}
+                    {application.computed_tier ? `. Tier: ${application.computed_tier.name}` : ""}
+                  </p>
+                  {/* The reason, when there is one: a rejection with nothing
+                      else is the worst moment in the product to go silent.
+                      `decision_reason` is written for the applicant; the
+                      internal `review_notes` are never sent here. */}
+                  {application.status === "REJECTED" && application.decision_reason && (
+                    <p className="text-small text-on-dark-body">
+                      Why it was not approved: {application.decision_reason} You are welcome to apply again.
+                    </p>
+                  )}
+                </div>
+              ))}
+
+              {BUSINESS_PATHS.filter((path) => isRetail || applications.some(
+                (application) => application.application_type === path.type && application.status === "REJECTED",
+              )).map((path) => (
+                <div key={path.type} className="flex flex-wrap items-center gap-3 border-t border-on-dark-body/20 pt-4">
+                  <div className="flex min-w-56 flex-1 flex-col gap-1">
+                    <span className="text-base font-semibold">{path.title}</span>
+                    <span className="text-small text-on-dark-body">{path.body}</span>
+                  </div>
+                  <Link
+                    href={path.href}
+                    className="inline-flex min-h-11 items-center rounded-pill bg-wheat px-5 text-small font-semibold text-primary-dark transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-wheat"
+                  >
+                    {path.action}
+                  </Link>
+                </div>
+              ))}
+            </section>
+          )}
+
+          {/* Phones: the rest of the design's menu. */}
+          <div className="flex flex-col gap-1 lg:hidden">
+            <Link href="/" className="flex min-h-12 items-center px-1 text-base font-semibold text-label">
+              View the public site
+            </Link>
+            <button
+              type="button"
+              onClick={() => {
+                void logout();
+                router.push("/");
+              }}
+              className="flex min-h-12 items-center px-1 text-left text-base font-semibold text-tone-danger"
+            >
+              Sign out
+            </button>
           </div>
         </div>
       </div>
     </main>
   );
 }
+
+/** The two ways to buy as a business, as the design words them. */
+const BUSINESS_PATHS = [
+  {
+    type: "WHOLESALE",
+    title: "Wholesale",
+    body: "Buy in bulk for a shop, restaurant or kitchen at wholesale prices.",
+    action: "Apply for wholesale",
+    href: "/become-wholesaler",
+  },
+  {
+    type: "DISTRIBUTOR",
+    title: "Distributor",
+    body: "Sell Kuyash produce in your area.",
+    action: "Apply to distribute",
+    href: "/become-distributor",
+  },
+] as const;

@@ -32,6 +32,8 @@ export const CUSTOMER_AREA: { path: string; depth: number | "any" }[] = [
   { path: "/orders", depth: 1 },
   // Checkout and its confirmation (part D); deeper paths stay public.
   { path: "/checkout", depth: 1 },
+  // Profile and settings (part E).
+  { path: "/profile", depth: 0 },
 ];
 
 function within(pathname: string, path: string, depth: number | "any"): boolean {

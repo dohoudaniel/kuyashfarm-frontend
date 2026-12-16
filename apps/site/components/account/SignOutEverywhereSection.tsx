@@ -20,7 +20,8 @@ import { ActionMessage, type Notice } from "@kuyash/ui/ActionMessage";
 import { ApiError } from "@kuyash/api/client";
 import { signOutEverywhere } from "@kuyash/api/auth";
 
-export function SignOutEverywhereSection() {
+/** `bare`: part of a larger settings card, with no card of its own (part E). */
+export function SignOutEverywhereSection({ bare = false }: { bare?: boolean } = {}) {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
 
@@ -45,6 +46,31 @@ export function SignOutEverywhereSection() {
     }
   }
 
+  const intro =
+    "Sign out on every other phone and computer. This device stays signed in, and we email you that it happened.";
+  const action = (
+    <>
+      <ActionMessage notice={notice} at="everywhere" />
+      <Button variant="secondary" loading={busy} onClick={() => void onClick()}>
+        Sign out everywhere else
+      </Button>
+    </>
+  );
+
+  if (bare) {
+    return (
+      <section aria-labelledby="signed-in-devices-title" className="flex flex-col gap-3 border-t border-border pt-4">
+        <div>
+          <h3 id="signed-in-devices-title" className="font-semibold text-ink">
+            Signed-in devices
+          </h3>
+          <p className="mt-1 text-small text-body">{intro}</p>
+        </div>
+        <div className="flex flex-col items-start gap-3">{action}</div>
+      </section>
+    );
+  }
+
   return (
     <section aria-labelledby="signed-in-devices-title">
       <Card className="overflow-hidden">
@@ -52,17 +78,9 @@ export function SignOutEverywhereSection() {
           <h2 id="signed-in-devices-title" className="text-h4 font-semibold text-ink">
             Signed-in devices
           </h2>
-          <p className="mt-1 text-small text-body">
-            Sign out on every other phone and computer. This device stays signed in, and we email you
-            that it happened.
-          </p>
+          <p className="mt-1 text-small text-body">{intro}</p>
         </header>
-        <div className="space-y-3 p-6">
-          <ActionMessage notice={notice} at="everywhere" />
-          <Button variant="secondary" loading={busy} onClick={() => void onClick()}>
-            Sign out everywhere else
-          </Button>
-        </div>
+        <div className="space-y-3 p-6">{action}</div>
       </Card>
     </section>
   );
