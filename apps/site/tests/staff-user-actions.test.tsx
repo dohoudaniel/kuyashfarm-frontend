@@ -146,6 +146,20 @@ describe("an administrator", () => {
   });
 });
 
+describe("the page's description (P8-F-12)", () => {
+  it("does not call the page read-only for an administrator, who has actions on it", async () => {
+    render(<UsersClient />);
+    await screen.findByText("tunde@example.com");
+    expect(screen.queryByText(/read-only/i)).toBeNull();
+  });
+
+  it("does for staff", async () => {
+    me = { id: "me", role: "STAFF", abilities: abilitiesOf("STAFF") };
+    render(<UsersClient />);
+    expect(await screen.findByText(/read-only/i)).toBeInTheDocument();
+  });
+});
+
 describe("a member of staff", () => {
   it("sees no administrator actions", async () => {
     me = { id: "me", role: "STAFF", abilities: abilitiesOf("STAFF") };

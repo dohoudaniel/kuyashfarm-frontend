@@ -250,7 +250,10 @@ export default function OrderDetailClient({ orderNumber }: { orderNumber: string
           onClick={() =>
             void act(
               () => setOrderStatus(order.order_number, next.status),
-              `${order.order_number} is now ${statusLabel(next.status).toLowerCase()}.`,
+              // In the badge's words: PROCESSING shows as "To pack" (P8-F-12).
+              next.status === "PROCESSING"
+                ? `${order.order_number} is being packed.`
+                : `${order.order_number} is now ${statusLabel(next.status).toLowerCase()}.`,
             )
           }
         >
@@ -377,7 +380,9 @@ export default function OrderDetailClient({ orderNumber }: { orderNumber: string
                 </>
               )}
               <dt className="border-t border-border pt-2 font-semibold text-ink">
-                {cashOnDelivery && listLike.payment_status === "UNPAID" ? "To collect in cash" : "Total"}
+                {cashOnDelivery && listLike.payment_status === "UNPAID" && !["CANCELLED", "REFUNDED"].includes(listLike.status)
+                  ? "To collect in cash"
+                  : "Total"}
               </dt>
               <dd className="border-t border-border pt-2 text-right font-semibold tabular-nums text-ink">
                 {formatPrice(order.grand_total)}

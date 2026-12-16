@@ -149,7 +149,7 @@ test.describe("reviewing an application (AR-1 to AR-3)", () => {
     await expect(page.getByText(`${business} approved.`)).toBeVisible();
 
     // Decided: the decision shows, the actions do not.
-    await expect(row.getByText(/^Approved by e2e-admin@kuyashfarms\.test on /)).toBeVisible();
+    await expect(row.getByText(/^Approved by E2E Administrator on /)).toBeVisible();
     await expect(row.getByRole("button", { name: /^(approve|reject|claim)$/i })).toHaveCount(0);
   });
 });

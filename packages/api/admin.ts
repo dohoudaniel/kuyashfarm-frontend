@@ -833,6 +833,8 @@ export interface StaffInvitation {
   role: "STAFF" | "ADMIN";
   status: "PENDING" | "ACCEPTED" | "REVOKED" | "EXPIRED";
   invited_by_email: string | null;
+  /** Empty when the sender's account has no name (P8-F-12). */
+  invited_by_name?: string;
   expires_at: string;
   accepted_at: string | null;
   revoked_at: string | null;
@@ -1972,7 +1974,16 @@ export function getFiguresFor(start: string, end: string): Promise<PeriodFigures
  * and `people` without `customers.view`: the server leaves them out.
  */
 export interface SearchResults {
-  orders: { order_number: string; customer_name: string; status: string; placed_at: string }[];
+  orders: {
+    order_number: string;
+    customer_name: string;
+    status: string;
+    /** What the orders list reads an order's stage from (P8-F-12). */
+    payment_method: string;
+    payment_status: string;
+    payment_failed: boolean;
+    placed_at: string;
+  }[];
   products: { slug: string; name: string; sku: string; is_active: boolean }[] | null;
   people: { id: string; full_name: string; email: string; role: string }[] | null;
 }

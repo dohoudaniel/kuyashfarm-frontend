@@ -456,7 +456,7 @@ test.fail("P8-F-11: each category's Hide button names its category", async ({ ad
   await expect(page.getByRole("button", { name: "Hide Vegetables" })).toBeVisible({ timeout: 5_000 });
 });
 
-test.fail("P8-F-12: the orders header keeps today's figure while searching", async ({ adminPage: page }) => {
+test("P8-F-12 (fixed): the orders header keeps today's figure while searching", async ({ adminPage: page }) => {
   await page.goto(`${ADMIN}/orders`);
   const header = page.getByText(/orders? today\./).first();
   await expect(header).toContainText(/\d+ to pack/);

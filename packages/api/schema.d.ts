@@ -4257,6 +4257,9 @@ export interface components {
         BackOfficeSearchOrder: {
             customer_name: string;
             order_number: string;
+            payment_failed: boolean;
+            payment_method: string;
+            payment_status: string;
             /** Format: date-time */
             placed_at: string;
             status: string;
@@ -6819,6 +6822,8 @@ export interface components {
             readonly reviewed_at: string | null;
             /** @default  */
             readonly reviewed_by_email: string;
+            /** @default  */
+            readonly reviewed_by_name: string;
             /** Specialties */
             readonly specialty_areas: string[];
             readonly states: components["schemas"]["State"][];
@@ -7045,6 +7050,8 @@ export interface components {
             /** Format: uuid */
             readonly id: string;
             readonly invited_by_email: string;
+            /** @default  */
+            readonly invited_by_name: string;
             /**
              * Revoked
              * Format: date-time

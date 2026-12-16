@@ -93,6 +93,7 @@ function Chip({ map, value }: { map: typeof ROLE; value: string }) {
 }
 
 export default function UsersClient() {
+  const { user: me } = useAuth();
   // The analytics page links here with `?search=<email>` from Top customers.
   const initialSearch = useSearchParams().get("search") ?? "";
 
@@ -159,7 +160,13 @@ export default function UsersClient() {
   return (
     <DataScreen
       title="Users"
-      description="Everyone with an account. Read-only — see below on why."
+      description={
+        // An administrator has actions here (deactivate, reactivate, roles), so
+        // the page is read-only only for staff (P8-F-12).
+        me && holds(me, "users.manage")
+          ? "Everyone with an account. Open one to see it in full, or to deactivate or reactivate it."
+          : "Everyone with an account. Read-only — see below on why."
+      }
       loading={loading}
       error={error}
       empty={rows.length === 0}

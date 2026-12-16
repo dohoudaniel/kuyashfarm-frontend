@@ -271,6 +271,26 @@ describe("the top bar", () => {
     render(<AdminShell>page</AdminShell>);
     expect(screen.getByRole("combobox", { name: "Search the back office" })).toBeInTheDocument();
   });
+
+  it("names a found order's stage as the orders list does (P8-F-12)", async () => {
+    counts.searchBackOffice.mockResolvedValue({
+      orders: [
+        {
+          order_number: "KF-20261211-00009", customer_name: "Ada Obi", status: "PENDING",
+          payment_method: "PAYSTACK", payment_status: "UNPAID", payment_failed: true,
+          placed_at: "2026-12-11T09:00:00Z",
+        },
+      ],
+      products: [],
+      people: [],
+    });
+    render(<AdminShell>page</AdminShell>);
+    await userEvent.type(screen.getByRole("combobox", { name: "Search the back office" }), "KF-2026");
+
+    const option = await screen.findByRole("option", { name: /KF-20261211-00009/ });
+    expect(option).toHaveTextContent("KF-20261211-00009 · Payment failed");
+    expect(option).not.toHaveTextContent(/pending/i);
+  });
 });
 
 describe("the rail's counts", () => {
