@@ -145,8 +145,12 @@ export default async function RootLayout({
     // loading twice. In-page anchors keep their smooth scroll, which is the
     // part that was wanted.
     <html lang="en" data-scroll-behavior="smooth">
+      {/* Browser extensions such as Grammarly add attributes to the body element
+          before React takes over. This ignores attribute differences on this
+          one element only; mismatches below it are still reported. */}
       <body
         className={`${playfair.variable} ${inter.variable} antialiased`}
+        suppressHydrationWarning
       >
         {/* The store settings for every Client Component below, so the
             service and project pages show the same contact details as the
