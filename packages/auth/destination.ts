@@ -9,8 +9,9 @@
  * The open-redirect fix (F7) holds: an absolute `next` is followed only when it
  * is on the person's own app, and that app's address comes from this build's
  * configuration, never from the link. Until an app's address is configured,
- * its accounts sign in exactly as they did before the apps existed, so the
- * site can ship this before the apps are live.
+ * its accounts sign in on the site: administrators and staff land on the
+ * site's own back office, `/admin` (owner, 17 December 2026), drivers and
+ * customers on their Home. So the site can ship this before the apps are live.
  */
 
 import { safeNext } from "./safe-redirect";
@@ -22,6 +23,14 @@ export type AppUrls = Partial<Record<BackofficeApp, string>>;
 
 /** The back office first (decision 1), then the driver's round. */
 const ORDER: BackofficeApp[] = ["admin", "staff", "driver"];
+
+/** The site's own back office, mounted until the apps take over (SA-6). */
+export const SITE_BACK_OFFICE = "/admin";
+
+/** True for an administrator or member of staff (the API's `apps`). */
+function worksInBackOffice(user: { apps?: string[] } | null | undefined): boolean {
+  return Boolean(user?.apps?.some((app) => app === "admin" || app === "staff"));
+}
 
 /**
  * This build's app addresses. Each variable is named in full so Next inlines
@@ -92,7 +101,8 @@ export function destinationAfterSignIn(
   const app = homeApp(user, urls);
   if (!app) {
     const path = safeNext(rawNext);
-    return path === "/" ? CUSTOMER_HOME : path;
+    if (path !== "/") return path;
+    return worksInBackOffice(user) ? SITE_BACK_OFFICE : CUSTOMER_HOME;
   }
 
   const origin = originOf(urls[app])!;
@@ -132,14 +142,18 @@ export function leavesTheSite(destination: string): boolean {
 
 /**
  * The site's "Back office" link (SA-6): the person's own app once it is
- * configured, else the site's `/admin` that the API names in `admin_url`.
+ * configured, else the site's `/admin`. Not the API's `admin_url`: that names
+ * Django's own admin, which production settings switch off, so it is null on
+ * staging and production and the link vanished with it.
  */
 export function backOfficeHref(
+  // `admin_url` is accepted, as the user object carries it, and ignored.
   user: { apps?: string[]; admin_url?: string | null },
   urls: AppUrls,
 ): string | null {
   const app = homeApp(user, urls);
-  return app ? `${originOf(urls[app])}/` : (user.admin_url ?? null);
+  if (app) return `${originOf(urls[app])}/`;
+  return worksInBackOffice(user) ? SITE_BACK_OFFICE : null;
 }
 
 /** The app a destination is on, or null for the site or anywhere unknown. */
