@@ -30,7 +30,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const [config, photos] = await Promise.all([storeConfig(), fetchSitePhotos()]);
   return (
     <html lang="en">
-      <body className={`${playfair.variable} ${inter.variable} antialiased`}>
+      {/* Extensions such as Grammarly add attributes to the body element before React
+          takes over; this ignores attribute differences on the body element only. */}
+      <body className={`${playfair.variable} ${inter.variable} antialiased`} suppressHydrationWarning>
         <StoreConfigProvider config={config}>
           <SitePhotosProvider photos={photos}>
             <BackofficeApp app="admin" siteUrl={process.env.SITE_URL ?? ""}>
