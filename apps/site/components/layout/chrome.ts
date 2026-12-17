@@ -34,6 +34,9 @@ export const CUSTOMER_AREA: { path: string; depth: number | "any" }[] = [
   { path: "/checkout", depth: 1 },
   // Profile and settings (part E).
   { path: "/profile", depth: 0 },
+  // Saved and My classes (part F). The rest of /academy stays public.
+  { path: "/saved", depth: 0 },
+  { path: "/academy/dashboard", depth: 0 },
 ];
 
 function within(pathname: string, path: string, depth: number | "any"): boolean {

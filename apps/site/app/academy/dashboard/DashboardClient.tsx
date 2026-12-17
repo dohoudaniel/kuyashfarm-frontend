@@ -1,29 +1,37 @@
 "use client";
 
 /**
- * Academy student dashboard.
+ * My classes: the customer's places at the academy.
  *
  * The data is the API's and nothing else: `GET /academy/registrations/mine/`.
- * DESIGN's version ran on `lib/data/student.ts`, a mock student with course
- * progress percentages, certificates, grades, card/USSD payment records and
- * typed notifications. The API has none of those, and the contract forbids
- * displaying data the backend does not provide, so those panels are not here.
- * What remains is what a registration carries: the class, its date, its
- * price and its status.
+ * DESIGN's version ran on a mock student (progress, certificates, grades);
+ * the API has none of those, so none of them are here.
  *
- * Built from the design-system components (AB-5): StatusPill with the shared
- * `registration` tones, Price, EmptyState, Button, and sentence case
- * throughout. Rendered inside the site layout (header and footer from
- * `SiteChrome`).
+ * **Part E/F redesign (16 December 2026).** The approved customer-area design
+ * leads with a seat held awaiting payment (when the hold runs out, pay, or
+ * give the seat up), then each confirmed class with its facts (when, where,
+ * format, level, teacher, fee), its details and the place to show at the
+ * gate, then past classes. The summary counts and the history table are
+ * gone; every booking is still listed, and each links to its own page.
  */
 
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { CalendarDays, CheckCircle2, CreditCard, GraduationCap, History, Loader2 } from "lucide-react";
+import { GraduationCap, Loader2 } from "lucide-react";
 
-import { Button, EmptyState, Price, StatusPill } from "@kuyash/ui";
+import { Button, ConfirmDialog, PILL_CLASSES, StatusPill, TONE_CLASSES, cx } from "@kuyash/ui";
+import { formatPrice } from "@kuyash/ui/utils";
+import { ApiError } from "@kuyash/api/client";
 import { useAuth } from "@kuyash/auth/AuthContext";
-import { myRegistrations, type Registration } from "@kuyash/api/academy";
+import {
+  cancelRegistration,
+  myRegistrations,
+  payForRegistration,
+  type Registration,
+} from "@kuyash/api/academy";
+import { InShell } from "@/components/account/AccountContext";
+import { formatText, isFree, levelText, timeText } from "@/components/academy/format";
 
 /* ─── helpers ─── */
 
@@ -36,11 +44,17 @@ export function daysUntil(iso: string, now: Date = new Date()): number {
   return Math.round((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
 }
 
-function fmtDate(iso: string) {
-  return new Date(iso).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" });
+/** "30 Dec 2026", in Lagos time, as the design writes a date. */
+function shortDate(iso: string): string {
+  return new Date(iso).toLocaleDateString("en-NG", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "Africa/Lagos",
+  });
 }
 
-/** Split registrations into the groups the dashboard shows. Pure, for testing. */
+/** Split registrations into the groups the page shows. Pure, for testing. */
 export function groupRegistrations(registrations: Registration[], now: Date = new Date()) {
   const live = registrations.filter((r) => r.status === "CONFIRMED" || r.status === "PENDING_PAYMENT");
   const upcoming = live
@@ -49,76 +63,167 @@ export function groupRegistrations(registrations: Registration[], now: Date = ne
   const awaitingPayment = upcoming.filter((r) => r.status === "PENDING_PAYMENT");
   const attended = registrations.filter((r) => r.status === "ATTENDED");
   const history = [...registrations].sort((a, b) => b.registered_at.localeCompare(a.registered_at));
-  return { upcoming, awaitingPayment, attended, history };
-}
-
-/* ─── pieces ─── */
-
-function Section({ id, title, lead, children }: { id: string; title: string; lead?: string; children: React.ReactNode }) {
-  return (
-    <section id={id} aria-labelledby={`${id}-heading`} className="mt-12 scroll-mt-24">
-      <h2 id={`${id}-heading`} className="font-serif text-h3 font-bold text-ink">
-        {title}
-      </h2>
-      {lead && <p className="mt-1 text-small text-body">{lead}</p>}
-      <div className="mt-5">{children}</div>
-    </section>
-  );
-}
-
-/** "Free" for a free class, as the class page says, never "₦0.00" (P8-D-4). */
-function ClassPrice({ amount }: { amount: string }) {
-  return Number(amount) === 0 ? (
-    <span className="text-small font-semibold text-ink">Free</span>
-  ) : (
-    <Price amount={amount} size="sm" />
-  );
+  /** Everything not coming up: attended, missed, cancelled, or in the past. */
+  const past = registrations
+    .filter((r) => !upcoming.includes(r))
+    .sort((a, b) => b.scheduled_date.localeCompare(a.scheduled_date));
+  return { upcoming, awaitingPayment, attended, history, past };
 }
 
 function bookingHref(r: Registration) {
   return `/academy/registrations/${r.reference}`;
 }
 
-function UpcomingClassCard({ registration, isNext }: { registration: Registration; isNext: boolean }) {
-  const days = daysUntil(registration.scheduled_date);
-  const countdown = days === 0 ? "Today" : days === 1 ? "Tomorrow" : `In ${days} days`;
+function fee(r: Registration): string {
+  return isFree(r.price) ? "Free" : formatPrice(r.price);
+}
+
+/* ─── pieces ─── */
+
+const FIND_A_CLASS =
+  "inline-flex min-h-11 items-center rounded-pill border border-action bg-white px-5 text-small font-semibold text-label transition-colors hover:bg-brand-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action";
+
+const QUIET_BUTTON =
+  "inline-flex min-h-11 items-center rounded-pill px-4 text-small font-semibold text-tone-danger transition-colors hover:bg-tone-danger-bg focus-visible:outline-2 focus-visible:outline-action";
+
+/** A seat held until it is paid for: pay, or give it back. */
+function HeldSeat({ registration, onGiveUp }: { registration: Registration; onGiveUp: () => void }) {
+  const [paying, setPaying] = useState(false);
+  const [error, setError] = useState("");
+  const id = `held-${registration.reference}`;
+  const amount = formatPrice(registration.price);
+
+  async function pay() {
+    setPaying(true);
+    setError("");
+    try {
+      const result = await payForRegistration(registration.reference);
+      window.location.href = result.authorization_url;
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : "Could not start that payment. Please try again.");
+      setPaying(false);
+    }
+  }
+
+  const until = registration.hold_expires_at
+    ? `Your seat is held until ${timeText(registration.hold_expires_at)} on ${shortDate(registration.hold_expires_at)}. Pay ${amount} to keep it; after that it goes back to the class.`
+    : `Your seat is held for you. Pay ${amount} to keep it.`;
 
   return (
-    <li className={`rounded-card border bg-white p-5 ${isNext ? "border-brand-border shadow-card" : "border-border"}`}>
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0 flex-1">
-          <div className="mb-2 flex flex-wrap items-center gap-2">
-            <StatusPill kind="registration" status={registration.status} />
-            <span className={`text-small ${days <= 1 ? "font-semibold text-label" : "text-body"}`}>{countdown}</span>
-          </div>
-          <h3 className="text-h4 font-semibold text-ink">{registration.class_title}</h3>
-          <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-small text-body">
-            <span className="inline-flex items-center gap-1.5">
-              <CalendarDays className="h-4 w-4 shrink-0 text-label" aria-hidden />
-              {fmtDate(registration.scheduled_date)}
-            </span>
-            <ClassPrice amount={registration.price} />
+    <section
+      aria-labelledby={id}
+      className="flex flex-wrap items-center gap-4 rounded-card border-2 border-tone-warning bg-white p-6"
+    >
+      <div className="flex min-w-64 flex-1 flex-col gap-2">
+        <span className={cx(PILL_CLASSES, TONE_CLASSES.warning, "self-start")}>Awaiting payment</span>
+        <h2 id={id} className="font-serif text-h4 font-bold text-ink">
+          {registration.class_title}
+        </h2>
+        <p className="text-base text-ink">{until}</p>
+        <p className="text-small text-body">
+          {shortDate(registration.scheduled_date)}. Place{" "}
+          <Link href={bookingHref(registration)} className="font-code text-label underline-offset-4 hover:underline">
+            {registration.reference}
+          </Link>
+          .
+        </p>
+        {error && (
+          <p role="alert" className="text-small text-tone-danger">
+            {error}
           </p>
-          <p className="mt-3 text-caption text-body">
-            Reference <span className="font-code">{registration.reference}</span>
-          </p>
-        </div>
-        <Button
-          href={bookingHref(registration)}
-          size="sm"
-          variant={registration.status === "PENDING_PAYMENT" ? "primary" : "secondary"}
-        >
-          {registration.status === "PENDING_PAYMENT" ? "Pay now" : "View"}
-        </Button>
+        )}
       </div>
-    </li>
+      <div className="flex flex-wrap gap-2">
+        <Button onClick={() => void pay()} loading={paying}>
+          {paying ? "Opening Paystack" : `Pay ${amount}`}
+        </Button>
+        <button type="button" onClick={onGiveUp} className={QUIET_BUTTON}>
+          Give up the seat
+        </button>
+      </div>
+    </section>
+  );
+}
+
+/** A confirmed place: the class's facts, and what to bring to the gate. */
+function ConfirmedClass({ registration, onCancel }: { registration: Registration; onCancel: () => void }) {
+  const id = `class-${registration.reference}`;
+  const when = [
+    shortDate(registration.scheduled_date),
+    timeText(registration.scheduled_date),
+    registration.class_duration,
+  ]
+    .filter(Boolean)
+    .join(", ");
+  const facts: [string, string][] = [
+    ["When", when],
+    ["Where", registration.class_location ?? ""],
+    ["Format", registration.class_format ? formatText(registration.class_format) : ""],
+    ["Level", registration.class_level ? levelText(registration.class_level) : ""],
+    ["Teacher", registration.class_instructor ?? ""],
+    ["Fee", fee(registration)],
+  ];
+
+  return (
+    <section
+      aria-labelledby={id}
+      className={cx(
+        "grid grid-cols-1 overflow-hidden rounded-card border border-border bg-white",
+        registration.class_image && "md:grid-cols-[minmax(0,16rem)_minmax(0,1fr)]",
+      )}
+    >
+      {/* A class with no cover photo gets no panel: an icon on an empty block
+          only pushed the facts aside. */}
+      {registration.class_image && (
+        <div className="relative min-h-40 bg-brand-bg">
+          <Image src={registration.class_image} alt="" fill sizes="(min-width: 768px) 16rem, 100vw" className="object-cover" />
+        </div>
+      )}
+      <div className="flex flex-col gap-4 p-6">
+        <div className="flex flex-wrap items-center gap-2">
+          <StatusPill kind="registration" status={registration.status} />
+          {registration.class_program && (
+            <span className={cx(PILL_CLASSES, "bg-brand-bg text-label")}>{registration.class_program}</span>
+          )}
+        </div>
+        <h2 id={id} className="font-serif text-h4 font-bold text-ink">
+          {registration.class_title}
+        </h2>
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-3">
+          {facts
+            .filter(([, value]) => value)
+            .map(([term, value]) => (
+              <div key={term} className={cx("flex min-w-0 flex-col gap-0.5", term === "When" && "col-span-2 sm:col-span-1")}>
+                <dt className="text-caption text-body">{term}</dt>
+                <dd className="text-small font-semibold text-ink">{value}</dd>
+              </div>
+            ))}
+        </dl>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link href={`/academy/classes/${registration.class_slug}`} className={FIND_A_CLASS}>
+            See class details
+          </Link>
+          <button type="button" onClick={onCancel} className={QUIET_BUTTON}>
+            Cancel my place
+          </button>
+          <span className="text-small text-body">
+            Show place{" "}
+            <Link href={bookingHref(registration)} className="font-code font-semibold text-label underline-offset-4 hover:underline">
+              {registration.reference}
+            </Link>{" "}
+            at the gate.
+          </span>
+        </div>
+      </div>
+    </section>
   );
 }
 
 /* ─── page ─── */
 
 export function DashboardClient() {
-  const { user, isAuthenticated, isLoading: authLoading } = useAuth();
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
+  const inShell = useContext(InShell);
 
   /**
    * `null` means "not fetched yet". No separate loading flag: setting one at
@@ -127,6 +232,10 @@ export function DashboardClient() {
    */
   const [registrations, setRegistrations] = useState<Registration[] | null>(null);
   const [failed, setFailed] = useState(false);
+  /** The booking being cancelled or given up, while the dialog asks. */
+  const [cancelling, setCancelling] = useState<Registration | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [cancelError, setCancelError] = useState("");
 
   useEffect(() => {
     if (!isAuthenticated) return;
@@ -143,22 +252,42 @@ export function DashboardClient() {
     };
   }, [isAuthenticated]);
 
+  async function confirmCancel() {
+    if (!cancelling) return;
+    setBusy(true);
+    setCancelError("");
+    try {
+      const updated = await cancelRegistration(cancelling.reference);
+      setRegistrations((current) => (current ?? []).map((r) => (r.reference === updated.reference ? { ...r, ...updated } : r)));
+      setCancelling(null);
+    } catch (caught) {
+      setCancelError(caught instanceof ApiError ? caught.message : "We couldn't cancel that booking.");
+      setCancelling(null);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const mainClass = cx("min-h-screen", !inShell && "bg-cream pb-section pt-28");
+
   if (authLoading || (isAuthenticated && registrations === null)) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-cream">
-        <Loader2 className="h-6 w-6 animate-spin text-body" aria-label="Loading your dashboard" />
+      <main className={mainClass}>
+        <div className="flex justify-center px-4 py-section-sm">
+          <Loader2 className="h-6 w-6 motion-safe:animate-spin text-body" aria-label="Loading your classes" />
+        </div>
       </main>
     );
   }
 
   if (!isAuthenticated) {
     return (
-      <main className="min-h-screen bg-cream pb-section pt-28">
+      <main className={mainClass}>
         <div className="content-container">
           <div className="mx-auto max-w-md rounded-card border border-border bg-white p-8 text-center">
             <GraduationCap className="mx-auto mb-4 h-12 w-12 text-label" aria-hidden />
-            <h1 className="font-serif text-h3 font-bold text-ink">Sign in to see your dashboard</h1>
-            <p className="mt-3 text-base text-body">Your classes, registrations and payments follow your account.</p>
+            <h1 className="font-serif text-h3 font-bold text-ink">Sign in to see your classes</h1>
+            <p className="mt-3 text-base text-body">Your places at the academy follow your account.</p>
             <Button href="/login?next=/academy/dashboard" className="mt-6">
               Sign in
             </Button>
@@ -168,161 +297,96 @@ export function DashboardClient() {
     );
   }
 
-  const { upcoming, awaitingPayment, attended, history } = groupRegistrations(registrations ?? []);
-  const next = upcoming[0];
-
-  const summary = [
-    {
-      icon: CalendarDays,
-      label: "Upcoming classes",
-      value: upcoming.length,
-      sub: next ? `Next: ${fmtDate(next.scheduled_date)}` : "Nothing booked yet",
-      href: "#upcoming",
-    },
-    {
-      icon: CreditCard,
-      label: "Awaiting payment",
-      value: awaitingPayment.length,
-      sub: awaitingPayment.length ? "Seats are held until paid" : "All paid up",
-      href: "#payments",
-    },
-    {
-      icon: CheckCircle2,
-      label: "Classes attended",
-      value: attended.length,
-      sub: "Marked by the academy",
-      href: "#history",
-    },
-  ];
+  const { upcoming, past } = groupRegistrations(registrations ?? []);
+  const held = upcoming.filter((r) => r.status === "PENDING_PAYMENT");
+  const confirmed = upcoming.filter((r) => r.status === "CONFIRMED");
 
   return (
-    <main className="min-h-screen bg-cream pb-section pt-28">
-      <div className="content-container">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <main className={mainClass}>
+      <div className="mx-auto flex max-w-4xl flex-col gap-6 px-4 pt-6 pb-12 sm:px-6 lg:px-8 lg:pt-8">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="eyebrow mb-2 text-label">Kuyash Academy</p>
-            <h1 className="font-serif text-h2 font-bold text-ink">
-              {user?.full_name ? `Welcome back, ${user.full_name.split(" ")[0]}` : "Your dashboard"}
-            </h1>
+            <h1 className="font-serif text-h2 font-bold text-ink">My classes</h1>
+            <p className="mt-1 text-base text-body">Your places at the Kuyash academy.</p>
           </div>
-          <Button href="/academy#classes" variant="secondary">
-            Browse classes
-          </Button>
+          <Link href="/academy#classes" className={FIND_A_CLASS}>
+            Find a class
+          </Link>
         </div>
 
         {failed && (
-          <p role="alert" className="mt-6 rounded-input border border-error-border bg-tone-danger-bg px-4 py-3 text-small text-tone-danger">
+          <p role="alert" className="rounded-input border border-error-border bg-tone-danger-bg px-4 py-3 text-small text-tone-danger">
             We couldn&apos;t load your registrations just now. Please refresh to try again.
           </p>
         )}
+        {cancelError && (
+          <p role="alert" className="rounded-input bg-tone-danger-bg px-4 py-3 text-small text-tone-danger">
+            {cancelError}
+          </p>
+        )}
 
-        {/* Counts of this account's own registrations, nothing more. */}
-        <ul className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
-          {summary.map(({ icon: Icon, label, value, sub, href }) => (
-            <li key={label}>
-              <a
-                href={href}
-                className="block h-full rounded-card border border-border bg-white p-5 transition-all duration-200 hover:border-brand-border hover:shadow-card-hover"
-              >
-                <Icon className="h-5 w-5 text-label" aria-hidden />
-                <p className="mt-3 font-serif text-h3 font-bold text-ink">{value}</p>
-                <p className="text-small font-semibold text-ink">{label}</p>
-                <p className="mt-1 text-caption text-body">{sub}</p>
-              </a>
-            </li>
-          ))}
-        </ul>
+        {held.map((r) => (
+          <HeldSeat key={r.id} registration={r} onGiveUp={() => setCancelling(r)} />
+        ))}
 
-        <Section id="upcoming" title="Upcoming classes" lead="Your next scheduled sessions.">
-          {upcoming.length === 0 ? (
-            <EmptyState
-              icon={CalendarDays}
-              title="No upcoming classes."
-              description="When you book a class it appears here with a countdown."
-              action={{ label: "Browse classes", href: "/academy#classes" }}
-            />
+        {confirmed.map((r) => (
+          <ConfirmedClass key={r.id} registration={r} onCancel={() => setCancelling(r)} />
+        ))}
+
+        {upcoming.length === 0 && !failed && (
+          <section className="flex flex-col items-start gap-3 rounded-card border border-border bg-white p-8">
+            <h2 className="font-serif text-h4 font-bold text-ink">No classes booked</h2>
+            <p className="max-w-xl text-base text-body">
+              Hands-on days at the farm: poultry, fish, crops and processing. Book a place and it shows here.
+            </p>
+            <Link href="/academy#classes" className={FIND_A_CLASS}>
+              Find a class
+            </Link>
+          </section>
+        )}
+
+        <section aria-labelledby="past-classes" className="flex flex-col gap-3">
+          <h2 id="past-classes" className="font-serif text-h4 font-bold text-ink">
+            Past classes
+          </h2>
+          {past.length === 0 ? (
+            <p className="text-small text-body">Classes you attend show here.</p>
           ) : (
-            <ul className="space-y-3">
-              {upcoming.map((r, i) => (
-                <UpcomingClassCard key={r.id} registration={r} isNext={i === 0} />
-              ))}
-            </ul>
-          )}
-        </Section>
-
-        <Section id="payments" title="Awaiting payment" lead="Registrations held until they are paid.">
-          {awaitingPayment.length === 0 ? (
-            <EmptyState icon={CreditCard} title="Nothing to pay." description="Every class you have booked is paid for." />
-          ) : (
-            <ul className="divide-y divide-border overflow-hidden rounded-card border border-border bg-white">
-              {awaitingPayment.map((r) => (
-                <li key={r.id} className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="min-w-0">
-                    <p className="text-base font-semibold text-ink">{r.class_title}</p>
-                    <p className="mt-0.5 text-small text-body">
-                      {fmtDate(r.scheduled_date)} · Reference <span className="font-code">{r.reference}</span>
-                    </p>
+            <ul className="divide-y divide-border rounded-card border border-border bg-white">
+              {past.map((r) => (
+                <li key={r.id} className="flex flex-wrap items-center gap-3 px-5 py-3">
+                  <div className="flex min-w-0 flex-1 flex-col">
+                    <span className="text-base font-semibold text-ink">{r.class_title}</span>
+                    <span className="text-small text-body">
+                      {shortDate(r.scheduled_date)}, {fee(r)}
+                    </span>
                   </div>
-                  <div className="flex items-center gap-4">
-                    <Price amount={r.price} />
-                    <Button href={bookingHref(r)} size="sm">
-                      Pay now
-                    </Button>
-                  </div>
+                  <StatusPill kind="registration" status={r.status} />
+                  <Link
+                    href={bookingHref(r)}
+                    aria-label={`View ${r.class_title}, ${shortDate(r.scheduled_date)}`}
+                    className="inline-flex min-h-11 items-center px-2 text-small font-semibold text-label underline-offset-4 hover:underline"
+                  >
+                    View
+                  </Link>
                 </li>
               ))}
             </ul>
           )}
-        </Section>
-
-        <Section id="history" title="Registration history" lead="Every class you have registered for.">
-          {history.length === 0 ? (
-            <EmptyState
-              icon={History}
-              title="No registrations yet."
-              description="Classes you register for are listed here, newest first."
-              action={{ label: "Browse classes", href: "/academy#classes" }}
-            />
-          ) : (
-            // `relative`, so the sr-only "Details" header (absolutely
-            // positioned) is placed inside this scroll box and clipped by it.
-            // Without it the header sat against the page and widened a 375 px
-            // screen by the table's overflow (P8-D-5).
-            <div className="relative overflow-x-auto rounded-card border border-border bg-white">
-              <table className="w-full text-left text-small">
-                <thead className="border-b border-border text-body">
-                  <tr>
-                    <th scope="col" className="px-5 py-3 font-semibold">Class</th>
-                    <th scope="col" className="px-5 py-3 font-semibold">Date</th>
-                    <th scope="col" className="px-5 py-3 font-semibold">Price</th>
-                    <th scope="col" className="px-5 py-3 font-semibold">Status</th>
-                    <th scope="col" className="px-5 py-3 font-semibold"><span className="sr-only">Details</span></th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {history.map((r) => (
-                    <tr key={r.id}>
-                      <td className="px-5 py-3 font-medium text-ink">{r.class_title}</td>
-                      <td className="px-5 py-3 text-body">{fmtDate(r.scheduled_date)}</td>
-                      <td className="px-5 py-3"><ClassPrice amount={r.price} /></td>
-                      <td className="px-5 py-3"><StatusPill kind="registration" status={r.status} /></td>
-                      <td className="px-5 py-3 text-right">
-                        <Link
-                          href={bookingHref(r)}
-                          className="inline-flex min-h-11 items-center font-semibold text-label underline-offset-4 hover:underline"
-                          aria-label={`View ${r.class_title}, ${fmtDate(r.scheduled_date)}`}
-                        >
-                          View
-                        </Link>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </Section>
+        </section>
       </div>
+
+      <ConfirmDialog
+        open={cancelling !== null}
+        title={cancelling?.status === "PENDING_PAYMENT" ? "Give up your seat?" : "Cancel your place?"}
+        description="The seat goes back to the class for someone else. This cannot be undone."
+        confirmLabel={cancelling?.status === "PENDING_PAYMENT" ? "Give up the seat" : "Cancel my place"}
+        cancelLabel={cancelling?.status === "PENDING_PAYMENT" ? "Keep the seat" : "Keep my place"}
+        destructive
+        busy={busy}
+        onConfirm={() => void confirmCancel()}
+        onCancel={() => setCancelling(null)}
+      />
     </main>
   );
 }

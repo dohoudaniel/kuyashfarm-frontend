@@ -97,6 +97,17 @@ export interface Registration {
   farming_experience: string;
   status: RegistrationStatus;
   registered_at: string;
+  /** When an unpaid hold is released; null when there is none. */
+  hold_expires_at?: string | null;
+  /** The class's facts, for My classes (part F). */
+  class_location?: string;
+  class_duration?: string;
+  class_format?: string;
+  class_level?: string;
+  class_instructor?: string;
+  /** Empty when the class belongs to no programme. */
+  class_program?: string;
+  class_image?: string;
 }
 
 export interface RegistrationInput {

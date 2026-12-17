@@ -5,9 +5,14 @@
  * grades). These pin the replacement to `GET /academy/registrations/mine/`:
  * what is upcoming, what is unpaid, what was attended — and a signed-out
  * visitor is asked to sign in rather than shown somebody's data.
+ *
+ * Part F (16 December 2026) rebuilt the page as My classes, from the approved
+ * customer-area design: a held seat with its Pay button, each confirmed class
+ * with its facts, then a list of past classes. The page tests below follow
+ * that design; `groupRegistrations` keeps its tests.
  */
 
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { Registration } from "@kuyash/api/academy";
@@ -86,7 +91,7 @@ describe("the dashboard page", () => {
   it("asks a signed-out visitor to sign in and fetches nothing", () => {
     render(<DashboardClient />);
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Sign in to see your dashboard");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Sign in to see your classes");
     expect(screen.getByRole("link", { name: /sign in/i })).toHaveAttribute(
       "href",
       "/login?next=/academy/dashboard",
@@ -102,12 +107,9 @@ describe("the dashboard page", () => {
 
     render(<DashboardClient />);
 
-    expect(await screen.findByRole("heading", { name: /welcome back, chidi/i })).toBeVisible();
-    const payLinks = screen.getAllByRole("link", { name: /pay now/i });
-    expect(payLinks.length).toBeGreaterThan(0);
-    for (const link of payLinks) {
-      expect(link).toHaveAttribute("href", "/academy/registrations/UNPAID-1");
-    }
+    const held = await screen.findByRole("region", { name: "Poultry Basics" });
+    expect(within(held).getByRole("button", { name: "Pay ₦15,000.00" })).toBeInTheDocument();
+    expect(within(held).getByRole("link", { name: "UNPAID-1" })).toHaveAttribute("href", "/academy/registrations/UNPAID-1");
   });
 
   it("shows each status as a pill from the shared tones, under sentence-case headings (AB-5)", async () => {
@@ -119,12 +121,11 @@ describe("the dashboard page", () => {
 
     render(<DashboardClient />);
 
-    await screen.findByRole("heading", { name: /welcome back, chidi/i });
+    await screen.findByRole("heading", { level: 1, name: "My classes" });
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual([
-      "Upcoming classes",
-      "Awaiting payment",
-      "Registration history",
+      "Poultry Basics",
+      "Past classes",
     ]);
     for (const pill of screen.getAllByText("Awaiting payment", { selector: "span" })) {
       expect(pill).toHaveClass("text-tone-warning", "rounded-pill");
@@ -132,21 +133,18 @@ describe("the dashboard page", () => {
     expect(screen.getByText("Cancelled", { selector: "span" })).toHaveClass("text-tone-danger");
   });
 
-  it("keeps the history table's scroll box positioned, so its hidden header stays inside it (P8-D-5)", async () => {
-    // The table's last header is "Details" in an `sr-only` span, which is
-    // absolutely positioned. With no positioned ancestor it was placed
-    // against the page, beyond the scroll box's clip, and widened a 375 px
-    // page by the table's overflow. Layout cannot be measured in jsdom; the
-    // audit spec measures the page, this pins the cause.
+  it("lists past classes rather than a table, so nothing scrolls sideways on a phone (P8-D-5)", async () => {
+    // The history table widened a 375 px page through its hidden header. The
+    // design has a plain list of past classes instead; the audit spec still
+    // measures the page.
     auth.value = { user: { full_name: "Chidi Nwosu" }, isAuthenticated: true, isLoading: false };
-    academyApi.myRegistrations.mockResolvedValue([registration({ reference: "R-1" })]);
+    academyApi.myRegistrations.mockResolvedValue([registration({ reference: "R-1", status: "ATTENDED" })]);
 
     render(<DashboardClient />);
 
-    const table = await screen.findByRole("table");
-    const scroller = table.parentElement!;
-    expect(scroller).toHaveClass("overflow-x-auto");
-    expect(scroller).toHaveClass("relative");
+    const past = await screen.findByRole("region", { name: "Past classes" });
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(within(past).getByRole("listitem")).toHaveTextContent("Poultry Basics");
   });
 
   it("says so when the registrations cannot be loaded, instead of claiming there are none", async () => {
@@ -166,9 +164,9 @@ describe("the dashboard page", () => {
 
     render(<DashboardClient />);
 
-    await screen.findByRole("heading", { name: /welcome back, chidi/i });
+    await screen.findByRole("heading", { level: 1, name: "My classes" });
     expect(screen.queryByText("₦0.00")).not.toBeInTheDocument();
-    // The upcoming card and the history row.
-    expect(screen.getAllByText("Free")).toHaveLength(2);
+    // The class's Fee.
+    expect(screen.getAllByText("Free")).toHaveLength(1);
   });
 });
