@@ -17086,6 +17086,7 @@ components:
       properties:
         password:
           type: string
+          writeOnly: true
           default: ''
         confirm_email:
           type: string
@@ -23069,6 +23070,7 @@ components:
         business_address:
           type: string
           minLength: 1
+          maxLength: 500
         cac_number:
           type: string
           default: ''
@@ -23104,6 +23106,7 @@ components:
         warehouse_info:
           type: string
           default: ''
+          maxLength: 2000
         contact_person:
           type: string
           minLength: 1
@@ -23119,6 +23122,7 @@ components:
         trade_references:
           type: string
           default: ''
+          maxLength: 2000
       required:
       - application_type
       - business_address

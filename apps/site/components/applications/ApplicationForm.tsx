@@ -408,6 +408,7 @@ export function ApplicationForm({ applicationType }: Props) {
                 onChange={change}
                 onBlur={() => blur("business_address")}
                 {...invalid("business_address")}
+                maxLength={500}
                 required
                 rows={2}
                 className={`${fieldClass("business_address")} resize-none`}
@@ -556,6 +557,7 @@ export function ApplicationForm({ applicationType }: Props) {
               value={form.warehouse_info}
               onChange={change}
               {...invalid("warehouse_info")}
+              maxLength={2000}
               rows={2}
               placeholder="e.g. 200 sqm dry store in Ikeja, one 5-tonne cold room, two refrigerated vans."
               className={`${fieldClass("warehouse_info")} resize-none`}
@@ -695,6 +697,7 @@ export function ApplicationForm({ applicationType }: Props) {
               value={form.trade_references}
               onChange={change}
               {...invalid("trade_references")}
+              maxLength={2000}
               rows={3}
               placeholder="e.g. Adaeze Okonkwo, a restaurant owner, 08039876543 — buys from us weekly."
               className={`${fieldClass("trade_references")} resize-none`}
