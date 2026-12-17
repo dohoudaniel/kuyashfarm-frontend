@@ -6414,6 +6414,15 @@ export interface components {
          *     changes a booking by cancelling and rebooking, not by editing.
          */
         Registration: {
+            readonly class_duration: string;
+            readonly class_format: string;
+            /** @description The class's photograph, as the class list gives it. */
+            readonly class_image: string;
+            readonly class_instructor: string;
+            readonly class_level: string;
+            readonly class_location: string;
+            /** @default  */
+            readonly class_program: string;
             readonly class_slug: string;
             readonly class_title: string;
             /** Format: email */

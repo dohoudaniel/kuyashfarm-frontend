@@ -76,10 +76,12 @@ async function applyForWholesale(page: Page, business: string) {
 /** Undo a booking an earlier, interrupted run left behind. */
 async function clearOldBooking(page: Page) {
   await page.goto("/academy/dashboard");
-  await expect(page.getByRole("heading", { name: /welcome back/i })).toBeVisible();
-  const row = page.locator("li, article, div").filter({ hasText: "Layer management (audit)" }).filter({ hasText: "Confirmed" });
-  const view = row.getByRole("link", { name: /^view$/i }).first();
-  if (await view.isVisible()) await cancelBooking(page, (await view.getAttribute("href"))!);
+  // My classes (part F): a confirmed class is a section named by its title,
+  // and its place reference links to the booking.
+  await expect(page.getByRole("heading", { name: "My classes", level: 1 })).toBeVisible();
+  const card = page.getByRole("region", { name: "Layer management (audit)" });
+  const place = card.getByRole("link", { name: /^KFA-/ }).first();
+  if (await place.isVisible()) await cancelBooking(page, (await place.getAttribute("href"))!);
 }
 
 test("programmes list with their level, length and price", async ({ page }) => {
@@ -208,7 +210,7 @@ test.describe("open findings", () => {
   test("P8-D-5: the academy dashboard fits a 375 px screen", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await signIn(page, persona("distributor"), auditPassword(), "/academy/dashboard");
-    await expect(page.getByRole("heading", { name: "Registration history" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Past classes" })).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(0);
   });

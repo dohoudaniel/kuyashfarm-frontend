@@ -20256,7 +20256,37 @@ components:
           readOnly: true
           nullable: true
           title: Hold expires
+        class_location:
+          type: string
+          readOnly: true
+        class_duration:
+          type: string
+          readOnly: true
+        class_format:
+          type: string
+          readOnly: true
+        class_level:
+          type: string
+          readOnly: true
+        class_instructor:
+          type: string
+          readOnly: true
+        class_program:
+          type: string
+          readOnly: true
+          default: ''
+        class_image:
+          type: string
+          description: The class's photograph, as the class list gives it.
+          readOnly: true
       required:
+      - class_duration
+      - class_format
+      - class_image
+      - class_instructor
+      - class_level
+      - class_location
+      - class_program
       - class_slug
       - class_title
       - email

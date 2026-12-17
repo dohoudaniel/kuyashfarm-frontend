@@ -10,7 +10,8 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
  * - The account sections are one page of named regions, reached from a
  *   Settings nav (part E replaced the tablist with the approved design).
  * - Statuses read as StatusPill, in sentence case, from the shared map.
- * - Saved items are ProductCards, with the heart still on each.
+ * - Saved items are a list (part F replaced the cards with the approved
+ *   design), each with its price, stock and a Remove button.
  * - The password show/hide control is a 44 px target (D-21), on the account
  *   page and on the sign-in and registration forms (AuthShell).
  */
@@ -188,11 +189,12 @@ describe("/saved", () => {
     signIn();
     render(<SavedClient />);
 
-    expect(await screen.findByText("Nothing saved yet.")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Browse the shop" })).toHaveAttribute("href", "/categories");
+    // Part F: the design's empty state, pointing at the in-app market.
+    expect(await screen.findByRole("heading", { name: "Nothing saved yet" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Browse the market" })).toHaveAttribute("href", "/shop");
   });
 
-  it("shows each saved product as a product card with its heart", async () => {
+  it("shows each saved product with its link, stock, price and Remove", async () => {
     signIn();
     store.saved = new Set(["roma-tomatoes"]);
     wishlist.mockResolvedValue([TOMATOES]);
@@ -201,7 +203,6 @@ describe("/saved", () => {
     const link = await screen.findByRole("link", { name: "Roma tomatoes" });
     expect(link).toHaveAttribute("href", "/shop/vegetables/roma-tomatoes");
     expect(screen.getByRole("button", { name: "Remove Roma tomatoes from saved" })).toBeInTheDocument();
-    // The stock badge and the price come from ProductCard.
     expect(screen.getByText("In stock")).toBeInTheDocument();
     expect(screen.getByText(/4,500\.00/)).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 1, name: "Saved for later" })).toBeInTheDocument();
@@ -226,7 +227,7 @@ describe("/saved", () => {
     );
   });
 
-  it("moves focus to 'Browse the shop' after removing the last one", async () => {
+  it("moves focus to 'Browse the market' after removing the last one", async () => {
     signIn();
     store.saved = new Set(["roma-tomatoes"]);
     wishlist.mockResolvedValue([TOMATOES]);
@@ -238,7 +239,7 @@ describe("/saved", () => {
     store.saved = new Set();
     rerender(<SavedClient />);
 
-    await waitFor(() => expect(screen.getByRole("link", { name: "Browse the shop" })).toHaveFocus());
+    await waitFor(() => expect(screen.getByRole("link", { name: "Browse the market" })).toHaveFocus());
   });
 });
 
