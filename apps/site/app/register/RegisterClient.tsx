@@ -22,9 +22,10 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { safeNext, withNext } from "@kuyash/auth/safe-redirect";
 import { useAuth } from "@kuyash/auth/AuthContext";
+import { useSignedInAway } from "@kuyash/auth/useSignedInAway";
 import { Mail, Lock, User, Phone, AlertCircle, ArrowRight, Check } from "lucide-react";
 import { ApiError } from "@kuyash/api/client";
-import { AuthField, AuthHeading, AuthShell } from "@/components/auth/AuthShell";
+import { AuthField, AuthHeading, AuthPending, AuthShell } from "@/components/auth/AuthShell";
 import { useStoreConfig } from "@kuyash/site-kit/contact/StoreConfigContext";
 import { farmFacts, sizedFarm } from "@/lib/facts";
 import { AcceptTermsField } from "@kuyash/ui/AcceptTermsField";
@@ -57,6 +58,8 @@ export default function RegisterClient() {
   // The farm's size from the facts (HN-5); "working farm" alone when unset.
   const farm = sizedFarm(farmFacts(useStoreConfig()), "working farm");
   const { register } = useAuth();
+  // Already signed in: nothing to create (owner, 17 December 2026).
+  const gate = useSignedInAway();
   const rawNext = useSearchParams().get("next");
   const signInHref = withNext("/login", rawNext);
   // Sent with the registration so the emailed link carries it too (NV-4);
@@ -189,6 +192,14 @@ export default function RegisterClient() {
       `Book academy classes on our ${farm} in Uke Karu`,
     ],
   };
+
+  if (gate !== "open") {
+    return (
+      <AuthShell {...panel}>
+        <AuthPending state={gate} />
+      </AuthShell>
+    );
+  }
 
   // Deliberately identical whether or not the address was already registered.
   // Saying "welcome!" for a new account and "that email is taken" for an

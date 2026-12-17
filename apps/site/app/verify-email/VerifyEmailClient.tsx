@@ -20,6 +20,13 @@ import { safeNext, withNext } from "@kuyash/auth/safe-redirect";
 
 type State = "working" | "done" | "failed" | "missing";
 
+/**
+ * A signed-in customer shops inside the customer area (owner, 16 and
+ * 17 December 2026): `/shop` is its market. `/categories` is the public
+ * catalogue for visitors who are not signed in.
+ */
+const SIGNED_IN_MARKET = "/shop";
+
 export default function VerifyEmailClient() {
   const params = useSearchParams();
   const { completeEmailVerification, user } = useAuth();
@@ -95,7 +102,7 @@ export default function VerifyEmailClient() {
                   : "Your address is already confirmed. Sign in to pick up where you left off."}
               </p>
               <Link
-                href={signedIn ? (hasNext ? next : "/categories") : withNext("/login", next)}
+                href={signedIn ? (hasNext ? next : SIGNED_IN_MARKET) : withNext("/login", next)}
                 className="inline-block rounded-full bg-primary px-6 py-3 font-semibold text-white hover:bg-secondary"
               >
                 {signedIn ? (hasNext ? "Continue" : "Start shopping") : "Sign in"}
@@ -111,7 +118,7 @@ export default function VerifyEmailClient() {
                 Your address is already confirmed and you are signed in, so this link is no longer needed.
               </p>
               <Link
-                href={hasNext ? next : "/categories"}
+                href={hasNext ? next : SIGNED_IN_MARKET}
                 className="inline-block rounded-full bg-primary px-6 py-3 font-semibold text-white hover:bg-secondary"
               >
                 {hasNext ? "Continue" : "Start shopping"}

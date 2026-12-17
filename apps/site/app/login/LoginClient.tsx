@@ -26,13 +26,16 @@ import { Mail, Lock, AlertCircle, ArrowRight, ShieldCheck } from "lucide-react";
 import { isValid, validateEmail, validateFields, type FieldErrors } from "@kuyash/site-kit/lib/validation";
 import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
 import { SignInHandoff } from "@/components/auth/SignInHandoff";
-import { AuthField, AuthHeading, AuthShell } from "@/components/auth/AuthShell";
+import { AuthField, AuthHeading, AuthPending, AuthShell } from "@/components/auth/AuthShell";
+import { useSignedInAway } from "@kuyash/auth/useSignedInAway";
 import { ApiError } from "@kuyash/api/client";
 import { resendVerification } from "@kuyash/api/auth";
 
 export default function LoginClient() {
   const router = useRouter();
   const { login, completeTwoFactor } = useAuth();
+  // Already signed in: this page is not for them (owner, 17 December 2026).
+  const gate = useSignedInAway();
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -202,7 +205,9 @@ export default function LoginClient() {
         "Your academy bookings and applications in one place",
       ]}
     >
-      {challengeToken ? (
+      {gate !== "open" ? (
+        <AuthPending state={gate} />
+      ) : challengeToken ? (
         /* The password was right. Nobody is signed in yet — no tokens exist —
            and the challenge expires in five minutes. */
         <>

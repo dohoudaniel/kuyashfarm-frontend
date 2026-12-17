@@ -23,7 +23,7 @@
  */
 
 import { useState } from "react";
-import { Check } from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
 
 import { useStoreConfig } from "@kuyash/site-kit/contact/StoreConfigContext";
 import { SitePhoto } from "@kuyash/site-kit/site-photos/SitePhoto";
@@ -98,6 +98,27 @@ export function AuthShell({ eyebrow, headline, highlight, points, children }: Au
         <div className="w-full max-w-md">{children}</div>
       </div>
     </main>
+  );
+}
+
+/**
+ * What the form's place shows while `useSignedInAway` decides (owner,
+ * 17 December 2026): nothing while the session check runs, so a signed-in
+ * visitor never sees a sign-in form; a short status while they are sent on.
+ * The same height as a heading and a field or two, so the page does not jump
+ * when the form arrives.
+ */
+export function AuthPending({ state }: { state: "checking" | "leaving" }) {
+  if (state === "checking") {
+    return <div aria-busy="true" className="min-h-64" />;
+  }
+  return (
+    <div className="flex min-h-64 items-center">
+      <p role="status" className="flex items-center gap-3 text-base text-body">
+        <Loader2 className="h-5 w-5 animate-spin text-primary motion-reduce:animate-none" aria-hidden />
+        You are signed in. Taking you to your account.
+      </p>
+    </div>
   );
 }
 

@@ -59,7 +59,7 @@ describe("the verification landing page", () => {
     expect(screen.getByText(/you are signed in/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /start shopping/i })).toHaveAttribute(
       "href",
-      "/categories",
+      "/shop",
     );
   });
 
@@ -131,7 +131,7 @@ describe("carrying on where you were (NV-6)", () => {
 
       expect(await screen.findByRole("link", { name: /start shopping/i })).toHaveAttribute(
         "href",
-        "/categories",
+        "/shop",
       );
       expect(screen.queryByRole("link", { name: /^continue$/i })).not.toBeInTheDocument();
     },
@@ -148,6 +148,9 @@ describe("carrying on where you were (NV-6)", () => {
   });
 });
 
+// "Start shopping" leads a signed-in customer to the market inside the
+// customer area, `/shop`, not the public `/categories` (owner, 17 December
+// 2026: signing in must land in the new pages). Was "/categories".
 describe("a spent link for someone already confirmed (P8-B-2)", () => {
   // Asking for the link twice and opening the newer one first verifies the
   // address and signs the person in; the older link then fails. Telling a
@@ -162,7 +165,7 @@ describe("a spent link for someone already confirmed (P8-B-2)", () => {
     expect(await screen.findByText(/already confirmed/i)).toBeInTheDocument();
     expect(screen.queryByText(/link didn't work/i)).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /request a new link/i })).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /start shopping/i })).toHaveAttribute("href", "/categories");
+    expect(screen.getByRole("link", { name: /start shopping/i })).toHaveAttribute("href", "/shop");
   });
 
   it("continues to the page the link carries", async () => {
