@@ -22,6 +22,7 @@ import { ACADEMY_PLACES } from "./academy";
 import { BLOG_PLACES } from "./blog";
 import { CONTACT_PLACES } from "./contact";
 import { CATEGORY_PLACES } from "./categories";
+import { SIGN_IN_PLACES } from "./sign-in";
 
 export const PLACE_GROUPS: PhotoPlace[][] = [
   SITE_PLACES,
@@ -42,4 +43,5 @@ export const PLACE_GROUPS: PhotoPlace[][] = [
   BLOG_PLACES,
   CONTACT_PLACES,
   CATEGORY_PLACES,
+  SIGN_IN_PLACES,
 ];
