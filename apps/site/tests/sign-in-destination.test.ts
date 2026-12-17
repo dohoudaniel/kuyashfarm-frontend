@@ -126,12 +126,24 @@ describe("where sign-in sends you", () => {
     );
   });
 
-  it("behaves as before while no app is configured", () => {
+  // Owner, 17 December 2026: an administrator on staging, with no admin app
+  // yet, signed in and landed on the customer Home with no way into the back
+  // office. Until their app is configured, administrators and staff land on
+  // the site's own back office, /admin, which is still mounted (SA-6).
+  it("sends administrators and staff to the site's /admin while no app is configured", () => {
     expect(destinationAfterSignIn(admin, "/admin/orders", {})).toBe("/admin/orders");
-    // Until the app is configured, a member of staff signs in as a customer
-    // does, so they land on their own Home too.
-    expect(destinationAfterSignIn(admin, "https://admin.kuyashfarm.com/", {})).toBe("/account");
-    expect(destinationAfterSignIn(admin, null, {})).toBe("/account");
+    expect(destinationAfterSignIn(admin, null, {})).toBe("/admin");
+    expect(destinationAfterSignIn(staff, null, {})).toBe("/admin");
+    expect(destinationAfterSignIn(adminWhoDrives, null, {})).toBe("/admin");
+    // An address on an app this build does not know is still refused.
+    expect(destinationAfterSignIn(admin, "https://admin.kuyashfarm.com/", {})).toBe("/admin");
+    // A page they asked for on the site is still followed.
+    expect(destinationAfterSignIn(admin, "/orders/KF-1042", {})).toBe("/orders/KF-1042");
+  });
+
+  it("still sends customers and drivers to their own Home while no app is configured", () => {
+    expect(destinationAfterSignIn(customer, null, {})).toBe("/account");
+    expect(destinationAfterSignIn(driver, null, {})).toBe("/account");
   });
 });
 
@@ -145,7 +157,17 @@ describe("the site's Back office link (SA-6)", () => {
     );
   });
 
-  it("stays on the site while the app is not configured", () => {
+  // The API's `admin_url` names Django's own admin, which production
+  // settings switch off, so it is null on staging and production. The link
+  // must not depend on it: the site's back office is /admin.
+  it("stays on the site's /admin while the app is not configured", () => {
     expect(backOfficeHref({ apps: ["staff"], admin_url: "/admin" }, {})).toBe("/admin");
+    expect(backOfficeHref({ apps: ["admin"], admin_url: null }, {})).toBe("/admin");
+    expect(backOfficeHref({ apps: ["staff"] }, {})).toBe("/admin");
+  });
+
+  it("is absent for anyone who does not work in the back office", () => {
+    expect(backOfficeHref({ apps: [] }, {})).toBeNull();
+    expect(backOfficeHref({ apps: ["driver"], admin_url: null }, {})).toBeNull();
   });
 });
