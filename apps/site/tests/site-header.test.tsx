@@ -41,6 +41,8 @@ vi.mock("@/components/cart/CartDrawer", () => ({ default: () => null }));
 const motionTags = new Map<string, unknown>();
 vi.mock("framer-motion", () => ({
   AnimatePresence: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  // The account menu asks, to drop its slide under reduced motion.
+  useReducedMotion: () => false,
   motion: new Proxy(
     {},
     {
