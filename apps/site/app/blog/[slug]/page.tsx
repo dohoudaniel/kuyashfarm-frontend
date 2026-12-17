@@ -53,6 +53,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       // Falls back to the site-wide card when a post has no cover.
       images: post.cover_image ? [{ url: post.cover_image }] : undefined,
     },
+    // A demo post (staging's BLOG_DEMO_POSTS) is not for search engines.
+    ...(post.is_demo ? { robots: { index: false, follow: false } } : {}),
   };
 }
 

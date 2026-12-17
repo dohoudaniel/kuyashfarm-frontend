@@ -59,6 +59,7 @@ const post = {
   is_featured: true,
   is_popular: false,
   published_at: "2026-08-18T09:00:00Z",
+  is_demo: false,
 };
 
 /** The fallback articles as `fetchPosts` hands them over on failure. */

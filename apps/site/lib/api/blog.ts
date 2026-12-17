@@ -39,6 +39,12 @@ export interface BlogPost {
   /** Staff's pick for the sidebar's Popular Articles; nothing counts reads. */
   is_popular: boolean;
   published_at: string;
+  /**
+   * A demo post: only from a local or staging API with `BLOG_DEMO_POSTS` on,
+   * and only while nothing real is published. Labelled, noindex, and kept out
+   * of the sitemap (owner decision "Empty state + demo env", 17 December 2026).
+   */
+  is_demo: boolean;
 }
 
 /** Shape the fallback like the API so the page renders one thing. */
@@ -59,6 +65,7 @@ function asPost(post: FallbackBlogPost): BlogPost {
     is_featured: Boolean(post.featured),
     is_popular: Boolean(post.popular),
     published_at: post.date,
+    is_demo: false,
   };
 }
 

@@ -15,6 +15,7 @@ import { BLOG_GUIDE_SECTIONS, type FallbackBlogPost } from "@/lib/data/blog";
 import type { BlogCategory as ApiBlogCategory, BlogPost as ApiBlogPost } from "@/lib/api/blog";
 import { EmptyState } from "@kuyash/ui";
 import { BlogNewsletter } from "./BlogNewsletter";
+import { DemoLabel } from "./DemoLabel";
 import { initials } from "@kuyash/ui/utils";
 import { formatPostDate } from "@/lib/post-date";
 
@@ -25,9 +26,10 @@ import { formatPostDate } from "@/lib/post-date";
  * layout below was written against it and rewriting 450 lines of presentation
  * to chase a field rename would be change for its own sake. The page maps API
  * posts into it once, at the top, which is the only place the two shapes have
- * to agree.
+ * to agree. `demo`: the API's `is_demo` (staging's BLOG_DEMO_POSTS), labelled
+ * wherever the post appears.
  */
-type BlogPost = FallbackBlogPost;
+type BlogPost = FallbackBlogPost & { demo: boolean };
 
 /** One mapping, so the rest of the file never has to know where a post came from. */
 function fromApi(post: ApiBlogPost): BlogPost {
@@ -46,6 +48,7 @@ function fromApi(post: ApiBlogPost): BlogPost {
     image: post.cover_image ?? "",
     featured: post.is_featured,
     popular: post.is_popular,
+    demo: post.is_demo,
   };
 }
 
@@ -169,6 +172,7 @@ function ArticleCard({ post, index }: { post: BlogPost; index: number }) {
 
       {/* Content */}
       <div className="p-5 flex flex-col flex-1">
+        {post.demo && <DemoLabel className="mb-3 self-start" />}
         <h3 className="font-serif text-lg font-bold text-ink leading-tight mb-2 group-hover:text-primary transition-colors duration-200">
           {post.title}
         </h3>
@@ -222,6 +226,8 @@ export function BlogClient({
   // Live and empty: nothing is published yet. With the API down the fallback
   // articles are here instead, so this is never an outage.
   const isEmpty = live && BLOG_POSTS.length === 0;
+  // Demo posts come only from a local or staging API (BLOG_DEMO_POSTS).
+  const hasDemo = BLOG_POSTS.some((p) => p.demo);
 
   const featuredPost = BLOG_POSTS.find((p) => p.featured) ?? BLOG_POSTS[0];
   const popularPosts = BLOG_POSTS.filter(p => p.popular && !p.featured).slice(0, 5);
@@ -285,6 +291,17 @@ export function BlogClient({
             </p>
           )}
 
+          {/* Demo posts are said out loud too: they stand in for real ones
+              only so the layout can be seen on a test site. */}
+          {hasDemo && (
+            <p
+              role="status"
+              className="mb-6 inline-block rounded-lg bg-tone-warning-bg px-4 py-2 text-small text-tone-warning"
+            >
+              These are demo posts, shown on this test site until the first real article is published.
+            </p>
+          )}
+
           <motion.p
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -341,15 +358,28 @@ export function BlogClient({
 
       {/* ══ MAIN BODY ══ */}
       {isEmpty ? (
-        // Nothing published yet, from a healthy API (HN-8): say so and offer
-        // the newsletter. No sample articles: they are for an outage only.
-        <div className="mx-auto max-w-2xl px-6 py-14 md:px-12">
-          <EmptyState
-            title="No articles yet"
-            description="Our first articles are on the way. Sign up below and we will email you when they are published."
-            icon={Leaf}
-          />
-          <BlogNewsletter className="mt-8" />
+        // Nothing published yet, from a healthy API (HN-8): say so in DESIGN's
+        // layout, main column and sidebar, and offer the newsletter and the
+        // market. No sample articles (they are for an outage only), and no
+        // guide cards, categories or popular list: each would point at
+        // articles that do not exist.
+        <div className="max-w-7xl 2xl:max-w-[1536px] mx-auto px-6 md:px-12 lg:px-16 py-14">
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-10">
+            <section aria-labelledby="blog-latest">
+              <h2 id="blog-latest" className="mb-5 eyebrow text-label">
+                Latest articles
+              </h2>
+              <EmptyState
+                title="No articles yet"
+                description="Our first articles are on the way. Join the newsletter and we will email you when they are published."
+                icon={Leaf}
+                action={{ label: "Browse the market", href: "/market" }}
+              />
+            </section>
+            <aside className="lg:sticky lg:top-20 lg:self-start">
+              <BlogNewsletter firstArticle />
+            </aside>
+          </div>
         </div>
       ) : (
       <div className="max-w-7xl 2xl:max-w-[1536px] mx-auto px-6 md:px-12 lg:px-16 py-14">
@@ -385,7 +415,10 @@ export function BlogClient({
 
                   {/* Content */}
                   <div className="p-8 flex flex-col justify-center">
-                    <CategoryPill name={featuredPost.category} />
+                    <div className="flex flex-wrap items-center gap-2">
+                      <CategoryPill name={featuredPost.category} />
+                      {featuredPost.demo && <DemoLabel />}
+                    </div>
                     <h2 className="font-serif text-2xl md:text-3xl font-bold text-ink leading-tight mt-4 mb-3 group-hover:text-primary transition-colors duration-200">
                       {featuredPost.title}
                     </h2>
@@ -539,6 +572,7 @@ export function BlogClient({
                         {post.title}
                       </p>
                       <p className="text-caption text-body font-sans">{post.date}</p>
+                      {post.demo && <DemoLabel className="mt-1.5" />}
                     </div>
                     <ChevronRight className="w-3.5 h-3.5 text-body group-hover:text-primary shrink-0 mt-1 transition-colors" />
                   </Link>
