@@ -25,6 +25,7 @@
  *    every call site to remember.
  */
 
+import { cleanFormData, cleanRequestBody } from "./clean";
 import type { ApiEnvelope } from "./types";
 
 /**
@@ -271,7 +272,8 @@ export class ApiClient {
       response = await fetch(this.buildUrl(path), {
         method,
         headers: requestHeaders,
-        body: body === undefined ? undefined : JSON.stringify(body),
+        // Trimmed, emails cleaned, passwords untouched (clean.ts).
+        body: body === undefined ? undefined : JSON.stringify(cleanRequestBody(body)),
         // Sends the HttpOnly refresh cookie. Required for /auth/refresh/.
         credentials: "include",
         signal: controller.signal,
@@ -452,7 +454,7 @@ export class ApiClient {
       response = await fetch(this.buildUrl(path), {
         method,
         headers,
-        body,
+        body: cleanFormData(body),
         credentials: "include",
       });
     } catch {

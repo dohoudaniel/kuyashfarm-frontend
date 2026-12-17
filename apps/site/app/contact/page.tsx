@@ -8,6 +8,7 @@ import { Container } from "@kuyash/ui";
 import { ApiError } from "@kuyash/api/client";
 import { getContactFormToken, sendContactMessage } from "@kuyash/api/contact";
 import { getStoreConfig } from "@kuyash/api/cart";
+import { isValid, validateEmail, validateFields } from "@kuyash/site-kit/lib/validation";
 import type { StoreConfig } from "@kuyash/api/types";
 import { SOCIAL_LINKS } from "@/lib/constants";
 import { mailtoHref, telHref } from "@kuyash/site-kit/lib/contact";
@@ -65,6 +66,13 @@ function contactRows(config: StoreConfig | null) {
   ].filter((row) => Boolean(row.value));
 }
 
+const CONTACT_RULES = {
+  name: (value: string) => (value.trim().length < 2 ? "Enter your name." : undefined),
+  email: validateEmail,
+  message: (value: string) =>
+    value.trim().length < 10 ? "Write a message of at least 10 characters." : undefined,
+};
+
 export default function ContactPage() {
   const [config, setConfig] = useState<StoreConfig | null>(null);
   useEffect(() => {
@@ -92,13 +100,20 @@ export default function ContactPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+    // A browser counts "   " as an answer to a required field. These mirror
+    // the server's rules (core/contact.py), so spaces alone are caught here.
+    const problems = validateFields(CONTACT_RULES, form);
+    if (!isValid(problems)) {
+      setError(Object.values(problems)[0]);
+      return;
+    }
     setStatus("sending");
     try {
       await sendContactMessage({
-        name: form.name,
+        name: form.name.trim(),
         email: form.email,
         topic: form.subject,
-        message: form.message,
+        message: form.message.trim(),
         website: form.website,
         form_token: token,
       });
