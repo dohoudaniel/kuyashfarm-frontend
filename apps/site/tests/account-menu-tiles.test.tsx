@@ -3,8 +3,8 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 /**
- * The public header's account menu as a tile grid (owner, 17 December 2026):
- * who is signed in, four tiles (Orders with how many wait for payment, Saved,
+ * The public header's account menu as a flat list in the header's own dark
+ * menu (owner, 17 December 2026): who is signed in, four places (Orders with how many wait for payment, Saved,
  * My classes, Profile), then "Go to your account" and "Sign out". The names
  * and addresses are the customer area's own.
  */
@@ -38,7 +38,7 @@ describe("the account menu", () => {
     expect(screen.getByText("Retail account")).toBeInTheDocument();
   });
 
-  it("offers four tiles with the customer area's names and addresses", async () => {
+  it("offers four places with the customer area's names and addresses", async () => {
     await open();
     const tiles = within(screen.getByRole("navigation", { name: "Your account" })).getAllByRole("link");
     expect(tiles.map((tile) => [tile.textContent, tile.getAttribute("href")])).toEqual([
@@ -50,15 +50,22 @@ describe("the account menu", () => {
     expect(screen.queryByText(/Academy dashboard/)).not.toBeInTheDocument();
   });
 
-  // Owner, 17 December 2026: "I love this, but let's not use a card." The
-  // grid stays; each place is an icon and a name on the menu itself, with no
-  // border or fill of its own until hover or focus.
-  it("sets the four places straight on the menu, not as cards", async () => {
+  // Owner, 17 December 2026: "I love this, but let's not use a card", and then
+  // of the white panel itself. The tile grid gave way to a plain list on the
+  // header's own dark menu surface, like Our work and About; the places have
+  // no border, no fill and no icon disc of their own.
+  it("opens as a flat list on the header's dark menu, not a white card of tiles", async () => {
     await open();
-    const tiles = within(screen.getByRole("navigation", { name: "Your account" })).getAllByRole("link");
-    for (const tile of tiles) {
-      expect(tile.className).not.toMatch(/(^|\s)border(\s|-)/);
-      expect(tile.className).not.toMatch(/(^|\s)bg-/);
+    const nav = screen.getByRole("navigation", { name: "Your account" });
+    const panel = nav.closest("[data-surface='header-menu']");
+    expect(panel).not.toBeNull();
+    expect(panel!.className).toMatch(/(^|\s)bg-dark(\s|$)/);
+    expect(panel!.className).not.toMatch(/(^|\s)bg-white(\s|$)/);
+    expect(nav.querySelector("ul")!.className).not.toMatch(/grid/);
+    for (const place of within(nav).getAllByRole("link")) {
+      expect(place.className).not.toMatch(/(^|\s)border(\s|-)/);
+      expect(place.className).not.toMatch(/(^|\s)bg-/);
+      expect(place.querySelector(".rounded-full")).toBeNull();
     }
   });
 
