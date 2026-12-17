@@ -184,7 +184,9 @@ test("account: sign up, verify, sign in", async ({ page }) => {
     await login.locator("#email").fill(email);
     await login.locator("#password").fill(PASSWORD);
     await login.getByRole("button", { name: /sign in/i }).click();
-    await expect(page).toHaveURL(/\/$|\/categories/, WAIT);
+    // A customer lands on their Home in the customer area after signing in
+    // (CUSTOMER_HOME, owner, 16 December 2026); it was the shop's home page.
+    await expect(page).toHaveURL(/\/account$/, WAIT);
     await usable(page);
   });
   save();

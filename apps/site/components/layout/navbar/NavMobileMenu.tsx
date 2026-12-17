@@ -118,7 +118,7 @@ function MobilePanel({
               <MobileLink href="/profile" icon={User} label="My profile" onClick={onClose} />
               <MobileLink href="/saved" icon={Heart} label="Saved items" onClick={onClose} />
               <MobileLink href="/orders" icon={Package} label="My orders" onClick={onClose} />
-              <MobileLink href="/academy/dashboard" icon={LayoutDashboard} label="Academy dashboard" onClick={onClose} />
+              <MobileLink href="/academy/dashboard" icon={LayoutDashboard} label="My classes" onClick={onClose} />
 
               {!isDistributor && (
                 <MobileLink href="/become-distributor" icon={Truck} label="Become a distributor" onClick={onClose} accent />
