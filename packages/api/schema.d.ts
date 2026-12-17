@@ -4422,6 +4422,8 @@ export interface components {
             readonly excerpt: string;
             /** Format: uuid */
             readonly id: string;
+            /** @description True for a demo post (`BLOG_DEMO_POSTS`, never in production). Label it, keep it out of the sitemap and out of search. */
+            readonly is_demo: boolean;
             /** Featured */
             readonly is_featured: boolean;
             /**

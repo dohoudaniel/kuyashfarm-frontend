@@ -81,8 +81,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...categories.map((category) => ({ url: `${SITE_URL}/shop/${category.slug}` })),
     ...products,
     ...classes.map((cls) => ({ url: `${SITE_URL}/academy/classes/${cls.slug}` })),
+    // Demo posts (staging's BLOG_DEMO_POSTS) are never listed: they are noindex.
     ...(blog.live
-      ? blog.posts.map((post) => ({ url: `${SITE_URL}/blog/${post.slug}`, lastModified: post.published_at }))
+      ? blog.posts
+          .filter((post) => !post.is_demo)
+          .map((post) => ({ url: `${SITE_URL}/blog/${post.slug}`, lastModified: post.published_at }))
       : []),
   ];
 }

@@ -16520,6 +16520,11 @@ components:
           nullable: true
           title: Published
           description: Empty means draft. A future date publishes itself.
+        is_demo:
+          type: boolean
+          readOnly: true
+          description: True for a demo post (`BLOG_DEMO_POSTS`, never in production).
+            Label it, keep it out of the sitemap and out of search.
       required:
       - author_name
       - author_role
@@ -16530,6 +16535,7 @@ components:
       - cover_image
       - excerpt
       - id
+      - is_demo
       - is_featured
       - is_popular
       - published_at

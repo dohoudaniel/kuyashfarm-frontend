@@ -16,7 +16,11 @@ import { subscribe } from "@kuyash/api/newsletter";
 import { validateEmail } from "@kuyash/site-kit/lib/validation";
 import { cn } from "@kuyash/ui/utils";
 
-export function BlogNewsletter({ className }: { className?: string }) {
+/**
+ * `firstArticle`: the wording for a blog with nothing published yet, where
+ * "the latest insights" would promise articles that are not there.
+ */
+export function BlogNewsletter({ className, firstArticle = false }: { className?: string; firstArticle?: boolean }) {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
   const [subscribing, setSubscribing] = useState(false);
@@ -57,10 +61,12 @@ export function BlogNewsletter({ className }: { className?: string }) {
           Stay informed
         </p>
         <p className="font-serif font-bold text-white text-base leading-snug mb-2">
-          Get the latest agricultural insights.
+          {firstArticle ? "Hear when the first article is out." : "Get the latest agricultural insights."}
         </p>
         <p className="text-white/70 text-caption font-sans leading-relaxed mb-5">
-          Subscribe to get the latest agricultural insights and practical guides.
+          {firstArticle
+            ? "Subscribe and we will email you when it is published."
+            : "Subscribe to get the latest agricultural insights and practical guides."}
         </p>
         {subscribed ? (
           <div className="bg-primary/30 border border-primary/50 rounded-xl px-4 py-3 text-center">
@@ -85,7 +91,7 @@ export function BlogNewsletter({ className }: { className?: string }) {
               <p role="alert" className="text-caption font-sans text-error-on-dark">{subscribeError}</p>
             )}
             <button type="submit" disabled={subscribing}
-              className="w-full bg-primary hover:bg-secondary text-white font-semibold text-sm py-3 rounded-xl transition-colors duration-200 disabled:opacity-60">
+              className="w-full bg-primary hover:bg-secondary text-white font-semibold text-sm py-3 rounded-xl transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60">
               {subscribing ? "Sending…" : "Subscribe"}
             </button>
             <p className="text-white/70 text-caption font-sans text-center">No spam. Unsubscribe anytime.</p>

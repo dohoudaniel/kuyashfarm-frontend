@@ -22,6 +22,7 @@ import type { BlogPost } from "@/lib/api/blog";
 import { formatPostDate } from "@/lib/post-date";
 import { BlogContent } from "@kuyash/site-kit/blog/BlogContent";
 import { fromPlainText, type PublicBlogDoc } from "@kuyash/api/blog-content";
+import { DemoLabel } from "../DemoLabel";
 
 function articleContent(post: BlogPost): PublicBlogDoc {
   return post.content?.blocks?.length ? post.content : fromPlainText(post.body);
@@ -66,9 +67,12 @@ export function ArticleClient({ post, live }: { post: BlogPost; live: boolean })
             <ArrowLeft className="h-4 w-4" /> All articles
           </Link>
 
-          <p className="mb-4 eyebrow text-on-dark-label">
-            {post.category_label || post.category}
-          </p>
+          <div className="mb-4 flex flex-wrap items-center gap-3">
+            <p className="eyebrow text-on-dark-label">
+              {post.category_label || post.category}
+            </p>
+            {post.is_demo && <DemoLabel />}
+          </div>
 
           <motion.h1
             initial={{ opacity: 0, y: 12 }}

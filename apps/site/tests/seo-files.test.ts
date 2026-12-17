@@ -127,6 +127,20 @@ describe("sitemap.xml", () => {
     expect(urls).not.toContain(`${SITE}/blog/fallback-article`);
   });
 
+  it("leaves out demo posts (staging's BLOG_DEMO_POSTS) and keeps real ones", async () => {
+    fetchPosts.mockResolvedValue({
+      posts: [
+        { slug: "demo-planning-a-small-fish-pond", published_at: "2026-12-01T09:00:00Z", is_demo: true },
+        { slug: "raising-broilers", published_at: "2026-08-18T09:00:00Z", is_demo: false },
+      ],
+      live: true,
+    });
+    const urls = (await sitemap()).map((entry) => entry.url);
+
+    expect(urls).not.toContain(`${SITE}/blog/demo-planning-a-small-fish-pond`);
+    expect(urls).toContain(`${SITE}/blog/raising-broilers`);
+  });
+
   it("still lists the static pages when the API cannot be reached", async () => {
     fetchProductsPublic.mockRejectedValue(new Error("ECONNREFUSED"));
     fetchCategoriesPublic.mockRejectedValue(new Error("ECONNREFUSED"));
