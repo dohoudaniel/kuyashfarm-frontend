@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { AcademyClass, Instructor, Program, Testimonial } from "@kuyash/api/academy";
@@ -122,9 +122,11 @@ describe("/academy", () => {
       "Programmes",
       "More than a class — a career transformation.",
       "Next classes",
-      "How joining works",
+      // DESIGN's two-line headings (owner, 17 December 2026): "How joining
+      // works" moved to the eyebrow and "Questions" became DESIGN's heading.
+      "From application to certificate.",
       "Instructors",
-      "Questions",
+      "Questions we get asked most.",
       "Get agricultural insights delivered to your inbox.",
     ]);
   });
@@ -217,9 +219,21 @@ describe("/academy", () => {
 
   it("explains how joining works, step by step", async () => {
     render(await AcademyPage());
-    const steps = within(section("How joining works")).getByRole("list");
+    const steps = within(section("From application to certificate.")).getByRole("list");
     expect(within(steps).getAllByRole("listitem")).toHaveLength(ADMISSION_STEPS.length);
     for (const step of ADMISSION_STEPS) expect(steps).toHaveTextContent(step.description);
+  });
+
+  it("shows the steps as numbered cards on a dark band (DESIGN's journey, owner 17 December 2026)", async () => {
+    render(await AcademyPage());
+    const block = section("From application to certificate.");
+    expect(block.className).toMatch(/bg-primary-dark/);
+    expect(within(block).getByText("How joining works")).toHaveClass("eyebrow", "text-on-dark-label");
+    const items = within(within(block).getByRole("list")).getAllByRole("listitem");
+    ADMISSION_STEPS.forEach((step, i) => {
+      expect(within(items[i]!).getByText(step.step)).toBeInTheDocument();
+      expect(within(items[i]!).getByRole("heading", { level: 3, name: step.title })).toBeInTheDocument();
+    });
   });
 
   it("shows the instructors from the API", async () => {
@@ -237,12 +251,44 @@ describe("/academy", () => {
 
   it("answers the questions in an accordion", async () => {
     render(await AcademyPage());
-    const block = section("Questions");
+    const block = section("Questions we get asked most.");
     for (const faq of ACADEMY_FAQS) {
       const button = within(block).getByRole("button", { name: faq.question });
-      expect(button).toHaveAttribute("aria-expanded", "false");
-      expect(button).toHaveAttribute("aria-controls");
+      // The first question starts open, as on DESIGN's page (owner, 17 December 2026).
+      expect(button).toHaveAttribute("aria-expanded", faq === ACADEMY_FAQS[0] ? "true" : "false");
+      const panel = document.getElementById(button.getAttribute("aria-controls")!)!;
+      expect(panel).toHaveTextContent(faq.answer);
     }
+  });
+
+  it("opens one answer at a time and closes it again", async () => {
+    render(await AcademyPage());
+    const block = section("Questions we get asked most.");
+    const [first, second] = ACADEMY_FAQS.map((faq) => within(block).getByRole("button", { name: faq.question }));
+    const panel = (b: HTMLElement) => document.getElementById(b.getAttribute("aria-controls")!)!;
+    expect(panel(first!)).toBeVisible();
+    expect(panel(second!)).not.toBeVisible();
+
+    fireEvent.click(second!);
+    expect(second).toHaveAttribute("aria-expanded", "true");
+    expect(panel(second!)).toBeVisible();
+    expect(first).toHaveAttribute("aria-expanded", "false");
+    expect(panel(first!)).not.toBeVisible();
+
+    fireEvent.click(second!);
+    expect(second).toHaveAttribute("aria-expanded", "false");
+    expect(panel(second!)).not.toBeVisible();
+  });
+
+  it("heads the questions with DESIGN's label, lead and a way to ask", async () => {
+    render(await AcademyPage());
+    const block = section("Questions we get asked most.");
+    expect(within(block).getByText("Frequently asked")).toHaveClass("eyebrow", "text-label");
+    expect(within(block).getByText("get asked most.")).toHaveClass("text-primary");
+    // No "admissions team" exists: the button says what it does. With no store
+    // address configured it opens the contact form (tests/contact-single-source).
+    expect(block).not.toHaveTextContent(/admissions team/i);
+    expect(within(block).getByRole("link", { name: "Ask us a question" })).toHaveAttribute("href", "/contact");
   });
 
   it("has dropped the stats strip and the hand-written sections", () => {
@@ -296,6 +342,6 @@ describe("graduate testimonials (BE #91, owner 16 December 2026)", () => {
       .getAllByRole("heading", { level: 2 })
       .map((h) => h.textContent);
     expect(h2s.indexOf("Farmers who transformed their practice and income.")).toBe(h2s.indexOf("Instructors") + 1);
-    expect(h2s.indexOf("Questions")).toBe(h2s.indexOf("Instructors") + 2);
+    expect(h2s.indexOf("Questions we get asked most.")).toBe(h2s.indexOf("Instructors") + 2);
   });
 });
