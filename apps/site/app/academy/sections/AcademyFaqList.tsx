@@ -43,7 +43,9 @@ export function AcademyFaqList({ faqs }: { faqs: FAQItem[] }) {
                 onClick={() => setOpen(isOpen ? null : i)}
                 className="flex min-h-11 w-full items-center justify-between gap-4 rounded-card px-6 py-5 text-left font-semibold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
               >
-                {faq.question}
+                {/* Its own flex item: as a bare text node inside the heading, the
+                    global balanced wrapping squeezed it to half the row. */}
+                <span className="min-w-0 flex-1 text-pretty leading-snug">{faq.question}</span>
                 <span
                   aria-hidden
                   className={cx(
