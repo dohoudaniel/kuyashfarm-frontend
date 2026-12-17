@@ -8,8 +8,8 @@
  * "that email is taken" would turn this form into an account-enumeration
  * oracle, which is exactly what the API refuses to be.
  *
- * The layout comes from `AuthShell`, which carries the reasoning about why
- * this is a split panel and why the panel disappears below 1024px.
+ * The layout comes from `AuthShell`: a split page with no card, the farm
+ * photograph down one side and this form set straight on the page.
  *
  * `?next=` (AB-6): a business page sends "Create an account" here with its
  * own address. Registration signs nobody in, so `next` rides on this page's

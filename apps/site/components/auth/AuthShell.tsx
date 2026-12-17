@@ -3,53 +3,39 @@
 /**
  * The frame around signing in and signing up.
  *
- * **What was wrong with the old one.** Both pages were a 448px column on a
- * `from-green-50 via-white to-green-50` wash, with a pale circle, a Lucide
- * icon, a heading and a white card. It was not broken — it was *default*. The
- * greens were Tailwind's rather than the brand's (`green-600` is `#16a34a`, a
- * bright grass green; `--primary-green` is `#2d5f3f`, a deep forest one), the
- * page had no farm on it anywhere, and the first screen a customer sees after
- * the storefront looked like it belonged to a different company.
+ * **A split page, with no card (owner, 17 December 2026).** The page itself
+ * is the layout: a farm photograph down one side, full height, and the form
+ * set straight on the cream page on the other. There is no box, border or
+ * shadow around the form. The card that was here before put a white panel on
+ * a cream page inside a frame, which made the front door look like a dialog.
  *
- * The split panel is the fix and it is deliberately not novel: the reason
- * every serious product uses this layout for its front door is that the
- * left-hand side is the only place in an authentication flow where there is
- * room to say anything at all. It also gives the brand somewhere to be — the
- * ink field, the blurred orbs and the drawn grid are the academy hero's
- * treatment, so arriving here from the marketing pages is continuous rather
- * than a change of product.
+ * The photograph is a place staff can change (`sign-in.photo`, CMS-8). It is
+ * decorative: the words over it are also on the marketing pages, and they
+ * are only shown where there is room for them.
  *
- * **The panel is `hidden lg:flex`.** Below 1024px it is not stacked above the
- * form, it is not rendered: on a phone the form *is* the page, and pushing it
- * below a screenful of decoration to reach the email field is the single most
- * common way this layout is got wrong. Nothing in the panel is information —
- * every claim on it is also on the marketing pages — so removing it costs a
- * small-screen visitor nothing.
+ * **Phones.** The photograph is a short band above the form, not a screenful:
+ * on a phone the form *is* the page, and pushing the email field below the
+ * fold is the commonest way this layout is got wrong.
+ *
+ * **Wide screens.** The photograph sticks beside the form at the height of
+ * the window below the header, so the longer sign-up form scrolls past it
+ * rather than stretching it.
  */
 
 import { useState } from "react";
-import Link from "next/link";
 import { Check } from "lucide-react";
 
 import { useStoreConfig } from "@kuyash/site-kit/contact/StoreConfigContext";
+import { SitePhoto } from "@kuyash/site-kit/site-photos/SitePhoto";
 import { PasswordToggle } from "@kuyash/ui/PasswordToggle";
 import { farmFacts, sizedFarm } from "@/lib/facts";
 
-/** The wordmark's leaf, so the panel is branded without shipping an image. */
-function Leaf({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={1.5}>
-      <path d="M12 2C9 2 6 5 6 9c0 2.5 1.5 4.5 3.5 5.5L9 22h6l-.5-7.5C16.5 13.5 18 11.5 18 9c0-4-3-7-6-7z" />
-    </svg>
-  );
-}
-
 interface AuthShellProps {
-  /** Small caps line above the panel headline. */
+  /** Small caps line above the headline on the photograph. */
   eyebrow: string;
-  /** Panel headline. The last word is picked out in the accent gradient. */
+  /** Headline on the photograph. The last word is picked out in wheat. */
   headline: string;
-  /** Accent-gradient word, rendered after `headline`. */
+  /** The word in wheat, rendered after `headline`. */
   highlight: string;
   /** Three or four short reasons. Not features — reasons. */
   points: string[];
@@ -60,76 +46,56 @@ export function AuthShell({ eyebrow, headline, highlight, points, children }: Au
   // The farm's size from the facts staff fill in (HN-5); without it, no number.
   const farm = sizedFarm(farmFacts(useStoreConfig()), "working farm");
   return (
-    <main className="min-h-screen bg-cream pt-24 pb-16">
-      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-        <div className="grid overflow-hidden rounded-3xl border border-edge/60 bg-white shadow-xl lg:grid-cols-2">
-          {/* ── Brand panel ─────────────────────────────────────────────── */}
-          <aside className="relative hidden overflow-hidden bg-ink p-10 lg:flex lg:flex-col lg:justify-between">
-            {/* Drawn rather than fetched: no request, nothing to keep in sync,
-                and no image to load before the page looks finished. */}
-            <div
-              className="absolute inset-0 opacity-[0.05]"
-              style={{
-                backgroundImage:
-                  "linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px)",
-                backgroundSize: "48px 48px",
-              }}
-            />
-            <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-primary/25 blur-[90px]" />
-            <div className="pointer-events-none absolute -bottom-16 -right-16 h-64 w-64 rounded-full bg-secondary/20 blur-[80px]" />
+    // `pt-16` clears the fixed header, which stays: this is a page of the site.
+    <main className="bg-cream pt-16 lg:grid lg:min-h-svh lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      {/* ── Photograph ───────────────────────────────────────────────── */}
+      <div className="relative h-32 sm:h-44 lg:sticky lg:top-16 lg:h-[calc(100svh-4rem)]">
+        <SitePhoto
+          place="sign-in.photo"
+          decorative
+          fill
+          priority
+          sizes="(min-width: 1024px) 45vw, 100vw"
+          className="object-cover"
+        />
+        {/* A scrim from the foot, so the words on wide screens stay legible
+            on whatever photograph staff choose. The phone band has no words,
+            so it keeps the photograph as it is. */}
+        <div className="absolute inset-0 hidden bg-linear-to-t from-dark/95 via-dark/55 to-dark/10 lg:block" />
 
-            <div className="relative z-10">
-              <Link href="/" className="inline-flex min-h-11 items-center gap-2.5">
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-white">
-                  <Leaf className="h-5 w-5" />
-                </span>
-                <span className="font-serif text-lg font-bold text-white">Kuyash Integrated Farm</span>
-              </Link>
-            </div>
+        <div className="relative hidden h-full flex-col justify-end p-10 lg:flex xl:p-14">
+          <p className="mb-4 eyebrow text-on-dark-label">{eyebrow}</p>
+          <p className="max-w-md font-serif text-4xl font-bold leading-[1.1] text-white">
+            {headline}{" "}
+            {/* Plain wheat, not the old green-to-wheat gradient: on a
+                photograph the green end sank into the leaves behind it. */}
+            <span className="text-wheat">
+              {highlight}
+            </span>
+          </p>
 
-            <div className="relative z-10 py-10">
-              <p className="mb-4 eyebrow text-on-dark-label">
-                {eyebrow}
-              </p>
-              <h2 className="font-serif text-4xl font-bold leading-[1.1] text-white">
-                {headline}{" "}
-                {/* `var(--accent-green)`, not `var(--accent)`. There is no
-                    `--accent` token — an undefined `var()` invalidates the
-                    whole gradient, the declaration is dropped, and
-                    `text-transparent` then renders the word in nothing at all.
-                    That shipped on the academy hero and was invisible to every
-                    check except looking at the page. */}
-                <span
-                  className="bg-clip-text text-transparent"
-                  style={{
-                    backgroundImage:
-                      "linear-gradient(135deg, var(--accent-green) 0%, var(--wheat) 100%)",
-                  }}
-                >
-                  {highlight}
-                </span>
-              </h2>
+          {points.length > 0 && (
+            <ul className="mt-6 max-w-md space-y-3">
+              {points.map((point) => (
+                <li key={point} className="flex items-start gap-3 text-sm text-white/85">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/60 text-white">
+                    <Check className="h-3 w-3" />
+                  </span>
+                  {point}
+                </li>
+              ))}
+            </ul>
+          )}
 
-              <ul className="mt-8 space-y-3.5">
-                {points.map((point) => (
-                  <li key={point} className="flex items-start gap-3 text-sm text-white/70">
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/30 text-accent">
-                      <Check className="h-3 w-3" />
-                    </span>
-                    {point}
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <p className="relative z-10 text-xs text-white/70">
-              A {farm} in Uke Karu, Nasarawa State — produce, wholesale supply and the academy.
-            </p>
-          </aside>
-
-          {/* ── Form ────────────────────────────────────────────────────── */}
-          <div className="p-6 sm:p-10">{children}</div>
+          <p className="mt-8 text-xs text-white/75">
+            A {farm} in Uke Karu, Nasarawa State. Produce, wholesale supply and the academy.
+          </p>
         </div>
+      </div>
+
+      {/* ── Form, on the page itself ─────────────────────────────────── */}
+      <div className="flex justify-center px-5 pt-8 pb-16 sm:px-8 sm:pt-12 lg:items-center lg:px-16 lg:py-16">
+        <div className="w-full max-w-md">{children}</div>
       </div>
     </main>
   );

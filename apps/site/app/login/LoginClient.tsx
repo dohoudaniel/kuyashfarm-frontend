@@ -7,8 +7,8 @@
  * unknown account — the API is vague on purpose and the page must not undo
  * that by being more helpful.
  *
- * The layout comes from `AuthShell`, which carries the reasoning about why
- * this is a split panel and why the panel disappears below 1024px.
+ * The layout comes from `AuthShell`: a split page with no card, the farm
+ * photograph down one side and this form set straight on the page.
  */
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -292,7 +292,7 @@ export default function LoginClient() {
                 setCodeKind("app");
                 setError("");
               }}
-              className="w-full text-sm font-medium text-body transition-colors duration-200 hover:text-primary"
+              className="min-h-11 w-full text-sm font-medium text-body transition-colors duration-200 hover:text-primary"
             >
               Use a different account
             </button>
