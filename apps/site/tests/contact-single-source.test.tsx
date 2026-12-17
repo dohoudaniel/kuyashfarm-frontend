@@ -220,17 +220,19 @@ describe("a project's enquiry", () => {
   });
 });
 
-describe("the academy's Contact Admissions button", () => {
+// DESIGN's FAQ layout (owner, 17 December 2026) renamed the button "Ask us a
+// question": there is no admissions team. It still writes to the store's address.
+describe("the academy's Ask us a question button", () => {
   it("writes to the configured address, or opens the contact form", async () => {
     const { AcademyFAQ } = await import("@/app/academy/sections/AcademyFAQ");
     const { unmount } = renderWith(AcademyFAQ, CONFIG);
-    expect(screen.getByRole("link", { name: /contact admissions/i })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Ask us a question" })).toHaveAttribute(
       "href",
       "mailto:office@example.com",
     );
     unmount();
 
     renderWith(AcademyFAQ, null);
-    expect(screen.getByRole("link", { name: /contact admissions/i })).toHaveAttribute("href", "/contact");
+    expect(screen.getByRole("link", { name: "Ask us a question" })).toHaveAttribute("href", "/contact");
   });
 });
