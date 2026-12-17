@@ -50,6 +50,18 @@ describe("the account menu", () => {
     expect(screen.queryByText(/Academy dashboard/)).not.toBeInTheDocument();
   });
 
+  // Owner, 17 December 2026: "I love this, but let's not use a card." The
+  // grid stays; each place is an icon and a name on the menu itself, with no
+  // border or fill of its own until hover or focus.
+  it("sets the four places straight on the menu, not as cards", async () => {
+    await open();
+    const tiles = within(screen.getByRole("navigation", { name: "Your account" })).getAllByRole("link");
+    for (const tile of tiles) {
+      expect(tile.className).not.toMatch(/(^|\s)border(\s|-)/);
+      expect(tile.className).not.toMatch(/(^|\s)bg-/);
+    }
+  });
+
   it("counts the orders waiting for payment on the Orders tile", async () => {
     const order = (payment_method: string) => ({ status: "PENDING", payment_status: "UNPAID", payment_method });
     listOrders.mockResolvedValue({ results: [order("PAYSTACK"), order("PAYSTACK"), order("COD")] });

@@ -3,7 +3,7 @@
 /**
  * The account menu in the public header, for someone signed in.
  *
- * **A tile grid (owner, 17 December 2026).** The four places a customer goes
+ * **A tile grid, without cards (owner, 17 December 2026).** The four places a customer goes
  * most, as large tiles, under who is signed in: Orders (with how many wait
  * for payment), Saved, My classes and Profile. Below them, the way into the
  * customer area and the way out. The names and addresses are the customer
@@ -29,8 +29,11 @@ import { accountTypeLabel } from "@/components/account/nav";
 import { isWaitingForPayment } from "@/components/account/waiting";
 import type { NavUserMenuProps } from "./types";
 
+// Not cards (owner, 17 December 2026: "let's not use a card"): each place is
+// an icon and a name set on the menu itself, with a fill only under the
+// pointer or focus. The tap area stays large.
 const TILE =
-  "flex min-h-22 flex-col justify-between gap-3 rounded-input border border-border bg-brand-bg/60 p-3 text-left transition-colors hover:border-primary/40 hover:bg-brand-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action";
+  "flex min-h-22 flex-col justify-between gap-3 rounded-input p-3 text-left transition-colors hover:bg-brand-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action";
 
 const TILES = [
   { id: "orders", label: "Orders", href: "/orders", icon: Package },
@@ -139,7 +142,9 @@ export function NavUserMenu({ user, isBackOffice, onLogout }: NavUserMenuProps) 
                         className={TILE}
                       >
                         <span className="flex items-start justify-between gap-2">
-                          <Icon aria-hidden className="h-5 w-5 text-label" />
+                          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-bg text-label">
+                            <Icon aria-hidden className="h-5 w-5" />
+                          </span>
                           {count > 0 && (
                             <span className="rounded-pill bg-tone-warning-bg px-2 py-0.5 text-caption font-semibold text-tone-warning">
                               {count} to pay
