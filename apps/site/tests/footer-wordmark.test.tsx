@@ -92,4 +92,16 @@ describe("the footer wordmark", () => {
     expect(block).toMatch(/var\(--color-wheat\)/);
     expect(block).toMatch(/prefers-reduced-motion: reduce[\s\S]*\.footer-mark/);
   });
+
+  // Owner, 17 December 2026: "Let's reduce the size of the Kuyash". It was
+  // clamp(3rem, 22vw, 18rem), nearly the full width of a wide screen.
+  it("stays a modest size: at most 12vw, capped at 10rem", () => {
+    const css = readFileSync(join(process.cwd(), "..", "..", "packages", "theme", "globals.css"), "utf8");
+    const block = css.slice(css.indexOf(".footer-mark {"));
+    const size = block.match(/font-size:\s*clamp\(([\d.]+)rem,\s*([\d.]+)vw,\s*([\d.]+)rem\)/);
+    expect(size).not.toBeNull();
+    const [, , preferred, max] = size!.map(Number);
+    expect(preferred).toBeLessThanOrEqual(12);
+    expect(max).toBeLessThanOrEqual(10);
+  });
 });
