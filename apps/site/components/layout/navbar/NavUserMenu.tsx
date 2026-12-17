@@ -3,12 +3,14 @@
 /**
  * The account menu in the public header, for someone signed in.
  *
- * **A tile grid, without cards (owner, 17 December 2026).** The four places a customer goes
- * most, as large tiles, under who is signed in: Orders (with how many wait
- * for payment), Saved, My classes and Profile. Below them, the way into the
- * customer area and the way out. The names and addresses are the customer
- * area's own (`components/account/nav.ts`), so the menu and the sidebar
- * never disagree.
+ * **A flat list in the header's own menu (owner, 17 December 2026: "let's
+ * not use a card", then the white panel itself).** It opens like the header's
+ * other menus (Our work, About): the same dark surface, plain rows, dividers.
+ * Who is signed in, then the four places a customer goes most: Orders (with
+ * how many wait for payment), Saved, My classes and Profile. Below them, the
+ * way into the customer area and the way out. The names and addresses are the
+ * customer area's own (`components/account/nav.ts`), so the menu and the
+ * sidebar never disagree.
  *
  * A disclosure, not an ARIA menu: it holds links and a button, which a menu
  * role would hide from the keys people use on links. Escape closes it and
@@ -29,21 +31,19 @@ import { accountTypeLabel } from "@/components/account/nav";
 import { isWaitingForPayment } from "@/components/account/waiting";
 import type { NavUserMenuProps } from "./types";
 
-// Not cards (owner, 17 December 2026: "let's not use a card"): each place is
-// an icon and a name set on the menu itself, with a fill only under the
-// pointer or focus. The tap area stays large.
-const TILE =
-  "flex min-h-22 flex-col justify-between gap-3 rounded-input p-3 text-left transition-colors hover:bg-brand-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action";
+// A row as the header's other menus set it: text on the dark surface, a
+// faint fill only under the pointer, a 44px tap area on touch.
+const ROW =
+  "flex min-h-11 items-center gap-3 rounded-lg px-3 py-1.5 font-sans text-small text-on-dark-body pointer-fine:min-h-9 transition-colors duration-150 hover:bg-white/5 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-white";
 
-const TILES = [
+const PLACES = [
   { id: "orders", label: "Orders", href: "/orders", icon: Package },
   { id: "saved", label: "Saved", href: "/saved", icon: Heart },
   { id: "classes", label: "My classes", href: "/academy/dashboard", icon: GraduationCap },
   { id: "profile", label: "Profile", href: "/profile", icon: UserRound },
 ] as const;
 
-const ROW =
-  "flex min-h-11 items-center gap-2 rounded-input px-2 text-small font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action";
+const DIVIDED = "mt-1 border-t border-white/10 pt-1";
 
 export function NavUserMenu({ user, isBackOffice, onLogout }: NavUserMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -113,91 +113,91 @@ export function NavUserMenu({ user, isBackOffice, onLogout }: NavUserMenuProps) 
 
       <AnimatePresence>
         {isOpen && (
+          // pt-2 is the bridge, as in the header's other menus.
           <motion.div
-            id={panelId}
-            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
+            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
-            transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
-            className="absolute right-0 z-50 mt-2 w-80 rounded-card border border-border bg-white p-3 shadow-dropdown"
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
+            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            className="absolute right-0 top-full z-50 pt-2"
           >
-            <div className="flex items-center gap-3 px-1 pb-3">
-              <Avatar src={user.avatar} name={user.full_name} email={user.email} size={40} />
-              <div className="min-w-0">
-                <p className="truncate text-small font-semibold text-ink">{user.full_name || user.email}</p>
-                <p className="truncate text-caption text-body">{accountTypeLabel(type)}</p>
+            <div
+              id={panelId}
+              data-surface="header-menu"
+              className="w-72 overflow-hidden rounded-2xl border border-white/10 bg-dark shadow-2xl"
+            >
+              <div className="flex items-center gap-3 border-b border-white/10 px-5 pb-3 pt-4">
+                <Avatar src={user.avatar} name={user.full_name} email={user.email} size={32} />
+                <div className="min-w-0">
+                  <p className="truncate font-serif text-small font-semibold text-white">{user.full_name || user.email}</p>
+                  <p className="truncate text-caption text-on-dark-label">{accountTypeLabel(type)}</p>
+                </div>
               </div>
-            </div>
 
-            <nav aria-label="Your account">
-              <ul className="grid grid-cols-2 gap-2">
-                {TILES.map(({ id, label, href, icon: Icon }) => {
-                  const count = id === "orders" ? (waiting ?? 0) : 0;
-                  return (
-                    <li key={id}>
-                      <Link
-                        href={href}
-                        onClick={close}
-                        aria-label={count > 0 ? `${label}, ${count} waiting for payment` : undefined}
-                        className={TILE}
-                      >
-                        <span className="flex items-start justify-between gap-2">
-                          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-bg text-label">
-                            <Icon aria-hidden className="h-5 w-5" />
-                          </span>
-                          {count > 0 && (
-                            <span className="rounded-pill bg-tone-warning-bg px-2 py-0.5 text-caption font-semibold text-tone-warning">
-                              {count} to pay
-                            </span>
-                          )}
-                        </span>
-                        <span className="text-small font-semibold text-ink">{label}</span>
+              <div className="p-2">
+                <nav aria-label="Your account">
+                  <ul>
+                    {PLACES.map(({ id, label, href, icon: Icon }) => {
+                      const count = id === "orders" ? (waiting ?? 0) : 0;
+                      return (
+                        <li key={id}>
+                          <Link
+                            href={href}
+                            onClick={close}
+                            aria-label={count > 0 ? `${label}, ${count} waiting for payment` : undefined}
+                            className={ROW}
+                          >
+                            <Icon aria-hidden className="h-4 w-4 shrink-0 text-on-dark-label" />
+                            <span className="flex-1">{label}</span>
+                            {count > 0 && <span className="text-caption font-semibold text-action-on-dark">{count} to pay</span>}
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </nav>
+
+                {(!isBusiness || (isBackOffice && backOffice)) && (
+                  <div className={DIVIDED}>
+                    {!isBusiness && (
+                      <Link href="/profile#business" onClick={close} className={ROW}>
+                        <Briefcase aria-hidden className="h-4 w-4 shrink-0 text-on-dark-label" />
+                        Buying for a business?
                       </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </nav>
+                    )}
+                    {/*
+                      The back-office path is served from /auth/me/ as `admin_url`
+                      and is null for anybody who is not staff. It must never become
+                      a NEXT_PUBLIC_* variable: that would ship the path to every
+                      anonymous visitor.
+                    */}
+                    {isBackOffice && backOffice && (
+                      <Link href={backOffice} onClick={close} className={ROW}>
+                        <ShieldCheck aria-hidden className="h-4 w-4 shrink-0 text-on-dark-label" />
+                        Back office
+                      </Link>
+                    )}
+                  </div>
+                )}
 
-            {(!isBusiness || (isBackOffice && backOffice)) && (
-              <div className="mt-2 flex flex-col">
-                {!isBusiness && (
-                  <Link href="/profile#business" onClick={close} className={cn(ROW, "text-body hover:bg-canvas")}>
-                    <Briefcase aria-hidden className="h-4 w-4 text-label" />
-                    Buying for a business?
+                <div className={DIVIDED}>
+                  <Link href="/account" onClick={close} className={cn(ROW, "font-semibold text-white")}>
+                    <ArrowRight aria-hidden className="h-4 w-4 shrink-0 text-action-on-dark" />
+                    Go to your account
                   </Link>
-                )}
-                {/*
-                  The back-office path is served from /auth/me/ as `admin_url`
-                  and is null for anybody who is not staff. It must never become
-                  a NEXT_PUBLIC_* variable: that would ship the path to every
-                  anonymous visitor.
-                */}
-                {isBackOffice && backOffice && (
-                  <Link href={backOffice} onClick={close} className={cn(ROW, "text-body hover:bg-canvas")}>
-                    <ShieldCheck aria-hidden className="h-4 w-4 text-label" />
-                    Back office
-                  </Link>
-                )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onLogout();
+                      close();
+                    }}
+                    className={cn(ROW, "w-full text-left")}
+                  >
+                    <LogOut aria-hidden className="h-4 w-4 shrink-0 text-on-dark-label" />
+                    Sign out
+                  </button>
+                </div>
               </div>
-            )}
-
-            <div className="mt-2 flex items-center justify-between gap-2 border-t border-border pt-2">
-              <Link href="/account" onClick={close} className={cn(ROW, "text-primary hover:bg-brand-bg")}>
-                Go to your account
-                <ArrowRight aria-hidden className="h-4 w-4" />
-              </Link>
-              <button
-                type="button"
-                onClick={() => {
-                  onLogout();
-                  close();
-                }}
-                className={cn(ROW, "text-tone-danger hover:bg-tone-danger-bg")}
-              >
-                <LogOut aria-hidden className="h-4 w-4" />
-                Sign out
-              </button>
             </div>
           </motion.div>
         )}
