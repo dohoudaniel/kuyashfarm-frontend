@@ -14,7 +14,7 @@
  * account may be a stranger's; choosing one here replaces it.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { CheckCircle2, Loader2, XCircle } from "lucide-react";
@@ -26,7 +26,13 @@ import { validateEmail, validatePassword } from "@kuyash/site-kit/lib/validation
 import { useAuth } from "@kuyash/auth/AuthContext";
 import { safeNext, withNext } from "@kuyash/auth/safe-redirect";
 
-type State = "working" | "password" | "done" | "failed" | "missing";
+type State = "working" | "password" | "done" | "retry" | "failed" | "missing";
+
+/** The API never judged the link: too many tries, a fault of ours, or no connection. */
+function notCheckedYet(error: unknown): boolean {
+  if (error instanceof ApiError) return error.status === 429 || error.status >= 500;
+  return error instanceof TypeError; // what `fetch` throws when it cannot connect
+}
 
 /**
  * A signed-in customer shops inside the customer area (owner, 16 and
@@ -64,13 +70,8 @@ export default function VerifyEmailClient() {
   // not have. Derived during render, so it holds once the session loads.
   const alreadyConfirmed = (state === "failed" || state === "missing") && Boolean(user?.is_email_verified);
 
-  useEffect(() => {
+  const check = useCallback(() => {
     if (!uid || !token) return;
-
-    // React runs effects twice in development; the token is single-use, so a
-    // second attempt would report failure on a link that actually worked.
-    if (attempted.current) return;
-    attempted.current = true;
 
     completeEmailVerification(uid, token)
       .then((didSignIn) => {
@@ -82,6 +83,15 @@ export default function VerifyEmailClient() {
           setState("password");
           return;
         }
+        if (notCheckedYet(error)) {
+          setState("retry");
+          setMessage(
+            error instanceof ApiError
+              ? error.message
+              : "We could not reach the farm. Check your connection.",
+          );
+          return;
+        }
         setState("failed");
         setMessage(
           error instanceof ApiError
@@ -90,6 +100,14 @@ export default function VerifyEmailClient() {
         );
       });
   }, [uid, token, completeEmailVerification]);
+
+  useEffect(() => {
+    // React runs effects twice in development; the token is single-use, so a
+    // second attempt would report failure on a link that actually worked.
+    if (attempted.current) return;
+    attempted.current = true;
+    check();
+  }, [check]);
 
   return (
     <>
@@ -113,6 +131,24 @@ export default function VerifyEmailClient() {
             <>
               <Loader2 className="mx-auto mb-4 h-10 w-10 animate-spin text-body" />
               <p className="text-body">Verifying your email address…</p>
+            </>
+          )}
+
+          {state === "retry" && (
+            <>
+              <h1 className="mb-2 text-2xl font-bold text-ink">Not confirmed yet</h1>
+              <p role="alert" className="mb-2 text-body">{message}</p>
+              <p className="mb-6 text-sm text-body">Your link has not been used. You can try it again.</p>
+              <button
+                type="button"
+                onClick={() => {
+                  setState("working");
+                  check();
+                }}
+                className={SUBMIT}
+              >
+                Try again
+              </button>
             </>
           )}
 

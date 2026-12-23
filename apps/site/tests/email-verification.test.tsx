@@ -299,3 +299,26 @@ describe("asking for another link", () => {
     expect(resendVerification).not.toHaveBeenCalled();
   });
 });
+
+// A busy moment or a dropped connection said "Link didn't work" and offered a
+// new one, though the link in hand was good (found walking A4 AUTH-1).
+describe("a link that could not be checked yet", () => {
+  beforeEach(() => completeEmailVerification.mockReset());
+
+  it.each([
+    ["a busy moment", new ApiError("Too many tries. Wait 16 seconds and try again.", 429), /wait 16 seconds/i],
+    ["a dropped connection", new TypeError("Failed to fetch"), /check your connection/i],
+    ["a server fault", new ApiError("Something went wrong.", 503), /something went wrong/i],
+  ])("after %s, keeps the link and tries it again", async (_, failure, wording) => {
+    completeEmailVerification.mockRejectedValueOnce(failure).mockResolvedValueOnce(true);
+
+    render(<VerifyEmailClient />);
+
+    expect(await screen.findByText(wording)).toBeInTheDocument();
+    expect(screen.queryByText(/link didn't work/i)).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: /try again/i }));
+
+    expect(await screen.findByText(/you are signed in/i)).toBeInTheDocument();
+    expect(completeEmailVerification).toHaveBeenCalledTimes(2);
+  });
+});
