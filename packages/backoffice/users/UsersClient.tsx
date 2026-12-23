@@ -10,7 +10,7 @@
  * **Read-only for staff, and the omission is deliberate.** There is no control
  * here to grant a role or set an account type, because neither belongs to
  * this screen. (Administrators get three audited actions on the detail
- * dialog, F1: deactivate, reactivate, and moving someone *already* in the
+ * dialog, F1: deactivate, reactivate, remove a lost second factor, and moving someone *already* in the
  * back office between staff, administrator and no access.)
  *
  *  * `role` is granted by invitation, and only an administrator can issue one.
@@ -37,6 +37,7 @@ import {
   deactivateUser,
   getStaffUser,
   reactivateUser,
+  removeUserTwoFactor,
   getUserSummary,
   listStaffUsers,
   type StaffUser,
@@ -47,6 +48,7 @@ import { AdminTable } from "../parts/AdminTable";
 import { DataScreen } from "../parts/DataScreen";
 import { Avatar } from "@kuyash/ui/Avatar";
 import { Button } from "@kuyash/ui/Button";
+import { ConfirmDialog } from "@kuyash/ui/ConfirmDialog";
 import { IconButton } from "@kuyash/ui/IconButton";
 import { Field, Input, Select } from "@kuyash/ui/Field";
 import { Price } from "@kuyash/ui/Price";
@@ -510,7 +512,8 @@ function AdminActions({
   onChanged: (user: StaffUserDetail) => void;
 }) {
   const { user: me } = useAuth();
-  const [confirming, setConfirming] = useState(false);
+  const [confirming, setConfirming] = useState<"" | "deactivate" | "two-factor">("");
+  const [removing, setRemoving] = useState(false);
   const [reason, setReason] = useState("");
   const [role, setRole] = useState<Role>(user.role as Role);
   const [busy, setBusy] = useState(false);
@@ -527,12 +530,19 @@ function AdminActions({
 
   const inBackOffice = user.role === "STAFF" || user.role === "ADMIN";
 
+  /** One question open at a time, each starting with an empty reason. */
+  function ask(question: typeof confirming) {
+    setConfirming(question);
+    setReason("");
+    setError("");
+  }
+
   async function act(action: () => Promise<StaffUserDetail>) {
     setBusy(true);
     setError("");
     try {
       onChanged(await action());
-      setConfirming(false);
+      setConfirming("");
       setReason("");
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : "That did not work.");
@@ -575,8 +585,55 @@ function AdminActions({
         </div>
       )}
 
+      {user.two_factor_enabled &&
+        (confirming === "two-factor" ? (
+          <div className="space-y-3">
+            <Field
+              label="Reason (kept in the audit log)"
+              id="two-factor-reason"
+              hint="Check who is asking first, by a phone number you already hold or in person."
+            >
+              <Input
+                value={reason}
+                onChange={(event) => setReason(event.target.value)}
+                placeholder="Lost phone and codes, checked by phone"
+                maxLength={500}
+              />
+            </Field>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="destructive"
+                size="sm"
+                disabled={busy || !reason.trim()}
+                onClick={() => setRemoving(true)}
+              >
+                Remove two-factor
+              </Button>
+              <Button variant="secondary" size="sm" onClick={() => ask("")}>
+                Cancel
+              </Button>
+            </div>
+            <ConfirmDialog
+              open={removing}
+              title="Remove two-factor?"
+              description={`${user.email} is signed out everywhere, told by email, and can then sign in with only their password.`}
+              confirmLabel="Confirm removal"
+              destructive
+              busy={busy}
+              onConfirm={() =>
+                void act(() => removeUserTwoFactor(user.id, reason.trim())).then(() => setRemoving(false))
+              }
+              onCancel={() => setRemoving(false)}
+            />
+          </div>
+        ) : (
+          <Button variant="danger-outline" size="sm" onClick={() => ask("two-factor")} className="mr-2">
+            Remove two-factor
+          </Button>
+        ))}
+
       {user.is_active ? (
-        confirming ? (
+        confirming === "deactivate" ? (
           <div className="space-y-3">
             <Field
               label="Reason (kept in the audit log)"
@@ -594,13 +651,13 @@ function AdminActions({
               >
                 Confirm deactivation
               </Button>
-              <Button variant="secondary" size="sm" onClick={() => setConfirming(false)}>
+              <Button variant="secondary" size="sm" onClick={() => ask("")}>
                 Cancel
               </Button>
             </div>
           </div>
         ) : (
-          <Button variant="danger-outline" size="sm" onClick={() => setConfirming(true)}>
+          <Button variant="danger-outline" size="sm" onClick={() => ask("deactivate")}>
             Deactivate account
           </Button>
         )
