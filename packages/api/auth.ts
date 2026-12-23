@@ -166,9 +166,21 @@ export interface VerifyEmailResult {
  * Setting the token here rather than in the caller keeps it beside `login` and
  * `completeTwoFactorLogin`, which is the only place in this module that knows
  * a response can carry a credential.
+ *
+ * In a browser other than the one that signed up, the API refuses with the
+ * code `password_required`: the link proves the mailbox, not who typed the
+ * password (audit A4, AUTH-1). Ask for one and call again with it.
  */
-export async function verifyEmail(uid: string, token: string): Promise<VerifyEmailResult> {
-  const result = await apiClient.post<VerifyEmailResult>("/auth/verify-email/", { uid, token });
+export async function verifyEmail(
+  uid: string,
+  token: string,
+  newPassword?: string,
+): Promise<VerifyEmailResult> {
+  const result = await apiClient.post<VerifyEmailResult>("/auth/verify-email/", {
+    uid,
+    token,
+    ...(newPassword && { new_password: newPassword }),
+  });
 
   if (result.access_token) {
     apiClient.setAccessToken(result.access_token);
@@ -283,6 +295,8 @@ export interface TwoFactorStatus {
   recommended: boolean;
   /** True when back-office rights need it and it is not optional (launch checklist C). */
   required: boolean;
+  /** False for an account that only signs in with Google. */
+  has_password: boolean;
 }
 
 export function getTwoFactorStatus(): Promise<TwoFactorStatus> {
@@ -301,9 +315,13 @@ export interface TwoFactorEnrolment {
  * Begin enrolment. Two-factor is **not** on until `confirmTwoFactor` succeeds —
  * switching it on here would lock people out at their next sign-in with a
  * secret they never successfully scanned.
+ *
+ * Needs the password: whoever turns this on holds the only way in afterwards.
+ * An account without one (`has_password` false) must have signed in within the
+ * last ten minutes, or the API refuses with the code `sign_in_again`.
  */
-export function beginTwoFactorEnrolment(): Promise<TwoFactorEnrolment> {
-  return apiClient.post<TwoFactorEnrolment>("/auth/2fa/enrol/");
+export function beginTwoFactorEnrolment(password = ""): Promise<TwoFactorEnrolment> {
+  return apiClient.post<TwoFactorEnrolment>("/auth/2fa/enrol/", { password });
 }
 
 /**
@@ -311,9 +329,16 @@ export function beginTwoFactorEnrolment(): Promise<TwoFactorEnrolment> {
  *
  * Returns the recovery codes **once** — they are stored hashed, so this is the
  * only moment they can be shown. Put them in front of the user.
+ *
+ * Every other session is signed out. This device gets a fresh token; adopt it.
  */
-export function confirmTwoFactor(code: string): Promise<{ recovery_codes: string[] }> {
-  return apiClient.post<{ recovery_codes: string[] }>("/auth/2fa/confirm/", { code });
+export async function confirmTwoFactor(code: string): Promise<{ recovery_codes: string[] }> {
+  const result = await apiClient.post<{ recovery_codes: string[]; access_token: string }>(
+    "/auth/2fa/confirm/",
+    { code },
+  );
+  if (result.access_token) apiClient.setAccessToken(result.access_token);
+  return result;
 }
 
 /** Requires the password again: a stolen token must not be able to switch 2FA off. */
