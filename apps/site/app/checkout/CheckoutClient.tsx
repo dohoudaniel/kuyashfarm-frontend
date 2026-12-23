@@ -30,6 +30,7 @@ import { ApiError } from "@kuyash/api/client";
 import { getQuote, getStoreConfig, placeOrder } from "@kuyash/api/cart";
 import { startPayment } from "@kuyash/api/orders";
 import { rememberGuestOrder } from "@kuyash/api/guest-order";
+import { pendingPayment, rememberPendingPayment } from "@kuyash/api/pending-payment";
 import { useAuth } from "@kuyash/auth/AuthContext";
 import { useCartStore } from "@kuyash/site-kit/store/useCartStore";
 import type { CheckoutQuote, DeliveryInfo, PaymentMethod, StoreConfig } from "@kuyash/api/types";
@@ -39,6 +40,7 @@ import { listStates, type State } from "@kuyash/api/applications";
 import { listAddresses } from "@kuyash/api/auth";
 import { AcceptTermsField } from "@kuyash/ui/AcceptTermsField";
 import { ActionMessage, type Notice } from "@kuyash/ui/ActionMessage";
+import { PendingPayment } from "@/app/checkout/PendingPayment";
 import type { Address } from "@kuyash/api/types";
 import {
   fromApiFieldErrors,
@@ -327,6 +329,9 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
         return;
       }
 
+      // Back from Paystack finds an empty basket; checkout then offers this order.
+      rememberPendingPayment(order.order_number);
+
       // Hand off to Paystack. We never see the card.
       // A guest proves the order is theirs with its email, as on every
       // other guest order call.
@@ -383,6 +388,16 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
   const items = cart?.items ?? [];
 
   if (items.length === 0 && !orderPlaced.current) {
+    const unpaid = pendingPayment();
+    if (unpaid) {
+      return (
+        <main className={mainClass}>
+          <div className="content-container max-w-2xl">
+            <PendingPayment orderNumber={unpaid} />
+          </div>
+        </main>
+      );
+    }
     return (
       <main className={mainClass}>
         <div className="content-container max-w-3xl">

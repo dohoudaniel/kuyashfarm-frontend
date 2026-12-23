@@ -70,6 +70,8 @@ export function payOnDeliveryInstead(orderNumber: string, email?: string): Promi
   return apiClient.post<Order>(`/orders/${orderNumber}/pay-on-delivery/${query}`);
 }
 
+export type PaymentOutcome = "PAID" | "PENDING" | "DECLINED" | "ABANDONED" | "REFUNDING";
+
 /**
  * Confirm after the redirect. The webhook is authoritative; this is the UX path.
  *
@@ -84,6 +86,12 @@ export function verifyPayment(
   order_number: string;
   status: string;
   payment_status: string;
+  /**
+   * What became of this attempt. The order's `payment_status` stays UNPAID
+   * after a decline, so it cannot say. REFUNDING: the money arrived but the
+   * order could not take it.
+   */
+  outcome: PaymentOutcome;
 }> {
   const query = email ? `?email=${encodeURIComponent(email)}` : "";
   return apiClient.get(`/payments/${reference}/verify/${query}`);

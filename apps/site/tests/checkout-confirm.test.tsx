@@ -26,6 +26,8 @@ vi.mock("@kuyash/api/orders", () => ({
 }));
 const getStoreConfig = vi.fn();
 vi.mock("@kuyash/api/cart", () => ({ getStoreConfig: () => getStoreConfig() }));
+const auth = { isAuthenticated: false, isLoading: false };
+vi.mock("@kuyash/auth/AuthContext", () => ({ useAuth: () => ({ ...auth }) }));
 vi.mock("@kuyash/api/guest-order", () => ({ guestEmailFor: () => undefined }));
 vi.mock("@kuyash/site-kit/store/useCartStore", () => ({
   useCartStore: (pick: (state: { load: () => Promise<void> }) => unknown) => pick({ load: async () => {} }),
@@ -43,6 +45,7 @@ const realLocation = window.location;
 beforeEach(() => {
   vi.clearAllMocks();
   search = "reference=KF-1";
+  Object.assign(auth, { isAuthenticated: false, isLoading: false });
   getStoreConfig.mockResolvedValue({ cod_enabled: true });
 });
 
@@ -174,5 +177,58 @@ describe("a payment that did not go through", () => {
     expect(screen.queryByRole("button", { name: "Try paying again" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Pay on delivery instead" })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Keep shopping" })).toHaveAttribute("href", "/shop");
+  });
+});
+
+/**
+ * A4 audit, 23 December 2026. The order's own `payment_status` stays UNPAID
+ * after a decline, so the page has to read what became of the attempt.
+ */
+describe("what became of the attempt", () => {
+  const unpaid = { order_number: "KF-1", payment_status: "UNPAID", status: "PENDING" };
+
+  // FE-2: it asked before the session was restored, was refused, and told
+  // customers who had paid that the payment could not be confirmed.
+  it("waits for the session before asking", async () => {
+    auth.isLoading = true;
+    verifyPayment.mockResolvedValue({ ...unpaid, payment_status: "PAID", outcome: "PAID" });
+    const { rerender } = render(<ConfirmClient />);
+    expect(verifyPayment).not.toHaveBeenCalled();
+    expect(screen.getByRole("heading", { level: 1, name: "Checking your payment" })).toBeInTheDocument();
+
+    Object.assign(auth, { isAuthenticated: true, isLoading: false });
+    rerender(<ConfirmClient />);
+    expect(await screen.findByRole("heading", { level: 1, name: "Paid. Your order is confirmed" })).toBeInTheDocument();
+    expect(verifyPayment).toHaveBeenCalledTimes(1);
+  });
+
+  // FE-3
+  it("offers another try at once when the card was declined", async () => {
+    verifyPayment.mockResolvedValue({ ...unpaid, outcome: "DECLINED" });
+    render(<ConfirmClient />);
+    expect(await screen.findByRole("heading", { level: 1, name: "The payment did not go through" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Try paying again" })).toBeInTheDocument();
+    expect(verifyPayment).toHaveBeenCalledTimes(1);
+  });
+
+  it("says a page left at Paystack was not paid, without claiming it is processing", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    verifyPayment.mockResolvedValue({ ...unpaid, outcome: "ABANDONED" });
+    render(<ConfirmClient />);
+    await vi.advanceTimersByTimeAsync(2100);
+    expect(await screen.findByRole("heading", { level: 1, name: "This order is not paid yet" })).toBeInTheDocument();
+    expect(screen.queryByText(/do not need to pay again/i)).not.toBeInTheDocument();
+    expect(screen.getByText(/bank transfer/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Pay now" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Pay on delivery instead" })).toBeInTheDocument();
+  });
+
+  // FE-7
+  it("never says no money was taken when it is being refunded", async () => {
+    verifyPayment.mockResolvedValue({ ...unpaid, status: "CANCELLED", outcome: "REFUNDING" });
+    render(<ConfirmClient />);
+    expect(await screen.findByRole("heading", { level: 1, name: "Your payment is being refunded" })).toBeInTheDocument();
+    expect(screen.queryByText(/no money was taken/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /pay/i })).not.toBeInTheDocument();
   });
 });

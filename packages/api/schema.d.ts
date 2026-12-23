@@ -113,10 +113,7 @@ export interface paths {
         };
         /**
          * Verify a class payment
-         * @description Confirm a payment from the customer's redirect.
-         *
-         *     Re-asks Paystack rather than believing the URL, and is idempotent, so the
-         *     thank-you page can poll it while the webhook is still in flight.
+         * @description `outcome` is PAID, PENDING, DECLINED, ABANDONED (the page was opened and left), or REFUNDING when the charge could not be used for the booking and is on its way back.
          */
         get: operations["academy_payments_verify_retrieve"];
         put?: never;
@@ -182,7 +179,7 @@ export interface paths {
         put?: never;
         /**
          * Cancel a registration
-         * @description Release a seat. The capacity goes straight back to the room.
+         * @description A paid booking its owner cancels by `refund_until` is refunded in full, later not at all; one cancelled by staff is always refunded in full. The student is emailed.
          */
         post: operations["academy_registrations_cancel_create"];
         delete?: never;
@@ -202,7 +199,7 @@ export interface paths {
         put?: never;
         /**
          * Pay for a class booking
-         * @description Returns a Paystack authorization URL. The booking is confirmed by the signed webhook, not by the customer's redirect — a browser coming back through a URL is a claim, not a proof.
+         * @description Returns a Paystack authorization URL, or null data when an earlier payment turns out to have succeeded. The booking is confirmed by the signed webhook, not by the customer's redirect — a browser coming back through a URL is a claim, not a proof.
          */
         post: operations["academy_registrations_pay_create"];
         delete?: never;
@@ -1681,10 +1678,7 @@ export interface paths {
         };
         /**
          * Verify a payment
-         * @description Confirm a payment from the customer's redirect.
-         *
-         *     A convenience for the "thank you" page, and a fallback when a webhook is
-         *     delayed. It asks Paystack directly rather than trusting the redirect.
+         * @description `outcome` is what became of this payment attempt; `payment_status` is the order's, which stays UNPAID after a declined card so the customer can try again. REFUNDING: the money arrived but the order could not take it, and it is on its way back.
          */
         get: operations["payments_verify_retrieve"];
         put?: never;
@@ -4647,6 +4641,10 @@ export interface components {
             /** Capacity */
             total_seats: number;
         };
+        ClassPaymentCheck: {
+            outcome: components["schemas"]["OutcomeEnum"];
+            registration: components["schemas"]["Registration"];
+        };
         ClassPaymentStart: {
             amount: string;
             authorization_url: string;
@@ -5258,6 +5256,15 @@ export interface components {
             /** To */
             to_status: string;
         };
+        /**
+         * @description * `PAID` - PAID
+         *     * `PENDING` - PENDING
+         *     * `DECLINED` - DECLINED
+         *     * `ABANDONED` - ABANDONED
+         *     * `REFUNDING` - REFUNDING
+         * @enum {string}
+         */
+        OutcomeEnum: "PAID" | "PENDING" | "DECLINED" | "ABANDONED" | "REFUNDING";
         PaginatedAddressList: {
             /** @example 123 */
             count: number;
@@ -6019,6 +6026,7 @@ export interface components {
         PaymentStatusEnum: "UNPAID" | "AUTHORIZED" | "PAID" | "PARTIALLY_REFUNDED" | "REFUND_PENDING" | "REFUNDED" | "FAILED";
         PaymentVerification: {
             order_number: string;
+            outcome: components["schemas"]["OutcomeEnum"];
             payment_status: string;
             status: string;
         };
@@ -6386,6 +6394,14 @@ export interface components {
              */
             return_stock: boolean;
         };
+        /**
+         * @description * `` -
+         *     * `IN_PROGRESS` - IN_PROGRESS
+         *     * `BY_HAND` - BY_HAND
+         *     * `REFUNDED` - REFUNDED
+         * @enum {string}
+         */
+        RefundStatusEnum: "IN_PROGRESS" | "BY_HAND" | "REFUNDED";
         RegeneratedRecoveryCodes: {
             recovery_codes: string[];
         };
@@ -6416,6 +6432,8 @@ export interface components {
          *     changes a booking by cancelling and rebooking, not by editing.
          */
         Registration: {
+            /** Format: decimal */
+            readonly amount_paid: string;
             readonly class_duration: string;
             readonly class_format: string;
             /** @description The class's photograph, as the class list gives it. */
@@ -6443,6 +6461,9 @@ export interface components {
             /** Format: decimal */
             readonly price: string;
             readonly reference: string;
+            readonly refund_status: components["schemas"]["RefundStatusEnum"] | components["schemas"]["BlankEnum"];
+            /** Format: date-time */
+            readonly refund_until: string;
             /**
              * Registered
              * Format: date-time
@@ -8241,7 +8262,10 @@ export interface operations {
     };
     academy_payments_verify_retrieve: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Required for guests, who have no session to identify them. */
+                email?: string;
+            };
             header?: never;
             path: {
                 reference: string;
@@ -8256,7 +8280,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["Registration"];
+                        data: components["schemas"]["ClassPaymentCheck"];
                         /** @example [] */
                         errors: unknown[];
                         /** @example OK */
@@ -8264,6 +8288,15 @@ export interface operations {
                         /** @example true */
                         success: boolean;
                     };
+                };
+            };
+            /** @description No credentials, or an expired access token. Refresh via `POST /auth/refresh/` and replay the request once. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
                 };
             };
             /** @description No such object — or one that exists but is not yours to see. */
