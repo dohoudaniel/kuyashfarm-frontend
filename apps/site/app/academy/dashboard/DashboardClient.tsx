@@ -98,7 +98,8 @@ function HeldSeat({ registration, onGiveUp }: { registration: Registration; onGi
     setError("");
     try {
       const result = await payForRegistration(registration.reference);
-      window.location.href = result.authorization_url;
+      // Null: an earlier payment had gone through. The booking's page shows it.
+      window.location.href = result ? result.authorization_url : bookingHref(registration);
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : "Could not start that payment. Please try again.");
       setPaying(false);

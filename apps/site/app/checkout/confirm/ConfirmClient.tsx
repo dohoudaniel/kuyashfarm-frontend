@@ -34,20 +34,34 @@ import { ApiError } from "@kuyash/api/client";
 import { getStoreConfig } from "@kuyash/api/cart";
 import { payOnDeliveryInstead, startPayment, verifyPayment } from "@kuyash/api/orders";
 import { guestEmailFor } from "@kuyash/api/guest-order";
+import { forgetPendingPayment } from "@kuyash/api/pending-payment";
+import { useAuth } from "@kuyash/auth/AuthContext";
 import { useCartStore } from "@kuyash/site-kit/store/useCartStore";
 
 import { InShell } from "@/components/account/AccountContext";
 
-type Outcome = "checking" | "paid" | "pending" | "failed" | "cancelled" | "unmatched" | "cash";
+type Outcome =
+  | "checking"
+  | "paid"
+  | "pending"
+  | "failed"
+  | "unfinished"
+  | "refunding"
+  | "cancelled"
+  | "unmatched"
+  | "cash";
 
 /** Paystack's redirect usually beats its own webhook. Give it a moment. */
 const ATTEMPTS = 5;
 const GAP_MS = 2000;
+/** A page left at Paystack is asked about twice, in case the money was just landing. */
+const ABANDONED_AFTER = 2;
 
 export default function ConfirmClient() {
   const params = useSearchParams();
   const inShell = useContext(InShell);
   const reloadCart = useCartStore((state) => state.load);
+  const { isLoading: sessionLoading } = useAuth();
 
   // Paystack sends both; `reference` is ours, `trxref` is theirs.
   const reference = params.get("reference") ?? params.get("trxref") ?? "";
@@ -72,17 +86,30 @@ export default function ConfirmClient() {
 
         if (result.payment_status === "PAID") {
           setOutcome("paid");
+          forgetPendingPayment(result.order_number);
           // The order consumed the cart server-side; drop the local copy so
           // the badge doesn't still show the items they just bought.
           void reloadCart();
           return;
         }
-        if (result.status === "CANCELLED") {
-          setOutcome("cancelled");
+        // Before "cancelled", which says no money was taken.
+        if (result.outcome === "REFUNDING") {
+          setOutcome("refunding");
           return;
         }
-        if (result.payment_status === "FAILED") {
+        if (result.status === "CANCELLED") {
+          setOutcome("cancelled");
+          forgetPendingPayment(result.order_number);
+          return;
+        }
+        // The order itself stays UNPAID after a decline, so the customer can
+        // pay again: only the attempt says it was declined (A4 FE-3).
+        if (result.outcome === "DECLINED" || result.payment_status === "FAILED") {
           setOutcome("failed");
+          return;
+        }
+        if (result.outcome === "ABANDONED" && tries >= ABANDONED_AFTER) {
+          setOutcome("unfinished");
           return;
         }
       } catch (caught) {
@@ -113,6 +140,10 @@ export default function ConfirmClient() {
 
   useEffect(() => {
     if (!reference) return;
+    // Not before the session is restored: asked without it, the API refuses
+    // to show a signed-in customer their own order, and the page told people
+    // who had paid that we could not confirm it (A4 FE-2).
+    if (sessionLoading) return;
     if (started.current) return;
     started.current = true;
     // Fetch-on-mount: every setState inside `check` runs after an await, not
@@ -120,11 +151,11 @@ export default function ConfirmClient() {
     // boundary, so it is suppressed here rather than the code contorted.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void check();
-  }, [reference, check]);
+  }, [reference, check, sessionLoading]);
 
   // Cash on delivery is offered only where the farm delivers that way.
   useEffect(() => {
-    if (outcome !== "failed") return;
+    if (outcome !== "failed" && outcome !== "unfinished") return;
     let cancelled = false;
     getStoreConfig().then(
       (config) => !cancelled && setCodOffered(Boolean(config?.cod_enabled)),
@@ -160,6 +191,7 @@ export default function ConfirmClient() {
       const order = await payOnDeliveryInstead(orderNumber, guestEmailFor(orderNumber));
       setCashTotal(order.grand_total);
       setOutcome("cash");
+      forgetPendingPayment(orderNumber);
       void reloadCart();
     } catch (caught) {
       setProblem(
@@ -242,6 +274,33 @@ export default function ConfirmClient() {
               </>
             )}
 
+            {outcome === "unfinished" && (
+              <>
+                <Badge tone="warning" icon={Clock} />
+                <h1 className={TITLE}>This order is not paid yet</h1>
+                <p className={BODY}>
+                  Paystack shows no payment for order {number}. The order is kept and your stock is held for a while.
+                </p>
+                <p className={SMALL}>
+                  If you have just sent a bank transfer, wait a few minutes: the order changes to Paid by itself.
+                </p>
+              </>
+            )}
+
+            {outcome === "refunding" && (
+              <>
+                <Badge tone="warning" icon={Clock} />
+                <h1 className={TITLE}>Your payment is being refunded</h1>
+                <p className={BODY}>
+                  Your payment arrived, but order {number} could no longer take it. We are returning all of it.
+                </p>
+                <p className={SMALL}>
+                  It goes back to the card or account you paid with. Banks usually take 5 to 10 working days to show
+                  it. We will email you.
+                </p>
+              </>
+            )}
+
             {outcome === "cancelled" && (
               <>
                 <Badge tone="neutral" icon={AlertCircle} />
@@ -302,10 +361,18 @@ export default function ConfirmClient() {
                 </Button>
               </>
             )}
-            {outcome === "failed" && (
+            {outcome === "refunding" && (
+              <>
+                <Button href={`/orders/${orderNumber}`}>See the order</Button>
+                <Button href="/contact" variant="secondary">
+                  Contact us
+                </Button>
+              </>
+            )}
+            {(outcome === "failed" || outcome === "unfinished") && (
               <>
                 <Button onClick={() => void tryAgain()} loading={busy === "retry"} disabled={busy !== ""}>
-                  Try paying again
+                  {outcome === "failed" ? "Try paying again" : "Pay now"}
                 </Button>
                 {codOffered && (
                   <Button

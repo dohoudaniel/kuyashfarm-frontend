@@ -78,10 +78,13 @@ describe("no prototype data layer", () => {
   it("never waits on a timer to imitate a request or someone typing", () => {
     // DESIGN's forms awaited a 600–1500ms `setTimeout` and then reported
     // success; the chat widget held a typing indicator for a random second or
-    // two. The one allowed wait is the payment confirmation page, which polls
-    // the API between real requests.
+    // two. The allowed waits are the two pages Paystack returns people to, an
+    // order's and a class booking's, which poll the API between real requests.
     expect(
-      offenders(/new Promise\(\s*\(?\w*\)?\s*=>\s*setTimeout/, ["app/checkout/confirm/ConfirmClient.tsx"]),
+      offenders(/new Promise\(\s*\(?\w*\)?\s*=>\s*setTimeout/, [
+        "app/checkout/confirm/ConfirmClient.tsx",
+        "app/academy/registrations/[reference]/RegistrationClient.tsx",
+      ]),
     ).toEqual([]);
   });
 

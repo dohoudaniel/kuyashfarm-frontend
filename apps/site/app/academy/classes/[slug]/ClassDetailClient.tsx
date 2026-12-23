@@ -353,7 +353,7 @@ export function ClassDetailClient({ cls: cached }: { cls: AcademyClassDetail }) 
                 ) : (
                   <Price amount={cls.price} size="lg" />
                 )}
-                <p className="mt-1 text-small text-body">per person{free ? "" : " · payment on arrival"}</p>
+                <p className="mt-1 text-small text-body">per person{free ? "" : " · pay online"}</p>
                 <p className="mt-4 flex items-center gap-2 text-small text-body">
                   <Users className="h-4 w-4 shrink-0 text-label" aria-hidden />
                   Seats left: <span className="font-semibold text-ink">{`${cls.seats_left} of ${cls.total_seats}`}</span>
@@ -477,7 +477,9 @@ export function ClassDetailClient({ cls: cached }: { cls: AcademyClassDetail }) 
                   <p className="text-center text-small text-body">
                     {free
                       ? "This class is free. Your seat is confirmed straight away."
-                      : `Payment of ${formatPrice(Number(cls.price))} is made on arrival at the farm.`}
+                      : user?.is_email_verified
+                        ? `Pay ${formatPrice(Number(cls.price))} online after booking, or when you arrive at the farm.`
+                        : `Pay ${formatPrice(Number(cls.price))} online within an hour of booking, or the seat is released.`}
                   </p>
                 </form>
               )}

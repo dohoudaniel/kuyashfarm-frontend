@@ -8888,11 +8888,10 @@ paths:
   /api/v1/payments/{reference}/verify/:
     get:
       operationId: payments_verify_retrieve
-      description: |-
-        Confirm a payment from the customer's redirect.
-
-        A convenience for the "thank you" page, and a fallback when a webhook is
-        delayed. It asks Paystack directly rather than trusting the redirect.
+      description: '`outcome` is what became of this payment attempt; `payment_status`
+        is the order''s, which stays UNPAID after a declined card so the customer
+        can try again. REFUNDING: the money arrived but the order could not take it,
+        and it is on its way back.'
       summary: Verify a payment
       parameters:
       - in: path
@@ -12647,9 +12646,10 @@ paths:
   /api/v1/academy/registrations/{reference}/pay/:
     post:
       operationId: academy_registrations_pay_create
-      description: Returns a Paystack authorization URL. The booking is confirmed
-        by the signed webhook, not by the customer's redirect — a browser coming back
-        through a URL is a claim, not a proof.
+      description: Returns a Paystack authorization URL, or null data when an earlier
+        payment turns out to have succeeded. The booking is confirmed by the signed
+        webhook, not by the customer's redirect — a browser coming back through a
+        URL is a claim, not a proof.
       summary: Pay for a class booking
       parameters:
       - in: query
@@ -12704,13 +12704,16 @@ paths:
   /api/v1/academy/payments/{reference}/verify/:
     get:
       operationId: academy_payments_verify_retrieve
-      description: |-
-        Confirm a payment from the customer's redirect.
-
-        Re-asks Paystack rather than believing the URL, and is idempotent, so the
-        thank-you page can poll it while the webhook is still in flight.
+      description: '`outcome` is PAID, PENDING, DECLINED, ABANDONED (the page was
+        opened and left), or REFUNDING when the charge could not be used for the booking
+        and is on its way back.'
       summary: Verify a class payment
       parameters:
+      - in: query
+        name: email
+        schema:
+          type: string
+        description: Required for guests, who have no session to identify them.
       - in: path
         name: reference
         schema:
@@ -12718,6 +12721,9 @@ paths:
         required: true
       tags:
       - academy
+      security:
+      - jwtAuth: []
+      - {}
       responses:
         '200':
           content:
@@ -12732,7 +12738,7 @@ paths:
                     type: string
                     example: OK
                   data:
-                    $ref: '#/components/schemas/Registration'
+                    $ref: '#/components/schemas/ClassPaymentCheck'
                   errors:
                     type: array
                     items: {}
@@ -12743,6 +12749,13 @@ paths:
                 - data
                 - errors
           description: ''
+        '401':
+          description: No credentials, or an expired access token. Refresh via `POST
+            /auth/refresh/` and replay the request once.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
         '404':
           description: No such object — or one that exists but is not yours to see.
           content:
@@ -12752,7 +12765,9 @@ paths:
   /api/v1/academy/registrations/{reference}/cancel/:
     post:
       operationId: academy_registrations_cancel_create
-      description: Release a seat. The capacity goes straight back to the room.
+      description: A paid booking its owner cancels by `refund_until` is refunded
+        in full, later not at all; one cancelled by staff is always refunded in full.
+        The student is emailed.
       summary: Cancel a registration
       parameters:
       - in: path
@@ -16983,6 +16998,16 @@ components:
       - slug
       - title
       - total_seats
+    ClassPaymentCheck:
+      type: object
+      properties:
+        outcome:
+          $ref: '#/components/schemas/OutcomeEnum'
+        registration:
+          $ref: '#/components/schemas/Registration'
+      required:
+      - outcome
+      - registration
     ClassPaymentStart:
       type: object
       properties:
@@ -18178,6 +18203,20 @@ components:
       required:
       - created_at
       - to_status
+    OutcomeEnum:
+      enum:
+      - PAID
+      - PENDING
+      - DECLINED
+      - ABANDONED
+      - REFUNDING
+      type: string
+      description: |-
+        * `PAID` - PAID
+        * `PENDING` - PENDING
+        * `DECLINED` - DECLINED
+        * `ABANDONED` - ABANDONED
+        * `REFUNDING` - REFUNDING
     PaginatedAddressList:
       type: object
       required:
@@ -19451,8 +19490,11 @@ components:
           type: string
         payment_status:
           type: string
+        outcome:
+          $ref: '#/components/schemas/OutcomeEnum'
       required:
       - order_number
+      - outcome
       - payment_status
       - status
     PhotoChoiceRequest:
@@ -20154,6 +20196,14 @@ components:
           description: Only true if the goods physically came back.
       required:
       - reason
+    RefundStatusEnum:
+      enum:
+      - IN_PROGRESS
+      - BY_HAND
+      - REFUNDED
+      type: string
+      description: "* `` - \n* `IN_PROGRESS` - IN_PROGRESS\n* `BY_HAND` - BY_HAND\n*
+        `REFUNDED` - REFUNDED"
     RegeneratedRecoveryCodes:
       type: object
       properties:
@@ -20286,7 +20336,22 @@ components:
           type: string
           description: The class's photograph, as the class list gives it.
           readOnly: true
+        amount_paid:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+        refund_until:
+          type: string
+          format: date-time
+          readOnly: true
+        refund_status:
+          readOnly: true
+          oneOf:
+          - $ref: '#/components/schemas/RefundStatusEnum'
+          - $ref: '#/components/schemas/BlankEnum'
       required:
+      - amount_paid
       - class_duration
       - class_format
       - class_image
@@ -20305,6 +20370,8 @@ components:
       - phone
       - price
       - reference
+      - refund_status
+      - refund_until
       - registered_at
       - scheduled_date
       - status
