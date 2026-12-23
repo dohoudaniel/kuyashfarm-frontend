@@ -31,7 +31,7 @@ export const metadata: Metadata = {
 export default async function TermsPage() {
   const registration = registrationLabel((await storeConfig())?.registration_number);
   return (
-    <LegalPage title="Terms &amp; Conditions" updated="6 August 2026">
+    <LegalPage title="Terms &amp; Conditions" updated="23 December 2026">
       {registration && (
         <LegalSection heading="Who we are">
           <p>
@@ -94,7 +94,12 @@ export default async function TermsPage() {
       <LegalSection heading="Academy bookings">
         <p>
           Booking a class holds a seat for you. Some classes are free and confirm immediately;
-          paid classes hold your seat pending payment, which may be settled online or on arrival.
+          paid classes hold your seat pending payment. Pay online within an hour of booking to keep
+          it. If you have an account with a verified email, you may pay on arrival instead.
+        </p>
+        <p>
+          If you cancel a paid booking at least 48 hours before the class starts, we refund it in
+          full. After that it is not refunded.
         </p>
         <p>
           If we cancel or reschedule a class we will tell you and refund in full if you cannot make

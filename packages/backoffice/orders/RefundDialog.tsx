@@ -128,7 +128,8 @@ export function RefundDialog({ order, onDone, onCancel }: Props) {
           <span>
             The goods physically came back
             <span className="mt-0.5 block text-caption text-body">
-              Ticking this writes a movement into the stock ledger. Refunding a customer for a
+              Ticking this puts the whole order back in stock, so it works only when you refund
+              everything that remains. For part of an order, add what came back in Inventory. Refunding a customer for a
               damaged crate is not a crate back on the shelf — leave it clear unless you have the
               goods.
             </span>
