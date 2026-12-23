@@ -7,6 +7,11 @@
  * exist, so every verification link 404'd. The token arrives as query
  * parameters and is posted straight to the API — it is single-use and dies the
  * moment the address is verified.
+ *
+ * Opened in a browser other than the one that signed up, the link asks for a
+ * password first (audit A4, AUTH-1; owner decision, 23 December 2026). Anyone
+ * can sign up with somebody else's address, so the password already on the
+ * account may be a stranger's; choosing one here replaces it.
  */
 
 import { useEffect, useRef, useState } from "react";
@@ -14,11 +19,14 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { CheckCircle2, Loader2, XCircle } from "lucide-react";
 
+import { PasswordToggle } from "@kuyash/ui/PasswordToggle";
 import { ApiError } from "@kuyash/api/client";
+import { resendVerification } from "@kuyash/api/auth";
+import { validateEmail, validatePassword } from "@kuyash/site-kit/lib/validation";
 import { useAuth } from "@kuyash/auth/AuthContext";
 import { safeNext, withNext } from "@kuyash/auth/safe-redirect";
 
-type State = "working" | "done" | "failed" | "missing";
+type State = "working" | "password" | "done" | "failed" | "missing";
 
 /**
  * A signed-in customer shops inside the customer area (owner, 16 and
@@ -70,6 +78,10 @@ export default function VerifyEmailClient() {
         setState("done");
       })
       .catch((error) => {
+        if (error instanceof ApiError && error.code === "password_required") {
+          setState("password");
+          return;
+        }
         setState("failed");
         setMessage(
           error instanceof ApiError
@@ -83,6 +95,20 @@ export default function VerifyEmailClient() {
     <>
       <main className="flex min-h-screen items-center justify-center bg-canvas px-4 pt-24 pb-16">
         <div className="w-full max-w-md rounded-2xl bg-white p-8 text-center shadow-sm">
+          {state === "password" && uid && token && (
+            <ChoosePassword
+              onSubmit={(password) => completeEmailVerification(uid, token, password)}
+              onDone={(didSignIn) => {
+                setSignedIn(didSignIn);
+                setState("done");
+              }}
+              onLinkDead={(reason) => {
+                setMessage(reason);
+                setState("failed");
+              }}
+            />
+          )}
+
           {state === "working" && (
             <>
               <Loader2 className="mx-auto mb-4 h-10 w-10 animate-spin text-body" />
@@ -140,13 +166,186 @@ export default function VerifyEmailClient() {
               <p className="mb-6 text-sm text-body">
                 Verification links expire after three days, and each one works once.
               </p>
-              <Link href="/profile" className="inline-block rounded-full bg-primary px-6 py-3 font-semibold text-white hover:bg-secondary">
-                Request a new link
-              </Link>
+              <SendNewLink next={hasNext ? next : undefined} />
             </>
           )}
         </div>
       </main>
     </>
+  );
+}
+
+const FIELD = "w-full rounded-lg border px-4 py-3 focus:ring-1";
+const FIELD_OK = "border-control focus:border-primary focus:ring-primary";
+const FIELD_ERROR = "border-error-border focus:border-error-border focus:ring-error-border";
+const SUBMIT =
+  "flex w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 font-semibold text-white hover:bg-secondary disabled:opacity-60";
+
+/** The one step left when the link is opened somewhere other than where they signed up. */
+function ChoosePassword({
+  onSubmit,
+  onDone,
+  onLinkDead,
+}: {
+  onSubmit: (password: string) => Promise<boolean>;
+  onDone: (didSignIn: boolean) => void;
+  onLinkDead: (reason: string) => void;
+}) {
+  const [password, setPassword] = useState("");
+  const [visible, setVisible] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    const problem = validatePassword(password);
+    if (problem) {
+      setError(problem);
+      document.getElementById("new-password")?.focus();
+      return;
+    }
+    setBusy(true);
+    setError("");
+    try {
+      onDone(await onSubmit(password));
+    } catch (caught) {
+      if (caught instanceof ApiError && caught.fieldError("token")) {
+        onLinkDead(caught.message);
+        return;
+      }
+      setError(
+        caught instanceof ApiError
+          ? (caught.fieldError("new_password") ?? caught.message)
+          : "We could not save that. Check your connection and try again.",
+      );
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="text-left">
+      <h1 className="mb-2 text-2xl font-bold text-ink">Choose your password</h1>
+      <p className="mb-6 text-body">
+        Your email address is right. You opened this link in a different browser from the one you
+        signed up in, so choose the password for your account here.
+      </p>
+      <form onSubmit={submit} noValidate className="space-y-4">
+        <div>
+          <label htmlFor="new-password" className="mb-1 block text-sm font-medium text-ink">
+            Password
+          </label>
+          <div className="relative">
+            <input
+              id="new-password"
+              type={visible ? "text" : "password"}
+              value={password}
+              onChange={(event) => {
+                setPassword(event.target.value);
+                setError("");
+              }}
+              required
+              autoComplete="new-password"
+              aria-invalid={!!error}
+              aria-describedby={error ? "new-password-error new-password-hint" : "new-password-hint"}
+              className={`${FIELD} pr-11 ${error ? FIELD_ERROR : FIELD_OK}`}
+            />
+            <PasswordToggle visible={visible} onToggle={() => setVisible((was) => !was)} />
+          </div>
+          {error && (
+            <p id="new-password-error" role="alert" className="mt-1 text-sm text-error">
+              {error}
+            </p>
+          )}
+          <p id="new-password-hint" className="mt-1 text-sm text-body">
+            At least 8 characters, not all numbers. It replaces the one typed at sign-up.
+          </p>
+        </div>
+        <button type="submit" disabled={busy} className={SUBMIT}>
+          {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+          {busy ? "Saving…" : "Save and sign in"}
+        </button>
+      </form>
+      <p className="mt-6 text-sm text-body">
+        Did not sign up? Close this page. The account cannot be used until someone confirms this
+        address.
+      </p>
+    </div>
+  );
+}
+
+/**
+ * Another link, asked for here.
+ *
+ * The button used to lead to the profile page, which asks people to sign in,
+ * and nobody can sign in before their address is confirmed (A4 AUTH-12).
+ */
+function SendNewLink({ next }: { next?: string }) {
+  const [email, setEmail] = useState("");
+  const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
+  const [error, setError] = useState("");
+
+  async function send(event: React.FormEvent) {
+    event.preventDefault();
+    const problem = validateEmail(email);
+    if (problem) {
+      setError(problem);
+      document.getElementById("resend-email")?.focus();
+      return;
+    }
+    setState("sending");
+    setError("");
+    try {
+      await resendVerification(email.trim(), next);
+      setState("sent");
+    } catch (caught) {
+      setError(
+        caught instanceof ApiError
+          ? caught.message
+          : "The link was not sent. Check your connection and try again.",
+      );
+      setState("idle");
+    }
+  }
+
+  if (state === "sent") {
+    return (
+      <p role="status" className="rounded-lg bg-tone-success-bg px-4 py-3 text-tone-success">
+        If that address still needs confirming, a new link is on its way. Use the newest email.
+      </p>
+    );
+  }
+
+  return (
+    <form onSubmit={send} noValidate className="space-y-4 text-left">
+      <div>
+        <label htmlFor="resend-email" className="mb-1 block text-sm font-medium text-ink">
+          Email address
+        </label>
+        <input
+          id="resend-email"
+          type="email"
+          inputMode="email"
+          value={email}
+          onChange={(event) => {
+            setEmail(event.target.value);
+            setError("");
+          }}
+          required
+          autoComplete="email"
+          aria-invalid={!!error}
+          aria-describedby={error ? "resend-email-error" : undefined}
+          className={`${FIELD} ${error ? FIELD_ERROR : FIELD_OK}`}
+        />
+        {error && (
+          <p id="resend-email-error" role="alert" className="mt-1 text-sm text-error">
+            {error}
+          </p>
+        )}
+      </div>
+      <button type="submit" disabled={state === "sending"} className={SUBMIT}>
+        {state === "sending" && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+        {state === "sending" ? "Sending…" : "Send a new link"}
+      </button>
+    </form>
   );
 }

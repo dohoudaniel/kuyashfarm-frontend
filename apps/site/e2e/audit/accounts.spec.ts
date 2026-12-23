@@ -99,6 +99,9 @@ test("an unverified account cannot sign in, and can ask for the link again", asy
 
 test("the newest link verifies and signs in", async ({ page }) => {
   await page.goto(await verificationLink(newcomer));
+  // Each test is a new browser, and this one did not sign up (A4 AUTH-1).
+  await page.getByLabel("Password", { exact: true }).fill(firstPassword);
+  await page.getByRole("button", { name: /save and sign in/i }).click();
   await expect(page.getByRole("heading", { name: /you're all set/i })).toBeVisible();
   await expect(page.getByRole("button", { name: /nkechi/i })).toBeVisible();
 });
@@ -191,6 +194,8 @@ test("two-factor: turn off with the password, set up again, ten new codes", asyn
   await page.locator("#pw-2fa").fill(auditPassword());
   await page.getByRole("button", { name: /^turn off$/i }).click();
   await page.getByRole("button", { name: /set up two-factor/i }).click();
+  await page.locator("#pw-2fa-start").fill(auditPassword());
+  await page.getByRole("button", { name: /^continue$/i }).click();
 
   await page.getByText(/can't scan it/i).click();
   const secret = (await page.locator("details p").innerText()).replace(/\s/g, "");

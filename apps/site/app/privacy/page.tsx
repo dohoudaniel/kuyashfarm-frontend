@@ -32,7 +32,7 @@ export const metadata: Metadata = {
  */
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy Policy" updated="7 December 2026">
+    <LegalPage title="Privacy Policy" updated="23 December 2026">
       <LegalSection heading="Who we are">
         <p>
           Kuyash Integrated Farm operates this website, sells farm produce through it, and runs
@@ -132,6 +132,11 @@ export default function PrivacyPage() {
           random value; we keep only a scrambled (hashed) form of it, linked to your account. The
           email names the browser and the internet address the sign-in came from; we do not store
           either. Deleting your account deletes these records.
+        </p>
+        <p>
+          Creating an account sets a cookie for up to three days, so that the link we email you
+          can recognise the browser you signed up in. It holds a scrambled value that does not
+          name you, and it is removed once you confirm your address.
         </p>
       </LegalSection>
 

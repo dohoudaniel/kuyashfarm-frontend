@@ -1,5 +1,8 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+
+import { ApiError } from "@kuyash/api/client";
 
 /**
  * Following a verification link.
@@ -21,6 +24,11 @@ import { render, screen, waitFor } from "@testing-library/react";
 
 const completeEmailVerification = vi.fn();
 let user: { is_email_verified: boolean } | null = null;
+
+const resendVerification = vi.fn();
+vi.mock("@kuyash/api/auth", () => ({
+  resendVerification: (...args: unknown[]) => resendVerification(...args),
+}));
 
 vi.mock("@kuyash/auth/AuthContext", () => ({
   useAuth: () => ({ completeEmailVerification, user }),
@@ -188,6 +196,106 @@ describe("a spent link for someone already confirmed (P8-B-2)", () => {
     render(<VerifyEmailClient />);
 
     expect(await screen.findByText(/link didn't work/i)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /request a new link/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /send a new link/i })).toBeInTheDocument();
+  });
+});
+
+// Anyone can sign up with somebody else's address. Opened anywhere but the
+// browser that signed up, the link asks for a password, which replaces
+// whatever a stranger typed (audit A4, AUTH-1; owner decision, 23 December 2026).
+describe("the link opened in another browser", () => {
+  beforeEach(() => {
+    completeEmailVerification.mockReset();
+    completeEmailVerification.mockRejectedValueOnce(
+      new ApiError("Choose a password to finish setting up your account.", 403, {}, "password_required"),
+    );
+  });
+
+  async function choose(password: string) {
+    render(<VerifyEmailClient />);
+    expect(await screen.findByRole("heading", { name: /choose your password/i })).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText("Password"), password);
+    await userEvent.click(screen.getByRole("button", { name: /save and sign in/i }));
+  }
+
+  it("asks for a password, then signs in", async () => {
+    completeEmailVerification.mockResolvedValueOnce(true);
+
+    await choose("a-new-password-91");
+
+    expect(await screen.findByText(/you are signed in/i)).toBeInTheDocument();
+    expect(completeEmailVerification).toHaveBeenLastCalledWith("abc", "tok", "a-new-password-91");
+  });
+
+  it("does not spend the link on a password that cannot work", async () => {
+    await choose("12345678");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/cannot be only numbers/i);
+    expect(completeEmailVerification).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows what the server says about the password, and keeps the form", async () => {
+    completeEmailVerification.mockRejectedValueOnce(
+      new ApiError("This password is too common.", 400, { new_password: ["This password is too common."] }),
+    );
+
+    await choose("password1");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/too common/i);
+    expect(screen.getByRole("button", { name: /save and sign in/i })).toBeEnabled();
+  });
+
+  it("offers a new link when this one died meanwhile", async () => {
+    completeEmailVerification.mockRejectedValueOnce(
+      new ApiError("This verification link is invalid or has expired.", 400, {
+        token: ["This verification link is invalid or has expired."],
+      }),
+    );
+
+    await choose("a-new-password-91");
+
+    expect(await screen.findByText(/link didn't work/i)).toBeInTheDocument();
+  });
+});
+
+// "Request a new link" led to the profile page, which asks people to sign in;
+// nobody can sign in before their address is confirmed (A4 AUTH-12).
+describe("asking for another link", () => {
+  beforeEach(() => {
+    completeEmailVerification.mockReset();
+    completeEmailVerification.mockRejectedValue(new Error("nope"));
+    resendVerification.mockReset();
+  });
+
+  async function ask(email: string) {
+    render(<VerifyEmailClient />);
+    await userEvent.type(await screen.findByLabelText(/email address/i), email);
+    await userEvent.click(screen.getByRole("button", { name: /send a new link/i }));
+  }
+
+  it("sends it, with the page to return to", async () => {
+    resendVerification.mockResolvedValue(null);
+    searchParams.set("next", "/become-distributor");
+
+    await ask("ada@example.com");
+
+    expect(await screen.findByRole("status")).toHaveTextContent(/new link is on its way/i);
+    expect(resendVerification).toHaveBeenCalledWith("ada@example.com", "/become-distributor");
+  });
+
+  it("does not say it was sent when it was not", async () => {
+    resendVerification.mockRejectedValue(new ApiError("Too many tries. Wait 40 seconds and try again.", 429));
+
+    await ask("ada@example.com");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/wait 40 seconds/i);
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+
+  it("checks the address before asking", async () => {
+    await ask("ada@");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/valid email/i);
+    expect(resendVerification).not.toHaveBeenCalled();
   });
 });
