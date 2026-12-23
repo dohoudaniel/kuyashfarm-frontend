@@ -10,6 +10,7 @@
  * lock server-side, so the last seat can only be sold once.
  */
 
+import type { PaymentOutcome } from "./orders";
 import { ApiError, apiClient, fetchPublic } from "./client";
 import { TAGS } from "./cache-tags";
 
@@ -108,6 +109,12 @@ export interface Registration {
   /** Empty when the class belongs to no programme. */
   class_program?: string;
   class_image?: string;
+  /** Paid and not being given back; "0.00" when nothing is. */
+  amount_paid?: string;
+  /** The owner may cancel a paid booking for a full refund until then. */
+  refund_until?: string;
+  /** Where a cancelled booking's money is; blank when none is owed back. */
+  refund_status?: "" | "IN_PROGRESS" | "BY_HAND" | "REFUNDED";
 }
 
 export interface RegistrationInput {
@@ -210,17 +217,24 @@ export function cancelRegistration(reference: string): Promise<Registration> {
  * coming back through a URL. Poll `verifyClassPayment` on the return page: the
  * redirect usually beats the webhook, and telling somebody their payment
  * failed when it succeeded is the worst outcome available.
+ *
+ * Null when an earlier payment turns out to have gone through.
  */
 export function payForRegistration(
   reference: string,
   email?: string,
-): Promise<{ authorization_url: string; reference: string; amount: string }> {
+): Promise<{ authorization_url: string; reference: string; amount: string } | null> {
   const suffix = email ? `?email=${encodeURIComponent(email)}` : "";
   return apiClient.post(`/academy/registrations/${reference}/pay/${suffix}`);
 }
 
-export function verifyClassPayment(paymentReference: string): Promise<unknown> {
-  return apiClient.get(`/academy/payments/${paymentReference}/verify/`);
+/** What became of one payment, and the booking as it now stands. Guests pass their email. */
+export function verifyClassPayment(
+  paymentReference: string,
+  email?: string,
+): Promise<{ outcome: PaymentOutcome; registration: Registration }> {
+  const suffix = email ? `?email=${encodeURIComponent(email)}` : "";
+  return apiClient.get(`/academy/payments/${paymentReference}/verify/${suffix}`);
 }
 
 export interface Instructor {

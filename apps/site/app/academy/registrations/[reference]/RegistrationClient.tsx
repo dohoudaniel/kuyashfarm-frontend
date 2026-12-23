@@ -28,6 +28,7 @@ import {
   getClass,
   getRegistration,
   payForRegistration,
+  verifyClassPayment,
   type Registration,
 } from "@kuyash/api/academy";
 import { registrationEmailFor } from "@kuyash/api/guest-registration";
@@ -36,17 +37,58 @@ import { formatPrice } from "@kuyash/ui/utils";
 import { validateEmail } from "@kuyash/site-kit/lib/validation";
 
 /** One sentence under the status: what it means for the customer. */
-const STATUS_BLURB: Record<Registration["status"], string> = {
-  PENDING_PAYMENT: "Your place is reserved. Payment is taken on arrival at the farm.",
+const STATUS_BLURB: Record<Exclude<Registration["status"], "PENDING_PAYMENT">, string> = {
   CONFIRMED: "You're all set. We'll see you on the day.",
   ATTENDED: "Thank you for coming. Your certificate follows by email.",
   CANCELLED: "This booking was cancelled and the seat released.",
   NO_SHOW: "This seat was booked but not taken up.",
 };
 
+/** Added for a cancelled booking that had been paid (owner, 23 December 2026). */
+const REFUND_BLURB = {
+  "": "",
+  IN_PROGRESS: " Your money is on its way back. Banks usually take 5 to 10 working days to show it.",
+  BY_HAND: " We will contact you to return your money.",
+  REFUNDED: " Your money has been refunded.",
+};
+
+function blurbFor(booking: Registration): string {
+  if (booking.status === "CANCELLED") return STATUS_BLURB.CANCELLED + REFUND_BLURB[booking.refund_status ?? ""];
+  if (booking.status !== "PENDING_PAYMENT") return STATUS_BLURB[booking.status];
+  // Guests have a deadline; a verified account may pay on arrival, and has none.
+  return booking.hold_expires_at
+    ? `Your place is held for now. Pay by ${timeText(booking.hold_expires_at)} on ${dateText(booking.hold_expires_at)} to keep it.`
+    : "Your place is reserved. Pay online, or when you arrive at the farm.";
+}
+
+/** What Paystack said about the payment the customer has just come back from. */
+type Check = "" | "checking" | "PENDING" | "DECLINED" | "ABANDONED" | "REFUNDING";
+
+const CHECK_TEXT: Record<Exclude<Check, "">, string> = {
+  checking: "Checking your payment with Paystack. Please keep this page open.",
+  PENDING:
+    "Paystack has not confirmed your payment yet. Bank transfers and USSD can take a few minutes. You do not need to pay again: this booking changes by itself.",
+  DECLINED: "The payment did not go through, so no money was taken. You can try again.",
+  ABANDONED:
+    "Paystack shows no payment yet. If you have just sent a bank transfer, wait a few minutes. Otherwise you can pay below.",
+  REFUNDING:
+    "Your payment could not be used for this booking, so we are returning all of it. We have emailed you the reason.",
+};
+
+/** Paystack's redirect usually beats its own webhook. Give it a moment. */
+const CHECKS = 5;
+const CHECK_GAP_MS = 2000;
+
 const CARD = "rounded-card border border-border bg-white p-6 sm:p-8";
 
-export default function RegistrationClient({ reference }: { reference: string }) {
+export default function RegistrationClient({
+  reference,
+  paymentReference,
+}: {
+  reference: string;
+  /** From Paystack's redirect: the payment the customer has just made or left. */
+  paymentReference?: string;
+}) {
   const { isAuthenticated, isLoading: authLoading } = useAuth();
 
   const [registration, setRegistration] = useState<Registration | null>(null);
@@ -58,6 +100,12 @@ export default function RegistrationClient({ reference }: { reference: string })
   const [cancelling, setCancelling] = useState(false);
   const [askingToCancel, setAskingToCancel] = useState(false);
   const [paying, setPaying] = useState(false);
+  /** Why the last action failed. Shown on the booking, which stays on screen. */
+  const [problem, setProblem] = useState("");
+  const [check, setCheck] = useState<Check>("");
+  const checked = useRef(false);
+  /** Decided when the dialog opens, against `refund_until`. */
+  const [refundable, setRefundable] = useState(false);
   /**
    * Set once a cancel succeeds. "Cancel booking" leaves the page with it, so
    * focus would fall to the body (P8-C-11); the booking's heading takes it
@@ -73,13 +121,50 @@ export default function RegistrationClient({ reference }: { reference: string })
     headingRef.current?.focus();
   }, [registration]);
 
+  /**
+   * Ask what became of the payment before offering another. The page used to
+   * show "Pay now" to people who had just paid, and they paid twice (A4 PAY-2).
+   */
+  const settle = useCallback(async (payment: string, email?: string) => {
+    let latest: Check = "PENDING";
+    for (let tries = 1; tries <= CHECKS; tries += 1) {
+      try {
+        const result = await verifyClassPayment(payment, email);
+        setRegistration(result.registration);
+        if (result.outcome === "PAID") {
+          setCheck("");
+          return;
+        }
+        latest = result.outcome;
+        if (latest === "DECLINED" || latest === "REFUNDING") break;
+        if (latest === "ABANDONED" && tries > 1) break;
+      } catch {
+        // Likely transient. Until Paystack answers we do not know, so the
+        // page must not invite a second payment.
+        latest = "PENDING";
+      }
+      if (tries < CHECKS) await new Promise((resolve) => setTimeout(resolve, CHECK_GAP_MS));
+    }
+    setCheck(latest);
+  }, []);
+
   const load = useCallback(
     async (email?: string) => {
       setLoading(true);
       setError("");
       try {
-        setRegistration(await getRegistration(reference, email));
+        const found = await getRegistration(reference, email);
+        setRegistration(found);
         setNeedsEmail(false);
+        if (
+          paymentReference?.startsWith(`${reference}-`) &&
+          found.status === "PENDING_PAYMENT" &&
+          !checked.current
+        ) {
+          checked.current = true;
+          setCheck("checking");
+          void settle(paymentReference, email);
+        }
       } catch (caught) {
         if (caught instanceof ApiError && caught.status === 403) {
           // Not proof of anything — just that we haven't identified ourselves.
@@ -94,7 +179,7 @@ export default function RegistrationClient({ reference }: { reference: string })
         setLoading(false);
       }
     },
-    [reference],
+    [reference, paymentReference, settle],
   );
 
   useEffect(() => {
@@ -107,53 +192,61 @@ export default function RegistrationClient({ reference }: { reference: string })
   async function onPay() {
     if (!registration) return;
     setPaying(true);
-    setError("");
+    setProblem("");
+    const email = isAuthenticated ? undefined : registrationEmailFor(reference) || emailInput || undefined;
     try {
       // Guests identify themselves with the email the booking was made with —
       // the same rule as viewing it, because a reference appears in an email
       // that can be forwarded.
-      const result = await payForRegistration(
-        reference,
-        isAuthenticated ? undefined : registrationEmailFor(reference) || emailInput || undefined,
-      );
-      window.location.href = result.authorization_url;
+      const result = await payForRegistration(reference, email);
+      if (result) {
+        window.location.href = result.authorization_url;
+        return;
+      }
+      // An earlier payment had gone through after all.
+      setRegistration(await getRegistration(reference, email));
+      setCheck("");
+      setPaying(false);
     } catch (caught) {
-      setError(
-        caught instanceof ApiError ? caught.message : "Could not start that payment.",
-      );
+      setProblem(caught instanceof ApiError ? caught.message : "We could not start that payment. Please try again.");
       setPaying(false);
     }
   }
 
   async function onCancel() {
     setCancelling(true);
+    setProblem("");
     try {
       const cancelled = await cancelRegistration(reference);
       focusHeadingNext.current = true;
       setRegistration(cancelled);
     } catch (caught) {
-      setError(
-        caught instanceof ApiError ? caught.message : "We couldn't cancel that booking.",
-      );
+      setProblem(caught instanceof ApiError ? caught.message : "We couldn't cancel that booking.");
     } finally {
       setCancelling(false);
       setAskingToCancel(false);
     }
   }
 
-  const blurb = registration ? STATUS_BLURB[registration.status] : null;
+  const blurb = registration ? blurbFor(registration) : null;
+  const paid = Number(registration?.amount_paid ?? 0) > 0;
   /**
-   * Paying online is offered, never required (PRD §13 Q6).
-   *
-   * The seat is already held. This is the transactional half of "both
-   * transactional and lead-generating" — somebody who wants it settled can
-   * settle it, and somebody who would rather pay at the farm still can. The
-   * copy below the buttons says so, because a lone "Pay now" reads as a demand.
+   * A verified account may pay online or on arrival (PRD §13 Q6); a guest has
+   * a deadline to pay online (owner, 23 December 2026). Nobody is offered a
+   * payment while the last one may still land.
    */
   const canPay =
     registration &&
     registration.status === "PENDING_PAYMENT" &&
-    Number(registration.price) > 0;
+    Number(registration.price) > 0 &&
+    check !== "checking" &&
+    check !== "PENDING";
+
+  function askToCancel() {
+    const until = registration?.refund_until;
+    setRefundable(!until || Date.now() <= new Date(until).getTime());
+    setAskingToCancel(true);
+  }
 
   const canCancel =
     registration &&
@@ -245,6 +338,24 @@ export default function RegistrationClient({ reference }: { reference: string })
                   <p className="mt-2 text-base text-body">{blurb}</p>
                 </div>
 
+                {/* One live region, so a screen reader hears the check finish. */}
+                <div role="status">
+                  {check && (
+                    <p
+                      className={`mt-6 rounded-input px-4 py-3 text-small ${
+                        check === "DECLINED" ? "bg-tone-danger-bg text-tone-danger" : "bg-tone-warning-bg text-tone-warning"
+                      }`}
+                    >
+                      {CHECK_TEXT[check]}
+                    </p>
+                  )}
+                </div>
+                {problem && (
+                  <p role="alert" className="mt-6 rounded-input bg-tone-danger-bg px-4 py-3 text-small text-tone-danger">
+                    {problem}
+                  </p>
+                )}
+
                 <dl className="mt-6 space-y-3 border-t border-border pt-6 text-small">
                   <Row label="Reference" value={registration.reference} code />
                   <Row label="Name" value={registration.full_name} />
@@ -257,12 +368,18 @@ export default function RegistrationClient({ reference }: { reference: string })
 
                 <div className="mt-6 flex items-center justify-between border-t border-border pt-6">
                   <span className="text-small text-body">
-                    {Number(registration.price) === 0 ? "Cost" : "Amount to pay"}
+                    {Number(registration.price) === 0
+                      ? "Cost"
+                      : paid
+                        ? "Paid"
+                        : registration.status === "PENDING_PAYMENT"
+                          ? "Amount to pay"
+                          : "Price"}
                   </span>
                   {Number(registration.price) === 0 ? (
                     <span className="text-h4 font-semibold text-ink">Free</span>
                   ) : (
-                    <Price amount={registration.price} size="lg" />
+                    <Price amount={paid ? registration.amount_paid! : registration.price} size="lg" />
                   )}
                 </div>
 
@@ -276,15 +393,19 @@ export default function RegistrationClient({ reference }: { reference: string })
                     </Button>
                   )}
                   {canCancel && (
-                    <Button variant="quiet" onClick={() => setAskingToCancel(true)} disabled={cancelling} className="flex-1">
+                    <Button variant="quiet" onClick={askToCancel} disabled={cancelling} className="flex-1">
                       {cancelling ? "Cancelling…" : "Cancel booking"}
                     </Button>
                   )}
                 </div>
 
-                {canPay && (
+                {!isAuthenticated && registration.status === "CONFIRMED" && paid && (
                   <p className="mt-3 text-center text-small text-body">
-                    Paying now is optional: your seat is already held. You can also pay when you arrive at the farm.
+                    To cancel this booking,{" "}
+                    <Link href="/contact" className="font-semibold text-label underline underline-offset-4">
+                      contact us
+                    </Link>
+                    .
                   </p>
                 )}
               </div>
@@ -296,7 +417,13 @@ export default function RegistrationClient({ reference }: { reference: string })
       <ConfirmDialog
         open={askingToCancel}
         title="Cancel this booking?"
-        description="This will release the seat for someone else, and cannot be undone."
+        description={`${
+          !paid
+            ? ""
+            : refundable
+              ? `${formatPrice(registration!.amount_paid!)} will be refunded in full. `
+              : "The class is less than 48 hours away, so your payment will not be refunded. "
+        }This will release the seat for someone else, and cannot be undone.`}
         confirmLabel="Cancel booking"
         cancelLabel="Keep booking"
         destructive

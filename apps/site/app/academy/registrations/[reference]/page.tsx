@@ -17,9 +17,16 @@ export const metadata: Metadata = {
 
 export default async function RegistrationPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ reference: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { reference } = await params;
-  return <RegistrationClient reference={reference} />;
+  // Paystack adds the payment's reference when it sends the customer back.
+  const query = await searchParams;
+  const paid = query.reference ?? query.trxref;
+  return (
+    <RegistrationClient reference={reference} paymentReference={typeof paid === "string" ? paid : undefined} />
+  );
 }
