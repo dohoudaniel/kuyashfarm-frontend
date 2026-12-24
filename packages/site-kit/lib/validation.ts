@@ -74,8 +74,12 @@ export function validatePhone(value: string): ValidationResult {
 // Names and text
 // ─────────────────────────────────────────────────────────────────────────────
 
-/** Letters in any script, plus the punctuation real names contain. */
-const NAME_ALLOWED = /^[^\W\d_][^\d_]*$/u;
+/**
+ * Letters in any script, plus the punctuation real names contain. Not `\W`:
+ * in JavaScript that is every letter outside A to Z, so Ṣadé and Ìbàdàn were
+ * refused (A4 FE-8). Python's, on the server, is not.
+ */
+const NAME_ALLOWED = /^\p{L}[^\p{Nd}_]*$/u;
 
 function letterCount(value: string): number {
   return (value.match(/\p{L}/gu) ?? []).length;
