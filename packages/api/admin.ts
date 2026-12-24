@@ -481,13 +481,20 @@ export interface StaffRegistration {
   phone: string;
   status: string;
   registered_at: string;
+  /** Where a cancelled booking's money is; blank when none is owed back. */
+  refund_status?: "" | "IN_PROGRESS" | "BY_HAND" | "REFUNDED";
 }
 
 export function listRegistrations(params?: {
   status?: string;
+  /** Looks in the name, email, phone and reference. */
   search?: string;
+  classSlug?: string;
+  page?: number;
 }): Promise<Paginated<StaffRegistration>> {
   const query = new URLSearchParams();
+  if (params?.classSlug) query.set("class", params.classSlug);
+  if (params?.page) query.set("page", String(params.page));
   if (params?.status) query.set("status", params.status);
   if (params?.search) query.set("search", params.search);
 
@@ -1396,6 +1403,8 @@ export interface StaffAcademyClass {
   seats_taken: number;
   seats_left: number;
   is_active: boolean;
+  /** Set once the farm has cancelled the class, for good. */
+  cancelled_at: string | null;
   description: string;
   /** The class page (Phase 6, CMS-4). */
   long_description: string;
@@ -1414,11 +1423,34 @@ export interface StaffAcademyClass {
 
 /** What a class edit may send; the cover upload is a separate argument. */
 export type ClassInput = Partial<
-  Omit<StaffAcademyClass, "id" | "slug" | "seats_taken" | "seats_left" | "image_photo" | "image_url">
+  Omit<StaffAcademyClass, "id" | "slug" | "seats_taken" | "seats_left" | "cancelled_at" | "image_photo" | "image_url">
 >;
 
-export function listStaffClasses(): Promise<Paginated<StaffAcademyClass>> {
-  return apiClient.get<Paginated<StaffAcademyClass>>("/staff/academy/manage/classes/");
+/** Newest first. `pageSize` is at most 100. */
+export function listStaffClasses(params?: {
+  search?: string;
+  page?: number;
+  pageSize?: number;
+}): Promise<Paginated<StaffAcademyClass>> {
+  const query = new URLSearchParams();
+  if (params?.search) query.set("search", params.search);
+  if (params?.page) query.set("page", String(params.page));
+  if (params?.pageSize) query.set("page_size", String(params.pageSize));
+
+  const suffix = query.toString() ? `?${query}` : "";
+  return apiClient.get<Paginated<StaffAcademyClass>>(`/staff/academy/manage/classes/${suffix}`);
+}
+
+/** What cancelling a class did. Money taken at the farm goes back by hand. */
+export interface ClassCancelled {
+  told: number;
+  refunded_online: number;
+  refund_by_hand: { reference: string; full_name: string; phone: string; amount: string }[];
+}
+
+/** Call a class off: everyone booked is emailed the reason and refunded in full. */
+export function cancelClass(slug: string, reason: string): Promise<ClassCancelled> {
+  return apiClient.post<ClassCancelled>(`/staff/academy/manage/classes/${slug}/cancel/`, { reason });
 }
 
 export function createClass(input: ClassInput): Promise<StaffAcademyClass> {

@@ -12903,9 +12903,15 @@ paths:
   /api/v1/staff/academy/registrations/:
     get:
       operationId: staff_academy_registrations_list
-      description: Filter by `class` (slug) and `status`. Requires `academy.manage`.
+      description: Filter by `class` (slug) and `status`; `search` looks in the name,
+        email, phone and reference. Requires `academy.manage`.
       summary: Registration queue (staff)
       parameters:
+      - in: query
+        name: class
+        schema:
+          type: string
+        description: A class's slug.
       - name: page
         required: false
         in: query
@@ -12918,6 +12924,17 @@ paths:
         description: Number of results to return per page.
         schema:
           type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+        description: A booking status, e.g. `CONFIRMED`.
       tags:
       - staff
       security:
@@ -14477,6 +14494,12 @@ paths:
         description: Number of results to return per page.
         schema:
           type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
       tags:
       - Staff
       security:
@@ -14592,8 +14615,10 @@ paths:
         Edit, retire or delete a class.
 
         Deleting is refused once anybody has booked — `Registration` points at it
-        with PROTECT. Cancel the bookings first, which notifies those attendees, or
-        deactivate the class to take it off the site while keeping the register.
+        with PROTECT. Cancel the class instead, which tells and refunds everyone, or
+        deactivate it to take it off the site while the booked people still come.
+
+        Moving it (`scheduled_date`, `location`) emails everyone booked.
       parameters:
       - in: path
         name: slug
@@ -14654,8 +14679,10 @@ paths:
         Edit, retire or delete a class.
 
         Deleting is refused once anybody has booked — `Registration` points at it
-        with PROTECT. Cancel the bookings first, which notifies those attendees, or
-        deactivate the class to take it off the site while keeping the register.
+        with PROTECT. Cancel the class instead, which tells and refunds everyone, or
+        deactivate it to take it off the site while the booked people still come.
+
+        Moving it (`scheduled_date`, `location`) emails everyone booked.
       parameters:
       - in: path
         name: slug
@@ -14734,8 +14761,10 @@ paths:
         Edit, retire or delete a class.
 
         Deleting is refused once anybody has booked — `Registration` points at it
-        with PROTECT. Cancel the bookings first, which notifies those attendees, or
-        deactivate the class to take it off the site while keeping the register.
+        with PROTECT. Cancel the class instead, which tells and refunds everyone, or
+        deactivate it to take it off the site while the booked people still come.
+
+        Moving it (`scheduled_date`, `location`) emails everyone booked.
       parameters:
       - in: path
         name: slug
@@ -14813,8 +14842,10 @@ paths:
         Edit, retire or delete a class.
 
         Deleting is refused once anybody has booked — `Registration` points at it
-        with PROTECT. Cancel the bookings first, which notifies those attendees, or
-        deactivate the class to take it off the site while keeping the register.
+        with PROTECT. Cancel the class instead, which tells and refunds everyone, or
+        deactivate it to take it off the site while the booked people still come.
+
+        Moving it (`scheduled_date`, `location`) emails everyone booked.
       summary: Delete a class
       parameters:
       - in: path
@@ -14829,6 +14860,86 @@ paths:
       responses:
         '204':
           description: No response body
+        '401':
+          description: No credentials, or an expired access token. Refresh via `POST
+            /auth/refresh/` and replay the request once.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: Authenticated, but not allowed to do this.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: No such object — or one that exists but is not yours to see.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/v1/staff/academy/manage/classes/{slug}/cancel/:
+    post:
+      operationId: staff_academy_manage_classes_cancel_create
+      description: 'Closes the class for good, cancels every booking, emails everyone
+        the reason and refunds them in full: online payments through Paystack, money
+        taken at the farm by hand (`refund_by_hand`). 400 once the class has started.
+        Safe to repeat.'
+      summary: Cancel a class
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - Staff
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancelClassRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CancelClassRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CancelClassRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: OK
+                  data:
+                    $ref: '#/components/schemas/ClassCancelled'
+                  errors:
+                    type: array
+                    items: {}
+                    example: []
+                required:
+                - success
+                - message
+                - data
+                - errors
+          description: ''
+        '400':
+          description: Validation failed. `errors` names the offending fields.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
         '401':
           description: No credentials, or an expired access token. Refresh via `POST
             /auth/refresh/` and replay the request once.
@@ -16704,6 +16815,16 @@ components:
       required:
       - business_address
       - business_name
+    CancelClassRequest:
+      type: object
+      description: Why the farm is calling the class off. It goes in everyone's email.
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 300
+      required:
+      - reason
     Cart:
       type: object
       description: |-
@@ -16911,6 +17032,22 @@ components:
       - subtotal
       - tax_rate
       - tax_total
+    ClassCancelled:
+      type: object
+      description: What cancelling a class did.
+      properties:
+        told:
+          type: integer
+        refunded_online:
+          type: integer
+        refund_by_hand:
+          type: array
+          items:
+            $ref: '#/components/schemas/RefundByHand'
+      required:
+      - refund_by_hand
+      - refunded_online
+      - told
     ClassDetail:
       type: object
       description: Adds the syllabus, inclusions and full instructor profile.
@@ -20263,6 +20400,25 @@ components:
       required:
       - access_token
       - recovery_codes
+    RefundByHand:
+      type: object
+      description: Someone who paid at the farm, and is owed it back.
+      properties:
+        reference:
+          type: string
+        full_name:
+          type: string
+        phone:
+          type: string
+        amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+      required:
+      - amount
+      - full_name
+      - phone
+      - reference
     RefundRequest:
       type: object
       description: An amount and a reason. Refunds are recorded as negative payments.
@@ -21236,6 +21392,12 @@ components:
         is_active:
           type: boolean
           title: Active
+        cancelled_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Cancelled
         image:
           title: Cover image address
           oneOf:
@@ -21260,6 +21422,7 @@ components:
           title: What's included
           description: List of what the fee covers — materials, lunch, certificate.
       required:
+      - cancelled_at
       - id
       - image_url
       - instructor

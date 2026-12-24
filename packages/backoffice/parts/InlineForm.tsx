@@ -23,6 +23,8 @@ export interface InlineFormProps {
   label: string;
   /** What the submit button does: "Load order", never "OK". */
   submitLabel: string;
+  /** What closing the form does, when "Cancel" could be read two ways. */
+  cancelLabel?: string;
   onSubmit: () => void;
   onCancel: () => void;
   children: ReactNode;
@@ -36,6 +38,7 @@ export interface InlineFormProps {
 export function InlineForm({
   label,
   submitLabel,
+  cancelLabel = "Cancel",
   onSubmit,
   onCancel,
   children,
@@ -91,7 +94,7 @@ export function InlineForm({
           disabled={busy}
           className={large ? "flex-1" : undefined}
         >
-          Cancel
+          {cancelLabel}
         </Button>
       </div>
     </form>

@@ -20,11 +20,12 @@
  *    obvious before somebody tries.
  */
 
-import { useCallback, useEffect, useState } from "react";
-import { AlertCircle, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AlertCircle, CalendarClock, CalendarX2, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 
 import { ApiError } from "@kuyash/api/client";
 import {
+  cancelClass,
   checkSeats,
   createClass,
   createInstructor,
@@ -35,13 +36,18 @@ import {
   listStaffPrograms,
   updateClass,
   updateInstructor,
+  type ClassCancelled,
   type SeatCheck,
   type StaffAcademyClass,
   type StaffInstructor,
   type StaffProgram,
 } from "@kuyash/api/admin";
 import { ClassPageEditor, InstructorEditor } from "./ContentEditors";
+import { CancelClassForm, MoveClassForm, RefundsByHand, cancelledMessage, people } from "./ClassChanges";
+import { fromFarmInput } from "./farm-time";
 import { ManagePrograms } from "./ManagePrograms";
+import { FilterBar } from "../parts/FilterBar";
+import { useSearchLoad } from "../parts/useSearchLoad";
 import { Button, buttonClasses } from "@kuyash/ui/Button";
 import { IconButton } from "@kuyash/ui/IconButton";
 import { ConfirmDialog } from "@kuyash/ui/ConfirmDialog";
@@ -63,7 +69,12 @@ const EMPTY = {
 };
 
 export function ManageClasses() {
-  const [classes, setClasses] = useState<StaffAcademyClass[]>([]);
+  /** Null until the first page of classes has arrived. */
+  const [classes, setClasses] = useState<StaffAcademyClass[] | null>(null);
+  const [classCount, setClassCount] = useState(0);
+  const [classPage, setClassPage] = useState(1);
+  const [moreClasses, setMoreClasses] = useState(false);
+  const [search, setSearch] = useState("");
   const [instructors, setInstructors] = useState<StaffInstructor[]>([]);
   const [programs, setPrograms] = useState<StaffProgram[]>([]);
   const [seatChecks, setSeatChecks] = useState<Record<string, SeatCheck>>({});
@@ -72,6 +83,12 @@ export function ManageClasses() {
   /** Which class page or instructor profile is open for editing, if any. */
   const [editingClass, setEditingClass] = useState<string | null>(null);
   const [editingPerson, setEditingPerson] = useState<string | null>(null);
+  /** The class whose date form or cancel form is open. */
+  const [changing, setChanging] = useState<{ slug: string; how: "move" | "cancel" } | null>(null);
+  /** The booked class the hide dialog is asking about. */
+  const [hiding, setHiding] = useState<StaffAcademyClass | null>(null);
+  /** Who paid at the farm for the class just cancelled. */
+  const [owed, setOwed] = useState<ClassCancelled["refund_by_hand"]>([]);
   /** The class the delete dialog is asking about. */
   const [deleting, setDeleting] = useState<StaffAcademyClass | null>(null);
   /** The instructor the delete dialog is asking about. */
@@ -82,18 +99,18 @@ export function ManageClasses() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
+  // The result is said at the top; the class it is about may be far below.
+  const notices = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!loading && (message || error)) notices.current?.scrollIntoView?.({ block: "nearest" });
+  }, [loading, message, error]);
+
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [page, people, courses] = await Promise.all([
-        listStaffClasses(),
-        listInstructors(),
-        listStaffPrograms(),
-      ]);
-      setClasses(page.results);
-      setInstructors(people);
+      const [staff, courses] = await Promise.all([listInstructors(), listStaffPrograms()]);
+      setInstructors(staff);
       setPrograms(courses);
-      setError("");
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : "Could not load the academy.");
     } finally {
@@ -105,14 +122,32 @@ export function ManageClasses() {
     void load();
   }, [load]);
 
+  const loadClasses = useCallback(
+    async (page = 1) => {
+      try {
+        const found = await listStaffClasses({ search: search.trim() || undefined, page });
+        setClasses((shown) => (page === 1 ? found.results : [...(shown ?? []), ...found.results]));
+        setClassCount(found.count);
+        setClassPage(page);
+        setMoreClasses(Boolean(found.next));
+      } catch (caught) {
+        setClasses((shown) => shown ?? []);
+        setError(caught instanceof ApiError ? caught.message : "Could not load the classes.");
+      }
+    },
+    [search],
+  );
+  useSearchLoad(loadClasses);
+
   async function run(action: () => Promise<unknown>, success: string): Promise<boolean> {
     setBusy(true);
     setMessage("");
     setError("");
     try {
       await action();
-      setMessage(success);
+      if (success) setMessage(success);
       void load();
+      void loadClasses();
       return true;
     } catch (caught) {
       // The server's refusals name the alternative — "cancel their bookings
@@ -122,6 +157,13 @@ export function ManageClasses() {
     } finally {
       setBusy(false);
     }
+  }
+
+  function setVisible(entry: StaffAcademyClass, is_active: boolean) {
+    return run(
+      () => updateClass(entry.slug, { is_active }),
+      is_active ? "Published." : "Hidden from the site.",
+    );
   }
 
   function refuse(problem: string) {
@@ -138,22 +180,28 @@ export function ManageClasses() {
     );
   }
 
+  const now = Date.now();
+  const toCome = (entry: StaffAcademyClass) => new Date(entry.scheduled_date).getTime() > now;
+
   return (
     <div className="space-y-6">
-      {error && (
-        <div
-          role="alert"
-          className="flex items-start gap-2 rounded-input bg-tone-danger-bg px-4 py-3 text-small text-tone-danger"
-        >
-          <AlertCircle aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
-          <span>{error}</span>
-        </div>
-      )}
-      {message && (
-        <p role="status" className="rounded-input bg-tone-success-bg px-4 py-3 text-small text-tone-success">
-          {message}
-        </p>
-      )}
+      <div ref={notices} className="scroll-mt-24 space-y-6 empty:hidden">
+        {error && (
+          <div
+            role="alert"
+            className="flex items-start gap-2 rounded-input bg-tone-danger-bg px-4 py-3 text-small text-tone-danger"
+          >
+            <AlertCircle aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>{error}</span>
+          </div>
+        )}
+        {message && (
+          <p role="status" className="rounded-input bg-tone-success-bg px-4 py-3 text-small text-tone-success">
+            {message}
+          </p>
+        )}
+        <RefundsByHand owed={owed} />
+      </div>
 
       <section aria-labelledby="schedule-heading" className="rounded-card bg-white p-6 shadow-card">
         <h2 id="schedule-heading" className="mb-4 text-lead font-semibold text-ink">Schedule a class</h2>
@@ -211,19 +259,22 @@ export function ManageClasses() {
               of holding them for payment.
             </p>
             <Button size="sm" className="mt-4" disabled={busy}
-              onClick={() =>
+              onClick={() => {
+                const scheduled_date = fromFarmInput(form.scheduled_date);
+                if (!scheduled_date) {
+                  refuse("Enter the date and time like 2026-09-15T10:00.");
+                  return;
+                }
                 void run(async () => {
                   await createClass({
                     ...form,
                     program: form.program || null,
                     total_seats: Number(form.total_seats),
-                    // The server wants an ISO instant; a datetime-local value
-                    // has no zone, so it is read as local time here.
-                    scheduled_date: new Date(form.scheduled_date).toISOString(),
+                    scheduled_date,
                   });
                   setForm(EMPTY);
-                }, "Class scheduled.")
-              }>
+                }, "Class scheduled.");
+              }}>
               <Plus className="h-4 w-4" aria-hidden /> Schedule
             </Button>
           </>
@@ -233,10 +284,25 @@ export function ManageClasses() {
       <section aria-labelledby="classes-heading" className="rounded-card bg-white p-6 shadow-card">
         <h2 id="classes-heading" className="mb-4 text-lead font-semibold text-ink">Classes</h2>
 
-        {classes.length === 0 ? (
-          <p className="text-small text-body">Nothing scheduled.</p>
+        <FilterBar
+          search={{
+            label: "Search classes",
+            value: search,
+            onChange: setSearch,
+            placeholder: "Search: title, place or instructor",
+          }}
+          active={search !== ""}
+          onClear={() => setSearch("")}
+        />
+
+        {classes === null ? (
+          <p role="status" className="py-6 text-small text-body">Loading classes…</p>
+        ) : classes.length === 0 ? (
+          <p className="py-6 text-small text-body">
+            {search ? "No class matches that." : "Nothing scheduled."}
+          </p>
         ) : (
-          <ul className="divide-y divide-border">
+          <ul className="mt-2 divide-y divide-border">
             {classes.map((entry) => (
               <li key={entry.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <div className="min-w-0">
@@ -245,13 +311,13 @@ export function ManageClasses() {
                     <StatusPill
                       kind="published"
                       status={publishedStatus(entry.is_active)}
-                      label={entry.is_active ? undefined : "Hidden"}
+                      label={entry.is_active ? undefined : entry.cancelled_at ? "Cancelled" : "Hidden"}
                     />
                   </p>
                   <p className="text-caption text-body">
                     {new Date(entry.scheduled_date).toLocaleString("en-NG", {
                       day: "numeric", month: "short", year: "numeric", hour: "numeric",
-                      minute: "2-digit",
+                      minute: "2-digit", timeZone: "Africa/Lagos",
                     })}{" "}
                     · {formatPrice(entry.price)} ·{" "}
                     {/* The figure that makes "you cannot shrink this" obvious
@@ -274,6 +340,16 @@ export function ManageClasses() {
                   >
                     <Pencil className="h-4 w-4" aria-hidden /> Page
                   </button>
+                  {!entry.cancelled_at && (
+                    <button type="button"
+                      aria-label={`Change the date or place of ${entry.title}`}
+                      aria-expanded={changing?.slug === entry.slug && changing.how === "move"}
+                      onClick={() => setChanging({ slug: entry.slug, how: "move" })}
+                      className={buttonClasses({ variant: "secondary", size: "sm" })}
+                    >
+                      <CalendarClock className="h-4 w-4" aria-hidden /> Date and place
+                    </button>
+                  )}
                   {/* Does the counter match the bookings that hold seats? */}
                   <Button variant="secondary" size="sm" disabled={busy}
                     aria-label={`Check seats for ${entry.title}`}
@@ -286,17 +362,28 @@ export function ManageClasses() {
                   >
                     Check seats
                   </Button>
-                  <Button variant="secondary" size="sm" disabled={busy}
-                    aria-label={`${entry.is_active ? "Hide" : "Publish"} ${entry.title}`}
-                    onClick={() =>
-                      void run(
-                        () => updateClass(entry.slug, { is_active: !entry.is_active }),
-                        entry.is_active ? "Hidden from the site." : "Published.",
-                      )
-                    }
-                  >
-                    {entry.is_active ? "Hide" : "Publish"}
-                  </Button>
+                  {!entry.cancelled_at && (
+                    <Button variant="secondary" size="sm" disabled={busy}
+                      aria-label={`${entry.is_active ? "Hide" : "Publish"} ${entry.title}`}
+                      onClick={() =>
+                        entry.is_active && entry.seats_taken > 0 && toCome(entry)
+                          ? setHiding(entry)
+                          : void setVisible(entry, !entry.is_active)
+                      }
+                    >
+                      {entry.is_active ? "Hide" : "Publish"}
+                    </Button>
+                  )}
+                  {!entry.cancelled_at && toCome(entry) && (
+                    <button type="button"
+                      aria-label={`Cancel the class ${entry.title}`}
+                      aria-expanded={changing?.slug === entry.slug && changing.how === "cancel"}
+                      onClick={() => setChanging({ slug: entry.slug, how: "cancel" })}
+                      className={buttonClasses({ variant: "quiet", size: "sm", className: "text-tone-danger" })}
+                    >
+                      <CalendarX2 className="h-4 w-4" aria-hidden /> Cancel class
+                    </button>
+                  )}
                   <IconButton
                     icon={Trash2}
                     label={`Delete ${entry.title}`}
@@ -307,6 +394,35 @@ export function ManageClasses() {
                 </div>
                 {seatChecks[entry.slug] && (
                   <SeatCheckResult check={seatChecks[entry.slug]!} />
+                )}
+                {changing?.slug === entry.slug && changing.how === "move" && (
+                  <MoveClassForm
+                    entry={entry}
+                    busy={busy}
+                    onClose={() => setChanging(null)}
+                    onSave={(changes) =>
+                      void run(
+                        () => updateClass(entry.slug, changes),
+                        entry.seats_taken > 0 && toCome(entry)
+                          ? `${entry.title} is moved. ${people(entry.seats_taken)} ${entry.seats_taken === 1 ? "is" : "are"} being emailed.`
+                          : `${entry.title} is saved.`,
+                      ).then((saved) => saved && setChanging(null))
+                    }
+                  />
+                )}
+                {changing?.slug === entry.slug && changing.how === "cancel" && (
+                  <CancelClassForm
+                    entry={entry}
+                    busy={busy}
+                    onClose={() => setChanging(null)}
+                    onConfirm={(reason) =>
+                      void run(async () => {
+                        const result = await cancelClass(entry.slug, reason);
+                        setOwed(result.refund_by_hand);
+                        setMessage(cancelledMessage(entry.title, result));
+                      }, "").then((saved) => saved && setChanging(null))
+                    }
+                  />
                 )}
                 {editingClass === entry.slug && (
                   <ClassPageEditor
@@ -324,6 +440,14 @@ export function ManageClasses() {
               </li>
             ))}
           </ul>
+        )}
+        {moreClasses && classes && (
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <p className="text-caption text-body">{classes.length} of {classCount} classes shown.</p>
+            <Button variant="secondary" size="sm" onClick={() => void loadClasses(classPage + 1)}>
+              Show more classes
+            </Button>
+          </div>
         )}
       </section>
 
@@ -392,6 +516,19 @@ export function ManageClasses() {
           </Button>
         </div>
       </section>
+
+      <ConfirmDialog
+        open={hiding !== null}
+        title="Hide this class?"
+        description={
+          hiding &&
+          `${people(hiding.seats_taken)} ${hiding.seats_taken === 1 ? "is" : "are"} booked on ${hiding.title}. Hiding only takes it off the site: nobody is told, and they will still come. To call it off, cancel the class instead.`
+        }
+        confirmLabel="Hide class"
+        busy={busy}
+        onConfirm={() => hiding && void setVisible(hiding, false).finally(() => setHiding(null))}
+        onCancel={() => setHiding(null)}
+      />
 
       <ConfirmDialog
         open={deleting !== null}
