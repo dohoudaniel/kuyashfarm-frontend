@@ -96,7 +96,7 @@ describe("a problem with an order (A4 UX-8)", () => {
     await userEvent.type(screen.getByLabelText(/full name/i), "Ada Obi");
     await userEvent.type(screen.getByLabelText(/email address/i), "ada@example.com");
     await userEvent.click(screen.getByRole("button", { name: /send message/i }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("Tell us what is wrong with the order.");
+    expect(await screen.findByRole("alert")).toHaveTextContent("Say what you need help with.");
     expect(api.sendContactMessage).not.toHaveBeenCalled();
   });
 

@@ -447,15 +447,9 @@ export function OrderView({ order, reload, signedIn, mode, placed = false }: Pro
         <Button variant="secondary" href={`/orders/${order.order_number}/receipt`}>
           {RECEIPT_STATUSES.includes(order.payment_status) ? "Print receipt" : "Print order summary"}
         </Button>
-        {sent ? (
-          <Button variant="secondary" href={`/contact?order=${order.order_number}`}>
-            Report a problem
-          </Button>
-        ) : (
-          <Button variant="secondary" href="/contact">
-            Get help with this order
-          </Button>
-        )}
+        <Button variant="secondary" href={`/contact?order=${order.order_number}`}>
+          {sent ? "Report a problem" : "Get help with this order"}
+        </Button>
         {signedIn && order.is_cancellable && (
           <Button variant="quiet" onClick={() => setConfirmingCancel(true)} disabled={busy}>
             Cancel order

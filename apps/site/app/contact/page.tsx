@@ -79,7 +79,7 @@ const CONTACT_RULES = {
   name: (value: string) => (value.trim().length < 2 ? "Enter your name." : undefined),
   email: validateEmail,
   message: (value: string) => {
-    if (/^Order KF-[0-9-]+:$/.test(value.trim())) return "Tell us what is wrong with the order.";
+    if (/^Order KF-[0-9-]+:$/.test(value.trim())) return "Say what you need help with.";
     return value.trim().length < 10 ? "Write a message of at least 10 characters." : undefined;
   },
 };

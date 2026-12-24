@@ -255,7 +255,10 @@ describe("one order", () => {
 
   it("offers help with the order", async () => {
     render(<OrderDetailClient orderNumber="KF-20261216-00010" />);
-    expect(await screen.findByRole("link", { name: "Get help with this order" })).toHaveAttribute("href", "/contact");
+    expect(await screen.findByRole("link", { name: "Get help with this order" })).toHaveAttribute(
+      "href",
+      "/contact?order=KF-20261216-00010",
+    );
   });
 });
 
