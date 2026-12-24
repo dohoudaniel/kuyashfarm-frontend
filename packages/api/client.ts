@@ -155,6 +155,20 @@ export class NetworkError extends Error {
   }
 }
 
+/**
+ * The API could not say: a rate limit, a fault at its end, or no connection.
+ * Trying again may work, and it is no reason to call somebody signed out.
+ */
+export function isPassingFailure(error: unknown): boolean {
+  if (error instanceof NetworkError) return true;
+  return error instanceof ApiError && (error.status === 429 || error.status >= 500);
+}
+
+/** Pauses between tries at refreshing a session: three tries in all. */
+const REFRESH_PAUSES_MS = [500, 1_500];
+
+const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
 type Json = Record<string, unknown> | unknown[] | null;
 
 /** How long a JSON request may wait for the server's answer. */
@@ -293,8 +307,7 @@ export class ApiClient {
       if (refreshed) {
         return this.request<T>(path, { ...options, skipRefresh: true });
       }
-      this.accessToken = null;
-      this.onUnauthenticated?.();
+      this.endSession();
     }
 
     return this.unwrap<T>(response);
@@ -364,6 +377,10 @@ export class ApiClient {
    * invalidate each other and sign the user out unpredictably. That holds
    * across tabs too, so the request itself runs under a lock every tab
    * shares (see `acrossTabs`).
+   *
+   * False means the API said the session is over. When it could not say, this
+   * tries again and then throws what went wrong, and the old token is kept:
+   * without it the next request would go out as a guest's (A4 AUTH-4).
    */
   private refreshAccessToken(): Promise<boolean> {
     if (this.refreshInFlight) return this.refreshInFlight;
@@ -380,17 +397,23 @@ export class ApiClient {
 
     this.refreshInFlight = (async () => {
       try {
-        const data = await acrossTabs(() =>
-          this.request<{ access_token: string }>("/auth/refresh/", {
-            method: "POST",
-            skipRefresh: true,
-          }),
-        );
-        this.accessToken = data.access_token;
-        return true;
-      } catch {
-        this.accessToken = null;
-        return false;
+        for (let attempt = 0; ; attempt += 1) {
+          try {
+            const data = await acrossTabs(() =>
+              this.request<{ access_token: string }>("/auth/refresh/", {
+                method: "POST",
+                skipRefresh: true,
+              }),
+            );
+            this.accessToken = data.access_token;
+            return true;
+          } catch (error) {
+            if (!isPassingFailure(error)) return false;
+            const wait = REFRESH_PAUSES_MS[attempt];
+            if (wait === undefined) throw error;
+            await pause(wait);
+          }
+        }
       } finally {
         // Cleared on the next tick so every awaiting caller sees the same
         // result before a fresh refresh can begin.
@@ -401,6 +424,11 @@ export class ApiClient {
     })();
 
     return this.refreshInFlight;
+  }
+
+  private endSession(): void {
+    this.accessToken = null;
+    this.onUnauthenticated?.();
   }
 
   get<T>(path: string, options?: Omit<RequestOptions, "method" | "body">): Promise<T> {
@@ -465,8 +493,7 @@ export class ApiClient {
       if (await this.refreshAccessToken()) {
         return this.sendForm<T>(path, body, { method, retrying: true });
       }
-      this.accessToken = null;
-      this.onUnauthenticated?.();
+      this.endSession();
     }
 
     return this.unwrap<T>(response);
@@ -493,8 +520,7 @@ export class ApiClient {
 
     if (response.status === 401 && !retrying) {
       if (await this.refreshAccessToken()) return this.getBlob(path, true);
-      this.accessToken = null;
-      this.onUnauthenticated?.();
+      this.endSession();
     }
     if (!response.ok) return this.unwrap<never>(response);
     return response.blob();
@@ -596,6 +622,13 @@ function publicHeaders(): Record<string, string> {
  * live data is unavailable rather than presenting an empty shop as though the
  * farm had nothing to sell.
  *
+ * **At runtime the last good answer comes first** (A4 FSEC-1). Pages are rebuilt
+ * every minute, and an empty fallback counted as a good page, so a short API
+ * failure replaced the shop with "Nothing is in stock right now". Next keeps
+ * every answer it has cached, however old, so that is what a failed call uses;
+ * the fallback is for when there has never been one, as in a build with the
+ * API down. A 404 for one product is an answer, not a failure.
+ *
  * Detail fetches — one product, one class, one article — supply no fallback on
  * purpose. There is no meaningful degraded version of "this specific thing",
  * and Next's `not-found` handling is the right answer there.
@@ -617,6 +650,24 @@ export async function fetchPublic<T>(
     return init!.offlineFallback as T;
   };
 
+  const lastGood = async (reason: string): Promise<{ data: T } | null> => {
+    try {
+      const stored = await fetch(url, {
+        headers: publicHeaders(),
+        // Any age will do. Already aborted, so with nothing stored this ends
+        // here instead of asking the failing API a second time.
+        next: { revalidate: false, tags: init?.tags },
+        signal: AbortSignal.abort(),
+      });
+      if (!stored.ok) return null;
+      const { data } = (await stored.json()) as ApiEnvelope<T>;
+      console.warn(`[api] ${url} unavailable (${reason}) — using the last good answer.`);
+      return { data };
+    } catch {
+      return null;
+    }
+  };
+
   let response: Response;
   try {
     response = await fetch(url, {
@@ -633,6 +684,8 @@ export async function fetchPublic<T>(
       signal: AbortSignal.timeout(init?.timeoutMs ?? 8000),
     });
   } catch (error) {
+    const stored = await lastGood("unreachable or too slow");
+    if (stored) return stored.data;
     if (canDegrade) return degrade("unreachable or too slow");
     throw error;
   }
@@ -641,6 +694,9 @@ export async function fetchPublic<T>(
     // A spun-down Render service answers 404 here; a crashed one 502 or 503.
     // None of them is a page-level error when the caller can render without
     // the data.
+    const stored =
+      canDegrade || response.status !== 404 ? await lastGood(`HTTP ${response.status}`) : null;
+    if (stored) return stored.data;
     if (canDegrade) return degrade(`HTTP ${response.status}`);
     throw new ApiError(`Request failed (${response.status}).`, response.status);
   }

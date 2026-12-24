@@ -24,6 +24,7 @@ import { TwoFactorSection } from "@kuyash/auth/TwoFactorSection";
 import { Button } from "@kuyash/ui/Button";
 import { getTwoFactorStatus, type TwoFactorStatus } from "@kuyash/api/auth";
 import { useAuth } from "@kuyash/auth/AuthContext";
+import { SessionNotice } from "@kuyash/auth/SessionNotice";
 
 import { appOrigin, configuredAppUrls } from "@kuyash/auth/destination";
 
@@ -76,9 +77,10 @@ export function AdminGuard({
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-canvas">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-canvas">
         <Loader2 aria-hidden className="h-6 w-6 animate-spin text-body" />
         <span className="sr-only">Loading</span>
+        <SessionNotice className="mx-4 max-w-md" />
       </div>
     );
   }

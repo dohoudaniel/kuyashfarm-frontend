@@ -13,6 +13,7 @@
  */
 
 import type { Metadata } from "next";
+import { cache } from "react";
 import { notFound } from "next/navigation";
 
 import { ProductGrid } from "@/components/shop/ProductGrid";
@@ -20,6 +21,13 @@ import { Breadcrumb, SectionHeader } from "@kuyash/ui";
 import { fetchCategoryPublic, fetchProductsPublic } from "@kuyash/api/catalogue";
 import { ApiError } from "@kuyash/api/client";
 import { canonical } from "@/lib/canonical";
+import { isSlug } from "@/lib/slug";
+
+/** Once per render: the title and the page both need it (A4 FSEC-1). */
+const loadCategory = cache(async (slug: string) => {
+  if (!isSlug(slug)) throw new ApiError("No such category.", 404);
+  return fetchCategoryPublic(slug);
+});
 
 interface PageProps {
   params: Promise<{ category: string }>;
@@ -29,7 +37,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { category: slug } = await params;
 
   try {
-    const category = await fetchCategoryPublic(slug);
+    const category = await loadCategory(slug);
     return {
       // The root template adds "| Kuyash Integrated Farm"; saying it here too
       // printed the brand twice. Open Graph has no template, so it keeps it.
@@ -68,7 +76,7 @@ export default async function ShopPage({ params }: PageProps) {
   let products;
   try {
     [category, products] = await Promise.all([
-      fetchCategoryPublic(slug),
+      loadCategory(slug),
       fetchProductsPublic({ category: slug, page_size: 60 }),
     ]);
   } catch (error) {

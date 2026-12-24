@@ -29,7 +29,9 @@ import { farmToday, loadRound } from "./offline";
 type SignedOut = "checking" | "saved" | "sign-in";
 
 function DriverGuard({ children }: { children: React.ReactNode }) {
-  const { isLoading, isAuthenticated, user, refresh } = useAuth();
+  const { isLoading: checking, sessionUnconfirmed, isAuthenticated, user, refresh } = useAuth();
+  // Out of signal the session cannot be checked, and the saved round must open.
+  const isLoading = checking && !sessionUnconfirmed;
   const routing = useBackofficeRouting();
   const [signedOut, setSignedOut] = useState<SignedOut>("checking");
   /** Bumped to look again after the session was retried and is still gone. */
