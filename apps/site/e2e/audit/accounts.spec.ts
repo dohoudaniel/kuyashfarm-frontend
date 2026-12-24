@@ -61,10 +61,24 @@ async function signUp(page: Page, email: string, password: string) {
   await page.getByRole("button", { name: /create account/i }).click();
 }
 
+/** The customer area puts every setting on one page (FE #127). */
 async function openSecurity(page: Page) {
-  await page.goto("/profile");
-  await page.getByRole("tab", { name: /security/i }).click();
-  await expect(page.getByRole("heading", { name: /change password/i })).toBeVisible();
+  await page.goto("/profile#security");
+  await expect(page.getByRole("heading", { name: /sign-in and security/i })).toBeVisible();
+}
+
+async function openPasswordForm(page: Page) {
+  await openSecurity(page);
+  await page.getByRole("button", { name: /^change password$/i }).click();
+  await expect(page.locator("#current")).toBeVisible();
+}
+
+/** The person's name: a button on public pages, plain text in the customer area. */
+function nameShown(page: Page, name: RegExp) {
+  return page
+    .getByRole("button", { name })
+    .or(page.getByRole("navigation", { name: "Your account" }).getByText(name))
+    .first();
 }
 
 test("sign-up needs the terms, then asks the person to check their email", async ({ page }) => {
@@ -99,6 +113,9 @@ test("an unverified account cannot sign in, and can ask for the link again", asy
 
 test("the newest link verifies and signs in", async ({ page }) => {
   await page.goto(await verificationLink(newcomer));
+  // Each test is a new browser, and this one did not sign up (A4 AUTH-1).
+  await page.getByLabel("Password", { exact: true }).fill(firstPassword);
+  await page.getByRole("button", { name: /save and sign in/i }).click();
   await expect(page.getByRole("heading", { name: /you're all set/i })).toBeVisible();
   await expect(page.getByRole("button", { name: /nkechi/i })).toBeVisible();
 });
@@ -156,7 +173,7 @@ test("two-factor: a wrong code is refused, the app's code signs in", async ({ pa
   await code.fill(await freshTotp(page, auditTotpSecret()));
   await code.press("Enter");
   await expect(page).not.toHaveURL(/\/login/);
-  await expect(page.getByRole("button", { name: /tunde/i })).toBeVisible();
+  await expect(nameShown(page, /tunde/i)).toBeVisible();
 });
 
 // Fixed: a wrong code is cleared and the box focused.
@@ -191,6 +208,8 @@ test("two-factor: turn off with the password, set up again, ten new codes", asyn
   await page.locator("#pw-2fa").fill(auditPassword());
   await page.getByRole("button", { name: /^turn off$/i }).click();
   await page.getByRole("button", { name: /set up two-factor/i }).click();
+  await page.locator("#pw-2fa-start").fill(auditPassword());
+  await page.getByRole("button", { name: /^continue$/i }).click();
 
   await page.getByText(/can't scan it/i).click();
   const secret = (await page.locator("details p").innerText()).replace(/\s/g, "");
@@ -202,18 +221,18 @@ test("two-factor: turn off with the password, set up again, ten new codes", asyn
 
 test("change password: the wrong current one is refused, the right one keeps you signed in", async ({ page }) => {
   await signIn(page, newcomer, resetPassword);
-  await openSecurity(page);
+  await openPasswordForm(page);
 
   await page.locator("#current").fill("not-my-password-1");
   await page.locator("#next").fill(changedPassword);
   await page.locator("#confirm").fill(changedPassword);
-  await page.getByRole("button", { name: /^change password$/i }).click();
+  await page.getByRole("button", { name: /^save new password$/i }).click();
   await expect(page.getByRole("alert").filter({ hasText: /current password is incorrect/i })).toBeAttached();
 
   await page.locator("#current").fill(resetPassword);
-  await page.getByRole("button", { name: /^change password$/i }).click();
+  await page.getByRole("button", { name: /^save new password$/i }).click();
   await expect(page.getByRole("status").filter({ hasText: /password changed/i })).toBeAttached();
-  await expect(page.getByRole("button", { name: /nkechi/i })).toBeVisible();
+  await expect(nameShown(page, /nkechi/i)).toBeVisible();
 });
 
 test("download my data gives every section and no password", async ({ page }) => {
@@ -280,11 +299,11 @@ test.describe("open findings", () => {
 // Fixed (FINDINGS.md says when), so an ordinary test now.
 test("P8-B-5: a Security error shows next to the form that caused it", async ({ page }) => {
   await signIn(page, persona("customer"), auditPassword());
-  await openSecurity(page);
+  await openPasswordForm(page);
   await page.locator("#current").fill("not-my-password-1");
   await page.locator("#next").fill(changedPassword);
   await page.locator("#confirm").fill(changedPassword);
-  await page.getByRole("button", { name: /^change password$/i }).click();
+  await page.getByRole("button", { name: /^save new password$/i }).click();
   await expect(page.getByText(/current password is incorrect/i)).toBeInViewport({ timeout: 5_000 });
 });
 
@@ -307,6 +326,6 @@ test("sign out everywhere: another device is signed out, this one stays", async 
   await elsewhere.goto("/profile");
   await expect(elsewhere.getByText(/sign in to manage your details/i)).toBeVisible({ timeout: 10_000 });
   await page.goto("/profile");
-  await expect(page.getByRole("tab", { name: /security/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /sign-in and security/i })).toBeVisible();
   await other.close();
 });

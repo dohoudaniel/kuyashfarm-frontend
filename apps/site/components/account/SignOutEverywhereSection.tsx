@@ -33,7 +33,7 @@ export function SignOutEverywhereSection({ bare = false }: { bare?: boolean } = 
       setNotice({
         at: "everywhere",
         tone: "success",
-        text: "Your other devices are signed out. A page already open on one may keep working for a few minutes.",
+        text: "Your other devices are signed out.",
       });
     } catch (caught) {
       setNotice({

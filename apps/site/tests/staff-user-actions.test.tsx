@@ -25,6 +25,7 @@ const admin = {
   deactivateUser: vi.fn(),
   reactivateUser: vi.fn(),
   changeUserRole: vi.fn(),
+  removeUserTwoFactor: vi.fn(),
 };
 vi.mock("@kuyash/api/admin", () =>
   Object.fromEntries(
@@ -143,6 +144,46 @@ describe("an administrator", () => {
 
     expect(screen.queryByRole("button", { name: /deactivate/i })).toBeNull();
     expect(screen.getByText(/your own account/i)).toBeInTheDocument();
+  });
+});
+
+// Nobody could take a second factor off an account, so losing a phone and the
+// codes locked its owner out for good (A4 AUTH-5; owner, 23 December 2026).
+describe("someone who has lost their second factor", () => {
+  beforeEach(() => admin.getStaffUser.mockResolvedValue({ ...DETAIL, two_factor_enabled: true }));
+
+  it("has it removed, once there is a reason", async () => {
+    admin.removeUserTwoFactor.mockResolvedValue({ ...DETAIL, two_factor_enabled: false });
+    await openTunde();
+
+    await userEvent.click(screen.getByRole("button", { name: /remove two-factor/i }));
+    expect(screen.getByRole("button", { name: /remove two-factor/i })).toBeDisabled();
+    expect(screen.getByText(/check who is asking first/i)).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText(/reason/i), "Lost phone, called him");
+    await userEvent.click(screen.getByRole("button", { name: /remove two-factor/i }));
+    expect(admin.removeUserTwoFactor).not.toHaveBeenCalled();
+    expect(screen.getByRole("dialog", { name: /remove two-factor/i })).toHaveTextContent(/signed out everywhere/i);
+    await userEvent.click(screen.getByRole("button", { name: /confirm removal/i }));
+
+    await waitFor(() =>
+      expect(admin.removeUserTwoFactor).toHaveBeenCalledWith("u2", "Lost phone, called him"),
+    );
+    await waitFor(() => expect(screen.queryByRole("button", { name: /two-factor/i })).toBeNull());
+  });
+
+  it("does not carry a reason from one action into another", async () => {
+    await openTunde();
+    await userEvent.click(screen.getByRole("button", { name: /remove two-factor/i }));
+    await userEvent.type(screen.getByLabelText(/reason/i), "Lost phone");
+    await userEvent.click(screen.getByRole("button", { name: /deactivate account/i }));
+
+    expect(screen.getByLabelText(/reason/i)).toHaveValue("");
+  });
+
+  it("is not offered for an account without one", async () => {
+    admin.getStaffUser.mockResolvedValue({ ...DETAIL, two_factor_enabled: false });
+    await openTunde();
+    expect(screen.queryByRole("button", { name: /two-factor/i })).toBeNull();
   });
 });
 

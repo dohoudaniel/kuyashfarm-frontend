@@ -348,7 +348,7 @@ export interface paths {
         put?: never;
         /**
          * Confirm two-factor enrolment
-         * @description Returns the recovery codes **once**. They are stored hashed, so this is the only time they can be shown — put them in front of the user rather than logging them.
+         * @description Returns the recovery codes **once**. They are stored hashed, so this is the only time they can be shown — put them in front of the user rather than logging them. Every session is ended and this one gets a new access token and refresh cookie: a session opened with the password alone must not carry on beside a second factor.
          */
         post: operations["auth_2fa_confirm_create"];
         delete?: never;
@@ -392,7 +392,7 @@ export interface paths {
         put?: never;
         /**
          * Begin two-factor enrolment
-         * @description Creates an unconfirmed device and returns a QR code. Two-factor is **not** active until a code from the app is confirmed — switching it on here would lock people out at their next sign-in with a secret they never successfully scanned.
+         * @description Creates an unconfirmed device and returns a QR code. Two-factor is **not** active until a code from the app is confirmed — switching it on here would lock people out at their next sign-in with a secret they never successfully scanned. Needs the password; an account without one needs a sign-in in the last 10 minutes, or gets 403 `sign_in_again`.
          */
         post: operations["auth_2fa_enrol_create"];
         delete?: never;
@@ -901,7 +901,7 @@ export interface paths {
         put?: never;
         /**
          * Sign out everywhere else
-         * @description Revokes every refresh token the account holds and emails the owner. This device gets a fresh access token and refresh cookie, so it stays signed in. Another device's access token lasts until it expires (JWT_ACCESS_MINUTES), so it is signed out within that time.
+         * @description Revokes every refresh token the account holds and emails the owner. This device gets a fresh access token and refresh cookie, so it stays signed in. Every other device is refused from its next request.
          */
         post: operations["auth_sign_out_everywhere_create"];
         delete?: never;
@@ -943,23 +943,7 @@ export interface paths {
         put?: never;
         /**
          * Verify an email address
-         * @description Confirm an address from an emailed link, and sign the person in.
-         *
-         *     **Why this issues a session when registration deliberately does not.**
-         *     Registration returns no tokens on purpose: anyone can POST an address they
-         *     do not own, so signing them in would hand out a session on an unproven
-         *     claim. Following the link inverts that — it proves control of the mailbox,
-         *     which is a stronger proof than the password flow asks for.
-         *
-         *     The session is minted only when `newly_verified` is true, so a replayed
-         *     link cannot produce a second one. That guard matters because the link
-         *     travels by email and survives in browser history: it is a bearer credential
-         *     for exactly one use, and `accounts/tokens.py` hashes `is_email_verified` so
-         *     the token stops validating the instant it is spent.
-         *
-         *     Without this the page said "Email verified" and left the visitor signed
-         *     out, staring at a "Sign in" button, with no indication that anything had
-         *     been accomplished.
+         * @description Signs in at once in the browser that signed up. In any other it answers 403 `password_required` and changes nothing: send the same `uid` and `token` with `new_password`, which replaces whatever password was typed at sign-up.
          */
         post: operations["auth_verify_email_create"];
         delete?: never;
@@ -4003,6 +3987,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/staff/users/{id}/remove-two-factor/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Remove two-factor from an account (admin)
+         * @description Signs the account out everywhere and emails its owner.
+         */
+        post: operations["staff_users_remove_two_factor_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/staff/users/{id}/role/": {
         parameters: {
             query?: never;
@@ -4878,6 +4882,11 @@ export interface components {
         };
         /** @description The uid/token pair from an emailed link. Single-use. */
         EmailVerificationRequest: {
+            /**
+             * @description Send this after a 403 `password_required`: see the endpoint.
+             * @default
+             */
+            new_password: string;
             token: string;
             uid: string;
         };
@@ -5246,13 +5255,17 @@ export interface components {
          * @enum {string}
          */
         OrderStatusEnum: "PENDING" | "CONFIRMED" | "PROCESSING" | "PACKED" | "SHIPPED" | "DELIVERED" | "CANCELLED" | "REFUNDED";
-        /** @description One step in an order's history, for the tracking timeline. */
+        /**
+         * @description One step in an order's history, for the customer's tracking timeline.
+         *
+         *     Without `note`: it is where staff write to each other, and where the system
+         *     records who collected cash and why money was refunded (A4 SEC-7).
+         */
         OrderStatusEvent: {
             /** Format: date-time */
             readonly created_at: string;
             /** From */
             from_status?: string;
-            note?: string;
             /** To */
             to_status: string;
         };
@@ -6378,6 +6391,7 @@ export interface components {
             amount: string;
         };
         RecoveryCodes: {
+            access_token: string;
             recovery_codes: string[];
         };
         /** @description An amount and a reason. Refunds are recorded as negative payments. */
@@ -6486,6 +6500,10 @@ export interface components {
          *     and shown to them, so it is written for them, not about them.
          */
         RejectRequest: {
+            reason: string;
+        };
+        RemoveTwoFactorRequest: {
+            /** @description Why, and how you checked who was asking. Kept in the audit log. */
             reason: string;
         };
         /** @description The gallery order, as a drag-and-drop hands it over. */
@@ -7264,7 +7282,7 @@ export interface components {
              */
             shipping_total: string;
             status?: components["schemas"]["OrderStatusEnum"];
-            readonly status_events: components["schemas"]["OrderStatusEvent"][];
+            readonly status_events: components["schemas"]["StaffOrderStatusEvent"][];
             /** Format: decimal */
             subtotal: string;
             /**
@@ -7305,6 +7323,16 @@ export interface components {
             /** Format: date-time */
             readonly placed_at: string;
             status?: components["schemas"]["OrderStatusEnum"];
+        };
+        /** @description The same step as staff see it, with the internal note. */
+        StaffOrderStatusEvent: {
+            /** Format: date-time */
+            readonly created_at: string;
+            /** From */
+            from_status?: string;
+            note?: string;
+            /** To */
+            to_status: string;
         };
         /** @description A charge, attempt or refund row, as staff need to see it. Refunds are negative. */
         StaffPayment: {
@@ -7770,6 +7798,7 @@ export interface components {
              */
             readonly role: components["schemas"]["RoleEnum"];
             readonly total_spent: string;
+            readonly two_factor_enabled: boolean;
         };
         StaffUserSummary: {
             deactivated: number;
@@ -7992,10 +8021,18 @@ export interface components {
             qr_code: string;
             secret: string;
         };
+        TwoFactorEnrolRequest: {
+            /**
+             * @description Your current password. An account that only signs in with Google has none.
+             * @default
+             */
+            password: string;
+        };
         TwoFactorStatus: {
             /** Format: date-time */
             confirmed_at: string | null;
             enabled: boolean;
+            has_password: boolean;
             method: string | null;
             recommended: boolean;
             recovery_codes_remaining: number;
@@ -8911,7 +8948,13 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["TwoFactorEnrolRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TwoFactorEnrolRequest"];
+                "multipart/form-data": components["schemas"]["TwoFactorEnrolRequest"];
+            };
+        };
         responses: {
             200: {
                 headers: {
@@ -21889,6 +21932,77 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["StaffUserDetail"];
+                        /** @example [] */
+                        errors: unknown[];
+                        /** @example OK */
+                        message: string;
+                        /** @example true */
+                        success: boolean;
+                    };
+                };
+            };
+            /** @description Validation failed. `errors` names the offending fields. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No credentials, or an expired access token. Refresh via `POST /auth/refresh/` and replay the request once. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Authenticated, but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No such object — or one that exists but is not yours to see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    staff_users_remove_two_factor_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RemoveTwoFactorRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RemoveTwoFactorRequest"];
+                "multipart/form-data": components["schemas"]["RemoveTwoFactorRequest"];
+            };
+        };
         responses: {
             200: {
                 headers: {

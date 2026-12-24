@@ -312,9 +312,9 @@ export function getStaffOrder(orderNumber: string): Promise<StaffOrderDetail> {
 export function setOrderStatus(
   orderNumber: string,
   status: string,
-  notes = "",
+  note = "",
 ): Promise<Record<string, unknown>> {
-  return apiClient.post(`/staff/orders/${orderNumber}/status/`, { status, notes });
+  return apiClient.post(`/staff/orders/${orderNumber}/status/`, { status, note });
 }
 
 export interface RefundInput {
@@ -754,6 +754,7 @@ export interface StaffUserDetail extends StaffUser {
     status: string;
     registered_at: string;
   }[];
+  two_factor_enabled: boolean;
 }
 
 /** The chips above the directory. One query server-side, not one per chip. */
@@ -808,6 +809,14 @@ export function deactivateUser(id: string, reason = ""): Promise<StaffUserDetail
 
 export function reactivateUser(id: string): Promise<StaffUserDetail> {
   return apiClient.post<StaffUserDetail>(`/staff/users/${id}/reactivate/`);
+}
+
+/**
+ * For someone who has lost their phone and their recovery codes. Signs the
+ * account out everywhere and emails its owner. The reason is required.
+ */
+export function removeUserTwoFactor(id: string, reason: string): Promise<StaffUserDetail> {
+  return apiClient.post<StaffUserDetail>(`/staff/users/${id}/remove-two-factor/`, { reason });
 }
 
 export function changeUserRole(id: string, role: Role): Promise<StaffUserDetail> {

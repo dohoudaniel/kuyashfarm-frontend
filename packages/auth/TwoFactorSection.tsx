@@ -83,6 +83,9 @@ export function TwoFactorSection({
 
   const [code, setCode] = useState("");
   const [password, setPassword] = useState("");
+  // The password asked for before setup starts, kept apart from the one that
+  // guards new codes and turning it off.
+  const [starting, setStarting] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
@@ -108,11 +111,20 @@ export function TwoFactorSection({
     void load();
   }, [load]);
 
-  async function start() {
+  async function start(event?: React.FormEvent) {
+    event?.preventDefault();
+    // An account that only signs in with Google has no password to ask for.
+    if (!starting && status?.has_password !== false) {
+      setError("");
+      setStarting(true);
+      return;
+    }
     setBusy(true);
     setError("");
     try {
-      setEnrolment(await beginTwoFactorEnrolment());
+      setEnrolment(await beginTwoFactorEnrolment(password));
+      setStarting(false);
+      setPassword("");
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : "Could not start setup.");
     } finally {
@@ -354,10 +366,52 @@ export function TwoFactorSection({
             </button>
           </form>
         </div>
+      ) : starting ? (
+        <form onSubmit={start} className="space-y-3">
+          <div className="max-w-sm">
+            <label htmlFor="pw-2fa-start" className="mb-1 block text-small font-medium text-body">
+              Enter your password to continue
+            </label>
+            <div className="relative">
+              <input
+                id="pw-2fa-start"
+                type={pwVisible ? "text" : "password"}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                required
+                autoFocus
+                autoComplete="current-password"
+                className="w-full rounded-input border border-control py-2.5 pl-4 pr-11 focus:border-transparent focus:ring-2 focus:ring-action"
+              />
+              <PasswordToggle visible={pwVisible} onToggle={() => setPwVisible((was) => !was)} />
+            </div>
+          </div>
+          <div className="flex gap-2">
+            <button
+              type="submit"
+              disabled={busy}
+              className="flex items-center gap-2 rounded-full bg-action min-h-11 px-5 py-2.5 text-small font-semibold text-white hover:bg-action-hover disabled:opacity-60"
+            >
+              {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+              Continue
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setStarting(false);
+                setPassword("");
+                setError("");
+              }}
+              className="rounded-full min-h-11 px-5 py-2.5 text-small font-medium text-body hover:text-ink"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
       ) : (
         <button
           type="button"
-          onClick={start}
+          onClick={() => void start()}
           disabled={busy}
           className="flex items-center gap-2 rounded-full bg-action min-h-11 px-5 py-2.5 text-small font-semibold text-white hover:bg-action-hover disabled:opacity-60"
         >

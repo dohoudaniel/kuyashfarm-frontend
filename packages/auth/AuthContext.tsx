@@ -58,7 +58,7 @@ interface AuthContextValue {
    * back with it. Resolves to `false` when the link had already been used, in
    * which case the address is verified but nobody was signed in.
    */
-  completeEmailVerification: (uid: string, token: string) => Promise<boolean>;
+  completeEmailVerification: (uid: string, token: string, newPassword?: string) => Promise<boolean>;
   /** Sign in with a Google authorization code. Same two outcomes as `login`. */
   signInWithGoogle: (code: string, redirectUri: string) => Promise<LoginOutcome>;
   /** Resolves when the request is accepted. Does not sign in — see below. */
@@ -245,8 +245,8 @@ export const AuthProvider: React.FC<{
    * no session was issued and the page must not claim the visitor is signed in.
    */
   const completeEmailVerification = useCallback(
-    async (uid: string, token: string) => {
-      const { user: verified, access_token } = await authApi.verifyEmail(uid, token);
+    async (uid: string, token: string, newPassword?: string) => {
+      const { user: verified, access_token } = await authApi.verifyEmail(uid, token, newPassword);
 
       if (!access_token) return false;
 
