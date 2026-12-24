@@ -7,6 +7,7 @@
  */
 
 import type { Metadata } from "next";
+import { cache } from "react";
 import { notFound, permanentRedirect } from "next/navigation";
 
 import { DeliveryInfoBlock } from "@/components/shop/DeliveryInfoBlock";
@@ -18,8 +19,15 @@ import { Breadcrumb } from "@kuyash/ui";
 import { fetchProductPublic, fetchProductsPublic } from "@kuyash/api/catalogue";
 import { ApiError } from "@kuyash/api/client";
 import { canonical } from "@/lib/canonical";
+import { isSlug } from "@/lib/slug";
 import { fetchDelivery } from "@kuyash/api/delivery";
 import type { ProductDetail } from "@kuyash/api/types";
+
+/** Once per render: the title and the page both need it (A4 FSEC-1). */
+const loadProduct = cache(async (slug: string): Promise<ProductDetail> => {
+  if (!isSlug(slug)) throw new ApiError("No such product.", 404);
+  return fetchProductPublic(slug);
+});
 
 interface PageProps {
   params: Promise<{ category: string; product: string }>;
@@ -28,7 +36,7 @@ interface PageProps {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { product: slug } = await params;
   try {
-    const product = await fetchProductPublic(slug);
+    const product = await loadProduct(slug);
     return {
       // The root template adds the brand (see the category page).
       title: product.name,
@@ -65,7 +73,7 @@ export default async function ProductPage({ params }: PageProps) {
 
   let product;
   try {
-    product = await fetchProductPublic(slug);
+    product = await loadProduct(slug);
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) notFound();
     throw error;

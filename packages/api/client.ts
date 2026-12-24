@@ -596,6 +596,13 @@ function publicHeaders(): Record<string, string> {
  * live data is unavailable rather than presenting an empty shop as though the
  * farm had nothing to sell.
  *
+ * **At runtime the last good answer comes first** (A4 FSEC-1). Pages are rebuilt
+ * every minute, and an empty fallback counted as a good page, so a short API
+ * failure replaced the shop with "Nothing is in stock right now". Next keeps
+ * every answer it has cached, however old, so that is what a failed call uses;
+ * the fallback is for when there has never been one, as in a build with the
+ * API down. A 404 for one product is an answer, not a failure.
+ *
  * Detail fetches — one product, one class, one article — supply no fallback on
  * purpose. There is no meaningful degraded version of "this specific thing",
  * and Next's `not-found` handling is the right answer there.
@@ -617,6 +624,24 @@ export async function fetchPublic<T>(
     return init!.offlineFallback as T;
   };
 
+  const lastGood = async (reason: string): Promise<{ data: T } | null> => {
+    try {
+      const stored = await fetch(url, {
+        headers: publicHeaders(),
+        // Any age will do. Already aborted, so with nothing stored this ends
+        // here instead of asking the failing API a second time.
+        next: { revalidate: false, tags: init?.tags },
+        signal: AbortSignal.abort(),
+      });
+      if (!stored.ok) return null;
+      const { data } = (await stored.json()) as ApiEnvelope<T>;
+      console.warn(`[api] ${url} unavailable (${reason}) — using the last good answer.`);
+      return { data };
+    } catch {
+      return null;
+    }
+  };
+
   let response: Response;
   try {
     response = await fetch(url, {
@@ -633,6 +658,8 @@ export async function fetchPublic<T>(
       signal: AbortSignal.timeout(init?.timeoutMs ?? 8000),
     });
   } catch (error) {
+    const stored = await lastGood("unreachable or too slow");
+    if (stored) return stored.data;
     if (canDegrade) return degrade("unreachable or too slow");
     throw error;
   }
@@ -641,6 +668,9 @@ export async function fetchPublic<T>(
     // A spun-down Render service answers 404 here; a crashed one 502 or 503.
     // None of them is a page-level error when the caller can render without
     // the data.
+    const stored =
+      canDegrade || response.status !== 404 ? await lastGood(`HTTP ${response.status}`) : null;
+    if (stored) return stored.data;
     if (canDegrade) return degrade(`HTTP ${response.status}`);
     throw new ApiError(`Request failed (${response.status}).`, response.status);
   }
