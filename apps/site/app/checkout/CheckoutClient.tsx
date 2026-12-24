@@ -90,7 +90,7 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
   // Inside the customer shell the shell gives the page its room; outside it,
   // the public header needs clearing.
   const mainClass = cx("min-h-screen", !inShell && "bg-cream pt-24 pb-section-sm");
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, isLoading: sessionLoading } = useAuth();
   const { cart, error: cartError, load: loadCart } = useCartStore();
 
   const [address, setAddress] = useState(EMPTY_ADDRESS);
@@ -362,12 +362,13 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
   }
 
   // Not loaded yet is not empty (P8-C-5): the page said "Your cart is empty"
-  // for about a second before the form, on every full page load.
-  if (!cart) {
+  // for about a second before the form, on every full page load. Nor is a
+  // basket fetched before it is known who is asking: it is a guest's.
+  if (!cart || sessionLoading) {
     return (
       <main className={mainClass}>
         <div className="content-container max-w-3xl text-center">
-          {cartError ? (
+          {cartError && !cart ? (
             <div role="alert">
               <p className="mb-4 text-base text-ink">We could not load your cart. {cartError}</p>
               <Button variant="secondary" onClick={() => void loadCart()}>

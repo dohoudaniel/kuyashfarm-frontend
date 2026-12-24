@@ -23,7 +23,7 @@ import React, {
   useState,
 } from "react";
 
-import { apiClient, hasSessionHint } from "@kuyash/api/client";
+import { apiClient, hasSessionHint, isPassingFailure } from "@kuyash/api/client";
 import * as authApi from "@kuyash/api/auth";
 import { clearCartSessionId, mergeCart } from "@kuyash/api/cart";
 import type { User } from "@kuyash/api/types";
@@ -41,7 +41,15 @@ export type LoginOutcome =
 
 interface AuthContextValue {
   user: User | null;
+  /** True until it is known whether anybody is signed in. */
   isLoading: boolean;
+  /**
+   * Still loading because the API could not say whether this session is good
+   * (busy, faulty or unreachable). It is asked again until it can.
+   */
+  sessionUnconfirmed: boolean;
+  /** Ask again now, for a "Try again" button. */
+  checkSession: () => Promise<void>;
   isAuthenticated: boolean;
   /** Server-computed entitlement. Never inferred from account_type here. */
   getsBulkPricing: boolean;
@@ -76,6 +84,9 @@ interface AuthContextValue {
   setAvatar: (file: File) => Promise<User>;
   clearAvatar: () => Promise<User>;
 }
+
+/** How long to wait before asking about an unconfirmed session again. */
+const CHECK_AGAIN_MS = [5_000, 10_000, 30_000];
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
@@ -113,7 +124,22 @@ export const AuthProvider: React.FC<{
 
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [sessionUnconfirmed, setSessionUnconfirmed] = useState(false);
   const bootstrapped = useRef(false);
+  /** Goes up when a look at the session starts or stops mattering. */
+  const look = useRef(0);
+  const gone = useRef(false);
+  const again = useRef<{ timer?: ReturnType<typeof setTimeout>; tries: number }>({ tries: 0 });
+
+  /** The session is known, one way or the other: stop looking. */
+  const settle = useCallback((known: User | null) => {
+    look.current += 1;
+    clearTimeout(again.current.timer);
+    again.current = { tries: 0 };
+    setUser(known);
+    setSessionUnconfirmed(false);
+    setIsLoading(false);
+  }, []);
 
   /**
    * Restore the session on load.
@@ -122,8 +148,11 @@ export const AuthProvider: React.FC<{
    * nothing. The HttpOnly refresh cookie is what proves we are still signed
    * in; `/auth/me/` triggers the client's silent refresh and returns the user
    * if that cookie is still good.
+   *
+   * If the API cannot say, this is not "signed out" (A4 AUTH-4): the page
+   * stays as it is while loading, says so, and asks again.
    */
-  const bootstrap = useCallback(async () => {
+  const checkSession = useCallback(async () => {
     // Most visitors are not signed in, and for them this whole exchange was
     // two guaranteed 401s — `/auth/me/`, then the silent `/auth/refresh/` it
     // provokes — before the page could do anything useful. The server sets a
@@ -135,24 +164,35 @@ export const AuthProvider: React.FC<{
     // request still runs the normal refresh path. Nothing is authorised on the
     // strength of this cookie.
     if (!hasSessionHint()) {
-      setUser(null);
-      setIsLoading(false);
+      settle(null);
       return;
     }
 
+    clearTimeout(again.current.timer);
+    const mine = (look.current += 1);
     try {
       const restored = await authApi.getCurrentUser();
       // A basket filled before the session came back (an Add tapped while the
       // refresh was still in flight) went in as a guest. Fold it in before
       // announcing the user, exactly as sign-in does (OI-3).
       await mergeGuestBasket();
-      setUser(restored);
-    } catch {
-      setUser(null);
-    } finally {
-      setIsLoading(false);
+      if (mine === look.current) settle(restored);
+    } catch (error) {
+      if (gone.current || mine !== look.current) return;
+      if (!isPassingFailure(error)) {
+        settle(null);
+        return;
+      }
+      setSessionUnconfirmed(true);
+      const wait = CHECK_AGAIN_MS[Math.min(again.current.tries, CHECK_AGAIN_MS.length - 1)];
+      again.current.tries += 1;
+      again.current.timer = setTimeout(() => void checkSessionRef.current(), wait);
     }
-  }, []);
+  }, [settle]);
+  const checkSessionRef = useRef(checkSession);
+  useEffect(() => {
+    checkSessionRef.current = checkSession;
+  }, [checkSession]);
 
   useEffect(() => {
     if (bootstrapped.current) return;
@@ -161,10 +201,20 @@ export const AuthProvider: React.FC<{
     // When a refresh finally fails, drop the session rather than leaving a
     // stale user on screen with a dead token.
     apiClient.setUnauthenticatedHandler(() => setUser(null));
-    void bootstrap();
+    void checkSession();
 
     return () => apiClient.setUnauthenticatedHandler(null);
-  }, [bootstrap]);
+  }, [checkSession]);
+
+  // Nobody is waiting for the answer once the page has gone.
+  useEffect(() => {
+    const waiting = again;
+    gone.current = false;
+    return () => {
+      gone.current = true;
+      clearTimeout(waiting.current.timer);
+    };
+  }, []);
 
   const afterSignIn = useCallback(async (signedIn: User) => {
     // Merge first, then announce the sign-in. The Navbar reloads the cart the
@@ -174,8 +224,8 @@ export const AuthProvider: React.FC<{
     // cart (OI-1). The access token is already on the client, so the merge
     // does not need React state to be updated first.
     await mergeGuestBasket();
-    setUser(signedIn);
-  }, []);
+    settle(signedIn);
+  }, [settle]);
 
   /**
    * Sign in with a password.
@@ -274,20 +324,21 @@ export const AuthProvider: React.FC<{
     try {
       await authApi.logout();
     } finally {
-      setUser(null);
+      settle(null);
       // One person's saved products must not survive into the next session on
       // a shared device: the app clears what it keeps (the site's wishlist).
       onSignOutRef.current?.();
     }
-  }, []);
+  }, [settle]);
 
   const refresh = useCallback(async () => {
     try {
-      setUser(await authApi.getCurrentUser());
-    } catch {
-      setUser(null);
+      settle(await authApi.getCurrentUser());
+    } catch (error) {
+      // Only the API can say a session is over; a busy one has not said it.
+      if (!isPassingFailure(error)) settle(null);
     }
-  }, []);
+  }, [settle]);
 
   const updateProfile = useCallback(async (input: { full_name?: string; phone?: string }) => {
     const updated = await authApi.updateProfile(input);
@@ -311,6 +362,8 @@ export const AuthProvider: React.FC<{
     () => ({
       user,
       isLoading,
+      sessionUnconfirmed,
+      checkSession,
       isAuthenticated: user !== null,
       getsBulkPricing: user?.gets_bulk_pricing ?? false,
       isBackOffice: user?.is_back_office ?? false,
@@ -328,6 +381,8 @@ export const AuthProvider: React.FC<{
     [
       user,
       isLoading,
+      sessionUnconfirmed,
+      checkSession,
       login,
       completeTwoFactor,
       completeEmailVerification,

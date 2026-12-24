@@ -155,6 +155,20 @@ export class NetworkError extends Error {
   }
 }
 
+/**
+ * The API could not say: a rate limit, a fault at its end, or no connection.
+ * Trying again may work, and it is no reason to call somebody signed out.
+ */
+export function isPassingFailure(error: unknown): boolean {
+  if (error instanceof NetworkError) return true;
+  return error instanceof ApiError && (error.status === 429 || error.status >= 500);
+}
+
+/** Pauses between tries at refreshing a session: three tries in all. */
+const REFRESH_PAUSES_MS = [500, 1_500];
+
+const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
 type Json = Record<string, unknown> | unknown[] | null;
 
 /** How long a JSON request may wait for the server's answer. */
@@ -293,8 +307,7 @@ export class ApiClient {
       if (refreshed) {
         return this.request<T>(path, { ...options, skipRefresh: true });
       }
-      this.accessToken = null;
-      this.onUnauthenticated?.();
+      this.endSession();
     }
 
     return this.unwrap<T>(response);
@@ -364,6 +377,10 @@ export class ApiClient {
    * invalidate each other and sign the user out unpredictably. That holds
    * across tabs too, so the request itself runs under a lock every tab
    * shares (see `acrossTabs`).
+   *
+   * False means the API said the session is over. When it could not say, this
+   * tries again and then throws what went wrong, and the old token is kept:
+   * without it the next request would go out as a guest's (A4 AUTH-4).
    */
   private refreshAccessToken(): Promise<boolean> {
     if (this.refreshInFlight) return this.refreshInFlight;
@@ -380,17 +397,23 @@ export class ApiClient {
 
     this.refreshInFlight = (async () => {
       try {
-        const data = await acrossTabs(() =>
-          this.request<{ access_token: string }>("/auth/refresh/", {
-            method: "POST",
-            skipRefresh: true,
-          }),
-        );
-        this.accessToken = data.access_token;
-        return true;
-      } catch {
-        this.accessToken = null;
-        return false;
+        for (let attempt = 0; ; attempt += 1) {
+          try {
+            const data = await acrossTabs(() =>
+              this.request<{ access_token: string }>("/auth/refresh/", {
+                method: "POST",
+                skipRefresh: true,
+              }),
+            );
+            this.accessToken = data.access_token;
+            return true;
+          } catch (error) {
+            if (!isPassingFailure(error)) return false;
+            const wait = REFRESH_PAUSES_MS[attempt];
+            if (wait === undefined) throw error;
+            await pause(wait);
+          }
+        }
       } finally {
         // Cleared on the next tick so every awaiting caller sees the same
         // result before a fresh refresh can begin.
@@ -401,6 +424,11 @@ export class ApiClient {
     })();
 
     return this.refreshInFlight;
+  }
+
+  private endSession(): void {
+    this.accessToken = null;
+    this.onUnauthenticated?.();
   }
 
   get<T>(path: string, options?: Omit<RequestOptions, "method" | "body">): Promise<T> {
@@ -465,8 +493,7 @@ export class ApiClient {
       if (await this.refreshAccessToken()) {
         return this.sendForm<T>(path, body, { method, retrying: true });
       }
-      this.accessToken = null;
-      this.onUnauthenticated?.();
+      this.endSession();
     }
 
     return this.unwrap<T>(response);
@@ -493,8 +520,7 @@ export class ApiClient {
 
     if (response.status === 401 && !retrying) {
       if (await this.refreshAccessToken()) return this.getBlob(path, true);
-      this.accessToken = null;
-      this.onUnauthenticated?.();
+      this.endSession();
     }
     if (!response.ok) return this.unwrap<never>(response);
     return response.blob();

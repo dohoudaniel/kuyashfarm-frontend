@@ -39,6 +39,7 @@ import { ApiStatusBanner } from "@/components/layout/ApiStatusBanner";
 import type { StoreConfig } from "@kuyash/api/types";
 import { hasSessionHint } from "@kuyash/api/client";
 import { useAuth } from "@kuyash/auth/AuthContext";
+import { SessionNotice } from "@kuyash/auth/SessionNotice";
 import { AccountShell } from "@/components/account/AccountShell";
 import { chromeFor, inCustomerArea, type Session } from "@/components/layout/chrome";
 
@@ -177,7 +178,10 @@ function CustomerChrome({
         Skip to main content
       </a>
       {chrome}
-      <AccountShell>{children}</AccountShell>
+      <AccountShell>
+        <SessionNotice className="mx-4 my-4 lg:mx-8" />
+        {children}
+      </AccountShell>
     </>
   );
 }

@@ -12,6 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const auth = vi.hoisted(() => ({
   state: {
     isLoading: false,
+    sessionUnconfirmed: false,
     isAuthenticated: false,
     isBackOffice: false,
     user: null as null | { id: string; role: string; is_driver: boolean },
@@ -52,6 +53,14 @@ afterEach(() => {
 
 describe("signed out, with today's run saved on the phone", () => {
   beforeEach(() => saveRound("u1", farmToday(), []));
+
+  it("opens the run while the session cannot be checked", async () => {
+    online = false;
+    Object.assign(auth.state, { isLoading: true, sessionUnconfirmed: true });
+    render(<DriverApp siteUrl="https://kuyashfarm.example.invalid" />);
+    expect(await screen.findByText("today's round")).toBeInTheDocument();
+    Object.assign(auth.state, { isLoading: false, sessionUnconfirmed: false });
+  });
 
   it("opens the run when the phone has no signal", async () => {
     online = false;

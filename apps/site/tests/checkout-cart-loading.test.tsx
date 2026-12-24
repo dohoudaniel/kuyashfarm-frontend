@@ -34,7 +34,13 @@ vi.mock("@kuyash/api/applications", () => ({ listStates: () => api.listStates() 
 vi.mock("@kuyash/api/auth", () => ({ listAddresses: () => api.listAddresses() }));
 vi.mock("@kuyash/api/uuid", () => ({ randomUUID: () => "key-1" }));
 
-const auth = vi.hoisted(() => ({ value: { user: null as null | { email: string }, isAuthenticated: false } }));
+const auth = vi.hoisted(() => ({
+  value: { user: null, isAuthenticated: false } as {
+    user: null | { email: string };
+    isAuthenticated: boolean;
+    isLoading?: boolean;
+  },
+}));
 vi.mock("@kuyash/auth/AuthContext", () => ({ useAuth: () => auth.value }));
 
 const { useCartStore } = await import("@kuyash/site-kit/store/useCartStore");
@@ -70,6 +76,22 @@ beforeEach(() => {
 });
 
 describe("checkout before the basket loads (P8-C-5)", () => {
+  it("does not call a basket empty before it knows whose it is (A4 AUTH-4)", async () => {
+    // The API could not check the session, so the basket it gave is a guest's.
+    auth.value = { user: null, isAuthenticated: false, isLoading: true };
+    useCartStore.setState({
+      cart: { ...CART, items: [], item_count: 0 },
+      isLoading: false,
+      error: null,
+      load: async () => {},
+    });
+    render(<CheckoutClient delivery={null} />);
+    await act(async () => {});
+
+    expect(screen.queryByText("Your cart is empty")).toBeNull();
+    expect(screen.getByRole("status")).toHaveTextContent(/loading your cart/i);
+  });
+
   it("says it is loading, not that the basket is empty", async () => {
     useCartStore.setState({ cart: null, isLoading: true, error: null, load: () => new Promise(() => {}) });
     render(<CheckoutClient delivery={null} />);
