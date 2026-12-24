@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 /**
@@ -259,5 +259,53 @@ describe("/shop is a page, no longer a redirect", () => {
     const rules = (await config.redirects!()) as { source: string; destination: string }[];
     expect(rules.find((rule) => rule.source === "/shop")).toBeUndefined();
     expect(rules.find((rule) => rule.source === "/shop/all")?.destination).toBe("/categories");
+  });
+});
+
+describe("the first products come with the page (A4 UX-13)", () => {
+  const initial = (extra: Record<string, unknown> = {}) => ({
+    category: "",
+    categories: CATEGORIES,
+    page: page([product("Fresh Okra", "fresh-okra")]),
+    ...extra,
+  });
+  const showWith = (value: unknown) => render(<AccountShop initial={value as never} />);
+
+  it("shows them at once, without asking again", async () => {
+    auth.value = { ...auth.value, isAuthenticated: false, user: null };
+    showWith(initial());
+    expect(screen.getByRole("heading", { name: "Fresh Okra" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Vegetables" })).toBeInTheDocument();
+    await act(async () => {});
+    expect(api.listProducts).not.toHaveBeenCalled();
+    expect(api.listCategories).not.toHaveBeenCalled();
+  });
+
+  it("asks for a wholesaler's own prices once it is known who they are, keeping the page in place", async () => {
+    auth.value = { ...auth.value, isAuthenticated: false, user: null };
+    const view = showWith(initial());
+    api.listProducts.mockResolvedValue(page([product("Fresh Okra", "fresh-okra", { unit_price: "5000.00" })]));
+    auth.value = { ...auth.value, isAuthenticated: true, getsBulkPricing: true };
+    view.rerender(<AccountShop initial={initial() as never} />);
+    expect(screen.queryByText("Loading the market")).not.toBeInTheDocument();
+    expect(await screen.findByText("₦5,000.00")).toBeInTheDocument();
+  });
+
+  it("asks as before when the address holds something else", async () => {
+    nav.search = "search=rice";
+    showWith(initial());
+    expect(screen.queryByRole("heading", { name: "Fresh Okra" })).not.toBeInTheDocument();
+    await waitFor(() => expect(api.listProducts).toHaveBeenCalledWith(expect.objectContaining({ search: "rice" })));
+  });
+
+  it("asks when a category is picked, and when the server had nothing to give", async () => {
+    showWith(initial());
+    await userEvent.click(screen.getByRole("button", { name: "Vegetables" }));
+    await waitFor(() => expect(api.listProducts).toHaveBeenCalledWith(expect.objectContaining({ category: "vegetables" })));
+  });
+
+  it("falls back to asking when the server could not load them", async () => {
+    showWith(null);
+    expect(await screen.findByRole("heading", { name: "Brown Rice" })).toBeInTheDocument();
   });
 });

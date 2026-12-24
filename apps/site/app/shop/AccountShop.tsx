@@ -14,7 +14,7 @@
  * product pages are public, and so is this.
  */
 
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Loader2, PackageOpen, Search, SearchX } from "lucide-react";
@@ -22,7 +22,7 @@ import { Loader2, PackageOpen, Search, SearchX } from "lucide-react";
 import { Button, EmptyState, Input, ProductCard, cx } from "@kuyash/ui";
 import { formatPrice } from "@kuyash/ui/utils";
 import { listCategories, listProducts } from "@kuyash/api/catalogue";
-import type { Category, Product } from "@kuyash/api/types";
+import type { Category, Paginated, Product } from "@kuyash/api/types";
 import { useAuth } from "@kuyash/auth/AuthContext";
 import { AddToCartButton } from "@kuyash/site-kit/shop/AddToCartButton";
 import { useCartStore } from "@kuyash/site-kit/store/useCartStore";
@@ -32,7 +32,8 @@ import { NotifyMeButton } from "@/components/shop/NotifyMeButton";
 import { SaveButton } from "@/components/shop/SaveButton";
 import { useWishlistStore } from "@/lib/store/useWishlistStore";
 
-const PAGE_SIZE = 24;
+import { PAGE_SIZE, type FirstPage } from "./first-page";
+
 /** How long typing must pause before the market is asked. */
 const SEARCH_PAUSE_MS = 300;
 
@@ -62,7 +63,14 @@ interface Listing {
   more: boolean;
 }
 
-export function AccountShop() {
+function firstListing(page: Paginated<Product>): Listing {
+  return { products: page.results, count: page.count, page: 1, more: Boolean(page.next) };
+}
+
+const keyOf = (query: ShopQuery) => new URLSearchParams({ ...query }).toString();
+
+/** `initial` is what the server already fetched for this address, if anything. */
+export function AccountShop({ initial = null }: { initial?: FirstPage | null }) {
   const params = useSearchParams();
   const pathname = usePathname() || "/shop";
   const inShell = useContext(InShell);
@@ -71,9 +79,14 @@ export function AccountShop() {
 
   const [query, setQuery] = useState<ShopQuery>(() => readQuery(new URLSearchParams(params.toString())));
   const [text, setText] = useState(query.search);
-  const [categories, setCategories] = useState<Category[]>([]);
+  const [categories, setCategories] = useState<Category[]>(initial?.categories ?? []);
+  const given = initial && !query.search && initial.category === query.category ? initial : null;
   /** Undefined while the first page loads; null when it failed. */
-  const [listing, setListing] = useState<Listing | null | undefined>(undefined);
+  const [listing, setListing] = useState<Listing | null | undefined>(() => given ? firstListing(given.page) : undefined);
+  /** The question the grid on screen answers, and whether at public prices. */
+  const onScreen = useRef<{ key: string; fromServer: boolean } | null>(
+    given ? { key: keyOf(query), fromServer: true } : null,
+  );
   const [attempt, setAttempt] = useState(0);
   const [loadingMore, setLoadingMore] = useState(false);
   const [moreFailed, setMoreFailed] = useState(false);
@@ -82,9 +95,11 @@ export function AccountShop() {
     if (isAuthenticated) void loadWishlist();
   }, [isAuthenticated, loadWishlist]);
 
+  const haveCategories = initial !== null;
   useEffect(() => {
+    if (haveCategories) return;
     listCategories().then(setCategories, () => setCategories([]));
-  }, []);
+  }, [haveCategories]);
 
   // Back and Forward between this page's own entries.
   useEffect(() => {
@@ -112,8 +127,17 @@ export function AccountShop() {
   // The first page, whenever the question changes. Asked again on sign-in or
   // a change of pricing, because the prices are the caller's own.
   useEffect(() => {
+    const key = keyOf({ category: query.category, search: query.search });
+    // The server's products are right for everyone who pays retail prices.
+    if (onScreen.current?.key === key && onScreen.current.fromServer && !getsBulkPricing) return;
     let cancelled = false;
-    setListing(undefined);
+    // The same question for a new caller: the grid stays while prices change.
+    if (onScreen.current?.key === key) {
+      onScreen.current.fromServer = false;
+    } else {
+      onScreen.current = null;
+      setListing(undefined);
+    }
     setMoreFailed(false);
     listProducts({
       category: query.category || undefined,
@@ -121,8 +145,16 @@ export function AccountShop() {
       page: 1,
       page_size: PAGE_SIZE,
     }).then(
-      (page) => !cancelled && setListing({ products: page.results, count: page.count, page: 1, more: Boolean(page.next) }),
-      () => !cancelled && setListing(null),
+      (page) => {
+        if (cancelled) return;
+        onScreen.current = { key, fromServer: false };
+        setListing(firstListing(page));
+      },
+      () => {
+        if (cancelled) return;
+        onScreen.current = null;
+        setListing(null);
+      },
     );
     return () => {
       cancelled = true;
