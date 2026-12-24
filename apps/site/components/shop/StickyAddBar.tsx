@@ -27,6 +27,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 
 import { Button, Price } from "@kuyash/ui";
 import { DURATION, EASE } from "@/lib/motion";
+import { useAddBar } from "@/lib/store/useAddBar";
 
 interface Props {
   /** The element to watch. The bar shows when this scrolls out of view. */
@@ -65,6 +66,13 @@ export function StickyAddBar({
     observer.observe(target);
     return () => observer.disconnect();
   }, [watchRef]);
+
+  // The chat button makes room while the bar is up.
+  const setShown = useAddBar((state) => state.setShown);
+  useEffect(() => {
+    setShown(show);
+    return () => setShown(false);
+  }, [show, setShown]);
 
   return (
     <AnimatePresence>

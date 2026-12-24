@@ -27,6 +27,7 @@ import { getStoreConfig } from "@kuyash/api/cart";
 import type { StoreConfig } from "@kuyash/api/types";
 import { formatPrice } from "@kuyash/ui/utils";
 import { telHref } from "@kuyash/site-kit/lib/contact";
+import { useAddBar } from "@/lib/store/useAddBar";
 import { useCartDrawer } from "@/lib/store/useCartDrawer";
 
 import { useModalOpen } from "./useModalOpen";
@@ -77,6 +78,7 @@ export function ChatWidget() {
   // kept; it comes back when the drawer or dialog closes.
   const cartOpen = useCartDrawer((state) => state.isOpen);
   const modalOpen = useModalOpen();
+  const addBarShown = useAddBar((state) => state.shown);
 
   // The widget used to quote a ₦200,000 free-shipping threshold, PayPal as a
   // payment method and a flat ₦15,000 delivery fee — none of which were true.
@@ -140,8 +142,11 @@ export function ChatWidget() {
             "group fixed right-4 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-ink text-white shadow-xl transition-colors duration-300 hover:bg-primary sm:right-6 sm:h-auto sm:min-h-11 sm:w-auto sm:gap-2.5 sm:py-3 sm:pl-4 sm:pr-5",
             // The customer area's phone tab bar sits at the foot of the
             // screen below the large breakpoint; clear it there, and on the
-            // market also the cart bar above it.
-            pathname === "/shop"
+            // market also the cart bar above it. A product page pins its
+            // "Add" bar to the foot of a phone's screen (A4 UX-2).
+            addBarShown
+              ? "bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-6"
+              : pathname === "/shop"
               ? "bottom-44 lg:bottom-6"
               : inCustomerArea(pathname)
                 ? "bottom-28 lg:bottom-6"

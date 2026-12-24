@@ -39,6 +39,7 @@ vi.mock("@/components/orders/BuyAgainButton", () => ({ BuyAgainButton: () => nul
 const { chromeFor } = await import("@/components/layout/chrome");
 const OrdersClient = (await import("@/app/orders/OrdersClient")).default;
 const OrderDetailClient = (await import("@/app/orders/[orderNumber]/OrderDetailClient")).default;
+const { StoreConfigProvider } = await import("@kuyash/site-kit/contact/StoreConfigContext");
 const { paymentFacts } = await import("@/components/account/payment");
 
 function summary(n: string, extra: Record<string, unknown> = {}) {
@@ -254,7 +255,10 @@ describe("one order", () => {
 
   it("offers help with the order", async () => {
     render(<OrderDetailClient orderNumber="KF-20261216-00010" />);
-    expect(await screen.findByRole("link", { name: "Get help with this order" })).toHaveAttribute("href", "/contact");
+    expect(await screen.findByRole("link", { name: "Get help with this order" })).toHaveAttribute(
+      "href",
+      "/contact?order=KF-20261216-00010",
+    );
   });
 });
 
@@ -266,5 +270,62 @@ describe("an unfinished payment is said once", () => {
     expect(screen.getAllByText("Waiting for payment")).toHaveLength(1);
     expect(within(payment).getByText("Waiting for payment")).toBeInTheDocument();
     expect(screen.getByText("Not confirmed")).toBeInTheDocument();
+  });
+});
+
+describe("when it arrives, and what to do if it is wrong (A4 UX-8)", () => {
+  const shipment = (extra: Record<string, unknown> = {}) => ({
+    carrier: "Kuyash van",
+    tracking_number: "VAN-1",
+    tracking_url: "",
+    estimated_delivery: "2027-01-08",
+    shipped_at: "2027-01-06T09:00:00Z",
+    delivered_at: null,
+    ...extra,
+  });
+  const show = async (extra: Record<string, unknown>, deliveryDays = "Tuesdays and Fridays") => {
+    api.getOrder.mockResolvedValue(full("KF-20261216-00010", extra));
+    render(
+      <StoreConfigProvider config={{ delivery_days: deliveryDays } as never}>
+        <OrderDetailClient orderNumber="KF-20261216-00010" />
+      </StoreConfigProvider>,
+    );
+    await screen.findByRole("region", { name: "Payment" });
+  };
+
+  it("shows the date staff gave", async () => {
+    await show({ status: "SHIPPED", shipments: [shipment()] });
+    expect(screen.getByText(/^Expected Friday,? 8 January 2027$/)).toBeInTheDocument();
+    expect(screen.queryByText(/We deliver on/)).not.toBeInTheDocument();
+  });
+
+  it("gives the usual delivery days until there is a date", async () => {
+    await show({ status: "PACKED" });
+    expect(screen.getByText("Usual delivery days: Tuesdays and Fridays")).toBeInTheDocument();
+  });
+
+  it.each([
+    ["it has arrived", { status: "DELIVERED", shipments: [shipment({ delivered_at: "2027-01-08T10:00:00Z" })] }],
+    ["it was cancelled", { status: "CANCELLED" }],
+    ["it is not paid for yet", { status: "PENDING", payment_method: "PAYSTACK" }],
+  ])("says neither once %s", async (_when, extra) => {
+    await show(extra);
+    expect(screen.queryByText(/^Expected|^Usual delivery days/)).not.toBeInTheDocument();
+  });
+
+  it("invents nothing when the store has set no days", async () => {
+    await show({ status: "PACKED" }, "");
+    expect(screen.queryByText(/^Usual delivery days/)).not.toBeInTheDocument();
+  });
+
+  it.each(["SHIPPED", "DELIVERED"])("says how long there is to report a problem, and carries the order number (%s)", async (status) => {
+    await show({ status });
+    expect(screen.getByText(/damaged or wrong/i)).toHaveTextContent("within 24 hours");
+    expect(screen.getByRole("link", { name: "Report a problem" })).toHaveAttribute("href", "/contact?order=KF-20261216-00010");
+  });
+
+  it("does not offer it before anything has been sent", async () => {
+    await show({ status: "PACKED" });
+    expect(screen.queryByRole("link", { name: "Report a problem" })).not.toBeInTheDocument();
   });
 });

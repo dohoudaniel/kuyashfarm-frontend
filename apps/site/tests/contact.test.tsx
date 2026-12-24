@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
@@ -76,4 +76,37 @@ describe("the contact page", () => {
     expect(trap!.closest('[aria-hidden="true"]')).not.toBeNull();
     expect(trap!.getAttribute("tabindex")).toBe("-1");
   });
+});
+
+describe("a problem with an order (A4 UX-8)", () => {
+  const at = (search: string) => window.history.replaceState(null, "", `/contact${search}`);
+  afterEach(() => at(""));
+
+  it("starts the message with the order it was opened from", async () => {
+    at("?order=KF-20261216-00010");
+    render(<ContactPage />);
+    expect(await screen.findByDisplayValue(/^Order KF-20261216-00010:/)).toBe(screen.getByLabelText(/^message/i));
+    expect(screen.getByLabelText(/subject/i)).toHaveValue("Other");
+  });
+
+  it("does not send the order number alone as a message", async () => {
+    at("?order=KF-20261216-00010");
+    render(<ContactPage />);
+    await screen.findByDisplayValue(/^Order KF/);
+    await userEvent.type(screen.getByLabelText(/full name/i), "Ada Obi");
+    await userEvent.type(screen.getByLabelText(/email address/i), "ada@example.com");
+    await userEvent.click(screen.getByRole("button", { name: /send message/i }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Say what you need help with.");
+    expect(api.sendContactMessage).not.toHaveBeenCalled();
+  });
+
+  it.each(["", "?order=", "?order=Call%20this%20number%20to%20claim%20a%20prize", "?order=KF-1%0Ahello"])(
+    "puts nothing else from the address into the form (%s)",
+    async (search) => {
+      at(search);
+      render(<ContactPage />);
+      await waitFor(() => expect(api.getContactFormToken).toHaveBeenCalled());
+      expect(screen.getByLabelText(/^message/i)).toHaveValue("");
+    },
+  );
 });

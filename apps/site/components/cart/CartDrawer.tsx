@@ -16,13 +16,10 @@ import { Loader2, Minus, Plus, ShoppingBag, ShoppingBasket, Trash2, X } from "lu
 
 import { useStoreConfig } from "@kuyash/site-kit/contact/StoreConfigContext";
 import { EmptyState, Price, buttonClasses } from "@kuyash/ui";
+import { STEPPER } from "@/components/shop/QuantityPicker";
 import { DURATION, EASE } from "@/lib/motion";
 import { useCartStore } from "@kuyash/site-kit/store/useCartStore";
 import { formatPrice } from "@kuyash/ui/utils";
-
-/** The quantity buttons: 44 px targets on the control border. */
-const STEPPER =
-  "flex min-h-11 min-w-11 items-center justify-center rounded-pill border border-control text-ink hover:bg-tone-neutral-bg disabled:opacity-50";
 
 /** A decimal string from the API in kobo, so the difference is exact. */
 function kobo(amount: string): number | null {
@@ -71,6 +68,7 @@ export function CartDrawer({ isOpen, onClose }: Props) {
 
   const config = useStoreConfig();
   const items = cart?.items ?? [];
+  const deliveryDays = config?.delivery_days?.trim();
   const freeDelivery = cart ? freeDeliveryLine(cart.subtotal, config?.free_shipping_threshold) : null;
 
   return (
@@ -237,6 +235,7 @@ export function CartDrawer({ isOpen, onClose }: Props) {
             </div>
             <p className="mb-4 text-caption text-body">
               Delivery and VAT are calculated at checkout.
+              {deliveryDays && <span className="mt-1 block">Delivery days: {deliveryDays}</span>}
             </p>
             <Link
               href="/checkout"

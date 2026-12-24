@@ -26,6 +26,7 @@ import { ApiError } from "@kuyash/api/client";
 import { cancelOrder, reorder, startPayment } from "@kuyash/api/orders";
 import { guestEmailFor } from "@kuyash/api/guest-order";
 import type { Cart, Order, OrderStatus } from "@kuyash/api/types";
+import { useStoreConfig } from "@kuyash/site-kit/contact/StoreConfigContext";
 import { useCartStore } from "@kuyash/site-kit/store/useCartStore";
 
 import { BuyAgainButton } from "@/components/orders/BuyAgainButton";
@@ -49,6 +50,13 @@ const STEPS: { status: OrderStatus; label: string }[] = [
 ];
 
 const DATE = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Lagos" });
+const DAY = new Intl.DateTimeFormat("en-GB", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "Africa/Lagos",
+});
 const WHEN = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
   month: "short",
@@ -108,6 +116,13 @@ export function OrderView({ order, reload, signedIn, mode, placed = false }: Pro
   // block's to say here, not twice (design: "An order on a phone").
   const stage = customerStage(order.status);
   const total = formatPrice(order.grand_total);
+
+  // When it comes: the date staff gave, or the store's usual days until then.
+  const deliveryDays = useStoreConfig()?.delivery_days?.trim();
+  const stillToCome =
+    !["DELIVERED", "CANCELLED", "REFUNDED"].includes(order.status) && !isWaitingForPayment(order);
+  const hasDate = order.shipments.some((shipment) => shipment.estimated_delivery);
+  const sent = order.status === "SHIPPED" || order.status === "DELIVERED";
 
   /**
    * Each Paystack attempt has its own reference (PAY-1), so an unfinished
@@ -317,6 +332,9 @@ export function OrderView({ order, reload, signedIn, mode, placed = false }: Pro
             <p className="font-medium text-tone-info">
               {shipment.carrier}, <span className="font-code">{shipment.tracking_number}</span>
             </p>
+            {stillToCome && shipment.estimated_delivery && (
+              <p className="mt-1 text-tone-info">Expected {DAY.format(new Date(shipment.estimated_delivery))}</p>
+            )}
             {shipment.tracking_url && (
               <a
                 href={shipment.tracking_url}
@@ -330,6 +348,10 @@ export function OrderView({ order, reload, signedIn, mode, placed = false }: Pro
           </div>
         </div>
       ))}
+
+      {stillToCome && !hasDate && deliveryDays && (
+        <p className="text-small text-body">Usual delivery days: {deliveryDays}</p>
+      )}
 
       <section aria-labelledby={`${headingId}-items`} className="border-t border-border pt-4">
         <h2 id={`${headingId}-items`} className="mb-2 text-base font-bold text-ink">
@@ -399,6 +421,14 @@ export function OrderView({ order, reload, signedIn, mode, placed = false }: Pro
         </p>
       )}
 
+      {/* The terms' own promise, where somebody with a bad delivery will look. */}
+      {sent && (
+        <p className="text-small text-body">
+          Please check your order when it arrives. If something is damaged or wrong, tell us within 24 hours and we
+          will replace or refund it.
+        </p>
+      )}
+
       <div className="flex flex-wrap gap-2.5">
         {/* Reordering and cancelling need an account (the API answers a guest
             401); a guest can still refill the cart line by line. */}
@@ -417,8 +447,8 @@ export function OrderView({ order, reload, signedIn, mode, placed = false }: Pro
         <Button variant="secondary" href={`/orders/${order.order_number}/receipt`}>
           {RECEIPT_STATUSES.includes(order.payment_status) ? "Print receipt" : "Print order summary"}
         </Button>
-        <Button variant="secondary" href="/contact">
-          Get help with this order
+        <Button variant="secondary" href={`/contact?order=${order.order_number}`}>
+          {sent ? "Report a problem" : "Get help with this order"}
         </Button>
         {signedIn && order.is_cancellable && (
           <Button variant="quiet" onClick={() => setConfirmingCancel(true)} disabled={busy}>

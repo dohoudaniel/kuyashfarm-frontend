@@ -118,6 +118,23 @@ describe("validateStreetAddress", () => {
   );
 });
 
+describe("Nigerian names and places (A4 FE-8)", () => {
+  // Any script's letters, typed as one character or as a letter and its marks.
+  const written = (names: string[]) => names.flatMap((name) => [name.normalize("NFC"), name.normalize("NFD")]);
+
+  it.each(written(["Ọláyínká Adébáyọ̀", "Ṣadé", "Ẹfẹ", "Ìfẹ́olúwa", "Ụchenna", "Ɓala", "Élodie"]))("accepts the name %s", (name) => {
+    expect(validatePersonName(name)).toBeUndefined();
+  });
+
+  it.each(written(["Ìbàdàn", "Ọ̀yọ́", "Ẹdẹ", "Ṣagamu"]))("accepts the town %s", (town) => {
+    expect(validateCity(town)).toBeUndefined();
+  });
+
+  it("still refuses digits, in any script, and underscores", () => {
+    for (const value of ["Ṣadé1", "Ṣadé٣", "Ṣa_dé", "-Ṣadé"]) expect(validatePersonName(value)).toBeDefined();
+  });
+});
+
 describe("validateCity", () => {
   it.each(["Lagos", "Port Harcourt", "Aba"])("accepts %s", (input) => {
     expect(validateCity(input)).toBeUndefined();

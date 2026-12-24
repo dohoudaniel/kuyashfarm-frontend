@@ -82,6 +82,15 @@ describe("the cart drawer", () => {
     expect(screen.getByText(/add ₦30,000\.00 more for free delivery/i)).toBeInTheDocument();
   });
 
+  it("says which days we deliver, when the store has set them (A4 UX-8)", () => {
+    useCartStore.setState({ cart: cart("50000.00") });
+    const { unmount } = drawer({ ...CONFIG, delivery_days: "Tuesdays and Fridays" });
+    expect(screen.getByText("Delivery days: Tuesdays and Fridays")).toBeInTheDocument();
+    unmount();
+    drawer({ ...CONFIG, delivery_days: " " });
+    expect(screen.queryByText(/delivery days/i)).toBeNull();
+  });
+
   it("says when the cart has reached the threshold", () => {
     useCartStore.setState({ cart: cart("90000.00") });
     drawer();

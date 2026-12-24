@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Phone, Mail, MapPin, Clock, ArrowRight, CheckCircle2 } from "lucide-react";
 import { ease as EASE } from "@kuyash/theme/tokens";
@@ -66,11 +66,22 @@ function contactRows(config: StoreConfig | null) {
   ].filter((row) => Boolean(row.value));
 }
 
+/** "Report a problem" on an order brings its number (A4 UX-8). Nothing else is taken from the address. */
+function orderInAddress(): string | null {
+  const order = new URLSearchParams(window.location.search).get("order") ?? "";
+  return /^KF-[0-9-]{1,24}$/.test(order) ? order : null;
+}
+
+const EMPTY = { name: "", email: "", subject: "", message: "", website: "" };
+const neverChanges = () => () => {};
+
 const CONTACT_RULES = {
   name: (value: string) => (value.trim().length < 2 ? "Enter your name." : undefined),
   email: validateEmail,
-  message: (value: string) =>
-    value.trim().length < 10 ? "Write a message of at least 10 characters." : undefined,
+  message: (value: string) => {
+    if (/^Order KF-[0-9-]+:$/.test(value.trim())) return "Say what you need help with.";
+    return value.trim().length < 10 ? "Write a message of at least 10 characters." : undefined;
+  },
 };
 
 export default function ContactPage() {
@@ -78,7 +89,10 @@ export default function ContactPage() {
   useEffect(() => {
     getStoreConfig().then(setConfig, () => setConfig(null));
   }, []);
-  const [form, setForm] = useState({ name: "", email: "", subject: "", message: "", website: "" });
+  // The page is built ahead of time, where the address is not known yet.
+  const order = useSyncExternalStore(neverChanges, orderInAddress, () => null);
+  const [typed, setForm] = useState<Partial<typeof EMPTY>>({});
+  const form = { ...EMPTY, ...(order && { subject: "Other", message: `Order ${order}: ` }), ...typed };
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState("");
   // Fetched on load: the server wants a token at least a few seconds old,
@@ -230,7 +244,7 @@ export default function ContactPage() {
                         </p>
                         <button
                           onClick={() => {
-                            setForm({ name: "", email: "", subject: "", message: "", website: "" });
+                            setForm(EMPTY);
                             setStatus("idle");
                             loadToken();
                           }}
