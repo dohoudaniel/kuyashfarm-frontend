@@ -26,7 +26,7 @@ import { ArrowLeft, Loader2, ShoppingBag, ShoppingBasket, Truck } from "lucide-r
 
 import { Button, Card, EmptyState, Field, Input, Select, Textarea, cx } from "@kuyash/ui";
 import { InShell } from "@/components/account/AccountContext";
-import { ApiError } from "@kuyash/api/client";
+import { ApiError, NetworkError } from "@kuyash/api/client";
 import { getQuote, getStoreConfig, placeOrder } from "@kuyash/api/cart";
 import { startPayment } from "@kuyash/api/orders";
 import { rememberGuestOrder } from "@kuyash/api/guest-order";
@@ -100,10 +100,18 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
   const [acceptTerms, setAcceptTerms] = useState(false);
 
   const [config, setConfig] = useState<StoreConfig | null>(null);
-  const [quote, setQuote] = useState<CheckoutQuote | null>(null);
+  /**
+   * The last total worked out, and the state it is for (A4 FE-9). Only a total
+   * for the state on the screen is shown or paid, so a change of state puts
+   * the old one away at once.
+   */
+  const [priced, setPriced] = useState<{ state: string; quote: CheckoutQuote } | null>(null);
+  /** Why the total for a state could not be worked out (A4 FE-11). */
+  const [quoteError, setQuoteError] = useState<{ state: string; text: string } | null>(null);
+  /** Counts the requests: only the last one's answer counts. */
+  const lastQuote = useRef(0);
   const [quoting, setQuoting] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   /**
    * The result of pressing the button, shown beside it (P8-C-8). It used to
    * share the banner above the form, a screen away on a phone, so a refused
@@ -202,17 +210,27 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
   const refreshQuote = useCallback(async () => {
     // The order's totals are fixed once it is placed; the emptied basket has none.
     if (orderPlaced.current) return;
+    const state = address.state;
+    const request = ++lastQuote.current;
+    const late = () => request !== lastQuote.current;
     setQuoting(true);
     try {
-      setQuote(await getQuote(address.state));
-      setError(null);
+      const next = await getQuote(state);
+      if (late()) return;
+      setPriced({ state, quote: next });
+      setQuoteError(null);
     } catch (err) {
-      setQuote(null);
-      if (err instanceof ApiError && err.status !== 400) setError(err.message);
+      if (late()) return;
+      setPriced(null);
+      const reason = err instanceof ApiError || err instanceof NetworkError ? ` ${err.message}` : "";
+      setQuoteError({ state, text: `We could not work out the total.${reason}` });
     } finally {
-      setQuoting(false);
+      if (!late()) setQuoting(false);
     }
   }, [address.state]);
+
+  const quote = priced?.state === address.state ? priced.quote : null;
+  const quoteProblem = !quote && quoteError?.state === address.state ? quoteError.text : "";
 
   useEffect(() => {
     const timer = setTimeout(() => void refreshQuote(), 300);
@@ -526,12 +544,6 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
           </section>
         )}
 
-        {error && (
-          <div role="alert" className="mb-6 rounded-input bg-tone-danger-bg p-4 text-small text-tone-danger">
-            {error}
-          </div>
-        )}
-
         {/*
           `noValidate`: handleSubmit checks every field, the terms box included,
           and marks them top to bottom. The terms box is natively `required`,
@@ -706,7 +718,7 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
               <h2 id="checkout-review" className="mb-6 scroll-mt-28 font-serif text-h4 font-bold text-ink">Your order</h2>
 
               <ul className="mb-6 max-h-72 space-y-3 overflow-y-auto">
-                {(quote?.lines ?? []).map((line) => {
+                {(priced?.quote.lines ?? []).map((line) => {
                   const photo = photos.get(line.product_slug);
                   return (
                     <li key={line.product_slug} className="flex items-center gap-3 text-small">
@@ -783,6 +795,13 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
                     </span>
                   </div>
                 </>
+              ) : quoteProblem ? (
+                <div role="alert" className="mb-6 rounded-input bg-tone-danger-bg p-4 text-small text-tone-danger">
+                  <p className="mb-3">{quoteProblem}</p>
+                  <Button variant="secondary" size="sm" loading={quoting} onClick={() => void refreshQuote()}>
+                    Try again
+                  </Button>
+                </div>
               ) : (
                 <p className="mb-6 flex items-center gap-2 text-small text-body">
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Calculating…
