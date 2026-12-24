@@ -68,6 +68,7 @@ export function CartDrawer({ isOpen, onClose }: Props) {
 
   const config = useStoreConfig();
   const items = cart?.items ?? [];
+  const deliveryDays = config?.delivery_days?.trim();
   const freeDelivery = cart ? freeDeliveryLine(cart.subtotal, config?.free_shipping_threshold) : null;
 
   return (
@@ -234,6 +235,7 @@ export function CartDrawer({ isOpen, onClose }: Props) {
             </div>
             <p className="mb-4 text-caption text-body">
               Delivery and VAT are calculated at checkout.
+              {deliveryDays && <span className="mt-1 block">Delivery days: {deliveryDays}</span>}
             </p>
             <Link
               href="/checkout"
