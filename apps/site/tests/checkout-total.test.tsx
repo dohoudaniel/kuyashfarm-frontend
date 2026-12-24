@@ -128,7 +128,7 @@ describe("a slow answer for the state chosen before (FE-9)", () => {
     );
     await open();
     fill(/^State/, "Lagos");
-    await waitFor(() => expect(api.getQuote).toHaveBeenCalledWith("Lagos"));
+    await waitFor(() => expect(api.getQuote).toHaveBeenCalledWith("Lagos", "key-1"));
     fill(/^State/, "Borno");
     await waitFor(() => expect(button()).toHaveTextContent("45,000"), { timeout: 3000 });
 
@@ -147,7 +147,7 @@ describe("a slow answer for the state chosen before (FE-9)", () => {
     );
     await open();
     fill(/^State/, "Lagos");
-    await waitFor(() => expect(api.getQuote).toHaveBeenCalledWith("Lagos"));
+    await waitFor(() => expect(api.getQuote).toHaveBeenCalledWith("Lagos", "key-1"));
     fill(/^State/, "Borno");
     await waitFor(() => expect(button()).toHaveTextContent("45,000"), { timeout: 3000 });
 

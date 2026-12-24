@@ -110,6 +110,8 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
   const [quoteError, setQuoteError] = useState<{ state: string; text: string } | null>(null);
   /** Counts the requests: only the last one's answer counts. */
   const lastQuote = useRef(0);
+  /** The state `priced` is for, readable without asking for a total again. */
+  const pricedState = useRef<string | null>(null);
   const [quoting, setQuoting] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   /**
@@ -207,27 +209,29 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
 
   // Re-quote whenever the delivery state changes: shipping is per-state, and
   // the threshold for free delivery can be overridden per rule.
-  const refreshQuote = useCallback(async () => {
-    // The order's totals are fixed once it is placed; the emptied basket has none.
-    if (orderPlaced.current) return;
+  const refreshQuote = useCallback(async (again = false) => {
     const state = address.state;
+    // A placed order's total is fixed for its state; only another state asks again.
+    if (orderPlaced.current && !again && pricedState.current === state) return;
     const request = ++lastQuote.current;
     const late = () => request !== lastQuote.current;
     setQuoting(true);
     try {
-      const next = await getQuote(state);
+      const next = await getQuote(state, idempotencyKey);
       if (late()) return;
+      pricedState.current = state;
       setPriced({ state, quote: next });
       setQuoteError(null);
     } catch (err) {
       if (late()) return;
+      pricedState.current = null;
       setPriced(null);
       const reason = err instanceof ApiError || err instanceof NetworkError ? ` ${err.message}` : "";
       setQuoteError({ state, text: `We could not work out the total.${reason}` });
     } finally {
       if (!late()) setQuoting(false);
     }
-  }, [address.state]);
+  }, [address.state, idempotencyKey]);
 
   const quote = priced?.state === address.state ? priced.quote : null;
   const quoteProblem = !quote && quoteError?.state === address.state ? quoteError.text : "";
@@ -313,6 +317,9 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
       return;
     }
 
+    // The button waits for the total; so does Enter in a field.
+    if (!quote) return;
+
     setSubmitting(true);
     setFieldErrors({});
     // Set once the order exists, so a failure after it can say the order is
@@ -327,6 +334,7 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
           payment_method: paymentMethod,
           customer_notes: notes,
           accept_terms: acceptTerms,
+          expected_total: quote.grand_total,
         },
         idempotencyKey,
       );
@@ -335,11 +343,22 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
       // show or confirm an order — so remember the email the order was placed
       // with. sessionStorage, not localStorage: this dies with the tab, and it
       // is never needed again.
+      // The order's own email: one that kept its details kept that too.
+      const guestEmail = order.email || email;
       if (!isAuthenticated) {
-        rememberGuestOrder(order.order_number, email);
+        rememberGuestOrder(order.order_number, guestEmail);
       }
       placed = true;
       orderPlaced.current = true;
+
+      // Placed by an earlier press, with a payment that may still complete, so
+      // it did not take the corrected details (A4 FE-12). Its page says which
+      // address it has; nothing is paid from here.
+      if (order.details_kept) {
+        await loadCart();
+        router.push(`/orders/${order.order_number}?details=kept`);
+        return;
+      }
 
       if (paymentMethod === "COD") {
         await loadCart();
@@ -353,7 +372,7 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
       // Hand off to Paystack. We never see the card.
       // A guest proves the order is theirs with its email, as on every
       // other guest order call.
-      const payment = await startPayment(order.order_number, isAuthenticated ? undefined : email);
+      const payment = await startPayment(order.order_number, isAuthenticated ? undefined : guestEmail);
       // `null`: already paid. Let the confirmation page say so.
       const next = payment
         ? payment.authorization_url
@@ -369,6 +388,8 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
             ? " Your order is saved: you can choose Cash on delivery and place it now."
             : "";
         refuse(err.message + instead);
+        // Nothing was stored or charged; the next press agrees to the new total.
+        if (err.code === "total_changed") void refreshQuote(true);
         setFieldErrors(fromApiFieldErrors(err.fieldErrors));
       } else {
         refuse("Something went wrong placing your order. Please try again.");
@@ -798,7 +819,7 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
               ) : quoteProblem ? (
                 <div role="alert" className="mb-6 rounded-input bg-tone-danger-bg p-4 text-small text-tone-danger">
                   <p className="mb-3">{quoteProblem}</p>
-                  <Button variant="secondary" size="sm" loading={quoting} onClick={() => void refreshQuote()}>
+                  <Button variant="secondary" size="sm" loading={quoting} onClick={() => void refreshQuote(true)}>
                     Try again
                   </Button>
                 </div>

@@ -1156,6 +1156,13 @@ export interface paths {
          *     Honours an `Idempotency-Key` header: a double-clicked button or a retried
          *     request returns the original order rather than creating a second one and
          *     reserving stock twice.
+         *
+         *     `expected_total` is the total the page showed. If the order would cost
+         *     anything else, nothing is stored and the answer is 409 `total_changed`.
+         *
+         *     A retry with a corrected address, notes or guest email updates the order
+         *     while no payment for it can still complete. Otherwise the order is left as
+         *     it was and `details_kept` is true.
          */
         post: operations["checkout_orders_create"];
         delete?: never;
@@ -1179,6 +1186,9 @@ export interface paths {
          *
          *     Whatever this returns is what the customer will be charged. The checkout
          *     page renders these numbers; it does not compute them.
+         *
+         *     With the `Idempotency-Key` of an order already placed, prices that order
+         *     for the state instead: its basket is empty by then (A4 FE-12).
          */
         post: operations["checkout_quote_create"];
         delete?: never;
@@ -6094,6 +6104,51 @@ export interface components {
             /** Format: uuid */
             photo: string;
         };
+        /** @description What placing an order answers. For the API description; the view adds the field. */
+        PlacedOrder: {
+            billing_address?: unknown;
+            currency?: string;
+            customer_notes?: string;
+            /** @description True when a retry sent other details than the order holds, and the order was left as it was because a payment for it may still complete. */
+            readonly details_kept: boolean;
+            /**
+             * Discount
+             * Format: decimal
+             */
+            discount_total?: string;
+            /** Format: email */
+            email: string;
+            /**
+             * Total
+             * Format: decimal
+             */
+            grand_total: string;
+            /** Format: uuid */
+            readonly id: string;
+            readonly is_cancellable: boolean;
+            readonly items: components["schemas"]["OrderItem"][];
+            order_number: string;
+            payment_method?: components["schemas"]["PaymentMethodEnum"];
+            payment_status?: components["schemas"]["PaymentStatusEnum"];
+            /** Format: date-time */
+            readonly placed_at: string;
+            readonly shipments: components["schemas"]["Shipment"][];
+            shipping_address: unknown;
+            /**
+             * Shipping
+             * Format: decimal
+             */
+            shipping_total: string;
+            status?: components["schemas"]["OrderStatusEnum"];
+            readonly status_events: components["schemas"]["OrderStatusEvent"][];
+            /** Format: decimal */
+            subtotal: string;
+            /**
+             * Tax
+             * Format: decimal
+             */
+            tax_total: string;
+        };
         /**
          * @description What a client may send when checking out.
          *
@@ -6108,6 +6163,11 @@ export interface components {
             customer_notes: string;
             /** Format: email */
             email?: string;
+            /**
+             * Format: decimal
+             * @description The quote's grand_total. A different real total is refused with 409 `total_changed` instead of being charged.
+             */
+            expected_total?: string;
             payment_method: components["schemas"]["PaymentMethodEnum"];
             shipping_address: components["schemas"]["ShippingAddressRequest"];
         };
@@ -11391,7 +11451,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data: components["schemas"]["OrderDetail"];
+                        data: components["schemas"]["PlacedOrder"];
                         /** @example [] */
                         errors: unknown[];
                         /** @example OK */

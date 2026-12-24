@@ -26,10 +26,13 @@ import { OrderView } from "@/components/account/OrderView";
 export default function OrderDetailClient({
   orderNumber,
   placed = false,
+  detailsKept = false,
 }: {
   orderNumber: string;
   /** Opened from checkout just after the order was placed (P8-C-3). */
   placed?: boolean;
+  /** Opened from checkout when the order did not take the corrected details (A4 FE-12). */
+  detailsKept?: boolean;
 }) {
   const { isLoading: authLoading, isAuthenticated } = useAuth();
   const inShell = useContext(InShell);
@@ -169,7 +172,7 @@ export default function OrderDetailClient({
         {isAuthenticated && (
           <Breadcrumb className="mb-4" items={[{ label: "Orders", href: "/orders" }, { label: order.order_number }]} />
         )}
-        <OrderView order={order} reload={load} signedIn={isAuthenticated} mode="page" placed={placed} />
+        <OrderView order={order} reload={load} signedIn={isAuthenticated} mode="page" placed={placed} detailsKept={detailsKept} />
       </div>
     </main>
   );

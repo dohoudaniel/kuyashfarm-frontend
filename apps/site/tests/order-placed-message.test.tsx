@@ -96,3 +96,23 @@ describe("the order page after checkout (P8-C-3)", () => {
     expect(screen.queryByText(/thank you/i)).toBeNull();
   });
 });
+
+describe("an order that kept its first details (A4 FE-12)", () => {
+  it("passes ?details=kept on to the page", async () => {
+    const element = await OrderDetailPage({
+      params: Promise.resolve({ orderNumber: "KF-1001" }),
+      searchParams: Promise.resolve({ details: "kept" }),
+    });
+    expect(element.props).toMatchObject({ orderNumber: "KF-1001", detailsKept: true });
+  });
+
+  it("says so, and which address it goes to", async () => {
+    render(<OrderDetailClient orderNumber="KF-1001" detailsKept />);
+
+    const message = await screen.findByRole("status", { name: /already placed/i });
+    expect(message).toHaveTextContent("1 Farm Road, Lafia, Nasarawa");
+    expect(message).toHaveTextContent(/did not change/i);
+    expect(message.querySelector("a")).toHaveAttribute("href", "/contact");
+    expect(screen.queryByText(/thank you/i)).toBeNull();
+  });
+});
