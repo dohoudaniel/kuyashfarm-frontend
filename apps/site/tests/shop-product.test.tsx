@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 
 /**
  * The product page (SH-6, Phase 7 step 2).
@@ -186,6 +187,70 @@ describe("adding to the cart", () => {
     fireEvent.click(screen.getByRole("button", { name: /add to cart/i }));
     await act(async () => resolveAdd(false));
     expect(document.querySelector("[data-toast]")).toBeNull();
+  });
+});
+
+describe("choosing a quantity (A4 UX-3)", () => {
+  const box = () => screen.getByRole("spinbutton", { name: /quantity/i });
+  const show = (stock = 40) =>
+    render(<ProductDetailClient initialProduct={detail({ available_stock: stock })} categorySlug="fish" />);
+  const addToCart = () => fireEvent.click(screen.getByRole("button", { name: /add to cart/i }));
+
+  it("can be cleared and typed again: 5 is 5, not 15", async () => {
+    const user = userEvent.setup();
+    show();
+    await user.click(box());
+    await user.keyboard("{Backspace}");
+    expect(box()).toHaveValue(null);
+    await user.keyboard("5");
+    expect(box()).toHaveValue(5);
+    addToCart();
+    expect(add).toHaveBeenLastCalledWith("catfish", 5);
+  });
+
+  it("replaces the number when somebody taps the box and types", async () => {
+    const user = userEvent.setup();
+    show();
+    await user.click(box());
+    await user.keyboard("24");
+    expect(box()).toHaveValue(24);
+  });
+
+  it("puts a box left empty, or at nought, back to one", async () => {
+    const user = userEvent.setup();
+    show();
+    for (const typed of ["{Backspace}", "0"]) {
+      await user.click(box());
+      await user.keyboard(typed);
+      await user.tab();
+      expect(box()).toHaveValue(1);
+    }
+  });
+
+  it("never asks for more than there is, and says so", async () => {
+    const user = userEvent.setup();
+    show(12);
+    await user.click(box());
+    await user.keyboard("500");
+    expect(screen.getByText("We have 12 in stock.")).toBeInTheDocument();
+    addToCart();
+    expect(add).toHaveBeenLastCalledWith("catfish", 12);
+    await user.tab();
+    expect(box()).toHaveValue(12);
+  });
+
+  it("has buttons for one more and one fewer, as the cart has", async () => {
+    const user = userEvent.setup();
+    show(3);
+    const more = screen.getByRole("button", { name: "Increase quantity" });
+    const fewer = screen.getByRole("button", { name: "Decrease quantity" });
+    expect(fewer).toBeDisabled();
+    await user.click(more);
+    await user.click(more);
+    expect(box()).toHaveValue(3);
+    expect(more).toBeDisabled();
+    await user.click(fewer);
+    expect(box()).toHaveValue(2);
   });
 });
 

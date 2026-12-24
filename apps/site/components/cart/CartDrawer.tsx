@@ -16,13 +16,10 @@ import { Loader2, Minus, Plus, ShoppingBag, ShoppingBasket, Trash2, X } from "lu
 
 import { useStoreConfig } from "@kuyash/site-kit/contact/StoreConfigContext";
 import { EmptyState, Price, buttonClasses } from "@kuyash/ui";
+import { STEPPER } from "@/components/shop/QuantityPicker";
 import { DURATION, EASE } from "@/lib/motion";
 import { useCartStore } from "@kuyash/site-kit/store/useCartStore";
 import { formatPrice } from "@kuyash/ui/utils";
-
-/** The quantity buttons: 44 px targets on the control border. */
-const STEPPER =
-  "flex min-h-11 min-w-11 items-center justify-center rounded-pill border border-control text-ink hover:bg-tone-neutral-bg disabled:opacity-50";
 
 /** A decimal string from the API in kobo, so the difference is exact. */
 function kobo(amount: string): number | null {

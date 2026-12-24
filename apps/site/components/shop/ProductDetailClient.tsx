@@ -19,9 +19,10 @@ import Image from "next/image";
 import { Check, Leaf, ShoppingCart } from "lucide-react";
 
 import { NotifyMeButton } from "@/components/shop/NotifyMeButton";
+import { QuantityPicker, quantityFrom } from "@/components/shop/QuantityPicker";
 import { SaveButton } from "@/components/shop/SaveButton";
 import { StickyAddBar } from "@/components/shop/StickyAddBar";
-import { Button, Field, Input, PILL_CLASSES, Price, StockBadge, TONE_CLASSES, cx, showToast } from "@kuyash/ui";
+import { Button, PILL_CLASSES, Price, StockBadge, TONE_CLASSES, cx, showToast } from "@kuyash/ui";
 import { remember } from "@/lib/recently-viewed";
 import { getProduct, quoteProduct } from "@kuyash/api/catalogue";
 import { useAuth } from "@kuyash/auth/AuthContext";
@@ -97,7 +98,8 @@ function Gallery({ product }: { product: ProductDetail }) {
 
 export function ProductDetailClient({ initialProduct, categorySlug, delivery }: Props) {
   const [product, setProduct] = useState(initialProduct);
-  const [quantity, setQuantity] = useState(1);
+  const [quantityText, setQuantityText] = useState("1");
+  const quantity = quantityFrom(quantityText, product.available_stock);
   const [quote, setQuote] = useState<PriceQuote | null>(null);
   const [busy, setBusy] = useState(false);
   const [added, setAdded] = useState(false);
@@ -219,17 +221,7 @@ export function ProductDetailClient({ initialProduct, categorySlug, delivery }: 
 
           <div className="mt-6 flex flex-wrap items-end gap-4">
             {!soldOut && (
-              <Field label="Quantity" className="w-28">
-                <Input
-                  type="number"
-                  min={1}
-                  max={product.available_stock}
-                  value={quantity}
-                  onChange={(event) =>
-                    setQuantity(Math.max(1, Math.min(product.available_stock, Number(event.target.value) || 1)))
-                  }
-                />
-              </Field>
+              <QuantityPicker text={quantityText} onChange={setQuantityText} stock={product.available_stock} />
             )}
             <div ref={addButtonRef}>
               <Button onClick={handleAdd} loading={busy} disabled={soldOut} size="lg">
