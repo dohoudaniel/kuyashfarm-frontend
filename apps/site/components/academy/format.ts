@@ -6,7 +6,8 @@
  * everywhere.
  */
 
-import { levelLabel } from "@kuyash/ui/utils";
+import type { Registration } from "@kuyash/api/academy";
+import { formatPrice, levelLabel } from "@kuyash/ui/utils";
 
 /** "ALL_LEVELS" → "All levels": sentence case for the pages (AB-8). */
 export function levelText(level: string): string {
@@ -44,6 +45,19 @@ export function timeText(iso: string): string {
     minute: "2-digit",
     timeZone: "Africa/Lagos",
   });
+}
+
+/**
+ * What cancelling now does to the money, for the dialog that asks. The API
+ * decides the deadline (`refund_until`): 48 hours before the class, or its
+ * start for someone booked before the class moved. Blank when nothing was paid.
+ */
+export function cancelMoneyText(booking: Pick<Registration, "amount_paid" | "refund_until">): string {
+  if (!(Number(booking.amount_paid ?? 0) > 0)) return "";
+  const until = booking.refund_until;
+  return !until || Date.now() <= new Date(until).getTime()
+    ? `${formatPrice(booking.amount_paid!)} will be refunded in full. `
+    : "The class is less than 48 hours away, so your payment will not be refunded. ";
 }
 
 export function seatsText(left: number): string {

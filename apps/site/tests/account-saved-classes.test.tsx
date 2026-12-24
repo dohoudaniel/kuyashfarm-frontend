@@ -254,6 +254,24 @@ describe("My classes, as designed", () => {
     }
   });
 
+  // It said nothing about the money, so a paid student could lose it unwarned (A4 BIZ-1).
+  it.each([
+    [3, /₦25,000.* will be refunded in full/],
+    [-1, /less than 48 hours away, so your payment will not be refunded/],
+  ])("says before cancelling what happens to the money (%i hours left to be refunded)", async (hours, words) => {
+    api.myRegistrations.mockResolvedValue([
+      booking({
+        status: "CONFIRMED",
+        amount_paid: "25000.00",
+        refund_until: new Date(Date.now() + hours * 3_600_000).toISOString(),
+      }),
+    ]);
+    render(<DashboardClient />);
+    await userEvent.click(await screen.findByRole("button", { name: "Cancel my place" }));
+
+    expect(await screen.findByRole("dialog")).toHaveTextContent(words);
+  });
+
   it("lists past and cancelled classes under Past classes", async () => {
     api.myRegistrations.mockResolvedValue([
       booking({ reference: "OLD-1", class_title: "Fish farming", status: "ATTENDED", scheduled_date: "2026-01-10T09:00:00+01:00" }),

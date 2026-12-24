@@ -21,7 +21,7 @@ import Link from "next/link";
 import { AlertCircle, CalendarDays, Clock, Loader2, MapPin } from "lucide-react";
 
 import { Breadcrumb, Button, ConfirmDialog, Field, Input, Price, StatusPill } from "@kuyash/ui";
-import { dateText, timeText } from "@/components/academy/format";
+import { cancelMoneyText, dateText, timeText } from "@/components/academy/format";
 import { ApiError } from "@kuyash/api/client";
 import {
   cancelRegistration,
@@ -105,7 +105,7 @@ export default function RegistrationClient({
   const [check, setCheck] = useState<Check>("");
   const checked = useRef(false);
   /** Decided when the dialog opens, against `refund_until`. */
-  const [refundable, setRefundable] = useState(false);
+  const [cancelMoney, setCancelMoney] = useState("");
   /**
    * Set once a cancel succeeds. "Cancel booking" leaves the page with it, so
    * focus would fall to the body (P8-C-11); the booking's heading takes it
@@ -243,8 +243,7 @@ export default function RegistrationClient({
     check !== "PENDING";
 
   function askToCancel() {
-    const until = registration?.refund_until;
-    setRefundable(!until || Date.now() <= new Date(until).getTime());
+    if (registration) setCancelMoney(cancelMoneyText(registration));
     setAskingToCancel(true);
   }
 
@@ -417,13 +416,7 @@ export default function RegistrationClient({
       <ConfirmDialog
         open={askingToCancel}
         title="Cancel this booking?"
-        description={`${
-          !paid
-            ? ""
-            : refundable
-              ? `${formatPrice(registration!.amount_paid!)} will be refunded in full. `
-              : "The class is less than 48 hours away, so your payment will not be refunded. "
-        }This will release the seat for someone else, and cannot be undone.`}
+        description={`${cancelMoney}This will release the seat for someone else, and cannot be undone.`}
         confirmLabel="Cancel booking"
         cancelLabel="Keep booking"
         destructive
