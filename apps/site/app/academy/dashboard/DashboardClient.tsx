@@ -31,7 +31,7 @@ import {
   type Registration,
 } from "@kuyash/api/academy";
 import { InShell } from "@/components/account/AccountContext";
-import { formatText, isFree, levelText, timeText } from "@/components/academy/format";
+import { cancelMoneyText, formatText, isFree, levelText, timeText } from "@/components/academy/format";
 
 /* ─── helpers ─── */
 
@@ -235,6 +235,8 @@ export function DashboardClient() {
   const [failed, setFailed] = useState(false);
   /** The booking being cancelled or given up, while the dialog asks. */
   const [cancelling, setCancelling] = useState<Registration | null>(null);
+  /** Decided when the dialog opens, against `refund_until`. */
+  const [money, setMoney] = useState("");
   const [busy, setBusy] = useState(false);
   const [cancelError, setCancelError] = useState("");
 
@@ -252,6 +254,11 @@ export function DashboardClient() {
       cancelled = true;
     };
   }, [isAuthenticated]);
+
+  function askToCancel(booking: Registration) {
+    setMoney(cancelMoneyText(booking));
+    setCancelling(booking);
+  }
 
   async function confirmCancel() {
     if (!cancelling) return;
@@ -327,11 +334,11 @@ export function DashboardClient() {
         )}
 
         {held.map((r) => (
-          <HeldSeat key={r.id} registration={r} onGiveUp={() => setCancelling(r)} />
+          <HeldSeat key={r.id} registration={r} onGiveUp={() => askToCancel(r)} />
         ))}
 
         {confirmed.map((r) => (
-          <ConfirmedClass key={r.id} registration={r} onCancel={() => setCancelling(r)} />
+          <ConfirmedClass key={r.id} registration={r} onCancel={() => askToCancel(r)} />
         ))}
 
         {upcoming.length === 0 && !failed && (
@@ -380,7 +387,7 @@ export function DashboardClient() {
       <ConfirmDialog
         open={cancelling !== null}
         title={cancelling?.status === "PENDING_PAYMENT" ? "Give up your seat?" : "Cancel your place?"}
-        description="The seat goes back to the class for someone else. This cannot be undone."
+        description={`${money}The seat goes back to the class for someone else. This cannot be undone.`}
         confirmLabel={cancelling?.status === "PENDING_PAYMENT" ? "Give up the seat" : "Cancel my place"}
         cancelLabel={cancelling?.status === "PENDING_PAYMENT" ? "Keep the seat" : "Keep my place"}
         destructive

@@ -9,19 +9,21 @@
  * a record of what happened rather than an editable field.
  */
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Banknote, CheckCircle2, RefreshCw } from "lucide-react";
 
 import { ApiError } from "@kuyash/api/client";
 import {
   listRegistrations,
+  listStaffClasses,
   markAttended,
   recordClassPayment,
   releaseHold,
   type OfflinePayment,
+  type StaffAcademyClass,
   type StaffRegistration,
 } from "@kuyash/api/admin";
-import type { RegistrationStatus } from "@kuyash/api/academy";
+import { cancelRegistration, type RegistrationStatus } from "@kuyash/api/academy";
 import { AdminTable } from "../parts/AdminTable";
 import { DataScreen } from "../parts/DataScreen";
 import { FilterBar } from "../parts/FilterBar";
@@ -47,13 +49,25 @@ function beforeClassDay(row: StaffRegistration): boolean {
   return !Number.isNaN(day.getTime()) && farmToday() < farmToday(day);
 }
 
-function classDayLabel(row: StaffRegistration): string {
+function classDayLabel(row: { scheduled_date: string }): string {
   return new Date(row.scheduled_date).toLocaleDateString("en-GB", {
     timeZone: "Africa/Lagos",
     day: "numeric",
     month: "short",
   });
 }
+
+/** Before the class starts: later, a no-show would be refunded in full. */
+function canStillCancel(row: StaffRegistration): boolean {
+  return new Date(row.scheduled_date).getTime() > Date.now();
+}
+
+/** Where a cancelled booking's money is. */
+const REFUND_TEXT: Record<string, string> = {
+  IN_PROGRESS: "Refund on its way",
+  BY_HAND: "Refund by hand",
+  REFUNDED: "Refunded",
+};
 
 /** Switch between the register and the calendar. */
 function Tabs({
@@ -105,6 +119,12 @@ export default function AcademyClient() {
   const [tab, setTab] = useState<"register" | "manage">("register");
 
   const [rows, setRows] = useState<StaffRegistration[]>([]);
+  const [count, setCount] = useState(0);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [classes, setClasses] = useState<StaffAcademyClass[]>([]);
+  const [classSlug, setClassSlug] = useState("");
   const [status, setStatus] = useState("");
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
@@ -112,30 +132,46 @@ export default function AcademyClient() {
   const [message, setMessage] = useState("");
   /** The booking whose held seat is about to be released, while the dialog asks. */
   const [releasing, setReleasing] = useState<StaffRegistration | null>(null);
+  /** The student whose booking is about to be cancelled, while the dialog asks. */
+  const [cancelling, setCancelling] = useState<StaffRegistration | null>(null);
   const [busy, setBusy] = useState(false);
   const [paying, setPaying] = useState<Paying>(null);
   const [method, setMethod] = useState<OfflinePayment["method"]>("CASH");
   const [paymentRef, setPaymentRef] = useState("");
   const [payBusy, setPayBusy] = useState(false);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (pageNumber = 1) => {
+    const more = pageNumber > 1;
+    (more ? setLoadingMore : setLoading)(true);
     try {
-      const page = await listRegistrations({
+      const found = await listRegistrations({
         status: status || undefined,
         search: search.trim() || undefined,
+        classSlug: classSlug || undefined,
+        page: pageNumber,
       });
-      setRows(page.results);
+      setRows((shown) => (more ? [...shown, ...found.results] : found.results));
+      setCount(found.count);
+      setPage(pageNumber);
+      setHasMore(Boolean(found.next));
       setError("");
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : "Could not load bookings.");
     } finally {
-      setLoading(false);
+      (more ? setLoadingMore : setLoading)(false);
     }
-  }, [status, search]);
+  }, [status, search, classSlug]);
 
   // At once when the screen opens; a search waits for typing to stop.
   useSearchLoad(load);
+
+  // For the class filter. Without it the register still works.
+  useEffect(() => {
+    listStaffClasses({ pageSize: 100 }).then(
+      (found) => setClasses(found.results),
+      () => {},
+    );
+  }, []);
 
   /**
    * Give a held seat back (Phase 1, ACAD-2). A guest or unverified booking of a
@@ -155,6 +191,22 @@ export default function AcademyClient() {
     } finally {
       setBusy(false);
       setReleasing(null);
+    }
+  }
+
+  /** The farm cancels one student: the API emails them and refunds them in full. */
+  async function cancelBooking(row: StaffRegistration) {
+    setMessage("");
+    setBusy(true);
+    try {
+      await cancelRegistration(row.reference);
+      setMessage(`${row.full_name}'s booking is cancelled, and they are being emailed.`);
+      void load();
+    } catch (caught) {
+      setError(caught instanceof ApiError ? caught.message : "Could not cancel that booking.");
+    } finally {
+      setBusy(false);
+      setCancelling(null);
     }
   }
 
@@ -234,12 +286,23 @@ export default function AcademyClient() {
             onChange: setSearch,
             placeholder: "Search: Adaeze, adaeze@gmail.com or KFA-260726-X7K2",
           }}
-          active={status !== "" || search !== ""}
+          active={status !== "" || search !== "" || classSlug !== ""}
           onClear={() => {
             setStatus("");
             setSearch("");
+            setClassSlug("");
           }}
         >
+          <div className="min-w-44">
+            <Select value={classSlug} onChange={(event) => setClassSlug(event.target.value)} aria-label="Filter by class">
+              <option value="">All classes</option>
+              {classes.map((entry) => (
+                <option key={entry.id} value={entry.slug}>
+                  {entry.title}, {classDayLabel(entry)}
+                </option>
+              ))}
+            </Select>
+          </div>
           <div className="min-w-44">
             <Select value={status} onChange={(event) => setStatus(event.target.value)} aria-label="Filter by status">
               <option value="">All statuses</option>
@@ -325,19 +388,36 @@ export default function AcademyClient() {
                 // alone on a confirmed one; payment, or payment and attendance,
                 // on one awaiting payment; nothing once cancelled.
                 cell: (row) =>
-                  row.status === "ATTENDED" ? (
+                  row.status === "CANCELLED" && REFUND_TEXT[row.refund_status ?? ""] ? (
+                    <span className="text-caption text-body">{REFUND_TEXT[row.refund_status ?? ""]}</span>
+                  ) : row.status === "ATTENDED" ? (
                     <span className="text-caption text-body">Attended</span>
-                  ) : row.status === "CONFIRMED" && beforeClassDay(row) ? (
-                    <span className="text-caption text-body">Attendance from {classDayLabel(row)}</span>
                   ) : row.status === "CONFIRMED" ? (
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={() => void attend(row)}
-                      aria-label={`Mark attended: ${row.reference}`}
-                    >
-                      <CheckCircle2 className="h-4 w-4" aria-hidden /> Mark attended
-                    </Button>
+                    <div className="flex flex-wrap items-center justify-end gap-2 md:justify-start">
+                      {beforeClassDay(row) ? (
+                        <span className="text-caption text-body">Attendance from {classDayLabel(row)}</span>
+                      ) : (
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          onClick={() => void attend(row)}
+                          aria-label={`Mark attended: ${row.reference}`}
+                        >
+                          <CheckCircle2 className="h-4 w-4" aria-hidden /> Mark attended
+                        </Button>
+                      )}
+                      {canStillCancel(row) && (
+                        <Button
+                          variant="quiet"
+                          size="sm"
+                          onClick={() => setCancelling(row)}
+                          aria-label={`Cancel booking: ${row.reference}`}
+                          className="text-tone-danger"
+                        >
+                          Cancel booking
+                        </Button>
+                      )}
+                    </div>
                   ) : row.status === "PENDING_PAYMENT" ? (
                     <div className="flex flex-wrap justify-end gap-2 md:justify-start">
                       {beforeClassDay(row) ? null : (
@@ -377,7 +457,34 @@ export default function AcademyClient() {
             ]}
           />
         )}
+        {rows.length > 0 && (
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="text-caption text-body">
+              {rows.length} of {count} bookings shown.
+            </p>
+            {hasMore && (
+              <Button variant="secondary" size="sm" disabled={loadingMore} onClick={() => void load(page + 1)}>
+                {loadingMore ? "Loading…" : "Show more bookings"}
+              </Button>
+            )}
+          </div>
+        )}
       </div>
+
+      <ConfirmDialog
+        open={cancelling !== null}
+        title="Cancel this booking?"
+        description={
+          cancelling &&
+          `Cancel ${cancelling.full_name}'s place on ${cancelling.class_title} (${cancelling.reference})? They are emailed, and refunded in full if they have paid.`
+        }
+        confirmLabel="Cancel booking"
+        cancelLabel="Keep booking"
+        destructive
+        busy={busy}
+        onConfirm={() => cancelling && void cancelBooking(cancelling)}
+        onCancel={() => setCancelling(null)}
+      />
 
       <ConfirmDialog
         open={releasing !== null}

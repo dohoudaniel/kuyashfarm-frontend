@@ -2005,16 +2005,20 @@ export interface paths {
          * @description Edit, retire or delete a class.
          *
          *     Deleting is refused once anybody has booked — `Registration` points at it
-         *     with PROTECT. Cancel the bookings first, which notifies those attendees, or
-         *     deactivate the class to take it off the site while keeping the register.
+         *     with PROTECT. Cancel the class instead, which tells and refunds everyone, or
+         *     deactivate it to take it off the site while the booked people still come.
+         *
+         *     Moving it (`scheduled_date`, `location`) emails everyone booked.
          */
         get: operations["staff_academy_manage_classes_retrieve"];
         /**
          * @description Edit, retire or delete a class.
          *
          *     Deleting is refused once anybody has booked — `Registration` points at it
-         *     with PROTECT. Cancel the bookings first, which notifies those attendees, or
-         *     deactivate the class to take it off the site while keeping the register.
+         *     with PROTECT. Cancel the class instead, which tells and refunds everyone, or
+         *     deactivate it to take it off the site while the booked people still come.
+         *
+         *     Moving it (`scheduled_date`, `location`) emails everyone booked.
          */
         put: operations["staff_academy_manage_classes_update"];
         post?: never;
@@ -2023,8 +2027,10 @@ export interface paths {
          * @description Edit, retire or delete a class.
          *
          *     Deleting is refused once anybody has booked — `Registration` points at it
-         *     with PROTECT. Cancel the bookings first, which notifies those attendees, or
-         *     deactivate the class to take it off the site while keeping the register.
+         *     with PROTECT. Cancel the class instead, which tells and refunds everyone, or
+         *     deactivate it to take it off the site while the booked people still come.
+         *
+         *     Moving it (`scheduled_date`, `location`) emails everyone booked.
          */
         delete: operations["staff_academy_manage_classes_destroy"];
         options?: never;
@@ -2033,10 +2039,32 @@ export interface paths {
          * @description Edit, retire or delete a class.
          *
          *     Deleting is refused once anybody has booked — `Registration` points at it
-         *     with PROTECT. Cancel the bookings first, which notifies those attendees, or
-         *     deactivate the class to take it off the site while keeping the register.
+         *     with PROTECT. Cancel the class instead, which tells and refunds everyone, or
+         *     deactivate it to take it off the site while the booked people still come.
+         *
+         *     Moving it (`scheduled_date`, `location`) emails everyone booked.
          */
         patch: operations["staff_academy_manage_classes_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/staff/academy/manage/classes/{slug}/cancel/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel a class
+         * @description Closes the class for good, cancels every booking, emails everyone the reason and refunds them in full: online payments through Paystack, money taken at the farm by hand (`refund_by_hand`). 400 once the class has started. Safe to repeat.
+         */
+        post: operations["staff_academy_manage_classes_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/staff/academy/programs/": {
@@ -2119,7 +2147,7 @@ export interface paths {
         };
         /**
          * Registration queue (staff)
-         * @description Filter by `class` (slug) and `status`. Requires `academy.manage`.
+         * @description Filter by `class` (slug) and `status`; `search` looks in the name, email, phone and reference. Requires `academy.manage`.
          */
         get: operations["staff_academy_registrations_list"];
         put?: never;
@@ -4473,6 +4501,10 @@ export interface components {
             tax_id?: string;
             years_in_business?: number | null;
         };
+        /** @description Why the farm is calling the class off. It goes in everyone's email. */
+        CancelClassRequest: {
+            reason: string;
+        };
         /**
          * @description The basket. Totals come from the checkout quote, not from here — the
          *     client must never add a cart up itself.
@@ -4564,6 +4596,12 @@ export interface components {
             tax_rate: string;
             /** @description Decimal string, never a float. */
             tax_total: string;
+        };
+        /** @description What cancelling a class did. */
+        ClassCancelled: {
+            refund_by_hand: components["schemas"]["RefundByHand"][];
+            refunded_online: number;
+            told: number;
         };
         /** @description Adds the syllabus, inclusions and full instructor profile. */
         ClassDetail: {
@@ -6394,6 +6432,14 @@ export interface components {
             access_token: string;
             recovery_codes: string[];
         };
+        /** @description Someone who paid at the farm, and is owed it back. */
+        RefundByHand: {
+            /** Format: decimal */
+            amount: string;
+            full_name: string;
+            phone: string;
+            reference: string;
+        };
         /** @description An amount and a reason. Refunds are recorded as negative payments. */
         RefundRequest: {
             /**
@@ -6857,6 +6903,11 @@ export interface components {
          *     from a different direction.
          */
         StaffAcademyClass: {
+            /**
+             * Cancelled
+             * Format: date-time
+             */
+            readonly cancelled_at: string | null;
             /** Summary */
             description?: string;
             duration?: string;
@@ -13253,6 +13304,8 @@ export interface operations {
                 page?: number;
                 /** @description Number of results to return per page. */
                 page_size?: number;
+                /** @description A search term. */
+                search?: string;
             };
             header?: never;
             path?: never;
@@ -13554,6 +13607,77 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["StaffAcademyClass"];
+                        /** @example [] */
+                        errors: unknown[];
+                        /** @example OK */
+                        message: string;
+                        /** @example true */
+                        success: boolean;
+                    };
+                };
+            };
+            /** @description Validation failed. `errors` names the offending fields. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No credentials, or an expired access token. Refresh via `POST /auth/refresh/` and replay the request once. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Authenticated, but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No such object — or one that exists but is not yours to see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    staff_academy_manage_classes_cancel_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelClassRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CancelClassRequest"];
+                "multipart/form-data": components["schemas"]["CancelClassRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ClassCancelled"];
                         /** @example [] */
                         errors: unknown[];
                         /** @example OK */
@@ -13954,10 +14078,16 @@ export interface operations {
     staff_academy_registrations_list: {
         parameters: {
             query?: {
+                /** @description A class's slug. */
+                class?: string;
                 /** @description A page number within the paginated result set. */
                 page?: number;
                 /** @description Number of results to return per page. */
                 page_size?: number;
+                /** @description A search term. */
+                search?: string;
+                /** @description A booking status, e.g. `CONFIRMED`. */
+                status?: string;
             };
             header?: never;
             path?: never;
