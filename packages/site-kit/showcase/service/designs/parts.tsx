@@ -44,14 +44,15 @@ export const heroIn = (y: number, delay = 0, duration = 0.85) =>
     transition: { duration, delay, ease: EASE },
   }) as const;
 
-export function BackLink({ className }: { className?: string }) {
+export function BackLink({ onPhoto = false }: { onPhoto?: boolean }) {
   return (
     <nav aria-label="Breadcrumb">
       <Link
         href="/#services"
         className={cx(
-          "inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 bg-white/5 px-5 py-2.5 font-sans text-sm text-white backdrop-blur-md transition-colors hover:bg-white/10",
-          className,
+          "inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 px-5 py-2.5 font-sans text-sm text-white backdrop-blur-md transition-colors",
+          // On a bright photograph the pill needs a shade of its own to be read.
+          onPhoto ? "bg-dark/50 hover:bg-dark/65" : "bg-white/5 hover:bg-white/10",
         )}
       >
         <ArrowLeft className="h-4 w-4" aria-hidden /> {shared.back}
@@ -204,9 +205,9 @@ function ContactLine({ label, children }: { label: string; children: ReactNode }
 
 /**
  * One row of an accordion: a heading holding the button, and the panel it
- * controls. The panel stays in the page while closed (so find-in-page and
- * search engines have its text) but is `inert`, out of reach of the keyboard
- * and of assistive technology.
+ * controls. The panel stays in the page while closed, so search engines have
+ * its text, but is `inert`: out of reach of the keyboard and of assistive
+ * technology.
  */
 export function Disclosure({
   open,
