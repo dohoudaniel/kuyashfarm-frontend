@@ -41,7 +41,7 @@ export function GroundnutOil({ record, view, products: shopProducts }: ServicePa
       <main>
 
         {/* ══ HERO — dark, editorial, product-first ══════════════════ */}
-        <section className="relative min-h-[85vh] flex items-end overflow-hidden bg-dark">
+        <section className="relative min-h-[85svh] flex items-end overflow-hidden bg-dark">
 
           {/* background image — farm field at golden hour */}
           <SitePhoto
@@ -49,6 +49,7 @@ export function GroundnutOil({ record, view, products: shopProducts }: ServicePa
             override={view.heroImage}
             decorative
             fill
+            sizes="100vw"
             className="object-cover object-center opacity-30"
             priority
           />
@@ -93,7 +94,7 @@ export function GroundnutOil({ record, view, products: shopProducts }: ServicePa
                 </Button>
                 <a
                   href="#process"
-                  className="inline-flex min-h-11 items-center gap-2 font-sans text-sm font-semibold text-white/70 border border-white/20 rounded-full px-5 py-2.5 hover:border-white/40 hover:text-white transition-all duration-200"
+                  className="inline-flex min-h-11 items-center gap-2 font-sans text-sm font-semibold text-white/70 border border-white/20 rounded-full px-5 py-2.5 hover:border-white/40 hover:text-white transition duration-200"
                 >
                   {copy.hero.process}
                 </a>
@@ -166,6 +167,7 @@ export function GroundnutOil({ record, view, products: shopProducts }: ServicePa
               <SitePhoto
                 place="services.groundnut-oil.product"
                 fill
+                sizes="(max-width:1024px) 100vw, 50vw"
                 className="object-cover object-center"
               />
               {/* overlay badge */}
@@ -234,7 +236,7 @@ export function GroundnutOil({ record, view, products: shopProducts }: ServicePa
                     <motion.div
                       key={item.badge}
                       {...fadeUp(i * 0.06)}
-                      className="rounded-2xl border border-border p-5 bg-white hover:border-brand-border hover:shadow-sm transition-all duration-200"
+                      className="rounded-2xl border border-border p-5 bg-white hover:border-brand-border hover:shadow-sm transition duration-200"
                     >
                       <span className="inline-block mb-3 rounded-full bg-brand-bg px-3 py-1 text-caption font-semibold uppercase tracking-widest text-brand">
                         {item.badge}
@@ -296,6 +298,7 @@ export function GroundnutOil({ record, view, products: shopProducts }: ServicePa
             place="services.groundnut-oil.cta"
             decorative
             fill
+            sizes="100vw"
             className="object-cover object-center opacity-20"
           />
           <Container className="relative">
@@ -317,7 +320,7 @@ export function GroundnutOil({ record, view, products: shopProducts }: ServicePa
                   </Button>
                   <Link
                     href={category ? `/shop/${category.slug}` : "/shop"}
-                    className="inline-flex min-h-11 items-center gap-2 font-sans text-sm font-semibold text-white/70 border border-white/20 rounded-full px-5 py-2.5 hover:border-white/40 hover:text-white transition-all duration-200"
+                    className="inline-flex min-h-11 items-center gap-2 font-sans text-sm font-semibold text-white/70 border border-white/20 rounded-full px-5 py-2.5 hover:border-white/40 hover:text-white transition duration-200"
                   >
                     {copy.closing.shop}
                   </Link>
