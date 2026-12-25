@@ -66,10 +66,13 @@ beforeEach(() => {
   cancelRegistration.mockResolvedValue({});
 });
 
+/** The first screen of a run loads its code too, which outlasts the usual second on a busy machine. */
+const FIRST_LOAD = { timeout: 5000 };
+
 describe("moving a class", () => {
   async function open() {
     render(<ManageClasses />);
-    await userEvent.click(await screen.findByRole("button", { name: "Change the date or place of Poultry basics" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Change the date or place of Poultry basics" }, FIRST_LOAD));
     return screen.getByRole("form", { name: /date and place of poultry basics/i });
   }
 
@@ -109,7 +112,7 @@ describe("moving a class", () => {
 describe("cancelling a class", () => {
   async function open() {
     render(<ManageClasses />);
-    await userEvent.click(await screen.findByRole("button", { name: "Cancel the class Poultry basics" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Cancel the class Poultry basics" }, FIRST_LOAD));
     return screen.getByRole("form", { name: /cancel poultry basics/i });
   }
 
