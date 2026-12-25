@@ -23,6 +23,7 @@ import { History, PackagePlus, RefreshCw, SlidersHorizontal } from "lucide-react
 
 import { ApiError } from "@kuyash/api/client";
 import { adjustStock, listInventory, restock, type InventoryRow } from "@kuyash/api/admin";
+import { randomUUID } from "@kuyash/api/uuid";
 import { AdminTable } from "../parts/AdminTable";
 import { DataScreen } from "../parts/DataScreen";
 import { FilterBar } from "../parts/FilterBar";
@@ -69,9 +70,9 @@ export default function InventoryClient() {
     opener.current?.focus();
   }
 
-  async function onRestock(row: InventoryRow, quantity: number) {
+  async function onRestock(row: InventoryRow, quantity: number, key: string) {
     try {
-      replace(row.id, await restock(row.product_slug, quantity, "Restocked from the back office"));
+      replace(row.id, await restock(row.product_slug, quantity, "Restocked from the back office", key));
       setOpen(null);
       setError("");
       setMessage(`Added ${quantity} to ${row.product_name}.`);
@@ -200,8 +201,8 @@ export default function InventoryClient() {
                 row={row}
                 action={open.action}
                 onCancel={closeForm}
-                onSend={(quantity) =>
-                  open.action === "restock" ? onRestock(row, quantity) : onAdjust(row, quantity)
+                onSend={(quantity, key) =>
+                  open.action === "restock" ? onRestock(row, quantity, key) : onAdjust(row, quantity)
                 }
               />
             </div>
@@ -228,12 +229,15 @@ function StockForm({
   row: InventoryRow;
   action: StockAction;
   onCancel: () => void;
-  onSend: (quantity: number) => Promise<void>;
+  onSend: (quantity: number, key: string) => Promise<void>;
 }) {
   const restocking = action === "restock";
   const [answer, setAnswer] = useState(restocking ? "" : String(row.quantity_on_hand));
   const [problem, setProblem] = useState("");
   const [sending, setSending] = useState(false);
+  // One key for each opening: pressing again after a lost answer is the same
+  // delivery, and must not be counted twice (A4 FE-15).
+  const [key] = useState(() => randomUUID());
   const field = useRef<HTMLInputElement>(null);
   const held = row.quantity_reserved;
 
@@ -262,7 +266,7 @@ function StockForm({
     setProblem("");
     setSending(true);
     try {
-      await onSend(quantity);
+      await onSend(quantity, key);
     } finally {
       setSending(false);
     }

@@ -149,10 +149,15 @@ export function checkLedger(slug: string): Promise<LedgerCheck> {
  * Add stock, recording why.
  *
  * Goes through the ledger — `quantity_on_hand` is never written directly, so
- * every movement stays explainable after the fact.
+ * every movement stays explainable after the fact. `key` names the delivery:
+ * sent again with the same one, it counts once (A4 FE-15).
  */
-export function restock(slug: string, quantity: number, notes = ""): Promise<InventoryRow> {
-  return apiClient.post<InventoryRow>(`/staff/inventory/${slug}/restock/`, { quantity, notes });
+export function restock(slug: string, quantity: number, notes: string, key: string): Promise<InventoryRow> {
+  return apiClient.post<InventoryRow>(
+    `/staff/inventory/${slug}/restock/`,
+    { quantity, notes },
+    { headers: { "Idempotency-Key": key } },
+  );
 }
 
 /** Correct a count to an absolute figure — a stocktake, not a delivery. */
