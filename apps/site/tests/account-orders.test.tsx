@@ -299,6 +299,15 @@ describe("when it arrives, and what to do if it is wrong (A4 UX-8)", () => {
     expect(screen.queryByText(/We deliver on/)).not.toBeInTheDocument();
   });
 
+  it("names our own driver and their phone, with nothing to track (A4 UX-7)", async () => {
+    const van = { carrier: "Kuyash own fleet — Musa Bello", tracking_number: "", driver_name: "Musa Bello", driver_phone: "08035550142" };
+    await show({ status: "SHIPPED", shipments: [shipment(van)] });
+    expect(screen.getByText("On our own van, with Musa Bello")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Call 08035550142" })).toHaveAttribute("href", expect.stringMatching(/^tel:/));
+    expect(screen.getByText(/^Expected Friday/)).toBeInTheDocument();
+    expect(screen.queryByText(/own fleet/)).not.toBeInTheDocument();
+  });
+
   it("gives the usual delivery days until there is a date", async () => {
     await show({ status: "PACKED" });
     expect(screen.getByText("Usual delivery days: Tuesdays and Fridays")).toBeInTheDocument();
