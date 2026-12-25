@@ -3194,6 +3194,9 @@ export interface paths {
         /**
          * Receive stock
          * @description Record stock arriving. Goes through the ledger like everything else.
+         *
+         *     Honours an `Idempotency-Key` header: the same key again answers for the
+         *     delivery it recorded, and adds nothing. 409 if the quantity has changed.
          */
         post: operations["staff_inventory_restock_create"];
         delete?: never;
