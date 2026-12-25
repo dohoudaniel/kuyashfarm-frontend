@@ -21,6 +21,7 @@ const api = vi.hoisted(() => ({
   recordCash: vi.fn(),
   refundOrder: vi.fn(),
   recordShipment: vi.fn(),
+  resendConfirmation: vi.fn(),
 }));
 vi.mock("@kuyash/api/admin", () => api);
 
@@ -265,5 +266,31 @@ describe("refunds are administrator-only", () => {
     render(<OrderDetailClient orderNumber="KF-20261210-00038" />);
     await screen.findByRole("button", { name: /refund/i });
     expect(screen.queryByRole("button", { name: "Cancel order" })).not.toBeInTheDocument();
+  });
+});
+
+describe("sending the confirmation again (A4 OPS-13)", () => {
+  it("emails the address on the order and says so", async () => {
+    api.getStaffOrder.mockResolvedValue(order({ status: "CONFIRMED" }));
+    api.resendConfirmation.mockResolvedValue(null);
+    render(<OrderDetailClient orderNumber="KF-20261210-00038" />);
+    await userEvent.click(await screen.findByRole("button", { name: /send the confirmation again/i }));
+    expect(api.resendConfirmation).toHaveBeenCalledWith("KF-20261210-00038");
+    expect(await screen.findByRole("status")).toHaveTextContent(/on its way to ifeoma@example\.com/i);
+  });
+
+  it("shows the server's refusal", async () => {
+    api.getStaffOrder.mockResolvedValue(order({ status: "CONFIRMED" }));
+    api.resendConfirmation.mockRejectedValue(new ApiError("It was sent a moment ago. Wait a minute before sending it again.", 400));
+    render(<OrderDetailClient orderNumber="KF-20261210-00038" />);
+    await userEvent.click(await screen.findByRole("button", { name: /send the confirmation again/i }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(/wait a minute/i);
+  });
+
+  it.each(["PENDING", "CANCELLED", "REFUNDED"])("is not offered while an order is %s", async (status) => {
+    api.getStaffOrder.mockResolvedValue(order({ status }));
+    render(<OrderDetailClient orderNumber="KF-20261210-00038" />);
+    await screen.findByRole("heading", { level: 1 });
+    expect(screen.queryByRole("button", { name: /send the confirmation again/i })).not.toBeInTheDocument();
   });
 });

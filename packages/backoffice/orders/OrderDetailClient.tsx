@@ -25,6 +25,7 @@ import {
   getStaffOrder,
   listRuns,
   recordCash,
+  resendConfirmation,
   setOrderStatus,
   type DeliveryRun,
   type StaffOrderDetail,
@@ -50,6 +51,9 @@ import { REFUNDABLE, STEPS, cancellable, methodLabel, nextStep, owesCash, stageO
 
 /** Orders the API lets onto a run (`PLANNABLE_STATUSES`, SA-8a.2). */
 const PLANNABLE = new Set(["CONFIRMED", "PROCESSING", "PACKED"]);
+
+/** No confirmation to send: not confirmed yet, or called off. */
+const UNCONFIRMED = new Set(["PENDING", "CANCELLED", "REFUNDED"]);
 
 /** "9:50am today", "9:50am yesterday", "9:50am on 8 Dec". */
 function when(iso: string): string {
@@ -432,6 +436,21 @@ export default function OrderDetailClient({ orderNumber }: { orderNumber: string
               </span>
             </div>
             <Contact address={address} email={order.email} name={name} />
+            {canUpdate && !UNCONFIRMED.has(listLike.status) && (
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={busy}
+                onClick={() =>
+                  void act(
+                    () => resendConfirmation(order.order_number),
+                    `The confirmation is on its way to ${order.email}.`,
+                  )
+                }
+              >
+                Send the confirmation again
+              </Button>
+            )}
           </Panel>
 
           <Panel id="o-delivery" title="Delivery">
