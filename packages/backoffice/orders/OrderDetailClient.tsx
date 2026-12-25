@@ -3,7 +3,7 @@
 /**
  * One order, in the back office (spec 23 SA-7, approved; built in SA-8c).
  *
- * Where an order is moved along: confirmed, packed, shipped by courier, paid
+ * Where an order is moved along: confirmed, packed, shipped by courier or on our own van, paid
  * for in cash, refunded or cancelled. Each button is the next move the order
  * can make; the server still decides, and a refusal is its 400, shown as-is.
  *
@@ -113,7 +113,7 @@ export default function OrderDetailClient({ orderNumber }: { orderNumber: string
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  const [dialog, setDialog] = useState<"cash" | "cancel" | "refund" | "ship" | null>(null);
+  const [dialog, setDialog] = useState<"cash" | "cancel" | "refund" | "ship" | "van" | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -243,9 +243,14 @@ export default function OrderDetailClient({ orderNumber }: { orderNumber: string
         </Button>
       )}
       {canUpdate && listLike.status === "PACKED" && (
-        <Button variant="secondary" size="sm" disabled={busy} onClick={() => setDialog("ship")}>
-          <Truck aria-hidden className="h-4 w-4" /> Ship by courier…
-        </Button>
+        <>
+          <Button variant="secondary" size="sm" disabled={busy} onClick={() => setDialog("ship")}>
+            Ship by courier…
+          </Button>
+          <Button variant="secondary" size="sm" disabled={busy} onClick={() => setDialog("van")}>
+            <Truck aria-hidden className="h-4 w-4" /> Send on our van…
+          </Button>
+        </>
       )}
       {canUpdate && next && (
         <Button
@@ -495,9 +500,10 @@ export default function OrderDetailClient({ orderNumber }: { orderNumber: string
         onConfirm={() => void act(() => setOrderStatus(order.order_number, "CANCELLED"), `${order.order_number} is cancelled.`)}
         onCancel={() => setDialog(null)}
       />
-      {dialog === "ship" && (
+      {(dialog === "ship" || dialog === "van") && (
         <ShipmentDialog
           order={order}
+          ownVan={dialog === "van"}
           onCancel={() => setDialog(null)}
           onDone={(text) => {
             setDialog(null);
@@ -621,6 +627,17 @@ function DeliveryPanel({
     );
   }
 
+  if (shipment?.driver_name) {
+    return (
+      <div className="space-y-1 text-small">
+        <p className="font-semibold text-ink">On our own van: {shipment.driver_name}</p>
+        <a href={telHref(shipment.driver_phone) ?? undefined} className="inline-flex min-h-11 items-center text-action hover:underline">
+          {shipment.driver_phone}
+        </a>
+      </div>
+    );
+  }
+
   if (shipment) {
     return (
       <div className="space-y-1 text-small">
@@ -648,12 +665,21 @@ function DeliveryPanel({
     );
   }
   if (!canPlan) return <p className="text-small text-body">Not on a run yet.</p>;
+  if (runs?.length === 0) {
+    return (
+      <p className="text-small text-body">
+        {status === "PACKED"
+          ? "Send it on our van or with a courier, from the top of this page."
+          : "Once it is packed, send it on our van or with a courier."}
+      </p>
+    );
+  }
 
   return (
     <div className="space-y-3">
       <Field label="Run" id="order-run">
         <Select value={runChoice} onChange={(event) => setRunChoice(event.target.value)} className="text-small">
-          <option value="">{runs === null ? "Loading runs…" : runs.length ? "Choose a run" : "No planned runs"}</option>
+          <option value="">{runs === null ? "Loading runs…" : "Choose a run"}</option>
           {(runs ?? []).map((run) => {
             const leaves = minutesOf(run.departs_at);
             return (
