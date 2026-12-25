@@ -68,6 +68,23 @@ describe("a new class", () => {
     expect(await screen.findByRole("status")).toHaveTextContent(/hidden until an administrator sets the price/i);
   });
 
+  it("has its date picked, and read back in words as the farm's time (A4 UX-11)", async () => {
+    render(<ManageClasses />);
+    const form = await region(/schedule a class/i);
+    const date = within(form).getByLabelText(/date and time/i);
+    expect(date).toHaveAttribute("type", "datetime-local");
+
+    await userEvent.click(within(form).getByRole("button", { name: /^schedule$/i }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Choose the date and time.");
+    expect(admin.createClass).not.toHaveBeenCalled();
+
+    await userEvent.type(date, "2099-03-01T09:00");
+    expect(form).toHaveTextContent("Sunday 1 March 2099, 9:00 am, farm time");
+    await userEvent.click(within(form).getByRole("button", { name: /^schedule$/i }));
+    await waitFor(() => expect(admin.createClass).toHaveBeenCalled());
+    expect(admin.createClass.mock.calls[0]![0]).toMatchObject({ scheduled_date: "2099-03-01T08:00:00.000Z" });
+  });
+
   it("cannot be published by staff while it waits, and is not called free", async () => {
     render(<ManageClasses />);
     const list = await region(/^classes$/i);
