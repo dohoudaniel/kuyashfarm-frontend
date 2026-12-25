@@ -79,7 +79,7 @@ async function browseAndAdd(page: Page): Promise<string> {
 
 async function fillAddress(page: Page) {
   await page.goto("/checkout");
-  await expect(page.getByRole("heading", { name: "Order summary" })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole("heading", { name: "Your order" })).toBeVisible({ timeout: 15_000 });
   await page.getByLabel("Recipient name *").fill("Amaka Eze");
   await page.getByLabel("Street address *").fill("4 Karu Road");
   await page.getByLabel("City *").fill("Karu");
@@ -95,19 +95,22 @@ test.describe("a new customer's journey", () => {
     const product = await browseAndAdd(page);
     await fillAddress(page);
 
-    await page.getByRole("button").filter({ hasText: "Cash on delivery" }).click();
+    await page.locator("label").filter({ hasText: "Cash on delivery" }).click();
     const placeOrder = page.getByRole("button", { name: "Place order" });
     await expect(placeOrder).toBeEnabled({ timeout: 15_000 });
     await placeOrder.click();
 
     await page.waitForURL(/\/orders\/[^/]+/, { timeout: 25_000 });
-    await expect(page.getByRole("heading", { name: "Items" })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole("heading", { name: "What is in it" })).toBeVisible({ timeout: 15_000 });
     await expect(page.getByText(product).first()).toBeVisible();
     // Cash on delivery is confirmed at once and paid on handover, so the
     // order is not offered for online payment.
-    await expect(page.getByText(/confirmed · unpaid/i)).toBeVisible();
+    // The stage sits beside the order number; the timeline names it either way.
+    const stage = page.getByRole("heading", { level: 1 }).locator("..");
+    await expect(stage).toContainText("Confirmed");
+    await expect(page.getByText("Pay on delivery", { exact: true })).toBeVisible();
     await expect(page.getByText(/cash on delivery/i).first()).toBeVisible();
-    await expect(page.getByRole("button", { name: /pay online now/i })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /^Pay ₦.+ now$/ })).toHaveCount(0);
 
     const orderPath = new URL(page.url()).pathname;
     const orderNumber = decodeURIComponent(orderPath.split("/").pop()!);
@@ -122,7 +125,8 @@ test.describe("a new customer's journey", () => {
     await page.getByRole("button", { name: "Cancel order" }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Yes, cancel order" }).click();
 
-    await expect(page.getByText(/cancelled · unpaid/i)).toBeVisible({ timeout: 15_000 });
+    await expect(stage).toContainText("Cancelled", { timeout: 15_000 });
+    await expect(page.getByText("Not charged", { exact: true })).toBeVisible();
     await expect(page.getByRole("button", { name: "Cancel order" })).toHaveCount(0);
     await expect
       .poll(() => emailedSubjects(email).some((s) => s.includes(orderNumber) && /cancelled/i.test(s)), {
@@ -139,8 +143,8 @@ test.describe("a new customer's journey", () => {
     await browseAndAdd(page);
     await fillAddress(page);
 
-    await page.getByRole("button").filter({ hasText: "Card or transfer" }).click();
-    const pay = page.getByRole("button", { name: "Pay with Paystack" });
+    await page.locator("label").filter({ hasText: "Pay online now" }).click();
+    const pay = page.getByRole("button", { name: /with Paystack$/ });
     await expect(pay).toBeEnabled({ timeout: 15_000 });
     await pay.click();
 
@@ -158,8 +162,8 @@ test.describe("a guest paying by card", () => {
     await fillAddress(page);
     await page.getByLabel("Email *").fill(`e2e-guest-card-${Date.now()}@example.com`);
 
-    await page.getByRole("button").filter({ hasText: "Card or transfer" }).click();
-    const pay = page.getByRole("button", { name: "Pay with Paystack" });
+    await page.locator("label").filter({ hasText: "Pay online now" }).click();
+    const pay = page.getByRole("button", { name: /with Paystack$/ });
     await expect(pay).toBeEnabled({ timeout: 15_000 });
     await pay.click();
 

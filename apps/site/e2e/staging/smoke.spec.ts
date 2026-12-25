@@ -124,7 +124,7 @@ test.describe("a customer", () => {
     await addFirstVegetable(page);
 
     await visit(page, "/checkout");
-    await expect(page.getByRole("heading", { name: "Order summary" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Your order" })).toBeVisible();
     await page.getByLabel("Recipient name *").fill("Staging Smoke");
     await page.getByLabel("Street address *").fill("4 Karu Road");
     await page.getByLabel("City *").fill("Karu");
@@ -132,8 +132,8 @@ test.describe("a customer", () => {
     await page.getByLabel("Phone *").fill("08031234567");
     await page.getByLabel(/I accept the/).check();
 
-    await page.getByRole("button").filter({ hasText: "Card or transfer" }).click();
-    const pay = page.getByRole("button", { name: "Pay with Paystack" });
+    await page.locator("label").filter({ hasText: "Pay online now" }).click();
+    const pay = page.getByRole("button", { name: /with Paystack$/ });
     await expect(pay).toBeEnabled();
     await pay.click();
 

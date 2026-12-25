@@ -126,7 +126,7 @@ test("shop: home to an order page", async ({ page }) => {
   });
   await step("open checkout", async () => {
     await page.goto("/checkout", { waitUntil: "commit" });
-    await expect(page.getByRole("heading", { name: "Order summary" })).toBeVisible(WAIT);
+    await expect(page.getByRole("heading", { name: "Your order" })).toBeVisible(WAIT);
     await hydrated(page.getByLabel("Recipient name *"));
   });
   await step("fill the address and choose cash on delivery", async () => {
@@ -136,14 +136,14 @@ test("shop: home to an order page", async ({ page }) => {
     await page.getByLabel("City *").fill("Karu");
     await page.getByLabel("State *").selectOption("Nasarawa");
     await page.getByLabel("Phone *").fill("08031234567");
-    await page.getByRole("button").filter({ hasText: "Cash on delivery" }).click();
+    await page.locator("label").filter({ hasText: "Cash on delivery" }).click();
     await page.getByLabel(/I accept the/).check();
     await expect(page.getByRole("button", { name: "Place order" })).toBeEnabled(WAIT);
   });
   await step("place the order: its page", async () => {
     await page.getByRole("button", { name: "Place order" }).click();
     await page.waitForURL(/\/orders\/[^/]+/, WAIT);
-    await expect(page.getByRole("heading", { name: "Items" })).toBeVisible(WAIT);
+    await expect(page.getByRole("heading", { name: "What is in it" })).toBeVisible(WAIT);
     await expect(page.getByText(product).first()).toBeVisible(WAIT);
   });
   save();

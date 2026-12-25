@@ -110,7 +110,7 @@ test.describe("signed in", () => {
     await page.getByLabel("State *").selectOption("Lagos");
     await page.getByLabel("Phone *").fill("08039876543");
 
-    await page.getByRole("button").filter({ hasText: "Cash on delivery" }).click();
+    await page.locator("label").filter({ hasText: "Cash on delivery" }).click();
     await page.getByLabel(/I accept the/).check();
     const placeOrder = page.getByRole("button", { name: "Place order" });
     await expect(placeOrder).toBeEnabled({ timeout: 15_000 });
@@ -121,7 +121,7 @@ test.describe("signed in", () => {
     // The order is on the account, so it appears in their history — a guest
     // has no history at all.
     await page.goto("/orders");
-    await expect(page.getByRole("heading", { name: /order history/i }).first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Orders", level: 1 })).toBeVisible();
     await expect(page.getByText(/KF-|ORD-/).first()).toBeVisible({ timeout: 15_000 });
   });
 
@@ -150,8 +150,9 @@ test.describe("signed in", () => {
     await createVerifiedAccount(request, email);
     await signIn(page, email);
 
-    await page.getByRole("button", { name: /account|chidi/i }).first().click();
-    await page.getByRole("button", { name: /sign out|log out/i }).click();
+    // In the customer area's sidebar; it leads back to the public site.
+    await page.getByRole("button", { name: "Sign out", exact: true }).click();
+    await expect(page).not.toHaveURL(/\/account/);
 
     // The prototype's logout deleted a localStorage key and left the token
     // valid. Reloading has to leave us signed out.
