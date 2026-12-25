@@ -329,6 +329,8 @@ export interface RefundInput {
   reason: string;
   /** Only true when the goods physically came back. */
   return_stock?: boolean;
+  /** Names this refund. The same key again is the same refund, sent once (A4 PAY-14). */
+  key: string;
 }
 
 export type ShipmentInput = {
@@ -367,14 +369,18 @@ export function refundOrder(
   orderNumber: string,
   input: RefundInput,
 ): Promise<Record<string, unknown>> {
-  return apiClient.post(`/staff/orders/${orderNumber}/refund/`, {
-    reason: input.reason,
-    // Sent only when given. An explicit `null` and an absent key mean the same
-    // thing to the serializer, but omitting it keeps the request honest about
-    // what was actually asked for.
-    ...(input.amount ? { amount: input.amount } : {}),
-    return_stock: input.return_stock ?? false,
-  });
+  return apiClient.post(
+    `/staff/orders/${orderNumber}/refund/`,
+    {
+      reason: input.reason,
+      // Sent only when given. An explicit `null` and an absent key mean the same
+      // thing to the serializer, but omitting it keeps the request honest about
+      // what was actually asked for.
+      ...(input.amount ? { amount: input.amount } : {}),
+      return_stock: input.return_stock ?? false,
+    },
+    { headers: { "Idempotency-Key": input.key } },
+  );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
