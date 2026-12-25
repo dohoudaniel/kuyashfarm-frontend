@@ -1,6 +1,8 @@
 /**
- * One template for every division's page (Phase 7 step 4, SP-4; spec 12 and
- * audit §6.2, D-13). It draws a `ServiceView` (the record over the built-in
+ * The template for a service staff publish under a new address (Phase 7 step
+ * 4, SP-4; spec 12 and audit §6.2, D-13). The seven built-in services have a
+ * design each since 25 December 2026 (`./designs`, chosen by `./ServicePage`).
+ * It draws a `ServiceView` (the record over the built-in
  * page, `./view.ts`) and the shop's products for its category. The blocks, in
  * order:
  *
@@ -29,7 +31,7 @@ import type { Product } from "@kuyash/api/types";
 
 import { ServiceContactLine } from "./ServiceContactLine";
 import { ServiceFaq } from "./ServiceFaq";
-import { PRODUCE_SHOWN, lowerFirst, type ServiceView } from "./view";
+import { inStock, lowerFirst, type ServiceView } from "./view";
 
 /** Where "Enquire" goes. The contact form has no subject preset to pass the division to. */
 export const ENQUIRE_HREF = "/contact";
@@ -41,7 +43,7 @@ export function ServiceTemplate({ view, products }: { view: ServiceView; product
   const category = view.category;
   const shopLabel = category ? `Shop ${lowerFirst(category.name)}` : null;
   const shopHref = category ? `/shop/${category.slug}` : null;
-  const inStock = products.filter((product) => product.available_stock > 0).slice(0, PRODUCE_SHOWN);
+  const shown = inStock(products);
   const hasPhoto = Boolean(view.heroImage || view.heroPlace);
 
   return (
@@ -116,7 +118,7 @@ export function ServiceTemplate({ view, products }: { view: ServiceView; product
             id="produce-heading"
             title="What we produce"
             action={
-              shopHref && inStock.length > 0 ? (
+              shopHref && shown.length > 0 ? (
                 <Button href={shopHref} variant="secondary">
                   {shopLabel}
                 </Button>
@@ -128,16 +130,16 @@ export function ServiceTemplate({ view, products }: { view: ServiceView; product
             }
           />
           <div className="mt-10">
-            {shopHref && inStock.length > 0 && (
+            {shopHref && shown.length > 0 && (
               <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                {inStock.map((product) => (
+                {shown.map((product) => (
                   <li key={product.id}>
                     <ProductCard product={product} className="h-full" action={<AddToCartButton slug={product.slug} name={product.name} />} />
                   </li>
                 ))}
               </ul>
             )}
-            {shopHref && inStock.length === 0 && (
+            {shopHref && shown.length === 0 && (
               <EmptyState
                 icon={PackageOpen}
                 title={`Nothing from ${lowerFirst(category!.name)} is in stock right now.`}

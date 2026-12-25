@@ -10,6 +10,7 @@
  */
 
 import type { ShowcaseRecord, ShowcaseStat } from "@kuyash/api/showcase";
+import type { Product } from "@kuyash/api/types";
 import type { BuiltInService } from "../../data/services-builtin";
 import { builtInAt, recordFaqs, recordItems, recordSteps } from "../../lib/showcase";
 
@@ -99,3 +100,17 @@ export function lowerFirst(text: string): string {
 
 /** Up to four products that can be added to the cart now. */
 export const PRODUCE_SHOWN = 4;
+
+/** The products a page lists: those a visitor can add to the cart now, up to four. */
+export function inStock(products: Product[]): Product[] {
+  return products.filter((product) => product.available_stock > 0).slice(0, PRODUCE_SHOWN);
+}
+
+/** What every service page is drawn from, designed or not. */
+export interface ServicePageProps {
+  /** The published record (or the draft being previewed), if there is one. */
+  record: ShowcaseRecord | null;
+  view: ServiceView;
+  /** The shop's products for `view.category`; empty when there are none to list. */
+  products: Product[];
+}
