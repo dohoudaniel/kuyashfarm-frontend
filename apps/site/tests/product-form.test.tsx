@@ -356,3 +356,29 @@ describe("buyer facts", () => {
     expect(screen.getByLabelText(/size or weight/i)).toHaveValue("");
   });
 });
+
+/** An old page used to put back a price somebody else had changed since (A4 BIZ-8). */
+describe("editing a product", () => {
+  const PLANTAIN = { ...CREATED, category: "fruit", unit: "per kg", base_price: "3500.00", is_active: true, low_stock_threshold: 5, images: [] };
+
+  it("sends only what was changed, each time", async () => {
+    admin.updateProduct.mockImplementation(async (_slug: string, input: object) => ({ ...PLANTAIN, ...input }));
+    render(<ProductForm product={PLANTAIN as never} categories={CATEGORIES as never} onSaved={vi.fn()} onCancel={vi.fn()} />);
+    const name = screen.getByLabelText(/^name/i);
+    const save = screen.getByRole("button", { name: /save product/i });
+    const rename = async (to: string) => {
+      await userEvent.clear(name);
+      await userEvent.type(name, to);
+      await userEvent.click(save);
+    };
+
+    await rename("Ripe plantain");
+    await waitFor(() => expect(admin.updateProduct).toHaveBeenCalledTimes(1));
+    expect(admin.updateProduct.mock.calls[0]![1]).toEqual({ name: "Ripe plantain" });
+
+    // Back to the first name: compared with what was saved, so it is sent.
+    await rename(PLANTAIN.name);
+    await waitFor(() => expect(admin.updateProduct).toHaveBeenCalledTimes(2));
+    expect(admin.updateProduct.mock.calls[1]![1]).toEqual({ name: PLANTAIN.name });
+  });
+});
