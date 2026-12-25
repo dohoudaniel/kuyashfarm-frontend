@@ -6756,19 +6756,32 @@ export interface components {
             carrier: string;
             /** Format: date-time */
             delivered_at?: string | null;
+            /** Driver */
+            driver_name?: string;
+            /** Driver's phone */
+            driver_phone?: string;
             /** Format: date */
             estimated_delivery?: string | null;
             /** Format: date-time */
             shipped_at?: string | null;
-            tracking_number: string;
+            tracking_number?: string;
             tracking_url?: string;
         };
-        /** @description Despatch details recorded by staff, including the carrier reference. */
+        /**
+         * @description Despatch details recorded by staff: a courier's, or our own van's.
+         *
+         *     With `own_van`, the driver's name and phone; without it, the carrier and
+         *     its tracking number.
+         */
         ShipmentRequest: {
-            carrier: string;
+            carrier?: string;
+            driver_name?: string;
+            driver_phone?: string;
             /** Format: date */
             estimated_delivery?: string | null;
-            tracking_number: string;
+            /** @default false */
+            own_van: boolean;
+            tracking_number?: string;
             tracking_url?: string;
         };
         /**
@@ -18920,7 +18933,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "application/json": components["schemas"]["ShipmentRequest"];
                 "application/x-www-form-urlencoded": components["schemas"]["ShipmentRequest"];

@@ -9706,7 +9706,6 @@ paths:
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/ShipmentRequest'
-        required: true
       security:
       - jwtAuth: []
       responses:
@@ -20966,6 +20965,14 @@ components:
             maxLength: 200
           - type: string
             maxLength: 0
+        driver_name:
+          type: string
+          title: Driver
+          maxLength: 70
+        driver_phone:
+          type: string
+          title: Driver's phone
+          maxLength: 20
         estimated_delivery:
           type: string
           format: date
@@ -20980,18 +20987,28 @@ components:
           nullable: true
       required:
       - carrier
-      - tracking_number
     ShipmentRequest:
       type: object
-      description: Despatch details recorded by staff, including the carrier reference.
+      description: |-
+        Despatch details recorded by staff: a courier's, or our own van's.
+
+        With `own_van`, the driver's name and phone; without it, the carrier and
+        its tracking number.
       properties:
+        own_van:
+          type: boolean
+          default: false
+        driver_name:
+          type: string
+          maxLength: 70
+        driver_phone:
+          type: string
+          maxLength: 20
         carrier:
           type: string
-          minLength: 1
           maxLength: 100
         tracking_number:
           type: string
-          minLength: 1
           maxLength: 100
         tracking_url:
           oneOf:
@@ -21004,9 +21021,6 @@ components:
           type: string
           format: date
           nullable: true
-      required:
-      - carrier
-      - tracking_number
     ShippingAddressRequest:
       type: object
       description: |-
