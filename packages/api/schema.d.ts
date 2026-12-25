@@ -582,6 +582,9 @@ export interface paths {
          *
          *     The prototype's logout deleted a localStorage key and left the JWT valid.
          *     Here the token is genuinely dead afterwards.
+         *
+         *     The cookie is enough: an access token lasts minutes, and asking for a good
+         *     one left people signed in who had asked to leave (A4 AUTH-19).
          */
         post: operations["auth_logout_create"];
         delete?: never;
@@ -3374,8 +3377,31 @@ export interface paths {
          *
          *     Admin-only: this is the one operation that moves money out of the
          *     business, and it always leaves an audit entry naming who authorised it.
+         *
+         *     Honours an `Idempotency-Key` header: the same key again answers for the
+         *     refund it started, and sends nothing.
          */
         post: operations["staff_orders_refund_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/staff/orders/{order_number}/resend-confirmation/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send the order confirmation again
+         * @description 400 for an order that is not confirmed, or within a minute of the last one.
+         */
+        post: operations["staff_orders_resend_confirmation_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3826,13 +3852,37 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /**
+         * @description A create, edit or delete view that leaves an audit entry (A4 SEC-5).
+         *
+         *     Put it first among the bases. Each entry names who did it and the fields
+         *     that changed, from what, to what. A save that changes nothing leaves none.
+         */
         get: operations["staff_states_retrieve"];
+        /**
+         * @description A create, edit or delete view that leaves an audit entry (A4 SEC-5).
+         *
+         *     Put it first among the bases. Each entry names who did it and the fields
+         *     that changed, from what, to what. A save that changes nothing leaves none.
+         */
         put: operations["staff_states_update"];
         post?: never;
-        /** Delete an unused state (administrators) */
+        /**
+         * Delete an unused state (administrators)
+         * @description A create, edit or delete view that leaves an audit entry (A4 SEC-5).
+         *
+         *     Put it first among the bases. Each entry names who did it and the fields
+         *     that changed, from what, to what. A save that changes nothing leaves none.
+         */
         delete: operations["staff_states_destroy"];
         options?: never;
         head?: never;
+        /**
+         * @description A create, edit or delete view that leaves an audit entry (A4 SEC-5).
+         *
+         *     Put it first among the bases. Each entry names who did it and the fields
+         *     that changed, from what, to what. A save that changes nothing leaves none.
+         */
         patch: operations["staff_states_partial_update"];
         trace?: never;
     };
@@ -3935,13 +3985,37 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /**
+         * @description A create, edit or delete view that leaves an audit entry (A4 SEC-5).
+         *
+         *     Put it first among the bases. Each entry names who did it and the fields
+         *     that changed, from what, to what. A save that changes nothing leaves none.
+         */
         get: operations["staff_tiers_retrieve"];
+        /**
+         * @description A create, edit or delete view that leaves an audit entry (A4 SEC-5).
+         *
+         *     Put it first among the bases. Each entry names who did it and the fields
+         *     that changed, from what, to what. A save that changes nothing leaves none.
+         */
         put: operations["staff_tiers_update"];
         post?: never;
-        /** Delete an unused distributor tier (administrators) */
+        /**
+         * Delete an unused distributor tier (administrators)
+         * @description A create, edit or delete view that leaves an audit entry (A4 SEC-5).
+         *
+         *     Put it first among the bases. Each entry names who did it and the fields
+         *     that changed, from what, to what. A save that changes nothing leaves none.
+         */
         delete: operations["staff_tiers_destroy"];
         options?: never;
         head?: never;
+        /**
+         * @description A create, edit or delete view that leaves an audit entry (A4 SEC-5).
+         *
+         *     Put it first among the bases. Each entry names who did it and the fields
+         *     that changed, from what, to what. A save that changes nothing leaves none.
+         */
         patch: operations["staff_tiers_partial_update"];
         trace?: never;
     };
@@ -4211,6 +4285,8 @@ export interface components {
         };
         AccessToken: {
             access_token: string;
+            /** Format: uuid */
+            user_id: string;
         };
         /**
          * @description * `RETAIL` - Retail
@@ -7001,6 +7077,8 @@ export interface components {
              * @description Zero means the class is free and confirms immediately.
              */
             price?: string;
+            /** Waiting for a price */
+            readonly price_pending: boolean;
             /** Format: uuid */
             program?: string | null;
             /**
@@ -7582,6 +7660,8 @@ export interface components {
             outcomes?: unknown;
             /** Format: decimal */
             price?: string;
+            /** Waiting for a price */
+            readonly price_pending: boolean;
             readonly slug: string;
             sort_order?: number;
             title: string;
@@ -9659,8 +9739,6 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["LoginRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["LoginRequest"];
-                "multipart/form-data": components["schemas"]["LoginRequest"];
             };
         };
         responses: {
@@ -9719,8 +9797,6 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["TwoFactorChallengeRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["TwoFactorChallengeRequest"];
-                "multipart/form-data": components["schemas"]["TwoFactorChallengeRequest"];
             };
         };
         responses: {
@@ -10470,8 +10546,6 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["PasswordResetRequestRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["PasswordResetRequestRequest"];
-                "multipart/form-data": components["schemas"]["PasswordResetRequestRequest"];
             };
         };
         responses: {
@@ -10532,8 +10606,6 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["PasswordResetConfirmRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["PasswordResetConfirmRequest"];
-                "multipart/form-data": components["schemas"]["PasswordResetConfirmRequest"];
             };
         };
         responses: {
@@ -10648,8 +10720,6 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["RegisterRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["RegisterRequest"];
-                "multipart/form-data": components["schemas"]["RegisterRequest"];
             };
         };
         responses: {
@@ -10828,8 +10898,6 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["GoogleSignInRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["GoogleSignInRequest"];
-                "multipart/form-data": components["schemas"]["GoogleSignInRequest"];
             };
         };
         responses: {
@@ -10888,8 +10956,6 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["EmailVerificationRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["EmailVerificationRequest"];
-                "multipart/form-data": components["schemas"]["EmailVerificationRequest"];
             };
         };
         responses: {
@@ -18731,6 +18797,73 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["StaffOrderDetail"];
+                        /** @example [] */
+                        errors: unknown[];
+                        /** @example OK */
+                        message: string;
+                        /** @example true */
+                        success: boolean;
+                    };
+                };
+            };
+            /** @description Validation failed. `errors` names the offending fields. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No credentials, or an expired access token. Refresh via `POST /auth/refresh/` and replay the request once. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Authenticated, but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No such object — or one that exists but is not yours to see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    staff_orders_resend_confirmation_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_number: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example null */
+                        data: unknown;
                         /** @example [] */
                         errors: unknown[];
                         /** @example OK */

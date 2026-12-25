@@ -46,6 +46,7 @@ import { ClassPageEditor, InstructorEditor } from "./ContentEditors";
 import { CancelClassForm, MoveClassForm, RefundsByHand, cancelledMessage, people } from "./ClassChanges";
 import { fromFarmInput } from "./farm-time";
 import { ManagePrograms } from "./ManagePrograms";
+import { PriceComesLater, SetPriceForm, priceText, useSetsPrices } from "./Pricing";
 import { FilterBar } from "../parts/FilterBar";
 import { useSearchLoad } from "../parts/useSearchLoad";
 import { Button, buttonClasses } from "@kuyash/ui/Button";
@@ -55,7 +56,6 @@ import { FormField } from "@kuyash/ui/FormField";
 import { FormSelect } from "@kuyash/ui/FormSelect";
 import { StatusPill } from "@kuyash/ui/StatusPill";
 import { publishedStatus } from "@kuyash/ui/status";
-import { formatPrice } from "@kuyash/ui/utils";
 
 const EMPTY = {
   title: "",
@@ -69,6 +69,7 @@ const EMPTY = {
 };
 
 export function ManageClasses() {
+  const setsPrices = useSetsPrices();
   /** Null until the first page of classes has arrived. */
   const [classes, setClasses] = useState<StaffAcademyClass[] | null>(null);
   const [classCount, setClassCount] = useState(0);
@@ -83,8 +84,8 @@ export function ManageClasses() {
   /** Which class page or instructor profile is open for editing, if any. */
   const [editingClass, setEditingClass] = useState<string | null>(null);
   const [editingPerson, setEditingPerson] = useState<string | null>(null);
-  /** The class whose date form or cancel form is open. */
-  const [changing, setChanging] = useState<{ slug: string; how: "move" | "cancel" } | null>(null);
+  /** The class whose date, price or cancel form is open. */
+  const [changing, setChanging] = useState<{ slug: string; how: "move" | "price" | "cancel" } | null>(null);
   /** The booked class the hide dialog is asking about. */
   const [hiding, setHiding] = useState<StaffAcademyClass | null>(null);
   /** Who paid at the farm for the class just cancelled. */
@@ -242,9 +243,13 @@ export function ManageClasses() {
               onChange={(e) => setForm({ ...form, location: e.target.value })} required
               placeholder="e.g. Kuyash Integrated Farm, Uke Karu, Nasarawa State" />
 
-            <FormField label="Price (₦, 0 for free)" name="price" value={form.price}
-              onChange={(e) => setForm({ ...form, price: e.target.value })}
-              placeholder="e.g. 25000.00 (or 0)" required />
+            {setsPrices ? (
+              <FormField label="Price (₦, 0 for free)" name="price" value={form.price}
+                onChange={(e) => setForm({ ...form, price: e.target.value })}
+                placeholder="e.g. 25000.00 (or 0)" required />
+            ) : (
+              <PriceComesLater />
+            )}
 
             <FormField label="Seats" name="total_seats" type="number" value={form.total_seats}
               onChange={(e) => setForm({ ...form, total_seats: e.target.value })} required
@@ -254,10 +259,12 @@ export function ManageClasses() {
 
         {instructors.length > 0 && (
           <>
-            <p className="mt-2 text-caption text-body">
-              A price of zero makes the class free, which confirms bookings straight away instead
-              of holding them for payment.
-            </p>
+            {setsPrices && (
+              <p className="mt-2 text-caption text-body">
+                A price of zero makes the class free, which confirms bookings straight away instead
+                of holding them for payment.
+              </p>
+            )}
             <Button size="sm" className="mt-4" disabled={busy}
               onClick={() => {
                 const scheduled_date = fromFarmInput(form.scheduled_date);
@@ -265,15 +272,17 @@ export function ManageClasses() {
                   refuse("Enter the date and time like 2026-09-15T10:00.");
                   return;
                 }
+                const { price, ...rest } = form;
                 void run(async () => {
                   await createClass({
-                    ...form,
+                    ...rest,
+                    ...(setsPrices && { price }),
                     program: form.program || null,
                     total_seats: Number(form.total_seats),
                     scheduled_date,
                   });
                   setForm(EMPTY);
-                }, "Class scheduled.");
+                }, setsPrices ? "Class scheduled." : "Class saved. It stays hidden until an administrator sets the price.");
               }}>
               <Plus className="h-4 w-4" aria-hidden /> Schedule
             </Button>
@@ -319,7 +328,7 @@ export function ManageClasses() {
                       day: "numeric", month: "short", year: "numeric", hour: "numeric",
                       minute: "2-digit", timeZone: "Africa/Lagos",
                     })}{" "}
-                    · {formatPrice(entry.price)} ·{" "}
+                    · {priceText(entry)} ·{" "}
                     {/* The figure that makes "you cannot shrink this" obvious
                         before somebody tries it. */}
                     <strong className="font-semibold text-ink">
@@ -362,7 +371,17 @@ export function ManageClasses() {
                   >
                     Check seats
                   </Button>
-                  {!entry.cancelled_at && (
+                  {!entry.cancelled_at && entry.price_pending && setsPrices && (
+                    <button type="button"
+                      aria-label={`Set the price of ${entry.title}`}
+                      aria-expanded={changing?.slug === entry.slug && changing.how === "price"}
+                      onClick={() => setChanging({ slug: entry.slug, how: "price" })}
+                      className={buttonClasses({ variant: "secondary", size: "sm" })}
+                    >
+                      Set the price
+                    </button>
+                  )}
+                  {!entry.cancelled_at && !entry.price_pending && (
                     <Button variant="secondary" size="sm" disabled={busy}
                       aria-label={`${entry.is_active ? "Hide" : "Publish"} ${entry.title}`}
                       onClick={() =>
@@ -406,6 +425,19 @@ export function ManageClasses() {
                         entry.seats_taken > 0 && toCome(entry)
                           ? `${entry.title} is moved. ${people(entry.seats_taken)} ${entry.seats_taken === 1 ? "is" : "are"} being emailed.`
                           : `${entry.title} is saved.`,
+                      ).then((saved) => saved && setChanging(null))
+                    }
+                  />
+                )}
+                {changing?.slug === entry.slug && changing.how === "price" && (
+                  <SetPriceForm
+                    title={entry.title}
+                    busy={busy}
+                    onClose={() => setChanging(null)}
+                    onSave={(price) =>
+                      void run(
+                        () => updateClass(entry.slug, { price }),
+                        `The price of ${entry.title} is set. You can publish it now.`,
                       ).then((saved) => saved && setChanging(null))
                     }
                   />

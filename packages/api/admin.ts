@@ -1404,6 +1404,8 @@ export interface StaffAcademyClass {
   scheduled_date: string;
   location: string;
   price: string;
+  /** Made by staff; hidden until an administrator sets the price. Never sent. */
+  price_pending: boolean;
   total_seats: number;
   /** Derived from real bookings — never sent. */
   seats_taken: number;
@@ -1429,7 +1431,7 @@ export interface StaffAcademyClass {
 
 /** What a class edit may send; the cover upload is a separate argument. */
 export type ClassInput = Partial<
-  Omit<StaffAcademyClass, "id" | "slug" | "seats_taken" | "seats_left" | "cancelled_at" | "image_photo" | "image_url">
+  Omit<StaffAcademyClass, "id" | "slug" | "price_pending" | "seats_taken" | "seats_left" | "cancelled_at" | "image_photo" | "image_url">
 >;
 
 /** Newest first. `pageSize` is at most 100. */
@@ -1513,6 +1515,8 @@ export type StaffProgram = {
   duration: string;
   level: "BEGINNER" | "INTERMEDIATE" | "ADVANCED" | "ALL_LEVELS";
   price: string;
+  /** Made by staff; hidden until an administrator sets the price. Never sent. */
+  price_pending: boolean;
   certification: string;
   outcomes: string[];
   category: string;
@@ -1521,7 +1525,7 @@ export type StaffProgram = {
   is_active: boolean;
 };
 
-export type ProgramInput = Partial<Omit<StaffProgram, "id" | "slug">>;
+export type ProgramInput = Partial<Omit<StaffProgram, "id" | "slug" | "price_pending">>;
 
 /** Every programme, active and hidden. Unpaginated. */
 export function listStaffPrograms(): Promise<StaffProgram[]> {

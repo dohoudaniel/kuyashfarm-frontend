@@ -3,6 +3,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { ApiError } from "@kuyash/api/client";
+import { abilitiesOf } from "./accounts";
 
 /**
  * Academy operations with an API and no screen (Phase 4 task 4; A1 section 8):
@@ -42,6 +43,11 @@ vi.mock("@kuyash/api/admin", () =>
     ]),
   ),
 );
+
+// Prices are an administrator's (A4 SEC-8), so the screen asks who is signed in.
+vi.mock("@kuyash/auth/AuthContext", () => ({
+  useAuth: () => ({ user: { role: "ADMIN", abilities: abilitiesOf("ADMIN") } }),
+}));
 
 const AcademyClient = (await import("@kuyash/backoffice/academy/AcademyClient")).default;
 const { ManageClasses } = await import("@kuyash/backoffice/academy/ManageClasses");
