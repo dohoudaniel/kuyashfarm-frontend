@@ -236,27 +236,27 @@ export const copy = {
       "Our unit runs cattle, sheep and goats concurrently on managed pasture. Each species serves a distinct market: cattle for beef and dairy, Yankasa sheep for mutton, Red Sokoto goats for meat and skin. Breeds are selected for performance under Nigerian climate conditions — not for imported-species prestige.",
     ],
     cards: [
-                    {
-                      icon: Users,
-                      title: "Three Species, One Integrated Operation",
-                      sub: "Cattle, sheep and goats managed concurrently — different markets, shared infrastructure, single-source supply for buyers with multiple needs.",
-                    },
-                    {
-                      icon: Leaf,
-                      title: "Pasture on Managed Rotation",
-                      sub: "Animals graze on rotated paddocks — not continuous open range. Pasture rest periods maintain grass quality and reduce internal parasite load.",
-                    },
-                    {
-                      icon: ShieldCheck,
-                      title: "Traceable from Birth to Dispatch",
-                      sub: "Every animal has a health record from intake through dispatch. Vaccination dates, weight records and veterinary assessments are logged per head.",
-                    },
-                  ],
+      {
+        icon: Users,
+        title: "Three Species, One Integrated Operation",
+        sub: "Cattle, sheep and goats managed concurrently — different markets, shared infrastructure, single-source supply for buyers with multiple needs.",
+      },
+      {
+        icon: Leaf,
+        title: "Pasture on Managed Rotation",
+        sub: "Animals graze on rotated paddocks — not continuous open range. Pasture rest periods maintain grass quality and reduce internal parasite load.",
+      },
+      {
+        icon: ShieldCheck,
+        title: "Traceable from Birth to Dispatch",
+        sub: "Every animal has a health record from intake through dispatch. Vaccination dates, weight records and veterinary assessments are logged per head.",
+      },
+    ],
     chip: "Nasarawa State · 56 ha",
     float: [
-                      { v: "1,300+", l: "Head of Stock" },
-                      { v: "3", l: "Species" },
-                    ],
+      { v: "1,300+", l: "Head of Stock" },
+      { v: "3", l: "Species" },
+    ],
   },
   breeds: {
     eyebrow: "What We Raise",

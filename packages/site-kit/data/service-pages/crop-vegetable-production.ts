@@ -309,25 +309,25 @@ export const copy = {
     heading: "One farm. Three crop families. Zero middlemen.",
     text: "Every hectare at Kuyash is managed as part of a single closed-loop system — field crops rotate with vegetables, fruit trees shade the perimeter, and livestock manure feeds back into the beds. What leaves the farm is fresher, cheaper and more traceable than anything that passes through a wholesale market.",
     bars: [
-                    {
-                      num: "01",
-                      title: "Sensor-monitored soil",
-                      body: "200+ IoT sensors track moisture and nutrients in real time. Irrigation fires automatically. No guesswork.",
-                      accent: "bg-brand",
-                    },
-                    {
-                      num: "02",
-                      title: "Cold-chain within 24 hours",
-                      body: "Produce is harvested, graded and dispatched the same day. Cold-chain vehicles reach Abuja, Kano and Lagos.",
-                      accent: "bg-muted",
-                    },
-                    {
-                      num: "03",
-                      title: "Fully integrated loop",
-                      body: "Crop residues feed our livestock. Manure composts back into beds. Nothing leaves the system as waste.",
-                      accent: "bg-dark2",
-                    },
-                  ],
+      {
+        num: "01",
+        title: "Sensor-monitored soil",
+        body: "200+ IoT sensors track moisture and nutrients in real time. Irrigation fires automatically. No guesswork.",
+        accent: "bg-brand",
+      },
+      {
+        num: "02",
+        title: "Cold-chain within 24 hours",
+        body: "Produce is harvested, graded and dispatched the same day. Cold-chain vehicles reach Abuja, Kano and Lagos.",
+        accent: "bg-muted",
+      },
+      {
+        num: "03",
+        title: "Fully integrated loop",
+        body: "Crop residues feed our livestock. Manure composts back into beds. Nothing leaves the system as waste.",
+        accent: "bg-dark2",
+      },
+    ],
     badge: [
       { label: "Total area under cultivation", value: "56 ha" },
       { label: "Active crop varieties", value: "10" },
@@ -355,53 +355,53 @@ export const copy = {
     heading: "What You Get When You Order From the Farm",
     text: "Most Nigerian produce travels through three to five intermediaries before it reaches a buyer. We cut that chain entirely — farm to your door, same day.",
     cards: [
-                    {
-                      icon: Droplets,
-                      title: "Drip-irrigated, sensor-guided",
-                      body: "Every vegetable block runs on soil-moisture data. Automated valves deliver water precisely when and where the crop needs it — 60% less water than flood methods.",
-                    },
-                    {
-                      icon: Package,
-                      title: "Harvested to order, 24-hour delivery",
-                      body: "We don't warehouse produce. Your order triggers the harvest. Cold-chain vehicles move from field to door the same day, reaching Abuja and Lagos.",
-                    },
-                    {
-                      icon: Sprout,
-                      title: "Certified seed, traceable batches",
-                      body: "Every batch carries a field block ID, harvest date and variety. Improved certified seed varieties — selected for Nasarawa's climate and buyer quality standards.",
-                    },
-                    {
-                      icon: BarChart3,
-                      title: "Wholesale bulk pricing",
-                      body: "Direct purchase from source means no distributor markup. Institutional buyers and food businesses access consistent supply at farm-gate prices.",
-                    },
-                  ],
+      {
+        icon: Droplets,
+        title: "Drip-irrigated, sensor-guided",
+        body: "Every vegetable block runs on soil-moisture data. Automated valves deliver water precisely when and where the crop needs it — 60% less water than flood methods.",
+      },
+      {
+        icon: Package,
+        title: "Harvested to order, 24-hour delivery",
+        body: "We don't warehouse produce. Your order triggers the harvest. Cold-chain vehicles move from field to door the same day, reaching Abuja and Lagos.",
+      },
+      {
+        icon: Sprout,
+        title: "Certified seed, traceable batches",
+        body: "Every batch carries a field block ID, harvest date and variety. Improved certified seed varieties — selected for Nasarawa's climate and buyer quality standards.",
+      },
+      {
+        icon: BarChart3,
+        title: "Wholesale bulk pricing",
+        body: "Direct purchase from source means no distributor markup. Institutional buyers and food businesses access consistent supply at farm-gate prices.",
+      },
+    ],
     tiles: [
-                    {
-                      icon: Droplets,
-                      label: "Water Saved",
-                      value: "60%",
-                      note: "Drip vs flood irrigation",
-                    },
-                    {
-                      icon: Package,
-                      label: "Farm-to-Door",
-                      value: "24 hrs",
-                      note: "Cold-chain from harvest",
-                    },
-                    {
-                      icon: Sprout,
-                      label: "Crop Varieties",
-                      value: "10",
-                      note: "Grains, veg & fruits",
-                    },
-                    {
-                      icon: BarChart3,
-                      label: "Sensor Coverage",
-                      value: "200+",
-                      note: "IoT soil sensors on-farm",
-                    },
-                  ],
+      {
+        icon: Droplets,
+        label: "Water Saved",
+        value: "60%",
+        note: "Drip vs flood irrigation",
+      },
+      {
+        icon: Package,
+        label: "Farm-to-Door",
+        value: "24 hrs",
+        note: "Cold-chain from harvest",
+      },
+      {
+        icon: Sprout,
+        label: "Crop Varieties",
+        value: "10",
+        note: "Grains, veg & fruits",
+      },
+      {
+        icon: BarChart3,
+        label: "Sensor Coverage",
+        value: "200+",
+        note: "IoT soil sensors on-farm",
+      },
+    ],
     cycle: {
       title: "The Integrated Cycle",
       text: "Crop residues feed our livestock. Livestock manure composts back into vegetable beds. Cassava peels become animal feed. Nothing leaves the system as waste — an integrated loop that cuts input costs and builds soil year on year.",

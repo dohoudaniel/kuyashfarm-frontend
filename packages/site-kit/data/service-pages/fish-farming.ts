@@ -101,11 +101,11 @@ export const copy = {
     /** Ejiro: "Current Production Status", beside a pulsing dot. These are fixed figures, not a live status. */
     panelTitle: "Our Production",
     panel: [
-                      { icon: Fish, value: "10,000+", label: "Fish / Cycle" },
-                      { icon: Droplets, value: "95%", label: "Water Recycled" },
-                      { icon: Thermometer, value: "100%", label: "Antibiotic-Free" },
-                      { icon: Waves, value: "30%", label: "Less Feed Waste" },
-                    ],
+      { icon: Fish, value: "10,000+", label: "Fish / Cycle" },
+      { icon: Droplets, value: "95%", label: "Water Recycled" },
+      { icon: Thermometer, value: "100%", label: "Antibiotic-Free" },
+      { icon: Waves, value: "30%", label: "Less Feed Waste" },
+    ],
     scroll: "Scroll",
   },
   water: {
@@ -115,10 +115,10 @@ export const copy = {
   operation: {
     place: "Nasarawa State",
     counters: [
-                      { label: "Fish / Cycle", num: 10000, suffix: "+" },
-                      { label: "Species", num: 2, suffix: "" },
-                      { label: "Water Recycled", num: 95, suffix: "%" },
-                    ],
+      { label: "Fish / Cycle", num: 10000, suffix: "+" },
+      { label: "Species", num: 2, suffix: "" },
+      { label: "Water Recycled", num: 95, suffix: "%" },
+    ],
     eyebrow: "Our Operation",
     heading: [
       "Commercial Aquaculture",
@@ -129,22 +129,22 @@ export const copy = {
       "Our operation in Nasarawa State runs catfish and tilapia concurrently across earthen ponds and RAS tanks — 10,000+ fish per cycle, year-round, without antibiotics or growth hormones. Every parameter that affects fish health is tracked continuously: dissolved oxygen, pH, temperature, ammonia. The fish do not wait for a manual check.",
     ],
     pillars: [
-                    {
-                      icon: Waves,
-                      title: "Recirculating Aquaculture Systems",
-                      sub: "Closed-loop RAS technology recycles 95% of water — producing fish year-round regardless of season or rainfall.",
-                    },
-                    {
-                      icon: Activity,
-                      title: "IoT Water Quality Monitoring",
-                      sub: "Dissolved oxygen, pH, temperature and ammonia tracked continuously. Automated alerts prevent fish stress before it starts.",
-                    },
-                    {
-                      icon: PackageCheck,
-                      title: "Same-Day Cold-Chain Delivery",
-                      sub: "Fish are chilled within 2 hours of harvest and dispatched the same day — maximising freshness at your location.",
-                    },
-                  ],
+      {
+        icon: Waves,
+        title: "Recirculating Aquaculture Systems",
+        sub: "Closed-loop RAS technology recycles 95% of water — producing fish year-round regardless of season or rainfall.",
+      },
+      {
+        icon: Activity,
+        title: "IoT Water Quality Monitoring",
+        sub: "Dissolved oxygen, pH, temperature and ammonia tracked continuously. Automated alerts prevent fish stress before it starts.",
+      },
+      {
+        icon: PackageCheck,
+        title: "Same-Day Cold-Chain Delivery",
+        sub: "Fish are chilled within 2 hours of harvest and dispatched the same day — maximising freshness at your location.",
+      },
+    ],
     enquire: "Enquire about bulk supply",
   },
   species: {
@@ -180,27 +180,27 @@ export const copy = {
       "Trace Back to the Pond",
     ],
     cards: [
-                    {
-                      icon: Droplets,
-                      title: "95% Water Recycled — Not Discharged",
-                      description: "Our RAS closed loop recirculates nearly all water through biological filters. We are not drawing and dumping. That is what makes year-round production possible in a water-stressed region.",
-                    },
-                    {
-                      icon: Thermometer,
-                      title: "Zero Antibiotics. No Exceptions.",
-                      description: "We control disease through water quality and stocking density — not medication. Every batch leaves the farm antibiotic-free and verifiable. No compromise for yield.",
-                    },
-                    {
-                      icon: Activity,
-                      title: "IoT Monitoring, Not Manual Spot Checks",
-                      description: "Dissolved oxygen, pH, ammonia and temperature are tracked 24/7 by sensors. Automated alerts escalate before fish experience stress — not after.",
-                    },
-                    {
-                      icon: PackageCheck,
-                      title: "Chilled Within 2 Hours of Harvest",
-                      description: "Fish enter cold chain before the temperature of handling can degrade flesh quality. Same-day dispatch. This is what farm-fresh actually means.",
-                    },
-                  ],
+      {
+        icon: Droplets,
+        title: "95% Water Recycled — Not Discharged",
+        description: "Our RAS closed loop recirculates nearly all water through biological filters. We are not drawing and dumping. That is what makes year-round production possible in a water-stressed region.",
+      },
+      {
+        icon: Thermometer,
+        title: "Zero Antibiotics. No Exceptions.",
+        description: "We control disease through water quality and stocking density — not medication. Every batch leaves the farm antibiotic-free and verifiable. No compromise for yield.",
+      },
+      {
+        icon: Activity,
+        title: "IoT Monitoring, Not Manual Spot Checks",
+        description: "Dissolved oxygen, pH, ammonia and temperature are tracked 24/7 by sensors. Automated alerts escalate before fish experience stress — not after.",
+      },
+      {
+        icon: PackageCheck,
+        title: "Chilled Within 2 Hours of Harvest",
+        description: "Fish enter cold chain before the temperature of handling can degrade flesh quality. Same-day dispatch. This is what farm-fresh actually means.",
+      },
+    ],
     receive: "What You Receive",
   },
   gallery: {

@@ -78,48 +78,48 @@ export const copy = {
       "Cold-pressing keeps the natural nutty aroma, vitamin E content and healthy fat profile intact. It costs more to make and it shows in the taste.",
     ],
     checklist: [
-                    "No solvent extraction — purely mechanical",
-                    "No bleaching, deodorising or hydrogenation",
-                    "No preservatives or artificial additives",
-                    "SON-compliant facility, batch-tested output",
-                    "Available in 1L, 5L, 25L and drum quantities",
-                  ],
+      "No solvent extraction — purely mechanical",
+      "No bleaching, deodorising or hydrogenation",
+      "No preservatives or artificial additives",
+      "SON-compliant facility, batch-tested output",
+      "Available in 1L, 5L, 25L and drum quantities",
+    ],
   },
   quality: {
     eyebrow: "Quality Standards",
     heading: "How We Guarantee Purity",
     cards: [
-                    {
-                      badge: "SON Certified",
-                      title: "Standards Organisation of Nigeria",
-                      desc: "Our production process and product specifications comply with SON quality standards for edible vegetable oils.",
-                    },
-                    {
-                      badge: "Cold-Press Only",
-                      title: "No Heat. No Solvents.",
-                      desc: "Mechanical pressing without chemicals or high heat. Natural nutrients and flavour compounds are preserved.",
-                    },
-                    {
-                      badge: "Lab Tested",
-                      title: "Every Batch Tested",
-                      desc: "FFA content, peroxide value, moisture and colour checked before packaging. Certificates available on request.",
-                    },
-                    {
-                      badge: "Zero Additives",
-                      title: "Additive-Free",
-                      desc: "No preservatives, colourants or flavour enhancers. Pure groundnut oil from our farm to your facility.",
-                    },
-                    {
-                      badge: "GMP Compliant",
-                      title: "Hygienic Facility",
-                      desc: "Good Manufacturing Practice guidelines for food safety, hygiene and traceability throughout production.",
-                    },
-                    {
-                      badge: "Known Origins",
-                      title: "Traceable Sourcing",
-                      desc: "Every batch traced to our farm or verified partner farms, with batch numbers printed on every unit.",
-                    },
-                  ],
+      {
+        badge: "SON Certified",
+        title: "Standards Organisation of Nigeria",
+        desc: "Our production process and product specifications comply with SON quality standards for edible vegetable oils.",
+      },
+      {
+        badge: "Cold-Press Only",
+        title: "No Heat. No Solvents.",
+        desc: "Mechanical pressing without chemicals or high heat. Natural nutrients and flavour compounds are preserved.",
+      },
+      {
+        badge: "Lab Tested",
+        title: "Every Batch Tested",
+        desc: "FFA content, peroxide value, moisture and colour checked before packaging. Certificates available on request.",
+      },
+      {
+        badge: "Zero Additives",
+        title: "Additive-Free",
+        desc: "No preservatives, colourants or flavour enhancers. Pure groundnut oil from our farm to your facility.",
+      },
+      {
+        badge: "GMP Compliant",
+        title: "Hygienic Facility",
+        desc: "Good Manufacturing Practice guidelines for food safety, hygiene and traceability throughout production.",
+      },
+      {
+        badge: "Known Origins",
+        title: "Traceable Sourcing",
+        desc: "Every batch traced to our farm or verified partner farms, with batch numbers printed on every unit.",
+      },
+    ],
   },
   certificate: {
     eyebrow: "For Buyers",
@@ -130,11 +130,11 @@ export const copy = {
   packaging: {
     title: "Packaging Options",
     sizes: [
-                        { size: "1 L", use: "Retail / household" },
-                        { size: "5 L",   use: "Small commercial kitchen" },
-                        { size: "25 L",  use: "Food service & bakeries" },
-                        { size: "Drum",  use: "Industrial / bulk orders" },
-                      ],
+      { size: "1 L", use: "Retail / household" },
+      { size: "5 L",   use: "Small commercial kitchen" },
+      { size: "25 L",  use: "Food service & bakeries" },
+      { size: "Drum",  use: "Industrial / bulk orders" },
+    ],
   },
   closing: {
     eyebrow: "Wholesale & Partnership",

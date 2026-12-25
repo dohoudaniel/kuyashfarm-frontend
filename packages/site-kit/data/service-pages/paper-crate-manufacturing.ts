@@ -103,10 +103,10 @@ export const copy = {
     explore: "Explore Our Products",
     quote: "Request a Bulk Quote",
     trust: [
-                    { icon: Leaf,        label: "Made from 100% Recycled Paper" },
-                    { icon: ShieldCheck, label: "30-egg standard tray fit" },
-                    { icon: Package,     label: "Bulk supply, Nasarawa + nationwide" },
-                  ],
+      { icon: Leaf,        label: "Made from 100% Recycled Paper" },
+      { icon: ShieldCheck, label: "30-egg standard tray fit" },
+      { icon: Package,     label: "Bulk supply, Nasarawa + nationwide" },
+    ],
   },
   about: {
     eyebrow: "About Kuyash",
