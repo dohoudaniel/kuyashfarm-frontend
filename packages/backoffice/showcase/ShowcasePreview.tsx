@@ -3,8 +3,9 @@
 /**
  * The real public page, drawn with a draft record (Phase 6, CMS-7).
  *
- * Since Phase 7 step 4 each kind is one template (SP-3, SP-4, SP-6), so the
- * preview draws that template from the record being edited. Nothing is
+ * Projects are one template (SP-6); a built-in service has its own design and
+ * any other service the shared template (`ServicePage`). The preview draws the
+ * same component the public route does, from the record being edited. Nothing is
  * published to show it, and it shows exactly what a visitor would see,
  * built-in content included. A record with a new address previews too.
  */
@@ -22,7 +23,7 @@ const ProjectTemplate = dynamic(
   { loading },
 );
 
-// Every service, built in or not, is the one template (SP-4).
+// The service's own design, or the shared template for a new address.
 const ServicePreview = dynamic(
   () => import("@kuyash/site-kit/showcase/service/ServicePreview").then((mod) => mod.ServicePreview),
   { loading },
