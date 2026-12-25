@@ -77,3 +77,48 @@ describe("what is said afterwards", () => {
     expect(await refund(cash)).toMatch(/₦10,000\.00 recorded as given back in cash/i);
   });
 });
+
+describe("the goods of a refunded order", () => {
+  let post: ReturnType<typeof vi.spyOn>;
+  beforeEach(() => {
+    post = vi.spyOn(apiClient, "post").mockResolvedValue({});
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  const stockSent = () => (post.mock.calls[0]![1] as { return_stock: boolean }).return_stock;
+  async function send() {
+    await userEvent.type(screen.getByLabelText(/reason/i), "Changed their mind");
+    await userEvent.click(screen.getByRole("button", { name: /^refund/i }));
+    await waitFor(() => expect(post).toHaveBeenCalled());
+  }
+
+  it.each(["CONFIRMED", "PROCESSING", "PACKED"])("go back in stock unless unticked when it is %s", async (status) => {
+    render(<RefundDialog order={{ ...ORDER, status }} onDone={vi.fn()} onCancel={vi.fn()} />);
+    expect(screen.getByRole("checkbox", { name: /put the goods back in stock/i })).toBeChecked();
+    expect(screen.getByRole("dialog")).toHaveTextContent(/cancels the order/i);
+    await send();
+    expect(stockSent()).toBe(true);
+  });
+
+  it("stay out for part of the money, which the server would refuse", async () => {
+    render(<RefundDialog order={ORDER} onDone={vi.fn()} onCancel={vi.fn()} />);
+    await userEvent.type(screen.getByLabelText(/amount/i), "1500");
+    expect(screen.getByRole("checkbox")).not.toBeChecked();
+    await send();
+    expect(stockSent()).toBe(false);
+  });
+
+  it("stay out when they are unticked", async () => {
+    render(<RefundDialog order={ORDER} onDone={vi.fn()} onCancel={vi.fn()} />);
+    await userEvent.click(screen.getByRole("checkbox"));
+    await send();
+    expect(stockSent()).toBe(false);
+  });
+
+  it.each(["SHIPPED", "DELIVERED"])("must be said to have come back once it is %s", async (status) => {
+    render(<RefundDialog order={{ ...ORDER, status }} onDone={vi.fn()} onCancel={vi.fn()} />);
+    expect(screen.getByRole("checkbox", { name: /physically came back/i })).not.toBeChecked();
+    await send();
+    expect(stockSent()).toBe(false);
+  });
+});

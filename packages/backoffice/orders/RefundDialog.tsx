@@ -29,8 +29,12 @@ import { Field, Input, Textarea } from "@kuyash/ui/Field";
 import { formatPrice } from "@kuyash/ui/utils";
 import { newestRefund, refundSums, type RefundPayment } from "./refunds";
 
+/** Before despatch, a full refund cancels the order. */
+const AT_THE_FARM = new Set(["PENDING", "CONFIRMED", "PROCESSING", "PACKED"]);
+
 interface Props {
   order: Pick<StaffOrder, "order_number" | "grand_total"> & {
+    status?: string;
     payment_method?: string;
     payments?: readonly RefundPayment[];
   };
@@ -41,7 +45,8 @@ interface Props {
 export function RefundDialog({ order, onDone, onCancel }: Props) {
   const [amount, setAmount] = useState("");
   const [reason, setReason] = useState("");
-  const [returnStock, setReturnStock] = useState(false);
+  /** Null until somebody touches the box. */
+  const [stockChoice, setStockChoice] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   // One key for each opening: pressing again after a lost answer is the same
@@ -49,6 +54,10 @@ export function RefundDialog({ order, onDone, onCancel }: Props) {
   const [key] = useState(() => randomUUID());
   const sums = refundSums(order);
   const typed = amount.trim();
+  // The goods of an order that never left are still in the store (A4 UX-6).
+  // Part of the money says nothing about goods, and the server refuses both.
+  const stillHere = AT_THE_FARM.has(order.status ?? "");
+  const returnStock = stockChoice ?? (stillHere && !typed);
   const wellFormed = /^\d+(\.\d{1,2})?$/.test(typed);
 
   async function submit(event: React.FormEvent) {
@@ -143,16 +152,15 @@ export function RefundDialog({ order, onDone, onCancel }: Props) {
           <input
             type="checkbox"
             checked={returnStock}
-            onChange={(event) => setReturnStock(event.target.checked)}
+            onChange={(event) => setStockChoice(event.target.checked)}
             className="mt-0.5 h-5 w-5 shrink-0 accent-action"
           />
           <span>
-            The goods physically came back
+            {stillHere ? "Put the goods back in stock" : "The goods physically came back"}
             <span className="mt-0.5 block text-caption text-body">
-              Ticking this puts the whole order back in stock, so it works only when you refund
-              everything that remains. For part of an order, add what came back in Inventory. Refunding a customer for a
-              damaged crate is not a crate back on the shelf — leave it clear unless you have the
-              goods.
+              {stillHere
+                ? "This order has not left the farm. Refunding all that is left cancels the order and puts its goods back in stock; untick this if they are spoiled or missing. Refunding part of the money changes no stock."
+                : "Ticking this puts the whole order back in stock, so it works only when you refund everything that remains. For part of an order, add what came back in Inventory. Refunding a customer for a damaged crate is not a crate back on the shelf — leave it clear unless you have the goods."}
             </span>
           </span>
         </label>
