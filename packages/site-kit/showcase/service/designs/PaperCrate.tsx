@@ -95,7 +95,7 @@ export function PaperCrate({ record, view, products: shopProducts }: ServicePage
               </motion.div>
               {/* recycled label */}
               <div className="absolute bottom-6 left-6 z-10">
-                <span className="inline-flex items-center gap-1.5 eyebrow text-on-dark-label bg-dark/50 backdrop-blur-sm px-3 py-1.5 rounded-full border border-white/10">
+                <span className="inline-flex items-center gap-1.5 eyebrow text-on-dark-label bg-dark/70 backdrop-blur-sm px-3 py-1.5 rounded-full border border-white/10">
                   <Recycle aria-hidden className="w-3 h-3" /> {copy.hero.chip}
                 </span>
               </div>
@@ -385,7 +385,7 @@ export function PaperCrate({ record, view, products: shopProducts }: ServicePage
                       />
                     </div>
                     <div className="text-center">
-                      <h3 className="font-sans text-xs font-semibold text-dark leading-tight">{product.label}</h3>
+                      <h3 className="font-sans text-sm sm:text-xs font-semibold text-dark leading-tight">{product.label}</h3>
                       {product.sub && <p className="text-caption text-muted mt-0.5">{product.sub}</p>}
                     </div>
                   </motion.div>
