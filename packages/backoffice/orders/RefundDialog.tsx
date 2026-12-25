@@ -15,9 +15,9 @@
  * **Three things the server owns, which this deliberately does not duplicate.**
  * Whether the order can be refunded at all, how much remains refundable, and
  * whether the caller is allowed — all live in `StaffRefundView` and
- * `services.refund_order`. A balance computed here would be a second opinion
- * about money, and the wrong one the moment a partial refund lands from
- * anywhere else. The server's refusal is shown as-is.
+ * `services.refund_order`. What is shown as remaining (`refunds.ts`) is for
+ * the person reading, and may be old by the time they press; an empty amount
+ * is still sent as "whatever remains". The server's refusal is shown as-is.
  */
 
 import { useState } from "react";
@@ -26,12 +26,13 @@ import { refundOrder, type StaffOrder } from "@kuyash/api/admin";
 import { randomUUID } from "@kuyash/api/uuid";
 import { Button } from "@kuyash/ui/Button";
 import { Field, Input, Textarea } from "@kuyash/ui/Field";
-import { Price } from "@kuyash/ui/Price";
 import { formatPrice } from "@kuyash/ui/utils";
+import { refundSums, type RefundPayment } from "./refunds";
 
 interface Props {
-  /** A list row or the order's page: only its number and total are used. */
-  order: Pick<StaffOrder, "order_number" | "grand_total">;
+  order: Pick<StaffOrder, "order_number" | "grand_total"> & {
+    payments?: readonly RefundPayment[];
+  };
   onDone: (message: string) => void;
   onCancel: () => void;
 }
@@ -45,6 +46,9 @@ export function RefundDialog({ order, onDone, onCancel }: Props) {
   // One key for each opening: pressing again after a lost answer is the same
   // refund, and must not send the money twice (A4 PAY-14).
   const [key] = useState(() => randomUUID());
+  const sums = refundSums(order);
+  const typed = amount.trim();
+  const wellFormed = /^\d+(\.\d{1,2})?$/.test(typed);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -56,7 +60,7 @@ export function RefundDialog({ order, onDone, onCancel }: Props) {
 
     // Shape only. Whether the figure is *allowed* — not more than was paid,
     // not more than remains — is the server's to decide.
-    if (amount.trim() && !/^\d+(\.\d{1,2})?$/.test(amount.trim())) {
+    if (typed && !wellFormed) {
       setError("Use a number like 3500.00, or leave it empty to refund it all.");
       return;
     }
@@ -92,10 +96,18 @@ export function RefundDialog({ order, onDone, onCancel }: Props) {
         <h2 id="refund-heading" className="text-h4 font-semibold text-ink">
           Refund <span className="font-code">{order.order_number}</span>
         </h2>
-        <p className="text-small text-body">
-          This order totalled <Price amount={order.grand_total} size="sm" />. Leave the amount empty
-          to refund the full remaining balance.
-        </p>
+        <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-small tabular-nums">
+          <dt className="text-body">Paid</dt>
+          <dd className="text-right text-ink">{formatPrice(order.grand_total)}</dd>
+          <dt className="text-body">
+            Refunded already
+            {Number(sums.waiting) > 0 && ` (${formatPrice(sums.waiting)} waiting for Paystack)`}
+          </dt>
+          <dd className="text-right text-ink">{formatPrice(sums.refunded)}</dd>
+          <dt className="font-semibold text-ink">Left to refund</dt>
+          <dd className="text-right font-semibold text-ink">{formatPrice(sums.remaining)}</dd>
+        </dl>
+        <p className="text-small text-body">Leave the amount empty to refund all that is left.</p>
 
         {error && (
           <p role="alert" className="rounded-input bg-tone-danger-bg px-4 py-3 text-small text-tone-danger">
@@ -143,7 +155,7 @@ export function RefundDialog({ order, onDone, onCancel }: Props) {
 
         <div className="flex flex-wrap gap-2 pt-2">
           <Button type="submit" variant="destructive" size="sm" loading={busy}>
-            Refund
+            {typed && !wellFormed ? "Refund" : `Refund ${formatPrice(typed || sums.remaining)}`}
           </Button>
           <Button variant="secondary" size="sm" onClick={onCancel}>
             Cancel
