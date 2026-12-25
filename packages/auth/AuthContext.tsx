@@ -212,6 +212,24 @@ export const AuthProvider: React.FC<{
     };
   }, [settle]);
 
+  /** Tell the server; a failure it may get over is said and left to be tried again. */
+  const finishSignOut = useCallback(async () => {
+    try {
+      await authApi.logout();
+    } catch (error) {
+      if (isPassingFailure(error)) {
+        setSignOutUnfinished(true);
+        return;
+      }
+      // Refused: there is no session left to end.
+    }
+    signingOut.clear();
+    setSignOutUnfinished(false);
+  }, []);
+
+  /** The newest `checkSession`, for its own timer to call. */
+  const checkSessionRef = useRef<() => Promise<void>>(async () => {});
+
   /**
    * Restore the session on load.
    *
@@ -235,7 +253,16 @@ export const AuthProvider: React.FC<{
     // request still runs the normal refresh path. Nothing is authorised on the
     // strength of this cookie.
     if (!hasSessionHint()) {
+      signingOut.clear();
       settle(null);
+      return;
+    }
+
+    // Signing out had not reached the server when the last page closed: that
+    // is finished, not undone (A4 AUTH-19).
+    if (signingOut.noted(false)) {
+      settle(null);
+      await finishSignOut();
       return;
     }
 
@@ -259,26 +286,10 @@ export const AuthProvider: React.FC<{
       again.current.tries += 1;
       again.current.timer = setTimeout(() => void checkSessionRef.current(), wait);
     }
-  }, [settle]);
-  const checkSessionRef = useRef(checkSession);
+  }, [finishSignOut, settle]);
   useEffect(() => {
     checkSessionRef.current = checkSession;
   }, [checkSession]);
-
-  /** Tell the server; a failure it may get over is said and left to be tried again. */
-  const finishSignOut = useCallback(async () => {
-    try {
-      await authApi.logout();
-    } catch (error) {
-      if (isPassingFailure(error)) {
-        setSignOutUnfinished(true);
-        return;
-      }
-      // Refused: there is no session left to end.
-    }
-    signingOut.clear();
-    setSignOutUnfinished(false);
-  }, []);
 
   const retrySignOut = useCallback(() => {
     // Somebody has signed in since, here or in another tab: theirs stays.
@@ -304,19 +315,16 @@ export const AuthProvider: React.FC<{
     // stale user on screen with a dead token.
     apiClient.setUnauthenticatedHandler(() => setUser(null));
     apiClient.setOtherUserHandler(reloadPage);
-    if (signingOut.noted(false) && hasSessionHint()) {
-      settle(null);
-      void finishSignOut();
-    } else {
-      signingOut.clear();
-      void checkSession();
-    }
+    // Only the browser can say whether anybody is signed in (a cookie), so the
+    // first answer has to come after the page is shown.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void checkSession();
 
     return () => {
       apiClient.setUnauthenticatedHandler(null);
       apiClient.setOtherUserHandler(null);
     };
-  }, [checkSession, finishSignOut, settle]);
+  }, [checkSession]);
 
   // Nobody is waiting for the answer once the page has gone.
   useEffect(() => {
