@@ -42,7 +42,7 @@ export async function placeOrder(page: Page): Promise<string> {
   await page.getByLabel("City *").fill("Lagos");
   await page.getByLabel("State *").selectOption("Lagos");
   await page.getByLabel("Phone *").fill("08039876543");
-  await page.getByRole("button").filter({ hasText: "Cash on delivery" }).click();
+  await page.locator("label").filter({ hasText: "Cash on delivery" }).click();
   await page.getByLabel(/I accept the/).check();
   const place = page.getByRole("button", { name: "Place order" });
   await expect(place).toBeEnabled({ timeout: 15_000 });

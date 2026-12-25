@@ -19,10 +19,17 @@ export default async function OrderDetailPage({
   searchParams,
 }: {
   params: Promise<{ orderNumber: string }>;
-  searchParams: Promise<{ placed?: string | string[] }>;
+  searchParams: Promise<{ placed?: string | string[]; details?: string | string[] }>;
 }) {
   const { orderNumber } = await params;
   // Checkout opens the page with ?placed=1 after a cash-on-delivery order (P8-C-3).
-  const { placed } = await searchParams;
-  return <OrderDetailClient orderNumber={orderNumber} placed={placed === "1"} />;
+  // ?details=kept: this order existed and did not take the corrected ones (A4 FE-12).
+  const { placed, details } = await searchParams;
+  return (
+    <OrderDetailClient
+      orderNumber={orderNumber}
+      placed={placed === "1"}
+      detailsKept={details === "kept" || undefined}
+    />
+  );
 }

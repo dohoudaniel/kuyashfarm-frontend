@@ -142,6 +142,7 @@ describe("the checkout request", () => {
         payment_method: "COD",
         customer_notes: "",
         accept_terms: true,
+        expected_total: "17000.00",
       },
       "key-1",
     );
@@ -171,6 +172,7 @@ describe("the checkout request", () => {
       payment_method: "COD",
       customer_notes: "",
       accept_terms: true,
+      expected_total: "17000.00",
     });
   });
 

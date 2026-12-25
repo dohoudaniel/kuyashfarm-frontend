@@ -8728,6 +8728,9 @@ paths:
 
         Whatever this returns is what the customer will be charged. The checkout
         page renders these numbers; it does not compute them.
+
+        With the `Idempotency-Key` of an order already placed, prices that order
+        for the state instead: its basket is empty by then (A4 FE-12).
       summary: Price the current cart
       tags:
       - checkout
@@ -8792,6 +8795,13 @@ paths:
         Honours an `Idempotency-Key` header: a double-clicked button or a retried
         request returns the original order rather than creating a second one and
         reserving stock twice.
+
+        `expected_total` is the total the page showed. If the order would cost
+        anything else, nothing is stored and the answer is 409 `total_changed`.
+
+        A retry with a corrected address, notes or guest email updates the order
+        while no payment for it can still complete. Otherwise the order is left as
+        it was and `details_kept` is true.
       summary: Place an order
       tags:
       - checkout
@@ -8824,7 +8834,7 @@ paths:
                     type: string
                     example: OK
                   data:
-                    $ref: '#/components/schemas/OrderDetail'
+                    $ref: '#/components/schemas/PlacedOrder'
                   errors:
                     type: array
                     items: {}
@@ -19774,10 +19784,111 @@ components:
           maxLength: 1000
         accept_terms:
           type: boolean
+        expected_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          description: The quote's grand_total. A different real total is refused
+            with 409 `total_changed` instead of being charged.
       required:
       - accept_terms
       - payment_method
       - shipping_address
+    PlacedOrder:
+      type: object
+      description: What placing an order answers. For the API description; the view
+        adds the field.
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        order_number:
+          type: string
+          maxLength: 32
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        status:
+          $ref: '#/components/schemas/OrderStatusEnum'
+        payment_status:
+          $ref: '#/components/schemas/PaymentStatusEnum'
+        payment_method:
+          $ref: '#/components/schemas/PaymentMethodEnum'
+        subtotal:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        discount_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          title: Discount
+        shipping_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          title: Shipping
+        tax_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          title: Tax
+        grand_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          title: Total
+        currency:
+          type: string
+          maxLength: 3
+        shipping_address: {}
+        billing_address: {}
+        customer_notes:
+          type: string
+        placed_at:
+          type: string
+          format: date-time
+          readOnly: true
+        is_cancellable:
+          type: boolean
+          readOnly: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItem'
+          readOnly: true
+        status_events:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderStatusEvent'
+          readOnly: true
+        shipments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Shipment'
+          readOnly: true
+        details_kept:
+          type: boolean
+          readOnly: true
+          description: True when a retry sent other details than the order holds,
+            and the order was left as it was because a payment for it may still complete.
+      required:
+      - details_kept
+      - email
+      - grand_total
+      - id
+      - is_cancellable
+      - items
+      - order_number
+      - placed_at
+      - shipments
+      - shipping_address
+      - shipping_total
+      - status_events
+      - subtotal
+      - tax_total
     PlanRunRequest:
       type: object
       description: 'Input for creating a run: which date, and optionally who, what

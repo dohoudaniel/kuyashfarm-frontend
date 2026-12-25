@@ -327,6 +327,12 @@ export interface OrderSummary {
   placed_at: string;
 }
 
+/** What placing an order answers. */
+export interface PlacedOrder extends Order {
+  /** The order already existed and did not take the details sent this time. */
+  details_kept: boolean;
+}
+
 export interface Order extends OrderSummary {
   email: string;
   /** How the customer chose to pay; the order page says so (P8-C-4). */

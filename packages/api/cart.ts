@@ -15,8 +15,8 @@ import { apiClient } from "./client";
 import type {
   Cart,
   CheckoutQuote,
-  Order,
   PaymentMethod,
+  PlacedOrder,
   ShippingAddressInput,
   StoreConfig,
 } from "./types";
@@ -93,8 +93,16 @@ export async function mergeCart(): Promise<Cart | null> {
 }
 
 // ── Checkout ────────────────────────────────────────────────────────────────
-export function getQuote(state = ""): Promise<CheckoutQuote> {
-  return apiClient.post<CheckoutQuote>("/checkout/quote/", { state }, { headers: cartHeaders() });
+/**
+ * What the basket costs, delivered to a state.
+ *
+ * With the checkout's key, an order already placed with it is priced instead:
+ * its basket is empty by then, and the customer may be correcting the address.
+ */
+export function getQuote(state: string, idempotencyKey: string): Promise<CheckoutQuote> {
+  return apiClient.post<CheckoutQuote>("/checkout/quote/", { state }, {
+    headers: { ...cartHeaders(), "Idempotency-Key": idempotencyKey },
+  });
 }
 
 export interface PlaceOrderInput {
@@ -105,6 +113,8 @@ export interface PlaceOrderInput {
   customer_notes?: string;
   /** Must be true. The order records the versions in force (F9). */
   accept_terms: boolean;
+  /** The total on the screen. The API answers 409 `total_changed` if it would charge another. */
+  expected_total: string;
 }
 
 /**
@@ -113,9 +123,11 @@ export interface PlaceOrderInput {
  * `idempotencyKey` must be generated once per checkout attempt and reused on
  * retry. A double-clicked button or a dropped connection then returns the
  * original order instead of creating a second one and reserving stock twice.
+ * Details corrected before the retry are used unless a payment may still
+ * complete; then the order is as it was and says `details_kept`.
  */
-export function placeOrder(input: PlaceOrderInput, idempotencyKey: string): Promise<Order> {
-  return apiClient.post<Order>("/checkout/orders/", { ...input }, {
+export function placeOrder(input: PlaceOrderInput, idempotencyKey: string): Promise<PlacedOrder> {
+  return apiClient.post<PlacedOrder>("/checkout/orders/", { ...input }, {
     headers: { ...cartHeaders(), "Idempotency-Key": idempotencyKey },
   });
 }

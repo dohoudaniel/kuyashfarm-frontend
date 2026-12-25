@@ -54,7 +54,7 @@ test.describe("keyboard only", () => {
     await tabTo(page, toCheckout, "the checkout link in the basket");
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/checkout$/, { timeout: 15_000 });
-    await expect(page.getByRole("heading", { name: "Order summary" })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole("heading", { name: "Your order" })).toBeVisible({ timeout: 15_000 });
 
     await typeInto(page, page.getByLabel("Recipient name *"), "recipient name", "Ngozi Bello");
     await typeInto(page, page.getByLabel("Email *"), "email", `e2e-keyboard-${Date.now()}@example.com`);
@@ -65,8 +65,10 @@ test.describe("keyboard only", () => {
     await expect(page.getByLabel("State *")).toHaveValue(/nasarawa/i);
     await typeInto(page, page.getByLabel("Phone *"), "phone", "08031234567");
 
-    await tabTo(page, page.getByRole("button").filter({ hasText: "Cash on delivery" }), "cash on delivery");
-    await page.keyboard.press("Space");
+    // Tab reaches the chosen payment method; the arrow keys move between them.
+    await tabTo(page, page.getByRole("radio", { name: /Pay online now/ }), "the payment methods");
+    await page.keyboard.press("ArrowDown");
+    await expect(page.getByRole("radio", { name: /Cash on delivery/ })).toBeChecked();
 
     const terms = page.getByLabel(/I accept the/);
     await tabTo(page, terms, "the terms checkbox");
@@ -79,7 +81,7 @@ test.describe("keyboard only", () => {
     await page.keyboard.press("Enter");
 
     await page.waitForURL(/\/orders\/[^/]+/, { timeout: 25_000 });
-    await expect(page.getByRole("heading", { name: "Items" })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole("heading", { name: "What is in it" })).toBeVisible({ timeout: 15_000 });
     await expect(page.getByText(product).first()).toBeVisible();
     await expect(page.getByText(/cash on delivery/i).first()).toBeVisible();
   });

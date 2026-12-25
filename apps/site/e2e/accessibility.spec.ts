@@ -94,7 +94,7 @@ for (const viewport of WIDTHS) {
         await audit(page, "cart drawer");
 
         await page.goto("/checkout");
-        await expect(page.getByRole("heading", { name: "Order summary" })).toBeVisible();
+        await expect(page.getByRole("heading", { name: "Your order" })).toBeVisible();
         await audit(page, "checkout");
       });
 

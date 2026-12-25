@@ -17,7 +17,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, Truck } from "lucide-react";
+import { AlertCircle, CheckCircle2, Truck } from "lucide-react";
 
 import { Button, ConfirmDialog, PILL_CLASSES, TONE_CLASSES, cx } from "@kuyash/ui";
 import { ActionMessage, type Notice } from "@kuyash/ui/ActionMessage";
@@ -85,9 +85,11 @@ interface Props {
   mode: "page" | "panel";
   /** Opened from checkout just after the order was placed (P8-C-3). */
   placed?: boolean;
+  /** Opened from checkout when the order did not take the corrected details (A4 FE-12). */
+  detailsKept?: boolean;
 }
 
-export function OrderView({ order, reload, signedIn, mode, placed = false }: Props) {
+export function OrderView({ order, reload, signedIn, mode, placed = false, detailsKept = false }: Props) {
   const { refresh: refreshBadge } = useAccountArea();
   const loadCart = useCartStore((state) => state.load);
   const Heading = mode === "page" ? "h1" : "h2";
@@ -248,6 +250,33 @@ export function OrderView({ order, reload, signedIn, mode, placed = false }: Pro
             <p className="text-small text-ink">
               We have sent a confirmation to <span className="font-semibold">{order.email}</span>. The farm prepares
               your order next, and we will email you when it leaves the farm.
+            </p>
+          </div>
+        </section>
+      )}
+
+      {/* A cancelled order goes nowhere, and says so itself. */}
+      {detailsKept && !stopped && (
+        <section
+          role="status"
+          aria-labelledby="order-kept-heading"
+          className="flex items-start gap-3 rounded-card bg-tone-warning-bg p-5 text-tone-warning"
+        >
+          <AlertCircle className="mt-1 h-5 w-5 shrink-0" aria-hidden="true" />
+          <div>
+            <h2 id="order-kept-heading" className="mb-1 text-base font-semibold text-ink">
+              This order was already placed
+            </h2>
+            <p className="text-small text-ink">
+              Your latest changes did not change it. It still goes to{" "}
+              <span className="font-semibold">
+                {[address.street, address.city, address.state].filter(Boolean).join(", ")}
+              </span>
+              . If that is wrong,{" "}
+              <Link href="/contact" className="font-semibold underline underline-offset-4">
+                contact us
+              </Link>{" "}
+              as soon as you can.
             </p>
           </div>
         </section>
