@@ -27,6 +27,7 @@ import { apiClient, hasSessionHint, isPassingFailure } from "@kuyash/api/client"
 import * as authApi from "@kuyash/api/auth";
 import { clearCartSessionId, mergeCart } from "@kuyash/api/cart";
 import type { User } from "@kuyash/api/types";
+import { reloadPage } from "./reload";
 import { SignOutNotice } from "./SignOutNotice";
 
 /**
@@ -122,6 +123,9 @@ const signingOut = {
   },
 };
 
+/** Where an app's tabs tell each other who signed in or out: `{ userId }`, null for out. */
+const SESSION_CHANNEL = "kuyash-session";
+
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 /**
@@ -176,6 +180,37 @@ export const AuthProvider: React.FC<{
     setSessionUnconfirmed(false);
     setIsLoading(false);
   }, []);
+
+  const channel = useRef<BroadcastChannel | null>(null);
+  const announce = useCallback((userId: string | null) => channel.current?.postMessage({ userId }), []);
+
+  // Every tab of this app shares one session, so a change in one is a change
+  // in all (A4 AUTH-18). A tab where nobody is signed in is left alone.
+  const shown = useRef<string | null>(null);
+  useEffect(() => {
+    shown.current = user?.id ?? null;
+    apiClient.setSessionUser(shown.current);
+  }, [user]);
+  useEffect(() => {
+    if (typeof BroadcastChannel === "undefined") return;
+    const tabs = new BroadcastChannel(SESSION_CHANNEL);
+    channel.current = tabs;
+    tabs.onmessage = (event: MessageEvent<{ userId: string | null }>) => {
+      const { userId } = event.data;
+      if (!shown.current || userId === shown.current) return;
+      if (userId) {
+        reloadPage();
+        return;
+      }
+      apiClient.setAccessToken(null);
+      settle(null);
+      onSignOutRef.current?.();
+    };
+    return () => {
+      channel.current = null;
+      tabs.close();
+    };
+  }, [settle]);
 
   /**
    * Restore the session on load.
@@ -268,6 +303,7 @@ export const AuthProvider: React.FC<{
     // When a refresh finally fails, drop the session rather than leaving a
     // stale user on screen with a dead token.
     apiClient.setUnauthenticatedHandler(() => setUser(null));
+    apiClient.setOtherUserHandler(reloadPage);
     if (signingOut.noted(false) && hasSessionHint()) {
       settle(null);
       void finishSignOut();
@@ -276,7 +312,10 @@ export const AuthProvider: React.FC<{
       void checkSession();
     }
 
-    return () => apiClient.setUnauthenticatedHandler(null);
+    return () => {
+      apiClient.setUnauthenticatedHandler(null);
+      apiClient.setOtherUserHandler(null);
+    };
   }, [checkSession, finishSignOut, settle]);
 
   // Nobody is waiting for the answer once the page has gone.
@@ -300,7 +339,8 @@ export const AuthProvider: React.FC<{
     setSignOutUnfinished(false);
     await mergeGuestBasket();
     settle(signedIn);
-  }, [settle]);
+    announce(signedIn.id);
+  }, [announce, settle]);
 
   /**
    * Sign in with a password.
@@ -399,10 +439,11 @@ export const AuthProvider: React.FC<{
     signingOut.note();
     await finishSignOut();
     settle(null);
+    announce(null);
     // One person's saved products must not survive into the next session on
     // a shared device: the app clears what it keeps (the site's wishlist).
     onSignOutRef.current?.();
-  }, [finishSignOut, settle]);
+  }, [announce, finishSignOut, settle]);
 
   const refresh = useCallback(async () => {
     try {

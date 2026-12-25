@@ -56,7 +56,7 @@ vi.mock("@kuyash/api/client", async (importOriginal) => {
   return {
     ...actual,
     hasSessionHint: () => sessionHint.present,
-    apiClient: { ...actual.apiClient, setUnauthenticatedHandler: vi.fn() },
+    apiClient: { ...actual.apiClient, setUnauthenticatedHandler: vi.fn(), setSessionUser: vi.fn(), setOtherUserHandler: vi.fn() },
   };
 });
 
