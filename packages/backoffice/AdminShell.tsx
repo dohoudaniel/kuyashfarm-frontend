@@ -15,7 +15,7 @@
  * browsing.
  */
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { LogOut, Menu, Search, ShieldAlert, Sprout, Store, X } from "lucide-react";
@@ -25,13 +25,12 @@ import { IconButton } from "@kuyash/ui/IconButton";
 import { useAuth } from "@kuyash/auth/AuthContext";
 import { holds, type Ability } from "@kuyash/auth/abilities";
 import { cn } from "@kuyash/ui/utils";
+import { useModal } from "@kuyash/ui/useModal";
 
 import { PHONE_TABS, abilityFor, navFor, type AdminNavGroup } from "./nav";
 import { sectionOf, useBackofficeRouting } from "./routing";
 import { BackOfficeSearch } from "./shell/BackOfficeSearch";
 import { useNavCounts, type NavCounts } from "./shell/useNavCounts";
-
-const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /** "Ada Obi" → "AO"; an email → its first letter. */
 function initials(name: string): string {
@@ -259,49 +258,6 @@ function SearchSheet({ onClose }: { onClose: () => void }) {
       </div>
     </div>
   );
-}
-
-/** Focus inside, Tab kept inside, Escape closes, the page behind does not scroll. */
-function useModal(panelRef: React.RefObject<HTMLDivElement | null>, onClose: () => void) {
-  const latest = useRef(onClose);
-  useEffect(() => {
-    latest.current = onClose;
-  });
-
-  useEffect(() => {
-    const panel = panelRef.current;
-    if (!panel?.contains(document.activeElement)) {
-      panel?.querySelector<HTMLElement>(FOCUSABLE)?.focus();
-    }
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape" && !event.defaultPrevented) {
-        event.preventDefault();
-        latest.current();
-        return;
-      }
-      if (event.key !== "Tab" || !panelRef.current) return;
-      const focusable = Array.from(panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE));
-      if (focusable.length === 0) return;
-      const first = focusable[0]!;
-      const last = focusable[focusable.length - 1]!;
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    }
-
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [panelRef]);
 }
 
 export function AdminShell({ children }: { children: React.ReactNode }) {

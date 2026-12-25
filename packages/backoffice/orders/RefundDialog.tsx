@@ -20,11 +20,12 @@
  * is still sent as "whatever remains". The server's refusal is shown as-is.
  */
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ApiError } from "@kuyash/api/client";
 import { refundOrder, type StaffOrder } from "@kuyash/api/admin";
 import { randomUUID } from "@kuyash/api/uuid";
 import { Button } from "@kuyash/ui/Button";
+import { useModal } from "@kuyash/ui/useModal";
 import { Field, Input, Textarea } from "@kuyash/ui/Field";
 import { formatPrice } from "@kuyash/ui/utils";
 import { newestRefund, refundSums, type RefundPayment } from "./refunds";
@@ -48,6 +49,10 @@ export function RefundDialog({ order, onDone, onCancel }: Props) {
   /** Null until somebody touches the box. */
   const [stockChoice, setStockChoice] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
+  const panel = useRef<HTMLFormElement>(null);
+  useModal(panel, () => {
+    if (!busy) onCancel();
+  });
   const [error, setError] = useState("");
   // One key for each opening: pressing again after a lost answer is the same
   // refund, and must not send the money twice (A4 PAY-14).
@@ -100,6 +105,7 @@ export function RefundDialog({ order, onDone, onCancel }: Props) {
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/60 p-4 sm:items-center">
       <form
+        ref={panel}
         onSubmit={(event) => void submit(event)}
         role="dialog"
         aria-modal="true"

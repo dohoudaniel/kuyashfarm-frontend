@@ -15,11 +15,12 @@
  * a failure that leaves staff wondering whether to record it twice.
  */
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ApiError } from "@kuyash/api/client";
 import { recordShipment, setOrderStatus, type StaffOrder } from "@kuyash/api/admin";
 import { Button } from "@kuyash/ui/Button";
 import { Field, Input } from "@kuyash/ui/Field";
+import { useModal } from "@kuyash/ui/useModal";
 
 interface Props {
   /** A list row or the order's page: only its number and total are used. */
@@ -35,6 +36,10 @@ export function ShipmentDialog({ order, onDone, onCancel }: Props) {
   const [estimated, setEstimated] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const panel = useRef<HTMLFormElement>(null);
+  useModal(panel, () => {
+    if (!busy) onCancel();
+  });
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -75,6 +80,7 @@ export function ShipmentDialog({ order, onDone, onCancel }: Props) {
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/60 p-4 sm:items-center">
       <form
+        ref={panel}
         onSubmit={(event) => void submit(event)}
         noValidate
         role="dialog"
