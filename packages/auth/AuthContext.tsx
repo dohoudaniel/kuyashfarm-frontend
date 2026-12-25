@@ -27,6 +27,7 @@ import { apiClient, hasSessionHint, isPassingFailure } from "@kuyash/api/client"
 import * as authApi from "@kuyash/api/auth";
 import { clearCartSessionId, mergeCart } from "@kuyash/api/cart";
 import type { User } from "@kuyash/api/types";
+import { SignOutNotice } from "./SignOutNotice";
 
 /**
  * What a password sign-in produced.
@@ -88,6 +89,39 @@ interface AuthContextValue {
 /** How long to wait before asking about an unconfirmed session again. */
 const CHECK_AGAIN_MS = [5_000, 10_000, 30_000];
 
+/** How long to wait before telling the server again that somebody signed out. */
+const SIGN_OUT_AGAIN_MS = 15_000;
+
+/**
+ * A note that somebody signed out and the server may not know yet, kept so
+ * the next page finishes the job rather than signing them back in (A4
+ * AUTH-19). It says nothing about who. Without storage there is no note.
+ */
+const SIGNING_OUT = "kuyash_signing_out";
+const signingOut = {
+  note() {
+    try {
+      localStorage.setItem(SIGNING_OUT, "1");
+    } catch {
+      /* storage is off */
+    }
+  },
+  clear() {
+    try {
+      localStorage.removeItem(SIGNING_OUT);
+    } catch {
+      /* storage is off */
+    }
+  },
+  noted(withoutStorage: boolean): boolean {
+    try {
+      return localStorage.getItem(SIGNING_OUT) === "1";
+    } catch {
+      return withoutStorage;
+    }
+  },
+};
+
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 /**
@@ -125,6 +159,8 @@ export const AuthProvider: React.FC<{
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [sessionUnconfirmed, setSessionUnconfirmed] = useState(false);
+  /** Signed out here, but the server has not heard. */
+  const [signOutUnfinished, setSignOutUnfinished] = useState(false);
   const bootstrapped = useRef(false);
   /** Goes up when a look at the session starts or stops mattering. */
   const look = useRef(0);
@@ -194,6 +230,37 @@ export const AuthProvider: React.FC<{
     checkSessionRef.current = checkSession;
   }, [checkSession]);
 
+  /** Tell the server; a failure it may get over is said and left to be tried again. */
+  const finishSignOut = useCallback(async () => {
+    try {
+      await authApi.logout();
+    } catch (error) {
+      if (isPassingFailure(error)) {
+        setSignOutUnfinished(true);
+        return;
+      }
+      // Refused: there is no session left to end.
+    }
+    signingOut.clear();
+    setSignOutUnfinished(false);
+  }, []);
+
+  const retrySignOut = useCallback(() => {
+    // Somebody has signed in since, here or in another tab: theirs stays.
+    if (signingOut.noted(true)) void finishSignOut();
+    else setSignOutUnfinished(false);
+  }, [finishSignOut]);
+
+  useEffect(() => {
+    if (!signOutUnfinished) return;
+    const timer = setInterval(retrySignOut, SIGN_OUT_AGAIN_MS);
+    window.addEventListener("online", retrySignOut);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("online", retrySignOut);
+    };
+  }, [signOutUnfinished, retrySignOut]);
+
   useEffect(() => {
     if (bootstrapped.current) return;
     bootstrapped.current = true;
@@ -201,10 +268,16 @@ export const AuthProvider: React.FC<{
     // When a refresh finally fails, drop the session rather than leaving a
     // stale user on screen with a dead token.
     apiClient.setUnauthenticatedHandler(() => setUser(null));
-    void checkSession();
+    if (signingOut.noted(false) && hasSessionHint()) {
+      settle(null);
+      void finishSignOut();
+    } else {
+      signingOut.clear();
+      void checkSession();
+    }
 
     return () => apiClient.setUnauthenticatedHandler(null);
-  }, [checkSession]);
+  }, [checkSession, finishSignOut, settle]);
 
   // Nobody is waiting for the answer once the page has gone.
   useEffect(() => {
@@ -223,6 +296,8 @@ export const AuthProvider: React.FC<{
     // again afterwards, so a customer who had just signed in saw an empty
     // cart (OI-1). The access token is already on the client, so the merge
     // does not need React state to be updated first.
+    signingOut.clear();
+    setSignOutUnfinished(false);
     await mergeGuestBasket();
     settle(signedIn);
   }, [settle]);
@@ -319,17 +394,15 @@ export const AuthProvider: React.FC<{
   }, []);
 
   const logout = useCallback(async () => {
-    // Always clear locally, even if the server call fails — otherwise a
-    // network blip leaves someone looking signed in when they are not.
-    try {
-      await authApi.logout();
-    } finally {
-      settle(null);
-      // One person's saved products must not survive into the next session on
-      // a shared device: the app clears what it keeps (the site's wishlist).
-      onSignOutRef.current?.();
-    }
-  }, [settle]);
+    // Always clear locally, even if the server call fails. The server is told
+    // until it has heard, and `SignOutNotice` says so meanwhile.
+    signingOut.note();
+    await finishSignOut();
+    settle(null);
+    // One person's saved products must not survive into the next session on
+    // a shared device: the app clears what it keeps (the site's wishlist).
+    onSignOutRef.current?.();
+  }, [finishSignOut, settle]);
 
   const refresh = useCallback(async () => {
     try {
@@ -396,7 +469,12 @@ export const AuthProvider: React.FC<{
     ],
   );
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+      {signOutUnfinished && <SignOutNotice onRetry={retrySignOut} />}
+    </AuthContext.Provider>
+  );
 };
 
 export function useAuth(): AuthContextValue {
