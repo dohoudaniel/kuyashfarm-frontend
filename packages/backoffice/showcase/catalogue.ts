@@ -1,12 +1,11 @@
 /**
- * The eleven service and project pages a record can belong to, and which of
- * a record's blocks each one shows (Phase 6, CMS-7).
+ * The eleven service and project pages a record can belong to (Phase 6, CMS-7).
  *
  * A record only does something on a page that exists, so new records are
- * offered for these pages and no others. The block list follows the owner's
- * rule (7 December 2026): a record replaces the hero and the sections that
- * fit its shapes; a page without, say, FAQs ignores the record's FAQs, so the
- * editor does not offer them there.
+ * offered for these pages and no others. Every page shows all four blocks
+ * since the seven service pages got their own designs (owner, 25 December
+ * 2026), so the editor offers all four; `NOTES` holds the two exceptions
+ * worth telling the person who fills them in.
  */
 
 import type { ShowcaseKind, ShowcaseRecord } from "@kuyash/api/showcase";
@@ -15,39 +14,35 @@ import { BUILT_IN_PROJECTS, BUILT_IN_SERVICES } from "@kuyash/site-kit/lib/showc
 
 export type BlockName = "stats" | "steps" | "items" | "faqs";
 
+/** In the order the editor lists them. */
+export const BLOCKS: BlockName[] = ["stats", "steps", "items", "faqs"];
+
 export interface ShowcasePageInfo {
   kind: ShowcaseKind;
   slug: string;
   label: string;
   href: string;
-  blocks: BlockName[];
-}
-
-const BLOCKS: Record<string, BlockName[]> = {
-  poultry: ["stats", "steps", "items", "faqs"],
-  "crop-vegetable-production": ["stats", "steps", "items"],
-  "fish-farming": ["steps"],
-  "groundnut-oil-production": ["stats", "steps"],
-  livestock: ["stats", "steps", "items"],
-  "palm-oil-production": ["stats", "steps", "items"],
-  "paper-crate-manufacturing": ["steps", "items"],
-};
-
-/** The project template shows every block, on every project (SP-6). */
-const PROJECT_BLOCKS: BlockName[] = ["stats", "steps", "items", "faqs"];
-
-function info(kind: ShowcaseKind, link: { label: string; href: string }): ShowcasePageInfo {
-  const slug = link.href.split("/").pop()!;
-  const blocks = kind === "PROJECT" ? PROJECT_BLOCKS : (BLOCKS[slug] ?? []);
-  return { kind, slug, label: link.label, href: link.href, blocks };
 }
 
 /**
- * The blocks a record's page shows. A project record with a slug that is not
- * built in still renders with the project template, so it gets them all.
+ * Where a page shows less of a section than the editor takes, in words for
+ * the person filling it in.
  */
-export function blocksFor(record: { kind: ShowcaseKind; slug: string }): BlockName[] {
-  return pageInfo(record.slug)?.blocks ?? (record.kind === "PROJECT" ? PROJECT_BLOCKS : []);
+const NOTES: Record<string, Partial<Record<BlockName, string>>> = {
+  "groundnut-oil-production": {
+    items: "This page lists them as its pack sizes, in words; photographs are not shown.",
+  },
+  "paper-crate-manufacturing": {
+    stats: "This page shows the first figure only, on its photograph. Enter only a number the farm stands behind.",
+  },
+};
+
+export function noteFor(slug: string, block: BlockName): string | undefined {
+  return NOTES[slug]?.[block];
+}
+
+function info(kind: ShowcaseKind, link: { label: string; href: string }): ShowcasePageInfo {
+  return { kind, slug: link.href.split("/").pop()!, label: link.label, href: link.href };
 }
 
 export const SHOWCASE_PAGES: ShowcasePageInfo[] = [

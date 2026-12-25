@@ -4,9 +4,9 @@
  * One service or project record: hero, blocks, photographs, preview
  * (Phase 6, CMS-7).
  *
- * Only the blocks the page shows are offered (see `catalogue.ts`). A block
- * left empty keeps the page's built-in section, so a page can be filled in
- * one section at a time. Limits match the server's (`showcase/blocks.py`);
+ * Every page shows all four blocks (see `catalogue.ts`). A block left empty
+ * keeps the page's built-in section, so a page can be filled in one section at
+ * a time. Limits match the server's (`showcase/blocks.py`);
  * the server checks again.
  */
 
@@ -24,7 +24,7 @@ import { FormField } from "@kuyash/ui/FormField";
 import { FormTextarea } from "@kuyash/ui/FormTextarea";
 import { FileInput } from "@kuyash/ui/FileInput";
 import { PHOTO_ACCEPT, photoProblem } from "@kuyash/api/photo-upload";
-import { SHOWCASE_PAGES, blocksFor, previewRecord, type BlockName } from "./catalogue";
+import { BLOCKS, SHOWCASE_PAGES, noteFor, previewRecord, type BlockName } from "./catalogue";
 import { ShowcasePreview } from "./ShowcasePreview";
 
 type Row = Record<string, string | undefined>;
@@ -162,7 +162,6 @@ export function ShowcaseEditor({
   onUpload: (file: File) => Promise<void>;
   onDeleteImage: (id: string) => Promise<void>;
 }) {
-  const shown = blocksFor(record);
   const isService = record.kind === "SERVICE";
   const isProject = record.kind === "PROJECT";
   const prefix = `showcase-${record.slug}`;
@@ -208,7 +207,7 @@ export function ShowcaseEditor({
       const problem = photoProblem(hero);
       if (problem) return onInvalid(problem);
     }
-    for (const name of shown) {
+    for (const name of BLOCKS) {
       const problem = blockProblem(name, blocks[name] as Row[]);
       if (problem) return onInvalid(problem);
     }
@@ -359,26 +358,17 @@ export function ShowcaseEditor({
           )}
         </fieldset>
 
-        {shown.map((name) => (
+        {BLOCKS.map((name) => (
           <BlockList
             key={name}
             name={name}
             prefix={prefix}
+            note={noteFor(record.slug, name)}
             rows={blocks[name] as Row[]}
             onChange={(rows) => setBlock(name, rows)}
             images={name === "items" ? record.images : undefined}
           />
         ))}
-        {shown.length < 4 && (
-          <p className="text-small text-body">
-            This page has no{" "}
-            {(["stats", "steps", "items", "faqs"] as BlockName[])
-              .filter((name) => !shown.includes(name))
-              .map((name) => BLOCK_SPECS[name].legend.toLowerCase())
-              .join(", ")}{" "}
-            section, so those are not offered here.
-          </p>
-        )}
 
         <div className="flex flex-wrap gap-3">
           <Button type="submit" size="sm" loading={busy}>
@@ -396,16 +386,14 @@ export function ShowcaseEditor({
         </div>
       </form>
 
-      {shown.includes("items") && (
-        <ItemPhotographs
-          record={record}
-          prefix={prefix}
-          busy={busy}
-          onInvalid={onInvalid}
-          onUpload={onUpload}
-          onDeleteImage={onDeleteImage}
-        />
-      )}
+      <ItemPhotographs
+        record={record}
+        prefix={prefix}
+        busy={busy}
+        onInvalid={onInvalid}
+        onUpload={onUpload}
+        onDeleteImage={onDeleteImage}
+      />
 
       {previewing && (
         <div className="space-y-2">
@@ -423,12 +411,15 @@ export function ShowcaseEditor({
 function BlockList({
   name,
   prefix,
+  note,
   rows,
   onChange,
   images,
 }: {
   name: BlockName;
   prefix: string;
+  /** What this page leaves out of the section, if anything. */
+  note?: string;
   rows: Row[];
   onChange: (rows: Row[]) => void;
   images?: StaffShowcase["images"];
@@ -450,7 +441,7 @@ function BlockList({
     <fieldset className="space-y-3 border-t border-border pt-4">
       <legend className="text-base font-semibold text-ink">{spec.legend}</legend>
       <p className="text-small text-body">
-        {spec.hint} Left empty, the page keeps its built-in {spec.legend.toLowerCase()}.
+        {note ?? spec.hint} Left empty, this part of the page stays as it was built.
       </p>
       <ol className="space-y-3">
         {rows.map((row, index) => {

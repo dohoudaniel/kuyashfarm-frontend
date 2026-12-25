@@ -346,16 +346,45 @@ describe("the services and projects screen", () => {
     expect(admin.updateShowcase).not.toHaveBeenCalled();
   });
 
-  it("offers only the blocks the page shows", async () => {
-    admin.listStaffShowcase.mockResolvedValue([
-      record({ slug: "fish-farming", title: "Fish farming" }),
-    ]);
-    const form = await openEditor("Fish farming");
+  // Owner, 25 December 2026: the seven designed pages show every section, so
+  // the editor offers every section on each (it used to offer fish farming
+  // its steps only).
+  it.each(SHOWCASE_PAGES.map((page) => [page.slug, page.kind] as const))(
+    "offers every section on %s, and the page shows each one",
+    async (slug, kind) => {
+      admin.listStaffShowcase.mockResolvedValue([
+        record({
+          slug, kind, title: "The page",
+          stats: [{ value: "4,321", label: "Figure entered" }],
+          steps: [{ title: "Step entered", text: "Step words" }],
+          items: [{ name: "Item entered", text: "Item words" }],
+          faqs: [{ question: "Question entered?", answer: "Answer entered." }],
+        }),
+      ]);
+      const form = await openEditor("The page");
+      for (const add of [/add figure/i, /add step/i, /add product/i, /add question/i]) {
+        expect(within(form).getByRole("button", { name: add })).toBeInTheDocument();
+      }
+      expect(screen.getByRole("region", { name: /product photographs/i })).toBeInTheDocument();
 
-    expect(within(form).getByRole("button", { name: /add step/i })).toBeInTheDocument();
-    expect(within(form).queryByRole("button", { name: /add figure/i })).not.toBeInTheDocument();
-    expect(within(form).queryByRole("button", { name: /add question/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole("region", { name: /product photographs/i })).not.toBeInTheDocument();
+      await userEvent.click(within(form).getByRole("button", { name: /preview/i }));
+      const preview = await screen.findByRole("region", { name: /^preview$/i });
+      // The first preview loads the page's code, which can take over a second.
+      await within(preview).findByRole("heading", { level: 1, name: "The page" }, { timeout: 4000 });
+      for (const words of ["Figure entered", "Step entered", "Item entered", "Question entered?"]) {
+        expect(preview).toHaveTextContent(words);
+      }
+    },
+  );
+
+  it("says what a page leaves out of a section", async () => {
+    admin.listStaffShowcase.mockResolvedValue([
+      record({ slug: "groundnut-oil-production", title: "Groundnut" }),
+      record({ id: "r2", slug: "paper-crate-manufacturing", title: "Crates" }),
+    ]);
+    expect(await openEditor("Groundnut")).toHaveTextContent(/pack sizes.*photographs are not shown/i);
+    await userEvent.click(screen.getByRole("button", { name: "Edit Crates" }));
+    expect(await screen.findByRole("form", { name: "Edit Crates" })).toHaveTextContent(/shows the first figure only/i);
   });
 
   it("previews the real page with unsaved changes", async () => {
