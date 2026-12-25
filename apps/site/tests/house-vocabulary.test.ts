@@ -25,6 +25,18 @@ const ALLOWED: { file: string; why: string }[] = [
   // Empty since Phase 7 step 5 (AB-8): the guard covers every file.
 ];
 
+/**
+ * The one exception, for one folder: the words of the seven designed service
+ * pages. The owner chose, on 25 December 2026, to publish Ejiro's text there
+ * exactly as Ejiro wrote it, "premium", "IoT" and
+ * the rest included. It covers the data files
+ * only; the pages' markup, and every other file, stay under the rule. The last
+ * test pins the folder and what the rule still catches beside it.
+ */
+const OWNER_APPROVED_COPY = "../../packages/site-kit/data/service-pages/";
+
+const isOwnerApproved = (path: string) => path.startsWith(OWNER_APPROVED_COPY);
+
 function sourceFiles(): { path: string; text: string }[] {
   const out: string[] = [];
   const walk = (dir: string) => {
@@ -72,7 +84,11 @@ function offenders(): { path: string; line: string }[] {
 describe("the house vocabulary", () => {
   it("nothing a visitor reads says premium, world-class, ecosystem, thriving, cutting-edge, IoT or AI-powered", () => {
     const allowed = new Set(ALLOWED.map((a) => a.file));
-    expect(offenders().filter((o) => !allowed.has(o.path)).map((o) => o.line)).toEqual([]);
+    expect(
+      offenders()
+        .filter((o) => !allowed.has(o.path) && !isOwnerApproved(o.path))
+        .map((o) => o.line),
+    ).toEqual([]);
   });
 
   it("catches a label, JSX text, a data string and a template", () => {
@@ -102,5 +118,22 @@ describe("the house vocabulary", () => {
   it("every allowlist entry still has a banned word, so stale entries are removed", () => {
     const files = new Set(offenders().map((o) => o.path));
     for (const { file } of ALLOWED) expect(files.has(file), file).toBe(true);
+  });
+
+  it("makes its one exception for the designed service pages' words and nothing near them", () => {
+    expect(OWNER_APPROVED_COPY).toBe("../../packages/site-kit/data/service-pages/");
+    const inFolder = readdirSync(join(ROOT, OWNER_APPROVED_COPY));
+    // Data only: a component here would escape the rule.
+    expect(inFolder.filter((name) => !name.endsWith(".ts"))).toEqual([]);
+    // Still caught: the pages' markup, the template's own text and the rest of the data.
+    for (const path of [
+      "../../packages/site-kit/showcase/service/designs/Poultry.tsx",
+      "../../packages/site-kit/showcase/service/ServiceTemplate.tsx",
+      "../../packages/site-kit/data/services-builtin.ts",
+      "../../packages/site-kit/data/service-pages.ts",
+      "app/services/[slug]/page.tsx",
+    ]) {
+      expect(isOwnerApproved(path), path).toBe(false);
+    }
   });
 });
