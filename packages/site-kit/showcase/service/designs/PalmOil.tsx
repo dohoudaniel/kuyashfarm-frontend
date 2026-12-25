@@ -412,7 +412,7 @@ export function PalmOil({ record, view, products: shopProducts }: ServicePagePro
                     {/* ── Segment labels — group-rotate so text stays readable ── */}
                     {/*
                       Strategy: rotate the whole <g> around the SVG centre (270,270)
-                      so a text element placed at (270, 130) ends up in the right wedge,
+                      so a text element placed at (270, 108) ends up in the right wedge,
                       then counter-rotate the text itself so it stays upright.
                       r=140 from centre → y=270-140=130 when "pointing up".
                     */}
@@ -422,31 +422,31 @@ export function PalmOil({ record, view, products: shopProducts }: ServicePagePro
                         Processing:  90°  — bottom
                         Downstream: 210°  — top-left
 
-                      Text is placed at (270, 130) = r=140 pointing straight up (SVG 270°).
+                      Text is placed at (270, 108) = r=162 (clear of the hub at our 12px floor) pointing straight up (SVG 270°).
                       To move it to target angle T: group-rotate by (T - 270°), counter-rotate text by -(T - 270°).
-                        Upstream:    rotate(60,  270,270) / rotate(-60,  270,130)
-                        Processing:  rotate(180, 270,270) / rotate(-180, 270,130)
-                        Downstream:  rotate(300, 270,270) / rotate(-300, 270,130)
+                        Upstream:    rotate(60,  270,270) / rotate(-60,  270,108)
+                        Processing:  rotate(180, 270,270) / rotate(-180, 270,108)
+                        Downstream:  rotate(300, 270,270) / rotate(-300, 270,108)
                     */}
                     <g transform="rotate(60, 270, 270)">
-                      <text x="270" y="130" textAnchor="middle"
-                        transform="rotate(-60, 270, 130)"
-                        className="font-sans text-[22px] font-semibold sm:text-[14px]"
-                        fill="white" letterSpacing="1.5">{copy.chain.wheel.upstream}</text>
+                      <text x="270" y="108" textAnchor="middle"
+                        transform="rotate(-60, 270, 108)"
+                        className="font-sans text-[20px] font-semibold tracking-normal sm:text-[14px] sm:tracking-[1.5px]"
+                        fill="white">{copy.chain.wheel.upstream}</text>
                     </g>
 
                     <g transform="rotate(180, 270, 270)">
-                      <text x="270" y="130" textAnchor="middle"
-                        transform="rotate(-180, 270, 130)"
-                        className="font-sans text-[22px] font-semibold sm:text-[14px]"
-                        fill="white" letterSpacing="1.5">{copy.chain.wheel.processing}</text>
+                      <text x="270" y="108" textAnchor="middle"
+                        transform="rotate(-180, 270, 108)"
+                        className="font-sans text-[20px] font-semibold tracking-normal sm:text-[14px] sm:tracking-[1.5px]"
+                        fill="white">{copy.chain.wheel.processing}</text>
                     </g>
 
                     <g transform="rotate(300, 270, 270)">
-                      <text x="270" y="130" textAnchor="middle"
-                        transform="rotate(-300, 270, 130)"
-                        className="font-sans text-[22px] font-semibold sm:text-[14px]"
-                        fill="white" letterSpacing="1.5">{copy.chain.wheel.downstream}</text>
+                      <text x="270" y="108" textAnchor="middle"
+                        transform="rotate(-300, 270, 108)"
+                        className="font-sans text-[20px] font-semibold tracking-normal sm:text-[14px] sm:tracking-[1.5px]"
+                        fill="white">{copy.chain.wheel.downstream}</text>
                     </g>
 
                     {/* ── Outer rim rings ── */}
@@ -512,7 +512,7 @@ export function PalmOil({ record, view, products: shopProducts }: ServicePagePro
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true, margin: "-40px" }}
                     transition={{ duration: 0.45, delay: i * 0.06, ease: EASE }}
-                    className={`rounded-2xl border transition-all duration-200 overflow-hidden ${
+                    className={`rounded-2xl border transition duration-200 overflow-hidden ${
                       isOpen ? "border-brand-border" : "border-border hover:border-brand-border"
                     }`}
                   >
@@ -520,7 +520,7 @@ export function PalmOil({ record, view, products: shopProducts }: ServicePagePro
                       open={isOpen}
                       onToggle={() => setOpenStep(isOpen ? null : i)}
                       buttonClassName="flex items-start gap-4 bg-white px-5 sm:px-7 py-5"
-                      panelClassName="bg-cream border-t border-border px-5 sm:px-7 py-5 sm:pl-[76px]"
+                      panelClassName="bg-cream border-t border-border px-5 py-5 pl-[76px] sm:px-7"
                       header={
                         <>
                           <span className="shrink-0 flex flex-col items-center gap-1.5 pt-0.5">
@@ -540,7 +540,7 @@ export function PalmOil({ record, view, products: shopProducts }: ServicePagePro
                           <span className="flex-1 min-w-0">
                             <span className="block font-serif font-bold text-dark text-base leading-tight">{step.title}</span>
                             {step.duration && (
-                              <span className="block font-sans text-xs text-muted mt-0.5">{step.duration}</span>
+                              <span className="block font-sans text-sm sm:text-xs text-muted mt-0.5">{step.duration}</span>
                             )}
                           </span>
                           <ChevronDown
@@ -577,7 +577,7 @@ export function PalmOil({ record, view, products: shopProducts }: ServicePagePro
                 <motion.div
                   key={product.name}
                   {...listItem(i * 0.08)}
-                  className="group bg-cream border border-border hover:border-brand-border rounded-2xl overflow-hidden transition-all duration-200"
+                  className="group bg-cream border border-border hover:border-brand-border rounded-2xl overflow-hidden transition duration-200"
                 >
                   <div className="relative h-48 overflow-hidden">
                     <SitePhoto
@@ -710,6 +710,7 @@ export function PalmOil({ record, view, products: shopProducts }: ServicePagePro
             place="services.palm-oil.cta"
             decorative
             fill
+            sizes="100vw"
             className="object-cover object-center opacity-20"
           />
           <div className="absolute inset-0 bg-gradient-to-br from-dark via-dark/85 to-dark2/60" />
