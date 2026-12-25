@@ -286,7 +286,13 @@ export default function SettingsClient() {
     setBusy(true);
     setMessage("");
     try {
-      const result = await updateSettings({ ...draft, packing_cutoff: draft.packing_cutoff || null });
+      // Only what was changed here, so an old page undoes nobody's newer
+      // change (A4 BIZ-8).
+      const input: Partial<SiteSettings> = Object.fromEntries(
+        EDITABLE.filter((key) => changed(key)).map((key) => [key, draft[key]]),
+      );
+      if ("packing_cutoff" in input) input.packing_cutoff ||= null;
+      const result = await updateSettings(input);
       setSaved(draftOf(result));
       setDraft(draftOf(result));
       setError("");
