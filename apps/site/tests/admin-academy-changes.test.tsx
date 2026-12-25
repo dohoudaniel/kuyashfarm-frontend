@@ -3,6 +3,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { ApiError } from "@kuyash/api/client";
+import { abilitiesOf } from "./accounts";
 
 /**
  * A4: staff could not move a class, call one off or cancel a paid student's
@@ -33,6 +34,11 @@ const cancelRegistration = vi.fn();
 vi.mock("@kuyash/api/academy", async (original) => ({
   ...(await original<typeof import("@kuyash/api/academy")>()),
   cancelRegistration: (...a: unknown[]) => cancelRegistration(...a),
+}));
+
+// Prices are an administrator's (A4 SEC-8), so the screen asks who is signed in.
+vi.mock("@kuyash/auth/AuthContext", () => ({
+  useAuth: () => ({ user: { role: "ADMIN", abilities: abilitiesOf("ADMIN") } }),
 }));
 
 const AcademyClient = (await import("@kuyash/backoffice/academy/AcademyClient")).default;
