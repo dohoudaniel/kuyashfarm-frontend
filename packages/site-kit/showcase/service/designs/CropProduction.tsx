@@ -48,7 +48,7 @@ function CropCard({
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`group w-full text-left rounded-2xl border transition-all duration-200 overflow-hidden ${
+      className={`group w-full text-left rounded-2xl border transition duration-200 overflow-hidden ${
         active
           ? "border-brand shadow-md ring-1 ring-brand/20"
           : "border-border hover:border-brand-border"
@@ -116,9 +116,9 @@ function CropDetail({ crop }: { crop: Crop }) {
             className="object-cover"
             sizes="(max-width:1024px) 100vw, 460px"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-dark/60 via-transparent to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-dark/90 via-dark/40 to-transparent" />
           <div className="absolute bottom-0 left-0 p-5">
-            <p className="eyebrow text-on-dark-label mb-1">
+            <p className="eyebrow text-white mb-1">
               {CATEGORY_LABELS[crop.category]}
             </p>
             <h3
@@ -247,19 +247,20 @@ export function CropProduction({ record, view, products }: ServicePageProps) {
           Character: bright, agricultural, grounded in the land.
           Distinct from every other page — the only hero with a light treatment.
         */}
-        <section className="relative overflow-hidden min-h-[580px] h-[88vh]">
+        <section className="relative flex flex-col overflow-hidden min-h-[max(580px,88svh)]">
           <SitePhoto
             place="services.crop-vegetable.hero"
             override={view.heroImage}
             overrideAlt=""
             fill
+            sizes="100vw"
             className="object-cover object-center"
             priority
           />
           {/* Very light overlay — the land should read clearly */}
           <div className="absolute inset-0 bg-gradient-to-b from-dark/60 via-dark/25 via-45% to-dark/65" />
           {/* left fade only */}
-          <div className="absolute inset-0 bg-gradient-to-r from-dark/30 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-dark/50 to-transparent to-65% max-sm:to-dark/40 max-sm:to-100%" />
 
           {/* back nav */}
           <div className="absolute top-24 left-0 right-0 z-20">
@@ -267,19 +268,19 @@ export function CropProduction({ record, view, products }: ServicePageProps) {
               <motion.div
                 {...heroIn(-10, 0, 0.5)}
               >
-                <BackLink />
+                <BackLink onPhoto />
               </motion.div>
             </div>
           </div>
 
           {/* TOP-THIRD anchor — different from every other service */}
-          <div className="absolute inset-0 z-10 flex flex-col justify-start pt-40 pb-20">
+          <div className="relative z-10 flex grow flex-col justify-start pt-40 pb-10">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
               <motion.div
                 {...heroIn(32, 0.1, 0.9)}
                 className="max-w-2xl"
               >
-                <p className="eyebrow text-on-dark-label mb-5">
+                <p className="eyebrow text-white mb-5">
                   {copy.hero.eyebrow}
                 </p>
                 <h1
@@ -296,7 +297,7 @@ export function CropProduction({ record, view, products }: ServicePageProps) {
                   )}
                 </h1>
                 <p
-                  className="font-sans text-white/70 leading-[1.9] max-w-lg mb-9"
+                  className="font-sans text-white/90 leading-[1.9] max-w-lg mb-9"
                   style={{ fontSize: "clamp(0.9rem, 1.1vw, 1.05rem)" }}
                 >
                   {record?.summary ||
@@ -320,7 +321,7 @@ export function CropProduction({ record, view, products }: ServicePageProps) {
 
           {/* Bottom label strip — different compositional anchor point */}
           <div
-            className="absolute bottom-0 left-0 right-0 z-10 border-t border-white/10 bg-dark/50 backdrop-blur-sm"
+            className="relative z-10 border-t border-white/10 bg-dark/50 backdrop-blur-sm"
           >
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="flex flex-wrap items-center gap-6 py-4">
@@ -426,8 +427,8 @@ export function CropProduction({ record, view, products }: ServicePageProps) {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-dark/60 via-transparent to-transparent" />
                   {/* floating stat badge */}
-                  <div className="absolute bottom-5 left-5 right-5">
-                    <div className="bg-dark/80 backdrop-blur-md border border-white/10 rounded-xl p-4 flex items-center justify-between gap-3">
+                  <div className="absolute bottom-5 left-3 right-3 sm:left-5 sm:right-5">
+                    <div className="bg-dark/80 backdrop-blur-md border border-white/10 rounded-xl p-3 sm:p-4 flex items-center justify-between gap-1.5 sm:gap-3">
                       {badge.map((item, i) => (
                         <Fragment key={`${item.label}-${i}`}>
                           {i > 0 && <div className="h-10 w-px bg-white/10" />}
@@ -542,7 +543,7 @@ export function CropProduction({ record, view, products }: ServicePageProps) {
                     whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true, margin: "-40px" }}
                     transition={{ duration: 0.45, delay: i * 0.06, ease: EASE }}
-                    className="group flex items-start gap-4 bg-white/5 border border-white/8 hover:border-muted/40 rounded-2xl px-4 sm:px-6 py-5 transition-all duration-200"
+                    className="group flex items-start gap-4 bg-white/5 border border-white/8 hover:border-muted/40 rounded-2xl px-4 sm:px-6 py-5 transition duration-200"
                   >
                     <div className="shrink-0 flex flex-col items-center gap-1.5 pt-0.5">
                       <div className="w-10 h-10 rounded-xl bg-brand/20 border border-brand/30 group-hover:bg-brand group-hover:border-brand flex items-center justify-center transition-colors duration-200">
@@ -598,7 +599,7 @@ export function CropProduction({ record, view, products }: ServicePageProps) {
                       <motion.div
                         key={item.title}
                         {...listItem(i * 0.06)}
-                        className="flex gap-4 bg-white border border-border rounded-2xl px-5 py-4 hover:border-brand-border hover:shadow-sm transition-all duration-200"
+                        className="flex gap-4 bg-white border border-border rounded-2xl px-5 py-4 hover:border-brand-border hover:shadow-sm transition duration-200"
                       >
                         <div className="shrink-0 w-9 h-9 rounded-xl bg-brand-bg border border-brand-border flex items-center justify-center mt-0.5">
                           <Icon aria-hidden className="w-4 h-4 text-brand" />
@@ -696,7 +697,7 @@ export function CropProduction({ record, view, products }: ServicePageProps) {
                       // The page's own scroll behaviour, which reduced motion turns off.
                       document.getElementById("crops")?.scrollIntoView();
                     }}
-                    className="group relative block h-full w-full rounded-2xl overflow-hidden border border-border hover:border-brand-border transition-all duration-300"
+                    className="group relative block h-full w-full rounded-2xl overflow-hidden border border-border hover:border-brand-border transition duration-300"
                   >
                     <SitePhoto
                       place={crop.galleryPlace}
@@ -708,12 +709,13 @@ export function CropProduction({ record, view, products }: ServicePageProps) {
                       sizes="(max-width:640px) 50vw,(max-width:1024px) 33vw,20vw"
                     />
                     <div className="absolute inset-0 bg-dark/0 group-hover:bg-dark/40 group-focus-visible:bg-dark/40 transition-colors duration-300" />
-                    <div className="absolute inset-0 flex items-end p-3 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-300">
+                    <div className="absolute inset-0 bg-gradient-to-t from-dark/80 to-transparent opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-300" />
+                    <div className="absolute inset-0 flex items-end p-3">
                       <div>
-                        <p className="font-serif font-bold text-white text-sm leading-tight">
+                        <p className="font-serif font-bold text-white text-sm leading-tight opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-300">
                           {crop.name}
                         </p>
-                        <p className="eyebrow text-on-dark-label">
+                        <p className="eyebrow text-white opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-300">
                           {CATEGORY_LABELS[crop.category]}
                         </p>
                       </div>
@@ -735,6 +737,7 @@ export function CropProduction({ record, view, products }: ServicePageProps) {
             place="services.crop-vegetable.cta"
             decorative
             fill
+            sizes="100vw"
             className="object-cover object-center opacity-25"
           />
           <div className="absolute inset-0 bg-gradient-to-br from-dark via-dark/80 to-dark2/60" />
