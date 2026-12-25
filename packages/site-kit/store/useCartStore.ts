@@ -25,7 +25,10 @@ interface CartState {
   isMutating: boolean;
   error: string | null;
 
+  /** Ask for the basket now. */
   load: () => Promise<void>;
+  /** For a page that has just opened: a request already on its way will do. */
+  loadShared: () => Promise<void>;
   add: (productSlug: string, quantity?: number) => Promise<boolean>;
   updateQuantity: (itemId: string, quantity: number) => Promise<boolean>;
   remove: (itemId: string) => Promise<boolean>;
@@ -59,6 +62,15 @@ interface CartState {
 let loadSequence = 0;
 
 /**
+ * The last `load()`, until it settles, for `loadShared()` to wait on.
+ *
+ * Only while its sequence is still current: after a mutation or a sign-out its
+ * answer is thrown away. The header must keep calling `load()`: signing in
+ * merges the guest's basket, and a request that left before then is stale.
+ */
+let underway: { sequence: number; done: Promise<void> } | null = null;
+
+/**
  * A mutation's response is the newest basket there is.
  *
  * The counter used to order loads only against other loads, so a `load()`
@@ -77,19 +89,29 @@ export const useCartStore = create<CartState>()((set, get) => ({
   isMutating: false,
   error: null,
 
-  load: async () => {
+  load: () => {
     const sequence = ++loadSequence;
     set({ isLoading: true, error: null });
-    try {
-      const cart = await cartApi.getCart();
-      // A newer load started while this one was in flight; it owns the result.
-      if (sequence !== loadSequence) return;
-      set({ cart, isLoading: false });
-    } catch (error) {
-      if (sequence !== loadSequence) return;
-      set({ isLoading: false, error: messageFor(error) });
-    }
+    const ask = async () => {
+      try {
+        const cart = await cartApi.getCart();
+        // A newer load started while this one was in flight; it owns the result.
+        if (sequence !== loadSequence) return;
+        set({ cart, isLoading: false });
+      } catch (error) {
+        if (sequence !== loadSequence) return;
+        set({ isLoading: false, error: messageFor(error) });
+      }
+    };
+    const done = ask();
+    underway = { sequence, done };
+    void done.then(() => {
+      if (underway?.done === done) underway = null;
+    });
+    return done;
   },
+
+  loadShared: () => (underway?.sequence === loadSequence ? underway.done : get().load()),
 
   add: async (productSlug, quantity = 1) => {
     set({ isMutating: true, error: null });

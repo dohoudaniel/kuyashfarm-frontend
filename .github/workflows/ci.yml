@@ -178,6 +178,9 @@ jobs:
           # suite is one address clicking faster than a person can.
           THROTTLE_USER: 1200/min
           THROTTLE_BURST: 200/sec
+          # The ceiling over every guest basket at one address (A4 DB-11).
+          THROTTLE_GUEST_ADDRESS: 6000/min
+          THROTTLE_GUEST_ADDRESS_BURST: 600/sec
           # Mail goes to files the suite reads verification links from: an
           # unverified account cannot sign in (B3), so specs verify the way a
           # customer does. See e2e/verify-email.ts.
