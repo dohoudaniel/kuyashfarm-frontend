@@ -79,36 +79,37 @@ export function Livestock({ record, view, products: shopProducts }: ServicePageP
                            Poultry (split left/right panel),
                            Palm Oil (amber editorial left-side text)
         ══════════════════════════════════════ */}
-        <section className="relative overflow-hidden bg-dark2 min-h-[580px] h-[88vh]">
+        <section className="relative flex flex-col overflow-hidden bg-dark2 min-h-[max(580px,88svh)]">
           <SitePhoto
             place="services.livestock.hero"
             override={view.heroImage}
             overrideAlt=""
             fill
+            sizes="100vw"
             className="object-cover object-center"
             priority
           />
           {/* warm earthy overlay — amber-shifted, not pure dark green */}
-          <div className="absolute inset-0 bg-gradient-to-b from-dark/15 via-dark/45 via-55% to-dark/88" />
+          <div className="absolute inset-0 bg-gradient-to-b from-dark/15 via-dark/45 via-55% to-dark/88 max-md:bg-dark/35" />
           <div className="absolute inset-0 bg-gradient-to-r from-[color-mix(in_srgb,var(--earth-brown)_12%,var(--dark))]/55 to-transparent to-55%" />
 
           {/* back nav */}
           <div className="absolute top-24 left-0 right-0 z-20">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <motion.div {...heroIn(-10, 0, 0.5)}>
-                <BackLink />
+                <BackLink onPhoto />
               </motion.div>
             </div>
           </div>
 
           {/* CENTRE-HEIGHT content — not bottom-anchored */}
-          <div className="absolute inset-0 z-10 flex flex-col justify-center pb-20 pt-32">
+          <div className="relative z-10 flex grow flex-col justify-center pb-20 pt-40">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
               <motion.div
                 {...heroIn(32, 0.1, 0.9)}
                 className="max-w-xl"
               >
-                <p className="eyebrow text-on-dark-label mb-5">
+                <p className="eyebrow text-white mb-5">
                   {copy.hero.eyebrow}
                 </p>
                 <h1
@@ -125,7 +126,7 @@ export function Livestock({ record, view, products: shopProducts }: ServicePageP
                   )}
                 </h1>
                 <p
-                  className="font-sans text-white/70 leading-[1.9] max-w-md mb-9"
+                  className="font-sans text-white/85 leading-[1.9] max-w-md mb-9"
                   style={{ fontSize: "clamp(0.9rem, 1.1vw, 1.05rem)" }}
                 >
                   {record?.summary || copy.hero.lead}
@@ -316,7 +317,7 @@ export function Livestock({ record, view, products: shopProducts }: ServicePageP
               </motion.div>
 
               {/* asymmetric grid: cattle wide left, sheep + goat stacked right */}
-              <div className="grid lg:grid-cols-[1.5fr_1fr] gap-5">
+              <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-5">
 
                 {/* cattle — wide */}
                 <motion.div
@@ -324,7 +325,7 @@ export function Livestock({ record, view, products: shopProducts }: ServicePageP
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: "-60px" }}
                   transition={{ duration: 0.65, ease: EASE }}
-                  className="group relative rounded-3xl overflow-hidden border border-white/10"
+                  className="group relative flex w-full flex-col justify-end rounded-3xl overflow-clip border border-white/10"
                   style={{ aspectRatio: "4/5" }}
                 >
                   <SitePhoto
@@ -333,8 +334,8 @@ export function Livestock({ record, view, products: shopProducts }: ServicePageP
                     className="object-cover transition-transform duration-700 group-hover:scale-105"
                     sizes="55vw"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-dark via-dark/40 to-transparent" />
-                  <div className="absolute bottom-0 left-0 right-0 p-7">
+                  <div className="absolute inset-0 bg-gradient-to-t from-dark via-dark/40 to-transparent max-lg:bg-dark/60" />
+                  <div className="relative p-7">
                     <span className="eyebrow text-on-dark-label border border-white/15 rounded-full px-3 py-1 mb-4 inline-block">
                       {cattle.breed}
                     </span>
@@ -360,7 +361,7 @@ export function Livestock({ record, view, products: shopProducts }: ServicePageP
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true, margin: "-40px" }}
                       transition={{ duration: 0.55, delay: i * 0.12, ease: EASE }}
-                      className="group relative rounded-3xl overflow-hidden border border-white/10 flex-1"
+                      className="group relative flex flex-1 flex-col justify-end rounded-3xl overflow-clip border border-white/10"
                       style={{ minHeight: "240px" }}
                     >
                       <SitePhoto
@@ -369,9 +370,9 @@ export function Livestock({ record, view, products: shopProducts }: ServicePageP
                         className="object-cover transition-transform duration-700 group-hover:scale-105"
                         sizes="40vw"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-dark via-dark/35 to-transparent" />
-                      <div className="absolute bottom-0 left-0 right-0 p-5">
-                        <span className="eyebrow text-on-dark-label border border-white/15 rounded-full px-3 py-1 mb-3 inline-block">
+                      <div className="absolute inset-0 bg-gradient-to-t from-dark via-dark/35 to-transparent max-lg:bg-dark/60" />
+                      <div className="relative p-5">
+                        <span className="eyebrow text-on-dark-label bg-dark/30 border border-white/15 rounded-full px-3 py-1 mb-3 inline-block">
                           {breed.breed}
                         </span>
                         <h3 className="font-serif font-bold text-white text-lg mb-2">{breed.name}</h3>
@@ -429,7 +430,7 @@ export function Livestock({ record, view, products: shopProducts }: ServicePageP
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true, margin: "-40px" }}
                       transition={{ duration: 0.4, delay: i * 0.07 }}
-                      className={`border rounded-2xl overflow-hidden transition-all duration-200 ${
+                      className={`border rounded-2xl overflow-hidden transition duration-200 ${
                         isOpen ? "border-brand-border shadow-sm" : "border-border hover:border-brand-border"
                       }`}
                     >
@@ -505,7 +506,7 @@ export function Livestock({ record, view, products: shopProducts }: ServicePageP
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: "-40px" }}
                   transition={{ duration: 0.5, delay: i * 0.09, ease: EASE }}
-                  className="group bg-cream border border-border hover:border-brand-border rounded-3xl overflow-hidden transition-all duration-300 flex flex-col"
+                  className="group bg-cream border border-border hover:border-brand-border rounded-3xl overflow-hidden transition duration-300 flex flex-col"
                 >
                   <div className="relative overflow-hidden" style={{ aspectRatio: "4/3" }}>
                     <SitePhoto
@@ -516,10 +517,10 @@ export function Livestock({ record, view, products: shopProducts }: ServicePageP
                       className="object-cover transition-transform duration-700 group-hover:scale-105"
                       sizes="(max-width:640px) 100vw, (max-width:1024px) 50vw, 25vw"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-dark/55 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-dark/85 via-dark/40 to-transparent" />
                     <div className="absolute bottom-4 left-4">
                       <h3 className="font-serif font-bold text-white text-lg leading-tight">{p.label}</h3>
-                      {p.sub && <p className="text-caption italic text-white/80 mt-0.5">{p.sub}</p>}
+                      {p.sub && <p className="text-caption italic text-white mt-0.5">{p.sub}</p>}
                     </div>
                   </div>
                   <div className="p-5 flex flex-col flex-1">
@@ -690,6 +691,7 @@ export function Livestock({ record, view, products: shopProducts }: ServicePageP
             place="services.livestock.cta"
             decorative
             fill
+            sizes="100vw"
             className="object-cover object-center"
           />
           <div className="absolute inset-0 bg-dark/70" />
