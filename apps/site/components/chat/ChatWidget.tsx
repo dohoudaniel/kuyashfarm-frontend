@@ -104,7 +104,7 @@ export function ChatWidget() {
         <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary transition-colors duration-300 group-hover:bg-white/20">
           <BrandLeaf className="h-3.5 w-3.5 text-white" />
         </span>
-        <span className="sr-only font-sans text-sm font-semibold sm:not-sr-only">Chat with us</span>
+        <span className="sr-only font-sans text-sm font-semibold sm:not-sr-only">Help</span>
       </button>
     );
   }

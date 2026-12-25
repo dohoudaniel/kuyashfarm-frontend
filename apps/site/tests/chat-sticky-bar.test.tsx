@@ -44,7 +44,7 @@ function show(withBar = true) {
   return { leave: () => view.rerender(tree(false)) };
 }
 
-const chat = () => screen.getByRole("button", { name: "Chat with us" });
+const chat = () => screen.getByRole("button", { name: "Help" });
 const LIFTED = "bottom-[calc(5.5rem+env(safe-area-inset-bottom))]";
 
 describe("the chat button and the phone's Add bar", () => {

@@ -143,19 +143,19 @@ describe("the chat launcher", () => {
 
   it("has no presence dot", async () => {
     await renderChat();
-    const launcher = screen.getByRole("button", { name: /chat with us/i });
+    const launcher = screen.getByRole("button", { name: "Help" });
     expect(launcher.querySelector(".bg-accent")).toBeNull();
   });
 
   it("hides while the cart drawer is open", async () => {
     await renderChat();
-    expect(screen.getByRole("button", { name: /chat with us/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Help" })).toBeInTheDocument();
 
     act(() => useCartDrawer.getState().open());
-    expect(screen.queryByRole("button", { name: /chat with us/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Help" })).toBeNull();
 
     act(() => useCartDrawer.getState().close());
-    expect(screen.getByRole("button", { name: /chat with us/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Help" })).toBeInTheDocument();
   });
 
   it("hides while any modal dialog is open", async () => {
@@ -167,12 +167,12 @@ describe("the chat launcher", () => {
     await act(async () => {
       document.body.appendChild(modal);
     });
-    expect(screen.queryByRole("button", { name: /chat with us/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Help" })).toBeNull();
 
     await act(async () => {
       modal.remove();
     });
-    expect(screen.getByRole("button", { name: /chat with us/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Help" })).toBeInTheDocument();
   });
 
   it("is not hidden by a dialog that is not modal", async () => {
@@ -183,7 +183,7 @@ describe("the chat launcher", () => {
     await act(async () => {
       document.body.appendChild(panel);
     });
-    expect(screen.getByRole("button", { name: /chat with us/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Help" })).toBeInTheDocument();
     panel.remove();
   });
 });

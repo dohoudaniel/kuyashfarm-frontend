@@ -31,7 +31,7 @@ const config = {
 async function open() {
   render(<ChatWidget />);
   await act(async () => {}); // let the config promise settle
-  fireEvent.click(screen.getByRole("button", { name: /chat with us/i }));
+  fireEvent.click(screen.getByRole("button", { name: "Help" }));
 }
 
 /** What a question opens to. */
@@ -52,7 +52,7 @@ describe("the help panel", () => {
 
     // The label was "Open chat" over the visible "Chat with us", so a
     // voice-control user saying what they see could not press it.
-    expect(screen.getByRole("button", { name: /^chat with us$/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Help" })).toBeInTheDocument();
   });
 
   it("is a small round button on a phone, keeping its name (A3 §8)", async () => {
@@ -62,9 +62,9 @@ describe("the help panel", () => {
     // A 177px pill over the bottom of a 390px screen covered product names
     // and prices. On a phone the words are for screen readers only; from the
     // sm breakpoint up they show again.
-    const words = screen.getByText(/^chat with us$/i);
+    const words = screen.getByText("Help");
     expect(words).toHaveClass("sr-only", "sm:not-sr-only");
-    expect(screen.getByRole("button", { name: /^chat with us$/i })).toHaveClass("h-12", "w-12", "sm:w-auto");
+    expect(screen.getByRole("button", { name: "Help" })).toHaveClass("h-12", "w-12", "sm:w-auto");
   });
 
   it("offers questions to open, with nothing to type and nobody claimed online", async () => {
@@ -115,9 +115,9 @@ describe("the help panel", () => {
     await open();
     fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /chat with us/i })).toHaveFocus();
+    expect(screen.getByRole("button", { name: "Help" })).toHaveFocus();
 
-    fireEvent.click(screen.getByRole("button", { name: /chat with us/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Help" }));
     fireEvent.click(screen.getByRole("link", { name: "Contact us" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
