@@ -68,13 +68,14 @@ export function Poultry({ record, view, products: shopProducts }: ServicePagePro
             HERO — editorial split (image right, text left)
             Different from Fisheries' full-bleed bottom-anchor
         ══════════════════════════════════════ */}
-        <section className="relative bg-dark2 overflow-hidden min-h-[92vh] flex items-center">
+        <section className="relative bg-dark2 overflow-hidden min-h-[92svh] flex items-center">
           {/* full-bleed bg image — warm and low opacity */}
           <div className="absolute inset-0">
             <SitePhoto
               place="services.poultry.hero.background"
               decorative
               fill
+              sizes="100vw"
               className="object-cover object-center opacity-20"
               priority
             />
@@ -88,6 +89,7 @@ export function Poultry({ record, view, products: shopProducts }: ServicePagePro
               override={view.heroImage}
             overrideAlt=""
               fill
+              sizes="(max-width:1024px) 100vw, 50vw"
               className="object-cover object-center"
               priority
             />
@@ -222,6 +224,7 @@ export function Poultry({ record, view, products: shopProducts }: ServicePagePro
                   <SitePhoto
                     place="services.poultry.overview"
                     fill
+                    sizes="(max-width:1024px) 100vw, 45vw"
                     className="object-cover"
                   />
                 </div>
@@ -270,7 +273,7 @@ export function Poultry({ record, view, products: shopProducts }: ServicePagePro
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: "-40px" }}
                   transition={{ duration: 0.5, delay: i * 0.1, ease: EASE }}
-                  className="group bg-white border border-border hover:border-brand-border rounded-3xl overflow-hidden transition-all duration-300 flex flex-col"
+                  className="group bg-white border border-border hover:border-brand-border rounded-3xl overflow-hidden transition duration-300 flex flex-col"
                 >
                   {/* image */}
                   <div className="relative overflow-hidden" style={{ aspectRatio: "4/3" }}>
@@ -282,10 +285,10 @@ export function Poultry({ record, view, products: shopProducts }: ServicePagePro
                       className="object-cover transition-transform duration-700 group-hover:scale-105"
                       sizes="(max-width:640px) 100vw, 33vw"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-dark/50 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-dark/85 via-dark/40 to-transparent" />
                     <div className="absolute bottom-4 left-4">
                       <h3 className="font-serif font-bold text-white text-lg leading-tight">{p.label}</h3>
-                      {p.scientific && <p className="text-caption italic text-white/80 mt-0.5">{p.scientific}</p>}
+                      {p.scientific && <p className="text-caption italic text-white mt-0.5">{p.scientific}</p>}
                     </div>
                   </div>
                   {/* body */}
@@ -431,10 +434,10 @@ export function Poultry({ record, view, products: shopProducts }: ServicePagePro
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true }}
                       transition={{ duration: 0.4, delay: i * 0.07, ease: EASE }}
-                      className="group bg-dark border border-white/8 hover:border-brand-border rounded-2xl p-5 transition-all duration-200"
+                      className="group bg-dark border border-white/8 hover:border-brand-border rounded-2xl p-5 transition duration-200"
                     >
-                      <div className="flex items-start justify-between mb-3">
-                        <div className="w-9 h-9 rounded-xl bg-dark2 border border-white/10 group-hover:bg-brand group-hover:border-brand flex items-center justify-center transition-colors duration-200">
+                      <div className="flex flex-wrap items-start justify-between gap-2 mb-3">
+                        <div className="w-9 h-9 shrink-0 rounded-xl bg-dark2 border border-white/10 group-hover:bg-brand group-hover:border-brand flex items-center justify-center transition-colors duration-200">
                           <Icon aria-hidden className="w-4 h-4 text-muted group-hover:text-white transition-colors" />
                         </div>
                         <span className="eyebrow text-on-dark-label border border-brand-border rounded-full px-2.5 py-1">
@@ -638,6 +641,7 @@ export function Poultry({ record, view, products: shopProducts }: ServicePagePro
             place="services.poultry.cta"
             decorative
             fill
+            sizes="100vw"
             className="object-cover object-center"
           />
           <div className="absolute inset-0 bg-dark/80" />
