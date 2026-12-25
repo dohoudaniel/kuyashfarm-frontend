@@ -87,7 +87,7 @@ function CropCard({
           {crop.name}
         </p>
         {crop.tagline && (
-          <p className="text-caption font-sans text-gray-600 mt-0.5 line-clamp-1 leading-snug">{crop.tagline}</p>
+          <p className="text-caption font-sans text-body mt-0.5 line-clamp-1 leading-snug">{crop.tagline}</p>
         )}
       </div>
     </button>
@@ -160,7 +160,7 @@ function CropDetail({ crop }: { crop: Crop }) {
         )}
 
         {/* description */}
-        <p className="font-sans text-sm text-gray-500 leading-relaxed mb-5">
+        <p className="font-sans text-sm text-body leading-relaxed mb-5">
           {crop.description}
         </p>
 
@@ -174,7 +174,7 @@ function CropDetail({ crop }: { crop: Crop }) {
             {crop.growingNotes.map((note, i) => (
               <li key={i} className="flex items-start gap-2.5">
                 <CheckCircle2 aria-hidden className="w-3.5 h-3.5 text-muted shrink-0 mt-0.5" />
-                <p className="font-sans text-xs text-gray-600 leading-relaxed">
+                <p className="font-sans text-xs text-body leading-relaxed">
                   {note}
                 </p>
               </li>
@@ -378,7 +378,7 @@ export function CropProduction({ record, view, products }: ServicePageProps) {
                 >
                   {copy.intro.heading}
                 </h2>
-                <p className="font-sans text-sm text-gray-500 leading-relaxed mb-8 max-w-md">
+                <p className="font-sans text-sm text-body leading-relaxed mb-8 max-w-md">
                   {copy.intro.text}
                 </p>
 
@@ -400,9 +400,9 @@ export function CropProduction({ record, view, products }: ServicePageProps) {
                           >
                             {item.title}
                           </span>
-                          <span className="text-caption text-gray-500 tracking-widest">{item.num}</span>
+                          <span className="text-caption text-body tracking-widest">{item.num}</span>
                         </div>
-                        <p className="font-sans text-xs text-gray-500 leading-relaxed">{item.body}</p>
+                        <p className="font-sans text-xs text-body leading-relaxed">{item.body}</p>
                       </div>
                     </motion.div>
                   ))}
@@ -474,7 +474,7 @@ export function CropProduction({ record, view, products }: ServicePageProps) {
             <motion.div className="mb-10" {...fadeUp()}>
               <SectionLabel>{copy.crops.eyebrow}</SectionLabel>
               <Heading>{copy.crops.heading(crops.length)}</Heading>
-              <p className="font-sans text-sm text-gray-500 leading-relaxed mt-4 max-w-xl">
+              <p className="font-sans text-sm text-body leading-relaxed mt-4 max-w-xl">
                 {copy.crops.text}
               </p>
             </motion.div>
@@ -490,7 +490,7 @@ export function CropProduction({ record, view, products }: ServicePageProps) {
                   className={`eyebrow min-h-11 px-4 py-2 rounded-full border transition-colors duration-200 ${
                     activeCategory === cat
                       ? "bg-brand border-brand text-white"
-                      : "bg-white border-border text-gray-500 hover:border-brand-border hover:text-brand"
+                      : "bg-white border-border text-body hover:border-brand-border hover:text-brand"
                   }`}
                 >
                   {cat === "all" ? copy.crops.all : CATEGORY_LABELS[cat]}
@@ -589,7 +589,7 @@ export function CropProduction({ record, view, products }: ServicePageProps) {
               <motion.div {...fadeUp()}>
                 <SectionLabel>{copy.why.eyebrow}</SectionLabel>
                 <Heading>{copy.why.heading}</Heading>
-                <p className="font-sans text-sm text-gray-500 leading-relaxed mt-4 mb-8 max-w-md">
+                <p className="font-sans text-sm text-body leading-relaxed mt-4 mb-8 max-w-md">
                   {copy.why.text}
                 </p>
                 <div className="space-y-3">
@@ -606,7 +606,7 @@ export function CropProduction({ record, view, products }: ServicePageProps) {
                         </div>
                         <div className="min-w-0">
                           <p className="font-serif font-bold text-dark text-sm mb-1">{item.title}</p>
-                          <p className="font-sans text-xs text-gray-500 leading-relaxed">{item.body}</p>
+                          <p className="font-sans text-xs text-body leading-relaxed">{item.body}</p>
                         </div>
                       </motion.div>
                     );
@@ -643,7 +643,7 @@ export function CropProduction({ record, view, products }: ServicePageProps) {
                         <p className="font-sans text-xs font-semibold text-dark mb-0.5">
                           {item.label}
                         </p>
-                        <p className="font-sans text-caption text-gray-500 leading-snug">
+                        <p className="font-sans text-caption text-body leading-snug">
                           {item.note}
                         </p>
                       </motion.div>
@@ -678,7 +678,7 @@ export function CropProduction({ record, view, products }: ServicePageProps) {
             <motion.div className="mb-10" {...fadeUp()}>
               <SectionLabel>{copy.gallery.eyebrow}</SectionLabel>
               <Heading>{copy.gallery.heading}</Heading>
-              <p className="font-sans text-sm text-gray-500 leading-relaxed mt-3 max-w-md">
+              <p className="font-sans text-sm text-body leading-relaxed mt-3 max-w-md">
                 {copy.gallery.text}
               </p>
             </motion.div>

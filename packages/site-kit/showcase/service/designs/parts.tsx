@@ -277,7 +277,7 @@ export function FaqSection({ faqs, text }: { faqs: { q: string; a: string }[]; t
             >
               {shared.faq.heading}
             </h2>
-            {text && <p className="font-sans text-sm leading-relaxed text-gray-500">{text}</p>}
+            {text && <p className="font-sans text-sm leading-relaxed text-body">{text}</p>}
           </motion.div>
 
           <div className="space-y-3">
@@ -313,7 +313,7 @@ export function FaqSection({ faqs, text }: { faqs: { q: string; a: string }[]; t
                       </>
                     }
                   >
-                    <p className="font-sans text-sm leading-relaxed text-gray-600">{item.a}</p>
+                    <p className="font-sans text-sm leading-relaxed text-body">{item.a}</p>
                   </Disclosure>
                 </motion.div>
               );

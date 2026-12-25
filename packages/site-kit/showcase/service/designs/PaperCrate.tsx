@@ -71,7 +71,7 @@ export function PaperCrate({ record, view, products: shopProducts }: ServicePage
               <SitePhoto
                 place="services.paper-crate.hero"
                 override={view.heroImage}
-            overrideAlt=""
+                overrideAlt=""
                 fill
                 priority
                 className="object-cover object-center"

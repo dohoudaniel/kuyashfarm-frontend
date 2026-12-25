@@ -152,7 +152,7 @@ export function PalmOil({ record, view, products: shopProducts }: ServicePagePro
               <SitePhoto
                 place="services.palm-oil.hero"
                 override={view.heroImage}
-            overrideAlt=""
+                overrideAlt=""
                 fill
                 priority
                 className="object-cover object-center"
@@ -208,17 +208,17 @@ export function PalmOil({ record, view, products: shopProducts }: ServicePagePro
               <motion.div {...fadeUp()}>
                 <SectionLabel>{copy.operation.eyebrow}</SectionLabel>
                 <Heading>{copy.operation.heading}</Heading>
-                <p className="font-sans text-sm text-gray-500 leading-relaxed mt-5 mb-6 max-w-md">
+                <p className="font-sans text-sm text-body leading-relaxed mt-5 mb-6 max-w-md">
                   {copy.operation.text[0]}
                 </p>
-                <p className="font-sans text-sm text-gray-500 leading-relaxed max-w-md">
+                <p className="font-sans text-sm text-body leading-relaxed max-w-md">
                   {copy.operation.text[1]}
                 </p>
                 <div className="mt-8 flex flex-col gap-3">
                   {copy.operation.points.map((item, i) => (
                     <div key={i} className="flex items-center gap-3">
                       <CheckCircle2 aria-hidden className="w-4 h-4 text-muted shrink-0" />
-                      <p className="font-sans text-sm text-gray-600">{item}</p>
+                      <p className="font-sans text-sm text-body">{item}</p>
                     </div>
                   ))}
                 </div>
@@ -268,7 +268,7 @@ export function PalmOil({ record, view, products: shopProducts }: ServicePagePro
             <motion.div className="text-center mb-16 max-w-2xl mx-auto" {...fadeUp()}>
               <SectionLabel>{copy.chain.eyebrow}</SectionLabel>
               <Heading>{copy.chain.heading}</Heading>
-              <p className="font-sans text-sm text-gray-500 leading-relaxed mt-4">
+              <p className="font-sans text-sm text-body leading-relaxed mt-4">
                 {copy.chain.text}
               </p>
             </motion.div>
@@ -301,10 +301,10 @@ export function PalmOil({ record, view, products: shopProducts }: ServicePagePro
                         >
                           {item.label}
                         </span>
-                        <span className="text-caption text-gray-500 tracking-widest">{item.num}</span>
+                        <span className="text-caption text-body tracking-widest">{item.num}</span>
                       </div>
                       <h3 className="font-serif font-bold text-dark text-[1.05rem] mb-2 leading-snug">{item.title}</h3>
-                      <p className="font-sans text-sm text-gray-500 leading-relaxed">{item.body}</p>
+                      <p className="font-sans text-sm text-body leading-relaxed">{item.body}</p>
                     </div>
                   </motion.div>
                 ))}
@@ -496,7 +496,7 @@ export function PalmOil({ record, view, products: shopProducts }: ServicePagePro
             <motion.div className="mb-14" {...fadeUp()}>
               <SectionLabel>{copy.process.eyebrow}</SectionLabel>
               <Heading>{copy.process.heading}</Heading>
-              <p className="font-sans text-sm text-gray-500 leading-relaxed mt-4 max-w-xl">
+              <p className="font-sans text-sm text-body leading-relaxed mt-4 max-w-xl">
                 {copy.process.text(processSteps.length)}
               </p>
             </motion.div>
@@ -550,7 +550,7 @@ export function PalmOil({ record, view, products: shopProducts }: ServicePagePro
                         </>
                       }
                     >
-                      <p className="font-sans text-sm text-gray-500 leading-relaxed">{step.description}</p>
+                      <p className="font-sans text-sm text-body leading-relaxed">{step.description}</p>
                     </Disclosure>
                   </motion.div>
                 );
@@ -567,7 +567,7 @@ export function PalmOil({ record, view, products: shopProducts }: ServicePagePro
             <motion.div className="mb-12" {...fadeUp()}>
               <SectionLabel>{copy.products.eyebrow}</SectionLabel>
               <Heading>{copy.products.heading}</Heading>
-              <p className="font-sans text-sm text-gray-500 leading-relaxed mt-4 max-w-xl">
+              <p className="font-sans text-sm text-body leading-relaxed mt-4 max-w-xl">
                 {copy.products.text(products.length)}
               </p>
             </motion.div>
@@ -598,7 +598,7 @@ export function PalmOil({ record, view, products: shopProducts }: ServicePagePro
                   </div>
                   <div className="p-6">
                     <h3 className="font-serif font-bold text-dark text-base mb-2">{product.name}</h3>
-                    <p className="font-sans text-xs text-gray-500 leading-relaxed mb-5">{product.description}</p>
+                    <p className="font-sans text-xs text-body leading-relaxed mb-5">{product.description}</p>
                     {product.specs.length > 0 && (
                     <ul className="space-y-1.5 mb-6">
                       {product.specs.map((spec) => (
@@ -635,7 +635,7 @@ export function PalmOil({ record, view, products: shopProducts }: ServicePagePro
               <motion.div {...fadeUp()}>
                 <SectionLabel>{copy.why.eyebrow}</SectionLabel>
                 <Heading>{copy.why.heading}</Heading>
-                <p className="font-sans text-sm text-gray-500 leading-relaxed mt-4 mb-8 max-w-md">
+                <p className="font-sans text-sm text-body leading-relaxed mt-4 mb-8 max-w-md">
                   {copy.why.text}
                 </p>
                 <div className="space-y-4">
@@ -652,7 +652,7 @@ export function PalmOil({ record, view, products: shopProducts }: ServicePagePro
                         </div>
                         <div>
                           <h3 className="font-serif font-bold text-dark text-sm mb-1">{d.title}</h3>
-                          <p className="font-sans text-xs text-gray-500 leading-relaxed">{d.body}</p>
+                          <p className="font-sans text-xs text-body leading-relaxed">{d.body}</p>
                         </div>
                       </motion.div>
                     );

@@ -87,7 +87,7 @@ export function Poultry({ record, view, products: shopProducts }: ServicePagePro
             <SitePhoto
               place="services.poultry.hero.feature"
               override={view.heroImage}
-            overrideAlt=""
+              overrideAlt=""
               fill
               sizes="(max-width:1024px) 100vw, 50vw"
               className="object-cover object-center"
@@ -179,10 +179,10 @@ export function Poultry({ record, view, products: shopProducts }: ServicePagePro
                 >
                   {copy.operation.heading[0]}<br />{copy.operation.heading[1]}
                 </h2>
-                <p className="font-sans text-sm leading-[1.9] text-gray-500 mb-5 max-w-xl">
+                <p className="font-sans text-sm leading-[1.9] text-body mb-5 max-w-xl">
                   {copy.operation.text[0]}
                 </p>
-                <p className="font-sans text-sm leading-[1.9] text-gray-500 mb-10 max-w-xl">
+                <p className="font-sans text-sm leading-[1.9] text-body mb-10 max-w-xl">
                   {copy.operation.text[1]}
                 </p>
 
@@ -204,7 +204,7 @@ export function Poultry({ record, view, products: shopProducts }: ServicePagePro
                         </div>
                         <div>
                           <p className="font-sans text-sm font-semibold text-dark mb-0.5">{item.title}</p>
-                          <p className="font-sans text-xs text-gray-500 leading-relaxed">{item.sub}</p>
+                          <p className="font-sans text-xs text-body leading-relaxed">{item.sub}</p>
                         </div>
                       </motion.div>
                     );
@@ -293,7 +293,7 @@ export function Poultry({ record, view, products: shopProducts }: ServicePagePro
                   </div>
                   {/* body */}
                   <div className="p-5 flex flex-col flex-1">
-                    <p className="font-sans text-xs text-gray-500 leading-relaxed mb-5 flex-1">{p.description}</p>
+                    <p className="font-sans text-xs text-body leading-relaxed mb-5 flex-1">{p.description}</p>
                     {p.specs.length > 0 && (
                     <div className="grid grid-cols-2 gap-2 mb-5">
                       {p.specs.slice(0, 4).map((spec, j) => (
@@ -394,7 +394,7 @@ export function Poultry({ record, view, products: shopProducts }: ServicePagePro
                       >
                         {step.title}
                       </h3>
-                      <p className="font-sans text-sm text-gray-500 leading-[1.9]">{step.body}</p>
+                      <p className="font-sans text-sm text-body leading-[1.9]">{step.body}</p>
                     </div>
                   </motion.div>
                 );
@@ -489,7 +489,7 @@ export function Poultry({ record, view, products: shopProducts }: ServicePagePro
                           </div>
                           <div>
                             <p className="font-serif font-bold text-dark text-sm mb-1">{d.title}</p>
-                            <p className="font-sans text-xs text-gray-500 leading-relaxed">{d.body}</p>
+                            <p className="font-sans text-xs text-body leading-relaxed">{d.body}</p>
                           </div>
                         </div>
                       </motion.div>
@@ -516,7 +516,7 @@ export function Poultry({ record, view, products: shopProducts }: ServicePagePro
                       className="flex items-start gap-3 bg-white border border-border hover:border-brand-border rounded-xl px-5 py-4 transition-colors duration-150"
                     >
                       <CheckCircle2 aria-hidden className="w-4 h-4 shrink-0 text-brand mt-0.5" />
-                      <p className="font-sans text-sm text-gray-600 leading-relaxed">{b}</p>
+                      <p className="font-sans text-sm text-body leading-relaxed">{b}</p>
                     </motion.div>
                   ))}
                 </div>

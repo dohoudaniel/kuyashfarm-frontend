@@ -149,7 +149,7 @@ export function GroundnutOil({ record, view, products: shopProducts }: ServicePa
                         </span>
                       </div>
                       <h3 className="font-serif font-bold text-dark text-base mb-2">{step.label}</h3>
-                      <p className="font-sans text-xs text-gray-500 leading-relaxed">{step.desc}</p>
+                      <p className="font-sans text-xs text-body leading-relaxed">{step.desc}</p>
                     </motion.div>
                   );
                 })}
@@ -191,10 +191,10 @@ export function GroundnutOil({ record, view, products: shopProducts }: ServicePa
                 >
                   {copy.product.heading[0]}<br />{copy.product.heading[1]}
                 </h2>
-                <p className="mb-8 font-sans text-sm leading-relaxed text-gray-600 max-w-sm">
+                <p className="mb-8 font-sans text-sm leading-relaxed text-body max-w-sm">
                   {copy.product.text[0]}
                 </p>
-                <p className="mb-10 font-sans text-sm leading-relaxed text-gray-600 max-w-sm">
+                <p className="mb-10 font-sans text-sm leading-relaxed text-body max-w-sm">
                   {copy.product.text[1]}
                 </p>
 
@@ -242,7 +242,7 @@ export function GroundnutOil({ record, view, products: shopProducts }: ServicePa
                         {item.badge}
                       </span>
                       <p className="font-serif font-semibold text-dark text-sm mb-1.5">{item.title}</p>
-                      <p className="font-sans text-xs text-gray-500 leading-relaxed">{item.desc}</p>
+                      <p className="font-sans text-xs text-body leading-relaxed">{item.desc}</p>
                     </motion.div>
                   ))}
                 </div>
@@ -270,7 +270,7 @@ export function GroundnutOil({ record, view, products: shopProducts }: ServicePa
                       {sizes.map((p) => (
                         <div key={p.size} className="flex items-center justify-between gap-4 py-2 border-b border-border last:border-0">
                           <span className="font-serif font-bold text-dark text-sm">{p.size}</span>
-                          <span className="font-sans text-xs text-gray-500">{p.use}</span>
+                          <span className="font-sans text-xs text-body">{p.use}</span>
                         </div>
                       ))}
                     </div>

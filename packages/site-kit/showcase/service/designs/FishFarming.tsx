@@ -193,7 +193,7 @@ export function FishFarming({ record, view, products: shopProducts }: ServicePag
                   className="bg-dark/55 backdrop-blur-md border border-white/10 rounded-2xl overflow-hidden">
                   <div className="px-6 py-4 border-b border-white/8">
                     <div className="flex items-center gap-2">
-                      <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-green-400" />
+                      <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-on-dark-label" />
                       <p className="eyebrow text-on-dark-label">
                         {copy.hero.panelTitle}
                       </p>
@@ -236,7 +236,7 @@ export function FishFarming({ record, view, products: shopProducts }: ServicePag
           <Container>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
               <div className="flex items-center gap-3">
-                <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full bg-green-400" />
+                <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full bg-on-dark-label" />
                 <p className="eyebrow text-on-dark-label">
                   {copy.water.title}
                 </p>
@@ -257,7 +257,7 @@ export function FishFarming({ record, view, products: shopProducts }: ServicePag
                         whileInView={{ width: `${param.bar}%` }}
                         viewport={{ once: true }}
                         transition={{ duration: 1, delay: 0.3 + i * 0.1, ease: EASE }}
-                        className={`h-full rounded-full ${param.status === "optimal" ? "bg-green-400" : "bg-muted"}`}
+                        className={`h-full rounded-full ${param.status === "optimal" ? "bg-on-dark-label" : "bg-muted"}`}
                       />
                     </div>
                   </motion.div>
@@ -316,10 +316,10 @@ export function FishFarming({ record, view, products: shopProducts }: ServicePag
                   style={{ fontSize: "clamp(2rem, 3.2vw, 3rem)" }}>
                   {copy.operation.heading[0]}<br />{copy.operation.heading[1]}
                 </h2>
-                <p className="font-sans text-sm leading-[1.85] text-gray-500 mb-5 max-w-lg">
+                <p className="font-sans text-sm leading-[1.85] text-body mb-5 max-w-lg">
                   {copy.operation.text[0]}
                 </p>
-                <p className="font-sans text-sm leading-[1.85] text-gray-500 mb-8 max-w-lg">
+                <p className="font-sans text-sm leading-[1.85] text-body mb-8 max-w-lg">
                   {copy.operation.text[1]}
                 </p>
                 {/* distinguishing pillars */}
@@ -338,7 +338,7 @@ export function FishFarming({ record, view, products: shopProducts }: ServicePag
                         </div>
                         <div>
                           <p className="font-sans text-sm font-semibold text-dark mb-0.5">{item.title}</p>
-                          <p className="font-sans text-xs text-gray-500 leading-relaxed">{item.sub}</p>
+                          <p className="font-sans text-xs text-body leading-relaxed">{item.sub}</p>
                         </div>
                       </motion.div>
                     );
@@ -481,7 +481,7 @@ export function FishFarming({ record, view, products: shopProducts }: ServicePag
                   style={{ fontSize: "clamp(1.9rem, 3vw, 2.8rem)" }}>
                   {copy.process.heading[0](farmingProcess.length)}<br />{copy.process.heading[1]}
                 </h2>
-                <p className="font-sans text-sm text-gray-500 leading-relaxed mb-8">
+                <p className="font-sans text-sm text-body leading-relaxed mb-8">
                   {copy.process.text}
                 </p>
                 {phaseWeeks.length > 0 && (
@@ -539,7 +539,7 @@ export function FishFarming({ record, view, products: shopProducts }: ServicePag
                           </>
                         }
                       >
-                        <p className="font-sans text-sm text-gray-600 leading-relaxed">{phase.description}</p>
+                        <p className="font-sans text-sm text-body leading-relaxed">{phase.description}</p>
                       </Disclosure>
                     </motion.div>
                   );
@@ -624,7 +624,7 @@ export function FishFarming({ record, view, products: shopProducts }: ServicePag
                           <Icon aria-hidden className="w-4 h-4 text-brand group-hover:text-white transition-colors" />
                         </div>
                         <h3 className="font-serif font-bold text-dark text-sm mb-1.5">{feature.title}</h3>
-                        <p className="font-sans text-xs text-gray-500 leading-relaxed">{feature.description}</p>
+                        <p className="font-sans text-xs text-body leading-relaxed">{feature.description}</p>
                       </motion.div>
                     );
                   })}
@@ -646,7 +646,7 @@ export function FishFarming({ record, view, products: shopProducts }: ServicePag
                       transition={{ duration: 0.35, delay: i * 0.055 }}
                       className="flex items-start gap-3 bg-cream border border-border hover:border-brand-border rounded-xl px-5 py-4 transition-colors duration-150">
                       <CheckCircle2 aria-hidden className="w-4 h-4 shrink-0 text-brand mt-0.5" />
-                      <p className="font-sans text-sm text-gray-600 leading-relaxed">{benefit}</p>
+                      <p className="font-sans text-sm text-body leading-relaxed">{benefit}</p>
                     </motion.div>
                   ))}
                 </div>

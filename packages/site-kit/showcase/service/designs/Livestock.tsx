@@ -224,10 +224,10 @@ export function Livestock({ record, view, products: shopProducts }: ServicePageP
                 >
                   {copy.operation.heading[0]}<br />{copy.operation.heading[1]}
                 </h2>
-                <p className="font-sans text-sm leading-[1.95] text-gray-500 mb-5 max-w-lg">
+                <p className="font-sans text-sm leading-[1.95] text-body mb-5 max-w-lg">
                   {copy.operation.text[0]}
                 </p>
-                <p className="font-sans text-sm leading-[1.95] text-gray-500 mb-10 max-w-lg">
+                <p className="font-sans text-sm leading-[1.95] text-body mb-10 max-w-lg">
                   {copy.operation.text[1]}
                 </p>
 
@@ -248,7 +248,7 @@ export function Livestock({ record, view, products: shopProducts }: ServicePageP
                         </div>
                         <div>
                           <p className="font-sans text-sm font-semibold text-dark mb-0.5">{item.title}</p>
-                          <p className="font-sans text-xs text-gray-500 leading-relaxed">{item.sub}</p>
+                          <p className="font-sans text-xs text-body leading-relaxed">{item.sub}</p>
                         </div>
                       </motion.div>
                     );
@@ -410,7 +410,7 @@ export function Livestock({ record, view, products: shopProducts }: ServicePageP
                 >
                   {copy.husbandry.heading[0](husbandry.length)}<br />{copy.husbandry.heading[1]}
                 </h2>
-                <p className="font-sans text-sm text-gray-500 leading-relaxed mb-8">
+                <p className="font-sans text-sm text-body leading-relaxed mb-8">
                   {copy.husbandry.text}
                 </p>
                 <div className="inline-flex items-center gap-2 bg-white border border-border rounded-xl px-4 py-3">
@@ -468,7 +468,7 @@ export function Livestock({ record, view, products: shopProducts }: ServicePageP
                           </>
                         }
                       >
-                        <p className="font-sans text-sm text-gray-600 leading-relaxed">{phase.description}</p>
+                        <p className="font-sans text-sm text-body leading-relaxed">{phase.description}</p>
                       </Disclosure>
                     </motion.div>
                   );
@@ -524,7 +524,7 @@ export function Livestock({ record, view, products: shopProducts }: ServicePageP
                     </div>
                   </div>
                   <div className="p-5 flex flex-col flex-1">
-                    <p className="font-sans text-xs text-gray-500 leading-relaxed mb-4 flex-1">{p.description}</p>
+                    <p className="font-sans text-xs text-body leading-relaxed mb-4 flex-1">{p.description}</p>
                     {p.specs.length > 0 && (
                     <div className="grid grid-cols-2 gap-1.5 mb-4">
                       {p.specs.map((spec, j) => (
