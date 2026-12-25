@@ -1,19 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 
 /**
- * The support widget (A1 section 8, A3 section 1).
+ * The help panel (A4 UX-10; owner, 25 December 2026).
  *
- * It is a keyword script. It said "Online • Typically replies instantly",
- * showed a typing indicator for a random 1–2 seconds to look like someone
- * was writing, and offered nobody to talk to. The owner chose to keep the
- * answers and make it honest (2026-12-07). These pin what "honest" means:
- *
- *  * it says it gives automatic answers, not that someone is online;
- *  * the answer appears at once — there is no one typing;
- *  * it always shows how to reach a person;
- *  * it does not state things the store has not said (products it does not
- *    sell, delivery times, review times, discount thresholds).
+ * It was a keyword script that answered typed questions, and answered the
+ * wrong one: "Do you have chicken?" got a greeting, because "chicken"
+ * contains "hi". Now the common questions are there to open and read. What
+ * was pinned of the script still holds: it pretends to be nobody, always
+ * shows how to reach a person, and says only what the store has said.
  */
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
@@ -21,9 +16,6 @@ vi.mock("@kuyash/auth/AuthContext", () => ({ useAuth: () => ({ user: null }) }))
 
 const getStoreConfig = vi.fn();
 vi.mock("@kuyash/api/cart", () => ({ getStoreConfig: () => getStoreConfig() }));
-
-// jsdom has no layout, so no scrollIntoView.
-Element.prototype.scrollIntoView = vi.fn();
 
 const { ChatWidget } = await import("@/components/chat/ChatWidget");
 
@@ -42,28 +34,9 @@ async function open() {
   fireEvent.click(screen.getByRole("button", { name: /chat with us/i }));
 }
 
-/**
- * Ask, then wait for the reply to that question. Waiting matters: without it,
- * a slow reply leaves the previous message as the "last" one and a negative
- * assertion about the reply passes without ever reading it.
- */
-async function ask(question: string) {
-  const before = screen.getAllByTestId("bot-message").length;
-  fireEvent.change(screen.getByPlaceholderText(/ask us anything/i), {
-    target: { value: question },
-  });
-  await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name: /send message/i }));
-  });
-  await waitFor(
-    () => expect(screen.getAllByTestId("bot-message")).toHaveLength(before + 1),
-    { timeout: 3000 },
-  );
-}
-
-function lastBotReply(): string {
-  const replies = screen.getAllByTestId("bot-message");
-  return replies[replies.length - 1]!.textContent ?? "";
+/** What a question opens to. */
+function answerTo(question: string): string {
+  return screen.getByText(question).closest("details")!.textContent ?? "";
 }
 
 beforeEach(() => {
@@ -72,7 +45,7 @@ beforeEach(() => {
   getStoreConfig.mockResolvedValue(config);
 });
 
-describe("the support widget", () => {
+describe("the help panel", () => {
   it("names its button by the words it shows (WCAG 2.5.3)", async () => {
     render(<ChatWidget />);
     await act(async () => {});
@@ -94,27 +67,14 @@ describe("the support widget", () => {
     expect(screen.getByRole("button", { name: /^chat with us$/i })).toHaveClass("h-12", "w-12", "sm:w-auto");
   });
 
-  it("says its answers are automatic, not that someone is online", async () => {
+  it("offers questions to open, with nothing to type and nobody claimed online", async () => {
     await open();
 
-    expect(screen.getByText(/automatic answers · not a person/i)).toBeInTheDocument();
-    expect(screen.queryByText(/online/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/replies instantly/i)).not.toBeInTheDocument();
-  });
-
-  it("answers at once, without pretending to type", async () => {
-    vi.useFakeTimers();
-    await open();
-    fireEvent.change(screen.getByPlaceholderText(/ask us anything/i), {
-      target: { value: "hello" },
-    });
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: /send message/i }));
-    });
-
-    // No timers advanced: the answer must already be there.
-    expect(screen.getAllByTestId("bot-message")).toHaveLength(2);
-    expect(screen.queryByTestId("typing-indicator")).not.toBeInTheDocument();
+    const panel = screen.getByRole("dialog", { name: "How can we help?" });
+    expect(panel).toHaveFocus();
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+    expect(panel).not.toHaveTextContent(/online|replies instantly|24\/7/i);
+    expect(panel.querySelectorAll("summary")).toHaveLength(6);
   });
 
   it("always shows how to reach a person", async () => {
@@ -128,45 +88,37 @@ describe("the support widget", () => {
     );
   });
 
-  it("hands over to a person when it does not understand", async () => {
+  it("sends a wrong, late or refunded order to a person", async () => {
     await open();
-    await ask("my eggs arrived cracked and I want a refund");
-
-    expect(lastBotReply()).toMatch(/contact/i);
-    expect(lastBotReply()).toContain("+234 902 899 1521");
+    expect(answerTo("Something is wrong with my order")).toMatch(/money back.*order number.*person/i);
   });
 
-  it("does not name products the shop has not listed", async () => {
+  it("states only what the store has set", async () => {
     await open();
-    await ask("tell me about your products");
-
-    expect(lastBotReply()).not.toMatch(/strawberr|apple|cheese|dairy|brown rice|wheat/i);
+    expect(answerTo("What does delivery cost?")).toContain("₦80,000");
+    expect(answerTo("How can I pay?")).toMatch(/cash when your order is delivered/i);
+    // Never a product list, a delivery time or a review time of its own.
+    expect(screen.getByRole("dialog")).not.toHaveTextContent(
+      /strawberr|apple|cheese|dairy|brown rice|business days|across nigeria|priority support|10\+ units/i,
+    );
   });
 
-  it("does not promise delivery or review times the store has not set", async () => {
+  it("invents nothing when the store settings do not load", async () => {
+    getStoreConfig.mockRejectedValue(new Error("down"));
     await open();
-    await ask("what are your shipping options?");
-    expect(lastBotReply()).not.toMatch(/business days|across nigeria/i);
-
-    await ask("how do I apply for wholesale?");
-    expect(lastBotReply()).not.toMatch(/two business days|priority support/i);
-
-    await ask("what does it cost?");
-    expect(lastBotReply()).not.toMatch(/10\+ units/i);
+    expect(answerTo("What does delivery cost?")).not.toContain("₦");
+    expect(answerTo("How can I pay?")).not.toMatch(/cash/i);
+    expect(screen.getByRole("link", { name: "Contact us" })).toBeInTheDocument();
   });
 
-  it("prints line breaks, not a literal backslash-n", async () => {
+  it("closes on Escape and on following a link, and gives focus back", async () => {
     await open();
-    await ask("how can I pay?");
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /chat with us/i })).toHaveFocus();
 
-    expect(lastBotReply()).not.toContain("\\n");
-    expect(lastBotReply()).toMatch(/cash on delivery/i);
-  });
-
-  it("does not claim to be available around the clock", async () => {
-    await open();
-    await ask("what is your phone number?");
-
-    expect(lastBotReply()).not.toMatch(/24\/7/);
+    fireEvent.click(screen.getByRole("button", { name: /chat with us/i }));
+    fireEvent.click(screen.getByRole("link", { name: "Contact us" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 });
