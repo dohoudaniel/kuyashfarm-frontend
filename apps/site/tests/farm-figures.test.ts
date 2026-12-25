@@ -37,6 +37,18 @@ const EXEMPT_FILES = new Set(["../../packages/site-kit/lib/facts.ts", "../../pac
  */
 const ALLOWED: { file: string; fragment: string; why: string }[] = [];
 
+/**
+ * The one exception, for one folder: the words of the seven designed service
+ * pages. The owner chose, on 25 December 2026, to publish Ejiro's text there
+ * exactly as Ejiro wrote it, the "56 Hectares."
+ * heading included. It covers the data files
+ * only; the pages' markup, and every other file, stay under the rule. The last
+ * test pins the folder and what the rule still catches beside it.
+ */
+const OWNER_APPROVED_COPY = "../../packages/site-kit/data/service-pages/";
+
+const isOwnerApproved = (path: string) => path.startsWith(OWNER_APPROVED_COPY);
+
 function sources(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const full = join(dir, name);
@@ -49,7 +61,7 @@ function offenders(): string[] {
   return ["app", "components", "lib", "../../packages/api", "../../packages/auth", "../../packages/theme", "../../packages/ui", "../../packages/site-kit", "../../packages/backoffice"]
     .flatMap((dir) => sources(join(ROOT, dir)))
     .map((file) => relative(ROOT, file).replaceAll("\\", "/"))
-    .filter((file) => !EXEMPT_FILES.has(file))
+    .filter((file) => !EXEMPT_FILES.has(file) && !isOwnerApproved(file))
     .flatMap((file) =>
       readFileSync(join(ROOT, file), "utf8")
         .split("\n")
@@ -82,5 +94,22 @@ describe("farm-wide figures", () => {
 
   it("has no allowlist: the guard covers every page", () => {
     expect(ALLOWED).toEqual([]);
+  });
+
+  it("makes its one exception for the designed service pages' words and nothing near them", () => {
+    expect(OWNER_APPROVED_COPY).toBe("../../packages/site-kit/data/service-pages/");
+    const inFolder = readdirSync(join(ROOT, OWNER_APPROVED_COPY));
+    // Data only: a component here would escape the rule.
+    expect(inFolder.filter((name) => !name.endsWith(".ts"))).toEqual([]);
+    // Still caught: the pages' markup, the template's own text and the rest of the data.
+    for (const path of [
+      "../../packages/site-kit/showcase/service/designs/Poultry.tsx",
+      "../../packages/site-kit/showcase/service/ServiceTemplate.tsx",
+      "../../packages/site-kit/data/services-builtin.ts",
+      "../../packages/site-kit/data/service-pages.ts",
+      "app/services/[slug]/page.tsx",
+    ]) {
+      expect(isOwnerApproved(path), path).toBe(false);
+    }
   });
 });

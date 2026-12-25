@@ -6,7 +6,8 @@ import type { Product } from "@kuyash/api/types";
 
 /**
  * `/services/[slug]` (Phase 7 step 4, SP-3; spec 12): one route for every
- * division. Built-in slugs are pre-rendered; a published service record with
+ * division. The built-in pages have a design each since 25 December 2026; what
+ * is particular to them is in `service-designs.test.tsx`. Built-in slugs are pre-rendered; a published service record with
  * a new slug renders; anything else is a 404. Each built-in page keeps the
  * metadata, canonical and share image it had as its own folder.
  */
@@ -29,6 +30,15 @@ vi.mock("next/navigation", () => ({
 
 // No API in unit tests: share cards resolve to their built-in files.
 vi.stubEnv("SITE_PHOTOS_SOURCE", "builtin");
+// jsdom has none; the built-in pages' scroll reveals ask for one.
+vi.stubGlobal(
+  "IntersectionObserver",
+  class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  },
+);
 
 const route = await import("@/app/services/[slug]/page");
 const { opensOnDarkHero } = await import("@/components/layout/Navbar");
@@ -108,7 +118,10 @@ describe("which slugs are served", () => {
 
     expect(container.querySelectorAll("main")).toHaveLength(1);
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
-    expect(screen.getByRole("navigation", { name: "Breadcrumb" })).toBeInTheDocument();
+    // A way back to the services, except on groundnut oil, whose design has none.
+    const back = screen.queryByRole("navigation", { name: "Breadcrumb" });
+    if (slug === "groundnut-oil-production") expect(back).not.toBeInTheDocument();
+    else expect(within(back!).getByRole("link", { name: "All Services" })).toHaveAttribute("href", "/#services");
   });
 
   it("answers 404 for an unknown slug", async () => {
@@ -141,7 +154,7 @@ describe("what we produce", () => {
     await renderRoute("crop-vegetable-production");
 
     expect(fetchProductsPublic).toHaveBeenCalledWith(expect.objectContaining({ category: "vegetables", in_stock: true }));
-    const block = screen.getByRole("region", { name: "What we produce" });
+    const block = screen.getByRole("region", { name: "In the shop now" });
     expect(within(block).getByText("Product 1")).toBeInTheDocument();
     expect(within(block).getByRole("link", { name: "Shop vegetables" })).toHaveAttribute("href", "/shop/vegetables");
   });
@@ -160,14 +173,16 @@ describe("what we produce", () => {
 
     expect(fetchProductsPublic).not.toHaveBeenCalled();
     expect(screen.queryByRole("link", { name: /^shop /i })).not.toBeInTheDocument();
-    expect(screen.getByText("Broiler chicken")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Broiler Chicken" })).toBeInTheDocument();
+    expect(screen.getAllByRole("link", { name: "Enquire" })[0]).toHaveAttribute("href", "/contact");
   });
 
   it("offers an enquiry for a division with no category", async () => {
     await renderRoute("paper-crate-manufacturing");
 
     expect(fetchProductsPublic).not.toHaveBeenCalled();
-    expect(screen.getByText("Standard egg trays")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Standard Egg Trays" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Request a Bulk Quote" })).toHaveAttribute("href", "/contact");
   });
 
   it("still renders the built-in page when the API is down", async () => {
@@ -175,7 +190,7 @@ describe("what we produce", () => {
     fetchCategoriesPublic.mockRejectedValue(new Error("ECONNREFUSED"));
     await renderRoute("fish-farming");
 
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Fish farming");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Raised in Clean Water.");
   });
 });
 

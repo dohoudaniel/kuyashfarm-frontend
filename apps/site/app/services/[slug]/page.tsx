@@ -3,7 +3,9 @@
  *
  * One route replaces the seven page folders. A slug is served when it is
  * built in (`lib/data/services-builtin.ts`) or has a published service
- * record; anything else is a 404. The built-in slugs are pre-rendered; a
+ * record; anything else is a 404. Each built-in slug has a design of its own
+ * and a new one uses the shared template (`ServicePage`). The built-in slugs
+ * are pre-rendered; a
  * record published under a new slug renders on its first request and is then
  * cached on the `services` tags like the rest (`fetchShowcaseRecord`), so a
  * back-office save expires it.
@@ -16,7 +18,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { ServiceTemplate } from "@kuyash/site-kit/showcase/service/ServiceTemplate";
+import { ServicePage } from "@kuyash/site-kit/showcase/service/ServicePage";
 import { serviceRecord, loadService } from "@/components/showcase/service/load";
 import { sitePhoto } from "@kuyash/site-kit/site-photos/fetch";
 import { canonical } from "@/lib/canonical";
@@ -83,9 +85,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-export default async function ServicePage({ params }: PageProps) {
+export default async function Page({ params }: PageProps) {
   const { slug } = await params;
   const loaded = await loadService(slug);
   if (!loaded) notFound();
-  return <ServiceTemplate view={loaded.view} products={loaded.products} />;
+  return <ServicePage record={loaded.record} view={loaded.view} products={loaded.products} />;
 }
