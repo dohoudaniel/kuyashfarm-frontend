@@ -132,6 +132,12 @@ export function placeOrder(input: PlaceOrderInput, idempotencyKey: string): Prom
   });
 }
 
+let configUnderway: Promise<StoreConfig> | null = null;
+
+/** Parts of a page that open together share one request; nothing is kept after it. */
 export function getStoreConfig(): Promise<StoreConfig> {
-  return apiClient.get<StoreConfig>("/config/");
+  configUnderway ??= apiClient.get<StoreConfig>("/config/").finally(() => {
+    configUnderway = null;
+  });
+  return configUnderway;
 }

@@ -91,7 +91,7 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
   // the public header needs clearing.
   const mainClass = cx("min-h-screen", !inShell && "bg-cream pt-24 pb-section-sm");
   const { user, isAuthenticated, isLoading: sessionLoading } = useAuth();
-  const { cart, error: cartError, load: loadCart } = useCartStore();
+  const { cart, error: cartError, load: loadCart, loadShared: loadCartOnOpening } = useCartStore();
 
   const [address, setAddress] = useState(EMPTY_ADDRESS);
   const [email, setEmail] = useState("");
@@ -177,12 +177,12 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
   const idempotencyKey = useMemo(() => randomUUID(), []);
 
   useEffect(() => {
-    void loadCart();
+    void loadCartOnOpening();
     getStoreConfig().then(setConfig).catch(() => undefined);
     // Best-effort: if this fails the select falls back to a plain text box
     // below rather than blocking checkout on a secondary lookup.
     listStates().then(setStates).catch(() => undefined);
-  }, [loadCart]);
+  }, [loadCartOnOpening]);
 
   // Only for signed-in customers: a guest has no saved addresses, and the
   // request would 401 on every guest checkout.

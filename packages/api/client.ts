@@ -249,9 +249,9 @@ export class ApiClient {
     /**
      * Identify this browser on every request, not just cart ones.
      *
-     * The API's anonymous throttle (`SessionAwareAnonThrottle`) keys on
-     * `X-Cart-Session` when it is present and falls back to the IP address when
-     * it is not. Only `lib/api/cart.ts` was sending it, so browsing the shop —
+     * The API gives each guest basket its own allowance (`GuestBasketThrottle`),
+     * read from `X-Cart-Session`, under a higher ceiling for the whole address;
+     * without the header a guest is counted by address alone. Only `lib/api/cart.ts` was sending it, so browsing the shop —
      * products, categories, a product page — was rate-limited **per IP**.
      *
      * That is fine on a laptop and wrong for this market. Nigerian mobile
