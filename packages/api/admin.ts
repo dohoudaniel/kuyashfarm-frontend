@@ -368,8 +368,8 @@ export function recordShipment(orderNumber: string, input: ShipmentInput): Promi
 export function refundOrder(
   orderNumber: string,
   input: RefundInput,
-): Promise<Record<string, unknown>> {
-  return apiClient.post(
+): Promise<StaffOrderDetail> {
+  return apiClient.post<StaffOrderDetail>(
     `/staff/orders/${orderNumber}/refund/`,
     {
       reason: input.reason,

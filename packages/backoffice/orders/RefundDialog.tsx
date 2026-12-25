@@ -27,10 +27,11 @@ import { randomUUID } from "@kuyash/api/uuid";
 import { Button } from "@kuyash/ui/Button";
 import { Field, Input, Textarea } from "@kuyash/ui/Field";
 import { formatPrice } from "@kuyash/ui/utils";
-import { refundSums, type RefundPayment } from "./refunds";
+import { newestRefund, refundSums, type RefundPayment } from "./refunds";
 
 interface Props {
   order: Pick<StaffOrder, "order_number" | "grand_total"> & {
+    payment_method?: string;
     payments?: readonly RefundPayment[];
   };
   onDone: (message: string) => void;
@@ -68,14 +69,17 @@ export function RefundDialog({ order, onDone, onCancel }: Props) {
     setBusy(true);
     setError("");
     try {
-      await refundOrder(order.order_number, {
+      const answer = await refundOrder(order.order_number, {
         amount: amount.trim() || undefined,
         reason: reason.trim(),
         return_stock: returnStock,
         key,
       });
+      const sent = formatPrice(newestRefund(answer?.payments) ?? (typed || sums.remaining));
       onDone(
-        `Refunded ${amount.trim() ? formatPrice(amount.trim()) : formatPrice(order.grand_total)} on ${order.order_number}.`,
+        order.payment_method === "COD"
+          ? `${sent} recorded as given back in cash on ${order.order_number}.`
+          : `Refund of ${sent} requested on ${order.order_number}. The customer is told when Paystack confirms it.`,
       );
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : "Could not process that refund.");

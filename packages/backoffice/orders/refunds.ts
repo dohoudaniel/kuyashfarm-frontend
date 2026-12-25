@@ -52,3 +52,11 @@ export function refundSums(order: { grand_total: string; payments?: readonly Ref
     remaining: naira(Math.max(0, kobo(order.grand_total) - refunded)),
   };
 }
+
+/** The latest refund among an order's payments, as a positive sum: what the server really sent. */
+export function newestRefund(payments: readonly RefundPayment[] | undefined): string | null {
+  const [newest] = (payments ?? [])
+    .filter((payment) => kobo(payment.amount) < 0 && payment.status !== "FAILED")
+    .sort((a, b) => b.created_at.localeCompare(a.created_at));
+  return newest ? naira(-kobo(newest.amount)) : null;
+}

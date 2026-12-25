@@ -44,3 +44,36 @@ describe("what is left to refund", () => {
     expect(screen.getByRole("button", { name: "Refund ₦1,500.00" })).toBeInTheDocument();
   });
 });
+
+describe("what is said afterwards", () => {
+  let post: ReturnType<typeof vi.spyOn>;
+  beforeEach(() => {
+    post = vi.spyOn(apiClient, "post");
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  async function refund(order: Parameters<typeof RefundDialog>[0]["order"]) {
+    const onDone = vi.fn();
+    render(<RefundDialog order={order} onDone={onDone} onCancel={vi.fn()} />);
+    await userEvent.type(screen.getByLabelText(/reason/i), "Damaged");
+    await userEvent.click(screen.getByRole("button", { name: /^refund/i }));
+    await waitFor(() => expect(onDone).toHaveBeenCalled());
+    return onDone.mock.calls[0]![0] as string;
+  }
+
+  it("is the sum the server refunded, asked of Paystack and not yet done", async () => {
+    // Another part refund landed in between, so the server refunded less.
+    const newest = row("-5500.00", "REFUND_PENDING", { created_at: "2026-12-25T10:00:00Z" });
+    post.mockResolvedValue({ ...ORDER, payments: [newest, ...ORDER.payments] });
+    const said = await refund(ORDER);
+    expect(said).toMatch(/refund of ₦5,500\.00 requested/i);
+    expect(said).toMatch(/when paystack confirms/i);
+    expect(said).not.toMatch(/10,000|refunded/i);
+  });
+
+  it("is a refund recorded when the order was paid in cash", async () => {
+    const cash = { ...ORDER, payment_method: "COD", payments: [row("10000.00", "PAID", { provider: "COD" })] };
+    post.mockResolvedValue({ ...cash, payments: [...cash.payments, row("-10000.00", "REFUNDED", { provider: "COD" })] });
+    expect(await refund(cash)).toMatch(/₦10,000\.00 recorded as given back in cash/i);
+  });
+});
