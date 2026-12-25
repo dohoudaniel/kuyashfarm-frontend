@@ -31,6 +31,7 @@ import { Field, Input } from "@kuyash/ui/Field";
 import { StatusPill } from "@kuyash/ui/StatusPill";
 import type { StockStatus } from "@kuyash/api/types";
 import { LedgerPanel } from "./LedgerPanel";
+import { ShowMore, usePages } from "../parts/usePages";
 import { useSearchLoad } from "../parts/useSearchLoad";
 
 type StockAction = "restock" | "adjust";
@@ -39,32 +40,20 @@ const ROW_BUTTON =
   "inline-flex min-h-11 items-center gap-1.5 rounded-input border border-control bg-white px-3 text-small font-medium text-ink hover:bg-canvas";
 
 export default function InventoryClient() {
-  const [rows, setRows] = useState<InventoryRow[]>([]);
   const [search, setSearch] = useState("");
   const [lowOnly, setLowOnly] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [history, setHistory] = useState<InventoryRow | null>(null);
   // The inline restock or adjust form (BO-4; it was the browser prompt box).
   const [open, setOpen] = useState<{ row: InventoryRow; action: StockAction } | null>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const page = await listInventory({
-        search: search.trim() || undefined,
-        low_stock: lowOnly || undefined,
-      });
-      setRows(page.results);
-      setError("");
-    } catch (caught) {
-      setError(caught instanceof ApiError ? caught.message : "Could not load inventory.");
-    } finally {
-      setLoading(false);
-    }
-  }, [search, lowOnly]);
+  const fetchPage = useCallback(
+    (page: number) =>
+      listInventory({ search: search.trim() || undefined, low_stock: lowOnly || undefined, page }),
+    [search, lowOnly],
+  );
+  const { rows, loading, error, setError, load, replace, more } = usePages(fetchPage, "Could not load inventory.");
 
   // At once when the screen opens; a search waits for typing to stop.
   useSearchLoad(load);
@@ -82,10 +71,10 @@ export default function InventoryClient() {
 
   async function onRestock(row: InventoryRow, quantity: number) {
     try {
-      await restock(row.product_slug, quantity, "Restocked from the back office");
+      replace(row.id, await restock(row.product_slug, quantity, "Restocked from the back office"));
       setOpen(null);
+      setError("");
       setMessage(`Added ${quantity} to ${row.product_name}.`);
-      void load();
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : "Could not restock that.");
     }
@@ -93,10 +82,10 @@ export default function InventoryClient() {
 
   async function onAdjust(row: InventoryRow, quantity: number) {
     try {
-      await adjustStock(row.product_slug, quantity, "Stocktake correction");
+      replace(row.id, await adjustStock(row.product_slug, quantity, "Stocktake correction"));
       setOpen(null);
+      setError("");
       setMessage(`${row.product_name} set to ${quantity}.`);
-      void load();
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : "Could not adjust that.");
     }
@@ -219,6 +208,7 @@ export default function InventoryClient() {
           ) : null
         }
       />
+      <ShowMore {...more} />
       {history && <LedgerPanel row={history} onClose={() => setHistory(null)} />}
     </DataScreen>
   );

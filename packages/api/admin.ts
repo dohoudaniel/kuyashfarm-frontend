@@ -103,10 +103,12 @@ export interface InventoryRow {
 export function listInventory(params?: {
   search?: string;
   low_stock?: boolean;
+  page?: number;
 }): Promise<Paginated<InventoryRow>> {
   const query = new URLSearchParams();
   if (params?.search) query.set("search", params.search);
   if (params?.low_stock) query.set("low_stock", "true");
+  if (params?.page && params.page > 1) query.set("page", String(params.page));
 
   const suffix = query.toString() ? `?${query}` : "";
   return apiClient.get<Paginated<InventoryRow>>(`/staff/inventory/${suffix}`);
@@ -916,10 +918,12 @@ export interface Subscriber {
 export function listSubscribers(params?: {
   status?: string;
   search?: string;
+  page?: number;
 }): Promise<Paginated<Subscriber>> {
   const query = new URLSearchParams();
   if (params?.status) query.set("status", params.status);
   if (params?.search) query.set("search", params.search);
+  if (params?.page && params.page > 1) query.set("page", String(params.page));
 
   const suffix = query.toString() ? `?${query}` : "";
   return apiClient.get<Paginated<Subscriber>>(`/staff/newsletter/${suffix}`);
