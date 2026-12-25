@@ -11,10 +11,10 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { apiClient } from "@kuyash/api/client";
 import { RefundDialog } from "@kuyash/backoffice/orders/RefundDialog";
-import { refundSums } from "@kuyash/backoffice/orders/refunds";
+import { refundSums, type RefundPayment } from "@kuyash/backoffice/orders/refunds";
 
-const row = (amount: string, status: string, extra = {}) => ({
-  provider: "PAYSTACK", provider_reference: `ref${amount}`, amount, status, unapplied_reason: "", refund_of_reference: null,
+const row = (amount: string, status: RefundPayment["status"], extra: Partial<RefundPayment> = {}): RefundPayment => ({
+  provider_reference: `ref${amount}`, amount, status, unapplied_reason: "", refund_of_reference: null,
   created_at: "2026-12-20T10:00:00Z", ...extra,
 });
 const ORDER = {
@@ -72,8 +72,8 @@ describe("what is said afterwards", () => {
   });
 
   it("is a refund recorded when the order was paid in cash", async () => {
-    const cash = { ...ORDER, payment_method: "COD", payments: [row("10000.00", "PAID", { provider: "COD" })] };
-    post.mockResolvedValue({ ...cash, payments: [...cash.payments, row("-10000.00", "REFUNDED", { provider: "COD" })] });
+    const cash = { ...ORDER, payment_method: "COD", payments: [row("10000.00", "PAID")] };
+    post.mockResolvedValue({ ...cash, payments: [...cash.payments, row("-10000.00", "REFUNDED")] });
     expect(await refund(cash)).toMatch(/₦10,000\.00 recorded as given back in cash/i);
   });
 });

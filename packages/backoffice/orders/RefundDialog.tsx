@@ -160,7 +160,7 @@ export function RefundDialog({ order, onDone, onCancel }: Props) {
             <span className="mt-0.5 block text-caption text-body">
               {stillHere
                 ? "This order has not left the farm. Refunding all that is left cancels the order and puts its goods back in stock; untick this if they are spoiled or missing. Refunding part of the money changes no stock."
-                : "Ticking this puts the whole order back in stock, so it works only when you refund everything that remains. For part of an order, add what came back in Inventory. Refunding a customer for a damaged crate is not a crate back on the shelf — leave it clear unless you have the goods."}
+                : "Ticking this puts the whole order back in stock, so it works only when you refund everything that remains. For part of an order, add what came back on the inventory screen. Refunding a customer for a damaged crate is not a crate back on the shelf — leave it clear unless you have the goods."}
             </span>
           </span>
         </label>

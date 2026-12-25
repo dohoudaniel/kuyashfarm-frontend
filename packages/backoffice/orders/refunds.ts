@@ -10,8 +10,11 @@ import type { StaffOrderDetail } from "@kuyash/api/admin";
 
 export type RefundPayment = Pick<
   StaffOrderDetail["payments"][number],
-  "amount" | "status" | "provider_reference" | "refund_of_reference" | "unapplied_reason" | "created_at"
->;
+  "amount" | "status" | "provider_reference" | "unapplied_reason" | "created_at"
+> & {
+  /** Null on a charge; the schema leaves that out. */
+  refund_of_reference: string | null;
+};
 
 /** Asked for, but the money has not gone back yet. */
 const WAITING = new Set(["AUTHORIZED", "REFUND_PENDING"]);
