@@ -15,9 +15,9 @@
  * **Three things the server owns, which this deliberately does not duplicate.**
  * Whether the order can be refunded at all, how much remains refundable, and
  * whether the caller is allowed — all live in `StaffRefundView` and
- * `services.refund_order`. A balance computed here would be a second opinion
- * about money, and the wrong one the moment a partial refund lands from
- * anywhere else. The server's refusal is shown as-is.
+ * `services.refund_order`. What is shown as remaining (`refunds.ts`) is for
+ * the person reading, and may be old by the time they press; an empty amount
+ * is still sent as "whatever remains". The server's refusal is shown as-is.
  */
 
 import { useState } from "react";
@@ -26,12 +26,18 @@ import { refundOrder, type StaffOrder } from "@kuyash/api/admin";
 import { randomUUID } from "@kuyash/api/uuid";
 import { Button } from "@kuyash/ui/Button";
 import { Field, Input, Textarea } from "@kuyash/ui/Field";
-import { Price } from "@kuyash/ui/Price";
 import { formatPrice } from "@kuyash/ui/utils";
+import { newestRefund, refundSums, type RefundPayment } from "./refunds";
+
+/** Before despatch, a full refund cancels the order. */
+const AT_THE_FARM = new Set(["PENDING", "CONFIRMED", "PROCESSING", "PACKED"]);
 
 interface Props {
-  /** A list row or the order's page: only its number and total are used. */
-  order: Pick<StaffOrder, "order_number" | "grand_total">;
+  order: Pick<StaffOrder, "order_number" | "grand_total"> & {
+    status?: string;
+    payment_method?: string;
+    payments?: readonly RefundPayment[];
+  };
   onDone: (message: string) => void;
   onCancel: () => void;
 }
@@ -39,12 +45,20 @@ interface Props {
 export function RefundDialog({ order, onDone, onCancel }: Props) {
   const [amount, setAmount] = useState("");
   const [reason, setReason] = useState("");
-  const [returnStock, setReturnStock] = useState(false);
+  /** Null until somebody touches the box. */
+  const [stockChoice, setStockChoice] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   // One key for each opening: pressing again after a lost answer is the same
   // refund, and must not send the money twice (A4 PAY-14).
   const [key] = useState(() => randomUUID());
+  const sums = refundSums(order);
+  const typed = amount.trim();
+  // The goods of an order that never left are still in the store (A4 UX-6).
+  // Part of the money says nothing about goods, and the server refuses both.
+  const stillHere = AT_THE_FARM.has(order.status ?? "");
+  const returnStock = stockChoice ?? (stillHere && !typed);
+  const wellFormed = /^\d+(\.\d{1,2})?$/.test(typed);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -56,7 +70,7 @@ export function RefundDialog({ order, onDone, onCancel }: Props) {
 
     // Shape only. Whether the figure is *allowed* — not more than was paid,
     // not more than remains — is the server's to decide.
-    if (amount.trim() && !/^\d+(\.\d{1,2})?$/.test(amount.trim())) {
+    if (typed && !wellFormed) {
       setError("Use a number like 3500.00, or leave it empty to refund it all.");
       return;
     }
@@ -64,14 +78,17 @@ export function RefundDialog({ order, onDone, onCancel }: Props) {
     setBusy(true);
     setError("");
     try {
-      await refundOrder(order.order_number, {
+      const answer = await refundOrder(order.order_number, {
         amount: amount.trim() || undefined,
         reason: reason.trim(),
         return_stock: returnStock,
         key,
       });
+      const sent = formatPrice(newestRefund(answer?.payments) ?? (typed || sums.remaining));
       onDone(
-        `Refunded ${amount.trim() ? formatPrice(amount.trim()) : formatPrice(order.grand_total)} on ${order.order_number}.`,
+        order.payment_method === "COD"
+          ? `${sent} recorded as given back in cash on ${order.order_number}.`
+          : `Refund of ${sent} requested on ${order.order_number}. The customer is told when Paystack confirms it.`,
       );
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : "Could not process that refund.");
@@ -92,10 +109,18 @@ export function RefundDialog({ order, onDone, onCancel }: Props) {
         <h2 id="refund-heading" className="text-h4 font-semibold text-ink">
           Refund <span className="font-code">{order.order_number}</span>
         </h2>
-        <p className="text-small text-body">
-          This order totalled <Price amount={order.grand_total} size="sm" />. Leave the amount empty
-          to refund the full remaining balance.
-        </p>
+        <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-small tabular-nums">
+          <dt className="text-body">Paid</dt>
+          <dd className="text-right text-ink">{formatPrice(order.grand_total)}</dd>
+          <dt className="text-body">
+            Refunded already
+            {Number(sums.waiting) > 0 && ` (${formatPrice(sums.waiting)} waiting for Paystack)`}
+          </dt>
+          <dd className="text-right text-ink">{formatPrice(sums.refunded)}</dd>
+          <dt className="font-semibold text-ink">Left to refund</dt>
+          <dd className="text-right font-semibold text-ink">{formatPrice(sums.remaining)}</dd>
+        </dl>
+        <p className="text-small text-body">Leave the amount empty to refund all that is left.</p>
 
         {error && (
           <p role="alert" className="rounded-input bg-tone-danger-bg px-4 py-3 text-small text-tone-danger">
@@ -127,23 +152,22 @@ export function RefundDialog({ order, onDone, onCancel }: Props) {
           <input
             type="checkbox"
             checked={returnStock}
-            onChange={(event) => setReturnStock(event.target.checked)}
+            onChange={(event) => setStockChoice(event.target.checked)}
             className="mt-0.5 h-5 w-5 shrink-0 accent-action"
           />
           <span>
-            The goods physically came back
+            {stillHere ? "Put the goods back in stock" : "The goods physically came back"}
             <span className="mt-0.5 block text-caption text-body">
-              Ticking this puts the whole order back in stock, so it works only when you refund
-              everything that remains. For part of an order, add what came back in Inventory. Refunding a customer for a
-              damaged crate is not a crate back on the shelf — leave it clear unless you have the
-              goods.
+              {stillHere
+                ? "This order has not left the farm. Refunding all that is left cancels the order and puts its goods back in stock; untick this if they are spoiled or missing. Refunding part of the money changes no stock."
+                : "Ticking this puts the whole order back in stock, so it works only when you refund everything that remains. For part of an order, add what came back on the inventory screen. Refunding a customer for a damaged crate is not a crate back on the shelf — leave it clear unless you have the goods."}
             </span>
           </span>
         </label>
 
         <div className="flex flex-wrap gap-2 pt-2">
           <Button type="submit" variant="destructive" size="sm" loading={busy}>
-            Refund
+            {typed && !wellFormed ? "Refund" : `Refund ${formatPrice(typed || sums.remaining)}`}
           </Button>
           <Button variant="secondary" size="sm" onClick={onCancel}>
             Cancel

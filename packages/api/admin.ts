@@ -333,6 +333,14 @@ export interface RefundInput {
   key: string;
 }
 
+/**
+ * Email the customer their order confirmation again, to the address on the
+ * order (A4 OPS-13). 400 before it is confirmed, or within a minute of the last.
+ */
+export function resendConfirmation(orderNumber: string): Promise<null> {
+  return apiClient.post<null>(`/staff/orders/${orderNumber}/resend-confirmation/`);
+}
+
 export type ShipmentInput = {
   carrier: string;
   tracking_number: string;
@@ -368,8 +376,8 @@ export function recordShipment(orderNumber: string, input: ShipmentInput): Promi
 export function refundOrder(
   orderNumber: string,
   input: RefundInput,
-): Promise<Record<string, unknown>> {
-  return apiClient.post(
+): Promise<StaffOrderDetail> {
+  return apiClient.post<StaffOrderDetail>(
     `/staff/orders/${orderNumber}/refund/`,
     {
       reason: input.reason,
