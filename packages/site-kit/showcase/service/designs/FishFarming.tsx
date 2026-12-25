@@ -130,12 +130,13 @@ export function FishFarming({ record, view, products: shopProducts }: ServicePag
         {/* ══════════════════════════════════════
             HERO — full-bleed, bottom-anchored
         ══════════════════════════════════════ */}
-        <section className="relative h-screen min-h-[640px] overflow-hidden bg-dark2">
+        <section className="relative flex flex-col justify-end min-h-[max(640px,100svh)] overflow-hidden bg-dark2">
           <SitePhoto
             place="services.fish-farming.hero"
             override={view.heroImage}
             overrideAlt=""
             fill
+            sizes="100vw"
             className="object-cover scale-105"
             priority
           />
@@ -143,23 +144,23 @@ export function FishFarming({ record, view, products: shopProducts }: ServicePag
           {/* layered gradient: show water image above, dark below for text */}
           <div className="absolute inset-0 bg-gradient-to-t from-dark via-dark/55 to-transparent" />
           {/* subtle vignette on sides */}
-          <div className="absolute inset-0 bg-gradient-to-r from-dark/30 via-transparent to-dark/30" />
+          <div className="absolute inset-0 bg-gradient-to-r from-dark/45 via-transparent to-dark/30 max-md:via-dark/45 max-md:to-dark/45" />
 
           {/* back nav */}
           <div className="absolute top-24 left-0 right-0 z-20">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <BackLink />
+              <BackLink onPhoto />
             </div>
           </div>
 
           {/* hero body — bottom anchored, two columns */}
-          <div className="absolute inset-x-0 bottom-0 z-10 pb-14 pt-32">
+          <div className="relative z-10 pb-14 pt-40">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div className="grid md:grid-cols-[1fr_280px] lg:grid-cols-[1fr_380px] gap-8 lg:gap-10 items-end">
 
                 {/* headline */}
                 <motion.div {...heroIn(36, 0.1, 0.85)}>
-                  <p className="eyebrow text-on-dark-label mb-5">
+                  <p className="eyebrow text-white mb-5">
                     {copy.hero.eyebrow}
                   </p>
                   <h1 className="font-serif font-bold text-white leading-[1.03] mb-6"
@@ -169,11 +170,11 @@ export function FishFarming({ record, view, products: shopProducts }: ServicePag
                     ) : (
                       <>
                         {copy.hero.title[0]}<br />
-                        <span className="text-white/70">{copy.hero.title[1]}</span>
+                        <span className="text-white/75">{copy.hero.title[1]}</span>
                       </>
                     )}
                   </h1>
-                  <p className="font-sans text-white/70 leading-relaxed max-w-lg mb-8"
+                  <p className="font-sans text-white/85 leading-relaxed max-w-lg mb-8"
                     style={{ fontSize: "clamp(0.9rem, 1.1vw, 1.05rem)" }}>
                     {record?.summary || copy.hero.lead}
                   </p>
@@ -281,24 +282,24 @@ export function FishFarming({ record, view, products: shopProducts }: ServicePag
                 className="relative rounded-3xl overflow-hidden border border-border"
                 style={{ aspectRatio: "3/4" }}>
                 <SitePhoto place="services.fish-farming.operation"
-                  fill className="object-cover" />
+                  fill sizes="(max-width:1024px) 100vw, 45vw" className="object-cover" />
                 {/* location chip */}
                 <div className="absolute top-5 left-5 inline-flex items-center gap-2 bg-dark/75 backdrop-blur-sm border border-white/10 rounded-full px-4 py-2">
                   <MapPin aria-hidden className="w-3 h-3 text-muted" />
                   <span className="eyebrow text-on-dark-label">{copy.operation.place}</span>
                 </div>
                 {/* production count chip */}
-                <div className="absolute bottom-5 left-5 right-5 bg-dark/80 backdrop-blur-sm border border-white/10 rounded-2xl px-5 py-4">
-                  <div className="grid grid-cols-3 gap-4 divide-x divide-white/10">
+                <div className="absolute bottom-5 left-3 right-3 sm:left-5 sm:right-5 bg-dark/80 backdrop-blur-sm border border-white/10 rounded-2xl px-3 sm:px-5 py-4">
+                  <div className="grid grid-cols-3 gap-2 sm:gap-4 divide-x divide-white/10">
                     {figures.length > 0
                       ? figures.slice(0, 3).map((item, i) => (
-                          <div key={i} className={i > 0 ? "pl-4" : ""}>
+                          <div key={i} className={i > 0 ? "pl-2 sm:pl-4" : ""}>
                             <p className="font-serif font-bold text-white text-lg leading-none mb-0.5">{item.value}</p>
                             <p className="eyebrow text-on-dark-label">{item.label}</p>
                           </div>
                         ))
                       : copy.operation.counters.map((item, i) => (
-                          <div key={i} className={i > 0 ? "pl-4" : ""}>
+                          <div key={i} className={i > 0 ? "pl-2 sm:pl-4" : ""}>
                             <p className="font-serif font-bold text-white text-lg leading-none mb-0.5">
                               <Counter to={item.num} suffix={item.suffix} />
                             </p>
@@ -366,6 +367,7 @@ export function FishFarming({ record, view, products: shopProducts }: ServicePag
                 override={"image" in current ? (current.image as string | null) : null}
                 decorative
                 fill
+                sizes="100vw"
                 className="object-cover opacity-25"
               />
             </motion.div>
@@ -394,7 +396,7 @@ export function FishFarming({ record, view, products: shopProducts }: ServicePag
                     className="flex flex-wrap gap-3 mb-10"
                     tabClassName={(selected) =>
                       cx(
-                        "min-h-11 font-sans font-semibold text-sm px-5 py-2.5 rounded-full border transition-all duration-200",
+                        "min-h-11 font-sans font-semibold text-sm px-5 py-2.5 rounded-full border transition duration-200",
                         selected
                           ? "bg-brand border-brand text-white"
                           : "border-white/20 text-white/70 hover:text-white hover:border-white/35",
@@ -500,7 +502,7 @@ export function FishFarming({ record, view, products: shopProducts }: ServicePag
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true, margin: "-40px" }}
                       transition={{ duration: 0.4, delay: i * 0.07 }}
-                      className={`border rounded-2xl overflow-hidden transition-all duration-200 ${
+                      className={`border rounded-2xl overflow-hidden transition duration-200 ${
                         isOpen ? "border-brand-border shadow-sm" : "border-border hover:border-brand-border"
                       }`}>
                       <Disclosure
@@ -575,9 +577,9 @@ export function FishFarming({ record, view, products: shopProducts }: ServicePag
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, margin: "-40px" }}
                     transition={{ duration: 0.5, delay: i * 0.09, ease: EASE }}
-                    className={`group bg-dark border border-white/8 hover:border-brand-border rounded-2xl p-7 transition-all duration-300 ${isLarge ? "lg:col-span-2" : ""}`}>
-                    <div className="flex items-start justify-between mb-5">
-                      <div className="w-11 h-11 rounded-xl bg-brand-bg border border-brand-border group-hover:bg-brand group-hover:border-brand flex items-center justify-center transition-colors duration-200">
+                    className={`group bg-dark border border-white/8 hover:border-brand-border rounded-2xl p-7 transition duration-300 ${isLarge ? "lg:col-span-2" : ""}`}>
+                    <div className="flex items-start justify-between gap-2 mb-5">
+                      <div className="w-11 h-11 shrink-0 rounded-xl bg-brand-bg border border-brand-border group-hover:bg-brand group-hover:border-brand flex items-center justify-center transition-colors duration-200">
                         <Icon aria-hidden className="w-5 h-5 text-brand group-hover:text-white transition-colors" />
                       </div>
                       {tech.metrics && (
@@ -617,7 +619,7 @@ export function FishFarming({ record, view, products: shopProducts }: ServicePag
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
                         transition={{ duration: 0.4, delay: i * 0.08 }}
-                        className="group bg-cream border border-border hover:border-brand-border rounded-2xl p-5 transition-all duration-200">
+                        className="group bg-cream border border-border hover:border-brand-border rounded-2xl p-5 transition duration-200">
                         <div className="w-9 h-9 rounded-xl bg-white border border-brand-border group-hover:bg-brand group-hover:border-brand flex items-center justify-center mb-4 transition-colors duration-200">
                           <Icon aria-hidden className="w-4 h-4 text-brand group-hover:text-white transition-colors" />
                         </div>
@@ -679,7 +681,7 @@ export function FishFarming({ record, view, products: shopProducts }: ServicePag
                     whileInView={{ opacity: 1, scale: 1 }}
                     viewport={{ once: true }}
                     transition={{ duration: 0.45, delay: i * 0.06 }}
-                    className={`group relative overflow-hidden rounded-2xl border border-border hover:border-brand-border transition-all duration-300 ${
+                    className={`group relative overflow-hidden rounded-2xl border border-border hover:border-brand-border transition duration-300 ${
                       isLarge ? "sm:col-span-2 sm:row-span-2" : "col-span-1"
                     }`}>
                     <SitePhoto place={place} fill
@@ -706,7 +708,7 @@ export function FishFarming({ record, view, products: shopProducts }: ServicePag
         <section className="bg-dark py-32 relative overflow-hidden">
           <div className="absolute inset-0">
             <SitePhoto place="services.fish-farming.cta"
-              decorative fill className="object-cover opacity-15" />
+              decorative fill sizes="100vw" className="object-cover opacity-15" />
           </div>
           <div className="absolute inset-0 bg-gradient-to-br from-dark2/60 via-transparent to-transparent" />
 
@@ -745,13 +747,13 @@ export function FishFarming({ record, view, products: shopProducts }: ServicePag
                     {telHref(config?.support_phone) && (
                       <div>
                         <p className="eyebrow text-on-dark-label mb-0.5">{copy.closing.contact.phone}</p>
-                        <PhoneLink value={config?.support_phone} className="font-sans text-sm font-semibold text-white hover:text-gold transition-colors" />
+                        <PhoneLink value={config?.support_phone} className="inline-flex min-h-11 items-center font-sans text-sm font-semibold text-white hover:text-gold transition-colors" />
                       </div>
                     )}
                     {mailtoHref(config?.support_email) && (
                       <div>
                         <p className="eyebrow text-on-dark-label mb-0.5">{copy.closing.contact.email}</p>
-                        <EmailLink value={config?.support_email} className="font-sans text-sm font-semibold text-white hover:text-gold transition-colors break-all" />
+                        <EmailLink value={config?.support_email} className="inline-flex min-h-11 items-center font-sans text-sm font-semibold text-white hover:text-gold transition-colors break-all" />
                       </div>
                     )}
                     <div>
