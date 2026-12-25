@@ -94,3 +94,29 @@ describe("a new class", () => {
     expect(await screen.findByRole("status")).toHaveTextContent(/you can publish it now/i);
   });
 });
+
+describe("a new programme", () => {
+  it("is made by staff without a price and waits for one", async () => {
+    render(<ManageClasses />);
+    const section = await region(/programmes/i);
+    expect(within(section).getByText(/no price yet/i)).toBeInTheDocument();
+    expect(within(section).queryByRole("button", { name: /publish/i })).not.toBeInTheDocument();
+    expect(within(section).queryByRole("textbox", { name: /price/i })).not.toBeInTheDocument();
+
+    await userEvent.type(within(section).getByLabelText(/^programme title/i), "Beekeeping");
+    await userEvent.click(within(section).getByRole("button", { name: /add programme/i }));
+    await waitFor(() => expect(admin.createProgram).toHaveBeenCalled());
+    expect(admin.createProgram.mock.calls[0]![0]).not.toHaveProperty("price");
+  });
+
+  it("gets its price from an administrator", async () => {
+    role = "ADMIN";
+    render(<ManageClasses />);
+    const section = await region(/programmes/i);
+    await userEvent.click(within(section).getByRole("button", { name: /set the price of aquaculture/i }));
+    const form = within(section).getByRole("form", { name: /price of aquaculture/i });
+    await userEvent.type(within(form).getByLabelText(/price/i), "80000");
+    await userEvent.click(within(form).getByRole("button", { name: /save price/i }));
+    await waitFor(() => expect(admin.updateProgram).toHaveBeenCalledWith("aquaculture", { price: "80000" }));
+  });
+});

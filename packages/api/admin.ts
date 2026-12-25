@@ -1515,6 +1515,8 @@ export type StaffProgram = {
   duration: string;
   level: "BEGINNER" | "INTERMEDIATE" | "ADVANCED" | "ALL_LEVELS";
   price: string;
+  /** Made by staff; hidden until an administrator sets the price. Never sent. */
+  price_pending: boolean;
   certification: string;
   outcomes: string[];
   category: string;
@@ -1523,7 +1525,7 @@ export type StaffProgram = {
   is_active: boolean;
 };
 
-export type ProgramInput = Partial<Omit<StaffProgram, "id" | "slug">>;
+export type ProgramInput = Partial<Omit<StaffProgram, "id" | "slug" | "price_pending">>;
 
 /** Every programme, active and hidden. Unpaginated. */
 export function listStaffPrograms(): Promise<StaffProgram[]> {

@@ -21,7 +21,7 @@ import {
   type ProgramInput,
   type StaffProgram,
 } from "@kuyash/api/admin";
-import { Button } from "@kuyash/ui/Button";
+import { Button, buttonClasses } from "@kuyash/ui/Button";
 import { IconButton } from "@kuyash/ui/IconButton";
 import { ConfirmDialog } from "@kuyash/ui/ConfirmDialog";
 import { Field, Textarea } from "@kuyash/ui/Field";
@@ -29,7 +29,7 @@ import { FormField } from "@kuyash/ui/FormField";
 import { FormSelect } from "@kuyash/ui/FormSelect";
 import { StatusPill } from "@kuyash/ui/StatusPill";
 import { publishedStatus } from "@kuyash/ui/status";
-import { formatPrice } from "@kuyash/ui/utils";
+import { PriceComesLater, SetPriceForm, priceText, useSetsPrices } from "./Pricing";
 
 const LEVELS = [
   { value: "ALL_LEVELS", label: "All levels" },
@@ -56,7 +56,10 @@ interface Props {
 }
 
 export function ManagePrograms({ programs, busy, run }: Props) {
+  const setsPrices = useSetsPrices();
   const [form, setForm] = useState(EMPTY);
+  /** The programme whose price form is open. */
+  const [pricing, setPricing] = useState<string | null>(null);
   /** The programme the delete dialog is asking about. */
   const [deleting, setDeleting] = useState<StaffProgram | null>(null);
 
@@ -66,7 +69,7 @@ export function ManagePrograms({ programs, busy, run }: Props) {
       description: form.description.trim(),
       duration: form.duration.trim(),
       level: form.level as StaffProgram["level"],
-      price: form.price.trim() || "0",
+      ...(setsPrices && { price: form.price.trim() || "0" }),
       certification: form.certification.trim(),
       // One per line in the box; a list on the server.
       outcomes: form.outcomes.split("\n").map((line) => line.trim()).filter(Boolean),
@@ -75,7 +78,7 @@ export function ManagePrograms({ programs, busy, run }: Props) {
     void run(async () => {
       await createProgram(input);
       setForm(EMPTY);
-    }, "Programme added.");
+    }, setsPrices ? "Programme added." : "Programme saved. It stays hidden until an administrator sets the price.");
   }
 
   return (
@@ -102,20 +105,32 @@ export function ManagePrograms({ programs, busy, run }: Props) {
                   />
                 </p>
                 <p className="text-caption text-body">
-                  {[program.duration, formatPrice(program.price), program.category].filter(Boolean).join(" · ")}
+                  {[program.duration, priceText(program), program.category].filter(Boolean).join(" · ")}
                 </p>
               </div>
               <div className="flex gap-2">
-                <Button variant="secondary" size="sm" disabled={busy}
-                  aria-label={`${program.is_active ? "Hide" : "Publish"} ${program.title}`}
-                  onClick={() =>
-                    void run(
-                      () => updateProgram(program.slug, { is_active: !program.is_active }),
-                      program.is_active ? "Programme hidden from the site." : "Programme published.",
-                    )
-                  }>
-                  {program.is_active ? "Hide" : "Publish"}
-                </Button>
+                {program.price_pending && setsPrices && (
+                  <button type="button"
+                    aria-label={`Set the price of ${program.title}`}
+                    aria-expanded={pricing === program.slug}
+                    onClick={() => setPricing(program.slug)}
+                    className={buttonClasses({ variant: "secondary", size: "sm" })}
+                  >
+                    Set the price
+                  </button>
+                )}
+                {!program.price_pending && (
+                  <Button variant="secondary" size="sm" disabled={busy}
+                    aria-label={`${program.is_active ? "Hide" : "Publish"} ${program.title}`}
+                    onClick={() =>
+                      void run(
+                        () => updateProgram(program.slug, { is_active: !program.is_active }),
+                        program.is_active ? "Programme hidden from the site." : "Programme published.",
+                      )
+                    }>
+                    {program.is_active ? "Hide" : "Publish"}
+                  </Button>
+                )}
                 <IconButton
                   icon={Trash2}
                   label={`Delete ${program.title}`}
@@ -124,6 +139,19 @@ export function ManagePrograms({ programs, busy, run }: Props) {
                   onClick={() => setDeleting(program)}
                 />
               </div>
+              {pricing === program.slug && (
+                <SetPriceForm
+                  title={program.title}
+                  busy={busy}
+                  onClose={() => setPricing(null)}
+                  onSave={(price) =>
+                    void run(
+                      () => updateProgram(program.slug, { price }),
+                      `The price of ${program.title} is set. You can publish it now.`,
+                    ).then((saved) => saved && setPricing(null))
+                  }
+                />
+              )}
             </li>
           ))}
         </ul>
@@ -139,9 +167,13 @@ export function ManagePrograms({ programs, busy, run }: Props) {
           placeholder="e.g. 3 months" />
         <FormSelect label="Level" name="program_level" value={form.level}
           onChange={(e) => setForm({ ...form, level: e.target.value })} options={LEVELS} />
-        <FormField label="Price (₦)" name="program_price" value={form.price}
-          onChange={(e) => setForm({ ...form, price: e.target.value })}
-          placeholder="e.g. 100000.00" />
+        {setsPrices ? (
+          <FormField label="Price (₦)" name="program_price" value={form.price}
+            onChange={(e) => setForm({ ...form, price: e.target.value })}
+            placeholder="e.g. 100000.00" />
+        ) : (
+          <PriceComesLater />
+        )}
         <FormField label="Category" name="program_category" value={form.category}
           onChange={(e) => setForm({ ...form, category: e.target.value })}
           placeholder="e.g. Livestock" />
