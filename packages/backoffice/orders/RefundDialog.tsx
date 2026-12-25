@@ -23,6 +23,7 @@
 import { useState } from "react";
 import { ApiError } from "@kuyash/api/client";
 import { refundOrder, type StaffOrder } from "@kuyash/api/admin";
+import { randomUUID } from "@kuyash/api/uuid";
 import { Button } from "@kuyash/ui/Button";
 import { Field, Input, Textarea } from "@kuyash/ui/Field";
 import { Price } from "@kuyash/ui/Price";
@@ -41,6 +42,9 @@ export function RefundDialog({ order, onDone, onCancel }: Props) {
   const [returnStock, setReturnStock] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // One key for each opening: pressing again after a lost answer is the same
+  // refund, and must not send the money twice (A4 PAY-14).
+  const [key] = useState(() => randomUUID());
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -64,6 +68,7 @@ export function RefundDialog({ order, onDone, onCancel }: Props) {
         amount: amount.trim() || undefined,
         reason: reason.trim(),
         return_stock: returnStock,
+        key,
       });
       onDone(
         `Refunded ${amount.trim() ? formatPrice(amount.trim()) : formatPrice(order.grand_total)} on ${order.order_number}.`,
