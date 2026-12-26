@@ -217,9 +217,11 @@ for (const viewport of WIDTHS) {
         await expect(page.getByRole("heading", { level: 1, name: "Products" })).toBeVisible({ timeout: 20_000 });
         await audit(page, "/admin/products");
         // The list under "Find a product": the first product in it.
-        const product = page.getByRole("main").getByRole("listitem").getByRole("button").first();
+        const product = page.getByRole("list", { name: "Products", exact: true }).getByRole("button").first();
         await product.click();
-        await expect(product).toHaveAttribute("aria-current", "true");
+        // On a phone the opened product takes the list's place.
+        if (viewport.width < 1024) await expect(page.getByRole("button", { name: "All products" })).toBeVisible();
+        else await expect(product).toHaveAttribute("aria-current", "true");
         await audit(page, "a product's photographs");
       });
 
