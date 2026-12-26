@@ -45,8 +45,6 @@ export interface PublicBlogDoc {
   blocks: PublicBlock[];
 }
 
-export const EMPTY_DOC: BlogDoc = { version: 1, blocks: [] };
-
 const WORDS_PER_MINUTE = 200;
 
 /**

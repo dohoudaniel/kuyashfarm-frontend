@@ -53,13 +53,6 @@ export const pop = {
   },
 };
 
-/** Shared `whileInView` config: animate once, slightly before fully on screen. */
-export const inView = {
-  initial: "hidden",
-  whileInView: "visible",
-  viewport: { once: true, margin: "-60px" },
-} as const;
-
 /** Press feedback. Small — a button that squashes 10% feels like a toy. */
 export const tap = { scale: 0.97 } as const;
 

@@ -32,16 +32,6 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 /**
- * Currency configuration for Nigerian Naira
- */
-export const CURRENCY = {
-  code: 'NGN',
-  symbol: '₦',
-  locale: 'en-NG',
-  name: 'Nigerian Naira',
-} as const;
-
-/**
  * Formats a price amount in Nigerian Naira
  * @param amount - The numeric amount to format
  * @returns Formatted price string with ₦ symbol
