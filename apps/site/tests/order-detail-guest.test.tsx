@@ -143,6 +143,17 @@ describe("what a guest is offered on their order", () => {
     render(<OrderDetailClient orderNumber="KF-1001" />);
 
     expect(await screen.findByRole("button", { name: "Cancel order" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /buy these again/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /order these again/i })).toBeInTheDocument();
+  });
+
+  it("offers the signed-in owner one way to fill the cart, not two", async () => {
+    // Both buttons stood side by side (owner, 26 December 2026: keep this one).
+    auth.isAuthenticated = true;
+    orders.getOrder.mockResolvedValue(ORDER);
+
+    render(<OrderDetailClient orderNumber="KF-1001" />);
+
+    expect(await screen.findByRole("button", { name: /order these again/i })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /buy these again/i })).not.toBeInTheDocument();
   });
 });
