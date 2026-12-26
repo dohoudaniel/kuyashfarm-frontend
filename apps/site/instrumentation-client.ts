@@ -1,11 +1,9 @@
 /**
- * Browser error tracking. Inert until SENTRY_DSN is set.
- * See lib/observability/sentry.ts.
+ * Browser error tracking. Inert until SENTRY_DSN is set, and fetched only
+ * then: see lib/observability/browser.ts.
  */
-import * as Sentry from "@sentry/nextjs";
+import { onNavigation, startReporting } from "@/lib/observability/browser";
 
-import { publicSentryEnv, sentryOptions } from "@/lib/observability/sentry";
+startReporting();
 
-Sentry.init(sentryOptions(publicSentryEnv()));
-
-export const onRouterTransitionStart = Sentry.captureRouterTransitionStart;
+export const onRouterTransitionStart = onNavigation;

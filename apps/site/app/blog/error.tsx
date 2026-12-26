@@ -4,6 +4,8 @@ import { useEffect } from "react";
 import { RotateCcw, BookOpen } from "lucide-react";
 import Link from "next/link";
 
+import { reportCrash } from "@/lib/observability/browser";
+
 export default function BlogError({
   error,
   reset,
@@ -12,7 +14,7 @@ export default function BlogError({
   reset: () => void;
 }) {
   useEffect(() => {
-    console.error(error);
+    reportCrash(error);
   }, [error]);
 
   return (

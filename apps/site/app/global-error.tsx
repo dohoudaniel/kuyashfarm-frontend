@@ -1,8 +1,9 @@
 "use client";
 
-import * as Sentry from "@sentry/nextjs";
 import { useEffect } from "react";
 import Link from "next/link";
+
+import { reportCrash } from "@/lib/observability/browser";
 
 export default function GlobalError({
   error,
@@ -13,8 +14,7 @@ export default function GlobalError({
 }) {
   useEffect(() => {
     // The root layout itself failed, so nothing else will report it.
-    Sentry.captureException(error);
-    console.error(error);
+    reportCrash(error);
   }, [error]);
 
   return (

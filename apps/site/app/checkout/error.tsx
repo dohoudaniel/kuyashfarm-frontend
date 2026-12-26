@@ -5,6 +5,8 @@ import { RotateCcw, ShoppingCart } from "lucide-react";
 
 import { Button } from "@kuyash/ui";
 
+import { reportCrash } from "@/lib/observability/browser";
+
 export default function CheckoutError({
   error,
   reset,
@@ -13,7 +15,7 @@ export default function CheckoutError({
   reset: () => void;
 }) {
   useEffect(() => {
-    console.error(error);
+    reportCrash(error);
   }, [error]);
 
   return (

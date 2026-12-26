@@ -9,6 +9,8 @@
 import React, { Component, ErrorInfo, ReactNode } from "react";
 import { AlertTriangle } from "lucide-react";
 
+import { reportCrash } from "@/lib/observability/browser";
+
 interface Props {
   children: ReactNode;
   fallback?: ReactNode;
@@ -35,11 +37,7 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
-    // Log error to console for debugging
-    console.error("ErrorBoundary caught an error:", error, errorInfo);
-
-    // You can also log the error to an error reporting service here
-    // Example: logErrorToService(error, errorInfo);
+    reportCrash(error, { componentStack: errorInfo.componentStack });
   }
 
   handleReset = (): void => {
