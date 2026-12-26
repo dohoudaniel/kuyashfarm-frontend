@@ -3,12 +3,13 @@
 import { useEffect } from "react";
 import { AlertTriangle } from "lucide-react";
 
+import { reportCrash } from "@kuyash/config/observability/browser";
 import { Button } from "@kuyash/ui/Button";
 
 /** A screen crashed (A4 FE-17). Shown inside the back office, menu and all. */
 export default function AdminError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
-    console.error(error);
+    reportCrash(error);
   }, [error]);
 
   return (
