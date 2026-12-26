@@ -1,9 +1,8 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback, useSyncExternalStore } from "react";
+import { useState, useEffect, useRef, useSyncExternalStore, type RefObject } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Pause, Play } from "lucide-react";
-import { ease as EASE } from "@kuyash/theme/tokens";
 import { SitePhoto } from "@kuyash/site-kit/site-photos/SitePhoto";
 import { Button } from "@kuyash/ui";
 import { divisionsPhrase, type FarmFactPhrases } from "@/lib/facts";
@@ -56,6 +55,9 @@ export function heroStats(facts: FarmFactPhrases, divisions: number): { value: s
   ].filter((stat): stat is { value: string; label: string } => stat !== null);
 }
 
+/** How long each slide shows. */
+const SLIDE_MS = 6000;
+
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
 /**
@@ -97,11 +99,35 @@ function usePageLoaded(): boolean {
   );
 }
 
+/**
+ * Whether anybody can see it: some of it is on screen, in the tab in front.
+ * The slideshow stops otherwise, to save a phone's processor and battery
+ * (A4 FSEC-2).
+ */
+function useInView(ref: RefObject<HTMLElement | null>): boolean {
+  const [onScreen, setOnScreen] = useState(true);
+  useEffect(() => {
+    if (!ref.current || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver((entries) => setOnScreen(entries.at(-1)!.isIntersecting));
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, [ref]);
+  const tabInFront = useSyncExternalStore(
+    (onChange) => {
+      document.addEventListener("visibilitychange", onChange);
+      return () => document.removeEventListener("visibilitychange", onChange);
+    },
+    () => document.visibilityState !== "hidden",
+    () => true,
+  );
+  return onScreen && tabInFront;
+}
+
 export function Hero({ facts, divisions }: { facts: FarmFactPhrases; divisions: number }) {
   const taglines = heroTaglines(divisions);
   const stats = heroStats(facts, divisions);
-  const [current, setCurrent] = useState(0);
-  const [progress, setProgress] = useState(0);
+  // `turn` goes up each time a slide is given its six seconds.
+  const [{ current, turn }, setSlide] = useState({ current: 0, turn: 0 });
   // WCAG 2.2.2: a slideshow that moves by itself must be able to stop. It
   // starts still for a visitor whose system asks for reduced motion; their
   // own Pause or Play choice overrides that.
@@ -109,56 +135,38 @@ export function Hero({ facts, divisions }: { facts: FarmFactPhrases; divisions: 
   const [choice, setChoice] = useState<"play" | "pause" | null>(null);
   const playing = choice ? choice === "play" : !reducedMotion;
   const pageLoaded = usePageLoaded();
+  const section = useRef<HTMLElement>(null);
+  const inView = useInView(section);
+  // It moves on by itself only once every slide can be fetched, and only
+  // while somebody can see it.
+  const moving = playing && pageLoaded && inView;
   // A slide is fetched once the page has loaded, or as soon as it is shown.
   const [picked, setPicked] = useState<ReadonlySet<number>>(() => new Set([0]));
-  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const progressRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const DURATION = 6000;
-  const TICK = 50;
 
-  /**
-   * Start the timers. Deliberately does *not* reset progress itself.
-   *
-   * It used to open with `setProgress(0)`, which made it unusable from an
-   * effect: setting state synchronously inside one is a documented cause of
-   * cascading renders and the linter rejects it. Progress already starts at
-   * zero from `useState`, so the mount path needs no reset at all, and the
-   * only case that does — a viewer tapping a different slide — resets it in
-   * the event handler below, which is the right place for it.
-   */
-  const startCycle = useCallback(() => {
-    if (intervalRef.current) clearInterval(intervalRef.current);
-    if (progressRef.current) clearInterval(progressRef.current);
-
-    progressRef.current = setInterval(() => {
-      setProgress((p) => Math.min(p + (TICK / DURATION) * 100, 100));
-    }, TICK);
-
-    intervalRef.current = setInterval(() => {
-      setCurrent((c) => (c + 1) % SLIDES.length);
-      setProgress(0);
-    }, DURATION);
-  }, []);
-
+  /** How much of its six seconds the slide has had, so a pause keeps its place. */
+  const spent = useRef({ turn: 0, ms: 0 });
   useEffect(() => {
-    // It moves on by itself only once every slide can be fetched.
-    if (!playing || !pageLoaded) return;
-    startCycle();
+    if (!moving) return;
+    if (spent.current.turn !== turn) spent.current = { turn, ms: 0 };
+    const from = performance.now();
+    const timer = setTimeout(
+      () => setSlide((slide) => ({ current: (slide.current + 1) % SLIDES.length, turn: slide.turn + 1 })),
+      SLIDE_MS - spent.current.ms,
+    );
     return () => {
-      if (intervalRef.current) clearInterval(intervalRef.current);
-      if (progressRef.current) clearInterval(progressRef.current);
+      clearTimeout(timer);
+      spent.current.ms += performance.now() - from;
     };
-  }, [playing, pageLoaded, startCycle]);
+  }, [moving, turn]);
 
   const goTo = (index: number) => {
     setPicked((seen) => (seen.has(index) ? seen : new Set(seen).add(index)));
-    setCurrent(index);
-    setProgress(0);
-    if (playing && pageLoaded) startCycle();
+    setSlide((slide) => ({ current: index, turn: slide.turn + 1 }));
   };
 
   return (
     <section
+      ref={section}
       id="home"
       className="relative flex min-h-screen items-center overflow-hidden bg-dark"
     >
@@ -233,39 +241,25 @@ export function Hero({ facts, divisions }: { facts: FarmFactPhrases; divisions: 
             </AnimatePresence>
           </p>
 
-          <motion.h1
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.22, ease: EASE }}
-            className="font-serif text-h1 font-bold text-white md:text-display"
-          >
-            {HERO_SENTENCE}
-          </motion.h1>
+          {/* These rise in with CSS, so the words never wait for the scripts. */}
+          <h1 className="animate-rise-in font-serif text-h1 font-bold text-white md:text-display">{HERO_SENTENCE}</h1>
 
-          <motion.p
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.22, delay: 0.05, ease: EASE }}
+          <p
             // White, like the heading: the softer on-dark body colour measured
             // 3.92:1 on the first slide at 390 px, under the 4.5:1 needed.
-            className="mt-6 max-w-xl text-lead text-white"
+            className="animate-rise-in mt-6 max-w-xl text-lead text-white [animation-delay:50ms]"
           >
             {HERO_INTRO}
-          </motion.p>
+          </p>
 
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.22, delay: 0.1, ease: EASE }}
-            className="mt-10 flex flex-wrap items-center gap-4"
-          >
+          <div className="animate-rise-in mt-10 flex flex-wrap items-center gap-4 [animation-delay:100ms]">
             <Button href="/shop" size="lg" onDark>
               Explore products
             </Button>
             <Button href="#our-beginning" variant="secondary" size="lg" onDark>
               Our story
             </Button>
-          </motion.div>
+          </div>
 
           <dl className="mt-12 flex flex-wrap gap-x-10 gap-y-6">
             {stats.map(({ value, label }) => (
@@ -277,12 +271,7 @@ export function Hero({ facts, divisions }: { facts: FarmFactPhrases; divisions: 
           </dl>
 
           {/* Slide indicators */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.5 }}
-            className="mt-10 flex items-center gap-1"
-          >
+          <div className="mt-10 flex items-center gap-1">
             {SLIDES.map((_, index) => (
               <button
                 key={index}
@@ -299,9 +288,11 @@ export function Hero({ facts, divisions }: { facts: FarmFactPhrases; divisions: 
                 >
                   <div className="absolute inset-0 bg-white/25 rounded-full" />
                   {index === current && (
+                    // Moved by the browser, not by drawing the hero again.
                     <div
-                      className="absolute inset-y-0 left-0 bg-white rounded-full"
-                      style={{ width: `${progress}%` }}
+                      key={turn}
+                      className="animate-slide-progress absolute inset-0 origin-left rounded-full bg-white"
+                      style={{ animationDuration: `${SLIDE_MS}ms`, animationPlayState: moving ? "running" : "paused" }}
                     />
                   )}
                 </span>
@@ -315,7 +306,7 @@ export function Hero({ facts, divisions }: { facts: FarmFactPhrases; divisions: 
             >
               {playing ? <Pause className="h-3.5 w-3.5" aria-hidden /> : <Play className="h-3.5 w-3.5" aria-hidden />}
             </button>
-          </motion.div>
+          </div>
         </div>
       </div>
 

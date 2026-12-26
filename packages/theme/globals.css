@@ -223,6 +223,7 @@
    * before going, so it must match HANDOFF_MS in SignInHandoff.tsx.
    */
   --animate-handoff-fill: handoff-fill 2500ms linear both;
+  --animate-slide-progress: handoff-fill 6000ms linear both;
 
   @keyframes handoff-fill {
     from {
