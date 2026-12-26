@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 import { ApiError } from "@kuyash/api/client";
@@ -157,5 +157,62 @@ describe("recording a shipment", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent(/shipment was recorded/i);
     expect(screen.getByRole("alert")).toHaveTextContent(/cannot move from packed/i);
+  });
+});
+
+/** Owner, 25 December 2026 (A4 UX-7): the farm's van is not a courier. */
+describe("sending an order on our own van", () => {
+  async function openVan() {
+    admin.getStaffOrder.mockResolvedValue(order("PACKED"));
+    render(<OrderDetailClient orderNumber="KF-1001" />);
+    await userEvent.click(await screen.findByRole("button", { name: /send on our van/i }));
+    return screen.findByRole("dialog");
+  }
+
+  it("asks for the driver instead of a carrier and a tracking number", async () => {
+    const dialog = await openVan();
+    expect(within(dialog).queryByLabelText(/carrier|tracking/i)).not.toBeInTheDocument();
+
+    await userEvent.type(within(dialog).getByLabelText(/driver's name/i), "Musa Bello");
+    await userEvent.type(within(dialog).getByLabelText(/driver's phone/i), "08035550142");
+    await userEvent.type(within(dialog).getByLabelText(/expected delivery/i), "2099-01-08");
+    await userEvent.click(within(dialog).getByRole("button", { name: /record and mark shipped/i }));
+
+    await waitFor(() =>
+      expect(admin.recordShipment).toHaveBeenCalledWith("KF-1001", {
+        own_van: true, driver_name: "Musa Bello", driver_phone: "08035550142", estimated_delivery: "2099-01-08",
+      }),
+    );
+    await waitFor(() => expect(admin.setOrderStatus).toHaveBeenCalledWith("KF-1001", "SHIPPED"));
+    expect(await screen.findByText(/emailed the driver's name and phone/i)).toBeInTheDocument();
+  });
+
+  it("needs a name and a phone somebody can call", async () => {
+    const dialog = await openVan();
+    await userEvent.type(within(dialog).getByLabelText(/driver's name/i), "Musa Bello");
+    await userEvent.type(within(dialog).getByLabelText(/driver's phone/i), "12");
+    await userEvent.click(within(dialog).getByRole("button", { name: /record and mark shipped/i }));
+    expect(within(dialog).getByRole("alert")).toHaveTextContent(/phone/i);
+    expect(admin.recordShipment).not.toHaveBeenCalled();
+  });
+
+  it("is shown with the driver once it has left", async () => {
+    admin.getStaffOrder.mockResolvedValue({
+      ...order("SHIPPED"),
+      shipments: [{ carrier: "Kuyash own fleet — Musa Bello", tracking_number: "", tracking_url: "", driver_name: "Musa Bello", driver_phone: "08035550142", estimated_delivery: null }],
+    });
+    render(<OrderDetailClient orderNumber="KF-1001" />);
+    const panel = await screen.findByRole("region", { name: "Delivery" });
+    expect(panel).toHaveTextContent("On our own van: Musa Bello");
+    expect(within(panel).getByRole("link", { name: /08035550142/ })).toHaveAttribute("href", expect.stringMatching(/^tel:/));
+    expect(panel).not.toHaveTextContent(/courier|tracking/i);
+  });
+
+  it("offers no run picker that can never be filled", async () => {
+    admin.getStaffOrder.mockResolvedValue(order("CONFIRMED"));
+    render(<OrderDetailClient orderNumber="KF-1001" />);
+    const panel = await screen.findByRole("region", { name: "Delivery" });
+    await waitFor(() => expect(panel).toHaveTextContent(/once it is packed/i));
+    expect(within(panel).queryByRole("combobox")).not.toBeInTheDocument();
   });
 });

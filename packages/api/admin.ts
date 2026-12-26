@@ -342,15 +342,16 @@ export function resendConfirmation(orderNumber: string): Promise<null> {
 }
 
 export type ShipmentInput = {
-  carrier: string;
-  tracking_number: string;
-  tracking_url: string;
-  /** `YYYY-MM-DD`, or null when the carrier gave no date. */
+  /** `YYYY-MM-DD`, or null when nobody gave a date. */
   estimated_delivery: string | null;
-};
+} & (
+  | { carrier: string; tracking_number: string; tracking_url: string }
+  /** The farm's own van: a driver to call, nothing to track (A4 UX-7). */
+  | { own_van: true; driver_name: string; driver_phone: string }
+);
 
 /**
- * Record a courier despatch (`POST staff/orders/{n}/shipment/`).
+ * Record a despatch, by courier or on our own van (`POST staff/orders/{n}/shipment/`).
  *
  * Does not change the order's status: the API refuses SHIPPED until a
  * shipment exists, and moving to SHIPPED is a separate call that emails the

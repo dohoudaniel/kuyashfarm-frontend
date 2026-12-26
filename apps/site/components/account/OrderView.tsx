@@ -18,6 +18,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AlertCircle, CheckCircle2, Truck } from "lucide-react";
+import { telHref } from "@kuyash/site-kit/lib/contact";
 
 import { Button, ConfirmDialog, PILL_CLASSES, TONE_CLASSES, cx } from "@kuyash/ui";
 import { ActionMessage, type Notice } from "@kuyash/ui/ActionMessage";
@@ -359,10 +360,24 @@ export function OrderView({ order, reload, signedIn, mode, placed = false, detai
           <Truck className="mt-0.5 h-5 w-5 shrink-0 text-tone-info" aria-hidden />
           <div className="text-small">
             <p className="font-medium text-tone-info">
-              {shipment.carrier}, <span className="font-code">{shipment.tracking_number}</span>
+              {shipment.driver_name ? (
+                `On our own van, with ${shipment.driver_name}`
+              ) : (
+                <>
+                  {shipment.carrier}, <span className="font-code">{shipment.tracking_number}</span>
+                </>
+              )}
             </p>
             {stillToCome && shipment.estimated_delivery && (
               <p className="mt-1 text-tone-info">Expected {DAY.format(new Date(shipment.estimated_delivery))}</p>
+            )}
+            {stillToCome && shipment.driver_phone && (
+              <a
+                href={telHref(shipment.driver_phone) ?? undefined}
+                className="inline-flex min-h-11 items-center text-tone-info underline"
+              >
+                Call {shipment.driver_phone}
+              </a>
             )}
             {shipment.tracking_url && (
               <a

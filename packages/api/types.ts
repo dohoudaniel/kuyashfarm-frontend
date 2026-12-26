@@ -296,8 +296,12 @@ export interface OrderStatusEvent {
 
 export interface Shipment {
   carrier: string;
+  /** Blank on our own van. */
   tracking_number: string;
   tracking_url: string;
+  /** Who is bringing it, on our own van; blank for a courier. */
+  driver_name?: string;
+  driver_phone?: string;
   estimated_delivery: string | null;
   shipped_at: string | null;
   delivered_at: string | null;
