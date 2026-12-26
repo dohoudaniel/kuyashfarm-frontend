@@ -35,6 +35,7 @@ import { ChevronRight, Loader2, Pencil, Trash2, User as UserIcon } from "lucide-
 
 import { Button, PILL_CLASSES, StatusPill, TONE_CLASSES, cx } from "@kuyash/ui";
 import { ActionMessage, type Notice } from "@kuyash/ui/ActionMessage";
+import { ConfirmDialog } from "@kuyash/ui/ConfirmDialog";
 import { FormField } from "@kuyash/ui/FormField";
 import { AvatarUploader } from "@/components/account/AvatarUploader";
 import { InShell } from "@/components/account/AccountContext";
@@ -162,6 +163,9 @@ export default function ProfileClient() {
    * email), `details` the profile form, `password` the password form.
    */
   const [notice, setNotice] = useState<Notice | null>(null);
+  /** The address the delete dialog is asking about. */
+  const [deleting, setDeleting] = useState<Address | null>(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
   const announce = useCallback((text: string, bad = false) => {
     setNotice({ at: "top", tone: bad ? "danger" : "success", text });
   }, []);
@@ -319,9 +323,25 @@ export default function ProfileClient() {
     }
   }
 
-  async function handleDeleteAddress(id: string) {
-    await authApi.deleteAddress(id);
-    await loadAddresses();
+  /** It used to go at one tap, and a failure said nothing (A4 FE-24). */
+  async function handleDeleteAddress(address: Address) {
+    setDeleteBusy(true);
+    setNotice(null);
+    try {
+      await authApi.deleteAddress(address.id);
+      setAddresses((shown) => shown.filter((entry) => entry.id !== address.id));
+      setNotice({ at: "addresses", tone: "success", text: `${address.label} was deleted.` });
+      void loadAddresses();
+    } catch (caught) {
+      setNotice({
+        at: "addresses",
+        tone: "danger",
+        text: caught instanceof ApiError ? caught.message : `${address.label} was not deleted. Please try again.`,
+      });
+    } finally {
+      setDeleteBusy(false);
+      setDeleting(null);
+    }
   }
 
   // Every state has the page's h1 (D-20): signed out, it had none.
@@ -547,6 +567,17 @@ export default function ProfileClient() {
               )
             }
           >
+            <ActionMessage notice={notice} at="addresses" />
+            <ConfirmDialog
+              open={deleting !== null}
+              title="Delete this address?"
+              description={deleting && `${deleting.label}: ${deleting.street}, ${deleting.city}. Orders already placed keep it.`}
+              confirmLabel="Delete address"
+              destructive
+              busy={deleteBusy}
+              onConfirm={() => deleting && void handleDeleteAddress(deleting)}
+              onCancel={() => setDeleting(null)}
+            />
             {editing === "new" && (
               <div className="mb-4">
                 <AddressForm
@@ -604,7 +635,7 @@ export default function ProfileClient() {
                         <button
                           type="button"
                           aria-label={`Delete ${address.label}`}
-                          onClick={() => handleDeleteAddress(address.id)}
+                          onClick={() => setDeleting(address)}
                           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-pill text-tone-danger transition-colors hover:bg-tone-danger-bg focus-visible:outline-2 focus-visible:outline-action"
                         >
                           <Trash2 className="h-4 w-4" aria-hidden />

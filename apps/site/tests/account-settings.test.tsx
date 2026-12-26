@@ -123,6 +123,29 @@ describe("profile and settings, as designed", () => {
     expect(within(profile).getByRole("button", { name: "Resend the link" })).toBeInTheDocument();
   });
 
+  it("asks before deleting an address (A4 FE-24)", async () => {
+    api.deleteAddress.mockResolvedValue(null);
+    render(<ProfileClient />);
+    await userEvent.click(await screen.findByRole("button", { name: "Delete Home" }));
+    const dialog = screen.getByRole("dialog", { name: "Delete this address?" });
+    expect(dialog).toHaveTextContent("12 Admiralty Way");
+    expect(api.deleteAddress).not.toHaveBeenCalled();
+    api.listAddresses.mockResolvedValue({ results: [], count: 0 });
+    await userEvent.click(within(dialog).getByRole("button", { name: "Delete address" }));
+    expect(api.deleteAddress).toHaveBeenCalledWith("a1");
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Delete Home" })).not.toBeInTheDocument());
+  });
+
+  it("says when an address was not deleted (A4 FE-24)", async () => {
+    api.deleteAddress.mockRejectedValue(new Error("offline"));
+    render(<ProfileClient />);
+    await userEvent.click(await screen.findByRole("button", { name: "Delete Home" }));
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Delete address" }));
+    const section = screen.getByRole("region", { name: "Delivery addresses" });
+    expect(await within(section).findByRole("alert")).toHaveTextContent("Home was not deleted. Please try again.");
+    expect(screen.getByRole("button", { name: "Delete Home" })).toBeInTheDocument();
+  });
+
   it("lists saved addresses with the default marked, and edits one", async () => {
     api.updateAddress.mockResolvedValue({ ...HOME, street: "14 Admiralty Way" });
     render(<ProfileClient />);
