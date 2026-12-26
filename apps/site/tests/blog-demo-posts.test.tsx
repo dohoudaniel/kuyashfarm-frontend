@@ -28,7 +28,7 @@ vi.mock("@kuyash/api/newsletter", () => ({ subscribe: vi.fn() }));
 const motionTags = new Map<string, unknown>();
 vi.mock("framer-motion", () => ({
   AnimatePresence: ({ children }: { children: React.ReactNode }) => <>{children}</>,
-  motion: new Proxy(
+  m: new Proxy(
     {},
     {
       get: (_target, tag: string) => {

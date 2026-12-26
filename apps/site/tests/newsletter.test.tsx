@@ -37,7 +37,7 @@ vi.mock("@/components/layout/Footer", () => ({ Footer: () => null }));
 // the first keystroke and makes every form test fail for the wrong reason.
 const motionTags = new Map<string, (props: Record<string, unknown>) => unknown>();
 vi.mock("framer-motion", () => ({
-  motion: new Proxy(
+  m: new Proxy(
     {},
     {
       get: (_target, tag: string) => {
