@@ -2,9 +2,9 @@
 
 How the basket works, and why almost none of it happens in the browser.
 
-> Checked against the code on 2026-12-07. The design prototype kept the cart
+> Checked against the code on 2026-12-26. The design prototype kept the cart
 > and orders in `localStorage` and priced them in the browser. That is gone;
-> `tests/no-fake-flows.test.ts` fails if business data goes back into
+> `apps/site/tests/no-fake-flows.test.ts` fails if business data goes back into
 > `localStorage` or a card-number form appears.
 
 ## Why the server holds the cart
@@ -19,14 +19,14 @@ the frontend renders what it is told.
 
 | File | Role |
 |---|---|
-| `lib/api/cart.ts` | every cart and checkout call, and the guest basket handle |
-| `lib/store/useCartStore.ts` | zustand store holding the last cart the API returned; not persisted |
-| `lib/context/AuthContext.tsx` | merges the guest basket into the account on sign-in |
-| `components/layout/Navbar.tsx` | loads the cart, and reloads it when `isAuthenticated` changes |
-| `components/cart/CartDrawer.tsx`, `CartButton.tsx` | the basket UI (there is no `/cart` page) |
-| `app/checkout/CheckoutClient.tsx` | quote-driven checkout at `/checkout` |
-| `app/checkout/confirm/ConfirmClient.tsx` | `/checkout/confirm`, where Paystack sends the customer back |
-| `lib/api/guest-order.ts` | remembers a guest's order across the Paystack round-trip |
+| `packages/api/cart.ts` | every cart and checkout call, and the guest basket handle |
+| `packages/site-kit/store/useCartStore.ts` | zustand store holding the last cart the API returned; not persisted |
+| `packages/auth/AuthContext.tsx` | merges the guest basket into the account on sign-in |
+| `apps/site/components/layout/Navbar.tsx` | loads the cart, and reloads it when `isAuthenticated` changes |
+| `apps/site/components/cart/CartDrawer.tsx`, `CartButton.tsx` | the basket UI (there is no `/cart` page) |
+| `apps/site/app/checkout/CheckoutClient.tsx` | quote-driven checkout at `/checkout` |
+| `apps/site/app/checkout/confirm/ConfirmClient.tsx` | `/checkout/confirm`, where Paystack sends the customer back |
+| `packages/api/guest-order.ts` | remembers a guest's order across the Paystack round-trip |
 
 The store is a cache in memory only. Every mutation round-trips to the API and
 the response replaces local state.
@@ -60,9 +60,10 @@ Order matters here, and has caused three bugs:
 3. A cart mutation that lands supersedes any `load()` already in flight, so a
    slow load cannot paint the pre-add basket over an add.
 
-`reset()` on sign-out also invalidates in-flight loads, so the previous
+Signing out clears the basket and everything else a person leaves in the
+browser (`apps/site/lib/forget-visitor.ts`). `reset()` also invalidates in-flight loads, so the previous
 person's basket cannot reappear for whoever sits down next. All of this is
-pinned by `tests/cart-sign-in.test.tsx`.
+pinned by `apps/site/tests/cart-sign-in.test.tsx`.
 
 ## Endpoints
 
@@ -105,8 +106,8 @@ does not rely on it, so the cap cannot cause an oversell.
 ## Money
 
 Amounts are decimal strings (`"7500.00"`), never floats, and the frontend does
-no arithmetic on them. Render with `formatPrice()` from `lib/utils.ts`
-(`tests/money.test.ts`).
+no arithmetic on them. Render with `formatPrice()` from `packages/ui/utils.ts`
+(`apps/site/tests/money.test.ts`).
 
 `POST /checkout/quote/` returns each line plus `subtotal`, `discount_total`,
 `shipping_total`, `tax_total`, `grand_total` and the distance to free shipping,
@@ -165,7 +166,7 @@ leaves no address behind on a shared computer.
 
 ### Cancelling
 
-The order page (`app/orders/[orderNumber]/OrderDetailClient.tsx`) cancels
+The order page (`apps/site/app/orders/[orderNumber]/OrderDetailClient.tsx`) cancels
 through `POST /orders/{order_number}/cancel/`. The API refunds a paid order in
 full when it is cancelled, so the confirmation prompt depends on
 `payment_status`: a paid order (`PAID`, `PARTIALLY_REFUNDED`,
@@ -174,17 +175,17 @@ working days to arrive; any other says the customer has not been charged.
 
 ## Tests
 
-- `tests/cart-sign-in.test.tsx`: guest basket merge and the load races.
-- `tests/guest-access.test.ts`: guest order memory, including that it never
+- `apps/site/tests/cart-sign-in.test.tsx`: guest basket merge and the load races.
+- `apps/site/tests/guest-access.test.ts`: guest order memory, including that it never
   returns an email for a different order and lives in `sessionStorage`.
-- `tests/payment-start.test.ts`, `tests/retry-payment.test.tsx`: starting and
+- `apps/site/tests/payment-start.test.ts`, `apps/site/tests/retry-payment.test.tsx`: starting and
   retrying payment, with a guest's email as proof of ownership.
-- `tests/api-client.test.ts`: response envelope and token refresh.
-- `tests/money.test.ts`: price formatting.
-- `tests/cancel-prompt.test.tsx`: the cancel prompt for paid and unpaid orders.
-- `e2e/checkout.spec.ts`: a guest browses, adds to the basket and places a
+- `apps/site/tests/api-client.test.ts`: response envelope and token refresh.
+- `apps/site/tests/money.test.ts`: price formatting.
+- `apps/site/tests/cancel-prompt.test.tsx`: the cancel prompt for paid and unpaid orders.
+- `apps/site/e2e/checkout.spec.ts`: a guest browses, adds to the basket and places a
   cash-on-delivery order against a real API; an empty basket cannot be
   checked out.
-- `e2e/journey.spec.ts`: a registered customer checks out and sees the order.
+- `apps/site/e2e/journey.spec.ts`: a registered customer checks out and sees the order.
   Its Paystack tests reach Paystack's hosted page only when the API has an
   `sk_test_` key and `E2E_PAYSTACK=1` is set; otherwise they are skipped.
