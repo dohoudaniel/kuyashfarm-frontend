@@ -212,6 +212,30 @@ describe("token refresh", () => {
     expect(fetchMock.mock.calls[2][1].headers.Authorization).toBe("Bearer fresh-token");
   });
 
+  it.each([
+    ["a request", (client: ApiClient) => client.get("/orders/")],
+    ["an upload", (client: ApiClient) => client.postForm("/applications/", new FormData())],
+    ["a file", (client: ApiClient) => client.getBlob("/applications/1/document/")],
+  ])("lets go of the refused answer when it asks again: %s", async (_what, ask) => {
+    // Left unread, the browser keeps its connection occupied, and it has six
+    // for the API (the driver's page never went idle in the browser tests).
+    const answer = (status: number, data: unknown) =>
+      new Response(JSON.stringify({ success: status < 400, message: "", data, errors: [] }), { status });
+    const refused = answer(401, null);
+    const cancelled = vi.spyOn(refused.body!, "cancel");
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(refused)
+      .mockResolvedValueOnce(answer(200, { access_token: "fresh" }))
+      .mockResolvedValueOnce(answer(200, {}));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await ask(new ApiClient("http://api.test/api/v1"));
+
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(cancelled).toHaveBeenCalledOnce();
+  });
+
   it("does not retry forever when the refresh itself fails", async () => {
     const fetchMock = vi.fn().mockResolvedValue(failure(401, "Token expired"));
     vi.stubGlobal("fetch", fetchMock);
