@@ -23,6 +23,7 @@ const admin = {
   listTiers: vi.fn(),
   createTier: vi.fn(),
   deleteTier: vi.fn(),
+  updateTier: vi.fn(),
 };
 vi.mock("@kuyash/api/admin", () => ({
   createProduct: (...a: unknown[]) => admin.createProduct(...a),
@@ -31,6 +32,7 @@ vi.mock("@kuyash/api/admin", () => ({
   listTiers: (...a: unknown[]) => admin.listTiers(...a),
   createTier: (...a: unknown[]) => admin.createTier(...a),
   deleteTier: (...a: unknown[]) => admin.deleteTier(...a),
+  updateTier: (...a: unknown[]) => admin.updateTier(...a),
 }));
 
 const { ProductForm } = await import("@kuyash/backoffice/products/ProductForm");
@@ -126,6 +128,21 @@ describe("administrators", () => {
 
   it("manage bulk tiers", async () => {
     render(<BulkTiers slug="plantain" unit="per bunch" />);
+    expect(await screen.findByRole("button", { name: /add tier/i })).toBeInTheDocument();
+  });
+
+  it("edit a tier in the same form (A4 FE-28)", async () => {
+    admin.updateTier.mockResolvedValue({});
+    render(<BulkTiers slug="plantain" unit="per bunch" />);
+    await userEvent.click(await screen.findByRole("button", { name: /edit the 10\+ tier/i }));
+    expect(screen.getByLabelText("From quantity")).toHaveValue("10");
+    const price = screen.getByLabelText("Price each (₦)");
+    await userEvent.clear(price);
+    await userEvent.type(price, "2900.00");
+    await userEvent.click(screen.getByRole("button", { name: "Save tier" }));
+    await waitFor(() =>
+      expect(admin.updateTier).toHaveBeenCalledWith("plantain", "t1", { min_quantity: 10, price_per_unit: "2900.00", applies_to: "BOTH" }),
+    );
     expect(await screen.findByRole("button", { name: /add tier/i })).toBeInTheDocument();
   });
 

@@ -1298,6 +1298,10 @@ export function createTier(slug: string, input: Partial<BulkTier>): Promise<Bulk
   return apiClient.post<BulkTier>(`/staff/catalogue/products/${slug}/tiers/`, input);
 }
 
+export function updateTier(slug: string, id: string, input: Partial<BulkTier>): Promise<BulkTier> {
+  return apiClient.patch<BulkTier>(`/staff/catalogue/products/${slug}/tiers/${id}/`, input);
+}
+
 export function deleteTier(slug: string, id: string): Promise<null> {
   return apiClient.delete<null>(`/staff/catalogue/products/${slug}/tiers/${id}/`);
 }
@@ -1373,6 +1377,10 @@ export function listShippingRules(): Promise<ShippingRule[]> {
 
 export function createShippingRule(input: Partial<ShippingRule>): Promise<ShippingRule> {
   return apiClient.post<ShippingRule>("/staff/shipping-rules/", input);
+}
+
+export function updateShippingRule(id: string, input: Partial<ShippingRule>): Promise<ShippingRule> {
+  return apiClient.patch<ShippingRule>(`/staff/shipping-rules/${id}/`, input);
 }
 
 export function deleteShippingRule(id: string): Promise<null> {

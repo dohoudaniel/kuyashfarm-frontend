@@ -31,7 +31,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { Layers, Phone, Plus, ReceiptText, Sprout, Trash2, Truck, UserCog, Percent } from "lucide-react";
+import { Layers, Phone, Pencil, Plus, ReceiptText, Sprout, Trash2, Truck, UserCog, Percent } from "lucide-react";
 
 import { ApiError } from "@kuyash/api/client";
 import {
@@ -43,6 +43,7 @@ import {
   listTaxRules,
   updateSettings,
   updateTaxRule,
+  updateShippingRule,
   type ShippingRule,
   type SiteSettings,
   type TaxRule,
@@ -207,6 +208,8 @@ function EndRateForm({
   );
 }
 
+const NO_RULE = { name: "", state: "", flat_rate: "", free_threshold_override: "" };
+
 export default function SettingsClient() {
   const { user } = useAuth();
   const { href } = useBackofficeRouting();
@@ -222,13 +225,32 @@ export default function SettingsClient() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
-  const [newRule, setNewRule] = useState({ name: "", state: "", flat_rate: "", free_threshold_override: "" });
+  const [newRule, setNewRule] = useState(NO_RULE);
+  /** The rule in the form below the list, when it is there to be changed (A4 FE-28). */
+  const [editingRule, setEditingRule] = useState<string | null>(null);
+  const ruleForm = useRef<HTMLDivElement>(null);
   const [newTax, setNewTax] = useState({ name: "", rate: "", effective_from: "" });
   /** The tax rate whose end-date form is open, and the buttons that open them. */
   const [ending, setEnding] = useState<string | null>(null);
   /** The delivery-fee rule the delete dialog is asking about. */
   const [deleting, setDeleting] = useState<ShippingRule | null>(null);
   const endButtons = useRef<Record<string, HTMLButtonElement | null>>({});
+
+  function editRule(rule: ShippingRule) {
+    setEditingRule(rule.id);
+    setNewRule({
+      name: rule.name,
+      state: rule.state,
+      flat_rate: rule.flat_rate,
+      free_threshold_override: rule.free_threshold_override ?? "",
+    });
+    ruleForm.current?.querySelector("input")?.focus();
+  }
+
+  function closeRule() {
+    setEditingRule(null);
+    setNewRule(NO_RULE);
+  }
 
   function closeEnding(id: string) {
     setEnding(null);
@@ -487,12 +509,15 @@ export default function SettingsClient() {
                               ` · free from ${formatPrice(rule.free_threshold_override)}`}
                           </span>
                         </span>
-                        <IconButton
-                          icon={Trash2}
-                          label={`Delete ${rule.name}`}
-                          tone="danger"
-                          onClick={() => setDeleting(rule)}
-                        />
+                        <span className="flex shrink-0">
+                          <IconButton icon={Pencil} label={`Edit ${rule.name}`} onClick={() => editRule(rule)} />
+                          <IconButton
+                            icon={Trash2}
+                            label={`Delete ${rule.name}`}
+                            tone="danger"
+                            onClick={() => setDeleting(rule)}
+                          />
+                        </span>
                       </li>
                     ))}
                     {rules.length === 0 && (
@@ -500,7 +525,7 @@ export default function SettingsClient() {
                     )}
                   </ul>
 
-                  <div className="grid items-end gap-3 sm:grid-cols-2">
+                  <div ref={ruleForm} className="grid items-end gap-3 sm:grid-cols-2">
                     <FormField
                       label="Name"
                       name="rule_name"
@@ -541,23 +566,36 @@ export default function SettingsClient() {
                       onChange={(e) => setNewRule({ ...newRule, free_threshold_override: e.target.value })}
                       placeholder="Empty: the shop's figure"
                     />
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      className="justify-self-start sm:col-span-2"
-                      disabled={busy || !newRule.name || !newRule.flat_rate}
-                      onClick={() =>
-                        void run(async () => {
-                          await createShippingRule({
-                            ...newRule,
-                            free_threshold_override: newRule.free_threshold_override.trim() || null,
-                          });
-                          setNewRule({ name: "", state: "", flat_rate: "", free_threshold_override: "" });
-                        }, "Rule added.")
-                      }
-                    >
-                      <Plus className="h-4 w-4" aria-hidden /> Add rule
-                    </Button>
+                    <div className="flex gap-2 sm:col-span-2">
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        disabled={busy || !newRule.name || !newRule.flat_rate}
+                        onClick={() =>
+                          void run(async () => {
+                            const input = {
+                              ...newRule,
+                              free_threshold_override: newRule.free_threshold_override.trim() || null,
+                            };
+                            await (editingRule ? updateShippingRule(editingRule, input) : createShippingRule(input));
+                            closeRule();
+                          }, editingRule ? "Rule saved." : "Rule added.")
+                        }
+                      >
+                        {editingRule ? (
+                          "Save rule"
+                        ) : (
+                          <>
+                            <Plus className="h-4 w-4" aria-hidden /> Add rule
+                          </>
+                        )}
+                      </Button>
+                      {editingRule && (
+                        <Button size="sm" variant="quiet" onClick={closeRule}>
+                          Cancel
+                        </Button>
+                      )}
+                    </div>
                   </div>
                 </Panel>
               </Section>
@@ -884,6 +922,7 @@ export default function SettingsClient() {
         onConfirm={() => {
           const target = deleting;
           if (!target) return;
+          if (target.id === editingRule) closeRule();
           void run(() => deleteShippingRule(target.id), "Rule removed.").finally(() => setDeleting(null));
         }}
         onCancel={() => setDeleting(null)}
