@@ -120,9 +120,13 @@ export default function UsersClient() {
   const [hasMore, setHasMore] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
 
+  /** Only the newest request's answer counts (A4 FE-30). */
+  const newest = useRef(0);
   const load = useCallback(async (pageNumber = 1) => {
     const more = pageNumber > 1;
-    (more ? setLoadingMore : setLoading)(true);
+    const mine = (newest.current += 1);
+    setLoading(!more);
+    setLoadingMore(more);
     try {
       const result = await listStaffUsers({
         search: search.trim() || undefined,
@@ -133,15 +137,17 @@ export default function UsersClient() {
         is_email_verified: verified === "" ? undefined : verified === "true",
         page: pageNumber,
       });
+      if (mine !== newest.current) return;
       setRows((shown) => (more ? [...shown, ...result.results] : result.results));
       setCount(result.count);
       setHasMore(Boolean(result.next));
       setPage(pageNumber);
       setError("");
     } catch (caught) {
+      if (mine !== newest.current) return;
       setError(caught instanceof ApiError ? caught.message : "Could not load users.");
     } finally {
-      (more ? setLoadingMore : setLoading)(false);
+      if (mine === newest.current) (more ? setLoadingMore : setLoading)(false);
     }
   }, [search, role, accountType, verified]);
 

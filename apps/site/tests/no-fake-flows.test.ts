@@ -88,10 +88,25 @@ describe("no prototype data layer", () => {
     ).toEqual([]);
   });
 
-  it("calls the business by one name: Kuyash Integrated Farm", () => {
+  it("never misspells the registered name", () => {
     // A3 section 6 found three spellings. "Ltd" is the legal entity, so it is
     // allowed; the plural is not a name the business uses.
     expect(offenders(/Kuyash Integrated Farms\b/)).toEqual([]);
+  });
+
+  it("calls the business Kuyash Farms", () => {
+    // Owner, 26 December 2026 (A4 UX-26, AUTH-33): the emails and the
+    // authenticator said Kuyash Farms, the site the longer name. That one stays
+    // on the About and legal pages, and with "Ltd", which is the company.
+    const FULL_NAME = [
+      "app/about/layout.tsx",
+      "app/about/page.tsx",
+      "app/terms/page.tsx",
+      "app/privacy/page.tsx",
+      "components/legal/LegalPage.tsx",
+      "../../packages/site-kit/site-photos/places/about.ts",
+    ];
+    expect(offenders(/Kuyash Integrated Farm(?! Ltd)/, FULL_NAME)).toEqual([]);
   });
 
   it("uses localStorage only for opaque handles, never for business data", () => {

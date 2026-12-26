@@ -44,16 +44,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description: builtIn.meta.description,
       openGraph: {
-        title: `${title} | Kuyash Integrated Farm`,
+        title: `${title} | Kuyash Farms`,
         description: builtIn.meta.ogDescription,
         url: `${SITE_URL}${path}`,
-        siteName: "Kuyash Integrated Farm",
+        siteName: "Kuyash Farms",
         images: [{ url: shareCard.src, width: 1200, height: 630, alt: shareCard.alt }],
         type: "website",
       },
       twitter: {
         card: "summary_large_image",
-        title: `${title} | Kuyash Integrated Farm`,
+        title: `${title} | Kuyash Farms`,
         description: builtIn.meta.twitterDescription,
       },
     };
@@ -61,16 +61,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const view = projectView(slug, await projectRecord(slug));
   if (!view) return { title: "Page not found" };
-  const description = view.summary || `${view.title}: a project at Kuyash Integrated Farm.`;
+  const description = view.summary || `${view.title}: a project at Kuyash Farms.`;
   return {
     alternates: canonical(path),
     title: view.title,
     description,
     openGraph: {
-      title: `${view.title} | Kuyash Integrated Farm`,
+      title: `${view.title} | Kuyash Farms`,
       description,
       url: `${SITE_URL}${path}`,
-      siteName: "Kuyash Integrated Farm",
+      siteName: "Kuyash Farms",
       images: view.heroImage ? [{ url: view.heroImage }] : undefined,
       type: "website",
     },

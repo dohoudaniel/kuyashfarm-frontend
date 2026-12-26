@@ -12,7 +12,7 @@ import type { MetadataRoute } from "next";
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Kuyash Integrated Farm",
+    name: "Kuyash Farms",
     short_name: "Kuyash",
     description:
       "Farm-fresh Nigerian produce delivered, with wholesale pricing and agricultural training.",

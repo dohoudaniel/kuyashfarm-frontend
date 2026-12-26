@@ -10,7 +10,7 @@ export const SITE_PLACES: PhotoPlace[] = [
     page: "Whole site",
     label: "Share card (WhatsApp, social links) for pages without their own",
     src: "/images/stock/maize-seedlings.webp",
-    alt: "Kuyash Integrated Farm",
+    alt: "Kuyash Farms",
   },
   {
     key: "site.sign-in-handoff",

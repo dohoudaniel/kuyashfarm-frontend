@@ -80,7 +80,6 @@
   --color-mist: var(--mist);
   --color-edge: var(--edge);
   --color-ink: var(--ink);
-  --color-earth: var(--earth-brown);
   --color-wheat: var(--wheat);
   --color-cream: var(--cream);
 
@@ -105,7 +104,6 @@
   --shadow-card:       0 1px 3px rgba(0,0,0,0.08);
   --shadow-card-hover: 0 20px 40px rgba(0,0,0,0.12);
   --shadow-dropdown:   0 24px 48px rgba(0,0,0,0.18);
-  --shadow-form:       0 4px 32px rgba(0,0,0,0.08);
   --radius-card:  1rem;
   --radius-badge: 9999px;
   --radius-icon:  0.75rem;
@@ -125,13 +123,6 @@
   --ease-out-quick: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out-soft: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-out-back: cubic-bezier(0.34, 1.4, 0.64, 1);
-}
-
-@theme {
-  /* Exposed as `duration-quick`, `duration-base`, `duration-slow`. */
-  --animate-duration-quick: 120ms;
-  --animate-duration-base: 220ms;
-  --animate-duration-slow: 400ms;
 }
 
 /*
@@ -272,9 +263,22 @@ html {
  * quietly has none — which is exactly what happened here across 100+ controls.
  */
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 2px solid var(--accent-green);
+  outline-style: solid;
+  outline-width: 2px;
   outline-offset: 2px;
-  border-radius: 0.25rem;
+}
+
+/*
+ * Its colour, where a component can still choose another. Brand green shows
+ * on white and cream (the old accent green was under the 3:1 WCAG 1.4.11
+ * asks for); the white ring inside it shows on photographs and dark green.
+ * Corners stay the component's own (A4 UX-16, UX-17).
+ */
+@layer base {
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline-color: var(--brand);
+    box-shadow: 0 0 0 2px #fff;
+  }
 }
 
 /*
@@ -343,12 +347,6 @@ h1, h2, h3 {
      and misleading. Playfair's only variable axis is weight, which Tailwind's
      font-weight utilities already drive. */
 }
-
-/* The scale. Each step is what a display serif needs at that size. */
-.display-xl { font-size: clamp(2.75rem, 7vw, 5rem);    line-height: 0.98; letter-spacing: -0.03em; }
-.display-lg { font-size: clamp(2.25rem, 5vw, 3.5rem);  line-height: 1.04; letter-spacing: -0.025em; }
-.display-md { font-size: clamp(1.75rem, 3.5vw, 2.5rem); line-height: 1.12; letter-spacing: -0.02em; }
-.display-sm { font-size: clamp(1.35rem, 2.5vw, 1.75rem); line-height: 1.2;  letter-spacing: -0.015em; }
 
 /* Hide scrollbar for horizontal scroll (Prime Video style) */
 .scrollbar-hide {

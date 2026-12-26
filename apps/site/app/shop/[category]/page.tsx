@@ -40,13 +40,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   try {
     const category = await loadCategory(slug);
     return {
-      // The root template adds "| Kuyash Integrated Farm"; saying it here too
+      // The root template adds "| Kuyash Farms"; saying it here too
       // printed the brand twice. Open Graph has no template, so it keeps it.
       title: category.name,
       description: category.description,
       alternates: canonical(`/shop/${category.slug}`),
       openGraph: {
-        title: `${category.name} — Kuyash Integrated Farm`,
+        title: `${category.name} — Kuyash Farms`,
         description: category.description,
         images: category.image ? [category.image] : await farmPicture(),
       },

@@ -9,7 +9,7 @@
  * a record of what happened rather than an editable field.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Banknote, CheckCircle2, RefreshCw } from "lucide-react";
 
 import { ApiError } from "@kuyash/api/client";
@@ -140,9 +140,13 @@ export default function AcademyClient() {
   const [paymentRef, setPaymentRef] = useState("");
   const [payBusy, setPayBusy] = useState(false);
 
+  /** Only the newest request's answer counts (A4 FE-30). */
+  const newest = useRef(0);
   const load = useCallback(async (pageNumber = 1) => {
     const more = pageNumber > 1;
-    (more ? setLoadingMore : setLoading)(true);
+    const mine = (newest.current += 1);
+    setLoading(!more);
+    setLoadingMore(more);
     try {
       const found = await listRegistrations({
         status: status || undefined,
@@ -150,15 +154,17 @@ export default function AcademyClient() {
         classSlug: classSlug || undefined,
         page: pageNumber,
       });
+      if (mine !== newest.current) return;
       setRows((shown) => (more ? [...shown, ...found.results] : found.results));
       setCount(found.count);
       setPage(pageNumber);
       setHasMore(Boolean(found.next));
       setError("");
     } catch (caught) {
+      if (mine !== newest.current) return;
       setError(caught instanceof ApiError ? caught.message : "Could not load bookings.");
     } finally {
-      (more ? setLoadingMore : setLoading)(false);
+      if (mine === newest.current) (more ? setLoadingMore : setLoading)(false);
     }
   }, [status, search, classSlug]);
 

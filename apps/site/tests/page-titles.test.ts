@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
- * Page titles against the root template "%s | Kuyash Integrated Farm"
+ * Page titles against the root template "%s | Kuyash Farms"
  * (route comparison, 8 December).
  *
  * Item 9: shop and product titles carried the brand themselves, so the tab
- * read "Fruits — Kuyash Integrated Farm | Kuyash Integrated Farm".
+ * read "Fruits — Kuyash Farms | Kuyash Farms".
  * Owner decision: `/academy` takes the suffix like every other page (it had
  * opted out with `absolute`).
  */
@@ -27,7 +27,7 @@ beforeEach(() => {
   vi.stubEnv("SITE_PHOTOS_SOURCE", "builtin");
 });
 
-const TEMPLATE = "%s | Kuyash Integrated Farm";
+const TEMPLATE = "%s | Kuyash Farms";
 
 function shown(title: unknown): string {
   if (typeof title === "string") return TEMPLATE.replace("%s", title);
@@ -39,18 +39,18 @@ describe("page titles", () => {
   it("names a shop category once", async () => {
     const { generateMetadata } = await import("@/app/shop/[category]/page");
     const meta = await generateMetadata({ params: Promise.resolve({ category: "fruits" }) });
-    expect(shown(meta.title)).toBe("Fruits | Kuyash Integrated Farm");
+    expect(shown(meta.title)).toBe("Fruits | Kuyash Farms");
   });
 
   it("names a product once", async () => {
     const { generateMetadata } = await import("@/app/shop/[category]/[product]/page");
     const meta = await generateMetadata({ params: Promise.resolve({ category: "fruits", product: "mangoes" }) });
-    expect(shown(meta.title)).toBe("Mangoes | Kuyash Integrated Farm");
+    expect(shown(meta.title)).toBe("Mangoes | Kuyash Farms");
   });
 
   it("gives /academy the site suffix", async () => {
     const { generateMetadata } = await import("@/app/academy/page");
     const meta = await generateMetadata();
-    expect(shown(meta.title)).toBe("Kuyash Farm Academy | Kuyash Integrated Farm");
+    expect(shown(meta.title)).toBe("Kuyash Farm Academy | Kuyash Farms");
   });
 });

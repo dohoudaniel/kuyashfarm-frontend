@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   alternates: canonical("/become-distributor"),
   title: "Become a distributor",
   description:
-    "Apply to distribute Kuyash Integrated Farm produce in the states you cover. Once verified, you see bulk prices on products that have them.",
+    "Apply to distribute Kuyash Farms produce in the states you cover. Once verified, you see bulk prices on products that have them.",
 };
 
 export default function BecomeDistributorPage() {

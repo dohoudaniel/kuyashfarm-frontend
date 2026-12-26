@@ -192,7 +192,7 @@ export function AuthField({
           type={isPassword && revealed ? "text" : input.type}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? `${id}-error` : undefined}
-          className={`block w-full rounded-xl border bg-white py-3 text-sm transition-colors duration-200 focus:border-transparent focus:ring-2 focus:outline-none ${
+          className={`block w-full rounded-xl border bg-white py-3 text-base transition-colors duration-200 focus:border-transparent focus:ring-2 focus:outline-none ${
             Icon ? "pl-11" : "pl-4"
           } ${isPassword ? "pr-11" : "pr-4"} ${
             error

@@ -63,6 +63,13 @@ beforeEach(() => {
 });
 
 describe("seat availability", () => {
+  it("links the terms and the privacy policy where personal details are asked for (A4 UX-22)", () => {
+    render(<ClassDetailClient cls={BASE} />);
+    const form = document.getElementById("book")!;
+    expect(form.querySelector('a[href="/terms"]')).toHaveTextContent(/terms/i);
+    expect(form.querySelector('a[href="/privacy"]')).toHaveTextContent(/privacy/i);
+  });
+
   it("shows the real seat count from the API, not a constant", () => {
     render(<ClassDetailClient cls={BASE} />);
     expect(screen.getByText("5 of 20")).toBeInTheDocument();

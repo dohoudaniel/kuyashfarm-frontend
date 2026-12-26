@@ -41,6 +41,9 @@ export default function ResetPasswordClient() {
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
+  /** Used or expired: only a new link helps (A4 AUTH-32). */
+  const [linkDead, setLinkDead] = useState(false);
+
   const linkComplete = Boolean(uid && token);
 
   async function onSubmit(event: React.FormEvent) {
@@ -77,6 +80,7 @@ export default function ResetPasswordClient() {
     } catch (caught) {
       if (caught instanceof ApiError) {
         setError(caught.message);
+        setLinkDead(Boolean(caught.fieldErrors?.token));
         setFieldErrors(fromApiFieldErrors(caught.fieldErrors));
       } else {
         setError("Something went wrong. Please try again.");
@@ -119,8 +123,16 @@ export default function ResetPasswordClient() {
               </p>
 
               {error && (
-                <div className="mb-4 rounded-lg border border-tone-danger/20 bg-tone-danger-bg px-4 py-3 text-sm text-tone-danger">
+                <div
+                  role="alert"
+                  className="mb-4 rounded-lg border border-tone-danger/20 bg-tone-danger-bg px-4 py-3 text-sm text-tone-danger"
+                >
                   {error}
+                  {linkDead && (
+                    <Link href="/forgot-password" className="mt-2 block font-semibold underline hover:no-underline">
+                      Request a new link
+                    </Link>
+                  )}
                 </div>
               )}
 

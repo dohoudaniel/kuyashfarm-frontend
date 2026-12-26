@@ -10,7 +10,7 @@ import { SITE_URL } from "@/lib/site";
  * does not reach the JSON), never guessed.
  */
 const CONTEXT = "https://schema.org";
-const FARM = { "@type": "Organization", name: "Kuyash Integrated Farm", url: SITE_URL } as const;
+const FARM = { "@type": "Organization", name: "Kuyash Farms", url: SITE_URL } as const;
 
 const absolute = (url: string | null | undefined) => (url ? new URL(url, SITE_URL).href : undefined);
 

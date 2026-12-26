@@ -64,13 +64,13 @@ const BASE_METADATA: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
     // DESIGN's name and wording (ejirocastro/kuyashfarm). Page titles become
-    // "Shop | Kuyash Integrated Farm" without every page repeating the suffix.
-    default: "Kuyash Integrated Farm",
-    template: "%s | Kuyash Integrated Farm",
+    // "Shop | Kuyash Farms" without every page repeating the suffix.
+    default: "Kuyash Farms",
+    template: "%s | Kuyash Farms",
   },
   description:
     "Kuyash Integrated Farm Ltd — growing crops, raising livestock, processing palm oil and building a sustainable agricultural future in Nasarawa State, Nigeria.",
-  applicationName: "Kuyash Integrated Farm",
+  applicationName: "Kuyash Farms",
   keywords: [
     "Nigerian farm produce",
     "fresh vegetables Lagos",
@@ -78,7 +78,7 @@ const BASE_METADATA: Metadata = {
     "agricultural training Nigeria",
     "farm to table Nigeria",
   ],
-  authors: [{ name: "Kuyash Integrated Farm" }],
+  authors: [{ name: "Kuyash Farms" }],
 
   /**
    * The share card.
@@ -95,7 +95,7 @@ const BASE_METADATA: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_NG",
-    siteName: "Kuyash Integrated Farm",
+    siteName: "Kuyash Farms",
   },
   twitter: { card: "summary_large_image" },
 

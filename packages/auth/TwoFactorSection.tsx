@@ -43,7 +43,7 @@ import {
  */
 function downloadCodes(codes: string[]) {
   const text = [
-    "Kuyash Integrated Farm: two-factor recovery codes",
+    "Kuyash Farms: two-factor recovery codes",
     "",
     "Each code works once, in place of a code from your app, if you lose your phone.",
     "Keep this file somewhere safe and private.",
@@ -326,6 +326,20 @@ export function TwoFactorSection({
             )}
           </p>
 
+          {status.has_password === false ? (
+            // Signed up with Google: asking for a password they never had left
+            // no way to renew codes or turn this off (A4 AUTH-28).
+            <p className="text-small text-body">
+              New recovery codes and turning this off both ask for a password, and you sign in with Google.{" "}
+              <a
+                href={`${process.env.SITE_URL ?? ""}/forgot-password`}
+                className="font-semibold text-action underline hover:no-underline"
+              >
+                Set a password
+              </a>{" "}
+              with a link we email you, then come back. Google sign-in keeps working.
+            </p>
+          ) : (
           <form onSubmit={replaceCodes} className="flex flex-wrap items-end gap-2">
             <div>
               <label htmlFor="pw-2fa" className="mb-1 block text-small font-medium text-body">
@@ -365,6 +379,7 @@ export function TwoFactorSection({
               Turn off
             </button>
           </form>
+          )}
         </div>
       ) : starting ? (
         <form onSubmit={start} className="space-y-3">

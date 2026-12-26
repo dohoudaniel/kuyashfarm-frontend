@@ -11,6 +11,7 @@
  * quiet day, and somebody stops looking for the problem.
  */
 
+import { useState } from "react";
 import { AlertCircle, Loader2 } from "lucide-react";
 
 import { EmptyState } from "@kuyash/ui/EmptyState";
@@ -49,6 +50,11 @@ export function DataScreen({
   emptyMessage = "Nothing here yet.",
   children,
 }: DataScreenProps) {
+  // The spinner is for the first load. Put in place of the screen on every
+  // search, it took the search box away with it, in the middle of a word.
+  const [opened, setOpened] = useState(false);
+  if (!loading && !opened) setOpened(true);
+
   return (
     <div className="space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
@@ -75,7 +81,12 @@ export function DataScreen({
         </div>
       )}
 
-      {loading ? (
+      {loading && opened && (
+        <p role="status" className="sr-only">
+          Loading
+        </p>
+      )}
+      {loading && !opened ? (
         <p role="status" className="py-16 text-center">
           <Loader2 aria-hidden className="mx-auto h-6 w-6 animate-spin text-body" />
           <span className="sr-only">Loading</span>

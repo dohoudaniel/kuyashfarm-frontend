@@ -24,6 +24,7 @@ const admin = vi.hoisted(() => ({
   listShippingRules: vi.fn(),
   createShippingRule: vi.fn(),
   deleteShippingRule: vi.fn(),
+  updateShippingRule: vi.fn(),
   listTaxRules: vi.fn(),
   createTaxRule: vi.fn(),
   updateTaxRule: vi.fn(),
@@ -242,6 +243,38 @@ describe("a delivery rule's own free-delivery figure (P8-F-8)", () => {
     expect(plain).not.toHaveTextContent(/free from/);
     expect(screen.getByText(/unless a delivery fee rule below sets its own/i)).toBeInTheDocument();
     expect(screen.queryByText(/this one figure/i)).toBeNull();
+  });
+
+  it("edits a rule in the same form, instead of deleting and adding it again (A4 FE-28)", async () => {
+    admin.listShippingRules.mockResolvedValue([lagos]);
+    admin.updateShippingRule.mockResolvedValue({});
+    await ready();
+    await userEvent.click(screen.getByRole("button", { name: `Edit ${lagos.name}` }));
+    const name = screen.getByLabelText(/^name/i, { selector: "#rule_name" });
+    expect(name).toHaveValue(lagos.name);
+    expect(name).toHaveFocus();
+    const fee = screen.getByLabelText(/^fee/i);
+    expect(fee).toHaveValue(lagos.flat_rate);
+    await userEvent.clear(fee);
+    await userEvent.type(fee, "2500.00");
+    await userEvent.click(screen.getByRole("button", { name: "Save rule" }));
+    await waitFor(() =>
+      expect(admin.updateShippingRule).toHaveBeenCalledWith("rule-1", {
+        name: lagos.name, state: lagos.state, flat_rate: "2500.00", free_threshold_override: lagos.free_threshold_override,
+      }),
+    );
+    expect(admin.createShippingRule).not.toHaveBeenCalled();
+    expect(await screen.findByRole("button", { name: /add rule/i })).toBeInTheDocument();
+    expect(name).toHaveValue("");
+  });
+
+  it("leaves the rule alone when editing is cancelled (A4 FE-28)", async () => {
+    admin.listShippingRules.mockResolvedValue([lagos]);
+    await ready();
+    await userEvent.click(screen.getByRole("button", { name: `Edit ${lagos.name}` }));
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(admin.updateShippingRule).not.toHaveBeenCalled();
+    expect(screen.getByLabelText(/^name/i, { selector: "#rule_name" })).toHaveValue("");
   });
 
   it("sets a new rule's own figure, and sends none when it is left empty", async () => {
