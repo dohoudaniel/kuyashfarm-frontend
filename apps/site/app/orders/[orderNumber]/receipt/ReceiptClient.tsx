@@ -104,12 +104,14 @@ export default function ReceiptClient({ orderNumber }: { orderNumber: string }) 
 
   return (
     <main className="bg-cream px-4 pb-10 pt-28 print:bg-white print:p-0">
-      {/* Print only the receipt: the site header and footer are outside it. */}
+      {/* Print only the receipt: the site header and footer are outside it, and
+          the last rule gives back their space (it printed as a blank sheet). */}
       <style>{`@media print {
         body * { visibility: hidden !important; }
         #receipt, #receipt * { visibility: visible !important; }
         #receipt { position: absolute; inset: 0 auto auto 0; width: 100%; box-shadow: none; }
         .no-print { display: none !important; }
+        body *:not(:has(#receipt), #receipt, #receipt *) { display: none !important; }
       }`}</style>
 
       <div className="no-print mx-auto mb-4 flex max-w-3xl flex-wrap items-center justify-between gap-2">

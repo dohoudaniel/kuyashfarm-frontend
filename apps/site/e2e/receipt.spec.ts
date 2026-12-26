@@ -57,3 +57,15 @@ for (const width of [360, 1280]) {
     });
   });
 }
+
+test("a short receipt prints on one sheet", async ({ page, request, browserName }) => {
+  test.skip(browserName !== "chromium", "Only Chromium can print to a PDF here.");
+  await signedInCustomer(page, request, "receipt-print");
+  const order = await placeOrder(page);
+  await page.goto(`/orders/${order}/receipt`);
+  await expect(page.getByRole("button", { name: "Print or save as PDF" })).toBeVisible();
+
+  // The site's footer was hidden but kept its space: a second, blank sheet.
+  const pdf = (await page.pdf({ format: "A4" })).toString("latin1");
+  expect(pdf.match(/\/Type\s*\/Page\b/g)).toHaveLength(1);
+});
