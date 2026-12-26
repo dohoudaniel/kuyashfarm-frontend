@@ -149,11 +149,13 @@ export default function LoginClient() {
       await (next === "/"
         ? resendVerification(formData.email)
         : resendVerification(formData.email, next));
-    } catch {
-      // The answer is the same either way; a throttled or failed request is
-      // not worth a second error on a page that already shows one.
+      setResendState("sent");
+    } catch (err: unknown) {
+      // Said in place of the first error: "on its way" kept people waiting
+      // for an email nobody had sent (A4 AUTH-12).
+      setError(err instanceof Error ? err.message : "The link was not sent. Please try again.");
+      setResendState("idle");
     }
-    setResendState("sent");
   };
 
   /** Switch between the app's code and a recovery code, with an empty box, focused. */

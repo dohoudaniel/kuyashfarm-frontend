@@ -187,6 +187,18 @@ describe("shop and delivery", () => {
     );
   });
 
+  it("saves only what was changed, so an old page undoes nobody's newer change (A4 BIZ-8)", async () => {
+    await ready();
+    await userEvent.click(screen.getByRole("switch", { name: /cash on delivery/i }));
+    await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    await waitFor(() => expect(admin.updateSettings).toHaveBeenCalledWith({ cod_enabled: false }));
+
+    // And back again: compared with what was saved, not with the first load.
+    await userEvent.click(screen.getByRole("switch", { name: /cash on delivery/i }));
+    await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    await waitFor(() => expect(admin.updateSettings).toHaveBeenLastCalledWith({ cod_enabled: true }));
+  });
+
   it("no longer warns that cash collection is missing: drivers and staff record it (CD-1 to CD-4)", async () => {
     await ready();
     expect(screen.queryByText(/cash collection is not built/i)).toBeNull();

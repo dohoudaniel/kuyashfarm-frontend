@@ -27,6 +27,8 @@ import { apiClient, hasSessionHint, isPassingFailure } from "@kuyash/api/client"
 import * as authApi from "@kuyash/api/auth";
 import { clearCartSessionId, mergeCart } from "@kuyash/api/cart";
 import type { User } from "@kuyash/api/types";
+import { reloadPage } from "./reload";
+import { SignOutNotice } from "./SignOutNotice";
 
 /**
  * What a password sign-in produced.
@@ -88,6 +90,42 @@ interface AuthContextValue {
 /** How long to wait before asking about an unconfirmed session again. */
 const CHECK_AGAIN_MS = [5_000, 10_000, 30_000];
 
+/** How long to wait before telling the server again that somebody signed out. */
+const SIGN_OUT_AGAIN_MS = 15_000;
+
+/**
+ * A note that somebody signed out and the server may not know yet, kept so
+ * the next page finishes the job rather than signing them back in (A4
+ * AUTH-19). It says nothing about who. Without storage there is no note.
+ */
+const SIGNING_OUT = "kuyash_signing_out";
+const signingOut = {
+  note() {
+    try {
+      localStorage.setItem(SIGNING_OUT, "1");
+    } catch {
+      /* storage is off */
+    }
+  },
+  clear() {
+    try {
+      localStorage.removeItem(SIGNING_OUT);
+    } catch {
+      /* storage is off */
+    }
+  },
+  noted(withoutStorage: boolean): boolean {
+    try {
+      return localStorage.getItem(SIGNING_OUT) === "1";
+    } catch {
+      return withoutStorage;
+    }
+  },
+};
+
+/** Where an app's tabs tell each other who signed in or out: `{ userId }`, null for out. */
+const SESSION_CHANNEL = "kuyash-session";
+
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 /**
@@ -125,6 +163,8 @@ export const AuthProvider: React.FC<{
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [sessionUnconfirmed, setSessionUnconfirmed] = useState(false);
+  /** Signed out here, but the server has not heard. */
+  const [signOutUnfinished, setSignOutUnfinished] = useState(false);
   const bootstrapped = useRef(false);
   /** Goes up when a look at the session starts or stops mattering. */
   const look = useRef(0);
@@ -140,6 +180,55 @@ export const AuthProvider: React.FC<{
     setSessionUnconfirmed(false);
     setIsLoading(false);
   }, []);
+
+  const channel = useRef<BroadcastChannel | null>(null);
+  const announce = useCallback((userId: string | null) => channel.current?.postMessage({ userId }), []);
+
+  // Every tab of this app shares one session, so a change in one is a change
+  // in all (A4 AUTH-18). A tab where nobody is signed in is left alone.
+  const shown = useRef<string | null>(null);
+  useEffect(() => {
+    shown.current = user?.id ?? null;
+    apiClient.setSessionUser(shown.current);
+  }, [user]);
+  useEffect(() => {
+    if (typeof BroadcastChannel === "undefined") return;
+    const tabs = new BroadcastChannel(SESSION_CHANNEL);
+    channel.current = tabs;
+    tabs.onmessage = (event: MessageEvent<{ userId: string | null }>) => {
+      const { userId } = event.data;
+      if (!shown.current || userId === shown.current) return;
+      if (userId) {
+        reloadPage();
+        return;
+      }
+      apiClient.setAccessToken(null);
+      settle(null);
+      onSignOutRef.current?.();
+    };
+    return () => {
+      channel.current = null;
+      tabs.close();
+    };
+  }, [settle]);
+
+  /** Tell the server; a failure it may get over is said and left to be tried again. */
+  const finishSignOut = useCallback(async () => {
+    try {
+      await authApi.logout();
+    } catch (error) {
+      if (isPassingFailure(error)) {
+        setSignOutUnfinished(true);
+        return;
+      }
+      // Refused: there is no session left to end.
+    }
+    signingOut.clear();
+    setSignOutUnfinished(false);
+  }, []);
+
+  /** The newest `checkSession`, for its own timer to call. */
+  const checkSessionRef = useRef<() => Promise<void>>(async () => {});
 
   /**
    * Restore the session on load.
@@ -164,7 +253,16 @@ export const AuthProvider: React.FC<{
     // request still runs the normal refresh path. Nothing is authorised on the
     // strength of this cookie.
     if (!hasSessionHint()) {
+      signingOut.clear();
       settle(null);
+      return;
+    }
+
+    // Signing out had not reached the server when the last page closed: that
+    // is finished, not undone (A4 AUTH-19).
+    if (signingOut.noted(false)) {
+      settle(null);
+      await finishSignOut();
       return;
     }
 
@@ -188,11 +286,26 @@ export const AuthProvider: React.FC<{
       again.current.tries += 1;
       again.current.timer = setTimeout(() => void checkSessionRef.current(), wait);
     }
-  }, [settle]);
-  const checkSessionRef = useRef(checkSession);
+  }, [finishSignOut, settle]);
   useEffect(() => {
     checkSessionRef.current = checkSession;
   }, [checkSession]);
+
+  const retrySignOut = useCallback(() => {
+    // Somebody has signed in since, here or in another tab: theirs stays.
+    if (signingOut.noted(true)) void finishSignOut();
+    else setSignOutUnfinished(false);
+  }, [finishSignOut]);
+
+  useEffect(() => {
+    if (!signOutUnfinished) return;
+    const timer = setInterval(retrySignOut, SIGN_OUT_AGAIN_MS);
+    window.addEventListener("online", retrySignOut);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("online", retrySignOut);
+    };
+  }, [signOutUnfinished, retrySignOut]);
 
   useEffect(() => {
     if (bootstrapped.current) return;
@@ -201,9 +314,16 @@ export const AuthProvider: React.FC<{
     // When a refresh finally fails, drop the session rather than leaving a
     // stale user on screen with a dead token.
     apiClient.setUnauthenticatedHandler(() => setUser(null));
+    apiClient.setOtherUserHandler(reloadPage);
+    // Only the browser can say whether anybody is signed in (a cookie), so the
+    // first answer has to come after the page is shown.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void checkSession();
 
-    return () => apiClient.setUnauthenticatedHandler(null);
+    return () => {
+      apiClient.setUnauthenticatedHandler(null);
+      apiClient.setOtherUserHandler(null);
+    };
   }, [checkSession]);
 
   // Nobody is waiting for the answer once the page has gone.
@@ -223,9 +343,12 @@ export const AuthProvider: React.FC<{
     // again afterwards, so a customer who had just signed in saw an empty
     // cart (OI-1). The access token is already on the client, so the merge
     // does not need React state to be updated first.
+    signingOut.clear();
+    setSignOutUnfinished(false);
     await mergeGuestBasket();
     settle(signedIn);
-  }, [settle]);
+    announce(signedIn.id);
+  }, [announce, settle]);
 
   /**
    * Sign in with a password.
@@ -319,17 +442,16 @@ export const AuthProvider: React.FC<{
   }, []);
 
   const logout = useCallback(async () => {
-    // Always clear locally, even if the server call fails — otherwise a
-    // network blip leaves someone looking signed in when they are not.
-    try {
-      await authApi.logout();
-    } finally {
-      settle(null);
-      // One person's saved products must not survive into the next session on
-      // a shared device: the app clears what it keeps (the site's wishlist).
-      onSignOutRef.current?.();
-    }
-  }, [settle]);
+    // Always clear locally, even if the server call fails. The server is told
+    // until it has heard, and `SignOutNotice` says so meanwhile.
+    signingOut.note();
+    await finishSignOut();
+    settle(null);
+    announce(null);
+    // One person's saved products must not survive into the next session on
+    // a shared device: the app clears what it keeps (the site's wishlist).
+    onSignOutRef.current?.();
+  }, [announce, finishSignOut, settle]);
 
   const refresh = useCallback(async () => {
     try {
@@ -396,7 +518,12 @@ export const AuthProvider: React.FC<{
     ],
   );
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+      {signOutUnfinished && <SignOutNotice onRetry={retrySignOut} />}
+    </AuthContext.Provider>
+  );
 };
 
 export function useAuth(): AuthContextValue {

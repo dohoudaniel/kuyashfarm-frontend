@@ -109,8 +109,9 @@ export function ProductForm({ product, categories, onSaved, onCancel }: Props) {
   const canSetAlert = !!product && holds(user, "inventory.manage");
   const { href } = useBackofficeRouting();
 
-  const [initial] = useState<ProductInput>(() => (product ? fromProduct(product) : EMPTY));
-  const initialAlert = product ? String(product.low_stock_threshold) : "";
+  /** As the server last gave it; what differs from it is what is sent. */
+  const [initial, setInitial] = useState<ProductInput>(() => (product ? fromProduct(product) : EMPTY));
+  const [initialAlert, setInitialAlert] = useState(product ? String(product.low_stock_threshold) : "");
   const [form, setForm] = useState<ProductInput>(initial);
   const [alert, setAlert] = useState(initialAlert);
   const [photos, setPhotos] = useState<StagedPhoto[]>([]);
@@ -176,12 +177,20 @@ export function ProductForm({ product, categories, onSaved, onCancel }: Props) {
     setStage(product ? "Saving…" : "Creating…");
     try {
       if (product) {
-        // Staff never send a price, so there is nothing for the API to refuse;
-        // likewise the alert for anyone who may not manage stock.
-        const payload: ProductInput = { ...form };
+        // Only what was changed here: sending the rest would undo what
+        // somebody else changed since this page opened (A4 BIZ-8). Staff
+        // cannot change a price, nor the alert without managing stock, so
+        // neither is sent for them.
+        const payload: ProductInput = Object.fromEntries(
+          Object.entries(form).filter(([field]) => changed(field as keyof ProductInput)),
+        );
         if (!canSetPrice) delete payload.base_price;
-        if (canSetAlert) payload.low_stock_threshold = Number(alert.trim());
+        if (alertChanged) payload.low_stock_threshold = Number(alert.trim());
         saved = await updateProduct(product.slug, payload);
+        setInitial(fromProduct(saved));
+        setForm(fromProduct(saved));
+        setInitialAlert(String(saved.low_stock_threshold));
+        setAlert(String(saved.low_stock_threshold));
       } else {
         saved = await createProduct(form);
       }

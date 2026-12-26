@@ -206,6 +206,9 @@ export class ApiClient {
   private accessToken: string | null = null;
   private refreshInFlight: Promise<boolean> | null = null;
   private onUnauthenticated: (() => void) | null = null;
+  /** Who this page is showing, so a refresh cannot turn it into somebody else. */
+  private sessionUser: string | null = null;
+  private onOtherUser: (() => void) | null = null;
 
   constructor(baseUrl: string) {
     this.baseUrl = baseUrl.replace(/\/$/, "");
@@ -229,6 +232,16 @@ export class ApiClient {
   /** Lets AuthContext clear its state when a refresh finally fails. */
   setUnauthenticatedHandler(handler: (() => void) | null): void {
     this.onUnauthenticated = handler;
+  }
+
+  /** Whose page this is; null while nobody is signed in. */
+  setSessionUser(id: string | null): void {
+    this.sessionUser = id;
+  }
+
+  /** Called when this browser's session turns out to be another person's. */
+  setOtherUserHandler(handler: (() => void) | null): void {
+    this.onOtherUser = handler;
   }
 
   /**
@@ -381,6 +394,9 @@ export class ApiClient {
    * False means the API said the session is over. When it could not say, this
    * tries again and then throws what went wrong, and the old token is kept:
    * without it the next request would go out as a guest's (A4 AUTH-4).
+   *
+   * Also false when the session is now another person's, who signed in in
+   * another tab: this page's request must not go out as theirs (A4 AUTH-18).
    */
   private refreshAccessToken(): Promise<boolean> {
     if (this.refreshInFlight) return this.refreshInFlight;
@@ -400,11 +416,15 @@ export class ApiClient {
         for (let attempt = 0; ; attempt += 1) {
           try {
             const data = await acrossTabs(() =>
-              this.request<{ access_token: string }>("/auth/refresh/", {
+              this.request<{ access_token: string; user_id?: string }>("/auth/refresh/", {
                 method: "POST",
                 skipRefresh: true,
               }),
             );
+            if (this.sessionUser && data.user_id && data.user_id !== this.sessionUser) {
+              this.onOtherUser?.();
+              return false;
+            }
             this.accessToken = data.access_token;
             return true;
           } catch (error) {

@@ -25,6 +25,7 @@ import { useAuth } from "@kuyash/auth/AuthContext";
 import { useSignedInAway } from "@kuyash/auth/useSignedInAway";
 import { Mail, Lock, User, Phone, AlertCircle, ArrowRight, Check } from "lucide-react";
 import { ApiError } from "@kuyash/api/client";
+import { resendVerification } from "@kuyash/api/auth";
 import { AuthField, AuthHeading, AuthPending, AuthShell } from "@/components/auth/AuthShell";
 import { useStoreConfig } from "@kuyash/site-kit/contact/StoreConfigContext";
 import { farmFacts, sizedFarm } from "@/lib/facts";
@@ -81,8 +82,11 @@ export default function RegisterClient() {
   // page stays scrolled where the button was, on the footer, and a screen
   // reader hears nothing (P8-B-1). Focusing the heading scrolls it into view.
   const doneHeading = useRef<HTMLHeadingElement>(null);
+  /** Back from "Check your email" to correct the address: go straight to it. */
+  const correcting = useRef(false);
   useEffect(() => {
     if (submitted) doneHeading.current?.focus();
+    else if (correcting.current) document.getElementById("email")?.focus();
   }, [submitted]);
 
   /**
@@ -228,6 +232,17 @@ export default function RegisterClient() {
             Nothing arrived? Check your spam folder. If you already had an account with us, the
             email explains how to get back in.
           </p>
+          <SendAgain email={formData.email} next={next === "/" ? undefined : next} />
+          <button
+            type="button"
+            onClick={() => {
+              correcting.current = true;
+              setSubmitted(false);
+            }}
+            className={TEXT_BUTTON}
+          >
+            Wrong address? Change it
+          </button>
           <Link
             href={signInHref}
             className="mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-6 font-semibold text-white transition-colors duration-200 hover:bg-secondary"
@@ -374,5 +389,50 @@ export default function RegisterClient() {
         </Link>
       </p>
     </AuthShell>
+  );
+}
+
+const TEXT_BUTTON =
+  "mt-2 inline-flex min-h-11 items-center text-sm font-medium text-label underline underline-offset-4 hover:text-primary disabled:opacity-60";
+
+/**
+ * The same email once more (A4 AUTH-12). The API answers alike whether or not
+ * the address needs confirming, and sends one a minute at most without saying
+ * so, hence the words.
+ */
+function SendAgain({ email, next }: { email: string; next?: string }) {
+  const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
+  const [error, setError] = useState("");
+
+  async function send() {
+    setState("sending");
+    setError("");
+    try {
+      await resendVerification(email, next);
+      setState("sent");
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "The email was not sent. Please try again.");
+      setState("idle");
+    }
+  }
+
+  return (
+    <div className="mt-4 text-sm">
+      {error && (
+        <p role="alert" className="text-tone-danger">
+          {error}
+        </p>
+      )}
+      {state === "sent" ? (
+        <p role="status" className="text-body">
+          If this address still needs confirming, another email is on its way. We send one a minute
+          at most, so give it a little time.
+        </p>
+      ) : (
+        <button type="button" onClick={() => void send()} disabled={state === "sending"} className={TEXT_BUTTON}>
+          {state === "sending" ? "Sending…" : "Send it again"}
+        </button>
+      )}
+    </div>
   );
 }
