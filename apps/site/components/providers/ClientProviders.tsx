@@ -16,6 +16,11 @@ import { ChatWidget } from "@/components/chat/ChatWidget";
 import { NotificationToast } from "@kuyash/ui/NotificationToast";
 import { forgetVisitor } from "@/lib/forget-visitor";
 
+/** Saved products, and everything else one person leaves in the browser. */
+function clearSavedProducts() {
+  forgetVisitor();
+}
+
 interface ClientProvidersProps {
   children: ReactNode;
 }
@@ -45,7 +50,7 @@ export function ClientProviders({ children }: ClientProvidersProps) {
         animates through JavaScript and is untouched by a media query.
       */}
       <MotionConfig reducedMotion="user">
-        <AuthProvider onSignOut={forgetVisitor}>
+        <AuthProvider onSignOut={clearSavedProducts}>
           {children}
           <ChatWidget />
           <NotificationToast />
