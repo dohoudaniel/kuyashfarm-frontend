@@ -207,7 +207,14 @@ export function AccountShop({ initial = null }: { initial?: FirstPage | null }) 
 
   return (
     <div className={cx(!inShell && "min-h-screen bg-canvas pt-28")}>
-      <div className="flex flex-col gap-6 px-4 pt-6 pb-24 sm:px-6 lg:flex-row lg:items-start lg:px-8 lg:pt-8 lg:pb-12">
+      <div
+        className={cx(
+          "flex flex-col gap-6 pt-6 pb-24 lg:flex-row lg:items-start lg:pt-8 lg:pb-12",
+          // Under the public header it keeps the site's width; the account
+          // shell has a width of its own.
+          inShell ? "px-4 sm:px-6 lg:px-8" : "content-container",
+        )}
+      >
         <div className="flex min-w-0 flex-1 flex-col gap-5">
           <div>
             <h1 className="font-serif text-h2 font-bold text-ink">Shop</h1>
