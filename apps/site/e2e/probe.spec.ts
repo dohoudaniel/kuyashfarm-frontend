@@ -74,6 +74,26 @@ test.describe("the probe itself", () => {
     `);
     expect(await probe(page)).toEqual({ overflow: [], targets: [], smallText: [], landmarks: [], headings: [] });
   });
+
+  test("a footer link may be 32 px tall with a mouse, and nothing else may", async ({ browser }) => {
+    const row = (name: string, height: number) =>
+      `<a href="/x" style="display: inline-block; width: 60px; height: ${height}px">${name}</a>`;
+    const html = `
+      <main><h1>Title</h1>${row("Main", 32)}<article><footer>${row("Article", 32)}</footer></article></main>
+      <footer>${row("Row", 32)}${row("Low", 31)}<button style="width: 60px; height: 32px">Press</button></footer>`;
+    const small = async (hasTouch: boolean) => {
+      const context = await browser.newContext({ hasTouch });
+      try {
+        const page = await context.newPage();
+        await page.setContent(html);
+        return (await probe(page)).targets.map((line) => /"(\w+)"/.exec(line)?.[1]);
+      } finally {
+        await context.close();
+      }
+    };
+    expect(await small(false)).toEqual(["Main", "Article", "Low", "Press"]);
+    expect(await small(true)).toEqual(["Main", "Article", "Row", "Low", "Press"]);
+  });
 });
 
 for (const { viewport, hasTouch } of DEVICES) {
