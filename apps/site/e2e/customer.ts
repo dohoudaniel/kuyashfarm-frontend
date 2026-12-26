@@ -33,7 +33,7 @@ export async function signedInCustomer(page: Page, request: APIRequestContext, l
 /** Places one order from the vegetables shelf; returns its number. */
 export async function placeOrder(page: Page): Promise<string> {
   await page.goto("/shop/vegetables");
-  await page.getByRole("button", { name: /^Add .+ to cart$/ }).first().click();
+  await (await hydrated(page.getByRole("button", { name: /^Add .+ to cart$/ }).first())).click();
   await expect(page.getByRole("button", { name: /^Cart, [1-9]/ })).toBeVisible();
 
   await page.goto("/checkout");
