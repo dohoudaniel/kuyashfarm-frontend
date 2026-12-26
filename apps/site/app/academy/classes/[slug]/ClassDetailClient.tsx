@@ -485,11 +485,11 @@ export function ClassDetailClient({ cls: cached }: { cls: AcademyClassDetail }) 
                   <p className="text-center text-caption text-body">
                     By booking you accept our{" "}
                     <Link href="/terms" target="_blank" className="font-medium text-action underline">
-                      Terms &amp; Conditions
+                      terms
                     </Link>
                     . Our{" "}
                     <Link href="/privacy" target="_blank" className="font-medium text-action underline">
-                      Privacy Policy
+                      privacy policy
                     </Link>{" "}
                     says how we use these details.
                   </p>
