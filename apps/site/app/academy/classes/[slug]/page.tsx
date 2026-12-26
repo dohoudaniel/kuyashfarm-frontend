@@ -10,6 +10,7 @@ import type { Metadata } from "next";
 
 import { fetchClassesPublic, fetchClassPublicOrNull } from "@kuyash/api/academy";
 import { canonical } from "@/lib/canonical";
+import { farmPicture } from "@/lib/share-card";
 import { ClassDetailClient } from "./ClassDetailClient";
 
 interface PageProps {
@@ -45,7 +46,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     openGraph: {
       title: `${cls.title} | Kuyash Farm Academy`,
       description: cls.description,
-      images: cls.image ? [{ url: cls.image }] : undefined,
+      images: cls.image ? [{ url: cls.image }] : await farmPicture(),
     },
   };
 }

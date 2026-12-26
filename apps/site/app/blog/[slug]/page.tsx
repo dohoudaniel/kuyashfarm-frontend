@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { fetchPost } from "@/lib/api/blog";
 import { canonical } from "@/lib/canonical";
+import { farmPicture } from "@/lib/share-card";
 import { ArticleClient } from "./ArticleClient";
 
 /**
@@ -51,7 +52,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       publishedTime: post.published_at,
       authors: post.author_name ? [post.author_name] : undefined,
       // Falls back to the site-wide card when a post has no cover.
-      images: post.cover_image ? [{ url: post.cover_image }] : undefined,
+      images: post.cover_image ? [{ url: post.cover_image }] : await farmPicture(),
     },
     // A demo post (staging's BLOG_DEMO_POSTS) is not for search engines.
     ...(post.is_demo ? { robots: { index: false, follow: false } } : {}),

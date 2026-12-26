@@ -19,6 +19,7 @@ import { Breadcrumb } from "@kuyash/ui";
 import { fetchProductPublic, fetchProductsPublic } from "@kuyash/api/catalogue";
 import { ApiError } from "@kuyash/api/client";
 import { canonical } from "@/lib/canonical";
+import { farmPicture } from "@/lib/share-card";
 import { isSlug } from "@/lib/slug";
 import { fetchDelivery } from "@kuyash/api/delivery";
 import type { ProductDetail } from "@kuyash/api/types";
@@ -46,7 +47,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       openGraph: {
         title: product.name,
         description: product.description,
-        images: product.primary_image ? [product.primary_image] : undefined,
+        images: product.primary_image ? [product.primary_image] : await farmPicture(),
       },
     };
   } catch {

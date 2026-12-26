@@ -3,18 +3,22 @@ import type { Metadata } from "next";
 import { fetchBlogCategories, fetchPosts } from "@/lib/api/blog";
 import { BlogClient } from "./BlogClient";
 import { canonical } from "@/lib/canonical";
+import { farmPicture } from "@/lib/share-card";
 
-export const metadata: Metadata = {
-  alternates: canonical("/blog"),
-  title: "Blog",
-  description:
-    "Research, practical guides and field-tested insights to help you farm better, smarter and sustainably.",
-  openGraph: {
-    title: "Kuyash Integrated Farm Journal",
-    description: "Practical knowledge for modern Nigerian agriculture.",
-    type: "website",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    alternates: canonical("/blog"),
+    title: "Blog",
+    description:
+      "Research, practical guides and field-tested insights to help you farm better, smarter and sustainably.",
+    openGraph: {
+      title: "Kuyash Integrated Farm Journal",
+      description: "Practical knowledge for modern Nigerian agriculture.",
+      type: "website",
+      images: await farmPicture(),
+    },
+  };
+}
 
 /**
  * The blog.
