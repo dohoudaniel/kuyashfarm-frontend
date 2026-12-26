@@ -74,7 +74,8 @@ test("overview: today's sections are there", async ({ adminPage: page }) => {
   await page.goto(`${ADMIN}/`);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   for (const section of [/orders to pack/i, /running low/i, /waiting on you/i]) {
-    await expect(page.getByText(section).first()).toBeVisible();
+    // The menu holds the same words for screen readers, hidden.
+    await expect(page.getByText(section).filter({ visible: true }).first()).toBeVisible();
   }
   await expect(page.getByText(/taken so far/)).toBeVisible();
 });
@@ -106,11 +107,11 @@ test("an order from placed to delivered: pack, cash, refund, courier, delivered"
   await page.getByRole("button", { name: /^Refund/ }).click();
   await dialog(page).getByLabel("Amount (₦)").fill("999999");
   await dialog(page).getByLabel(/^Reason/).fill("Audit: over-refund check");
-  await dialog(page).getByRole("button", { name: "Refund", exact: true }).click();
+  await dialog(page).getByRole("button", { name: "Refund ₦999,999.00", exact: true }).click();
   await expect(dialog(page).getByText(/remains refundable/)).toBeVisible();
   await dialog(page).getByLabel("Amount (₦)").fill("1000");
-  await dialog(page).getByRole("button", { name: "Refund", exact: true }).click();
-  await expect(page.getByText(`Refunded ₦1,000.00 on ${number}.`)).toBeVisible();
+  await dialog(page).getByRole("button", { name: "Refund ₦1,000.00", exact: true }).click();
+  await expect(page.getByText(`₦1,000.00 recorded as given back in cash on ${number}.`)).toBeVisible();
 
   // A script address is not a tracking link.
   await page.getByRole("button", { name: /ship by courier/i }).click();
@@ -281,12 +282,9 @@ test("staff: an invitation is accepted, and the new person reaches the staff app
   await expect(invitee).toHaveURL(new RegExp(`^${STAFF}/`), { timeout: 20_000 });
   await expect(invitee.getByRole("heading", { level: 1 })).toBeVisible();
 
-  // The link works once.
+  // The link works once. Signed in, they are asked only for a yes (AUTH-30).
   await invitee.goto(`${AUDIT_SITE_URL}${link}`);
-  await (await hydrated(invitee.locator("#full_name"))).fill("Audit Invitee");
-  await invitee.locator("#password").fill(password);
-  await invitee.locator("#confirm").fill(password);
-  await invitee.getByRole("button", { name: "Create my account" }).click();
+  await (await hydrated(invitee.getByRole("button", { name: "Accept the invitation" }))).click();
   await expect(invitee.getByRole("alert").filter({ hasText: "That invitation has already been used." })).toBeVisible();
   await context.close();
 });

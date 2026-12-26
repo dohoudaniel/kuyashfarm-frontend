@@ -4,7 +4,11 @@
  * Component would share between visitors.
  */
 
+import type { Metadata } from "next";
+
 import ShowcaseClient from "@kuyash/backoffice/showcase/ShowcaseClient";
+
+export const metadata: Metadata = { title: "Services and projects" };
 
 export default function AdminShowcasePage() {
   return <ShowcaseClient />;

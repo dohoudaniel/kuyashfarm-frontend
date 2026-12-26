@@ -26,9 +26,9 @@ export async function guestCashOrder(page: Page, email: string): Promise<string>
   await addToCart(page, "/shop/fruits/bananas");
   await page.goto("/checkout");
   await fillDelivery(page, email, "Nasarawa");
-  await page.getByRole("button", { name: /cash on delivery/i }).click();
+  await page.locator("label").filter({ hasText: "Cash on delivery" }).click();
   await page.locator("#accept_terms").check();
-  await page.getByRole("button", { name: /^place order$/i }).click();
+  await page.getByRole("button", { name: /^place order/i }).click();
   await expect(page).toHaveURL(/\/orders\/KF-[\d-]+\?placed=1/, { timeout: 20_000 });
   return page.url().match(/KF-[\d-]+/)![0];
 }

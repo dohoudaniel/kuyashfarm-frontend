@@ -99,7 +99,8 @@ test("a driver at the admin app is refused, with a link to their round", async (
 
 test("a customer asking for an app stays on the site, with no card", async ({ page }) => {
   await submitPassword(page, persona("customer"), auditPassword(), `${AUDIT_DRIVER_URL}/`);
-  await expect(page).toHaveURL(`${AUDIT_SITE_URL}/`, { timeout: 20_000 });
+  // Their own Home, where every customer lands (owner, 16 December 2026).
+  await expect(page).toHaveURL(`${AUDIT_SITE_URL}/account`, { timeout: 20_000 });
   await expect(page.getByRole("heading", { name: /welcome back/i })).toHaveCount(0);
 });
 
