@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import { hydrated } from "../hydrated";
 import { auditPassword, persona, signIn, signInWithCode, submitPassword } from "./personas";
 import { AUDIT_ADMIN_URL, AUDIT_DRIVER_URL, AUDIT_SITE_URL, AUDIT_STAFF_URL } from "./stack";
 
@@ -139,9 +140,11 @@ test.fail("P8-E-1: the driver's site menu links to the driver app", async ({ pag
   // With no `next`, a driver is handed to the round; come back to the shop.
   await expect(page).toHaveURL(`${AUDIT_DRIVER_URL}/`, { timeout: 15_000 });
   await page.goto(`${AUDIT_SITE_URL}/`);
-  await page.locator('button[aria-haspopup="menu"]:visible').click();
-  const menu = page.getByRole("menu");
-  await expect(menu.getByRole("link", { name: "My orders" })).toBeVisible();
+  // The account menu is a button and the panel it controls (17 December).
+  const button = await hydrated(page.getByRole("button", { name: /danjuma/i }));
+  await button.click();
+  const menu = page.locator(`[id="${await button.getAttribute("aria-controls")}"]`);
+  await expect(menu.getByRole("link", { name: "Orders" })).toBeVisible();
   await expect(menu.locator(`a[href^="${AUDIT_DRIVER_URL}"]`)).toHaveCount(1, { timeout: 5_000 });
 });
 
