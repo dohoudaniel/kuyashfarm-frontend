@@ -23,6 +23,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { useAuth } from "@kuyash/auth/AuthContext";
 import { useWishlistStore } from "@/lib/store/useWishlistStore";
 import { DURATION, EASE, tap } from "@/lib/motion";
+import { useHydrated } from "@/lib/use-hydrated";
 import { cn } from "@kuyash/ui/utils";
 
 export function SaveButton({
@@ -38,13 +39,16 @@ export function SaveButton({
   onToggle?: (wasSaved: boolean) => void;
 }) {
   const { isAuthenticated } = useAuth();
+  // The server never draws a heart, and sign-in can finish before the page is
+  // hydrated: drawing one then would disagree with the server's page.
+  const hydrated = useHydrated();
   const reduced = useReducedMotion();
 
   const saved = useWishlistStore((state) => state.saved.has(slug));
   const busy = useWishlistStore((state) => state.pending.has(slug));
   const toggle = useWishlistStore((state) => state.toggle);
 
-  if (!isAuthenticated) return null;
+  if (!hydrated || !isAuthenticated) return null;
 
   return (
     <motion.button
