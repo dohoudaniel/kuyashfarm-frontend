@@ -9,7 +9,7 @@
 
 import { useId, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, ChevronDown, PackageOpen, PlayCircle } from "lucide-react";
 
 import type { Product } from "@kuyash/api/types";

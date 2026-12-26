@@ -9,7 +9,7 @@
  * instance of the same context.
  */
 import { ReactNode } from "react";
-import { MotionConfig } from "framer-motion";
+import { LazyMotion, MotionConfig, domAnimation } from "framer-motion";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { AuthProvider } from "@kuyash/auth/AuthContext";
 import { ChatWidget } from "@/components/chat/ChatWidget";
@@ -53,11 +53,19 @@ export function ClientProviders({ children }: ClientProvidersProps) {
         animates through JavaScript and is untouched by a media query.
       */}
       <MotionConfig reducedMotion="user">
-        <AuthProvider onSignOut={clearSavedProducts}>
-          {children}
-          <ChatWidget />
-          <NotificationToast />
-        </AuthProvider>
+        {/*
+          The library's small engine, for every `m` component below: a third
+          smaller than the whole one (A4 FSEC-3). It comes with the page rather
+          than after it, because a block that fades in would stay invisible if
+          a second download failed on a weak connection.
+        */}
+        <LazyMotion features={domAnimation}>
+          <AuthProvider onSignOut={clearSavedProducts}>
+            {children}
+            <ChatWidget />
+            <NotificationToast />
+          </AuthProvider>
+        </LazyMotion>
       </MotionConfig>
     </ErrorBoundary>
   );

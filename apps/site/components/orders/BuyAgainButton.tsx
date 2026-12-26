@@ -27,7 +27,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, RotateCcw } from "lucide-react";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 
 import { useCartStore } from "@kuyash/site-kit/store/useCartStore";
 import { tap } from "@/lib/motion";

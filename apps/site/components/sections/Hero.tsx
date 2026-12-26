@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useSyncExternalStore, type RefObject } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m as motion } from "framer-motion";
 import { Pause, Play } from "lucide-react";
 import { SitePhoto } from "@kuyash/site-kit/site-photos/SitePhoto";
 import { Button } from "@kuyash/ui";

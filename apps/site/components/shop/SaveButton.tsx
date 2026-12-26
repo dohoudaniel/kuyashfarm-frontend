@@ -18,7 +18,7 @@
  */
 
 import { Heart } from "lucide-react";
-import { motion, useReducedMotion } from "framer-motion";
+import { m as motion, useReducedMotion } from "framer-motion";
 
 import { useAuth } from "@kuyash/auth/AuthContext";
 import { useWishlistStore } from "@/lib/store/useWishlistStore";

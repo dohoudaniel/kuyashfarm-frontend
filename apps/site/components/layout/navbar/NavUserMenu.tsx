@@ -20,7 +20,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Briefcase, ChevronDown, GraduationCap, Heart, LogOut, Package, ShieldCheck, UserRound } from "lucide-react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { m as motion, AnimatePresence, useReducedMotion } from "framer-motion";
 
 import { cn } from "@kuyash/ui/utils";
 import { Avatar } from "@kuyash/ui/Avatar";
