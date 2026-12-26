@@ -20,6 +20,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CalendarDays, CheckCircle2, Clock, MapPin, Monitor, Users } from "lucide-react";
 
@@ -480,6 +481,17 @@ export function ClassDetailClient({ cls: cached }: { cls: AcademyClassDetail }) 
                       : user?.is_email_verified
                         ? `Pay ${formatPrice(Number(cls.price))} online after booking, or when you arrive at the farm.`
                         : `Pay ${formatPrice(Number(cls.price))} online within an hour of booking, or the seat is released.`}
+                  </p>
+                  <p className="text-center text-caption text-body">
+                    By booking you accept our{" "}
+                    <Link href="/terms" target="_blank" className="font-medium text-action underline">
+                      Terms &amp; Conditions
+                    </Link>
+                    . Our{" "}
+                    <Link href="/privacy" target="_blank" className="font-medium text-action underline">
+                      Privacy Policy
+                    </Link>{" "}
+                    says how we use these details.
                   </p>
                 </form>
               )}
