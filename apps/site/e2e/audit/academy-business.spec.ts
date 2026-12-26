@@ -133,14 +133,14 @@ test("a new customer applies for wholesale and uploads a document; a fake PDF is
   await expect(page.getByText("Upload a PDF or an image (JPEG, PNG or WebP).")).toBeVisible();
 
   await page.goto("/profile");
-  await page.getByRole("tab", { name: /applications/i }).click();
-  await expect(page.getByText("Wunmi Kitchens Ltd")).toBeVisible();
-  await expect(page.getByText("Pending", { exact: true })).toBeVisible();
+  const applications = page.getByRole("region", { name: "Business accounts" });
+  await expect(applications).toContainText("Wholesale: Wunmi Kitchens Ltd");
+  await expect(applications).toContainText(/submitted .+, not yet reviewed/i);
 });
 
 test("newsletter: subscribe, confirm by email, unsubscribe by email", async ({ page }) => {
   await page.goto("/academy");
-  const form = page.getByRole("region", { name: "Hear about new classes" });
+  const form = page.getByRole("region", { name: /delivered to your inbox/i });
   await (await hydrated(form.getByLabel("Email address"))).fill(subscriber);
   await form.getByRole("button", { name: /^subscribe$/i }).click();
   await expect(form.getByText("Check your email")).toBeVisible();
