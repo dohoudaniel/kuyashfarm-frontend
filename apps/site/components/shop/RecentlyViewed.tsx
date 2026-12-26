@@ -24,7 +24,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { m as motion } from "framer-motion";
 
-import { recentlyViewed, type ViewedProduct } from "@/lib/recently-viewed";
+import { RECENTLY_VIEWED_CLEARED, recentlyViewed, type ViewedProduct } from "@/lib/recently-viewed";
 import { DURATION, EASE, lift } from "@/lib/motion";
 
 export function RecentlyViewed({
@@ -37,7 +37,10 @@ export function RecentlyViewed({
   const [items, setItems] = useState<ViewedProduct[]>([]);
 
   useEffect(() => {
-    setItems(recentlyViewed(exclude));
+    const show = () => setItems(recentlyViewed(exclude));
+    show();
+    window.addEventListener(RECENTLY_VIEWED_CLEARED, show);
+    return () => window.removeEventListener(RECENTLY_VIEWED_CLEARED, show);
   }, [exclude]);
 
   if (items.length === 0) return null;

@@ -21,7 +21,7 @@ import type { BlogDoc, ImageInfo } from "./blog-content";
 import { apiClient } from "./client";
 import type { components } from "./schema";
 import type { ProjectStatus, ShowcaseKind } from "./showcase";
-import type { AccountType, Paginated, Product, Role } from "./types";
+import type { AccountType, Paginated, Role } from "./types";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Product photography
@@ -71,12 +71,6 @@ export function setPrimaryImage(slug: string, imageId: string): Promise<ProductI
 /** Delete one. The server promotes the next image if this was the primary. */
 export function deleteProductImage(slug: string, imageId: string): Promise<null> {
   return apiClient.delete<null>(`/staff/products/${slug}/images/${imageId}/`);
-}
-
-export function reorderProductImages(slug: string, imageIds: string[]): Promise<ProductImage[]> {
-  return apiClient.post<ProductImage[]>(`/staff/products/${slug}/images/reorder/`, {
-    image_ids: imageIds,
-  });
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -427,10 +421,6 @@ export function listStaffApplications(params?: {
   return apiClient.get<Paginated<StaffApplication>>(`/staff/applications/${suffix}`);
 }
 
-export function getStaffApplication(id: string): Promise<StaffApplication> {
-  return apiClient.get<StaffApplication>(`/staff/applications/${id}/`);
-}
-
 /**
  * Save one of an applicant's documents (spec 18 AR-1). Staff only; every
  * opening is audited server-side. Fetched with the session, then saved under
@@ -602,21 +592,6 @@ export interface Dashboard {
     fill_rate: number;
     awaiting_payment: number;
   };
-}
-
-export function getDashboard(): Promise<Dashboard> {
-  return apiClient.get("/staff/analytics/");
-}
-
-export function getSales(params?: { start?: string; end?: string }): Promise<
-  Record<string, unknown>
-> {
-  const query = new URLSearchParams();
-  if (params?.start) query.set("start", params.start);
-  if (params?.end) query.set("end", params.end);
-
-  const suffix = query.toString() ? `?${query}` : "";
-  return apiClient.get(`/staff/analytics/sales/${suffix}`);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -938,18 +913,6 @@ export function listSubscribers(params?: {
 // ─────────────────────────────────────────────────────────────────────────────
 // Catalogue, for the product list
 // ─────────────────────────────────────────────────────────────────────────────
-
-export function listAllProducts(params?: {
-  search?: string;
-  page?: number;
-}): Promise<Paginated<Product>> {
-  const query = new URLSearchParams();
-  if (params?.search) query.set("search", params.search);
-  if (params?.page) query.set("page", String(params.page));
-
-  const suffix = query.toString() ? `?${query}` : "";
-  return apiClient.get<Paginated<Product>>(`/products/${suffix}`);
-}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Own-fleet delivery (PRD §13 Q9)

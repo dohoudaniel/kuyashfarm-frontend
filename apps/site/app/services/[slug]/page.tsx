@@ -22,6 +22,7 @@ import { ServicePage } from "@kuyash/site-kit/showcase/service/ServicePage";
 import { serviceRecord, loadService } from "@/components/showcase/service/load";
 import { sitePhoto } from "@kuyash/site-kit/site-photos/fetch";
 import { canonical } from "@/lib/canonical";
+import { farmPicture } from "@/lib/share-card";
 import { BUILT_IN_SERVICE_PAGES, builtInService } from "@kuyash/site-kit/data/services-builtin";
 
 interface PageProps {
@@ -58,9 +59,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
         url: `https://kuyashfarm.com${path}`,
         siteName: SITE_NAME,
         type: "website",
-        ...(card && meta.shareCard
-          ? { images: [{ url: card.src, width: meta.shareCard.width, height: meta.shareCard.height, alt: card.alt }] }
-          : {}),
+        images:
+          card && meta.shareCard
+            ? [{ url: card.src, width: meta.shareCard.width, height: meta.shareCard.height, alt: card.alt }]
+            : await farmPicture(),
       },
       twitter: { card: "summary_large_image", title: shareTitle, description: meta.twitterDescription },
     };
@@ -79,7 +81,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       url: `https://kuyashfarm.com${path}`,
       siteName: SITE_NAME,
       type: "website",
-      ...(record.hero_image ? { images: [record.hero_image] } : {}),
+      images: record.hero_image ? [record.hero_image] : await farmPicture(),
     },
     twitter: { card: "summary_large_image", title: shareTitle, description: record.summary },
   };

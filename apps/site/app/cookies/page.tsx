@@ -25,7 +25,7 @@ export const metadata: Metadata = {
  */
 export default function CookiesPage() {
   return (
-    <LegalPage title="Cookie Policy" updated="7 December 2026">
+    <LegalPage title="Cookie Policy" updated="26 December 2026">
       <LegalSection heading="We do not track you">
         <p>
           There is no advertising, no analytics and no third-party tracking script on this site.
@@ -68,7 +68,7 @@ export default function CookiesPage() {
           <li>
             <strong>Products you looked at recently.</strong> The name, link and picture of the
             last four products you viewed, so the home page can show them again. It is kept only in
-            your browser and never sent to us.
+            your browser, never sent to us, and removed when you sign out.
           </li>
           <li>
             <strong>A Google sign-in check.</strong> A random value, stored for the current tab

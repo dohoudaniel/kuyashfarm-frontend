@@ -2,52 +2,64 @@
 
 Where staff do the work, who can get in, and what protects it.
 
-> Checked against the code on 2026-12-07. The design prototype this app grew
+> Checked against the code on 2026-12-26. The design prototype this app grew
 > from had a frontend-only admin panel that ran on `localStorage`, a
 > `SUPER_ADMIN` role, and a page that granted admin rights to anyone who
-> visited it. None of that exists here; `tests/no-fake-flows.test.ts` fails if
+> visited it. None of that exists here; `apps/site/tests/no-fake-flows.test.ts` fails if
 > the mock admin (`lib/features/*`) or `SUPER_ADMIN` comes back.
 
 ## Where it lives
 
-The back office is a set of React screens under `app/admin/`. Every screen
-talks to the Django API through `lib/api/admin.ts`; nothing is computed or
-stored in the browser.
+The screens are in `packages/backoffice/`, one folder each. Two apps mount them:
+
+- **The admin app**, `apps/admin/`, at `admin.kuyashfarm.com` (staging:
+  `staging.admin.kuyashfarm.com`). For administrators, with every screen.
+- **The site's `/admin`**, `apps/site/app/admin/`. It redirects to the admin app
+  once the site's `ADMIN_APP_URL` is set, and serves the same screens until then.
+
+`apps/staff/` and `apps/driver/` exist and are suspended since 15 December 2026.
+
+Every screen talks to the Django API through `packages/api/admin.ts`; nothing is
+computed or stored in the browser. A screen is named by its path ("/orders"), and
+`packages/backoffice/routing.tsx` puts it under `/admin` on the site.
 
 Django Admin is off in production (`ENABLE_DJANGO_ADMIN` defaults to `DEBUG`
 in `config/settings/base.py` and to `False` in `prod.py`). So these screens are
 the only place the business can be run from: anything they cannot do, nobody
 can do in production.
 
-| Route | Screen | Main endpoints | Who |
+| Screen | What it does | Main endpoints | Who |
 |---|---|---|---|
-| `/admin` | Overview | `GET /staff/analytics/`, `POST /staff/analytics/refresh/` | staff |
-| `/admin/analytics` | Analytics | `GET /staff/analytics/platform/` | staff |
-| `/admin/orders` | Orders: status changes, shipments, refunds | `/staff/orders/`, `/{n}/status/`, `/{n}/shipment/`, `/{n}/refund/` | staff; refunds admin only |
-| `/admin/products` | Products, photos, bulk tiers | `/staff/catalogue/products/`, `/staff/products/{slug}/images/`, `/staff/catalogue/products/{slug}/tiers/` | staff; prices and tiers admin only |
-| `/admin/inventory` | Restock, adjust, stock ledger | `/staff/inventory/`, `/{slug}/restock/`, `/{slug}/adjust/`, `/{slug}/ledger-check/`, `/staff/ledger/` | staff |
-| `/admin/delivery` | Drivers and delivery runs | `/staff/drivers/`, `/staff/delivery-runs/` and its `stops/`, `route/`, `start/` | staff |
-| `/admin/applications` | Wholesale and distributor applications | `/staff/applications/`, `/{id}/claim/`, `/approve/`, `/reject/` | staff |
-| `/admin/academy` | Registrations, classes, programmes, instructors | `/staff/academy/registrations/`, `/staff/academy/manage/classes/`, `/staff/academy/programs/`, `/staff/academy/instructors/` | staff |
-| `/admin/blog` | Blog posts | `/staff/blog/` | staff |
-| `/admin/subscribers` | Newsletter list | `GET /staff/newsletter/` | staff |
-| `/admin/users` | Customer and staff accounts | `/staff/users/`, `/summary/`, `/{id}/`; `/{id}/role/`, `/deactivate/`, `/reactivate/` | staff read; changes admin only |
-| `/admin/staff` | Staff invitations | `/staff/invitations/` | admin only |
-| `/admin/settings` | Store settings, categories, shipping and tax rules | `/staff/settings/`, `/staff/shipping-rules/`, `/staff/tax-rules/`, `/staff/catalogue/categories/` | staff read; changes admin only |
-| `/admin/system` | Health, email diagnostics, payment reconciliation | `/staff/health/`, `/staff/diagnostics/email/`, `/staff/payments/reconciliation/` | admin only |
+| `/` | Overview | `/staff/analytics/overview/` | staff |
+| `/orders`, `/orders/{number}` | Orders: status, shipment, cash received, refunds | `/staff/orders/` and its `counts/`, `{n}/status/`, `shipment/`, `record-cash/`, `resend-confirmation/`, `refund/` | staff; refunds admin only |
+| `/analytics` | Money and customers over time | `/staff/analytics/platform/`, `/staff/analytics/refresh/` | admin only |
+| `/products` | Products, photos, bulk tiers | `/staff/catalogue/products/`, its `{slug}/tiers/`, `/staff/products/{slug}/images/` | staff; prices and tiers admin only |
+| `/categories` | Shop categories | `/staff/catalogue/categories/` | staff |
+| `/inventory` | Restock, adjust, stock ledger | `/staff/inventory/`, `/staff/ledger/` | staff |
+| `/users` | Customer and staff accounts | `/staff/users/` and its `{id}/role/`, `deactivate/`, `reactivate/`, `remove-two-factor/` | admin only |
+| `/applications` | Wholesale and distributor applications | `/staff/applications/` and its `{id}/claim/`, `approve/`, `reject/` | staff read and claim; decisions admin only |
+| `/subscribers` | Newsletter list | `/staff/newsletter/` | admin only |
+| `/academy` | Bookings, classes, programmes, instructors, testimonials | `/staff/academy/registrations/`, `manage/classes/`, `programs/`, `instructors/`, `testimonials/` | staff; class and programme prices admin only |
+| `/showcase` | The site's service and project pages | `/staff/showcase/` | staff |
+| `/photos` | The site's photographs | `/staff/site-photos/` | staff |
+| `/blog` | Blog posts | `/staff/blog/` | staff |
+| `/staff` | Staff invitations | `/staff/invitations/` | admin only |
+| `/distribution` | Distributor tiers and states | `/staff/tiers/`, `/staff/states/` | admin only |
+| `/settings` | Store settings, shipping and tax rules | `/staff/settings/`, `/staff/shipping-rules/`, `/staff/tax-rules/` | admin only |
+| `/system` | Health, email test, payment reconciliation | `/staff/health/`, `/staff/diagnostics/email/`, `/staff/payments/reconciliation/` | admin only |
 
 Paths are relative to the API base (`/api/v1`). "Admin only" means the API
 refuses the request with 403 for a `STAFF` account. `AdminShell` hides the
 Staff, Settings and System links from staff for the same reason, and the money
-screens hide edit controls they would be refused (`tests/admin-money-controls.test.tsx`).
+screens hide edit controls they would be refused (`apps/site/tests/admin-money-controls.test.tsx`).
 
 The notification bell in the back-office header (`NotificationBell`) is where
 low-stock, new-application and failed-delivery alerts surface.
 
-Drivers do not use the back office. Their screen is `/driver`
-(`app/driver/DriverClient.tsx`), which calls `GET /delivery/my-runs/` and
+Drivers do not use the back office, and their app is suspended. Its screen is `/driver`
+(`packages/backoffice/driver/DriverClient.tsx`), which calls `GET /delivery/my-runs/` and
 `POST /delivery/stops/{id}/delivered/` or `/failed/`. Those endpoints require
-an active driver profile (`core.permissions.IsDriver`) and only return the
+an active driver profile (the `delivery.drive` ability) and only return the
 caller's own runs. A driver gets no back-office account because the phone on
 a delivery round can end up in anyone's hands.
 
@@ -57,17 +69,20 @@ Roles come from the API. `GET /auth/me/` returns `role` (`CUSTOMER`, `STAFF`
 or `ADMIN`) and `is_back_office`; `AuthContext` exposes the latter as
 `isBackOffice`.
 
-The server decides every permission, in `core/permissions.py`:
+The server decides every permission. The backend's `core/rbac.py` lists the
+abilities ("orders.refund", "settings.edit") and which role holds each, and every
+staff endpoint names the ability it needs (`requires(Ability.ORDERS_REFUND)`).
+All of them also need a confirmed second factor (see below).
 
-- `IsStaff`: role `STAFF` or `ADMIN`, active, and (see below) a confirmed
-  second factor.
-- `IsAdmin`: role `ADMIN` plus the same checks. Used for refunds,
-  reconciliation, invitations, role changes, account deactivation, health and
-  email diagnostics.
-- `StaffReadsAdminWrites`: staff may read, only an admin may write. Used for
-  store settings, shipping rules, tax rules and bulk price tiers. A product's
-  `base_price` can only be set or changed by an admin. The reason: a phished
-  staff password should not be able to set VAT to zero or a product to ₦1.
+- **`ADMIN`** holds every back-office ability.
+- **`STAFF`** holds the day-to-day work: orders, the catalogue, stock, the
+  academy, the website's words and pictures, and reading applications. Not
+  refunds, prices, decisions on applications, customer lists, money figures,
+  store settings, or other people's accounts. The reason: a phished staff
+  password should not be able to set VAT to zero or a product to ₦1.
+
+`packages/auth/abilities.ts` asks the same questions on the frontend, to hide
+what would be refused.
 
 Role is read from the user's database row on every request. Nothing in the
 browser, and no email address, grants anything. `account_type` (retail,
@@ -76,7 +91,7 @@ back-office access.
 
 ### `AdminGuard` is not the security boundary
 
-`app/admin/AdminGuard.tsx` wraps every back-office page (`app/admin/layout.tsx`).
+`packages/backoffice/AdminGuard.tsx` wraps every back-office page (`apps/site/app/admin/layout.tsx`).
 It exists so the page behaves sensibly, not to protect data:
 
 - while `/auth/me/` is loading it shows a spinner, so a refresh does not
@@ -88,7 +103,7 @@ It exists so the page behaves sensibly, not to protect data:
 
 Anyone can change what a client component decides. What protects the data is
 that every `/staff/*` endpoint checks the caller server-side.
-`tests/admin.test.tsx` covers the guard; `e2e/back-office.spec.ts` covers the
+`apps/site/tests/admin.test.tsx` covers the guard; `apps/site/e2e/back-office.spec.ts` covers the
 same paths against a real API.
 
 ### Two-factor sign-in is required
@@ -106,7 +121,7 @@ required and not yet on, it shows the set-up (`TwoFactorSection`) instead of
 the back office, and a "Continue" button once it is on, so the recovery codes
 stay on screen until the person has copied them. If the status cannot be read,
 the back office is shown and the API remains the gate. Covered by
-`tests/admin-two-factor-gate.test.tsx`.
+`apps/site/tests/admin-two-factor-gate.test.tsx`.
 
 ## Getting access
 
@@ -127,7 +142,7 @@ admin only). It only moves an existing back-office member between `STAFF`,
 `ADMIN` and `CUSTOMER`; a customer cannot be promoted this way, because
 invitation is what proves the person controls the address. You cannot change
 your own role, and the last administrator cannot be removed. Losing a role
-signs that account out everywhere. Covered by `tests/staff-user-actions.test.tsx`.
+signs that account out everywhere. Covered by `apps/site/tests/staff-user-actions.test.tsx`.
 
 ## Reviewing applications
 
@@ -162,13 +177,13 @@ browser.
 
 ## Tests
 
-Frontend: `tests/admin.test.tsx`, `tests/admin-screens.test.tsx`,
-`tests/admin-two-factor-gate.test.tsx`, `tests/admin-money-controls.test.tsx`,
-`tests/staff-user-actions.test.tsx`, `tests/admin-ledger.test.tsx`,
-`tests/admin-shipment.test.tsx`, `tests/admin-system.test.tsx`,
-`tests/admin-analytics.test.tsx`, `tests/admin-academy-ops.test.tsx`,
-`tests/product-form.test.tsx`, `tests/application-review.test.tsx` (the
-review bodies actually sent). Browser: `e2e/back-office.spec.ts` (guard,
+Frontend: `apps/site/tests/admin.test.tsx`, `apps/site/tests/admin-screens.test.tsx`,
+`apps/site/tests/admin-two-factor-gate.test.tsx`, `apps/site/tests/admin-money-controls.test.tsx`,
+`apps/site/tests/staff-user-actions.test.tsx`, `apps/site/tests/admin-ledger.test.tsx`,
+`apps/site/tests/admin-shipment.test.tsx`, `apps/site/tests/admin-system.test.tsx`,
+`apps/site/tests/admin-analytics.test.tsx`, `apps/site/tests/admin-academy-ops.test.tsx`,
+`apps/site/tests/product-form.test.tsx`, `apps/site/tests/application-review.test.tsx` (the
+review bodies actually sent). Browser: `apps/site/e2e/back-office.spec.ts` (guard,
 admin screens, and a delivery from packed to doorstep, including that a driver
 cannot reach dispatch).
 

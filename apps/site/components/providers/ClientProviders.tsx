@@ -14,14 +14,11 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { AuthProvider } from "@kuyash/auth/AuthContext";
 import { ChatWidget } from "@/components/chat/ChatWidget";
 import { NotificationToast } from "@kuyash/ui/NotificationToast";
-import { useWishlistStore } from "@/lib/store/useWishlistStore";
+import { forgetVisitor } from "@/lib/forget-visitor";
 
-/**
- * One person's saved products must not survive into the next session on a
- * shared device. The store is module-level, so nothing else clears it.
- */
+/** Saved products, and everything else one person leaves in the browser. */
 function clearSavedProducts() {
-  useWishlistStore.getState().clear();
+  forgetVisitor();
 }
 
 interface ClientProvidersProps {

@@ -90,6 +90,9 @@ export function recentlyViewed(exclude?: string): ViewedProduct[] {
     .sort((a, b) => b.at - a.at);
 }
 
+/** Told to the strip on the page that is open, so it goes as well. */
+export const RECENTLY_VIEWED_CLEARED = "kuyash:recently-viewed-cleared";
+
 export function clearRecentlyViewed(): void {
   if (typeof window === "undefined") return;
   try {
@@ -97,4 +100,5 @@ export function clearRecentlyViewed(): void {
   } catch {
     /* nothing to do */
   }
+  window.dispatchEvent(new Event(RECENTLY_VIEWED_CLEARED));
 }

@@ -213,6 +213,8 @@ export function storageHost(): string {
  */
 export function imagesConfig(): NonNullable<NextConfig["images"]> {
   return {
+    // The first the browser reads. AVIF is the smaller; WebP was the only one.
+    formats: ["image/avif", "image/webp"],
     dangerouslyAllowLocalIP: process.env.NODE_ENV !== "production",
     remotePatterns: [
       ...(apiImagePatterns() ?? []),
@@ -339,14 +341,17 @@ export function contentSecurityPolicy(connectExtra: readonly string[] = []): str
     //
     // Theoretical, because the thing `script-src` defends against has no way
     // in here: there is no `dangerouslySetInnerHTML`, no `eval`, no
-    // `innerHTML`, and no `new Function` anywhere in the codebase — React
+    // `innerHTML`, and no `new Function` anywhere in the codebase. React
     // escapes every interpolation. The directives doing the real work below
     // need no nonce: `connect-src` stops injected script exfiltrating a cart
     // or a token, `form-action` stops it posting one, `frame-ancestors` stops
     // the back office being framed, and `base-uri` stops a rewritten <base>.
     //
-    // Revisit this if a third-party script or a rich-text field is ever
-    // introduced — either would change the calculation completely.
+    // Looked at again when rich text came (articles, 26 December 2026): the
+    // API stores checked blocks, never HTML, and `ArticleClient` draws them as
+    // React elements, so the answer is the same. The JSON-LD scripts
+    // (`StructuredData`) are data the browser never runs. Look again if a
+    // third-party script, or HTML from anywhere, is ever introduced.
     `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
     // `data:` covers the inlined placeholders next/image generates.

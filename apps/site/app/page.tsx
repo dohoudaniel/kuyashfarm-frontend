@@ -37,6 +37,8 @@ import { fetchShowcaseList } from "@kuyash/api/showcase";
 import { sitePhoto } from "@kuyash/site-kit/site-photos/fetch";
 import { storeConfig } from "@kuyash/api/store-config";
 import { canonical } from "@/lib/canonical";
+import { StructuredData } from "@/components/StructuredData";
+import { farmData } from "@/lib/structured-data";
 import { divisionCount, farmFacts } from "@/lib/facts";
 
 const TITLE = "Kuyash Integrated Farm | Growing food. Building futures.";
@@ -81,6 +83,7 @@ export default async function Home() {
 
   return (
     <main>
+      <StructuredData data={farmData(config)} />
       <Hero facts={facts} divisions={divisions} />
       <OriginStory facts={facts} />
       <OurServices records={showcase} />

@@ -10,6 +10,9 @@ import type { Metadata } from "next";
 
 import { fetchClassesPublic, fetchClassPublicOrNull } from "@kuyash/api/academy";
 import { canonical } from "@/lib/canonical";
+import { StructuredData } from "@/components/StructuredData";
+import { classData } from "@/lib/structured-data";
+import { farmPicture } from "@/lib/share-card";
 import { ClassDetailClient } from "./ClassDetailClient";
 
 interface PageProps {
@@ -45,7 +48,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     openGraph: {
       title: `${cls.title} | Kuyash Farm Academy`,
       description: cls.description,
-      images: cls.image ? [{ url: cls.image }] : undefined,
+      images: cls.image ? [{ url: cls.image }] : await farmPicture(),
     },
   };
 }
@@ -67,5 +70,10 @@ export default async function ClassDetailPage({ params }: PageProps) {
 
   if (!cls) notFound();
 
-  return <ClassDetailClient cls={cls} />;
+  return (
+    <>
+      <StructuredData data={classData(cls)} />
+      <ClassDetailClient cls={cls} />
+    </>
+  );
 }

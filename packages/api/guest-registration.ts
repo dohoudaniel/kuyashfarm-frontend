@@ -44,3 +44,12 @@ export function registrationEmailFor(reference: string): string | undefined {
     return undefined;
   }
 }
+
+export function forgetRegistration(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.removeItem(KEY);
+  } catch {
+    /* nothing to clean up */
+  }
+}

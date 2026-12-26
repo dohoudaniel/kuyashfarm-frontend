@@ -169,11 +169,6 @@ export async function fetchClassPublicOrNull(slug: string): Promise<AcademyClass
   }
 }
 
-// ── Client-side ──────────────────────────────────────────────────────────────
-export function listClasses(): Promise<AcademyClass[]> {
-  return apiClient.get<AcademyClass[]>("/academy/classes/");
-}
-
 export function getClass(slug: string): Promise<AcademyClassDetail> {
   return apiClient.get<AcademyClassDetail>(`/academy/classes/${slug}/`);
 }

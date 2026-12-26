@@ -27,7 +27,6 @@ import { abilitiesOf, appsOf } from "./accounts";
  */
 
 const admin = {
-  listAllProducts: vi.fn(),
   listProductImages: vi.fn(),
   uploadProductImage: vi.fn(),
   setPrimaryImage: vi.fn(),
@@ -55,7 +54,6 @@ const admin = {
 // `Symbol.toStringTag` — and answering those with `undefined` leaves the
 // module looking importable while every function is missing.
 vi.mock("@kuyash/api/admin", () => ({
-  listAllProducts: (...a: unknown[]) => admin.listAllProducts(...a),
   listProductImages: (...a: unknown[]) => admin.listProductImages(...a),
   uploadProductImage: (...a: unknown[]) => admin.uploadProductImage(...a),
   setPrimaryImage: (...a: unknown[]) => admin.setPrimaryImage(...a),

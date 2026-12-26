@@ -165,7 +165,6 @@ export const useCartStore = create<CartState>()((set, get) => ({
     }
   },
 
-  /** Drop cached state without a round-trip — used on sign-out. */
   /**
    * Drop the basket, on sign-out.
    *
@@ -176,7 +175,7 @@ export const useCartStore = create<CartState>()((set, get) => ({
    */
   reset: () => {
     loadSequence += 1;
-    set({ cart: null, error: null });
+    set({ cart: null, isLoading: false, error: null });
   },
 
   itemCount: () => get().cart?.item_count ?? 0,

@@ -3,7 +3,7 @@
 How a retail customer becomes a wholesale or distributor buyer, and where the
 decision is made.
 
-> Checked against the code on 2026-12-07. The design prototype stored
+> Checked against the code on 2026-12-26. The design prototype stored
 > applications, CAC numbers and bank details in `localStorage` and wrote the
 > reviewer's approval into the reviewer's own browser, so it never reached the
 > applicant. None of that code exists. Applications now live in the backend's
@@ -51,7 +51,7 @@ This is enforced in the backend's `catalog.services.audience_for` /
 ## Applying
 
 Screens: `/become-wholesaler` and `/become-distributor`, both rendering
-`components/applications/ApplicationForm.tsx` with a different
+`apps/site/components/applications/ApplicationForm.tsx` with a different
 `applicationType`.
 
 | Call | Purpose |
@@ -61,7 +61,7 @@ Screens: `/become-wholesaler` and `/become-distributor`, both rendering
 | `POST /applications/{id}/documents/` | upload a supporting document; requires sign-in |
 | `GET /applications/mine/` | the applicant's own applications |
 
-(Paths relative to `/api/v1`; client in `lib/api/applications.ts`.)
+(Paths relative to `/api/v1`; client in `packages/api/applications.ts`.)
 
 **Sign-in is required** because approval writes `account_type` to a user row;
 an anonymous application would have nobody to approve. A signed-out visitor
@@ -101,12 +101,13 @@ The tier is computed on submission and again on approval.
 
 ## Review
 
-Screen: `/admin/applications` (`app/admin/applications/ApplicationsClient.tsx`),
+Screen: `/applications` in the admin app (`packages/backoffice/applications/ApplicationsClient.tsx`),
 filterable by status. Django Admin is off in production, so this is the only
 place an application can be decided.
 
-All endpoints require role `STAFF` or `ADMIN` with two-factor sign-in on
-(`core.permissions.IsStaff`):
+Reading and claiming need the `applications.review` ability, which staff hold;
+approving and rejecting need `applications.decide`, which only administrators do
+(`core/rbac.py`). Both need two-factor sign-in:
 
 | Endpoint | Effect |
 |---|---|
@@ -124,7 +125,7 @@ The rejection reason is stored in `review_notes`, so it is not internal. The
 screen asks for it once, says the applicant will be emailed it, and shows it
 on the row as "Reason sent to the applicant". Only an approval note is labelled
 "Internal". The request bodies come from the generated schema types
-(`RejectRequest`, `ReviewRequest` in `lib/api/admin.ts`), so `tsc` catches
+(`RejectRequest`, `ReviewRequest` in `packages/api/admin.ts`), so `tsc` catches
 drift from the API.
 
 Approval writes to the **applicant's** row, not the reviewer's. Because
@@ -133,7 +134,7 @@ the change on their next request from any device without signing in again.
 
 ## What the applicant sees
 
-The profile's Applications tab (`app/profile/ProfileClient.tsx`) lists
+The profile's Applications tab (`apps/site/app/profile/ProfileClient.tsx`) lists
 `GET /applications/mine/`: status, type, tier, number of states, and dates.
 
 On rejection it shows `decision_reason`, the reason the reviewer wrote for
@@ -151,7 +152,7 @@ the notes.
 ## After approval: business details
 
 A verified account gets a Business tab on the profile
-(`components/account/BusinessDetailsSection.tsx`). It reads and writes
+(`apps/site/components/account/BusinessDetailsSection.tsx`). It reads and writes
 `/auth/me/business/` (business name, address, CAC number, tax ID) and
 `/auth/me/business/bank-details/` (up to three settlement accounts). These
 endpoints require a verified wholesale or distributor account
@@ -180,8 +181,8 @@ retail, encrypted fields never returned, review access control,
 no re-login and immediate bulk prices), rejection returning the account to
 retail, and `TestRejectionWithAnotherApplicationOpen`.
 
-Frontend: `tests/admin.test.tsx` ("applications") covers the review screen
-with the API mocked; `tests/application-review.test.tsx` mocks the HTTP
+Frontend: `apps/site/tests/admin.test.tsx` ("applications") covers the review screen
+with the API mocked; `apps/site/tests/application-review.test.tsx` mocks the HTTP
 client instead and checks the bodies actually sent (`{notes}` to approve,
 `{reason}` to reject) and the `submitted_at` date;
-`tests/business-details.test.tsx` covers the business details section.
+`apps/site/tests/business-details.test.tsx` covers the business details section.

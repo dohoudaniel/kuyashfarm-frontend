@@ -47,6 +47,9 @@ export interface BlogPost {
   is_demo: boolean;
 }
 
+/** What a list of posts shows: everything but the article itself. */
+export type BlogPostCard = Omit<BlogPost, "body" | "content">;
+
 /** Shape the fallback like the API so the page renders one thing. */
 function asPost(post: FallbackBlogPost): BlogPost {
   return {

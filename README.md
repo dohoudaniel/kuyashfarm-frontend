@@ -9,14 +9,16 @@ This repository is **frontend only**. The API is a separate Django project,
 
 Two sources decide what goes in it:
 
-- **The visual layer follows DESIGN**, Ejiro's repository
-  `ejirocastro/kuyashfarm` (git remote `upstream`). Markup, classes, copy and
-  images come from there, by merging `upstream`.
+- **The visual layer follows the design system**,
+  `product-docs/09_DESIGN_SYSTEM_SPEC.md`, through the tokens in
+  `packages/theme/globals.css` and the components in `packages/ui/`. The design
+  began as Ejiro's (`ejirocastro/kuyashfarm`, git remote `upstream`), whose later
+  changes are merged only when the owner asks.
 - **The data layer follows the API contract.** `packages/api/schema.d.ts` is
   generated from the backend's OpenAPI schema (`npm run api:sync`), and
-  everything that talks to the backend goes through `packages/api/` (`@kuyash/api`). DESIGN's own
+  everything that talks to the backend goes through `packages/api/` (`@kuyash/api`). The first design's own
   data layer (a `localStorage` cart, a mock admin, a fake checkout) is never
-  copied; `tests/no-fake-flows.test.ts` fails if any of it comes back.
+  copied; `apps/site/tests/no-fake-flows.test.ts` fails if any of it comes back.
 
 `CLAUDE.md` has the full rule. Deployment is in `DEPLOYMENT-GUIDE.md`.
 
@@ -34,7 +36,7 @@ the scripts below from the root. `CLAUDE.md` has the layout.
 
 Start the backend first (`http://localhost:8000` by default): almost every
 page reads from it. If it is down, public pages still render, without their
-live data, and a banner says so (`components/layout/ApiStatusBanner.tsx`).
+live data, and a banner says so (`apps/site/components/layout/ApiStatusBanner.tsx`).
 
 On Node 25 or later, run the unit tests with
 `NODE_OPTIONS=--no-experimental-webstorage` (see `CLAUDE.md`). CI uses Node 22.
@@ -97,7 +99,7 @@ leaves Sentry out. In short:
 | Variable | |
 |---|---|
 | `API_URL` | Required for a production build; no fallback, because a silent default to localhost means a misconfigured deploy fails in front of a customer. Development defaults to `http://localhost:8000/api/v1` |
-| `SITE_URL` | Absolute URLs for metadata, `robots.txt` and the sitemap. **Only `https://kuyashfarm.com` (or `www.`) makes a build indexable**; every other build is noindex (`lib/site.ts`) |
+| `SITE_URL` | Absolute URLs for metadata, `robots.txt` and the sitemap. **Only `https://kuyashfarm.com` (or `www.`) makes a build indexable**; every other build is noindex (`apps/site/lib/site.ts`) |
 | `SENTRY_DSN`, `_ENVIRONMENT`, `_TRACES_SAMPLE_RATE` | Optional error tracking. Off without a DSN |
 | `GOOGLE_CLIENT_ID` | Optional. Unset, the Google button renders nothing |
 
@@ -178,7 +180,7 @@ Interactive pages split into `page.tsx` (Server Component, metadata) and a
 them if you move a route.
 
 **The header and footer are mounted once, in the root layout**, by
-`components/layout/SiteChrome.tsx`. Do not add `<Navbar />` or `<Footer />` to
+`apps/site/components/layout/SiteChrome.tsx`. Do not add `<Navbar />` or `<Footer />` to
 a page. They used to live in twenty-four pages, and because a component inside
 a page remounts on every client-side navigation, the Navbar refetched the cart
 on *every page view* and the header re-animated each time. `SiteChrome` renders
@@ -207,16 +209,14 @@ are CSS variables in `packages/theme/globals.css`, exposed through `@theme inlin
 | `earth` | `#8b6f47` | Harvest accent |
 | `wheat` | `#e8d5a3` | Harvest accent, light |
 
-Headings use Playfair Display, body uses Inter. Combine classes with `cn()`
-(clsx + tailwind-merge).
+Headings use Playfair Display, body uses Inter. Combine classes with `cx()`
+(`packages/ui/cx.ts`).
 
-**Use the token in new code, not the hex.** DESIGN's pages bring their own hex
-literals and a `lib/tokens.ts` palette; those follow DESIGN and are merged as
-they are. The deliberate exceptions on our side:
+**Use the token, not the hex.** The deliberate exceptions:
 
-- `app/opengraph-image.tsx` and `app/manifest.ts` render outside a browser
+- `apps/site/app/opengraph-image.tsx` and `apps/site/app/manifest.ts` render outside a browser
   (Satori, or a JSON manifest), where CSS custom properties do not exist.
-- `components/auth/GoogleSignInButton.tsx` uses Google's own mark, which their
+- `apps/site/components/auth/GoogleSignInButton.tsx` uses Google's own mark, which their
   branding guidelines do not permit recolouring.
 
 **Semantic colour is not brand colour**, and the distinction is deliberate.
@@ -264,7 +264,7 @@ Before believing a failure:
 - Filter locators on `:visible` when a page can be mid-navigation. React
   briefly holds both the outgoing and incoming trees in the DOM, so plain
   selectors intermittently match twice and trip strict mode.
-- In WebKit, type into a form only after `hydrated()` (`e2e/hydrated.ts`).
+- In WebKit, type into a form only after `hydrated()` (`apps/site/e2e/hydrated.ts`).
 
 ## Security headers
 
@@ -289,7 +289,7 @@ invisibly.** The App Router streams its RSC payload through inline `<script>`
 tags. Under `script-src 'self'` the browser blocks every one of them: the HTML
 paints, React fails to hydrate with error #412, and every button on the page is
 dead while the page looks fine. **`curl` cannot see this**; only a browser
-enforces CSP. `e2e/security-headers.spec.ts` drives a real one and fails on any
+enforces CSP. `apps/site/e2e/security-headers.spec.ts` drives a real one and fails on any
 violation or page error; run it after any change here.
 
 `'unsafe-inline'` on `script-src` is therefore deliberate, and the full
@@ -316,7 +316,7 @@ ingest host. Both are read at build time.
   but they are still Unsplash photographs of other farms awaiting owned
   photography.
 - **`SOCIAL_LINKS` is empty**, so the footer renders no social icons. Fill in
-  `lib/constants.ts` with the real accounts and they appear.
+  `apps/site/lib/constants.ts` with the real accounts and they appear.
 - **The legal pages await legal review.** `/privacy`, `/terms` and `/cookies`
   describe what this system does and carry a visible "Awaiting legal review"
   banner. They are documentation of the software, not lawyer-drafted policy.

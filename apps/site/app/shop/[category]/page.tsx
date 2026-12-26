@@ -21,6 +21,7 @@ import { Breadcrumb, SectionHeader } from "@kuyash/ui";
 import { fetchCategoryPublic, fetchProductsPublic } from "@kuyash/api/catalogue";
 import { ApiError } from "@kuyash/api/client";
 import { canonical } from "@/lib/canonical";
+import { farmPicture } from "@/lib/share-card";
 import { isSlug } from "@/lib/slug";
 
 /** Once per render: the title and the page both need it (A4 FSEC-1). */
@@ -47,7 +48,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       openGraph: {
         title: `${category.name} — Kuyash Integrated Farm`,
         description: category.description,
-        images: category.image ? [category.image] : undefined,
+        images: category.image ? [category.image] : await farmPicture(),
       },
     };
   } catch {

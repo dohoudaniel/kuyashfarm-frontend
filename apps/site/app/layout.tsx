@@ -14,10 +14,11 @@ import { apiReachable } from "@kuyash/api/client";
 import { storeConfig } from "@kuyash/api/store-config";
 import { StoreConfigProvider } from "@kuyash/site-kit/contact/StoreConfigContext";
 import { fetchShowcaseList } from "@kuyash/api/showcase";
-import { fetchSitePhotos, sitePhoto } from "@kuyash/site-kit/site-photos/fetch";
+import { fetchSitePhotos } from "@kuyash/site-kit/site-photos/fetch";
 import { SitePhotosProvider } from "@kuyash/site-kit/site-photos/SitePhotosContext";
 import { ClientProviders } from "@/components/providers/ClientProviders";
 import { SITE_URL, robotsMetadata } from "@/lib/site";
+import { farmPicture } from "@/lib/share-card";
 
 /**
  * Display face.
@@ -86,22 +87,17 @@ const BASE_METADATA: Metadata = {
    * in Nigeria actually spreads — rendered a bare grey URL, and a bare URL
    * from an unknown domain is a link people do not tap. This is the cheapest
    * credibility the site can buy.
+   *
+   * No title, description or address here: Next fills those in from each
+   * page's own, and only where the site has not named one. Named here, the
+   * privacy policy was shared as the home page (A4 FSEC-10).
    */
   openGraph: {
     type: "website",
     locale: "en_NG",
-    url: SITE_URL,
     siteName: "Kuyash Integrated Farm",
-    title: "Kuyash Integrated Farm",
-    description:
-      "Sustainable agriculture, food production and rural development from Nasarawa State, Nigeria.",
   },
-  twitter: {
-    card: "summary_large_image",
-    title: "Kuyash Integrated Farm",
-    description:
-      "Sustainable agriculture, food production and rural development from Nasarawa State, Nigeria.",
-  },
+  twitter: { card: "summary_large_image" },
 
   manifest: "/manifest.webmanifest",
 
@@ -111,10 +107,9 @@ const BASE_METADATA: Metadata = {
 
 /** The share card is a place staff can change (CMS-8, `site.share-card`). */
 export async function generateMetadata(): Promise<Metadata> {
-  const card = await sitePhoto("site.share-card");
   return {
     ...BASE_METADATA,
-    openGraph: { ...BASE_METADATA.openGraph, images: [{ url: card.src, alt: card.alt }] },
+    openGraph: { ...BASE_METADATA.openGraph, images: await farmPicture() },
   };
 }
 

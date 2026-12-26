@@ -19,6 +19,9 @@ import { Breadcrumb } from "@kuyash/ui";
 import { fetchProductPublic, fetchProductsPublic } from "@kuyash/api/catalogue";
 import { ApiError } from "@kuyash/api/client";
 import { canonical } from "@/lib/canonical";
+import { StructuredData } from "@/components/StructuredData";
+import { productData } from "@/lib/structured-data";
+import { farmPicture } from "@/lib/share-card";
 import { isSlug } from "@/lib/slug";
 import { fetchDelivery } from "@kuyash/api/delivery";
 import type { ProductDetail } from "@kuyash/api/types";
@@ -46,7 +49,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       openGraph: {
         title: product.name,
         description: product.description,
-        images: product.primary_image ? [product.primary_image] : undefined,
+        images: product.primary_image ? [product.primary_image] : await farmPicture(),
       },
     };
   } catch {
@@ -88,6 +91,7 @@ export default async function ProductPage({ params }: PageProps) {
 
   return (
     <main className="min-h-screen bg-white pt-24">
+      <StructuredData data={productData(product)} />
       <div className="content-container pb-section">
         <Breadcrumb
           items={[
