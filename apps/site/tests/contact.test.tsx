@@ -68,6 +68,33 @@ describe("the contact page", () => {
     expect(api.getContactFormToken).toHaveBeenCalledTimes(2);
   });
 
+  it("says what is wrong beside each box, and goes to the first (A4 UX-23)", async () => {
+    render(<ContactPage />);
+    await userEvent.type(screen.getByLabelText(/full name/i), "  ");
+    await userEvent.type(screen.getByLabelText(/email address/i), "ada@example.com");
+    await userEvent.selectOptions(screen.getByLabelText(/subject/i), "Farm Visits");
+    await userEvent.type(screen.getByLabelText(/^message/i), "Hi");
+    await userEvent.click(screen.getByRole("button", { name: /send message/i }));
+
+    expect(screen.getByLabelText(/full name/i)).toHaveAccessibleDescription("Enter your name.");
+    expect(screen.getByLabelText(/full name/i)).toHaveFocus();
+    expect(screen.getByLabelText(/^message/i)).toHaveAccessibleDescription("Write a message of at least 10 characters.");
+    expect(screen.getByLabelText(/email address/i)).not.toHaveAttribute("aria-invalid", "true");
+
+    await userEvent.type(screen.getByLabelText(/full name/i), "Ada Obi");
+    expect(screen.getByLabelText(/full name/i)).toHaveAccessibleDescription("");
+  });
+
+  it("puts the server's refusal beside the box it is about (A4 UX-23)", async () => {
+    api.sendContactMessage.mockRejectedValue(
+      new ApiError("Validation failed", 400, { topic: ["Choose a topic from the list."] }),
+    );
+    render(<ContactPage />);
+    await fill();
+    await userEvent.click(screen.getByRole("button", { name: /send message/i }));
+    await waitFor(() => expect(screen.getByLabelText(/subject/i)).toHaveAccessibleDescription("Choose a topic from the list."));
+  });
+
   it("keeps the honeypot away from people and screen readers", () => {
     const { container } = render(<ContactPage />);
     const trap = container.querySelector('input[name="website"]');
