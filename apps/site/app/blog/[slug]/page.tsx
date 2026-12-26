@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 
 import { fetchPost } from "@/lib/api/blog";
 import { canonical } from "@/lib/canonical";
+import { StructuredData } from "@/components/StructuredData";
+import { articleData } from "@/lib/structured-data";
 import { farmPicture } from "@/lib/share-card";
 import { ArticleClient } from "./ArticleClient";
 
@@ -81,5 +83,11 @@ export default async function ArticlePage({ params }: Props) {
   // only when the slug is in neither the API nor the fallback.
   if (!found) notFound();
 
-  return <ArticleClient post={found.post} live={found.live} />;
+  return (
+    <>
+      {/* Not for a sample shown in an outage, or a test site's demo post. */}
+      {found.live && !found.post.is_demo && <StructuredData data={articleData(found.post)} />}
+      <ArticleClient post={found.post} live={found.live} />
+    </>
+  );
 }
