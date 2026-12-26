@@ -560,8 +560,15 @@ export class ApiClient {
 function collectFieldErrors(envelope: ApiEnvelope<unknown>): Record<string, string[]> {
   const result: Record<string, string[]> = {};
   for (const entry of envelope.errors ?? []) {
-    if (typeof entry?.field === "string" && Array.isArray(entry.messages)) {
+    if (typeof entry?.field !== "string") continue;
+    if (Array.isArray(entry.messages)) {
       result[entry.field] = entry.messages.map(String);
+    } else if (entry.messages && typeof entry.messages === "object") {
+      // One part of the address, say: under its own name, which is what its
+      // box on the page is called (A4 FE-20).
+      for (const [part, messages] of Object.entries(entry.messages as Record<string, unknown>)) {
+        if (Array.isArray(messages)) result[part] ??= messages.map(String);
+      }
     }
   }
   return result;
