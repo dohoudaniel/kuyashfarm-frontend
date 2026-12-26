@@ -157,6 +157,13 @@ export function Hero({ facts, divisions }: { facts: FarmFactPhrases; divisions: 
     if (playing && pageLoaded) startCycle();
   };
 
+  // The next slide's photograph is fetched while this one shows, not all five
+  // at once: most visitors scroll on before the third.
+  const next = (current + 1) % SLIDES.length;
+  if (pageLoaded && playing && !(picked.has(current) && picked.has(next))) {
+    setPicked(new Set(picked).add(current).add(next));
+  }
+
   return (
     <section
       id="home"
@@ -184,7 +191,7 @@ export function Hero({ facts, divisions }: { facts: FarmFactPhrases; divisions: 
                 index === current ? "opacity-100" : "opacity-0"
               }`}
             >
-              {(pageLoaded || picked.has(index)) && (
+              {picked.has(index) && (
               <SitePhoto
                 place={slide.place}
                 decorative

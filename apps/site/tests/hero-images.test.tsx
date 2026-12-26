@@ -93,4 +93,23 @@ describe("once the page has loaded", () => {
     act(() => vi.advanceTimersByTime(6100));
     expect(shownSlide()).toBe("Go to slide 2");
   });
+
+  // A4 FSEC-13: a visitor who scrolls on paid for five photographs to see one.
+  it("fetches each slide while the one before it shows, and keeps those it has", () => {
+    render(<Hero facts={farmFacts(null)} divisions={0} />);
+    finishLoading();
+    expect(slideImages()).toBe(2);
+
+    act(() => vi.advanceTimersByTime(6100));
+    expect(slideImages()).toBe(3);
+    for (let slide = 0; slide < 4; slide++) act(() => vi.advanceTimersByTime(6000));
+    expect(slideImages()).toBe(5);
+  });
+
+  it("fetches nothing ahead for a visitor who has paused it", () => {
+    render(<Hero facts={farmFacts(null)} divisions={0} />);
+    fireEvent.click(screen.getByRole("button", { name: /pause slideshow/i }));
+    finishLoading();
+    expect(slideImages()).toBe(1);
+  });
 });
