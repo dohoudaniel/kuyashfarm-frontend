@@ -167,11 +167,11 @@ export function GoogleSignInButton({ next = "/", onSignedIn, onTwoFactorRequired
       <p className="text-center text-caption text-body">
         By continuing with Google you accept our{" "}
         <Link href="/terms" target="_blank" className="font-medium text-action underline">
-          Terms &amp; Conditions
+          terms
         </Link>{" "}
         and{" "}
         <Link href="/privacy" target="_blank" className="font-medium text-action underline">
-          Privacy Policy
+          privacy policy
         </Link>
         .
       </p>
