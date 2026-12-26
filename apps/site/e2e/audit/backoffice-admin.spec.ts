@@ -74,7 +74,8 @@ test("overview: today's sections are there", async ({ adminPage: page }) => {
   await page.goto(`${ADMIN}/`);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   for (const section of [/orders to pack/i, /running low/i, /waiting on you/i]) {
-    await expect(page.getByText(section).first()).toBeVisible();
+    // The menu holds the same words for screen readers, hidden.
+    await expect(page.getByText(section).filter({ visible: true }).first()).toBeVisible();
   }
   await expect(page.getByText(/taken so far/)).toBeVisible();
 });
@@ -110,7 +111,7 @@ test("an order from placed to delivered: pack, cash, refund, courier, delivered"
   await expect(dialog(page).getByText(/remains refundable/)).toBeVisible();
   await dialog(page).getByLabel("Amount (₦)").fill("1000");
   await dialog(page).getByRole("button", { name: "Refund ₦1,000.00", exact: true }).click();
-  await expect(page.getByText(`Refunded ₦1,000.00 on ${number}.`)).toBeVisible();
+  await expect(page.getByText(`₦1,000.00 recorded as given back in cash on ${number}.`)).toBeVisible();
 
   // A script address is not a tracking link.
   await page.getByRole("button", { name: /ship by courier/i }).click();
