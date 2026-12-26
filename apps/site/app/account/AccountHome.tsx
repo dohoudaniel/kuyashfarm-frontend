@@ -276,7 +276,7 @@ function OnTheWay({ orders }: { orders: Load<OrderSummary[]> }) {
         <h2 id="on-the-way-heading" className="font-serif text-h4 font-bold text-ink">
           On the way
         </h2>
-        <Link href="/orders" className="text-small font-semibold text-label hover:underline">
+        <Link href="/orders" className="inline-flex min-h-11 min-w-11 items-center text-small font-semibold text-label hover:underline">
           All orders
         </Link>
       </div>
