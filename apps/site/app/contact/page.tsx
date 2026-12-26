@@ -129,7 +129,11 @@ export default function ContactPage() {
   function pointOut(problems: FieldErrors) {
     setFieldErrors(problems);
     const first = BOXES.find((name) => problems[name]);
-    if (first) document.getElementById(`contact-${first}`)?.focus();
+    const box = first && document.getElementById(`contact-${first}`);
+    if (!box) return;
+    // Focus alone left it under the header, or above a phone's screen.
+    box.focus({ preventScroll: true });
+    box.scrollIntoView?.({ block: "center" });
   }
 
   /** What ties a box to its message for a screen reader. */
