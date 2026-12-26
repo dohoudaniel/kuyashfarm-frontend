@@ -7,6 +7,6 @@ export const CONTACT_PLACES: PhotoPlace[] = [
     page: "Contact",
     label: "Share card (WhatsApp, social links)",
     src: "/images/stock/wheat-field-sunset.webp",
-    alt: "Kuyash Integrated Farm — golden hour fields",
+    alt: "Kuyash Farms — golden hour fields",
   },
 ];

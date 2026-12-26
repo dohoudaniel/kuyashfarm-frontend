@@ -454,7 +454,7 @@ function Row({
 /**
  * Where the class is held, as staff entered it on the class.
  *
- * This read "Kuyash Integrated Farm, Lagos" for every booking; the farm is in
+ * This read "Kuyash Farms, Lagos" for every booking; the farm is in
  * Nasarawa State (A3 §6). A booking does not carry its class's location, so
  * it is read from the class. If that fails the row is left out, not guessed.
  */

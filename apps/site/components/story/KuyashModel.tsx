@@ -45,7 +45,7 @@ function point(angle: number): { x: number; y: number } {
   return { x: CX + ORBIT * Math.cos(radians), y: CY + ORBIT * Math.sin(radians) };
 }
 
-const DESCRIPTION = `The Kuyash model: ${MODEL_PARTS.map((p) => p.label.toLowerCase()).join(", ").replace(/, ([^,]*)$/, " and $1")} around Kuyash Integrated Farm, each feeding the next.`;
+const DESCRIPTION = `The Kuyash model: ${MODEL_PARTS.map((p) => p.label.toLowerCase()).join(", ").replace(/, ([^,]*)$/, " and $1")} around Kuyash Farms, each feeding the next.`;
 
 export function KuyashModel() {
   return (
@@ -103,7 +103,7 @@ export function KuyashModel() {
               className="absolute -translate-x-1/2 -translate-y-1/2 text-center font-serif text-base font-bold leading-tight text-white"
               style={{ left: `${(CX / W) * 100}%`, top: `${(CY / H) * 100}%`, width: `${((CENTRE * 1.6) / W) * 100}%` }}
             >
-              Kuyash Integrated Farm
+              Kuyash Farms
             </span>
 
             {MODEL_PARTS.map(({ label, detail, icon: Icon, angle }) => {

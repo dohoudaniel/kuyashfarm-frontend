@@ -28,7 +28,7 @@ export default function GlobalError({
               </svg>
             </div>
             <p style={{ fontSize: "0.75rem", fontWeight: 700, letterSpacing: "0.2em", textTransform: "uppercase", color: "var(--muted)", marginBottom: "0.5rem" }}>
-              Kuyash Integrated Farm
+              Kuyash Farms
             </p>
             <h1 style={{ fontSize: "1.5rem", fontWeight: 700, color: "var(--dark)", marginBottom: "0.75rem" }}>
               Something went wrong

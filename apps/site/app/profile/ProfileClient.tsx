@@ -521,7 +521,7 @@ export default function ProfileClient() {
                 )}
               </div>
               <p className="text-caption text-body">
-                Your email address and account type are set by Kuyash Integrated Farm. Your account type changes when
+                Your email address and account type are set by Kuyash Farms. Your account type changes when
                 an application is approved.
               </p>
 

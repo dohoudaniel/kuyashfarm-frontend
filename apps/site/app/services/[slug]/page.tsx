@@ -29,7 +29,7 @@ interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
-const SITE_NAME = "Kuyash Integrated Farm";
+const SITE_NAME = "Kuyash Farms";
 
 export function generateStaticParams(): { slug: string }[] {
   return BUILT_IN_SERVICE_PAGES.map((page) => ({ slug: page.slug }));

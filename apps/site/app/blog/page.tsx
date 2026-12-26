@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description:
       "Research, practical guides and field-tested insights to help you farm better, smarter and sustainably.",
     openGraph: {
-      title: "Kuyash Integrated Farm Journal",
+      title: "Kuyash Farms Journal",
       description: "Practical knowledge for modern Nigerian agriculture.",
       type: "website",
       images: await farmPicture(),

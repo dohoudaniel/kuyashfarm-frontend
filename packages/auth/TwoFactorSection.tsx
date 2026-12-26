@@ -43,7 +43,7 @@ import {
  */
 function downloadCodes(codes: string[]) {
   const text = [
-    "Kuyash Integrated Farm: two-factor recovery codes",
+    "Kuyash Farms: two-factor recovery codes",
     "",
     "Each code works once, in place of a code from your app, if you lose your phone.",
     "Keep this file somewhere safe and private.",

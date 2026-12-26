@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   alternates: canonical("/become-wholesaler"),
   title: "Apply for wholesale pricing",
   description:
-    "Buy from Kuyash Integrated Farm in bulk. Apply with your business details; once verified, you see bulk prices on products that have them.",
+    "Buy from Kuyash Farms in bulk. Apply with your business details; once verified, you see bulk prices on products that have them.",
 };
 
 export default function BecomeWholesalerPage() {

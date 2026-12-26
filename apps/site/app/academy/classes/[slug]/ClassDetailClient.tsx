@@ -228,7 +228,7 @@ export function ClassDetailClient({ cls: cached }: { cls: AcademyClassDetail }) 
     { icon: Clock, label: "Starts", value: `${time} · ${cls.duration}` },
     { icon: Monitor, label: "Format", value: formatText(cls.format) },
     // The class's own place, as staff entered it (A3 §6).
-    { icon: MapPin, label: "Place", value: cls.location || "Kuyash Integrated Farm" },
+    { icon: MapPin, label: "Place", value: cls.location || "Kuyash Farms" },
   ];
 
   return (

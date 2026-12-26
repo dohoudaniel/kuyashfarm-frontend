@@ -854,7 +854,7 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
               </div>
 
               <p className="mt-4 text-center text-caption text-body">
-                Stock is held for you while you pay. Totals are calculated by Kuyash Integrated Farm.
+                Stock is held for you while you pay. Totals are calculated by Kuyash Farms.
               </p>
             </Card>
           </aside>

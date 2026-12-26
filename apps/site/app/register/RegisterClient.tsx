@@ -187,7 +187,7 @@ export default function RegisterClient() {
   };
 
   const panel = {
-    eyebrow: "Join Kuyash Integrated Farm",
+    eyebrow: "Join Kuyash Farms",
     headline: "Good food starts at the",
     highlight: "source.",
     points: [

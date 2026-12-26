@@ -17,7 +17,7 @@ import { canonical } from "@/lib/canonical";
 
 export const metadata: Metadata = {
   title: "What we are building",
-  description: "The projects Kuyash Integrated Farm is planning and building, and where each one stands.",
+  description: "The projects Kuyash Farms is planning and building, and where each one stands.",
   alternates: canonical("/projects"),
 };
 

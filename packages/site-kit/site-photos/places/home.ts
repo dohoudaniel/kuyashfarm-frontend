@@ -16,7 +16,7 @@ export const HOME_PLACES: PhotoPlace[] = [
     page: "Home",
     label: "Share card (WhatsApp, social links)",
     src: "/images/stock/maize-seedlings.webp",
-    alt: "Kuyash Integrated Farm",
+    alt: "Kuyash Farms",
   },
   { key: "home.hero.1", page: "Home", label: "Hero slideshow: slide 1", src: "/images/backgrounds/hero-kuyash.webp", alt: "" },
   { key: "home.hero.2", page: "Home", label: "Hero slideshow: slide 2", src: "/images/backgrounds/hero-transition.webp", alt: "" },
@@ -41,6 +41,6 @@ export const HOME_PLACES: PhotoPlace[] = [
     page: "Home",
     label: "What we grow: card for a division added in the back office without its own photograph",
     src: "/images/stock/maize-seedlings.webp",
-    alt: "A service at Kuyash Integrated Farm",
+    alt: "A service at Kuyash Farms",
   },
 ];

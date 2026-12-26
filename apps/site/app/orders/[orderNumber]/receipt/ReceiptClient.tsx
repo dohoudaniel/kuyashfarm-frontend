@@ -127,7 +127,7 @@ export default function ReceiptClient({ orderNumber }: { orderNumber: string }) 
       <article id="receipt" className="mx-auto max-w-3xl rounded-card border border-border bg-white p-8 text-small text-ink print:border-0">
         <header className="mb-8 flex flex-wrap items-start justify-between gap-6 border-b border-border pb-6">
           <div>
-            <p className="text-h4 font-semibold text-ink">Kuyash Integrated Farm</p>
+            <p className="text-h4 font-semibold text-ink">Kuyash Farms</p>
             {config?.address && <p className="mt-1 whitespace-pre-line text-body">{config.address}</p>}
             {config?.support_email && <p className="text-body">{config.support_email}</p>}
             {config?.support_phone && <p className="text-body">{config.support_phone}</p>}
