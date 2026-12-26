@@ -57,6 +57,8 @@ const nextConfig: NextConfig = {
   // The shared packages ship TypeScript source; Next compiles them with the
   // app (SA-1, spec 23).
   transpilePackages: SHARED_PACKAGES,
+  // No X-Powered-By: it only helps someone matching sites to a known fault.
+  poweredByHeader: false,
   allowedDevOrigins: devOrigins(),
 
   // Built into the browser bundle: see PUBLIC_ENV above.

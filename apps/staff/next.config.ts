@@ -26,6 +26,8 @@ if (process.env.NODE_ENV === "production" && !process.env.SITE_URL) {
 
 const nextConfig: NextConfig = {
   transpilePackages: SHARED_PACKAGES,
+  // No X-Powered-By: it only helps someone matching sites to a known fault.
+  poweredByHeader: false,
   allowedDevOrigins: devOrigins(),
   env: publicEnv(),
   images: imagesConfig(),
