@@ -26,7 +26,7 @@ export function AccountTopBar() {
     <header className="sticky top-0 z-30 flex min-h-16 items-center gap-2 border-b border-border bg-white py-2.5 pr-3 pl-4 lg:px-8">
       <Link
         href="/account"
-        className="flex items-center gap-2 rounded-input py-1 font-serif text-h4 font-bold text-label focus-visible:outline-2 focus-visible:outline-action lg:hidden"
+        className="flex min-h-11 items-center gap-2 rounded-input py-1 font-serif text-h4 font-bold text-label focus-visible:outline-2 focus-visible:outline-action lg:hidden"
       >
         <BrandLeaf className="h-5 w-5" aria-hidden />
         Kuyash
