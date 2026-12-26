@@ -132,7 +132,7 @@ function CropDetail({ crop }: { crop: Crop }) {
 
         {/* meta row — a record's crop has none (CMS-7) */}
         {crop.season && (
-        <div className="grid grid-cols-3 gap-2 mb-5">
+        <div className="grid grid-cols-[1.3fr_1fr_1fr] sm:grid-cols-3 gap-2 mb-5">
           {[
             { label: DETAIL_LABELS.season, value: crop.season },
             {
