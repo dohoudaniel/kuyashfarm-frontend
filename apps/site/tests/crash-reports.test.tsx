@@ -104,8 +104,13 @@ describe("the reporting code", () => {
     await waitFor(() => expect(sentry.captureException).toHaveBeenCalledWith(early, undefined));
 
     // From here Sentry's own handlers listen: not reported twice.
+    // (Heard here, so that the test runner does not take it for a real one.)
+    const heard = vi.fn();
+    window.addEventListener("error", heard);
     window.dispatchEvent(new ErrorEvent("error", { error: new Error("later") }));
     await new Promise((resolve) => setTimeout(resolve, 20));
+    window.removeEventListener("error", heard);
+    expect(heard).toHaveBeenCalledTimes(1);
     expect(sentry.captureException).toHaveBeenCalledTimes(1);
     vi.unstubAllGlobals();
   });
