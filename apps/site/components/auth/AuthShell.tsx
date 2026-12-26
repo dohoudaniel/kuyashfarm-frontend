@@ -61,7 +61,7 @@ export function AuthShell({ eyebrow, headline, highlight, points, children }: Au
         {/* A scrim from the foot, so the words on wide screens stay legible
             on whatever photograph staff choose. The phone band has no words,
             so it keeps the photograph as it is. */}
-        <div className="absolute inset-0 hidden bg-linear-to-t from-dark/95 via-dark/55 to-dark/10 lg:block" />
+        <div className="absolute inset-0 hidden bg-linear-to-t from-dark/95 via-dark/70 to-dark/10 lg:block" />
 
         <div className="relative hidden h-full flex-col justify-end p-10 lg:flex xl:p-14">
           <p className="mb-4 eyebrow text-on-dark-label">{eyebrow}</p>
