@@ -272,9 +272,22 @@ html {
  * quietly has none — which is exactly what happened here across 100+ controls.
  */
 :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline: 2px solid var(--accent-green);
+  outline-style: solid;
+  outline-width: 2px;
   outline-offset: 2px;
-  border-radius: 0.25rem;
+}
+
+/*
+ * Its colour, where a component can still choose another. Brand green shows
+ * on white and cream (the old accent green was under the 3:1 WCAG 1.4.11
+ * asks for); the white ring inside it shows on photographs and dark green.
+ * Corners stay the component's own (A4 UX-16, UX-17).
+ */
+@layer base {
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline-color: var(--brand);
+    box-shadow: 0 0 0 2px #fff;
+  }
 }
 
 /*
