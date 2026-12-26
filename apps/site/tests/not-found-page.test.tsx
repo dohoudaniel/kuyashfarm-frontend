@@ -38,7 +38,7 @@ describe("the 404 page", () => {
   it("links to the shop and home", () => {
     render(<NotFound />);
     const hrefs = screen.getAllByRole("link").map((link) => link.getAttribute("href"));
-    expect(hrefs).toContain("/categories");
+    expect(hrefs).toContain("/shop");
     expect(hrefs).toContain("/");
   });
 

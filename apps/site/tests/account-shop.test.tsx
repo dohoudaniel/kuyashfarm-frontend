@@ -104,7 +104,7 @@ describe("/shop joins the customer area, alone", () => {
     expect(chromeFor("/shop/vegetables/spinach", "in")).toBe("public");
   });
 
-  it("is where the sidebar's Market and the phone's Shop tab go", () => {
+  it("is where the sidebar's and the phone's Shop go", () => {
     const market = SIDEBAR_GROUPS.flatMap((group) => group.links).find((link) => link.id === "market")!;
     const shop = TAB_LINKS.find((link) => link.id === "market")!;
     expect(market.href).toBe("/shop");
@@ -117,7 +117,7 @@ describe("/shop joins the customer area, alone", () => {
 describe("the market", () => {
   it("lists the products the API gives, at its prices, with stock", async () => {
     show();
-    expect(screen.getByRole("heading", { level: 1, name: "Market" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Shop" })).toBeInTheDocument();
     expect(await screen.findByRole("heading", { name: "Brown Rice" })).toBeInTheDocument();
     expect(api.listProducts).toHaveBeenCalledWith(expect.objectContaining({ page: 1 }));
     expect(screen.getByRole("button", { name: "Add Brown Rice to cart" })).toBeInTheDocument();
@@ -154,13 +154,13 @@ describe("the market", () => {
     await waitFor(() =>
       expect(api.listProducts).toHaveBeenCalledWith(expect.objectContaining({ category: "grains", search: "rice" })),
     );
-    expect(screen.getByRole("searchbox", { name: "Search the market" })).toHaveValue("rice");
+    expect(screen.getByRole("searchbox", { name: "Search the shop" })).toHaveValue("rice");
   });
 
   it("searches the API as you type, once you pause", async () => {
     show();
     await screen.findByRole("heading", { name: "Brown Rice" });
-    await userEvent.type(screen.getByRole("searchbox", { name: "Search the market" }), "eggs");
+    await userEvent.type(screen.getByRole("searchbox", { name: "Search the shop" }), "eggs");
     await waitFor(() => expect(api.listProducts).toHaveBeenLastCalledWith(expect.objectContaining({ search: "eggs" })));
     // Not once per letter.
     expect(api.listProducts.mock.calls.filter(([filters]) => filters.search === "e")).toHaveLength(0);
@@ -174,14 +174,14 @@ describe("the market", () => {
     expect(await screen.findByText("Nothing matches “caviar”.")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Show everything" }));
     await waitFor(() => expect(api.listProducts).toHaveBeenLastCalledWith(expect.objectContaining({ search: undefined })));
-    expect(screen.getByRole("searchbox", { name: "Search the market" })).toHaveValue("");
+    expect(screen.getByRole("searchbox", { name: "Search the shop" })).toHaveValue("");
   });
 
   it("says when the market could not be loaded, and tries again", async () => {
     api.listProducts.mockRejectedValueOnce(new Error("down"));
     show();
     const alert = await screen.findByRole("alert");
-    expect(alert).toHaveTextContent("We could not load the market.");
+    expect(alert).toHaveTextContent("We could not load the shop.");
     await userEvent.click(within(alert).getByRole("button", { name: "Try again" }));
     expect(await screen.findByRole("heading", { name: "Brown Rice" })).toBeInTheDocument();
   });
@@ -252,13 +252,13 @@ describe("signed out", () => {
   });
 });
 
-describe("/shop is a page, no longer a redirect", () => {
-  it("is not sent to /categories; the old /shop/all still is", async () => {
+describe("/shop is a page, not a redirect", () => {
+  it("is not sent anywhere; the old /shop/all leads to it", async () => {
     vi.resetModules();
     const config = (await import("@/next.config")).default;
     const rules = (await config.redirects!()) as { source: string; destination: string }[];
     expect(rules.find((rule) => rule.source === "/shop")).toBeUndefined();
-    expect(rules.find((rule) => rule.source === "/shop/all")?.destination).toBe("/categories");
+    expect(rules.find((rule) => rule.source === "/shop/all")?.destination).toBe("/shop");
   });
 });
 
@@ -287,7 +287,7 @@ describe("the first products come with the page (A4 UX-13)", () => {
     api.listProducts.mockResolvedValue(page([product("Fresh Okra", "fresh-okra", { unit_price: "5000.00" })]));
     auth.value = { ...auth.value, isAuthenticated: true, getsBulkPricing: true };
     view.rerender(<AccountShop initial={initial() as never} />);
-    expect(screen.queryByText("Loading the market")).not.toBeInTheDocument();
+    expect(screen.queryByText("Loading the shop")).not.toBeInTheDocument();
     expect(await screen.findByText("₦5,000.00")).toBeInTheDocument();
   });
 

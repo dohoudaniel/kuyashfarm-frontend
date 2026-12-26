@@ -39,7 +39,7 @@ export default function NotFound() {
         </p>
         <NotFoundHint />
         <div className="mt-10 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-          <Button href="/categories">Go to the shop</Button>
+          <Button href="/shop">Go to the shop</Button>
           <Button href="/" variant="secondary">
             Back to home
           </Button>

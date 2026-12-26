@@ -92,7 +92,7 @@ describe("primary navigation", () => {
      * The hero's primary call to action carries that now. If both it and the
      * nav lose the link, this fails and somebody has to think about it.
      *
-     * Since spec 22 both lead to `/market`, the products page that was the
+     * Both lead to `/shop`, one page since A4 UX-14; since spec 22 it was `/market`, the products page that was the
      * home page until the story came back; it is the catalogue's front door.
      */
     const inNav = LINKS.some((link) => /shop|product|categor|^\/market$/i.test(link.href));
@@ -138,6 +138,6 @@ describe("primary navigation", () => {
       "For businesses",
       "About",
     ]);
-    expect(NAV_LINKS[0]).toMatchObject({ href: "/market" });
+    expect(NAV_LINKS[0]).toMatchObject({ href: "/shop" });
   });
 });

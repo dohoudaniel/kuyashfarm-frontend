@@ -88,7 +88,7 @@ export default async function ShopPage({ params }: PageProps) {
     <main className="min-h-screen bg-cream pb-section pt-24">
       <div className="content-container">
         <Breadcrumb
-          items={[{ label: "Shop", href: "/categories" }, { label: category.name }]}
+          items={[{ label: "Shop", href: "/shop" }, { label: category.name }]}
           className="mb-6"
         />
         <SectionHeader

@@ -191,7 +191,7 @@ describe("/saved", () => {
 
     // Part F: the design's empty state, pointing at the in-app market.
     expect(await screen.findByRole("heading", { name: "Nothing saved yet" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Browse the market" })).toHaveAttribute("href", "/shop");
+    expect(screen.getByRole("link", { name: "Browse the shop" })).toHaveAttribute("href", "/shop");
   });
 
   it("shows each saved product with its link, stock, price and Remove", async () => {
@@ -227,7 +227,7 @@ describe("/saved", () => {
     );
   });
 
-  it("moves focus to 'Browse the market' after removing the last one", async () => {
+  it("moves focus to 'Browse the shop' after removing the last one", async () => {
     signIn();
     store.saved = new Set(["roma-tomatoes"]);
     wishlist.mockResolvedValue([TOMATOES]);
@@ -239,7 +239,7 @@ describe("/saved", () => {
     store.saved = new Set();
     rerender(<SavedClient />);
 
-    await waitFor(() => expect(screen.getByRole("link", { name: "Browse the market" })).toHaveFocus());
+    await waitFor(() => expect(screen.getByRole("link", { name: "Browse the shop" })).toHaveFocus());
   });
 });
 

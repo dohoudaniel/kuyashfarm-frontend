@@ -7,7 +7,7 @@ import { render, screen, within } from "@testing-library/react";
  *
  * With nothing published, `/blog` keeps DESIGN's layout (hero, main column,
  * sidebar) and says so honestly: a heading, one sentence, the newsletter and
- * a link to the market. No invented articles, no guide cards promising
+ * a link to the shop. No invented articles, no guide cards promising
  * guides that do not exist.
  *
  * On local and staging the API may serve demo posts (`is_demo`, backend
@@ -96,11 +96,11 @@ describe("/blog with nothing published", () => {
     expect(sidebar).not.toContainElement(screen.getByText("No articles yet"));
   });
 
-  it("says what to do next: the newsletter, or the market", async () => {
+  it("says what to do next: the newsletter, or the shop", async () => {
     render(await BlogPage());
 
     expect(screen.getByText(/newsletter/i, { selector: "p" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /browse the market/i })).toHaveAttribute("href", "/market");
+    expect(screen.getByRole("link", { name: /browse the shop/i })).toHaveAttribute("href", "/shop");
   });
 
   it("asks the newsletter box for its empty-blog wording", async () => {

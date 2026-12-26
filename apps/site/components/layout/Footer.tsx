@@ -21,7 +21,7 @@ import { BrandLeaf } from "@kuyash/ui";
 import { FooterWordmark } from "@/components/layout/FooterWordmark";
 
 const QUICK_LINKS: NavLink[] = [
-  { label: "Shop", href: "/market" },
+  { label: "Shop", href: "/shop" },
   { label: "Academy", href: "/academy" },
   { label: "Our story", href: "/about" },
   { label: "Blog", href: "/blog" },

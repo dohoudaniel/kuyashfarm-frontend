@@ -115,7 +115,7 @@ export function AccountHome() {
           <p className="mt-2 text-base text-body">{summaryLine(onTheWay, nextClass)}</p>
         </div>
         <Button href="/shop" className="max-sm:w-full">
-          Shop the market
+          Browse the shop
           <ArrowRight className="h-4 w-4" aria-hidden />
         </Button>
       </section>
@@ -240,7 +240,7 @@ function QuickActions({ lastDelivered, accountType }: { lastDelivered: Load<Orde
           </li>
         )}
         <li>
-          <Link href="/categories" className={cx(tile, "h-full border-border bg-white hover:border-brand-border")}>
+          <Link href="/shop" className={cx(tile, "h-full border-border bg-white hover:border-brand-border")}>
             <span className="text-small font-semibold text-ink">Browse categories</span>
             <span className="text-caption text-body">Vegetables, fruit, poultry, fish</span>
           </Link>
@@ -410,7 +410,7 @@ function SavedForLater({ items }: { items: Load<WishlistItem[]> }) {
         <p className="mt-4 text-small text-body">
           Nothing saved yet. Tap the heart on a product in the{" "}
           <Link href="/shop" className="font-semibold text-label hover:underline">
-            market
+            shop
           </Link>{" "}
           to keep it here.
         </p>

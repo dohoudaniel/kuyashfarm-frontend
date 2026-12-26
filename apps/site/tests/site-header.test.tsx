@@ -80,7 +80,7 @@ describe("the header's links", () => {
     render(<Navbar />);
     const items = [...document.getElementById("site-nav-links")!.children].map((li) => li.textContent?.trim());
     expect(items).toEqual(["Shop", "Our work", "Academy", "For businesses", "About"]);
-    expect(desktop().getByRole("link", { name: "Shop" })).toHaveAttribute("href", "/market");
+    expect(desktop().getByRole("link", { name: "Shop" })).toHaveAttribute("href", "/shop");
     expect(desktop().getByRole("link", { name: "Academy" })).toHaveAttribute("href", "/academy");
     for (const name of ["Our work", "For businesses", "About"]) {
       expect(desktop().getByRole("button", { name })).toHaveAttribute("aria-expanded", "false");
@@ -246,7 +246,7 @@ describe("the phone menu", () => {
     expect(toggle).toHaveAttribute("aria-expanded", "true");
 
     const panel = within(document.getElementById(toggle.getAttribute("aria-controls")!)!);
-    expect(panel.getByRole("link", { name: "Shop" })).toHaveAttribute("href", "/market");
+    expect(panel.getByRole("link", { name: "Shop" })).toHaveAttribute("href", "/shop");
     expect(panel.getByRole("link", { name: "Academy" })).toHaveAttribute("href", "/academy");
     const work = panel.getByRole("list", { name: "Our work" });
     expect(within(work).getByRole("list", { name: "Our services" })).toBeInTheDocument();
@@ -277,15 +277,15 @@ describe("the phone menu", () => {
   it("closes on navigation", async () => {
     const { rerender } = render(<Navbar />);
     await userEvent.click(screen.getByRole("button", { name: "Menu" }));
-    pathname = "/categories";
+    pathname = "/shop";
     rerender(<Navbar />);
     expect(screen.getByRole("button", { name: "Menu" })).toHaveAttribute("aria-expanded", "false");
   });
 });
 
 describe("the active state", () => {
-  it("marks Shop on the market and on a shop page", () => {
-    pathname = "/market";
+  it("marks Shop on the shop and on a category", () => {
+    pathname = "/shop";
     const { unmount } = render(<Navbar />);
     expect(desktop().getByRole("link", { name: "Shop" })).toHaveAttribute("aria-current", "page");
     unmount();
@@ -338,7 +338,7 @@ describe("the active state", () => {
         <NotFoundSignal />
       </>,
     );
-    pathname = "/market";
+    pathname = "/shop";
     act(() => rerender(<Navbar />));
     expect(desktop().getByRole("link", { name: "Shop" })).toHaveAttribute("aria-current", "page");
   });

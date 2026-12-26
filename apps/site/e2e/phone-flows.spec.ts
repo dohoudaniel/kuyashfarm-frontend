@@ -96,20 +96,15 @@ test("shop: home to an order page", async ({ page }) => {
     await usable(page);
   });
   // The home page tells the farm's story (spec 22); its shop button leads to
-  // the market, and the market to the whole shop.
-  await step("tap Explore products: the market", async () => {
+  // the shop (one page since A4 UX-14).
+  await step("tap Explore products: the shop", async () => {
     await page.getByRole("link", { name: "Explore products" }).click();
-    await page.waitForURL(/\/market$/, WAIT);
+    await page.waitForURL(/\/shop$/, WAIT);
     await usable(page);
   });
-  await step("tap See the whole shop: categories", async () => {
-    await page.getByRole("link", { name: "See the whole shop" }).click();
-    await page.waitForURL(/\/categories$/, WAIT);
-    await usable(page);
-  });
-  await step("tap a category: the vegetables shelf", async () => {
-    await page.locator('a[href="/shop/vegetables"]').first().click();
-    await page.waitForURL(/\/shop\/vegetables$/, WAIT);
+  await step("tap a category: the vegetables", async () => {
+    await page.getByRole("group", { name: "Category" }).getByRole("button", { name: "Vegetables" }).click();
+    await page.waitForURL(/\/shop\?category=vegetables$/, WAIT);
     await expect(page.getByRole("button", { name: /^Add .+ to cart$/ }).first()).toBeVisible(WAIT);
   });
   let product = "";

@@ -143,7 +143,7 @@ export function CartDrawer({ isOpen, onClose }: Props) {
                 icon={ShoppingBag}
                 title="Your cart is empty."
                 description="Everything for sale, with today's prices, is in the shop."
-                action={{ label: "Browse the shop", href: "/categories" }}
+                action={{ label: "Browse the shop", href: "/shop" }}
                 className="w-full"
               />
             </div>

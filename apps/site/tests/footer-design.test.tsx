@@ -63,7 +63,7 @@ describe("the footer's columns", () => {
   it("Quick links: shop, academy, our story, blog, contact and order history", () => {
     render(<Footer />);
     expect(column("Quick links")).toEqual([
-      ["Shop", "/market"],
+      ["Shop", "/shop"],
       ["Academy", "/academy"],
       ["Our story", "/about"],
       ["Blog", "/blog"],

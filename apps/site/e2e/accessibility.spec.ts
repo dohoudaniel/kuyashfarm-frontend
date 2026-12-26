@@ -70,7 +70,7 @@ for (const viewport of WIDTHS) {
     test.use({ viewport });
 
     test.describe("accessibility: the checkout path", () => {
-      for (const path of ["/", "/categories", "/shop/vegetables", "/login", "/register", "/forgot-password", "/orders"]) {
+      for (const path of ["/", "/shop", "/shop/vegetables", "/login", "/register", "/forgot-password", "/orders"]) {
         test(`${path} has no serious or critical violations`, async ({ page }) => {
           await page.goto(path);
           await audit(page, path);
