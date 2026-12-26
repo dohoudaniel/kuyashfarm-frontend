@@ -29,11 +29,12 @@ import type { LucideIcon } from "lucide-react";
 import { AlertCircle, CheckCircle2, Clock, Loader2 } from "lucide-react";
 
 import { Button, TONE_CLASSES, cx, type Tone } from "@kuyash/ui";
+import { Field, Input } from "@kuyash/ui/Field";
 import { formatPrice } from "@kuyash/ui/utils";
 import { ApiError } from "@kuyash/api/client";
 import { getStoreConfig } from "@kuyash/api/cart";
 import { payOnDeliveryInstead, startPayment, verifyPayment } from "@kuyash/api/orders";
-import { guestEmailFor } from "@kuyash/api/guest-order";
+import { guestEmailFor, rememberGuestOrder } from "@kuyash/api/guest-order";
 import { forgetPendingPayment } from "@kuyash/api/pending-payment";
 import { useAuth } from "@kuyash/auth/AuthContext";
 import { useCartStore } from "@kuyash/site-kit/store/useCartStore";
@@ -48,6 +49,7 @@ type Outcome =
   | "unfinished"
   | "refunding"
   | "cancelled"
+  | "whose"
   | "unmatched"
   | "cash";
 
@@ -61,7 +63,7 @@ export default function ConfirmClient() {
   const params = useSearchParams();
   const inShell = useContext(InShell);
   const reloadCart = useCartStore((state) => state.load);
-  const { isLoading: sessionLoading } = useAuth();
+  const { isLoading: sessionLoading, isAuthenticated } = useAuth();
 
   // Paystack sends both; `reference` is ours, `trxref` is theirs.
   const reference = params.get("reference") ?? params.get("trxref") ?? "";
@@ -76,13 +78,17 @@ export default function ConfirmClient() {
   const [codOffered, setCodOffered] = useState(false);
   const [busy, setBusy] = useState<"" | "retry" | "cash">("");
   const [problem, setProblem] = useState("");
+  const [email, setEmail] = useState("");
+  const [asking, setAsking] = useState(false);
   const started = useRef(false);
 
-  const check = useCallback(async () => {
+  const check = useCallback(async (typed?: string) => {
     for (let tries = 1; tries <= ATTEMPTS; tries += 1) {
       try {
-        const result = await verifyPayment(reference, guestEmailFor(reference));
+        const result = await verifyPayment(reference, typed ?? guestEmailFor(reference));
         setOrderNumber(result.order_number);
+        // For the order's own page, and for paying again from here.
+        if (typed) rememberGuestOrder(result.order_number, typed);
 
         if (result.payment_status === "PAID") {
           setOutcome("paid");
@@ -113,9 +119,16 @@ export default function ConfirmClient() {
           return;
         }
       } catch (caught) {
-        // A 403 means we cannot prove this order is theirs — no amount of
-        // waiting fixes that, so stop rather than hammer the API.
-        if (caught instanceof ApiError && (caught.status === 403 || caught.status === 404)) {
+        // A 403 means we cannot tell this order is theirs: a guest whose bank
+        // app came back in another tab, where nothing is remembered. Ask for
+        // the email address; paying again is the last thing to offer them
+        // (A4 UX-12).
+        if (caught instanceof ApiError && caught.status === 403) {
+          if (typed) setProblem("That email address does not match this order. Check it and try again.");
+          setOutcome("whose");
+          return;
+        }
+        if (caught instanceof ApiError && caught.status === 404) {
           setOutcome("unmatched");
           setMessage(
             "We couldn't match that payment to an order. If you were charged, " +
@@ -165,6 +178,15 @@ export default function ConfirmClient() {
       cancelled = true;
     };
   }, [outcome]);
+
+  async function sayWhose(event: React.FormEvent) {
+    event.preventDefault();
+    setProblem("");
+    setAsking(true);
+    setAttempt(1);
+    await check(email.trim());
+    setAsking(false);
+  }
 
   async function tryAgain() {
     setBusy("retry");
@@ -239,7 +261,11 @@ export default function ConfirmClient() {
                 <p className={BODY}>
                   We have your payment and we have started on order {number}. A receipt is on its way to your email.
                 </p>
-                <p className={SMALL}>You can follow it from Orders at any time.</p>
+                <p className={SMALL}>
+                  {isAuthenticated
+                    ? "You can follow it from Orders at any time."
+                    : "Follow it with the button below. On another device you will need the order number and the email address you gave us."}
+                </p>
               </>
             )}
 
@@ -324,6 +350,19 @@ export default function ConfirmClient() {
               </>
             )}
 
+            {outcome === "whose" && (
+              <>
+                <Badge tone="warning" icon={Clock} />
+                <h1 className={TITLE}>Which email did you order with?</h1>
+                <p className={BODY}>
+                  We need it to show you what became of this payment. Please do not pay again before you have checked.
+                </p>
+                <p className={SMALL}>
+                  Reference: <span className="font-code text-ink">{reference}</span>
+                </p>
+              </>
+            )}
+
             {outcome === "unmatched" && (
               <>
                 <Badge tone="danger" icon={AlertCircle} />
@@ -342,6 +381,28 @@ export default function ConfirmClient() {
             <p role="alert" className="w-full rounded-input bg-tone-danger-bg px-4 py-3 text-small text-tone-danger">
               {problem}
             </p>
+          )}
+
+          {outcome === "whose" && (
+            <form onSubmit={(event) => void sayWhose(event)} className="flex w-full max-w-sm flex-col gap-3">
+              <Field label="Email address">
+                <Input
+                  type="email"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  required
+                  autoComplete="email"
+                />
+              </Field>
+              <div className="flex flex-col gap-2.5 sm:flex-row">
+                <Button type="submit" loading={asking}>
+                  Check my payment
+                </Button>
+                <Button href="/contact" variant="secondary">
+                  Contact us
+                </Button>
+              </div>
+            </form>
           )}
 
           <div className="mt-1.5 flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:flex-wrap">
@@ -396,9 +457,9 @@ export default function ConfirmClient() {
             )}
             {outcome === "unmatched" && (
               <>
-                <Button href="/checkout">Back to checkout</Button>
-                <Button href="/" variant="secondary">
-                  Back to home
+                <Button href="/contact">Contact us</Button>
+                <Button href="/checkout" variant="secondary">
+                  Back to checkout
                 </Button>
               </>
             )}
