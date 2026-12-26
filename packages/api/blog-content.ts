@@ -49,9 +49,10 @@ const WORDS_PER_MINUTE = 200;
 
 /**
  * The same rule as the server: https, mailto, tel or one leading slash.
- * "//host" is another site, and plain http is refused.
+ * "//host" is another site, and so is "/\host", because a browser reads "\" as
+ * "/" (A4 SEC-18). Plain http is refused.
  */
-const SAFE_HREF = /^(?:https:\/\/\S+|mailto:\S+|tel:[+\d][\d\s().-]*|\/(?!\/)\S*)$/i;
+const SAFE_HREF = /^(?:https:\/\/[^\s\\\x00-\x1f\x7f]+|mailto:[^\s\\\x00-\x1f\x7f]+|tel:[+\d][\d\s().-]*|\/(?!\/)[^\s\\\x00-\x1f\x7f]*)$/i;
 
 export function isSafeHref(href: string): boolean {
   return href.length <= 500 && SAFE_HREF.test(href);
