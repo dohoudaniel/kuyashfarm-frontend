@@ -16,36 +16,23 @@
 import { useCallback, useState } from "react";
 import { RefreshCw, Search } from "lucide-react";
 
-import { ApiError } from "@kuyash/api/client";
-import { listSubscribers, type Subscriber } from "@kuyash/api/admin";
+import { listSubscribers } from "@kuyash/api/admin";
 import { AdminTable } from "../parts/AdminTable";
 import { DataScreen, StatusPill } from "../parts/DataScreen";
 import { Button } from "@kuyash/ui/Button";
 import { Input, Select } from "@kuyash/ui/Field";
+import { ShowMore, usePages } from "../parts/usePages";
 import { useSearchLoad } from "../parts/useSearchLoad";
 
 export default function SubscribersClient() {
-  const [rows, setRows] = useState<Subscriber[]>([]);
   const [status, setStatus] = useState("");
   const [search, setSearch] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const page = await listSubscribers({
-        status: status || undefined,
-        search: search.trim() || undefined,
-      });
-      setRows(page.results);
-      setError("");
-    } catch (caught) {
-      setError(caught instanceof ApiError ? caught.message : "Could not load subscribers.");
-    } finally {
-      setLoading(false);
-    }
-  }, [status, search]);
+  const fetchPage = useCallback(
+    (page: number) => listSubscribers({ status: status || undefined, search: search.trim() || undefined, page }),
+    [status, search],
+  );
+  const { rows, loading, error, load, more } = usePages(fetchPage, "Could not load subscribers.");
 
   // At once when the screen opens; a search waits for typing to stop.
   useSearchLoad(load);
@@ -113,6 +100,7 @@ export default function SubscribersClient() {
             },
           ]}
         />
+        <ShowMore {...more} />
       </>
     </DataScreen>
   );

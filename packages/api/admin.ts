@@ -103,10 +103,12 @@ export interface InventoryRow {
 export function listInventory(params?: {
   search?: string;
   low_stock?: boolean;
+  page?: number;
 }): Promise<Paginated<InventoryRow>> {
   const query = new URLSearchParams();
   if (params?.search) query.set("search", params.search);
   if (params?.low_stock) query.set("low_stock", "true");
+  if (params?.page && params.page > 1) query.set("page", String(params.page));
 
   const suffix = query.toString() ? `?${query}` : "";
   return apiClient.get<Paginated<InventoryRow>>(`/staff/inventory/${suffix}`);
@@ -147,10 +149,15 @@ export function checkLedger(slug: string): Promise<LedgerCheck> {
  * Add stock, recording why.
  *
  * Goes through the ledger — `quantity_on_hand` is never written directly, so
- * every movement stays explainable after the fact.
+ * every movement stays explainable after the fact. `key` names the delivery:
+ * sent again with the same one, it counts once (A4 FE-15).
  */
-export function restock(slug: string, quantity: number, notes = ""): Promise<InventoryRow> {
-  return apiClient.post<InventoryRow>(`/staff/inventory/${slug}/restock/`, { quantity, notes });
+export function restock(slug: string, quantity: number, notes: string, key: string): Promise<InventoryRow> {
+  return apiClient.post<InventoryRow>(
+    `/staff/inventory/${slug}/restock/`,
+    { quantity, notes },
+    { headers: { "Idempotency-Key": key } },
+  );
 }
 
 /** Correct a count to an absolute figure — a stocktake, not a delivery. */
@@ -917,10 +924,12 @@ export interface Subscriber {
 export function listSubscribers(params?: {
   status?: string;
   search?: string;
+  page?: number;
 }): Promise<Paginated<Subscriber>> {
   const query = new URLSearchParams();
   if (params?.status) query.set("status", params.status);
   if (params?.search) query.set("search", params.search);
+  if (params?.page && params.page > 1) query.set("page", String(params.page));
 
   const suffix = query.toString() ? `?${query}` : "";
   return apiClient.get<Paginated<Subscriber>>(`/staff/newsletter/${suffix}`);

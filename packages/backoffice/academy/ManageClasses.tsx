@@ -44,7 +44,7 @@ import {
 } from "@kuyash/api/admin";
 import { ClassPageEditor, InstructorEditor } from "./ContentEditors";
 import { CancelClassForm, MoveClassForm, RefundsByHand, cancelledMessage, people } from "./ClassChanges";
-import { fromFarmInput } from "./farm-time";
+import { farmInputInWords, fromFarmInput } from "./farm-time";
 import { ManagePrograms } from "./ManagePrograms";
 import { PriceComesLater, SetPriceForm, priceText, useSetsPrices } from "./Pricing";
 import { FilterBar } from "../parts/FilterBar";
@@ -52,6 +52,7 @@ import { useSearchLoad } from "../parts/useSearchLoad";
 import { Button, buttonClasses } from "@kuyash/ui/Button";
 import { IconButton } from "@kuyash/ui/IconButton";
 import { ConfirmDialog } from "@kuyash/ui/ConfirmDialog";
+import { Field, Input } from "@kuyash/ui/Field";
 import { FormField } from "@kuyash/ui/FormField";
 import { FormSelect } from "@kuyash/ui/FormSelect";
 import { StatusPill } from "@kuyash/ui/StatusPill";
@@ -181,6 +182,7 @@ export function ManageClasses() {
     );
   }
 
+  const dateInWords = farmInputInWords(form.scheduled_date);
   const now = Date.now();
   const toCome = (entry: StaffAcademyClass) => new Date(entry.scheduled_date).getTime() > now;
 
@@ -234,10 +236,17 @@ export function ManageClasses() {
               ]}
               required />
 
-            <FormField label="Date and time" name="scheduled_date" type="text"
-              value={form.scheduled_date}
-              onChange={(e) => setForm({ ...form, scheduled_date: e.target.value })}
-              placeholder="YYYY-MM-DDTHH:MM, e.g. 2026-09-15T10:00" required />
+            <Field
+              label="Date and time"
+              hint={dateInWords ? `${dateInWords}, farm time` : "Farm time"}
+              required
+            >
+              <Input
+                type="datetime-local"
+                value={form.scheduled_date}
+                onChange={(e) => setForm({ ...form, scheduled_date: e.target.value })}
+              />
+            </Field>
 
             <FormField label="Location" name="location" value={form.location}
               onChange={(e) => setForm({ ...form, location: e.target.value })} required
@@ -269,7 +278,7 @@ export function ManageClasses() {
               onClick={() => {
                 const scheduled_date = fromFarmInput(form.scheduled_date);
                 if (!scheduled_date) {
-                  refuse("Enter the date and time like 2026-09-15T10:00.");
+                  refuse("Choose the date and time.");
                   return;
                 }
                 const { price, ...rest } = form;

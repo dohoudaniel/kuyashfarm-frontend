@@ -101,6 +101,19 @@ describe("the list (BF-3)", () => {
   });
 });
 
+describe("the account's dialog and the keyboard (A4 UX-9)", () => {
+  it("takes focus, and Escape closes it back to the row", async () => {
+    render(<UsersClient />);
+    const opener = await screen.findByRole("button", { name: "Tunde Bello" });
+    await userEvent.click(opener);
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog).toContainElement(document.activeElement as HTMLElement);
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(opener).toHaveFocus();
+  });
+});
+
 describe("an administrator", () => {
   it("deactivates an account with a reason, after confirming", async () => {
     admin.deactivateUser.mockResolvedValue({ ...DETAIL, is_active: false });

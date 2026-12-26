@@ -8,7 +8,7 @@
  * server's; nothing here multiplies anything.
  */
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
@@ -19,6 +19,7 @@ import { EmptyState, Price, buttonClasses } from "@kuyash/ui";
 import { STEPPER } from "@/components/shop/QuantityPicker";
 import { DURATION, EASE } from "@/lib/motion";
 import { useCartStore } from "@kuyash/site-kit/store/useCartStore";
+import { useModal } from "@kuyash/ui/useModal";
 import { formatPrice } from "@kuyash/ui/utils";
 
 /** A decimal string from the API in kobo, so the difference is exact. */
@@ -54,17 +55,8 @@ export function CartDrawer({ isOpen, onClose }: Props) {
     if (isOpen) void load();
   }, [isOpen, load]);
 
-  // Escape closes, and the body stops scrolling behind the panel.
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose();
-    document.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
-    };
-  }, [isOpen, onClose]);
+  const panel = useRef<HTMLElement>(null);
+  useModal(panel, onClose, isOpen);
 
   const config = useStoreConfig();
   const items = cart?.items ?? [];
@@ -94,6 +86,7 @@ export function CartDrawer({ isOpen, onClose }: Props) {
           />
 
           <motion.aside
+            ref={panel}
             role="dialog"
             aria-modal="true"
             aria-label="Shopping cart"
@@ -179,7 +172,7 @@ export function CartDrawer({ isOpen, onClose }: Props) {
                     <div className="mt-2 flex items-center gap-1">
                       <button
                         type="button"
-                        aria-label="Decrease quantity"
+                        aria-label={`Decrease quantity of ${item.product_name}`}
                         disabled={isMutating}
                         onClick={() => void updateQuantity(item.id, item.quantity - 1)}
                         className={STEPPER}
@@ -189,7 +182,7 @@ export function CartDrawer({ isOpen, onClose }: Props) {
                       <span className="w-8 text-center text-small tabular-nums text-ink">{item.quantity}</span>
                       <button
                         type="button"
-                        aria-label="Increase quantity"
+                        aria-label={`Increase quantity of ${item.product_name}`}
                         disabled={isMutating || item.quantity >= item.available_stock}
                         onClick={() => void updateQuantity(item.id, item.quantity + 1)}
                         className={STEPPER}

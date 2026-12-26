@@ -26,7 +26,7 @@
  * lives, and this page links to them.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { BadgeCheck, RefreshCw, Search, ShieldAlert, X } from "lucide-react";
@@ -50,6 +50,7 @@ import { Avatar } from "@kuyash/ui/Avatar";
 import { Button } from "@kuyash/ui/Button";
 import { ConfirmDialog } from "@kuyash/ui/ConfirmDialog";
 import { IconButton } from "@kuyash/ui/IconButton";
+import { useModal } from "@kuyash/ui/useModal";
 import { Field, Input, Select } from "@kuyash/ui/Field";
 import { Price } from "@kuyash/ui/Price";
 import { StatusPill } from "@kuyash/ui/StatusPill";
@@ -389,8 +390,11 @@ function Detail({
   onChanged: (user: StaffUserDetail) => void;
 }) {
   const routing = useBackofficeRouting();
+  const panel = useRef<HTMLDivElement>(null);
+  useModal(panel, onClose);
   return (
     <div
+      ref={panel}
       className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4"
       role="dialog"
       aria-modal="true"

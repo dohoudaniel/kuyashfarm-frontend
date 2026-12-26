@@ -10,11 +10,12 @@
  * endpoints existed with no screen (A1 section 8).
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Loader2, X } from "lucide-react";
 
 import { Button } from "@kuyash/ui/Button";
 import { IconButton } from "@kuyash/ui/IconButton";
+import { useModal } from "@kuyash/ui/useModal";
 
 import { ApiError } from "@kuyash/api/client";
 import {
@@ -42,6 +43,8 @@ function signed(delta: number): string {
 }
 
 export function LedgerPanel({ row, onClose }: { row: InventoryRow; onClose: () => void }) {
+  const panel = useRef<HTMLDivElement>(null);
+  useModal(panel, onClose);
   const [movements, setMovements] = useState<StockMovement[]>([]);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
@@ -75,6 +78,7 @@ export function LedgerPanel({ row, onClose }: { row: InventoryRow; onClose: () =
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4">
       <div
+        ref={panel}
         role="dialog"
         aria-modal="true"
         aria-labelledby="ledger-heading"

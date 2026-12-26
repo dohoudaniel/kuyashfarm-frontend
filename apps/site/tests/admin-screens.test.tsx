@@ -565,7 +565,7 @@ describe("inventory", () => {
     await userEvent.type(field, "40");
     await userEvent.click(screen.getByRole("button", { name: "Record delivery" }));
 
-    await waitFor(() => expect(admin.restock).toHaveBeenCalledWith("tomatoes", 40, "Restocked from the back office"));
+    await waitFor(() => expect(admin.restock).toHaveBeenCalledWith("tomatoes", 40, "Restocked from the back office", expect.any(String)));
     expect(prompts).not.toHaveBeenCalled();
     prompts.mockRestore();
   });

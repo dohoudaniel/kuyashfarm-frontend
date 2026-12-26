@@ -15,7 +15,7 @@
  * a month because the date was left empty and nothing ever said so.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { ExternalLink, Pencil, Plus, RefreshCw, Star, Trash2 } from "lucide-react";
 
 import { AdminTable } from "../parts/AdminTable";
@@ -33,6 +33,7 @@ import { IconButton } from "@kuyash/ui/IconButton";
 import { ConfirmDialog } from "@kuyash/ui/ConfirmDialog";
 import { PILL_CLASSES, TONE_CLASSES, type Tone } from "@kuyash/ui/tones";
 import { PostForm } from "./PostForm";
+import { ShowMore, usePages } from "../parts/usePages";
 import { useBackofficeRouting } from "../routing";
 
 /** Draft, scheduled or live — derived from the one date, never stored twice. */
@@ -60,30 +61,13 @@ function categoryLabel(value: string): string {
 
 export default function BlogAdminClient() {
   const routing = useBackofficeRouting();
-  const [posts, setPosts] = useState<StaffPost[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const { rows: posts, loading, error, setError, load, more } = usePages(listStaffPosts, "Could not load the blog.");
   const [message, setMessage] = useState("");
 
   /** `null` closed, `undefined` writing something new, a post when editing. */
   const [editing, setEditing] = useState<StaffPost | null | undefined>(null);
   // The post waiting on the delete dialog.
   const [deleting, setDeleting] = useState<StaffPost | null>(null);
-
-  const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      // Paginated — see the note in lib/api/blog.ts about what typing this as
-      // a bare array cost the public page.
-      const page = await listStaffPosts();
-      setPosts(page.results);
-      setError("");
-    } catch (caught) {
-      setError(caught instanceof ApiError ? caught.message : "Could not load the blog.");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
 
   useEffect(() => {
     void load();
@@ -234,6 +218,8 @@ export default function BlogAdminClient() {
           },
         ]}
       />
+
+      <ShowMore {...more} />
 
       <ConfirmDialog
         open={deleting !== null}
