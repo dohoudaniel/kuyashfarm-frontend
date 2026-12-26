@@ -21,7 +21,8 @@
  * session to an account the attacker controls.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
 
@@ -49,6 +50,9 @@ export function GoogleSignInButton({ next = "/", onSignedIn, onTwoFactorRequired
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+
+  /** The code already taken up: it works once, and the page draws itself often. */
+  const taken = useRef("");
 
   const redirectUri =
     typeof window === "undefined" ? "" : `${window.location.origin}/login`;
@@ -81,7 +85,10 @@ export function GoogleSignInButton({ next = "/", onSignedIn, onTwoFactorRequired
   useEffect(() => {
     const code = params.get("code");
     const returnedState = params.get("state");
-    if (!code) return;
+    // Again for the same code, the check below finds its value gone and says
+    // the sign-in could not be verified, in the middle of it (A4 FE-22).
+    if (!code || taken.current === code) return;
+    taken.current = code;
 
     const expected = sessionStorage.getItem(STATE_KEY);
     sessionStorage.removeItem(STATE_KEY);
@@ -156,6 +163,18 @@ export function GoogleSignInButton({ next = "/", onSignedIn, onTwoFactorRequired
         )}
         {busy ? "Signing in…" : "Continue with Google"}
       </button>
+      {/* A first sign-in here creates an account (owner, 26 December 2026). */}
+      <p className="text-center text-caption text-body">
+        By continuing with Google you accept our{" "}
+        <Link href="/terms" target="_blank" className="font-medium text-action underline">
+          Terms &amp; Conditions
+        </Link>{" "}
+        and{" "}
+        <Link href="/privacy" target="_blank" className="font-medium text-action underline">
+          Privacy Policy
+        </Link>
+        .
+      </p>
     </div>
   );
 }
