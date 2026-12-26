@@ -446,6 +446,18 @@ export class ApiClient {
     return this.refreshInFlight;
   }
 
+  /**
+   * Turn the refresh cookie into a token before asking who somebody is, on a
+   * page that has just opened: without one that request is a certain 401
+   * (A4 FE-19). A session that has ended fails here as it would have there.
+   */
+  async resume(): Promise<void> {
+    if (this.accessToken || !hasSessionHint()) return;
+    if (await this.refreshAccessToken()) return;
+    this.endSession();
+    throw new ApiError("Please sign in again.", 401);
+  }
+
   private endSession(): void {
     this.accessToken = null;
     this.onUnauthenticated?.();
