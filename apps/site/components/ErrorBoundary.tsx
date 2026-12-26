@@ -85,6 +85,8 @@ export class ErrorBoundary extends Component<Props, State> {
                 Try Again
               </button>
               <button
+                // A whole new page, on purpose: this one has just crashed.
+                // eslint-disable-next-line @next/next/no-location-assign-relative-destination
                 onClick={() => window.location.href = "/"}
                 className="flex-1 px-4 py-2 bg-border text-ink rounded-md hover:bg-edge transition-colors"
               >
