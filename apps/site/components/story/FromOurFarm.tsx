@@ -32,7 +32,7 @@ export function FromOurFarm({ products }: { products: Product[] }) {
             lead="Everything we sell comes directly from our land: no middlemen, no compromise on quality."
             action={
               inStock.length > 0 ? (
-                <Button href="/market" variant="secondary">
+                <Button href="/shop" variant="secondary">
                   Shop all products
                 </Button>
               ) : undefined
@@ -46,7 +46,7 @@ export function FromOurFarm({ products }: { products: Product[] }) {
               icon={PackageOpen}
               title="Nothing is in stock right now."
               description="New harvests are added as they come in."
-              action={{ label: "Visit the market", href: "/market" }}
+              action={{ label: "Visit the shop", href: "/shop" }}
             />
           ) : (
             <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">

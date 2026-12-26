@@ -204,12 +204,12 @@ export function SavedClient() {
             // Not a dead end: names the action that fills this page.
             <section className="flex flex-col items-start gap-3 rounded-card border border-border bg-white p-8">
               <h2 className="font-serif text-h4 font-bold text-ink">Nothing saved yet</h2>
-              <p className="text-base text-body">Tap the heart on any product in the market to keep it here for next time.</p>
+              <p className="text-base text-body">Tap the heart on any product in the shop to keep it here for next time.</p>
               <Link
                 href="/shop"
                 className="inline-flex min-h-11 items-center rounded-pill bg-action px-5 text-small font-semibold text-white hover:bg-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
               >
-                Browse the market
+                Browse the shop
               </Link>
             </section>
           ) : (

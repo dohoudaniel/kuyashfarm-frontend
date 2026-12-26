@@ -21,7 +21,7 @@ export interface AccountLink {
 
 const LINKS: Record<AccountPlace, AccountLink> = {
   home: { id: "home", label: "Home", href: "/account", icon: House, matches: ["/account"] },
-  market: { id: "market", label: "Market", href: "/shop", icon: ShoppingBag, matches: ["/shop", "/market", "/categories"] },
+  market: { id: "market", label: "Shop", href: "/shop", icon: ShoppingBag, matches: ["/shop"] },
   orders: { id: "orders", label: "Orders", href: "/orders", icon: Package, matches: ["/orders"] },
   saved: { id: "saved", label: "Saved", href: "/saved", icon: Heart, matches: ["/saved"] },
   classes: { id: "classes", label: "My classes", href: "/academy/dashboard", icon: GraduationCap, matches: ["/academy/dashboard"] },
@@ -32,7 +32,7 @@ const LINKS: Record<AccountPlace, AccountLink> = {
 /** The sidebar, in groups. The first group has no heading. */
 export const SIDEBAR_GROUPS: { heading: string | null; links: AccountLink[] }[] = [
   { heading: null, links: [LINKS.home] },
-  { heading: "Shop", links: [LINKS.market, LINKS.orders, LINKS.saved] },
+  { heading: "Shopping", links: [LINKS.market, LINKS.orders, LINKS.saved] },
   { heading: "Learn", links: [LINKS.classes] },
   { heading: "Business", links: [LINKS.business] },
   { heading: "Account", links: [LINKS.settings] },
@@ -44,7 +44,7 @@ export const SIDEBAR_GROUPS: { heading: string | null; links: AccountLink[] }[] 
  */
 export const TAB_LINKS: AccountLink[] = [
   LINKS.home,
-  { ...LINKS.market, label: "Shop" },
+  LINKS.market,
   LINKS.orders,
   { ...LINKS.classes, label: "Academy" },
   { ...LINKS.settings, label: "Account", matches: ["/profile", "/saved"] },

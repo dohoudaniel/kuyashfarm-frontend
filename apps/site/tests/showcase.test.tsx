@@ -40,7 +40,7 @@ const { builtInService } = await import("@kuyash/site-kit/data/services-builtin"
 function PoultryPage({ record }: { record: ShowcaseRecord | null }) {
   return <ServiceTemplate view={serviceView("poultry", record, builtInService("poultry"), null)} products={[]} />;
 }
-const { serviceCards } = await import("@/components/home/WhatWeGrow");
+const { serviceCards } = await import("@/components/home/service-cards");
 
 function summary(overrides: Partial<ShowcaseSummary>): ShowcaseSummary {
   return {

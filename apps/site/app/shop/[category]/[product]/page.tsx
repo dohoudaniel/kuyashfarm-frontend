@@ -91,7 +91,7 @@ export default async function ProductPage({ params }: PageProps) {
       <div className="content-container pb-section">
         <Breadcrumb
           items={[
-            { label: "Shop", href: "/categories" },
+            { label: "Shop", href: "/shop" },
             { label: product.category_name, href: `/shop/${product.category_slug}` },
             { label: product.name },
           ]}

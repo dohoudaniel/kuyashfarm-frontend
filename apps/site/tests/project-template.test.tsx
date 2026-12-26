@@ -141,14 +141,14 @@ describe("a project page", () => {
     );
 
     expect(screen.getByText("Toilet tissue")).toBeInTheDocument();
-    expect(container.querySelector('a[href^="/shop"], a[href="/categories"]')).toBeNull();
+    expect(container.querySelector('a[href^="/shop"]')).toBeNull();
   });
 
   it("links to the shop once open", () => {
     renderProject("soap-tissue-factory", record("soap-tissue-factory", { project_status: "OPEN" }));
 
     expect(screen.getByText("Open")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Visit the shop" })).toHaveAttribute("href", "/categories");
+    expect(screen.getByRole("link", { name: "Visit the shop" })).toHaveAttribute("href", "/shop");
   });
 
   it("shows only the record's stats, and none built in", () => {

@@ -57,7 +57,7 @@ test.describe("DESIGN's routes", () => {
 
   test("links DESIGN made to pages that do not exist land somewhere real", async ({ page }) => {
     await page.goto("/shop/all");
-    await expect(page).toHaveURL(/\/categories$/);
+    await expect(page).toHaveURL(/\/shop$/);
 
     await page.goto("/services");
     await expect(page).toHaveURL(/\/#services$/);

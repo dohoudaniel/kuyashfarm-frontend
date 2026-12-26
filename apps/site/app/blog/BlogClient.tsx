@@ -360,7 +360,7 @@ export function BlogClient({
       {isEmpty ? (
         // Nothing published yet, from a healthy API (HN-8): say so in DESIGN's
         // layout, main column and sidebar, and offer the newsletter and the
-        // market. No sample articles (they are for an outage only), and no
+        // shop. No sample articles (they are for an outage only), and no
         // guide cards, categories or popular list: each would point at
         // articles that do not exist.
         <div className="max-w-7xl 2xl:max-w-[1536px] mx-auto px-6 md:px-12 lg:px-16 py-14">
@@ -373,7 +373,7 @@ export function BlogClient({
                 title="No articles yet"
                 description="Our first articles are on the way. Join the newsletter and we will email you when they are published."
                 icon={Leaf}
-                action={{ label: "Browse the market", href: "/market" }}
+                action={{ label: "Browse the shop", href: "/shop" }}
               />
             </section>
             <aside className="lg:sticky lg:top-20 lg:self-start">

@@ -31,7 +31,7 @@ export default function ShopError({
             <RotateCcw className="h-4 w-4" aria-hidden />
             Try again
           </Button>
-          <Button href="/categories" variant="secondary">
+          <Button href="/shop" variant="secondary">
             All categories
           </Button>
         </div>

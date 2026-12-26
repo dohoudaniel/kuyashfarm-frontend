@@ -144,11 +144,11 @@ function show(signedIn = true) {
 }
 
 describe("Home", () => {
-  it("greets the customer by first name and offers the market", async () => {
+  it("greets the customer by first name and offers the shop", async () => {
     show();
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/Chioma$/);
     // The market inside the account (part B), not the public landing page.
-    expect(screen.getByRole("link", { name: "Shop the market" })).toHaveAttribute("href", "/shop");
+    expect(screen.getByRole("link", { name: "Browse the shop" })).toHaveAttribute("href", "/shop");
     // Confirmed and packed orders are not on the road yet; the line says so.
     expect(await screen.findByText(/Two orders are being prepared or on their way\./)).toBeInTheDocument();
   });

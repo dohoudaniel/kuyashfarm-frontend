@@ -156,7 +156,7 @@ describe("category grid controls", () => {
   it("says when the category is empty and points to the other categories", () => {
     grid([]);
     expect(screen.getByText(/nothing in this category yet/i)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /browse other categories/i })).toHaveAttribute("href", "/categories");
+    expect(screen.getByRole("link", { name: /browse other categories/i })).toHaveAttribute("href", "/shop");
   });
 
   it("names each add button after its product, so a screen reader can tell them apart (VR-6)", () => {
@@ -200,7 +200,7 @@ describe("/shop/[category] page", () => {
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Fruits");
     const crumbs = within(screen.getByRole("navigation", { name: "Breadcrumb" }));
-    expect(crumbs.getByRole("link", { name: "Shop" })).toHaveAttribute("href", "/categories");
+    expect(crumbs.getByRole("link", { name: "Shop" })).toHaveAttribute("href", "/shop");
     expect(crumbs.getByText("Fruits")).toHaveAttribute("aria-current", "page");
     expect(screen.getByText("4 products")).toBeInTheDocument();
   });

@@ -1,8 +1,7 @@
 /**
  * Our services (spec 22, HS-3): DESIGN's photo cards, one per division.
  *
- * The cards are the divisions the back office manages (`serviceCards`, shared
- * with the market's "What we grow"), so the number in the heading is counted,
+ * The cards are the divisions the back office manages (`serviceCards`), so the number in the heading is counted,
  * never typed: DESIGN said "Seven businesses" beside a hero that said six.
  * Each card is one link; its photograph is decorative because the name is in
  * the same link. Seven cards wrap four then three, centred, so none is left
@@ -13,7 +12,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
-import { serviceCards } from "@/components/home/WhatWeGrow";
+import { serviceCards } from "@/components/home/service-cards";
 import { SitePhoto } from "@kuyash/site-kit/site-photos/SitePhoto";
 import { SectionHeader } from "@kuyash/ui";
 import type { ShowcaseSummary } from "@kuyash/api/showcase";

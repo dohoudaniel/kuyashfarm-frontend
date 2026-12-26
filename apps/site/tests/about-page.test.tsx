@@ -87,7 +87,7 @@ describe("/about", () => {
     expect(screen.getByRole("link", { name: /explore our work/i })).toHaveAttribute("href", "/#services");
     expect(screen.getByRole("link", { name: /^our story$/i })).toHaveAttribute("href", "#story");
     expect(screen.getByRole("link", { name: /see what we are building/i })).toHaveAttribute("href", "/projects");
-    expect(screen.getByRole("link", { name: /explore products/i })).toHaveAttribute("href", "/market");
+    expect(screen.getByRole("link", { name: /explore products/i })).toHaveAttribute("href", "/shop");
     expect(screen.getByRole("link", { name: /contact our team/i })).toHaveAttribute("href", "/contact");
   });
 

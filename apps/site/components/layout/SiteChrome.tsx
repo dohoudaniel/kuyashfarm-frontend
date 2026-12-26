@@ -163,8 +163,10 @@ function CustomerChrome({
   const pathname = usePathname();
   const { isAuthenticated, isLoading } = useAuth();
   // `true` on the server, so a signed-in customer's first paint is the shell;
-  // in the browser it is read from the readable session cookie at once.
-  const mayHaveSession = useSyncExternalStore(subscribeNothing, hasSessionHint, () => true);
+  // in the browser it is read from the readable session cookie at once. The
+  // shop is everybody's page: a visitor and a search engine get the public
+  // header and footer first, and a customer's browser changes to the shell.
+  const mayHaveSession = useSyncExternalStore(subscribeNothing, hasSessionHint, () => pathname !== "/shop");
   const session: Session = isAuthenticated ? "in" : isLoading && mayHaveSession ? "unknown" : "out";
 
   if (chromeFor(pathname, session) !== "customer") return site;

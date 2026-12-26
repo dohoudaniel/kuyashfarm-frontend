@@ -30,7 +30,7 @@ export function ProjectContact({ open }: { open: boolean }) {
             Send us a message
           </Button>
           {open && (
-            <Button href="/categories" variant="secondary" onDark>
+            <Button href="/shop" variant="secondary" onDark>
               Visit the shop
             </Button>
           )}

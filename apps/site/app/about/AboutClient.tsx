@@ -397,7 +397,7 @@ export function AboutClient({ config, divisions }: { config: StoreConfig | null;
               lead="Explore our products, discuss partnership opportunities or learn more about our agricultural training programmes."
             />
             <div className="mt-8 flex flex-wrap gap-3">
-              <Button href="/market" onDark>
+              <Button href="/shop" onDark>
                 Explore products <ArrowRight className="h-4 w-4" aria-hidden />
               </Button>
               <Button href="/contact" variant="secondary" onDark>

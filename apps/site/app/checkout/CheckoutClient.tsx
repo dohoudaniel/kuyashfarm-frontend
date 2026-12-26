@@ -446,7 +446,7 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
             icon={ShoppingBag}
             title="Add something to your cart before checking out."
             description="Everything for sale, with today's prices, is in the shop."
-            action={{ label: "Browse the shop", href: "/categories" }}
+            action={{ label: "Browse the shop", href: "/shop" }}
           />
         </div>
       </main>
@@ -502,7 +502,7 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
     <main className={mainClass}>
       <div className="content-container">
         <Link
-          href={inShell ? "/shop" : "/categories"}
+          href={"/shop"}
           className="mb-6 inline-flex min-h-11 items-center gap-2 text-small font-semibold text-label hover:underline"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden /> Continue shopping

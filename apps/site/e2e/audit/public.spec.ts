@@ -27,10 +27,9 @@ const PAGES = [
   "/become-wholesaler",
   "/blog",
   "/blog/audit-published-post",
-  "/categories",
   "/shop/fruits",
   "/shop/fruits/bananas",
-  "/market",
+  "/shop",
   "/services/audit-service",
   "/projects",
   "/projects/audit-project",
@@ -151,9 +150,10 @@ test("P8-A-3: every product card keeps its price beside the Add button", async (
   // Seen at 1440 px, four cards to a row: "₦4,000.00 per bunch" was too
   // wide, so Bananas put its price above the button while "per kg" cards
   // kept it beside. The row no longer wraps; a long unit wraps inside the
-  // price (packages/ui/ProductCard.tsx).
+  // price (packages/ui/ProductCard.tsx). The home page has the four in a row;
+  // the shop stacks its narrower cards on purpose.
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/market", { waitUntil: "networkidle" });
+  await page.goto("/", { waitUntil: "networkidle" });
   const stacked = await page
     .getByRole("button", { name: /^add .* to cart$/i })
     .evaluateAll((buttons) =>

@@ -173,12 +173,12 @@ describe("Saved, as designed", () => {
     expect(wishlist.toggle).toHaveBeenCalledWith("bell-peppers");
   });
 
-  it("points an empty list at the market", async () => {
+  it("points an empty list at the shop", async () => {
     wishlist.saved = new Set();
     api.listWishlist.mockResolvedValue([]);
     render(<SavedClient />);
     expect(await screen.findByRole("heading", { name: "Nothing saved yet" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Browse the market" })).toHaveAttribute("href", "/shop");
+    expect(screen.getByRole("link", { name: "Browse the shop" })).toHaveAttribute("href", "/shop");
   });
 });
 

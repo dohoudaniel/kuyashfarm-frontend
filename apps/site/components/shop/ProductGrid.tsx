@@ -155,7 +155,7 @@ function GridState({ initialProducts, categorySlug, categoryName, initialQuery }
             icon={PackageOpen}
             title="Nothing in this category yet."
             description="New harvests are added as they come in. Have a look at what else is in the shop."
-            action={{ label: "Browse other categories", href: "/categories" }}
+            action={{ label: "Browse other categories", href: "/shop" }}
           />
         ) : visible.length === 0 ? (
           <EmptyState

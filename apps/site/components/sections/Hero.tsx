@@ -259,7 +259,7 @@ export function Hero({ facts, divisions }: { facts: FarmFactPhrases; divisions: 
             transition={{ duration: 0.22, delay: 0.1, ease: EASE }}
             className="mt-10 flex flex-wrap items-center gap-4"
           >
-            <Button href="/market" size="lg" onDark>
+            <Button href="/shop" size="lg" onDark>
               Explore products
             </Button>
             <Button href="#our-beginning" variant="secondary" size="lg" onDark>

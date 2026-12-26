@@ -198,7 +198,7 @@ test("recently viewed lists the last products seen, newest first", async ({ page
   await expect(page.getByRole("heading", { name: "Oranges", level: 1 })).toBeVisible();
   await page.goto("/shop/vegetables/bell-peppers");
   await expect(page.getByRole("heading", { name: "Bell Peppers", level: 1 })).toBeVisible();
-  await page.goto("/market");
+  await page.goto("/shop");
   const section = page.locator("section").filter({ has: page.getByRole("heading", { name: "Pick up where you left off" }) });
   await expect(section).toBeVisible();
   const text = await section.innerText();

@@ -2,7 +2,7 @@
  * Home page: the farm's story (spec 22).
  *
  * DESIGN's landing page told a story, and HN-7 had turned it into a shop
- * front, which now lives at `/market`. The story is back, in DESIGN's order
+ * front, which now lives at `/shop`. The story is back, in DESIGN's order
  * and words, rebuilt on the design system:
  *
  * 1. the hero, with DESIGN's slogans and the farm's figures;
@@ -21,7 +21,7 @@
 
 import type { Metadata } from "next";
 
-import { nextClasses } from "@/components/home/NextClasses";
+import { nextClasses } from "@/components/home/next-classes";
 import { Hero } from "@/components/sections/Hero";
 import { AcademyBand } from "@/components/story/AcademyBand";
 import { FARM_PRODUCT_COUNT, FromOurFarm } from "@/components/story/FromOurFarm";

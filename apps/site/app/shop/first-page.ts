@@ -1,5 +1,5 @@
 /**
- * The market's first products, fetched on the server so they arrive with the
+ * The shop's first products, fetched on the server so they arrive with the
  * page. A slow phone waited 7.5 seconds for them (A4 UX-13).
  *
  * Retail prices, from the shared cache; `AccountShop` asks again for somebody

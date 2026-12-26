@@ -23,7 +23,7 @@ const BARE = ["/admin", "/driver"];
  * shell; until then it keeps the public chrome it was designed for.
  *
  * `depth` is how many path segments below `path` also join: `/shop` alone is
- * the in-app market (the category and product pages are still the public
+ * the shop (the category and product pages are still the public
  * ones), and `/orders` takes each order but not its printable receipt.
  */
 export const CUSTOMER_AREA: { path: string; depth: number | "any" }[] = [

@@ -109,11 +109,10 @@ export type NavEntry =
  *
  * Spec 22 brought back DESIGN's "Our work" menu, with the divisions under
  * "Our services" and the projects under "Coming soon", in place of "What we
- * grow" and the projects under About. Shop opens the market page, which was
- * the home page before the story came back.
+ * grow" and the projects under About. Shop opens the one shop page (A4 UX-14).
  */
 export const NAV_LINKS: readonly NavEntry[] = [
-  { label: "Shop", href: "/market", section: "/shop" },
+  { label: "Shop", href: "/shop", section: "/shop" },
   { label: "Our work", description: "What Kuyash grows, raises and builds.", items: ["divisions", "projects"] },
   { label: "Academy", href: "/academy", section: "/academy" },
   {

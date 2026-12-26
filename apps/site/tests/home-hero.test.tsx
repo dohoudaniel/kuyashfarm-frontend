@@ -80,11 +80,11 @@ describe("the home hero", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(SENTENCE);
   });
 
-  it("offers the market and the story, and nothing else (spec 22)", () => {
+  it("offers the shop and the story, and nothing else (spec 22)", () => {
     render(<Hero facts={NO_FACTS} divisions={0} />);
     const links = screen.getAllByRole("link");
     expect(links.map((link) => [link.textContent?.trim(), link.getAttribute("href")])).toEqual([
-      ["Explore products", "/market"],
+      ["Explore products", "/shop"],
       ["Our story", "#our-beginning"],
     ]);
   });

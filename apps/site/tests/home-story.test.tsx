@@ -188,12 +188,12 @@ describe("the home page's story (spec 22)", () => {
     expect(document.getElementById("services")).not.toBeNull();
   });
 
-  it("sends Explore products and the products section to the market", async () => {
+  it("sends Explore products and the products section to the shop", async () => {
     fetchProductsPublic.mockResolvedValue({ results: [product(1), product(2)], count: 2 });
     await renderHome();
-    expect(screen.getByRole("link", { name: "Explore products" })).toHaveAttribute("href", "/market");
+    expect(screen.getByRole("link", { name: "Explore products" })).toHaveAttribute("href", "/shop");
     const farm = within(region("Fresh from the farm. Delivered to your door."));
-    expect(farm.getByRole("link", { name: "Shop all products" })).toHaveAttribute("href", "/market");
+    expect(farm.getByRole("link", { name: "Shop all products" })).toHaveAttribute("href", "/shop");
     expect(farm.getByRole("link", { name: /Product 1/ })).toHaveAttribute("href", expect.stringContaining("product-1"));
   });
 

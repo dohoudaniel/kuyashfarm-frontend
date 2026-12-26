@@ -1,8 +1,9 @@
 "use client";
 
 /**
- * The market inside the customer area, `/shop` (owner, 16 December 2026;
- * design "Market inside your account").
+ * The shop's products, `/shop`: one page for everybody, inside the customer
+ * area for somebody signed in (A4 UX-14; first built 16 December 2026 as the
+ * market inside the account).
  *
  * One grid of the whole catalogue, narrowed by a category chip and a search,
  * both asked of the API (`?category=`, `?search=`) and both kept in the URL so
@@ -15,6 +16,7 @@
  */
 
 import { useContext, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Loader2, PackageOpen, Search, SearchX } from "lucide-react";
@@ -25,6 +27,8 @@ import { listCategories, listProducts } from "@kuyash/api/catalogue";
 import type { Category, Paginated, Product } from "@kuyash/api/types";
 import { useAuth } from "@kuyash/auth/AuthContext";
 import { AddToCartButton } from "@kuyash/site-kit/shop/AddToCartButton";
+import { SitePhoto } from "@kuyash/site-kit/site-photos/SitePhoto";
+import { placeFor } from "@kuyash/site-kit/site-photos/registry";
 import { useCartStore } from "@kuyash/site-kit/store/useCartStore";
 
 import { InShell } from "@/components/account/AccountContext";
@@ -34,7 +38,7 @@ import { useWishlistStore } from "@/lib/store/useWishlistStore";
 
 import { PAGE_SIZE, type FirstPage } from "./first-page";
 
-/** How long typing must pause before the market is asked. */
+/** How long typing must pause before the API is asked. */
 const SEARCH_PAUSE_MS = 300;
 
 interface ShopQuery {
@@ -199,14 +203,21 @@ export function AccountShop({ initial = null }: { initial?: FirstPage | null }) 
   }
 
   const filtered = query.category !== "" || query.search !== "";
-  const chips = [{ slug: "", name: "All" }, ...categories.map(({ slug, name }) => ({ slug, name }))];
+  const chips: Pick<Category, "slug" | "name" | "image">[] = [{ slug: "", name: "All", image: null }, ...categories];
 
   return (
     <div className={cx(!inShell && "min-h-screen bg-canvas pt-28")}>
-      <div className="flex flex-col gap-6 px-4 pt-6 pb-24 sm:px-6 lg:flex-row lg:items-start lg:px-8 lg:pt-8 lg:pb-12">
+      <div
+        className={cx(
+          "flex flex-col gap-6 pt-6 pb-24 lg:flex-row lg:items-start lg:pt-8 lg:pb-12",
+          // Under the public header it keeps the site's width; the account
+          // shell has a width of its own.
+          inShell ? "px-4 sm:px-6 lg:px-8" : "content-container",
+        )}
+      >
         <div className="flex min-w-0 flex-1 flex-col gap-5">
           <div>
-            <h1 className="font-serif text-h2 font-bold text-ink">Market</h1>
+            <h1 className="font-serif text-h2 font-bold text-ink">Shop</h1>
             <p className="mt-2 max-w-prose text-base text-body">
               Fresh from the farm in Uke Karu.{" "}
               {getsBulkPricing
@@ -219,7 +230,7 @@ export function AccountShop({ initial = null }: { initial?: FirstPage | null }) 
             <Input
               type="search"
               icon={Search}
-              aria-label="Search the market"
+              aria-label="Search the shop"
               placeholder="Search rice, peppers, eggs"
               value={text}
               onChange={(event) => setText(event.target.value)}
@@ -241,12 +252,13 @@ export function AccountShop({ initial = null }: { initial?: FirstPage | null }) 
                   aria-pressed={pressed}
                   onClick={() => pickCategory(chip.slug)}
                   className={cx(
-                    "min-h-11 shrink-0 rounded-pill border px-4 text-small font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action",
+                    "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-pill border px-4 text-small font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action",
                     pressed
                       ? "border-action bg-action text-white"
                       : "border-brand-border bg-white text-ink hover:bg-brand-bg",
                   )}
                 >
+                  <CategoryPhoto category={chip} />
                   {chip.name}
                 </button>
               );
@@ -260,11 +272,11 @@ export function AccountShop({ initial = null }: { initial?: FirstPage | null }) 
           {listing === undefined ? (
             <div className="flex min-h-48 items-center justify-center gap-2 text-small text-body">
               <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden />
-              Loading the market
+              Loading the shop
             </div>
           ) : listing === null ? (
             <div role="alert" className="rounded-card border border-border bg-white p-6">
-              <p className="text-base font-semibold text-ink">We could not load the market.</p>
+              <p className="text-base font-semibold text-ink">We could not load the shop.</p>
               <p className="mt-1 text-small text-body">Check your connection and try again.</p>
               <Button variant="secondary" size="sm" className="mt-4" onClick={() => setAttempt((n) => n + 1)}>
                 Try again
@@ -281,7 +293,7 @@ export function AccountShop({ initial = null }: { initial?: FirstPage | null }) 
             ) : (
               <EmptyState
                 icon={PackageOpen}
-                title="Nothing in the market right now."
+                title="Nothing in the shop right now."
                 description="New harvests are added as they come in."
               />
             )
@@ -330,7 +342,27 @@ export function AccountShop({ initial = null }: { initial?: FirstPage | null }) 
   );
 }
 
-/** The cart beside the market on a wide screen. Totals are the server's. */
+/**
+ * A category's photograph, small, beside its name: its own image, else the
+ * built-in one staff can change under Photos (`categories.<slug>`, CMS-8).
+ * Nothing when it has neither.
+ */
+function CategoryPhoto({ category }: { category: Pick<Category, "slug" | "image"> }) {
+  const place = `categories.${category.slug}`;
+  const picture = { fill: true, sizes: "28px", className: "object-cover" };
+  if (!category.image && !placeFor(place)) return null;
+  return (
+    <span className="relative -ml-2 h-7 w-7 shrink-0 overflow-hidden rounded-full bg-mist">
+      {placeFor(place) ? (
+        <SitePhoto place={place} override={category.image} overrideAlt="" decorative {...picture} />
+      ) : (
+        <Image src={category.image!} alt="" {...picture} />
+      )}
+    </span>
+  );
+}
+
+/** The cart beside the products on a wide screen. Totals are the server's. */
 function CartPanel({ className }: { className?: string }) {
   const cart = useCartStore((state) => state.cart);
   const items = cart?.items ?? [];

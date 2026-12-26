@@ -56,13 +56,13 @@ async function registerAndVerify(page: Page, email: string) {
   }
 }
 
-/** Home → categories → a category → a product page → into the basket. */
+/** Home → the shop → a category → a product page → into the basket. */
 async function browseAndAdd(page: Page): Promise<string> {
   // Each page is let finish loading, as a customer would. Leaving a page in
   // the middle of its session refresh burns the refresh token on the API
   // and signs the customer out (TRACKER.md, open issue OI-4).
   await page.goto("/", { waitUntil: "networkidle" });
-  await page.goto("/categories", { waitUntil: "networkidle" });
+  await page.goto("/shop", { waitUntil: "networkidle" });
   await page.goto("/shop/vegetables");
 
   const addButtons = page.getByRole("button", { name: /^Add .+ to cart$/ });

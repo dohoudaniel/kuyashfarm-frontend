@@ -72,7 +72,7 @@ describe("the cart drawer", () => {
     drawer();
 
     expect(screen.getByText(/your cart is empty/i)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Browse the shop" })).toHaveAttribute("href", "/categories");
+    expect(screen.getByRole("link", { name: "Browse the shop" })).toHaveAttribute("href", "/shop");
   });
 
   it("says how much more is needed for free delivery, from the store threshold", () => {

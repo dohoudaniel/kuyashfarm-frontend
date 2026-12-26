@@ -309,7 +309,7 @@ export default function ConfirmClient() {
                   The payment for order {number} did not go through and the order was cancelled, so no money was
                   taken.
                 </p>
-                <p className={SMALL}>The items went back on sale. You can order them again from the market.</p>
+                <p className={SMALL}>The items went back on sale. You can order them again from the shop.</p>
               </>
             )}
 

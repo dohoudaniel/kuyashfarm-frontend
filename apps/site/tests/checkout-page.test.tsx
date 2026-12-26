@@ -189,7 +189,7 @@ describe("the checkout page", () => {
     useCartStore.setState({ cart: { ...CART, items: [], item_count: 0 } });
     render(<CheckoutClient delivery={DELIVERY} />);
     expect(screen.getByRole("heading", { level: 1, name: "Your cart is empty" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Browse the shop" })).toHaveAttribute("href", "/categories");
+    expect(screen.getByRole("link", { name: "Browse the shop" })).toHaveAttribute("href", "/shop");
     expect(screen.queryByRole("button", { name: "Place order, pay on delivery" })).toBeNull();
   });
 });

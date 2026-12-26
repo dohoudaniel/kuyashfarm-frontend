@@ -22,7 +22,7 @@
  * cart each time.
  */
 
-import { useState, useEffect, useRef, useSyncExternalStore } from "react";
+import { useState, useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 
@@ -37,6 +37,7 @@ import { NavMenu } from "./navbar/NavMenu";
 import { NavUserMenu } from "./navbar/NavUserMenu";
 import { NavMobileMenu } from "./navbar/NavMobileMenu";
 import { buildNav, linkState } from "./navbar/model";
+import { useHydrated } from "@/lib/use-hydrated";
 import { useIsNotFound } from "./NotFoundSignal";
 import type { ShowcaseSummary } from "@kuyash/api/showcase";
 import { BUILT_IN_PROJECTS, BUILT_IN_SERVICES, navLinks } from "@kuyash/site-kit/lib/showcase";
@@ -44,13 +45,6 @@ import { BUILT_IN_PROJECTS, BUILT_IN_SERVICES, navLinks } from "@kuyash/site-kit
 const MOBILE_MENU_ID = "site-mobile-menu";
 /** The width from which the desktop links show (Tailwind `lg`). */
 const DESKTOP_MIN = 1024;
-
-const noSubscribe = () => () => {};
-
-/** False on the server and during hydration, true after. */
-function useHydrated(): boolean {
-  return useSyncExternalStore(noSubscribe, () => true, () => false);
-}
 
 /**
  * Where the header may sit transparent over the top of the page.
