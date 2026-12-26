@@ -317,8 +317,8 @@ export function Hero({ facts, divisions }: { facts: FarmFactPhrases; divisions: 
         </div>
       </div>
 
-      {/* ── Scroll cue — bottom right. Not on phones, where the Help button covers it. ── */}
-      <div className="absolute bottom-10 right-16 z-10 hidden flex-col items-center gap-2 md:flex">
+      {/* ── Scroll cue — bottom right. Clear of the Help button, and not on phones, where there is no room beside it. ── */}
+      <div className="absolute bottom-10 right-44 z-10 hidden flex-col items-center gap-2 md:flex">
         <div className="w-px h-10 bg-linear-to-b from-transparent to-white/30" />
         <span className="eyebrow text-on-dark-label">
           Scroll
