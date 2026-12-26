@@ -502,7 +502,7 @@ export function OrderView({ order, reload, signedIn, mode, placed = false, detai
       </div>
       <ActionMessage notice={reorderNotice} at="reorder" />
       {mode === "panel" && (
-        <Link href={`/orders/${order.order_number}`} className="text-small font-semibold text-label hover:underline">
+        <Link href={`/orders/${order.order_number}`} className="inline-flex min-h-11 items-center text-small font-semibold text-label hover:underline">
           Open this order on its own page
         </Link>
       )}

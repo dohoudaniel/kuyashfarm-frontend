@@ -32,18 +32,33 @@ test.describe("paying for a class at the farm (AP-1 to AP-3)", () => {
     page,
     request,
   }) => {
-    // A paid class with a seat, booked the way a guest books one: held,
-    // awaiting payment.
-    const classes = (await (await request.get(`${API}/academy/classes/`)).json()).data as Array<{
-      slug: string;
-      price: string;
-      is_open_for_registration: boolean;
-    }>;
-    const paid = classes.find((cls) => cls.is_open_for_registration && Number(cls.price) > 0);
-    expect(paid, "the seed should provide a bookable paid class").toBeTruthy();
+    // Attendance is offered only from the day of the class (P8-F-10), and the
+    // seed's classes are weeks away: this one starts in five minutes.
+    const headers = { Authorization: `Bearer ${await staffToken(request)}` };
+    const instructors = (await (await request.get(`${API}/staff/academy/instructors/`, { headers })).json())
+      .data as Array<{ id: string }>;
+    expect(instructors.length, "the seed should provide an instructor").toBeGreaterThan(0);
+    const made = await request.post(`${API}/staff/academy/manage/classes/`, {
+      headers,
+      data: {
+        title: `Gate day ${Date.now()}`,
+        description: "A class that happens today.",
+        scheduled_date: new Date(Date.now() + 5 * 60_000).toISOString(),
+        duration: "2 hours",
+        location: "The farm",
+        price: "5000.00",
+        instructor: instructors[0].id,
+        total_seats: 5,
+        is_active: true,
+      },
+    });
+    expect(made.status(), await made.text()).toBe(201);
+    const { slug } = (await made.json()).data as { slug: string };
+
+    // Booked the way a guest books one: held, awaiting payment.
 
     const email = `e2e-gate-${Date.now()}@example.com`;
-    const booked = await request.post(`${API}/academy/classes/${paid!.slug}/register/`, {
+    const booked = await request.post(`${API}/academy/classes/${slug}/register/`, {
       data: { full_name: "Ngozi Eze", email, phone: "08031234567" },
     });
     expect(booked.status(), await booked.text()).toBe(201);

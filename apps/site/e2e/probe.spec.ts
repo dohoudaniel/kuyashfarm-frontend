@@ -15,9 +15,12 @@ import { ADMIN, DRIVER, signIn } from "./staff";
 
 test.describe.configure({ timeout: 300_000 });
 
-const WIDTHS = [
-  { width: 390, height: 844 },
-  { width: 1440, height: 900 },
+// A phone is touched and a computer has a mouse. The footer's rows are 44 px
+// for the first and 32 px for the second, so a narrow window with a mouse
+// would measure neither.
+const DEVICES = [
+  { viewport: { width: 390, height: 844 }, hasTouch: true },
+  { viewport: { width: 1440, height: 900 }, hasTouch: false },
 ];
 
 /** Every problem on a page, as "path: check: detail" lines. */
@@ -71,11 +74,31 @@ test.describe("the probe itself", () => {
     `);
     expect(await probe(page)).toEqual({ overflow: [], targets: [], smallText: [], landmarks: [], headings: [] });
   });
+
+  test("a footer link may be 32 px tall with a mouse, and nothing else may", async ({ browser }) => {
+    const row = (name: string, height: number) =>
+      `<a href="/x" style="display: inline-block; width: 60px; height: ${height}px">${name}</a>`;
+    const html = `
+      <main><h1>Title</h1>${row("Main", 32)}<article><footer>${row("Article", 32)}</footer></article></main>
+      <footer>${row("Row", 32)}${row("Low", 31)}<button style="width: 60px; height: 32px">Press</button></footer>`;
+    const small = async (hasTouch: boolean) => {
+      const context = await browser.newContext({ hasTouch });
+      try {
+        const page = await context.newPage();
+        await page.setContent(html);
+        return (await probe(page)).targets.map((line) => /"(\w+)"/.exec(line)?.[1]);
+      } finally {
+        await context.close();
+      }
+    };
+    expect(await small(false)).toEqual(["Main", "Article", "Low", "Press"]);
+    expect(await small(true)).toEqual(["Main", "Article", "Row", "Low", "Press"]);
+  });
 });
 
-for (const viewport of WIDTHS) {
+for (const { viewport, hasTouch } of DEVICES) {
   test.describe(`the probe at ${viewport.width} px`, () => {
-    test.use({ viewport });
+    test.use({ viewport, hasTouch });
 
     test("every public page passes", async ({ page }) => {
       const { routes } = await dynamicRoutes();

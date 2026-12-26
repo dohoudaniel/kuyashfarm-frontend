@@ -4354,6 +4354,7 @@ export interface components {
          *     is indistinguishable from theft when somebody reads the ledger back.
          */
         AdjustRequest: {
+            expected_quantity?: number;
             new_quantity: number;
             notes: string;
         };

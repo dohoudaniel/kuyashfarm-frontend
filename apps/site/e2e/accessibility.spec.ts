@@ -86,7 +86,7 @@ for (const viewport of WIDTHS) {
 
       test("the cart drawer and the checkout form have none", async ({ page }) => {
         await page.goto("/shop/vegetables");
-        await page.getByRole("button", { name: /^Add .+ to cart$/ }).first().click();
+        await (await hydrated(page.getByRole("button", { name: /^Add .+ to cart$/ }).first())).click();
         const cart = page.getByRole("button", { name: /^Cart, [1-9]/ });
         await expect(cart).toBeVisible();
 

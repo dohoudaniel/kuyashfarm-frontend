@@ -8,7 +8,9 @@ import type { Page } from "@playwright/test";
  * Five checks, each a list of problems (empty when the page passes):
  * - `overflow`: the page is wider than the screen;
  * - `targets`: a control smaller than 44 × 44 px. Inline text links, which
- *   WCAG 2.5.8 exempts, are skipped: a link inside a sentence;
+ *   WCAG 2.5.8 exempts, are skipped: a link inside a sentence. With a mouse,
+ *   a link in the site's footer may be 32 px tall (owner, 16 and 26 December
+ *   2026); on a touch screen it is 44 px like the rest;
  * - `smallText`: visible text under 12 px;
  * - `landmarks`: not exactly one `h1` and one `main`;
  * - `headings`: a heading that skips a level going down (h2 to h4).
@@ -25,7 +27,15 @@ export interface ProbeResult {
 export async function probe(page: Page): Promise<ProbeResult> {
   return page.evaluate(() => {
     const MIN_TARGET = 44;
+    const MIN_FOOTER_ROW = 32;
     const MIN_TEXT = 12;
+    const mouse = matchMedia("(pointer: fine)").matches;
+
+    /** The site's own footer, not an article's, a receipt's or the basket's. */
+    function inSiteFooter(el: Element): boolean {
+      const footer = el.closest("footer");
+      return footer !== null && !footer.closest("main, article, aside, [role=dialog]");
+    }
 
     function visible(el: Element): boolean {
       const style = getComputedStyle(el);
@@ -73,7 +83,8 @@ export async function probe(page: Page): Promise<ProbeResult> {
       const after = getComputedStyle(target, "::after");
       const stretched = after.content !== "none" && after.position === "absolute";
       const box = (stretched ? (target as HTMLElement).offsetParent ?? target : target).getBoundingClientRect();
-      if (Math.round(box.width) < MIN_TARGET || Math.round(box.height) < MIN_TARGET) {
+      const minHeight = mouse && el.tagName === "A" && inSiteFooter(el) ? MIN_FOOTER_ROW : MIN_TARGET;
+      if (Math.round(box.width) < MIN_TARGET || Math.round(box.height) < minHeight) {
         targets.push(`${name(el)} is ${Math.round(box.width)}×${Math.round(box.height)}`);
       }
     }

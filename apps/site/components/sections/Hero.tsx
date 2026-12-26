@@ -224,7 +224,7 @@ export function Hero({ facts, divisions }: { facts: FarmFactPhrases; divisions: 
             under the lighter shade (spec 19). */}
         <div className="absolute inset-0 bg-linear-to-r from-dark/90 via-dark/75 to-dark/65 md:via-dark/55 md:to-dark/20" />
         {/* Bottom fade for scroll cue area */}
-        <div className="absolute inset-x-0 bottom-0 h-40 bg-linear-to-t from-dark/60 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-40 bg-linear-to-t from-dark/75 to-transparent" />
       </div>
 
 

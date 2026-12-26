@@ -69,7 +69,7 @@ test.describe("signed in", () => {
 
     const card = page.locator("article").filter({ has: add.first() }).first();
     const productName = (await card.getByRole("heading").first().innerText()).trim();
-    await add.first().click();
+    await (await hydrated(add.first())).click();
     await expect(page.getByRole("button", { name: /^Cart, [1-9]/ })).toBeVisible();
 
     // Sign in. The guest cart is keyed by X-Cart-Session; the merge folds it
@@ -96,7 +96,7 @@ test.describe("signed in", () => {
     await page.goto("/shop/vegetables");
     const add = page.getByRole("button", { name: /^Add .+ to cart$/ });
     await expect(add.first()).toBeVisible();
-    await add.first().click();
+    await (await hydrated(add.first())).click();
     await expect(page.getByRole("button", { name: /^Cart, [1-9]/ })).toBeVisible();
 
     await page.goto("/checkout");

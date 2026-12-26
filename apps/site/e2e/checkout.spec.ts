@@ -48,7 +48,7 @@ test.describe("guest checkout", () => {
     expect(productName.length).toBeGreaterThan(0);
 
     // ── Add to basket ─────────────────────────────────────────────────────
-    await addButtons.first().click();
+    await (await hydrated(addButtons.first())).click();
     // The badge reads from the server cart, so this proves the whole round
     // trip — including the X-Cart-Session header that identifies a guest.
     await expect(page.getByRole("button", { name: /^Cart, [1-9]/ })).toBeVisible();
@@ -112,7 +112,7 @@ test.describe("the total and the address at checkout", () => {
 
   async function checkout(page: Page) {
     await page.goto("/shop/vegetables");
-    await page.getByRole("button", { name: /^Add .+ to cart$/ }).first().click();
+    await (await hydrated(page.getByRole("button", { name: /^Add .+ to cart$/ }).first())).click();
     await expect(page.getByRole("button", { name: /^Cart, [1-9]/ })).toBeVisible();
     await page.goto("/checkout");
     await hydrated(page.getByLabel("Recipient name *"));

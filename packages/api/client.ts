@@ -199,6 +199,14 @@ async function acrossTabs<T>(work: () => Promise<T>): Promise<T> {
   return locks?.request ? await locks.request(REFRESH_LOCK, work) : await work();
 }
 
+/**
+ * Drop an answer nobody will read. Left unread, the browser keeps its
+ * connection to the API occupied, and it allows only six of them.
+ */
+function letGo(response: Response): void {
+  void response.body?.cancel().catch(() => {});
+}
+
 // Exported so tests can construct an isolated instance; application code
 // should use the `apiClient` singleton below, never a second client.
 export class ApiClient {
@@ -318,6 +326,7 @@ export class ApiClient {
     if (response.status === 401 && !skipRefresh) {
       const refreshed = await this.refreshAccessToken();
       if (refreshed) {
+        letGo(response);
         return this.request<T>(path, { ...options, skipRefresh: true });
       }
       this.endSession();
@@ -523,6 +532,7 @@ export class ApiClient {
 
     if (response.status === 401 && !retrying) {
       if (await this.refreshAccessToken()) {
+        letGo(response);
         return this.sendForm<T>(path, body, { method, retrying: true });
       }
       this.endSession();
@@ -551,7 +561,10 @@ export class ApiClient {
     }
 
     if (response.status === 401 && !retrying) {
-      if (await this.refreshAccessToken()) return this.getBlob(path, true);
+      if (await this.refreshAccessToken()) {
+        letGo(response);
+        return this.getBlob(path, true);
+      }
       this.endSession();
     }
     if (!response.ok) return this.unwrap<never>(response);

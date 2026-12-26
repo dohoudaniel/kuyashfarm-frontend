@@ -116,7 +116,7 @@ function CropDetail({ crop }: { crop: Crop }) {
             className="object-cover"
             sizes="(max-width:1024px) 100vw, 460px"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-dark/90 via-dark/40 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-dark/90 via-dark/60 to-transparent" />
           <div className="absolute bottom-0 left-0 p-5">
             <p className="eyebrow text-white mb-1">
               {CATEGORY_LABELS[crop.category]}
@@ -132,7 +132,7 @@ function CropDetail({ crop }: { crop: Crop }) {
 
         {/* meta row — a record's crop has none (CMS-7) */}
         {crop.season && (
-        <div className="grid grid-cols-3 gap-2 mb-5">
+        <div className="grid grid-cols-[1.3fr_1fr_1fr] sm:grid-cols-3 gap-2 mb-5">
           {[
             { label: DETAIL_LABELS.season, value: crop.season },
             {
