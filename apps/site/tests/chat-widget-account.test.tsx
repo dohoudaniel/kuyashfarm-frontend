@@ -17,7 +17,7 @@ const { ChatWidget } = await import("@/components/chat/ChatWidget");
 describe("the chat button in the customer area", () => {
   it("clears the phone tab bar", () => {
     render(<ChatWidget />);
-    const button = screen.getByRole("button", { name: "Chat with us" });
+    const button = screen.getByRole("button", { name: "Help" });
     expect(button).toHaveClass("bottom-28", "lg:bottom-6");
     expect(button).not.toHaveClass("bottom-4");
   });
@@ -25,7 +25,7 @@ describe("the chat button in the customer area", () => {
   it("clears the market's cart bar too, which sits above the tab bar", () => {
     nav.pathname = "/shop";
     render(<ChatWidget />);
-    const button = screen.getByRole("button", { name: "Chat with us" });
+    const button = screen.getByRole("button", { name: "Help" });
     expect(button).toHaveClass("bottom-44", "lg:bottom-6");
     expect(button).not.toHaveClass("bottom-28");
     nav.pathname = "/account";
