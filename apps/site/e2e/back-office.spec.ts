@@ -61,7 +61,8 @@ test.describe("the back office", () => {
   test("an administrator reaches the back office and its screens", async ({ page }) => {
     await signIn(page, ADMIN, "/admin");
 
-    await expect(page.getByRole("heading", { name: /overview/i })).toBeVisible();
+    // The overview is headed with the day, such as "Saturday, 26 December".
+    await expect(page.getByRole("heading", { level: 1, name: /^(mon|tues|wednes|thurs|fri|satur|sun)day\b/i })).toBeVisible();
 
     // The staff screen is administrator-only, mirroring what the API enforces.
     await page.getByRole("link", { name: /^staff$/i }).click();
@@ -101,8 +102,9 @@ test.describe("the back office", () => {
     // This badge is the reason somebody opens the screen.
     await signIn(page, ADMIN, "/admin/products");
 
-    await expect(page.getByRole("heading", { name: /^products$/i })).toBeVisible();
-    await expect(page.getByPlaceholder(/tomatoes/i)).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Products and photos" })).toBeVisible();
+    await expect(page.getByRole("searchbox", { name: "Search products" })).toBeVisible();
+    await expect(page.getByRole("list", { name: "Products" }).getByText("No photo").first()).toBeVisible();
   });
 });
 
