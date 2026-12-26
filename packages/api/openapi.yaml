@@ -16352,6 +16352,9 @@ components:
           type: integer
           maximum: 1000000
           minimum: 0
+        expected_quantity:
+          type: integer
+          minimum: 0
         notes:
           type: string
           minLength: 1
@@ -16417,6 +16420,7 @@ components:
           type: string
           format: email
           readOnly: true
+          maxLength: 254
         contact_phone:
           type: string
           readOnly: true
@@ -17335,6 +17339,7 @@ components:
           type: string
           format: email
           minLength: 1
+          maxLength: 254
         phone:
           type: string
           minLength: 1
@@ -17368,6 +17373,7 @@ components:
           type: string
           format: email
           minLength: 1
+          maxLength: 254
         topic:
           $ref: '#/components/schemas/TopicEnum'
         message:
@@ -17393,6 +17399,7 @@ components:
           type: string
           format: email
           minLength: 1
+          maxLength: 254
         role:
           $ref: '#/components/schemas/RoleEnum'
       required:
@@ -17792,6 +17799,7 @@ components:
           nullable: true
           minLength: 1
           description: Link a login; null unlinks.
+          maxLength: 254
       required:
       - full_name
       - phone
@@ -18017,6 +18025,7 @@ components:
           type: string
           format: email
           minLength: 1
+          maxLength: 254
         password:
           type: string
           writeOnly: true
@@ -18075,6 +18084,7 @@ components:
           type: string
           format: email
           minLength: 1
+          maxLength: 254
         source:
           type: string
           default: ''
@@ -18098,6 +18108,7 @@ components:
           type: string
           format: email
           readOnly: true
+          maxLength: 254
         status:
           allOf:
           - $ref: '#/components/schemas/NewsletterSubscriberStatusEnum'
@@ -18937,6 +18948,7 @@ components:
           type: string
           format: email
           minLength: 1
+          maxLength: 254
       required:
       - email
     PatchedAddressRequest:
@@ -19042,6 +19054,7 @@ components:
           nullable: true
           minLength: 1
           description: Link a login; null unlinks.
+          maxLength: 254
     PatchedShippingRuleRequest:
       type: object
       description: |-
@@ -19847,6 +19860,7 @@ components:
           type: string
           format: email
           minLength: 1
+          maxLength: 254
         shipping_address:
           $ref: '#/components/schemas/ShippingAddressRequest'
         billing_address:
@@ -20654,6 +20668,7 @@ components:
           type: string
           format: email
           minLength: 1
+          maxLength: 254
         password:
           type: string
           writeOnly: true
@@ -20718,6 +20733,7 @@ components:
           type: string
           format: email
           readOnly: true
+          maxLength: 254
         phone:
           type: string
           readOnly: true
@@ -20872,6 +20888,7 @@ components:
           type: string
           format: email
           minLength: 1
+          maxLength: 254
         next:
           type: string
           default: ''
@@ -20902,6 +20919,7 @@ components:
           type: string
           format: email
           minLength: 1
+          maxLength: 254
     ReviewRequest:
       type: object
       description: 'Notes a reviewer writes on approval. Internal: applicants never
@@ -21780,6 +21798,7 @@ components:
           type: string
           format: email
           readOnly: true
+          maxLength: 254
         contact_phone:
           type: string
           readOnly: true
@@ -22204,6 +22223,7 @@ components:
           type: string
           format: email
           readOnly: true
+          maxLength: 254
         role:
           allOf:
           - $ref: '#/components/schemas/RoleEnum'
@@ -23248,6 +23268,7 @@ components:
           title: Email address
           description: Used to sign in. Stored lower-case so casing never splits an
             account.
+          maxLength: 254
         full_name:
           type: string
           readOnly: true
@@ -23338,6 +23359,7 @@ components:
           title: Email address
           description: Used to sign in. Stored lower-case so casing never splits an
             account.
+          maxLength: 254
         full_name:
           type: string
           readOnly: true
@@ -23679,6 +23701,7 @@ components:
           type: string
           format: email
           minLength: 1
+          maxLength: 254
         contact_phone:
           type: string
           minLength: 1
@@ -23965,6 +23988,7 @@ components:
           title: Email address
           description: Used to sign in. Stored lower-case so casing never splits an
             account.
+          maxLength: 254
         full_name:
           type: string
           maxLength: 150
