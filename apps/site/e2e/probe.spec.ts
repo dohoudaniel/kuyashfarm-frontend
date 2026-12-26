@@ -15,9 +15,12 @@ import { ADMIN, DRIVER, signIn } from "./staff";
 
 test.describe.configure({ timeout: 300_000 });
 
-const WIDTHS = [
-  { width: 390, height: 844 },
-  { width: 1440, height: 900 },
+// A phone is touched and a computer has a mouse. The footer's rows are 44 px
+// for the first and 32 px for the second, so a narrow window with a mouse
+// would measure neither.
+const DEVICES = [
+  { viewport: { width: 390, height: 844 }, hasTouch: true },
+  { viewport: { width: 1440, height: 900 }, hasTouch: false },
 ];
 
 /** Every problem on a page, as "path: check: detail" lines. */
@@ -73,9 +76,9 @@ test.describe("the probe itself", () => {
   });
 });
 
-for (const viewport of WIDTHS) {
+for (const { viewport, hasTouch } of DEVICES) {
   test.describe(`the probe at ${viewport.width} px`, () => {
-    test.use({ viewport });
+    test.use({ viewport, hasTouch });
 
     test("every public page passes", async ({ page }) => {
       const { routes } = await dynamicRoutes();
