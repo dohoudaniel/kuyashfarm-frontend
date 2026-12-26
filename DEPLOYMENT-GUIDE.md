@@ -160,7 +160,7 @@ bind address no browser can connect to.
 | Variable | Value | Notes |
 |---|---|---|
 | `STORAGE_HOST` | The host of the farm's Supabase project, e.g. `abcd.supabase.co` | Set it for the site and the admin project. Only its photographs are resized and shown. Empty means any Supabase project is allowed. A value that is not one host stops the build |
-| `SENTRY_DSN` | The frontend project's DSN | Empty means error tracking is off and nothing is sent anywhere. When set, the CSP's `connect-src` allows its ingest host automatically (`next.config.ts`) |
+| `SENTRY_DSN` | The frontend project's DSN | Empty means error tracking is off and nothing is sent anywhere. When set, the CSP's `connect-src` allows its ingest host automatically (`next.config.ts`). Set it, and the two below, on the site and the admin project; one Sentry project can take both. Reports are cleaned of emails, order numbers, ids and everything after a `?` before they leave (`packages/config/observability/sentry.ts`) |
 | `SENTRY_ENVIRONMENT` | `production` / `staging` | Defaults to `production`, so **set `staging` in the staging project** or its errors are filed as production's |
 | `SENTRY_TRACES_SAMPLE_RATE` | e.g. `0.1` | Defaults to `0.1` |
 | `ADMIN_APP_URL`, `STAFF_APP_URL`, `DRIVER_APP_URL` | Production `https://admin.kuyashfarm.com` (and `staff.`, `driver.`); staging `https://staging.admin.kuyashfarm.com` (and so on) | **The site project only.** Sign-in sends each administrator, staff member or driver to their app (SA-5). Unset, that app's accounts sign in on the site as before, so set each one only once its app is live and the API's matching `*_APP_URL` is set (SA-3). Must share the site's domain |

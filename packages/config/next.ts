@@ -18,6 +18,7 @@ export const SHARED_PACKAGES = [
   "@kuyash/api",
   "@kuyash/auth",
   "@kuyash/backoffice",
+  "@kuyash/config",
   "@kuyash/site-kit",
   "@kuyash/theme",
   "@kuyash/ui",

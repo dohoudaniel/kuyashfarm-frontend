@@ -8,6 +8,7 @@ import {
   publicEnv,
   securityHeaders,
 } from "@kuyash/config/next";
+import { sentryConnectOrigin } from "@kuyash/config/observability/sentry";
 
 /**
  * admin.kuyashfarm.com: the whole back office, for administrators (spec 23, SA-2).
@@ -43,7 +44,7 @@ const nextConfig: NextConfig = {
   },
 
   async headers() {
-    return [{ source: "/:path*", headers: [...securityHeaders(), NOINDEX_HEADER] }];
+    return [{ source: "/:path*", headers: [...securityHeaders([sentryConnectOrigin(process.env.SENTRY_DSN)]), NOINDEX_HEADER] }];
   },
 };
 

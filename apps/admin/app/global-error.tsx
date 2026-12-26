@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 
+import { reportCrash } from "@kuyash/config/observability/browser";
 import "@kuyash/theme/globals.css";
 
 /**
@@ -11,7 +12,8 @@ import "@kuyash/theme/globals.css";
  */
 export default function AdminGlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
-    console.error(error);
+    // Nothing else will: it replaces the whole app.
+    reportCrash(error);
   }, [error]);
 
   return (
