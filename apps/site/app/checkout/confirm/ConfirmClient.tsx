@@ -353,9 +353,13 @@ export default function ConfirmClient() {
             {outcome === "whose" && (
               <>
                 <Badge tone="warning" icon={Clock} />
-                <h1 className={TITLE}>Which email did you order with?</h1>
+                <h1 className={TITLE}>
+                  {isAuthenticated ? "This order is not on your account" : "Which email did you order with?"}
+                </h1>
                 <p className={BODY}>
-                  We need it to show you what became of this payment. Please do not pay again before you have checked.
+                  {isAuthenticated
+                    ? "It was placed with another account, or without signing in. Sign out and open this page again, or contact us with the reference below. Please do not pay again before you have checked."
+                    : "We need it to show you what became of this payment. Please do not pay again before you have checked."}
                 </p>
                 <p className={SMALL}>
                   Reference: <span className="font-code text-ink">{reference}</span>
@@ -383,7 +387,9 @@ export default function ConfirmClient() {
             </p>
           )}
 
-          {outcome === "whose" && (
+          {/* Signed in, the API goes by the account and not by an email. */}
+          {outcome === "whose" && isAuthenticated && <Button href="/contact">Contact us</Button>}
+          {outcome === "whose" && !isAuthenticated && (
             <form onSubmit={(event) => void sayWhose(event)} className="flex w-full max-w-sm flex-col gap-3">
               <Field label="Email address">
                 <Input

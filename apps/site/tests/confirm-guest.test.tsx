@@ -15,7 +15,8 @@ vi.mock("@kuyash/api/orders", () => ({
   verifyPayment: (...a: unknown[]) => verifyPayment(...a), startPayment: vi.fn(), payOnDeliveryInstead: vi.fn(),
 }));
 vi.mock("@kuyash/api/cart", () => ({ getStoreConfig: async () => ({ cod_enabled: false }) }));
-vi.mock("@kuyash/auth/AuthContext", () => ({ useAuth: () => ({ isAuthenticated: false, isLoading: false }) }));
+const auth = { isAuthenticated: false, isLoading: false };
+vi.mock("@kuyash/auth/AuthContext", () => ({ useAuth: () => ({ ...auth }) }));
 vi.mock("@kuyash/site-kit/store/useCartStore", () => ({
   useCartStore: (pick: (state: { load: () => Promise<void> }) => unknown) => pick({ load: async () => {} }),
 }));
@@ -23,6 +24,7 @@ const ConfirmClient = (await import("@/app/checkout/confirm/ConfirmClient")).def
 
 beforeEach(() => {
   sessionStorage.clear();
+  auth.isAuthenticated = false;
   verifyPayment.mockReset().mockImplementation(async (_reference: string, email?: string) => {
     if (email !== "ada@example.com") throw new ApiError("Not yours.", 403);
     return { order_number: "KF-1", payment_status: "PAID", status: "PROCESSING", outcome: "PAID" };
@@ -47,4 +49,13 @@ it("asks which email the order was placed with, then shows the answer", async ()
   expect(guestEmailFor("KF-1")).toBe("ada@example.com");
   // "Orders" needs an account, which a guest does not have.
   expect(screen.queryByText(/from Orders at any time/)).not.toBeInTheDocument();
+});
+
+it("does not ask a signed-in customer for an email the API would not look at", async () => {
+  auth.isAuthenticated = true;
+  render(<ConfirmClient />);
+  expect(await screen.findByRole("heading", { level: 1, name: "This order is not on your account" })).toBeInTheDocument();
+  expect(screen.queryByLabelText("Email address")).not.toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "Back to checkout" })).not.toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Contact us" })).toHaveAttribute("href", "/contact");
 });
