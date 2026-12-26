@@ -3,7 +3,7 @@
 import { Fragment, useId } from "react";
 import Link from "next/link";
 import { House, User, LogOut, Heart, Package, Truck, LayoutDashboard, ShieldCheck } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m as motion, AnimatePresence } from "framer-motion";
 
 import { cn } from "@kuyash/ui/utils";
 import { Avatar } from "@kuyash/ui/Avatar";

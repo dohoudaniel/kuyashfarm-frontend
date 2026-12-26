@@ -22,7 +22,7 @@
  */
 
 import { ShoppingCart } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, m as motion, useReducedMotion } from "framer-motion";
 
 import { useCartStore } from "@kuyash/site-kit/store/useCartStore";
 import { DURATION, EASE } from "@/lib/motion";

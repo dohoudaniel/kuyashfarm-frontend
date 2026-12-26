@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion, useInView } from "framer-motion";
+import { AnimatePresence, m as motion, useInView } from "framer-motion";
 import { Activity, ArrowRight, CheckCircle2, ChevronDown, MapPin } from "lucide-react";
 
 import { ease as EASE } from "@kuyash/theme/tokens";

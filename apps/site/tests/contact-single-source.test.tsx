@@ -23,7 +23,7 @@ const motionTags = new Map<string, (props: Record<string, unknown>) => unknown>(
 vi.mock("framer-motion", () => ({
   AnimatePresence: ({ children }: { children: unknown }) => children,
   useInView: () => false,
-  motion: new Proxy(
+  m: new Proxy(
     {},
     {
       get: (_target, tag: string) => {

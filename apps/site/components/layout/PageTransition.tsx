@@ -25,7 +25,7 @@
  */
 
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, m as motion, useReducedMotion } from "framer-motion";
 
 import { DURATION, EASE } from "@/lib/motion";
 

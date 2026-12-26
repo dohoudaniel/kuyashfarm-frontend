@@ -22,7 +22,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 
 import { recentlyViewed, type ViewedProduct } from "@/lib/recently-viewed";
 import { DURATION, EASE, lift } from "@/lib/motion";

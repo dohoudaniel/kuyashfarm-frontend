@@ -187,6 +187,26 @@ export function devOrigins(): string[] {
 }
 
 /**
+ * The one Supabase project the farm's photographs are stored in, such as
+ * `abcd.supabase.co` (A4 FSEC-7). Anybody can make a Supabase project, so
+ * allowing them all let strangers' pictures through the image optimiser, and
+ * gave injected script somewhere to send data.
+ *
+ * Unset, every project is still allowed, so photographs do not vanish from a
+ * deployment that has not named its own yet. A value that is not one plain
+ * host stops the build: it would also be written into the CSP.
+ */
+export function storageHost(): string {
+  const value = process.env.STORAGE_HOST?.trim();
+  if (!value) return "*.supabase.co";
+  const host = value.replace(/^https:\/\//, "").replace(/\/$/, "");
+  if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(host)) {
+    throw new Error(`STORAGE_HOST must be one host, such as abcd.supabase.co, not "${value}".`);
+  }
+  return host;
+}
+
+/**
  * The images config every app uses: the API's media host and Supabase
  * Storage. apps/site/next.config.ts explains why local IPs are allowed in
  * development only.
@@ -196,9 +216,10 @@ export function imagesConfig(): NonNullable<NextConfig["images"]> {
     dangerouslyAllowLocalIP: process.env.NODE_ENV !== "production",
     remotePatterns: [
       ...(apiImagePatterns() ?? []),
-      // Supabase Storage, when product media is served straight from the
-      // bucket rather than proxied through Django.
-      { protocol: "https", hostname: "*.supabase.co", pathname: "/**" },
+      // Supabase Storage, which serves uploads straight from the bucket:
+      // product photographs from signed `/storage/v1/s3/` addresses, the
+      // site's own from public `/storage/v1/object/public/` ones.
+      { protocol: "https", hostname: storageHost(), pathname: "/storage/v1/**" },
       // `images.unsplash.com` used to be here. The marketing pages hotlinked
       // 33 photographs from it across 92 references, and the optimiser fetched
       // them on every cold render — so a slow Unsplash was a slow site, and an
@@ -329,7 +350,7 @@ export function contentSecurityPolicy(connectExtra: readonly string[] = []): str
     `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
     // `data:` covers the inlined placeholders next/image generates.
-    `img-src 'self' data: blob: https://*.supabase.co ${apiOrigin}`,
+    `img-src 'self' data: blob: https://${storageHost()} ${apiOrigin}`,
     "font-src 'self' data:",
     // Sentry's ingest host, only when a DSN is configured: error reports
     // blocked by the CSP would be no error tracking at all, silently.

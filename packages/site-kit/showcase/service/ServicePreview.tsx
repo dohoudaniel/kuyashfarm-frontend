@@ -8,6 +8,7 @@
  */
 
 import { useEffect, useState } from "react";
+import { LazyMotion, domAnimation } from "framer-motion";
 
 import { listProducts } from "@kuyash/api/catalogue";
 import type { ShowcaseRecord } from "@kuyash/api/showcase";
@@ -35,5 +36,10 @@ export function ServicePreview({ record }: { record: ShowcaseRecord }) {
   }, [slug]);
 
   const view = serviceView(record.slug, record, builtIn, category);
-  return <ServicePage record={record} view={view} products={products.slug === slug ? products.list : []} />;
+  return (
+    // The admin app has no other animation, so the page's engine comes with it.
+    <LazyMotion features={domAnimation}>
+      <ServicePage record={record} view={view} products={products.slug === slug ? products.list : []} />
+    </LazyMotion>
+  );
 }

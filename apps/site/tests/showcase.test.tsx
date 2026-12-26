@@ -19,7 +19,7 @@ import { resolvePhoto } from "@kuyash/site-kit/site-photos/registry";
 const motionTags = new Map<string, (props: Record<string, unknown>) => unknown>();
 vi.mock("framer-motion", () => ({
   AnimatePresence: ({ children }: { children: unknown }) => children,
-  motion: new Proxy(
+  m: new Proxy(
     {},
     {
       get: (_target, tag: string) => {

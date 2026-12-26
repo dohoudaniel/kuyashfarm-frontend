@@ -23,7 +23,7 @@
 
 import { useEffect, useState } from "react";
 import { Check, ShoppingCart } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, m as motion, useReducedMotion } from "framer-motion";
 
 import { Button, Price } from "@kuyash/ui";
 import { DURATION, EASE } from "@/lib/motion";

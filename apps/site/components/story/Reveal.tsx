@@ -10,7 +10,7 @@
  */
 
 import type { ReactNode } from "react";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 
 import { ease as EASE } from "@kuyash/theme/tokens";
 

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { m as motion } from "framer-motion";
 import { CheckCircle2 } from "lucide-react";
 
 import { ease as EASE } from "@kuyash/theme/tokens";

@@ -223,6 +223,8 @@
    * before going, so it must match HANDOFF_MS in SignInHandoff.tsx.
    */
   --animate-handoff-fill: handoff-fill 2500ms linear both;
+  /* Endless, as the slideshow is: each slide brings a new bar before it repeats. */
+  --animate-slide-progress: handoff-fill 6000ms linear infinite both;
 
   @keyframes handoff-fill {
     from {

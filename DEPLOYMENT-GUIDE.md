@@ -159,6 +159,7 @@ bind address no browser can connect to.
 
 | Variable | Value | Notes |
 |---|---|---|
+| `STORAGE_HOST` | The host of the farm's Supabase project, e.g. `abcd.supabase.co` | Set it for the site and the admin project. Only its photographs are resized and shown. Empty means any Supabase project is allowed. A value that is not one host stops the build |
 | `SENTRY_DSN` | The frontend project's DSN | Empty means error tracking is off and nothing is sent anywhere. When set, the CSP's `connect-src` allows its ingest host automatically (`next.config.ts`) |
 | `SENTRY_ENVIRONMENT` | `production` / `staging` | Defaults to `production`, so **set `staging` in the staging project** or its errors are filed as production's |
 | `SENTRY_TRACES_SAMPLE_RATE` | e.g. `0.1` | Defaults to `0.1` |
@@ -396,7 +397,8 @@ the API. A working shared environment is what the staging project is for.
 ## 11. Images
 
 `next.config.ts` allows `next/image` to load from two remote sources: the API
-host (derived from `API_URL`) and `*.supabase.co`. Uploaded product
+host (derived from `API_URL`) and the Supabase project named by `STORAGE_HOST`,
+under `/storage/v1/` (any Supabase project until it is set). Uploaded product
 photographs come back as Supabase Storage URLs or from the API, so both are
 covered.
 

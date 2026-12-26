@@ -20,7 +20,7 @@
 import { useEffect, useId, useRef, type PointerEvent } from "react";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { m as motion, AnimatePresence } from "framer-motion";
 
 import { cn } from "@kuyash/ui/utils";
 import { linkState, menuIsCurrent, type NavSection } from "./model";

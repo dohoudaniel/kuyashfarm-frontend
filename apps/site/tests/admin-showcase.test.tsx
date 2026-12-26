@@ -57,8 +57,10 @@ vi.mock("@kuyash/site-kit/notifications/NotificationBell", () => ({ Notification
 const motionTags = new Map<string, (props: Record<string, unknown>) => unknown>();
 vi.mock("framer-motion", () => ({
   AnimatePresence: ({ children }: { children: unknown }) => children,
+  LazyMotion: ({ children }: { children: unknown }) => children,
+  domAnimation: {},
   useInView: () => false,
-  motion: new Proxy(
+  m: new Proxy(
     {},
     {
       get: (_target, tag: string) => {
