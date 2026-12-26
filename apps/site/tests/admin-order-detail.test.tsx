@@ -90,6 +90,26 @@ beforeEach(() => {
 });
 
 describe("an order's page", () => {
+  it("says an order that does not exist cannot be found, with its number", async () => {
+    // It showed only the API's "No Order matches the given query.", without a heading.
+    api.getStaffOrder.mockRejectedValue(new ApiError("No Order matches the given query.", 404));
+    render(<OrderDetailClient orderNumber="KF-20261210-99999" />);
+
+    expect(await screen.findByRole("heading", { level: 1, name: "We couldn't find that order" })).toBeInTheDocument();
+    expect(screen.getByText(/KF-20261210-99999/)).toBeInTheDocument();
+    expect(screen.queryByText(/matches the given query/)).toBeNull();
+    expect(screen.getByRole("link", { name: "Orders" })).toBeInTheDocument();
+  });
+
+  it("does not call an order missing when it could not be loaded", async () => {
+    api.getStaffOrder.mockRejectedValue(new ApiError("Something went wrong on our side.", 500));
+    render(<OrderDetailClient orderNumber="KF-20261210-00038" />);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("Something went wrong on our side.");
+    expect(screen.getByRole("heading", { level: 1, name: "This order could not be loaded" })).toBeInTheDocument();
+    expect(screen.queryByText(/couldn't find/)).toBeNull();
+  });
+
   it("heads with the customer, the stage, the number and how they pay", async () => {
     render(<OrderDetailClient orderNumber="KF-20261210-00038" />);
     expect(await screen.findByRole("heading", { level: 1, name: "Ifeoma Nwosu’s order" })).toBeInTheDocument();

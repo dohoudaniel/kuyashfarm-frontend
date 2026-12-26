@@ -112,6 +112,7 @@ export default function OrderDetailClient({ orderNumber }: { orderNumber: string
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [missing, setMissing] = useState(false);
   const [message, setMessage] = useState("");
   const [dialog, setDialog] = useState<"cash" | "cancel" | "refund" | "ship" | "van" | null>(null);
 
@@ -120,6 +121,7 @@ export default function OrderDetailClient({ orderNumber }: { orderNumber: string
       setOrder(await getStaffOrder(orderNumber));
       setError("");
     } catch (caught) {
+      setMissing(caught instanceof ApiError && caught.status === 404);
       setError(caught instanceof ApiError ? caught.message : "Could not load this order.");
     } finally {
       setLoading(false);
@@ -183,9 +185,18 @@ export default function OrderDetailClient({ orderNumber }: { orderNumber: string
     return (
       <div className="space-y-4">
         <BackLink href={routing.href("/orders")} />
-        <p role="alert" className="rounded-input bg-tone-danger-bg px-4 py-3 text-small text-tone-danger">
-          {error || "This order could not be found."}
-        </p>
+        <h1 className="text-h3 font-semibold text-ink">
+          {missing ? "We couldn't find that order" : "This order could not be loaded"}
+        </h1>
+        {missing ? (
+          <p className="text-small text-body">
+            There is no order {orderNumber}. Check the number, or search for it on the Orders screen.
+          </p>
+        ) : (
+          <p role="alert" className="rounded-input bg-tone-danger-bg px-4 py-3 text-small text-tone-danger">
+            {error}
+          </p>
+        )}
       </div>
     );
   }
