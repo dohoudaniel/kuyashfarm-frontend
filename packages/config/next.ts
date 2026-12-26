@@ -193,6 +193,8 @@ export function devOrigins(): string[] {
  */
 export function imagesConfig(): NonNullable<NextConfig["images"]> {
   return {
+    // The first the browser reads. AVIF is the smaller; WebP was the only one.
+    formats: ["image/avif", "image/webp"],
     dangerouslyAllowLocalIP: process.env.NODE_ENV !== "production",
     remotePatterns: [
       ...(apiImagePatterns() ?? []),
