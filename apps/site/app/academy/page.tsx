@@ -37,8 +37,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const farm = sizedFarm(farmFacts(config), "working farm");
   return {
     alternates: canonical("/academy"),
-    // The root template makes this "Kuyash Farm Academy | Kuyash Integrated
-    // Farm", as DESIGN has it and as every other page reads (owner, 8 December).
+    // The root template makes this "Kuyash Farm Academy | Kuyash Farms".
     title: "Kuyash Farm Academy",
     description: `Practical farming courses on our ${farm} in Uke Karu, Nasarawa State. NABTEB-certified programmes in crop production, livestock, fish farming and agribusiness.`,
     openGraph: {

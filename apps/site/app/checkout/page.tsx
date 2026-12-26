@@ -15,7 +15,7 @@ import CheckoutClient from "./CheckoutClient";
 
 export const metadata: Metadata = {
   title: "Checkout",
-  description: "Complete your order from Kuyash Integrated Farm.",
+  description: "Complete your order from Kuyash Farms.",
   robots: { index: false, follow: false },
 };
 

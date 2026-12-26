@@ -40,7 +40,7 @@ export function OurPeople({ facts }: { facts: FarmFactPhrases }) {
           </div>
           <div className="mt-8">
             <Button href="/about" variant="secondary">
-              Meet our team
+              Read our story
             </Button>
           </div>
         </Reveal>

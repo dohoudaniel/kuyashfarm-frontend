@@ -91,6 +91,8 @@ export function AccountShop({ initial = null }: { initial?: FirstPage | null }) 
   const onScreen = useRef<{ key: string; fromServer: boolean } | null>(
     given ? { key: keyOf(query), fromServer: true } : null,
   );
+  /** Goes up with each new question, so a late "Show more" for the last one is dropped (A4 FE-21). */
+  const asked = useRef(0);
   const [attempt, setAttempt] = useState(0);
   const [loadingMore, setLoadingMore] = useState(false);
   const [moreFailed, setMoreFailed] = useState(false);
@@ -135,6 +137,8 @@ export function AccountShop({ initial = null }: { initial?: FirstPage | null }) 
     // The server's products are right for everyone who pays retail prices.
     if (onScreen.current?.key === key && onScreen.current.fromServer && !getsBulkPricing) return;
     let cancelled = false;
+    asked.current += 1;
+    setLoadingMore(false);
     // The same question for a new caller: the grid stays while prices change.
     if (onScreen.current?.key === key) {
       onScreen.current.fromServer = false;
@@ -167,6 +171,7 @@ export function AccountShop({ initial = null }: { initial?: FirstPage | null }) 
 
   async function showMore() {
     if (!listing) return;
+    const mine = asked.current;
     setLoadingMore(true);
     setMoreFailed(false);
     try {
@@ -176,6 +181,7 @@ export function AccountShop({ initial = null }: { initial?: FirstPage | null }) 
         page: listing.page + 1,
         page_size: PAGE_SIZE,
       });
+      if (mine !== asked.current) return;
       setListing({
         products: [...listing.products, ...page.results],
         count: page.count,
@@ -183,9 +189,9 @@ export function AccountShop({ initial = null }: { initial?: FirstPage | null }) 
         more: Boolean(page.next),
       });
     } catch {
-      setMoreFailed(true);
+      if (mine === asked.current) setMoreFailed(true);
     } finally {
-      setLoadingMore(false);
+      if (mine === asked.current) setLoadingMore(false);
     }
   }
 

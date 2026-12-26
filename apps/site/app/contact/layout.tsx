@@ -7,10 +7,10 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     alternates: canonical("/contact"),
     title: "Contact Us",
-    description: "Get in touch with Kuyash Integrated Farm. Reach us for partnership opportunities, wholesale enquiries, investor relations, or general questions.",
+    description: "Get in touch with Kuyash Farms. Reach us for partnership opportunities, wholesale enquiries, investor relations, or general questions.",
     openGraph: {
-      title: "Contact Us | Kuyash Integrated Farm",
-      description: "Get in touch with Kuyash Integrated Farm. We're here to help with any enquiry.",
+      title: "Contact Us | Kuyash Farms",
+      description: "Get in touch with Kuyash Farms. We're here to help with any enquiry.",
       images: [
         {
           url: shareCard.src,

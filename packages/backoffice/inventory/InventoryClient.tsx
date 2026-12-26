@@ -28,7 +28,7 @@ import { AdminTable } from "../parts/AdminTable";
 import { DataScreen } from "../parts/DataScreen";
 import { FilterBar } from "../parts/FilterBar";
 import { Button } from "@kuyash/ui/Button";
-import { Field, Input } from "@kuyash/ui/Field";
+import { Field, Input, Select } from "@kuyash/ui/Field";
 import { StatusPill } from "@kuyash/ui/StatusPill";
 import type { StockStatus } from "@kuyash/api/types";
 import { LedgerPanel } from "./LedgerPanel";
@@ -36,6 +36,9 @@ import { ShowMore, usePages } from "../parts/usePages";
 import { useSearchLoad } from "../parts/useSearchLoad";
 
 type StockAction = "restock" | "adjust";
+
+/** Why a count changed, kept in the stock history (A4 UX-25). */
+const REASONS = ["Stocktake correction", "Spoiled", "Damaged", "Used on the farm", "Lost or stolen"] as const;
 
 const ROW_BUTTON =
   "inline-flex min-h-11 items-center gap-1.5 rounded-input border border-control bg-white px-3 text-small font-medium text-ink hover:bg-canvas";
@@ -81,13 +84,18 @@ export default function InventoryClient() {
     }
   }
 
-  async function onAdjust(row: InventoryRow, quantity: number) {
+  async function onAdjust(row: InventoryRow, quantity: number, reason: string) {
     try {
-      replace(row.id, await adjustStock(row.product_slug, quantity, "Stocktake correction"));
+      replace(row.id, await adjustStock(row.product_slug, quantity, row.quantity_on_hand, reason));
       setOpen(null);
       setError("");
       setMessage(`${row.product_name} set to ${quantity}.`);
     } catch (caught) {
+      if (caught instanceof ApiError && caught.status === 409) {
+        // Units moved while the form was open. Show the new count first.
+        setOpen(null);
+        await load();
+      }
       setError(caught instanceof ApiError ? caught.message : "Could not adjust that.");
     }
   }
@@ -201,8 +209,9 @@ export default function InventoryClient() {
                 row={row}
                 action={open.action}
                 onCancel={closeForm}
-                onSend={(quantity, key) =>
-                  open.action === "restock" ? onRestock(row, quantity, key) : onAdjust(row, quantity)
+                onSend={(quantity, key, reason) =>
+                  // The row as it was when the form opened: the count the clerk saw.
+                  open.action === "restock" ? onRestock(row, quantity, key) : onAdjust(open.row, quantity, reason)
                 }
               />
             </div>
@@ -229,10 +238,11 @@ function StockForm({
   row: InventoryRow;
   action: StockAction;
   onCancel: () => void;
-  onSend: (quantity: number, key: string) => Promise<void>;
+  onSend: (quantity: number, key: string, reason: string) => Promise<void>;
 }) {
   const restocking = action === "restock";
   const [answer, setAnswer] = useState(restocking ? "" : String(row.quantity_on_hand));
+  const [reason, setReason] = useState<string>(REASONS[0]);
   const [problem, setProblem] = useState("");
   const [sending, setSending] = useState(false);
   // One key for each opening: pressing again after a lost answer is the same
@@ -266,7 +276,7 @@ function StockForm({
     setProblem("");
     setSending(true);
     try {
-      await onSend(quantity, key);
+      await onSend(quantity, key, reason);
     } finally {
       setSending(false);
     }
@@ -305,6 +315,15 @@ function StockForm({
           onChange={(event) => setAnswer(event.target.value)}
         />
       </Field>
+      {!restocking && (
+        <Field label="Why did it change?" className="min-w-48">
+          <Select value={reason} onChange={(event) => setReason(event.target.value)}>
+            {REASONS.map((option) => (
+              <option key={option}>{option}</option>
+            ))}
+          </Select>
+        </Field>
+      )}
       <div className="flex gap-2">
         <Button type="submit" size="sm" loading={sending}>
           {restocking ? "Record delivery" : "Adjust stock"}

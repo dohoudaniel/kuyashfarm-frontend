@@ -63,7 +63,7 @@ const EMPTY = {
   program: "",
   instructor: "",
   scheduled_date: "",
-  location: "Kuyash Integrated Farm",
+  location: "Kuyash Farms",
   price: "",
   total_seats: "20",
   description: "",
@@ -250,7 +250,7 @@ export function ManageClasses() {
 
             <FormField label="Location" name="location" value={form.location}
               onChange={(e) => setForm({ ...form, location: e.target.value })} required
-              placeholder="e.g. Kuyash Integrated Farm, Uke Karu, Nasarawa State" />
+              placeholder="e.g. Kuyash Farms, Uke Karu, Nasarawa State" />
 
             {setsPrices ? (
               <FormField label="Price (₦, 0 for free)" name="price" value={form.price}

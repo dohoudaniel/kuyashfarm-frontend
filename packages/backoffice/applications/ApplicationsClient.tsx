@@ -16,7 +16,7 @@
  *    editable. The prototype let applicants pick their own.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, ChevronDown, Download, RefreshCw, UserCheck, X } from "lucide-react";
 
 import { ApiError } from "@kuyash/api/client";
@@ -191,20 +191,26 @@ export default function ApplicationsClient() {
   const [hasMore, setHasMore] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
 
+  /** Only the newest request's answer counts (A4 FE-30). */
+  const newest = useRef(0);
   const load = useCallback(async (pageNumber = 1) => {
     const more = pageNumber > 1;
-    (more ? setLoadingMore : setLoading)(true);
+    const mine = (newest.current += 1);
+    setLoading(!more);
+    setLoadingMore(more);
     try {
       const result = await listStaffApplications({ status: status || undefined, page: pageNumber });
+      if (mine !== newest.current) return;
       setRows((shown) => (more ? [...shown, ...result.results] : result.results));
       setCount(result.count);
       setHasMore(Boolean(result.next));
       setPage(pageNumber);
       setError("");
     } catch (caught) {
+      if (mine !== newest.current) return;
       setError(caught instanceof ApiError ? caught.message : "Could not load applications.");
     } finally {
-      (more ? setLoadingMore : setLoading)(false);
+      if (mine === newest.current) (more ? setLoadingMore : setLoading)(false);
     }
   }, [status]);
 

@@ -612,7 +612,7 @@ describe("inventory", () => {
     await userEvent.clear(field);
     await userEvent.type(field, "37");
     await userEvent.click(within(form).getByRole("button", { name: "Adjust stock" }));
-    await waitFor(() => expect(admin.adjustStock).toHaveBeenCalledWith("tomatoes", 37, "Stocktake correction"));
+    await waitFor(() => expect(admin.adjustStock).toHaveBeenCalledWith("tomatoes", 37, 40, "Stocktake correction"));
   });
 
   it("says what orders hold, and refuses a count below it in the form (P8-F-7)", async () => {

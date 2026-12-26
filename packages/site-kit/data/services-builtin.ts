@@ -128,7 +128,7 @@ export const BUILT_IN_SERVICE_PAGES: BuiltInService[] = [
       title: "Crop Production",
       description:
         "Kuyash grows a wide range of crops and vegetables using modern, sustainable farming practices in Nasarawa State, Nigeria.",
-      ogDescription: "Fresh, sustainably grown crops and vegetables from Kuyash Integrated Farm.",
+      ogDescription: "Fresh, sustainably grown crops and vegetables from Kuyash Farms.",
       twitterDescription: "Sustainably grown crops and vegetables from Kuyash Farm.",
     },
   },
@@ -284,7 +284,7 @@ export const BUILT_IN_SERVICE_PAGES: BuiltInService[] = [
       title: "Poultry Farming",
       description:
         "Kuyash raises healthy chickens and poultry using modern, hygienic farming practices to supply fresh, quality poultry products across Nigeria.",
-      ogDescription: "Fresh, quality poultry products from Kuyash Integrated Farm, Nasarawa State, Nigeria.",
+      ogDescription: "Fresh, quality poultry products from Kuyash Farms, Nasarawa State, Nigeria.",
       twitterDescription: "Quality poultry products from Kuyash Farm.",
     },
   },
@@ -387,9 +387,9 @@ export const BUILT_IN_SERVICE_PAGES: BuiltInService[] = [
     photos: { hero: "services.groundnut-oil.hero" },
     meta: {
       title: "Groundnut Oil Production",
-      description: "From farm to bottle, Kuyash Integrated Farm presses its own groundnuts into pure, natural oil for families and businesses.",
+      description: "From farm to bottle, Kuyash Farms presses its own groundnuts into pure, natural oil for families and businesses.",
       ogDescription: "Pure, natural, nutritious groundnut oil. Cold-pressed and carefully processed from trusted local farms.",
-      twitterDescription: "Pure, natural, nutritious groundnut oil, cold-pressed at Kuyash Integrated Farm.",
+      twitterDescription: "Pure, natural, nutritious groundnut oil, cold-pressed at Kuyash Farms.",
       shareCard: { place: "services.groundnut-oil.share-card", width: 1200, height: 630 },
     },
   },
@@ -423,7 +423,7 @@ export const BUILT_IN_SERVICE_PAGES: BuiltInService[] = [
       title: "Paper Crate Manufacturing",
       description:
         "Kuyash Paper Crate Manufacturing turns waste paper into paper crates that keep eggs safe, fresh and well-presented.",
-      ogDescription: "Egg crates made from waste paper by Kuyash Integrated Farm, Nasarawa State, Nigeria.",
+      ogDescription: "Egg crates made from waste paper by Kuyash Farms, Nasarawa State, Nigeria.",
       twitterDescription: "Egg crates made from waste paper by Kuyash Farm.",
     },
   },

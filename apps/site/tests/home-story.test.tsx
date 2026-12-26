@@ -312,7 +312,7 @@ describe("the closing band", () => {
 describe("the metadata", () => {
   it("is DESIGN's, in sentence case, with no figures or puffery", async () => {
     const meta = await generateMetadata();
-    expect(meta.title).toEqual({ absolute: "Kuyash Integrated Farm | Growing food. Building futures." });
+    expect(meta.title).toEqual({ absolute: "Kuyash Farms | Growing food. Building futures." });
     expect(String(meta.description)).not.toMatch(/\d|premium|world-class|ecosystem|thriving/i);
     expect(meta.alternates?.canonical).toMatch(/\/$/);
   });

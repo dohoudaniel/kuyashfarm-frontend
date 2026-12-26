@@ -85,7 +85,7 @@ export function BlogNewsletter({ className, firstArticle = false }: { className?
               required
               aria-label="Email address"
               aria-invalid={subscribeError ? true : undefined}
-              className="w-full bg-white/10 border border-control-on-dark text-white placeholder:text-white/60 rounded-xl px-4 py-3 text-sm font-sans outline-none focus:border-accent transition-all"
+              className="w-full bg-white/10 border border-control-on-dark text-white placeholder:text-white/60 rounded-xl px-4 py-3 text-base font-sans outline-none focus:border-accent transition-all"
             />
             {subscribeError && (
               <p role="alert" className="text-caption font-sans text-error-on-dark">{subscribeError}</p>

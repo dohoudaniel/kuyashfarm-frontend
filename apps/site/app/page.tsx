@@ -41,7 +41,7 @@ import { StructuredData } from "@/components/StructuredData";
 import { farmData } from "@/lib/structured-data";
 import { divisionCount, farmFacts } from "@/lib/facts";
 
-const TITLE = "Kuyash Integrated Farm | Growing food. Building futures.";
+const TITLE = "Kuyash Farms | Growing food. Building futures.";
 const DESCRIPTION =
   "Kuyash Integrated Farm Ltd grows crops, raises livestock, farms fish, produces palm oil and trains the next generation of farmers, all from Nasarawa State, Nigeria.";
 

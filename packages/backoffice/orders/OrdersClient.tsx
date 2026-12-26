@@ -13,7 +13,7 @@
  * The server owns the state machine. A refused move is its 400, shown as-is.
  */
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Banknote, Check, ChevronLeft, ChevronRight, CreditCard, MapPin, Search, Truck, X } from "lucide-react";
@@ -147,7 +147,10 @@ export default function OrdersClient() {
     [search, day, city, payment],
   );
 
+  /** Only the newest request's answer counts (A4 FE-30). */
+  const newest = useRef(0);
   const load = useCallback(async () => {
+    const mine = (newest.current += 1);
     setLoading(true);
     const filter = { ...shared, ...tab.filter };
     // A tab's own method wins over the payment filter ("To confirm" is cash).
@@ -164,6 +167,7 @@ export default function OrdersClient() {
       filtered ? getOrderCounts({}).catch(() => null) : null,
       filtered ? getOrderCounts({ paymentMethod: "COD" }).catch(() => null) : null,
     ]);
+    if (mine !== newest.current) return;
     if (list.ok) {
       setOrders(list.value.results);
       setCount(list.value.count);

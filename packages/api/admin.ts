@@ -154,14 +154,21 @@ export function restock(slug: string, quantity: number, notes: string, key: stri
   );
 }
 
-/** Correct a count to an absolute figure — a stocktake, not a delivery. */
+/**
+ * Correct a count to an absolute figure — a stocktake, not a delivery.
+ *
+ * `seen` is the count on the clerk's screen. If units were sold since, saving
+ * would put them back, so the API refuses with a 409 (A4 BIZ-25).
+ */
 export function adjustStock(
   slug: string,
   newQuantity: number,
-  notes = "",
+  seen: number,
+  notes: string,
 ): Promise<InventoryRow> {
   return apiClient.post<InventoryRow>(`/staff/inventory/${slug}/adjust/`, {
     new_quantity: newQuantity,
+    expected_quantity: seen,
     notes,
   });
 }
@@ -1291,6 +1298,10 @@ export function createTier(slug: string, input: Partial<BulkTier>): Promise<Bulk
   return apiClient.post<BulkTier>(`/staff/catalogue/products/${slug}/tiers/`, input);
 }
 
+export function updateTier(slug: string, id: string, input: Partial<BulkTier>): Promise<BulkTier> {
+  return apiClient.patch<BulkTier>(`/staff/catalogue/products/${slug}/tiers/${id}/`, input);
+}
+
 export function deleteTier(slug: string, id: string): Promise<null> {
   return apiClient.delete<null>(`/staff/catalogue/products/${slug}/tiers/${id}/`);
 }
@@ -1366,6 +1377,10 @@ export function listShippingRules(): Promise<ShippingRule[]> {
 
 export function createShippingRule(input: Partial<ShippingRule>): Promise<ShippingRule> {
   return apiClient.post<ShippingRule>("/staff/shipping-rules/", input);
+}
+
+export function updateShippingRule(id: string, input: Partial<ShippingRule>): Promise<ShippingRule> {
+  return apiClient.patch<ShippingRule>(`/staff/shipping-rules/${id}/`, input);
 }
 
 export function deleteShippingRule(id: string): Promise<null> {
@@ -1549,16 +1564,19 @@ export function createInstructor(
 /**
  * With `photo`, the profile and the photo go as one multipart PATCH (CMS-4).
  * `specialties` is a list field, sent as repeated keys. An empty list cannot
- * be expressed that way, so clearing every specialty is saved without a photo.
+ * be expressed that way, so then the photo follows in a request of its own: it
+ * used to be dropped, and the save reported as done (A4 FE-27).
  */
-export function updateInstructor(
+export async function updateInstructor(
   id: string,
   input: Partial<Omit<StaffInstructor, "id" | "photo">>,
   photo?: File,
 ): Promise<StaffInstructor> {
   const path = `/staff/academy/instructors/${id}/`;
-  if (!photo || input.specialties?.length === 0) {
-    return apiClient.patch<StaffInstructor>(path, input);
+  if (!photo) return apiClient.patch<StaffInstructor>(path, input);
+  if (input.specialties?.length === 0) {
+    await apiClient.patch<StaffInstructor>(path, input);
+    return apiClient.patchForm<StaffInstructor>(path, withFile({}, "photo", photo));
   }
   return apiClient.patchForm<StaffInstructor>(path, withFile(input, "photo", photo));
 }

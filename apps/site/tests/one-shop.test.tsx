@@ -82,7 +82,7 @@ describe("the shop", () => {
     const meta = await generateMetadata();
     expect(meta.robots).toBeUndefined();
     expect(meta.alternates?.canonical).toMatch(/\/shop$/);
-    expect((meta.title as { absolute: string }).absolute).toBe("Shop | Fresh food from Kuyash Integrated Farm");
+    expect((meta.title as { absolute: string }).absolute).toBe("Shop | Fresh food from Kuyash Farms");
     expect(meta.description).not.toMatch(/\d|premium|world-class|ecosystem|thriving/i);
   });
 

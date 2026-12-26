@@ -88,7 +88,7 @@ it("the farm gives the contact details that are set, and no others", () => {
   expect(data).toMatchObject({ "@type": "LocalBusiness", telephone: "+234 1", address: "Uke Karu" });
   expect(data).not.toHaveProperty("email");
   expect(data).not.toHaveProperty("hasMap");
-  expect(JSON.parse(JSON.stringify(farmData(null)))).toMatchObject({ name: "Kuyash Integrated Farm" });
+  expect(JSON.parse(JSON.stringify(farmData(null)))).toMatchObject({ name: "Kuyash Farms" });
 });
 
 it("text from the back office cannot end the script it is written in", () => {

@@ -27,8 +27,8 @@ export default function Error({
           Something went wrong
         </h1>
         <p className="mb-8 font-sans text-sm leading-relaxed text-body">
-          An unexpected error occurred. Our team has been notified. Please try
-          again or return to the homepage.
+          Sorry, this page could not be shown. Please try again, or go back to
+          the home page.
         </p>
         <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
           <button

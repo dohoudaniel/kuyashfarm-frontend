@@ -80,7 +80,7 @@ export function Navbar({ showcase = [] }: { showcase?: ShowcaseSummary[] } = {})
   // records, or the built-in lists (CMS-7).
   const work = navLinks(showcase);
   const entries = buildNav(work.services, work.projects);
-  const { user, isAuthenticated, isBackOffice, logout } = useAuth();
+  const { user, isAuthenticated, isLoading: sessionLoading, isBackOffice, logout } = useAuth();
   const loadCart = useCartStore((state) => state.load);
   const pathname = usePathname();
 
@@ -120,10 +120,13 @@ export function Navbar({ showcase = [] }: { showcase?: ShowcaseSummary[] } = {})
     return () => window.removeEventListener("resize", handler);
   }, []);
 
-  // The cart follows the session; see the file comment.
+  // The cart follows the session; see the file comment. Not before it is
+  // known whose it is: that fetched a guest's basket, then merged it (A4
+  // FE-19). A visitor who is not signed in is known at once.
   useEffect(() => {
+    if (sessionLoading) return;
     void loadCart();
-  }, [isAuthenticated, loadCart]);
+  }, [isAuthenticated, sessionLoading, loadCart]);
 
   const handleLogout = () => {
     void logout();

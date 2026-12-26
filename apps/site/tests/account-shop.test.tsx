@@ -198,6 +198,22 @@ describe("the market", () => {
     expect(screen.queryByRole("button", { name: "Show more" })).not.toBeInTheDocument();
   });
 
+  it("ignores more of the last category once another is chosen (A4 FE-21)", async () => {
+    let late: (value: unknown) => void = () => undefined;
+    api.listProducts.mockImplementation(({ page: number, category }: { page: number; category?: string }) => {
+      if (number === 2) return new Promise((resolve) => (late = resolve));
+      return Promise.resolve(category ? page([product("Yellow Maize", "yellow-maize")]) : page([product("Tomatoes", "tomatoes")], "next"));
+    });
+    show();
+    await userEvent.click(await screen.findByRole("button", { name: "Show more" }));
+    await userEvent.click(screen.getByRole("button", { name: "Grains" }));
+    expect(await screen.findByRole("heading", { name: "Yellow Maize" })).toBeInTheDocument();
+    await act(async () => late(page([product("Catfish", "catfish")])));
+    expect(screen.getByRole("heading", { name: "Yellow Maize" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Catfish" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Tomatoes" })).not.toBeInTheDocument();
+  });
+
   it("tells a retail customer where wholesale prices come from, and a wholesaler that theirs are shown", async () => {
     const { unmount } = show();
     expect(screen.getByText(/wholesale prices show once a wholesale application is approved/i)).toBeInTheDocument();

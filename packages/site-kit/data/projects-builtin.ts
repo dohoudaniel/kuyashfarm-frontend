@@ -195,7 +195,7 @@ export const BUILT_IN_PROJECT_CONTENT: BuiltInProject[] = [
     },
     meta: {
       title: "Slaughterhouse & Meat Processing",
-      description: "Kuyash Integrated Farm is developing a slaughterhouse and meat processing facility for safe, hygienic and reliable meat supply across Nigeria.",
+      description: "Kuyash Farms is developing a slaughterhouse and meat processing facility for safe, hygienic and reliable meat supply across Nigeria.",
       ogDescription: "A planned meat processing facility for safe, hygienic and reliable supply, from our farms to your table.",
       twitterDescription: "A planned meat processing facility, from farm to market.",
     },

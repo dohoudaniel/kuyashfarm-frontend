@@ -23,13 +23,13 @@
  *   Saying so up front is kinder than letting somebody type it twice.
  */
 
-import { useCallback, useEffect, useState } from "react";
-import { Loader2, Plus, Trash2 } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 
 import { ApiError } from "@kuyash/api/client";
 import { useAuth } from "@kuyash/auth/AuthContext";
 import { holds } from "@kuyash/auth/abilities";
-import { createTier, deleteTier, listTiers, type BulkTier } from "@kuyash/api/admin";
+import { createTier, deleteTier, listTiers, updateTier, type BulkTier } from "@kuyash/api/admin";
 import { formatPrice } from "@kuyash/ui/utils";
 import { Button } from "@kuyash/ui/Button";
 import { IconButton } from "@kuyash/ui/IconButton";
@@ -58,6 +58,24 @@ export function BulkTiers({ slug, unit }: { slug: string; unit: string }) {
   const [quantity, setQuantity] = useState("");
   const [price, setPrice] = useState("");
   const [audience, setAudience] = useState("BOTH");
+  /** The tier in the form, when it is there to be changed (A4 FE-28). */
+  const [editing, setEditing] = useState<string | null>(null);
+  const form = useRef<HTMLFormElement>(null);
+
+  function edit(tier: BulkTier) {
+    setEditing(tier.id);
+    setQuantity(String(tier.min_quantity));
+    setPrice(tier.price_per_unit);
+    setAudience(tier.applies_to);
+    form.current?.querySelector("input")?.focus();
+  }
+
+  function close() {
+    setEditing(null);
+    setQuantity("");
+    setPrice("");
+  }
+
   // Bulk prices are an administrator's (AZ-1). Staff see them, read-only.
   const { user } = useAuth();
   const canEdit = holds(user, "catalog.set_price");
@@ -78,7 +96,7 @@ export function BulkTiers({ slug, unit }: { slug: string; unit: string }) {
     void load();
   }, [load]);
 
-  async function add(event: React.FormEvent) {
+  async function save(event: React.FormEvent) {
     event.preventDefault();
     setError("");
 
@@ -94,19 +112,19 @@ export function BulkTiers({ slug, unit }: { slug: string; unit: string }) {
 
     setBusy(true);
     try {
-      await createTier(slug, {
+      const input = {
         min_quantity: min,
         // A decimal string, not a Number — see the money note in lib/api/admin.
         price_per_unit: price.trim(),
         applies_to: audience,
-      });
-      setQuantity("");
-      setPrice("");
+      };
+      await (editing ? updateTier(slug, editing, input) : createTier(slug, input));
+      close();
       void load();
     } catch (caught) {
       // A duplicate break-point is the likely refusal, and the server says so
       // better than a guess here would.
-      setError(caught instanceof ApiError ? caught.message : "Could not add that tier.");
+      setError(caught instanceof ApiError ? caught.message : "Could not save that tier.");
     } finally {
       setBusy(false);
     }
@@ -117,6 +135,7 @@ export function BulkTiers({ slug, unit }: { slug: string; unit: string }) {
     setError("");
     try {
       await deleteTier(slug, tier.id);
+      if (tier.id === editing) close();
       void load();
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : "Could not remove that tier.");
@@ -157,13 +176,21 @@ export function BulkTiers({ slug, unit }: { slug: string; unit: string }) {
                 </span>
               </span>
               {canEdit && (
-                <IconButton
-                  icon={Trash2}
-                  label={`Remove the ${tier.min_quantity}+ tier`}
-                  tone="danger"
-                  disabled={busy}
-                  onClick={() => setRemoving(tier)}
-                />
+                <span className="flex shrink-0">
+                  <IconButton
+                    icon={Pencil}
+                    label={`Edit the ${tier.min_quantity}+ tier`}
+                    disabled={busy}
+                    onClick={() => edit(tier)}
+                  />
+                  <IconButton
+                    icon={Trash2}
+                    label={`Remove the ${tier.min_quantity}+ tier`}
+                    tone="danger"
+                    disabled={busy}
+                    onClick={() => setRemoving(tier)}
+                  />
+                </span>
               )}
             </li>
           ))}
@@ -171,7 +198,7 @@ export function BulkTiers({ slug, unit }: { slug: string; unit: string }) {
       )}
 
       {canEdit ? (
-        <form onSubmit={(event) => void add(event)} className="mt-4 flex flex-wrap items-end gap-2">
+        <form ref={form} onSubmit={(event) => void save(event)} className="mt-4 flex flex-wrap items-end gap-2">
           <Field label="From quantity" id="tier-quantity" className="w-28">
             <Input
               value={quantity}
@@ -192,8 +219,19 @@ export function BulkTiers({ slug, unit }: { slug: string; unit: string }) {
             <Select value={audience} onChange={(event) => setAudience(event.target.value)} options={AUDIENCES} />
           </Field>
           <Button type="submit" variant="secondary" size="sm" disabled={busy}>
-            <Plus aria-hidden className="h-4 w-4" /> Add tier
+            {editing ? (
+              "Save tier"
+            ) : (
+              <>
+                <Plus aria-hidden className="h-4 w-4" /> Add tier
+              </>
+            )}
           </Button>
+          {editing && (
+            <Button variant="quiet" size="sm" onClick={close}>
+              Cancel
+            </Button>
+          )}
         </form>
       ) : (
         <p className="mt-4 text-small text-body">Only an administrator can change bulk prices.</p>

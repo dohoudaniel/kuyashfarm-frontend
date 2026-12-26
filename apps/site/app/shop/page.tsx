@@ -24,7 +24,7 @@ import { sitePhoto } from "@kuyash/site-kit/site-photos/fetch";
 import { AccountShop } from "./AccountShop";
 import { firstPage, type ShopParams } from "./first-page";
 
-const TITLE = "Shop | Fresh food from Kuyash Integrated Farm";
+const TITLE = "Shop | Fresh food from Kuyash Farms";
 const DESCRIPTION =
   "Fresh food from our farm in Uke Karu, Nasarawa State, delivered to you: vegetables, fruit, poultry, fish and more, for your home or your business.";
 

@@ -95,7 +95,8 @@ export async function deleteMyAccount(input: {
   apiClient.setAccessToken(null);
 }
 
-export function getCurrentUser(): Promise<User> {
+export async function getCurrentUser(): Promise<User> {
+  await apiClient.resume();
   return apiClient.get<User>("/auth/me/");
 }
 

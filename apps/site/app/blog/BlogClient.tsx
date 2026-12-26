@@ -345,10 +345,11 @@ export function BlogClient({
             >
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-body" />
               <input
+                aria-label="Search articles"
                 value={search}
                 onChange={e => setSearch(e.target.value)}
                 placeholder="Search articles, e.g. tomato blight, dry season, poultry feed"
-                className="w-full pl-11 pr-4 py-4 bg-white/10 border border-control-on-dark backdrop-blur-md text-white placeholder:text-white/35 rounded-xl text-sm font-sans outline-none focus:border-accent focus:bg-white/15 transition-all duration-200"
+                className="w-full pl-11 pr-4 py-4 bg-white/10 border border-control-on-dark backdrop-blur-md text-white placeholder:text-white/35 rounded-xl text-base font-sans outline-none focus:border-accent focus:bg-white/15 transition-all duration-200"
               />
             </motion.div>
           )}

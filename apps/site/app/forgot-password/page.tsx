@@ -10,7 +10,7 @@ import { canonical } from "@/lib/canonical";
 export const metadata: Metadata = {
   alternates: canonical("/forgot-password"),
   title: "Reset your password",
-  description: "Request a link to reset your Kuyash Integrated Farm password.",
+  description: "Request a link to reset your Kuyash Farms password.",
 };
 
 export default function ForgotPasswordPage() {

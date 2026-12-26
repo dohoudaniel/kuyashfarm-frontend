@@ -39,7 +39,7 @@ import { validateEmail } from "@kuyash/site-kit/lib/validation";
 /** One sentence under the status: what it means for the customer. */
 const STATUS_BLURB: Record<Exclude<Registration["status"], "PENDING_PAYMENT">, string> = {
   CONFIRMED: "You're all set. We'll see you on the day.",
-  ATTENDED: "Thank you for coming. Your certificate follows by email.",
+  ATTENDED: "Thank you for coming. We hope to see you again.",
   CANCELLED: "This booking was cancelled and the seat released.",
   NO_SHOW: "This seat was booked but not taken up.",
 };
@@ -454,7 +454,7 @@ function Row({
 /**
  * Where the class is held, as staff entered it on the class.
  *
- * This read "Kuyash Integrated Farm, Lagos" for every booking; the farm is in
+ * This read "Kuyash Farms, Lagos" for every booking; the farm is in
  * Nasarawa State (A3 §6). A booking does not carry its class's location, so
  * it is read from the class. If that fails the row is left out, not guessed.
  */

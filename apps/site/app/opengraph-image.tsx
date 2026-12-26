@@ -26,7 +26,7 @@ import { farmFacts, sizedFarm } from "@/lib/facts";
  * They are the values from `packages/theme/globals.css`.
  */
 export const runtime = "nodejs";
-export const alt = "Kuyash Integrated Farm — fresh Nigerian produce, delivered";
+export const alt = "Kuyash Farms — fresh Nigerian produce, delivered";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

@@ -1,5 +1,5 @@
 /**
- * HTTP client for the Kuyash Integrated Farm API.
+ * HTTP client for the Kuyash Farms API.
  *
  * Rewritten because the previous version could never have worked. It called
  * `/auth/login` while the API serves `/auth/login/`, and Django cannot redirect
@@ -446,6 +446,18 @@ export class ApiClient {
     return this.refreshInFlight;
   }
 
+  /**
+   * Turn the refresh cookie into a token before asking who somebody is, on a
+   * page that has just opened: without one that request is a certain 401
+   * (A4 FE-19). A session that has ended fails here as it would have there.
+   */
+  async resume(): Promise<void> {
+    if (this.accessToken || !hasSessionHint()) return;
+    if (await this.refreshAccessToken()) return;
+    this.endSession();
+    throw new ApiError("Please sign in again.", 401);
+  }
+
   private endSession(): void {
     this.accessToken = null;
     this.onUnauthenticated?.();
@@ -560,8 +572,15 @@ export class ApiClient {
 function collectFieldErrors(envelope: ApiEnvelope<unknown>): Record<string, string[]> {
   const result: Record<string, string[]> = {};
   for (const entry of envelope.errors ?? []) {
-    if (typeof entry?.field === "string" && Array.isArray(entry.messages)) {
+    if (typeof entry?.field !== "string") continue;
+    if (Array.isArray(entry.messages)) {
       result[entry.field] = entry.messages.map(String);
+    } else if (entry.messages && typeof entry.messages === "object") {
+      // One part of the address, say: under its own name, which is what its
+      // box on the page is called (A4 FE-20).
+      for (const [part, messages] of Object.entries(entry.messages as Record<string, unknown>)) {
+        if (Array.isArray(messages)) result[part] ??= messages.map(String);
+      }
     }
   }
   return result;

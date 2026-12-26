@@ -8,7 +8,7 @@ import { Container } from "@kuyash/ui";
 import { ApiError } from "@kuyash/api/client";
 import { getContactFormToken, sendContactMessage } from "@kuyash/api/contact";
 import { getStoreConfig } from "@kuyash/api/cart";
-import { isValid, validateEmail, validateFields } from "@kuyash/site-kit/lib/validation";
+import { fromApiFieldErrors, isValid, validateEmail, validateFields, type FieldErrors } from "@kuyash/site-kit/lib/validation";
 import type { StoreConfig } from "@kuyash/api/types";
 import { SOCIAL_LINKS } from "@/lib/constants";
 import { mailtoHref, telHref } from "@kuyash/site-kit/lib/contact";
@@ -75,6 +75,9 @@ function orderInAddress(): string | null {
 const EMPTY = { name: "", email: "", subject: "", message: "", website: "" };
 const neverChanges = () => () => {};
 
+/** The boxes, in the order they are on the page. */
+const BOXES = ["name", "email", "subject", "message"] as const;
+
 const CONTACT_RULES = {
   name: (value: string) => (value.trim().length < 2 ? "Enter your name." : undefined),
   email: validateEmail,
@@ -83,6 +86,15 @@ const CONTACT_RULES = {
     return value.trim().length < 10 ? "Write a message of at least 10 characters." : undefined;
   },
 };
+
+function BoxError({ name, errors }: { name: string; errors: FieldErrors }) {
+  if (!errors[name]) return null;
+  return (
+    <p id={`contact-${name}-error`} role="alert" className="mt-1.5 font-sans text-sm text-error">
+      {errors[name]}
+    </p>
+  );
+}
 
 export default function ContactPage() {
   const [config, setConfig] = useState<StoreConfig | null>(null);
@@ -95,6 +107,7 @@ export default function ContactPage() {
   const form = { ...EMPTY, ...(order && { subject: "Other", message: `Order ${order}: ` }), ...typed };
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   // Fetched on load: the server wants a token at least a few seconds old,
   // which a person filling the form in always has and a script often not.
   const [token, setToken] = useState("");
@@ -109,16 +122,35 @@ export default function ContactPage() {
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) {
     setForm(p => ({ ...p, [e.target.name]: e.target.value }));
+    setFieldErrors((shown) => ({ ...shown, [e.target.name]: "" }));
   }
+
+  /** Beside the boxes, with the cursor in the first one (A4 UX-23). */
+  function pointOut(problems: FieldErrors) {
+    setFieldErrors(problems);
+    const first = BOXES.find((name) => problems[name]);
+    const box = first && document.getElementById(`contact-${first}`);
+    if (!box) return;
+    // Focus alone left it under the header, or above a phone's screen.
+    box.focus({ preventScroll: true });
+    box.scrollIntoView?.({ block: "center" });
+  }
+
+  /** What ties a box to its message for a screen reader. */
+  const marked = (name: string) => ({
+    "aria-invalid": fieldErrors[name] ? true : undefined,
+    "aria-describedby": fieldErrors[name] ? `contact-${name}-error` : undefined,
+  });
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+    setFieldErrors({});
     // A browser counts "   " as an answer to a required field. These mirror
     // the server's rules (core/contact.py), so spaces alone are caught here.
     const problems = validateFields(CONTACT_RULES, form);
     if (!isValid(problems)) {
-      setError(Object.values(problems)[0]);
+      pointOut(problems);
       return;
     }
     setStatus("sending");
@@ -135,8 +167,11 @@ export default function ContactPage() {
     } catch (caught) {
       setStatus("idle");
       if (caught instanceof ApiError) {
-        const fields = Object.values(caught.fieldErrors ?? {}).flat();
-        setError(fields[0] ?? caught.message);
+        const { topic, ...named } = fromApiFieldErrors(caught.fieldErrors);
+        const problems: FieldErrors = topic ? { ...named, subject: topic } : named;
+        if (BOXES.some((name) => problems[name])) pointOut(problems);
+        // Not about a box: the form's token, say.
+        else setError(Object.values(problems)[0] ?? caught.message);
       } else {
         setError("Your message could not be sent. Please try again, or email us.");
       }
@@ -168,7 +203,7 @@ export default function ContactPage() {
                 </h1>
 
                 <p className="mb-10 font-sans text-[15px] leading-relaxed text-body max-w-sm">
-                  Whether you have a question, want to partner with us, or just want to learn more about Kuyash Integrated Farm, we&apos;re here to help.
+                  Whether you have a question, want to partner with us, or just want to learn more about Kuyash Farms, we&apos;re here to help.
                 </p>
 
                 {/* Contact rows — from /config/, like the footer and the chat
@@ -293,9 +328,10 @@ export default function ContactPage() {
                               </label>
                               <input
                                 id="contact-name" type="text" name="name" value={form.name}
-                                onChange={handleChange} required placeholder="Your name"
-                                className="w-full rounded-lg border border-control bg-canvas px-4 py-3 font-sans text-sm text-ink placeholder:text-body outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/10"
+                                onChange={handleChange} required {...marked("name")} placeholder="Your name"
+                                className="w-full rounded-lg border border-control bg-canvas px-4 py-3 font-sans text-base text-ink placeholder:text-body outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/10"
                               />
+                              <BoxError name="name" errors={fieldErrors} />
                             </div>
                             <div>
                               <label htmlFor="contact-email" className="mb-1.5 block font-sans text-sm font-medium text-ink">
@@ -303,9 +339,10 @@ export default function ContactPage() {
                               </label>
                               <input
                                 id="contact-email" type="email" name="email" value={form.email}
-                                onChange={handleChange} required placeholder="you@example.com"
-                                className="w-full rounded-lg border border-control bg-canvas px-4 py-3 font-sans text-sm text-ink placeholder:text-body outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/10"
+                                onChange={handleChange} required {...marked("email")} placeholder="you@example.com"
+                                className="w-full rounded-lg border border-control bg-canvas px-4 py-3 font-sans text-base text-ink placeholder:text-body outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/10"
                               />
+                              <BoxError name="email" errors={fieldErrors} />
                             </div>
                           </div>
 
@@ -316,8 +353,8 @@ export default function ContactPage() {
                             <div className="relative">
                               <select
                                 id="contact-subject" name="subject" value={form.subject}
-                                onChange={handleChange} required
-                                className="w-full appearance-none rounded-lg border border-control bg-canvas px-4 py-3 font-sans text-sm outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/10"
+                                onChange={handleChange} required {...marked("subject")}
+                                className="w-full appearance-none rounded-lg border border-control bg-canvas px-4 py-3 font-sans text-base outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/10"
                                 style={{ color: form.subject ? "#111827" : "#4a5565" }}
                               >
                                 <option value="" disabled>Select a topic</option>
@@ -327,6 +364,7 @@ export default function ContactPage() {
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" />
                               </svg>
                             </div>
+                            <BoxError name="subject" errors={fieldErrors} />
                           </div>
 
                           <div>
@@ -335,10 +373,11 @@ export default function ContactPage() {
                             </label>
                             <textarea
                               id="contact-message" name="message" value={form.message}
-                              onChange={handleChange} required rows={6}
+                              onChange={handleChange} required {...marked("message")} rows={6}
                               placeholder="How can we help you?"
-                              className="w-full rounded-lg border border-control bg-canvas px-4 py-3 font-sans text-sm text-ink placeholder:text-body outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/10 resize-none"
+                              className="w-full rounded-lg border border-control bg-canvas px-4 py-3 font-sans text-base text-ink placeholder:text-body outline-none transition focus:border-brand focus:bg-white focus:ring-2 focus:ring-brand/10 resize-none"
                             />
+                              <BoxError name="message" errors={fieldErrors} />
                           </div>
 
                           <button
