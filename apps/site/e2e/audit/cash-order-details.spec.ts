@@ -11,8 +11,8 @@ import { guestCashOrder } from "./shop";
 
 test("P8-C-4: the order page shows the delivery address and the payment method", async ({ page }) => {
   await guestCashOrder(page, `audit-guest-${Date.now()}-c4@kuyashfarms.test`);
-  const details = page.getByRole("region", { name: "Delivery and payment" });
-  await expect(details).toContainText("1 Farm Road");
-  await expect(details).toContainText(/cash on delivery/i);
-  await expect(details).toContainText(/when it arrives/i);
+  await expect(page.getByRole("region", { name: "Delivering to" })).toContainText("1 Farm Road");
+  const payment = page.getByRole("region", { name: "Payment" });
+  await expect(payment).toContainText(/cash on delivery/i);
+  await expect(payment).toContainText(/ready in cash for the driver/i);
 });

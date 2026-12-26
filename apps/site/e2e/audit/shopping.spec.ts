@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { hydrated } from "../hydrated";
 import { emailedSubjects } from "../verify-email";
 import { auditPassword, persona, signIn } from "./personas";
-import { addToCart, fillDelivery, guestCashOrder } from "./shop";
+import { addToCart, chooseCash, fillDelivery, guestCashOrder, payOnline, placeCashOrder } from "./shop";
 import { AUDIT_API_URL, AUDIT_SITE_URL } from "./stack";
 
 /**
@@ -39,7 +39,7 @@ async function apiData<T>(page: Page, path: string): Promise<T> {
 
 /** The order summary's text, once a quote has arrived. */
 async function summary(page: Page): Promise<string> {
-  const box = page.getByRole("complementary", { name: "Order summary" });
+  const box = page.getByRole("complementary", { name: "Your order" });
   await expect(box.getByText("Total", { exact: true })).toBeVisible();
   return box.innerText();
 }
@@ -74,7 +74,7 @@ test("checkout names every missing field and puts focus on the first", async ({ 
   await page.goto("/checkout");
   await hydrated(page.locator("#recipient_name"));
   await page.locator("#accept_terms").check();
-  await page.getByRole("button", { name: /pay with paystack/i }).click();
+  await payOnline(page).click();
 
   await expect(page.getByText("Please correct the highlighted fields.")).toBeVisible();
   for (const id of ["recipient_name", "email", "street", "city", "state", "phone"]) {
@@ -112,7 +112,9 @@ test("delivery is priced by state, with VAT on the goods", async ({ page }) => {
 test("a guest pays cash on delivery, is emailed, and can reopen the order only with its email", async ({ page, browser }) => {
   const orderNumber = await guestCashOrder(page, guestEmail);
   await expect(page.getByText("Confirmed", { exact: true }).first()).toBeVisible();
-  await expect(page.getByText("Unpaid", { exact: true }).first()).toBeVisible();
+  const payment = page.getByRole("region", { name: "Payment" });
+  await expect(payment.getByText("Pay on delivery", { exact: true })).toBeVisible();
+  await expect(payment).toContainText(/have ₦[\d,.]+ ready in cash for the driver/i);
   await expect.poll(() => emailedSubjects(guestEmail)).toContain(`Order ${orderNumber} confirmed`);
 
   await page.goto(`/orders/${orderNumber}/receipt`);
@@ -137,12 +139,14 @@ test("the guest basket joins the customer's at sign-in; the customer orders and 
   await signIn(page, persona("customer"), auditPassword(), "/checkout");
   await expect(page).toHaveURL(/\/checkout$/);
   expect(await summary(page)).toContain("Oranges");
-  // The saved address fills the form.
-  await expect(page.locator("#street")).not.toHaveValue("");
+  // The saved address is used, and can be changed.
+  const delivery = page.getByRole("region", { name: /^delivering to/i });
+  await expect(delivery).toContainText("12 Admiralty Way");
+  await expect(delivery.getByRole("button", { name: "Change" })).toBeVisible();
 
-  await page.getByRole("button", { name: /cash on delivery/i }).click();
+  await chooseCash(page);
   await page.locator("#accept_terms").check();
-  await page.getByRole("button", { name: /^place order$/i }).click();
+  await placeCashOrder(page).click();
   await expect(page).toHaveURL(/\/orders\/KF-[\d-]+/, { timeout: 20_000 });
   const orderNumber = page.url().match(/KF-[\d-]+/)![0];
 
@@ -150,7 +154,7 @@ test("the guest basket joins the customer's at sign-in; the customer orders and 
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByText("Cancel this order?")).toBeVisible();
   await dialog.getByRole("button", { name: /yes, cancel order/i }).click();
-  await expect(page.getByText("Cancelled by customer", { exact: false })).toBeVisible();
+  await expect(page.getByText("This order was cancelled. Nothing was charged.")).toBeVisible();
 
   await page.goto("/orders");
   await expect(page.getByRole("link", { name: new RegExp(orderNumber) })).toContainText("Cancelled");
@@ -158,24 +162,20 @@ test("the guest basket joins the customer's at sign-in; the customer orders and 
 
 test("an unpaid card order offers to pay again", async ({ page }) => {
   await signIn(page, persona("customer"), auditPassword(), "/orders");
-  const pending = page.getByRole("link").filter({ hasText: "Pending" });
-  await expect(pending.first()).toBeVisible();
-  const count = await pending.count();
-  const numbers: string[] = [];
-  for (let i = 0; i < count; i++) numbers.push((await pending.nth(i).innerText()).match(/KF-[\d-]+/)![0]);
+  const waiting = page
+    .getByRole("list", { name: "Your orders" })
+    .getByRole("link")
+    .filter({ hasText: "Waiting for payment" });
+  // seed_audit makes two: one never tried, one whose payment failed.
+  await expect(waiting).toHaveCount(2);
+  const numbers = (await waiting.allInnerTexts()).map((text) => text.match(/KF-[\d-]+/)![0]);
 
-  let found = false;
   for (const orderNumber of numbers) {
     await page.goto(`/orders/${orderNumber}`);
     await expect(page.getByRole("heading", { name: orderNumber })).toBeVisible();
-    const failed = page.getByText(/your card payment did not go through/i);
-    if (await failed.waitFor({ timeout: 5_000 }).then(() => true, () => false)) {
-      await expect(page.getByRole("button", { name: /pay online now/i })).toBeVisible();
-      found = true;
-      break;
-    }
+    await expect(page.getByText(/your online payment did not finish, so nothing was taken/i)).toBeVisible();
+    await expect(page.getByRole("button", { name: /^pay ₦[\d,.]+ now$/i })).toBeVisible();
   }
-  expect(found, "seed_audit makes one card order whose payment failed").toBe(true);
 });
 
 test("saved items: save from the product page, remove from the list", async ({ page }) => {
@@ -235,12 +235,12 @@ test("P8-C-9 (fixed, BE #69): cash on delivery after a failed card start makes a
   await page.goto("/checkout");
   await fillDelivery(page, email, "Nasarawa");
   await page.locator("#accept_terms").check();
-  await page.getByRole("button", { name: /pay with paystack/i }).click();
+  await payOnline(page).click();
   // No Paystack keys on the audit stack: the payment start is refused.
   await expect(page.getByRole("alert").filter({ hasText: /card payment is not available/i })).toBeVisible();
 
-  await page.getByRole("button", { name: /cash on delivery/i }).click();
-  await page.getByRole("button", { name: /^place order$/i }).click();
+  await chooseCash(page);
+  await placeCashOrder(page).click();
   await expect(page).toHaveURL(/\/orders\/KF-[\d-]+/, { timeout: 20_000 });
   const orderNumber = page.url().match(/KF-[\d-]+/)![0];
   const order = await apiData<{ payment_method: string }>(
@@ -260,6 +260,7 @@ test.describe("open findings", () => {
     await page.route("**/checkout/quote/**", async (route) => {
       const response = await route.fetch();
       const body = await response.json();
+      body.data.delivers = true;
       body.data.shipping_total = "0.00";
       body.data.amount_to_free_shipping = "10000.00";
       await route.fulfill({ response, json: body });
@@ -293,7 +294,7 @@ test.describe("open findings", () => {
     await addToCart(page, "/shop/fruits/bananas");
     await page.goto("/checkout");
     await hydrated(page.locator("#recipient_name"));
-    await page.getByRole("button", { name: /pay with paystack/i }).click();
+    await payOnline(page).click();
     await expect(page.locator("#recipient_name")).toHaveAttribute("aria-invalid", "true");
   });
 
@@ -302,7 +303,7 @@ test.describe("open findings", () => {
     await page.goto("/checkout");
     await fillDelivery(page, `audit-guest-${stamp}-c8@kuyashfarms.test`, "Nasarawa");
     await page.locator("#accept_terms").check();
-    await page.getByRole("button", { name: /pay with paystack/i }).click();
+    await payOnline(page).click();
     const message = page.getByRole("alert").filter({ hasText: /card payment is not available/i });
     await expect(message).toBeVisible();
     await expect(message).toBeInViewport();
@@ -320,13 +321,13 @@ test.describe("open findings", () => {
   test("P8-C-11: focus stays on the page after cancelling an order", async ({ page }) => {
     await addToCart(page, "/shop/fruits/oranges");
     await signIn(page, persona("customer"), auditPassword(), "/checkout");
-    await page.getByRole("button", { name: /cash on delivery/i }).click();
+    await chooseCash(page);
     await page.locator("#accept_terms").check();
-    await page.getByRole("button", { name: /^place order$/i }).click();
+    await placeCashOrder(page).click();
     await expect(page).toHaveURL(/\/orders\/KF-[\d-]+/, { timeout: 20_000 });
     await page.getByRole("button", { name: /^cancel order$/i }).click();
     await page.getByRole("dialog").getByRole("button", { name: /yes, cancel order/i }).click();
-    await expect(page.getByText("Cancelled by customer", { exact: false })).toBeVisible();
+    await expect(page.getByText("This order was cancelled. Nothing was charged.")).toBeVisible();
     expect(await page.evaluate(() => document.activeElement === document.body)).toBe(false);
   });
 });
