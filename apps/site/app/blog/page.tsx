@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { fetchBlogCategories, fetchPosts } from "@/lib/api/blog";
 import { BlogClient } from "./BlogClient";
 import { canonical } from "@/lib/canonical";
+import { postCard } from "@/lib/post-card";
 import { farmPicture } from "@/lib/share-card";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -42,5 +43,5 @@ export default async function BlogPage() {
 
   // The API's counts describe the API's posts; with the fallback articles on
   // screen they would count posts nobody can see, so the page derives its own.
-  return <BlogClient posts={posts} categories={live ? categories : undefined} live={live} />;
+  return <BlogClient posts={posts.map(postCard)} categories={live ? categories : undefined} live={live} />;
 }

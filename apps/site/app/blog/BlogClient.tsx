@@ -12,7 +12,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { BLOG_GUIDE_SECTIONS, type FallbackBlogPost } from "@/lib/data/blog";
-import type { BlogCategory as ApiBlogCategory, BlogPost as ApiBlogPost } from "@/lib/api/blog";
+import type { BlogCategory as ApiBlogCategory, BlogPostCard as ApiBlogPost } from "@/lib/api/blog";
 import { EmptyState } from "@kuyash/ui";
 import { BlogNewsletter } from "./BlogNewsletter";
 import { DemoLabel } from "./DemoLabel";
@@ -38,7 +38,6 @@ function fromApi(post: ApiBlogPost): BlogPost {
     slug: post.slug,
     title: post.title,
     excerpt: post.excerpt,
-    content: post.body,
     category: post.category_label,
     author: post.author_name,
     authorRole: post.author_role,
