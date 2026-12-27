@@ -19,6 +19,7 @@ const api = vi.hoisted(() => ({
   addStop: vi.fn(),
   setOrderStatus: vi.fn(),
   recordCash: vi.fn(),
+  recordRefusedDelivery: vi.fn(),
   refundOrder: vi.fn(),
   recordShipment: vi.fn(),
   resendConfirmation: vi.fn(),
@@ -249,6 +250,63 @@ describe("cash owed on cash-on-delivery orders (spec 18 CD-5)", () => {
     render(<OrderDetailClient orderNumber="KF-20261210-00038" />);
     await screen.findByRole("heading", { level: 1 });
     expect(screen.queryByRole("button", { name: /record cash/i })).toBeNull();
+  });
+});
+
+describe("a cash order refused at the door (A4 BIZ-5)", () => {
+  async function open() {
+    api.getStaffOrder.mockResolvedValue(order({ status: "SHIPPED" }));
+    render(<OrderDetailClient orderNumber="KF-20261210-00038" />);
+    await userEvent.click(await screen.findByRole("button", { name: "Refused at the door…" }));
+    return within(screen.getByRole("dialog", { name: /refused at the door/i }));
+  }
+
+  it.each([
+    ["The goods can be sold again", true],
+    ["The goods cannot be sold", false],
+  ])("records the reason and that %s", async (choice, goods) => {
+    api.recordRefusedDelivery.mockResolvedValue({});
+    const dialog = await open();
+    await userEvent.type(dialog.getByLabelText(/why/i), "Nobody would pay");
+    await userEvent.click(dialog.getByRole("radio", { name: new RegExp(choice) }));
+    await userEvent.click(dialog.getByRole("button", { name: "Record and cancel the order" }));
+
+    expect(api.recordRefusedDelivery).toHaveBeenCalledWith("KF-20261210-00038", {
+      reason: "Nobody would pay",
+      goods_returned: goods,
+    });
+    expect(await screen.findByText("KF-20261210-00038 was refused at the door and is cancelled.")).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("chooses nothing about the goods for the person, and asks", async () => {
+    const dialog = await open();
+    for (const radio of dialog.getAllByRole("radio")) expect(radio).not.toBeChecked();
+    await userEvent.type(dialog.getByLabelText(/why/i), "Nobody home");
+    await userEvent.click(dialog.getByRole("button", { name: "Record and cancel the order" }));
+    expect(dialog.getByRole("alert")).toHaveTextContent("Say whether the goods can be sold again.");
+    expect(api.recordRefusedDelivery).not.toHaveBeenCalled();
+  });
+
+  it("shows the server's refusal and keeps what was typed", async () => {
+    api.recordRefusedDelivery.mockRejectedValue(new ApiError("Only an unpaid cash order that is on its way.", 400));
+    const dialog = await open();
+    await userEvent.type(dialog.getByLabelText(/why/i), "Nobody home");
+    await userEvent.click(dialog.getByRole("radio", { name: /can be sold again/ }));
+    await userEvent.click(dialog.getByRole("button", { name: "Record and cancel the order" }));
+    expect(await dialog.findByRole("alert")).toHaveTextContent("Only an unpaid cash order that is on its way.");
+    expect(dialog.getByLabelText(/why/i)).toHaveValue("Nobody home");
+  });
+
+  it.each([
+    ["one still at the farm", { status: "PACKED" }],
+    ["one already paid", { status: "SHIPPED", payment_status: "PAID" }],
+    ["a card order", { status: "SHIPPED", payment_method: "PAYSTACK", payment_status: "PAID" }],
+  ])("is not offered on %s", async (_, extra) => {
+    api.getStaffOrder.mockResolvedValue(order(extra));
+    render(<OrderDetailClient orderNumber="KF-20261210-00038" />);
+    await screen.findByRole("heading", { level: 1 });
+    expect(screen.queryByRole("button", { name: /refused at the door/i })).toBeNull();
   });
 });
 
