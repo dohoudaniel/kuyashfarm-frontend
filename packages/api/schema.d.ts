@@ -3391,6 +3391,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/staff/orders/{order_number}/refused-delivery/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Record a delivery refused at the door
+         * @description A cash order the customer refused at the door (A4 BIZ-5).
+         *
+         *     Only while it is on its way and unpaid. The order is cancelled, its stock
+         *     settled, the customer emailed, and an audit entry says who recorded it.
+         */
+        post: operations["staff_orders_refused_delivery_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/staff/orders/{order_number}/resend-confirmation/": {
         parameters: {
             query?: never;
@@ -4637,6 +4660,11 @@ export interface components {
              */
             readonly unit_price: string;
         };
+        CashOnDelivery: {
+            available: boolean;
+            /** @description Why not, for the customer to read. Empty when available. */
+            reason: string;
+        };
         /** @description A shop section, with a live product count. */
         Category: {
             description?: string;
@@ -4669,6 +4697,8 @@ export interface components {
         CheckoutQuote: {
             /** @description Decimal string, never a float. */
             amount_to_free_shipping: string;
+            /** @description Whether this customer may pay this total in cash (A4 BIZ-5). */
+            cash_on_delivery: components["schemas"]["CashOnDelivery"];
             currency: string;
             /** @description False when no delivery rule covers the state: an order there is refused, and shipping_total means nothing yet (P8-C-1). */
             delivers: boolean;
@@ -5774,6 +5804,12 @@ export interface components {
             certification?: string;
             /** Cash on delivery */
             cod_enabled?: boolean;
+            /**
+             * Largest cash order
+             * Format: decimal
+             * @description Above this total, only online payment is offered (A4 BIZ-5).
+             */
+            cod_max_order?: string;
             /** Currency */
             default_currency?: string;
             /** @description When the farm delivers, e.g. Tuesdays and Fridays, 9am to 5pm. Shown on product pages, the cart and checkout. Empty: nothing is shown. */
@@ -6602,6 +6638,12 @@ export interface components {
          * @enum {string}
          */
         RefundStatusEnum: "IN_PROGRESS" | "BY_HAND" | "REFUNDED";
+        /** @description Why, and whether the goods can go back on sale. The customer is not shown the reason. */
+        RefusedDeliveryRequest: {
+            /** @description True: they came back fit to sell. False: they are counted as lost. */
+            goods_returned: boolean;
+            reason: string;
+        };
         RegeneratedRecoveryCodes: {
             recovery_codes: string[];
         };
@@ -6920,6 +6962,12 @@ export interface components {
             certification?: string;
             /** Cash on delivery */
             cod_enabled?: boolean;
+            /**
+             * Largest cash order
+             * Format: decimal
+             * @description Above this total, only online payment is offered (A4 BIZ-5).
+             */
+            cod_max_order?: string;
             /** Currency */
             default_currency?: string;
             /** @description When the farm delivers, e.g. Tuesdays and Fridays, 9am to 5pm. Shown on product pages, the cart and checkout. Empty: nothing is shown. */
@@ -6996,6 +7044,12 @@ export interface components {
             certification?: string;
             /** Cash on delivery */
             cod_enabled?: boolean;
+            /**
+             * Largest cash order
+             * Format: decimal
+             * @description Above this total, only online payment is offered (A4 BIZ-5).
+             */
+            cod_max_order?: string;
             /** Currency */
             default_currency?: string;
             /** @description When the farm delivers, e.g. Tuesdays and Fridays, 9am to 5pm. Shown on product pages, the cart and checkout. Empty: nothing is shown. */
@@ -8067,6 +8121,8 @@ export interface components {
         StoreConfig: {
             address: string;
             cod_enabled: boolean;
+            /** @description The largest total payable in cash. Decimal string. */
+            cod_max_order: string;
             currency: string;
             /** @description When the farm delivers; empty until the owner sets it. */
             delivery_days: string;
@@ -18804,6 +18860,77 @@ export interface operations {
                 "application/json": components["schemas"]["RefundRequest"];
                 "application/x-www-form-urlencoded": components["schemas"]["RefundRequest"];
                 "multipart/form-data": components["schemas"]["RefundRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["StaffOrderDetail"];
+                        /** @example [] */
+                        errors: unknown[];
+                        /** @example OK */
+                        message: string;
+                        /** @example true */
+                        success: boolean;
+                    };
+                };
+            };
+            /** @description Validation failed. `errors` names the offending fields. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No credentials, or an expired access token. Refresh via `POST /auth/refresh/` and replay the request once. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description Authenticated, but not allowed to do this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+            /** @description No such object — or one that exists but is not yours to see. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    staff_orders_refused_delivery_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_number: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefusedDeliveryRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RefusedDeliveryRequest"];
+                "multipart/form-data": components["schemas"]["RefusedDeliveryRequest"];
             };
         };
         responses: {

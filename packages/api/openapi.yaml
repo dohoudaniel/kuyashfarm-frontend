@@ -9995,6 +9995,87 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorEnvelope'
+  /api/v1/staff/orders/{order_number}/refused-delivery/:
+    post:
+      operationId: staff_orders_refused_delivery_create
+      description: |-
+        A cash order the customer refused at the door (A4 BIZ-5).
+
+        Only while it is on its way and unpaid. The order is cancelled, its stock
+        settled, the customer emailed, and an audit entry says who recorded it.
+      summary: Record a delivery refused at the door
+      parameters:
+      - in: path
+        name: order_number
+        schema:
+          type: string
+        required: true
+      tags:
+      - staff
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefusedDeliveryRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RefusedDeliveryRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RefusedDeliveryRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: OK
+                  data:
+                    $ref: '#/components/schemas/StaffOrderDetail'
+                  errors:
+                    type: array
+                    items: {}
+                    example: []
+                required:
+                - success
+                - message
+                - data
+                - errors
+          description: ''
+        '400':
+          description: Validation failed. `errors` names the offending fields.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: No credentials, or an expired access token. Refresh via `POST
+            /auth/refresh/` and replay the request once.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: Authenticated, but not allowed to do this.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: No such object — or one that exists but is not yours to see.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
   /api/v1/staff/drivers/:
     get:
       operationId: staff_drivers_list
@@ -17002,6 +17083,17 @@ components:
       - quantity
       - unit
       - unit_price
+    CashOnDelivery:
+      type: object
+      properties:
+        available:
+          type: boolean
+        reason:
+          type: string
+          description: Why not, for the customer to read. Empty when available.
+      required:
+      - available
+      - reason
     Category:
       type: object
       description: A shop section, with a live product count.
@@ -17109,8 +17201,13 @@ components:
           type: boolean
           description: 'False when no delivery rule covers the state: an order there
             is refused, and shipping_total means nothing yet (P8-C-1).'
+        cash_on_delivery:
+          allOf:
+          - $ref: '#/components/schemas/CashOnDelivery'
+          description: Whether this customer may pay this total in cash (A4 BIZ-5).
       required:
       - amount_to_free_shipping
+      - cash_on_delivery
       - currency
       - delivers
       - discount_total
@@ -19224,6 +19321,12 @@ components:
         cod_enabled:
           type: boolean
           title: Cash on delivery
+        cod_max_order:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          title: Largest cash order
+          description: Above this total, only online payment is offered (A4 BIZ-5).
         guest_checkout_enabled:
           type: boolean
           title: Guest checkout
@@ -20647,6 +20750,22 @@ components:
       type: string
       description: "* `` - \n* `IN_PROGRESS` - IN_PROGRESS\n* `BY_HAND` - BY_HAND\n*
         `REFUNDED` - REFUNDED"
+    RefusedDeliveryRequest:
+      type: object
+      description: Why, and whether the goods can go back on sale. The customer is
+        not shown the reason.
+      properties:
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 300
+        goods_returned:
+          type: boolean
+          description: 'True: they came back fit to sell. False: they are counted
+            as lost.'
+      required:
+      - goods_returned
+      - reason
     RegeneratedRecoveryCodes:
       type: object
       properties:
@@ -21387,6 +21506,12 @@ components:
         cod_enabled:
           type: boolean
           title: Cash on delivery
+        cod_max_order:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          title: Largest cash order
+          description: Above this total, only online payment is offered (A4 BIZ-5).
         guest_checkout_enabled:
           type: boolean
           title: Guest checkout
@@ -21525,6 +21650,12 @@ components:
         cod_enabled:
           type: boolean
           title: Cash on delivery
+        cod_max_order:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          title: Largest cash order
+          description: Above this total, only online payment is offered (A4 BIZ-5).
         guest_checkout_enabled:
           type: boolean
           title: Guest checkout
@@ -23596,6 +23727,9 @@ components:
           description: Decimal string. Never a float — ₦0.10 has no exact float.
         cod_enabled:
           type: boolean
+        cod_max_order:
+          type: string
+          description: The largest total payable in cash. Decimal string.
         guest_checkout_enabled:
           type: boolean
         support_email:
@@ -23626,6 +23760,7 @@ components:
       required:
       - address
       - cod_enabled
+      - cod_max_order
       - currency
       - delivery_days
       - farm_facts

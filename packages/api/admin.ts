@@ -281,6 +281,18 @@ export function recordCash(orderNumber: string, amount: string): Promise<unknown
   return apiClient.post(`/staff/orders/${orderNumber}/record-cash/`, { amount });
 }
 
+/**
+ * A cash order the customer refused at the door (A4 BIZ-5): cancelled, and
+ * its goods put back on sale or counted as lost. The server refuses any order
+ * that is not an unpaid cash order on its way. Audited server-side.
+ */
+export function recordRefusedDelivery(
+  orderNumber: string,
+  input: { reason: string; goods_returned: boolean },
+): Promise<unknown> {
+  return apiClient.post(`/staff/orders/${orderNumber}/refused-delivery/`, input);
+}
+
 /** Where the order goes, as checkout saved it. */
 export interface OrderAddress {
   recipient_name?: string;
@@ -1336,6 +1348,8 @@ export interface SiteSettings {
   people_trained: number | null;
   certification: string;
   cod_enabled: boolean;
+  /** The largest total payable in cash on delivery (A4 BIZ-5). Decimal string. */
+  cod_max_order: string;
   guest_checkout_enabled: boolean;
   reservation_minutes: number;
   /** The company's RC number, shown in the footer and the terms. */
