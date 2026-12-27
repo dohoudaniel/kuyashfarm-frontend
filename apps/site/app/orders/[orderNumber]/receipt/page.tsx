@@ -9,10 +9,14 @@
 import type { Metadata } from "next";
 import ReceiptClient from "./ReceiptClient";
 
-export const metadata: Metadata = {
-  title: "Receipt",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ orderNumber: string }>;
+}): Promise<Metadata> {
+  const { orderNumber } = await params;
+  return { title: `Receipt for ${orderNumber}`, robots: { index: false, follow: false } };
+}
 
 export default async function ReceiptPage({
   params,

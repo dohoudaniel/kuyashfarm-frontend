@@ -79,7 +79,7 @@ export default function ReceiptClient({ orderNumber }: { orderNumber: string }) 
 
   if (error) {
     return (
-      <main className="content-container max-w-2xl py-section-sm text-center">
+      <main className="content-container max-w-2xl pb-section-sm pt-28 text-center">
         <h1 className="mb-4 font-serif text-h3 font-bold text-ink">Receipt unavailable</h1>
         <p role="alert" className="text-base text-body">{error}</p>
         <Button href="/orders" variant="secondary" className="mt-6">
@@ -103,16 +103,18 @@ export default function ReceiptClient({ orderNumber }: { orderNumber: string }) 
   const hasBilling = Boolean(order.billing_address && order.billing_address.street);
 
   return (
-    <main className="bg-cream px-4 py-10 print:bg-white print:p-0">
-      {/* Print only the receipt: the site header and footer are outside it. */}
+    <main className="bg-cream px-4 pb-10 pt-28 print:bg-white print:p-0">
+      {/* Print only the receipt: the site header and footer are outside it, and
+          the last rule gives back their space (it printed as a blank sheet). */}
       <style>{`@media print {
         body * { visibility: hidden !important; }
         #receipt, #receipt * { visibility: visible !important; }
         #receipt { position: absolute; inset: 0 auto auto 0; width: 100%; box-shadow: none; }
         .no-print { display: none !important; }
+        body *:not(:has(#receipt), #receipt, #receipt *) { display: none !important; }
       }`}</style>
 
-      <div className="no-print mx-auto mb-4 flex max-w-3xl items-center justify-between">
+      <div className="no-print mx-auto mb-4 flex max-w-3xl flex-wrap items-center justify-between gap-2">
         <Link
           href={`/orders/${order.order_number}`}
           className="inline-flex min-h-11 items-center gap-2 text-small font-semibold text-label hover:underline"
@@ -124,7 +126,7 @@ export default function ReceiptClient({ orderNumber }: { orderNumber: string }) 
         </Button>
       </div>
 
-      <article id="receipt" className="mx-auto max-w-3xl rounded-card border border-border bg-white p-8 text-small text-ink print:border-0">
+      <article id="receipt" className="mx-auto max-w-3xl rounded-card border border-border bg-white p-5 text-small sm:p-8 text-ink print:border-0">
         <header className="mb-8 flex flex-wrap items-start justify-between gap-6 border-b border-border pb-6">
           <div>
             <p className="text-h4 font-semibold text-ink">Kuyash Farms</p>
@@ -132,7 +134,7 @@ export default function ReceiptClient({ orderNumber }: { orderNumber: string }) 
             {config?.support_email && <p className="text-body">{config.support_email}</p>}
             {config?.support_phone && <p className="text-body">{config.support_phone}</p>}
           </div>
-          <div className="text-right">
+          <div className="sm:text-right">
             <h1 className="font-serif text-h3 font-bold text-ink">{title}</h1>
             <p className="mt-1">
               Order <strong className="font-code">{order.order_number}</strong>
@@ -171,9 +173,9 @@ export default function ReceiptClient({ orderNumber }: { orderNumber: string }) 
           <thead>
             <tr className="eyebrow border-b border-border text-left text-label">
               <th className="py-2 font-semibold">Item</th>
-              <th className="py-2 text-right font-semibold">Qty</th>
-              <th className="py-2 text-right font-semibold">Unit price</th>
-              <th className="py-2 text-right font-semibold">Amount</th>
+              <th className="hidden py-2 pl-4 text-right font-semibold sm:table-cell">Qty</th>
+              <th className="hidden py-2 pl-4 text-right font-semibold sm:table-cell">Unit price</th>
+              <th className="py-2 pl-4 text-right font-semibold">Amount</th>
             </tr>
           </thead>
           <tbody>
@@ -184,10 +186,14 @@ export default function ReceiptClient({ orderNumber }: { orderNumber: string }) 
                   <span className="block text-caption text-body">
                     <span className="font-code">{item.sku_snapshot}</span> · {item.unit_snapshot}
                   </span>
+                  {/* A phone has no room for four columns: how many, and at what price, go here. */}
+                  <span className="block text-body sm:hidden">
+                    {item.quantity} × {formatPrice(item.unit_price)}
+                  </span>
                 </td>
-                <td className="py-2 text-right">{item.quantity}</td>
-                <td className="py-2 text-right">{formatPrice(item.unit_price)}</td>
-                <td className="py-2 text-right">{formatPrice(item.line_total)}</td>
+                <td className="hidden py-2 pl-4 text-right sm:table-cell">{item.quantity}</td>
+                <td className="hidden py-2 pl-4 text-right sm:table-cell">{formatPrice(item.unit_price)}</td>
+                <td className="py-2 pl-4 text-right">{formatPrice(item.line_total)}</td>
               </tr>
             ))}
           </tbody>

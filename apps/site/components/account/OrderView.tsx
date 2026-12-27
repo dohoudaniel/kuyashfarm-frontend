@@ -474,20 +474,22 @@ export function OrderView({ order, reload, signedIn, mode, placed = false, detai
       )}
 
       <div className="flex flex-wrap gap-2.5">
-        {/* Reordering and cancelling need an account (the API answers a guest
-            401); a guest can still refill the cart line by line. */}
-        {signedIn && (
+        {/* One way to fill the cart again (owner, 26 December 2026). Reordering
+            needs an account (the API answers a guest 401); a guest's cart is
+            filled line by line. */}
+        {signedIn ? (
           <Button onClick={() => void handleReorder()} loading={reordering} disabled={busy}>
             Order these again
           </Button>
+        ) : (
+          <BuyAgainButton
+            items={order.items.map((item) => ({
+              product_slug: item.product_slug,
+              product_name: item.product_name_snapshot,
+              quantity: item.quantity,
+            }))}
+          />
         )}
-        <BuyAgainButton
-          items={order.items.map((item) => ({
-            product_slug: item.product_slug,
-            product_name: item.product_name_snapshot,
-            quantity: item.quantity,
-          }))}
-        />
         <Button variant="secondary" href={`/orders/${order.order_number}/receipt`}>
           {RECEIPT_STATUSES.includes(order.payment_status) ? "Print receipt" : "Print order summary"}
         </Button>
