@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import { freshPhone } from "./customer";
 import { hydrated } from "./hydrated";
 import { verifyByEmail } from "./verify-email";
 
@@ -108,7 +109,7 @@ test.describe("signed in", () => {
     await page.getByLabel("Street address *").fill("22 Awolowo Road");
     await page.getByLabel("City *").fill("Lagos");
     await page.getByLabel("State *").selectOption("Lagos");
-    await page.getByLabel("Phone *").fill("08039876543");
+    await page.getByLabel("Phone *").fill(freshPhone());
 
     await page.locator("label").filter({ hasText: "Cash on delivery" }).click();
     await page.getByLabel(/I accept the/).check();

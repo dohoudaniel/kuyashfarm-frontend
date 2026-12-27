@@ -12,8 +12,18 @@ import { verifyByEmail } from "./verify-email";
 const API = process.env.E2E_API_URL ?? "http://127.0.0.1:8000/api/v1";
 const PASSWORD = "AnExampleP4ssword!";
 
-export async function signedInCustomer(page: Page, request: APIRequestContext, label: string) {
-  const email = `e2e-axe-${label}-${Date.now()}@example.com`;
+/**
+ * A phone number nobody else in the run uses: a third unpaid cash order to
+ * one number is refused (A4 BIZ-5).
+ */
+export const freshPhone = () => `0803${Math.floor(Math.random() * 1e7).toString().padStart(7, "0")}`;
+
+export async function signedInCustomer(
+  page: Page,
+  request: APIRequestContext,
+  label: string,
+  email = `e2e-axe-${label}-${Date.now()}@example.com`,
+) {
   const response = await request.post(`${API}/auth/register/`, {
     data: { email, password: PASSWORD, password_confirm: PASSWORD, full_name: "Chidi Nwosu", accept_terms: true },
   });
@@ -41,7 +51,7 @@ export async function placeOrder(page: Page): Promise<string> {
   await page.getByLabel("Street address *").fill("22 Awolowo Road");
   await page.getByLabel("City *").fill("Lagos");
   await page.getByLabel("State *").selectOption("Lagos");
-  await page.getByLabel("Phone *").fill("08039876543");
+  await page.getByLabel("Phone *").fill(freshPhone());
   await page.locator("label").filter({ hasText: "Cash on delivery" }).click();
   await page.getByLabel(/I accept the/).check();
   const place = page.getByRole("button", { name: "Place order" });

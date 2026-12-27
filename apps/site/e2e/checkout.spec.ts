@@ -1,6 +1,8 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
 
+import { freshPhone, signedInCustomer } from "./customer";
 import { hydrated } from "./hydrated";
+import { paystackLeadsBack } from "./paystack";
 
 /**
  * Guest checkout, end to end, against a real API.
@@ -30,7 +32,10 @@ const GUEST = {
 };
 
 test.describe("guest checkout", () => {
-  test("browse, add to basket, and place a cash-on-delivery order", async ({ page }) => {
+  // Cash on delivery is for signed-in customers since 27 December 2026 (A4
+  // BIZ-5), so a guest pays online.
+  test("browse, add to basket, and place an order to pay online", async ({ page }) => {
+    await paystackLeadsBack(page);
     // ── Browse ────────────────────────────────────────────────────────────
     await page.goto("/shop/vegetables");
 
@@ -67,10 +72,12 @@ test.describe("guest checkout", () => {
     // submit button stays disabled until POST /checkout/quote/ has answered.
     await expect(page.getByRole("heading", { name: "Your order" })).toBeVisible();
 
-    await page.locator("label").filter({ hasText: "Cash on delivery" }).click();
+    // Cash is refused before they press anything, with the way to get it.
+    await expect(page.getByRole("radio", { name: /Cash on delivery/ })).toBeDisabled();
+    await expect(page.getByText(/^Sign in to pay cash on delivery/)).toBeVisible();
 
     await page.getByLabel(/I accept the/).check();
-    const placeOrder = page.getByRole("button", { name: "Place order" });
+    const placeOrder = page.getByRole("button", { name: /^Pay ₦.+ with Paystack$/ });
     await expect(placeOrder).toBeEnabled({ timeout: 15_000 });
     await placeOrder.click();
 
@@ -83,8 +90,10 @@ test.describe("guest checkout", () => {
     await expect(page.getByRole("heading", { name: "What is in it" })).toBeVisible({ timeout: 15_000 });
     // The thing on the order is the thing that went into the basket.
     await expect(page.getByText(productName).first()).toBeVisible();
-    // And it was booked as cash on delivery, not silently as a card payment.
-    await expect(page.getByText(/Cash on delivery/i).first()).toBeVisible();
+    // And it was booked as they chose, waiting for its payment.
+    const payment = page.getByRole("region", { name: "Payment" });
+    await expect(payment).toContainText("Online with Paystack");
+    await expect(payment.getByRole("button", { name: /^Pay ₦.+ now$/ })).toBeVisible();
   });
 
   test("an empty basket cannot be checked out", async ({ page }) => {
@@ -120,11 +129,10 @@ test.describe("the total and the address at checkout", () => {
 
   async function fillDetails(page: Page) {
     await page.getByLabel("Recipient name *").fill(GUEST.recipientName);
-    await page.getByLabel("Email *").fill(GUEST.email);
     await page.getByLabel("Street address *").fill(GUEST.street);
     await page.getByLabel("City *").fill(GUEST.city);
     await page.getByLabel("State *").selectOption(GUEST.state);
-    await page.getByLabel("Phone *").fill(GUEST.phone);
+    await page.getByLabel("Phone *").fill(freshPhone());
     await page.getByLabel(/I accept the/).check();
     await expect(pay(page)).toBeEnabled({ timeout: 15_000 });
   }
@@ -173,7 +181,8 @@ test.describe("the total and the address at checkout", () => {
     await expect(alert).toHaveCount(0);
   });
 
-  test("a total that changed is shown before the order is placed (FE-10)", async ({ page }) => {
+  test("a total that changed is shown before the order is placed (FE-10)", async ({ page, request }) => {
+    await signedInCustomer(page, request, "total");
     await checkout(page);
     // The page is shown ₦100 too little, as if the price rose a moment later.
     await page.route(QUOTE, async (route) => {
@@ -195,7 +204,8 @@ test.describe("the total and the address at checkout", () => {
     await page.waitForURL(/\/orders\/[^/]+/, { timeout: 25_000 });
   });
 
-  test("an address corrected after the payment did not start is used (FE-12)", async ({ page }) => {
+  test("an address corrected after the payment did not start is used (FE-12)", async ({ page, request }) => {
+    await signedInCustomer(page, request, "address");
     await checkout(page);
     await fillDetails(page);
     // The order is stored; only the payment start is made to fail.

@@ -3,7 +3,7 @@ import { join } from "node:path";
 
 import { devices, expect, test, type APIRequestContext, type Page } from "@playwright/test";
 
-import { signedInCustomer } from "./customer";
+import { freshPhone, signedInCustomer } from "./customer";
 import { hydrated } from "./hydrated";
 import { verificationLink } from "./verify-email";
 
@@ -88,7 +88,9 @@ async function firstOpenClass(request: APIRequestContext): Promise<string> {
   return open!.slug;
 }
 
-test("shop: home to an order page", async ({ page }) => {
+test("shop: home to an order page", async ({ page, request }) => {
+  // Cash on delivery is for signed-in customers (A4 BIZ-5).
+  await signedInCustomer(page, request, "phone-shop");
   const { step, save } = await onThePhone(page, "Shop to order");
 
   await step("first screen: home", async () => {
@@ -125,12 +127,11 @@ test("shop: home to an order page", async ({ page }) => {
     await hydrated(page.getByLabel("Recipient name *"));
   });
   await step("fill the address and choose cash on delivery", async () => {
-    await page.getByLabel("Email *").fill(`e2e-phone-${Date.now()}@example.com`);
     await page.getByLabel("Recipient name *").fill("Amaka Eze");
     await page.getByLabel("Street address *").fill("4 Karu Road");
     await page.getByLabel("City *").fill("Karu");
     await page.getByLabel("State *").selectOption("Nasarawa");
-    await page.getByLabel("Phone *").fill("08031234567");
+    await page.getByLabel("Phone *").fill(freshPhone());
     await page.locator("label").filter({ hasText: "Cash on delivery" }).click();
     await page.getByLabel(/I accept the/).check();
     await expect(page.getByRole("button", { name: "Place order" })).toBeEnabled(WAIT);
