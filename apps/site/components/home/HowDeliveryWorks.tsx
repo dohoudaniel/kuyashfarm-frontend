@@ -21,10 +21,13 @@ export function HowDeliveryWorks({
   delivery,
   deliveryDays,
   codEnabled,
+  codMaxOrder,
 }: {
   delivery: DeliveryInfo | null;
   deliveryDays: string;
   codEnabled: boolean;
+  /** The largest order payable in cash (A4 BIZ-5). */
+  codMaxOrder?: string;
 }) {
   const days = (delivery?.delivery_days || deliveryDays).trim();
   const areas = delivery
@@ -75,6 +78,8 @@ export function HowDeliveryWorks({
                   {codEnabled
                     ? "Pay by card or bank transfer through Paystack, or in cash on delivery."
                     : "Pay by card or bank transfer through Paystack."}
+                  {codEnabled && positive(codMaxOrder) &&
+                    ` Cash is for signed-in customers, on orders up to ${formatPrice(codMaxOrder!)}.`}
                 </p>
               </>
             )}

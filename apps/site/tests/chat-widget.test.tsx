@@ -103,6 +103,12 @@ describe("the help panel", () => {
     );
   });
 
+  it("says who may pay cash, and up to what (A4 BIZ-5)", async () => {
+    getStoreConfig.mockResolvedValue({ ...config, cod_max_order: "50000.00" });
+    await open();
+    expect(answerTo("How can I pay?")).toContain("signed in, on orders up to ₦50,000.00");
+  });
+
   it("invents nothing when the store settings do not load", async () => {
     getStoreConfig.mockRejectedValue(new Error("down"));
     await open();

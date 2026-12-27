@@ -59,7 +59,7 @@ export default async function ShopIndexPage({ searchParams }: { searchParams: Pr
       </Suspense>
       {/* Returning customers only: renders nothing for anybody else. */}
       <RecentlyViewed />
-      <HowDeliveryWorks delivery={delivery} deliveryDays={deliveryDays} codEnabled={config?.cod_enabled ?? false} />
+      <HowDeliveryWorks delivery={delivery} deliveryDays={deliveryDays} codEnabled={config?.cod_enabled ?? false} codMaxOrder={config?.cod_max_order} />
     </main>
   );
 }

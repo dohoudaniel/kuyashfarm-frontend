@@ -223,7 +223,12 @@ function topics(config: StoreConfig | null, signedIn: boolean): { question: stri
       answer: (
         <>
           <p>By card, bank transfer or USSD, through Paystack. We never see your card details.</p>
-          {config?.cod_enabled && <p>Or in cash when your order is delivered.</p>}
+          {config?.cod_enabled && (
+            <p>
+              Or in cash when your order is delivered
+              {config.cod_max_order && `, if you are signed in, on orders up to ${formatPrice(config.cod_max_order)}`}.
+            </p>
+          )}
         </>
       ),
     },
