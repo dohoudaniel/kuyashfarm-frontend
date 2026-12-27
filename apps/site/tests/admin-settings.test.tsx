@@ -170,6 +170,21 @@ describe("shop and delivery", () => {
     );
   });
 
+  it("sets the largest cash order, and says who may pay cash (A4 BIZ-5)", async () => {
+    admin.getSettings.mockResolvedValue({ ...SETTINGS, cod_max_order: "50000.00" });
+    await ready();
+    const largest = screen.getByLabelText(/largest cash order/i);
+    expect(largest).toHaveValue("50000.00");
+    expect(screen.getByText(/signed-in customers with a confirmed email/i)).toBeInTheDocument();
+    // A cash order is confirmed as soon as it is placed.
+    expect(screen.queryByText(/wait for you to confirm/i)).toBeNull();
+
+    await userEvent.clear(largest);
+    await userEvent.type(largest, "80000");
+    await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    await waitFor(() => expect(admin.updateSettings).toHaveBeenCalledWith({ cod_max_order: "80000" }));
+  });
+
   it("switches cash on delivery and guest checkout", async () => {
     await ready();
     const cash = screen.getByRole("switch", { name: /cash on delivery/i });
