@@ -81,7 +81,7 @@ async function once(browser) {
   const navigation = page.goto(url, { waitUntil: "load", timeout: GIVE_UP_MS });
 
   // Tap the menu until it opens.
-  const menu = page.getByRole("button", { name: "Toggle menu" });
+  const menu = page.getByRole("button", { name: "Menu", exact: true });
   let interactive = null;
   while (Date.now() - started < GIVE_UP_MS) {
     try {

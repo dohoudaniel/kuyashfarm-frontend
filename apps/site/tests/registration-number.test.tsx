@@ -66,6 +66,19 @@ describe("the terms page", () => {
     vi.doUnmock("@kuyash/api/store-config");
   });
 
+  // The number belongs to the company, not to the trading name. The owner kept
+  // the full name on the legal pages (26 December 2026).
+  it("puts the business's full name beside its number, not the trading name", async () => {
+    vi.resetModules();
+    vi.doMock("@kuyash/api/store-config", () => ({
+      storeConfig: async () => ({ ...BASE, registration_number: "RC 1234567" }),
+    }));
+    const { default: TermsPage } = await import("@/app/terms/page");
+    render(await TermsPage());
+    expect(screen.getByText(/RC 1234567/)).toHaveTextContent(/^Kuyash Integrated Farm, registration number RC 1234567\.$/);
+    vi.doUnmock("@kuyash/api/store-config");
+  });
+
   it("says nothing about a number that has not been given", async () => {
     vi.resetModules();
     vi.doMock("@kuyash/api/store-config", () => ({ storeConfig: async () => BASE }));

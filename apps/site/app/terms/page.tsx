@@ -35,7 +35,7 @@ export default async function TermsPage() {
       {registration && (
         <LegalSection heading="Who we are">
           <p>
-            {SITE_CONFIG.name}, registration number {registration}.
+            {SITE_CONFIG.legalName}, registration number {registration}.
           </p>
         </LegalSection>
       )}
