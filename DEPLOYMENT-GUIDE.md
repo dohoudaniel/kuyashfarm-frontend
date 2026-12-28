@@ -167,6 +167,7 @@ bind address no browser can connect to.
 | `GOOGLE_CLIENT_ID` | Google OAuth client ID | Unset is a working state: the Google button renders nothing at all rather than failing when pressed (`components/auth/GoogleSignInButton.tsx`). Leave it unset on staging |
 | `REVALIDATE_SECRET` | `openssl rand -hex 32`, one per environment | **Server-only: never in `PUBLIC_ENV`.** Must equal the API's `REVALIDATE_SECRET`; the API's `FRONTEND_REVALIDATE_URL` must be this site's `/api/revalidate`. Then a back-office save shows on the next page load. Unset, `/api/revalidate` answers 503 and edits appear 60 to 300 seconds later |
 | `SITE_SERVER_TOKEN` | `openssl rand -hex 32`, one per environment | **Server-only: never in `PUBLIC_ENV`.** Must equal the API's `SITE_SERVER_TOKEN` (P8-A-1). The site's server sends it on its reads, and the API gives page renders their own rate-limit bucket (`THROTTLE_SITE_SERVER`, 1200/min). Unset, every visitor's render counts as one anonymous visitor, and a busy minute makes pages fail with errors |
+| `SITE_PHOTOS_SOURCE` | `builtin` or `api` | **Server-only.** `builtin` shows the photographs shipped with the site and never asks the API; use it until the `site-media` bucket exists and photographs have been chosen in the back office, then set `api` and redeploy. Unset means `api` (`packages/site-kit/site-photos/fetch.ts`) |
 
 Sentry is configured in `lib/observability/sentry.ts` and initialised by
 `instrumentation.ts` (server) and `instrumentation-client.ts` (browser). It
