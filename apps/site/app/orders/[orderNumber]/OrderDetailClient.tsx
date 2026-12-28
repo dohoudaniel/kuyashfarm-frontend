@@ -22,6 +22,7 @@ import type { Order } from "@kuyash/api/types";
 
 import { InShell } from "@/components/account/AccountContext";
 import { OrderView } from "@/components/account/OrderView";
+import { whyNoOrder } from "@/components/orders/unavailable";
 
 export default function OrderDetailClient({
   orderNumber,
@@ -38,7 +39,7 @@ export default function OrderDetailClient({
   const inShell = useContext(InShell);
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ReturnType<typeof whyNoOrder> | null>(null);
   // A guest who opens the link from their email in a new tab: no session and
   // no remembered email. They are asked for the email instead of being told to
   // sign in to an account they do not have.
@@ -63,11 +64,7 @@ export default function OrderDetailClient({
         setNeedsEmail(true);
         setError(null);
       } else {
-        setError(
-          forbidden
-            ? "This order belongs to another account. Sign in with the email it was placed under."
-            : "We couldn't load that order.",
-        );
+        setError(whyNoOrder(err, orderNumber));
       }
     } finally {
       setLoading(false);
@@ -155,9 +152,11 @@ export default function OrderDetailClient({
     return (
       <main className={frame}>
         <div className="mx-auto max-w-2xl px-4 pt-8 text-center">
-          <h1 className="mb-4 font-serif text-h3 font-bold text-ink">Order {orderNumber}</h1>
+          <h1 className="mb-4 font-serif text-h3 font-bold text-ink">
+            {error?.missing ? "We couldn't find that order" : `Order ${orderNumber}`}
+          </h1>
           <p role="alert" className="mb-6 text-base text-body">
-            {error}
+            {error?.text}
           </p>
           <Button href="/orders">Back to your orders</Button>
         </div>

@@ -19,13 +19,14 @@ import { ArrowLeft, Loader2, Printer } from "lucide-react";
 
 import { Button, StatusPill } from "@kuyash/ui";
 
-import { ApiError } from "@kuyash/api/client";
 import { getStoreConfig } from "@kuyash/api/cart";
 import { guestEmailFor } from "@kuyash/api/guest-order";
 import { getGuestOrder, getOrder } from "@kuyash/api/orders";
 import { useAuth } from "@kuyash/auth/AuthContext";
 import type { Order, ShippingAddressInput, StoreConfig } from "@kuyash/api/types";
 import { formatPrice } from "@kuyash/ui/utils";
+
+import { whyNoOrder } from "@/components/orders/unavailable";
 
 const PAID = new Set(["PAID", "PARTIALLY_REFUNDED", "REFUND_PENDING", "REFUNDED"]);
 
@@ -67,12 +68,7 @@ export default function ReceiptClient({ orderNumber }: { orderNumber: string }) 
     const asGuest = guestEmailFor(orderNumber);
     (asGuest ? getGuestOrder(orderNumber, asGuest) : getOrder(orderNumber)).then(
       setOrder,
-      (err) =>
-        setError(
-          err instanceof ApiError && err.status === 403
-            ? "This order belongs to another account. Sign in with the email it was placed under."
-            : "We couldn't load that order.",
-        ),
+      (err) => setError(whyNoOrder(err, orderNumber).text),
     );
     getStoreConfig().then(setConfig, () => setConfig(null));
   }, [authLoading, orderNumber]);
