@@ -1,9 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { hydrated } from "../hydrated";
+import { signedInCustomer } from "../customer";
+import { paystackLeadsBack } from "../paystack";
 import { emailedSubjects } from "../verify-email";
+import { api } from "./api";
 import { auditPassword, persona, signIn } from "./personas";
-import { addToCart, chooseCash, fillDelivery, guestCashOrder, payOnline, placeCashOrder } from "./shop";
+import { addToCart, chooseCash, fillDelivery, customerCashOrder, payOnline, placeCashOrder } from "./shop";
 import { AUDIT_API_URL, AUDIT_SITE_URL } from "./stack";
 
 /**
@@ -14,9 +17,8 @@ import { AUDIT_API_URL, AUDIT_SITE_URL } from "./stack";
  * delivery-zone test runs only when delivery rules exist (`seed_audit` makes
  * none; the guide shows how to add them).
  *
- * Each run places real cash-on-delivery orders. Guest orders cannot be
- * cancelled from the site, so they hold one unit of bananas each until an
- * admin cancels them; top up through `catalog.services.restock` when needed.
+ * Each run places real cash-on-delivery orders, which hold one unit of
+ * bananas each until an admin cancels them; top up through `catalog.services.restock` when needed.
  *
  * Not here: a Paystack payment and its return, Celery Beat's sweep.
  */
@@ -109,13 +111,27 @@ test("delivery is priced by state, with VAT on the goods", async ({ page }) => {
   }
 });
 
-test("a guest pays cash on delivery, is emailed, and can reopen the order only with its email", async ({ page, browser }) => {
-  const orderNumber = await guestCashOrder(page, guestEmail);
+test("a customer pays cash on delivery and is emailed", async ({ page }) => {
+  const email = `audit-cash-${stamp}@kuyashfarms.test`;
+  const orderNumber = await customerCashOrder(page, email);
   await expect(page.getByText("Confirmed", { exact: true }).first()).toBeVisible();
   const payment = page.getByRole("region", { name: "Payment" });
   await expect(payment.getByText("Pay on delivery", { exact: true })).toBeVisible();
   await expect(payment).toContainText(/have ₦[\d,.]+ ready in cash for the driver/i);
-  await expect.poll(() => emailedSubjects(guestEmail)).toContain(`Order ${orderNumber} confirmed`);
+  await expect.poll(() => emailedSubjects(email)).toContain(`Order ${orderNumber} confirmed`);
+});
+
+// Paying online since 27 December 2026: cash is for signed-in customers (A4 BIZ-5).
+test("a guest orders, and can reopen the order only with its email", async ({ page, browser }) => {
+  await paystackLeadsBack(page);
+  await addToCart(page, "/shop/fruits/bananas");
+  await page.goto("/checkout");
+  await fillDelivery(page, guestEmail, "Nasarawa");
+  await page.locator("#accept_terms").check();
+  await payOnline(page).click();
+  await expect(page).toHaveURL(/\/orders\/KF-[\d-]+$/, { timeout: 20_000 });
+  const orderNumber = page.url().match(/KF-[\d-]+/)![0];
+  await expect(page.getByRole("region", { name: "Payment" })).toContainText("Online with Paystack");
 
   await page.goto(`/orders/${orderNumber}/receipt`);
   await expect(page.getByText("This order has not been paid, so this is not a receipt.")).toBeVisible();
@@ -229,11 +245,11 @@ test("shopping pages fit a 375 px screen", async ({ page }) => {
   }
 });
 
-test("P8-C-9 (fixed, BE #69): cash on delivery after a failed card start makes a cash order", async ({ page }) => {
-  const email = `audit-guest-${stamp}-c9@kuyashfarms.test`;
+test("P8-C-9 (fixed, BE #69): cash on delivery after a failed card start makes a cash order", async ({ page, request }) => {
+  await signedInCustomer(page, request, "audit", `audit-cash-${stamp}-c9@kuyashfarms.test`);
   await addToCart(page, "/shop/fruits/bananas");
   await page.goto("/checkout");
-  await fillDelivery(page, email, "Nasarawa");
+  await fillDelivery(page, null, "Nasarawa");
   await page.locator("#accept_terms").check();
   await payOnline(page).click();
   // No Paystack keys on the audit stack: the payment start is refused.
@@ -243,10 +259,7 @@ test("P8-C-9 (fixed, BE #69): cash on delivery after a failed card start makes a
   await placeCashOrder(page).click();
   await expect(page).toHaveURL(/\/orders\/KF-[\d-]+/, { timeout: 20_000 });
   const orderNumber = page.url().match(/KF-[\d-]+/)![0];
-  const order = await apiData<{ payment_method: string }>(
-    page,
-    `/orders/${orderNumber}/?email=${encodeURIComponent(email)}`,
-  );
+  const order = await api<{ payment_method: string }>(page, `/orders/${orderNumber}/`);
   expect(order.payment_method).toBe("COD");
 });
 

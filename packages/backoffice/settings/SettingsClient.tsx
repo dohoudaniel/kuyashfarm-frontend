@@ -71,6 +71,7 @@ const EDITABLE = [
   "packing_cutoff",
   "free_shipping_threshold",
   "cod_enabled",
+  "cod_max_order",
   "guest_checkout_enabled",
   "reservation_minutes",
   "support_phone",
@@ -475,10 +476,23 @@ export default function SettingsClient() {
                         onChange={(e) => field("reservation_minutes", Number(e.target.value))}
                       />
                     </Field>
+                    <Field
+                      label={<Changed text="Largest cash order" on={changed("cod_max_order")} />}
+                      id="cod_max_order"
+                      hint="Delivery and tax included. Above this, only online payment is offered."
+                    >
+                      <AffixInput
+                        name="cod_max_order"
+                        inputMode="decimal"
+                        prefix="₦"
+                        value={draft.cod_max_order ?? ""}
+                        onChange={(e) => field("cod_max_order", e.target.value)}
+                      />
+                    </Field>
                     <div className="space-y-3 sm:col-span-2">
                       <Switch
                         label="Cash on delivery"
-                        description="Customers can pay the driver. Cash orders wait for you to confirm them before they are packed."
+                        description="Signed-in customers with a confirmed email can pay the driver, with at most two unpaid cash orders at a time. Cash orders are confirmed at once."
                         checked={draft.cod_enabled}
                         onChange={(on) => field("cod_enabled", on)}
                       />

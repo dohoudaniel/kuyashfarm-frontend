@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { freshPhone } from "./customer";
 import { hydrated } from "./hydrated";
 import { emailedSubjects, verificationLink } from "./verify-email";
 
@@ -84,7 +85,7 @@ async function fillAddress(page: Page) {
   await page.getByLabel("Street address *").fill("4 Karu Road");
   await page.getByLabel("City *").fill("Karu");
   await page.getByLabel("State *").selectOption("Nasarawa");
-  await page.getByLabel("Phone *").fill("08031234567");
+  await page.getByLabel("Phone *").fill(freshPhone());
   await page.getByLabel(/I accept the/).check();
 }
 

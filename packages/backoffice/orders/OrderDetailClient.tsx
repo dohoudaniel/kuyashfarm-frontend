@@ -46,6 +46,7 @@ import { priceEach } from "../parts/money";
 import { TonePill } from "../parts/TonePill";
 import { useBackofficeRouting } from "../routing";
 import { RefundDialog } from "./RefundDialog";
+import { RefusedDeliveryDialog } from "./RefusedDeliveryDialog";
 import { ShipmentDialog } from "./ShipmentDialog";
 import { REFUNDABLE, STEPS, cancellable, methodLabel, nextStep, owesCash, stageOf, stepOf } from "./stages";
 
@@ -114,7 +115,7 @@ export default function OrderDetailClient({ orderNumber }: { orderNumber: string
   const [error, setError] = useState("");
   const [missing, setMissing] = useState(false);
   const [message, setMessage] = useState("");
-  const [dialog, setDialog] = useState<"cash" | "cancel" | "refund" | "ship" | "van" | null>(null);
+  const [dialog, setDialog] = useState<"cash" | "cancel" | "refund" | "refused" | "ship" | "van" | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -246,6 +247,11 @@ export default function OrderDetailClient({ orderNumber }: { orderNumber: string
       {canRefund && REFUNDABLE.has(listLike.payment_status) && (
         <Button variant="danger-outline" size="sm" disabled={busy} onClick={() => setDialog("refund")}>
           Refund…
+        </Button>
+      )}
+      {canUpdate && cashOwed && listLike.status === "SHIPPED" && (
+        <Button variant="danger-outline" size="sm" disabled={busy} onClick={() => setDialog("refused")}>
+          Refused at the door…
         </Button>
       )}
       {canUpdate && cashOwed && (
@@ -515,6 +521,17 @@ export default function OrderDetailClient({ orderNumber }: { orderNumber: string
         <ShipmentDialog
           order={order}
           ownVan={dialog === "van"}
+          onCancel={() => setDialog(null)}
+          onDone={(text) => {
+            setDialog(null);
+            setMessage(text);
+            void load();
+          }}
+        />
+      )}
+      {dialog === "refused" && (
+        <RefusedDeliveryDialog
+          orderNumber={order.order_number}
           onCancel={() => setDialog(null)}
           onDone={(text) => {
             setDialog(null);

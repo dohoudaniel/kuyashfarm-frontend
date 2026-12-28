@@ -2,7 +2,7 @@ import { test as base, expect, type Browser, type Page } from "@playwright/test"
 
 import { api, call } from "./api";
 import { auditPassword, persona, signIn, signInWithCode } from "./personas";
-import { guestCashOrder } from "./shop";
+import { customerCashOrder } from "./shop";
 import { AUDIT_ADMIN_URL, AUDIT_DRIVER_URL as DRIVER, AUDIT_SITE_URL } from "./stack";
 
 /**
@@ -71,12 +71,12 @@ async function ok(response: Promise<import("@playwright/test").APIResponse>, wha
   return ((await answer.json()) as { data: Record<string, unknown> }).data;
 }
 
-/** Six packed guest orders on a started run for the driver persona; the second is paid. */
+/** Six packed orders on a started run for the driver persona; the second is paid. */
 async function buildRound(browser: Browser, admin: Page): Promise<Round> {
   const orders: string[] = [];
   for (let n = 0; n < 6; n++) {
     const context = await browser.newContext({ baseURL: AUDIT_SITE_URL, storageState: { cookies: [], origins: [] } });
-    orders.push(await guestCashOrder(await context.newPage(), `audit-guest-${stamp}-drive${n}@kuyashfarms.test`));
+    orders.push(await customerCashOrder(await context.newPage(), `audit-guest-${stamp}-drive${n}@kuyashfarms.test`));
     await context.close();
   }
   for (const number of orders) {

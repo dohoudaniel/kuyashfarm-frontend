@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -26,7 +26,10 @@ vi.mock("@kuyash/api/orders", () => ({
 }));
 const getStoreConfig = vi.fn();
 vi.mock("@kuyash/api/cart", () => ({ getStoreConfig: () => getStoreConfig() }));
-const auth = { isAuthenticated: false, isLoading: false };
+const auth: { isAuthenticated: boolean; isLoading: boolean; user?: { is_email_verified: boolean } } = {
+  isAuthenticated: false,
+  isLoading: false,
+};
 vi.mock("@kuyash/auth/AuthContext", () => ({ useAuth: () => ({ ...auth }) }));
 vi.mock("@kuyash/api/guest-order", () => ({ guestEmailFor: () => undefined }));
 vi.mock("@kuyash/site-kit/store/useCartStore", () => ({
@@ -45,7 +48,7 @@ const realLocation = window.location;
 beforeEach(() => {
   vi.clearAllMocks();
   search = "reference=KF-1";
-  Object.assign(auth, { isAuthenticated: false, isLoading: false });
+  Object.assign(auth, { isAuthenticated: false, isLoading: false, user: undefined });
   getStoreConfig.mockResolvedValue({ cod_enabled: true });
 });
 
@@ -118,6 +121,8 @@ describe("the states between paying and paid", () => {
 
 describe("a payment that did not go through", () => {
   beforeEach(() => {
+    // Cash is for signed-in customers (A4 BIZ-5).
+    Object.assign(auth, { isAuthenticated: true, user: { is_email_verified: true } });
     verifyPayment.mockResolvedValue({ order_number: "KF-1", payment_status: "FAILED", status: "PENDING" });
   });
 
@@ -158,6 +163,19 @@ describe("a payment that did not go through", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Pay on delivery instead" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(/waiting for a card payment/);
     expect(screen.getByRole("button", { name: "Try paying again" })).toBeEnabled();
+  });
+
+  it.each([
+    ["a guest", { isAuthenticated: false, user: undefined }],
+    ["a customer whose email is not confirmed", { isAuthenticated: true, user: { is_email_verified: false } }],
+  ])("does not offer cash on delivery to %s (A4 BIZ-5)", async (_who, who) => {
+    Object.assign(auth, who);
+    render(<ConfirmClient />);
+    await screen.findByRole("button", { name: "Try paying again" });
+    await waitFor(() => expect(getStoreConfig).toHaveBeenCalled());
+    await act(async () => {});
+    expect(screen.queryByRole("button", { name: "Pay on delivery instead" })).toBeNull();
+    expect(screen.queryByText(/switch to cash on delivery/)).toBeNull();
   });
 
   it("does not offer cash on delivery where it is not offered", async () => {
@@ -212,6 +230,7 @@ describe("what became of the attempt", () => {
   });
 
   it("says a page left at Paystack was not paid, without claiming it is processing", async () => {
+    Object.assign(auth, { isAuthenticated: true, user: { is_email_verified: true } });
     vi.useFakeTimers({ shouldAdvanceTime: true });
     verifyPayment.mockResolvedValue({ ...unpaid, outcome: "ABANDONED" });
     render(<ConfirmClient />);

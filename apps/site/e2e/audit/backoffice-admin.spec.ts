@@ -5,7 +5,7 @@ import { emailedSubjects } from "../verify-email";
 import { api } from "./api";
 import { tokenLinks } from "./mail";
 import { signInWithCode } from "./personas";
-import { guestCashOrder } from "./shop";
+import { customerCashOrder } from "./shop";
 import { AUDIT_ADMIN_URL as ADMIN, AUDIT_SITE_URL, AUDIT_STAFF_URL as STAFF } from "./stack";
 
 const DELIVERY_SUSPENDED = "Delivery is hidden while the driver app is suspended (owner, 15 December 2026; SUSPENDED_SCREENS).";
@@ -14,10 +14,10 @@ const DELIVERY_SUSPENDED = "Delivery is hidden while the driver app is suspended
  * Area F, the back office as an administrator (spec 25 §5; walked 11 December 2026).
  *
  * Needs the site and the admin app (guide section 8), `seed_audit`, and the
- * delivery rules the guide adds (guest orders go to Nasarawa). The admin signs
+ * delivery rules the guide adds (its orders go to Nasarawa). The admin signs
  * in once, through two-factor, and every test reuses that page.
  *
- * Each run places three guest cash orders (one is cancelled, one delivered,
+ * Each run places four cash orders (one is cancelled, one refused, one delivered,
  * one left on a new planned run), plans a run, sends and withdraws an
  * invitation, and sends one that is accepted, which leaves a new staff account
  * (`audit-invite-<stamp>-accept`, without two-factor). The shared personas are
@@ -52,16 +52,23 @@ const test = base.extend<object, { adminPage: Page }>({
   ],
 });
 
-/** A guest's cash order, placed in a context of its own. */
-async function newGuestOrder(browser: Browser, tag: string): Promise<{ number: string; email: string }> {
+/** A new customer's cash order, placed in a context of its own. */
+async function newCashOrder(browser: Browser, tag: string): Promise<{ number: string; email: string }> {
   const email = `audit-guest-${stamp}-${tag}@kuyashfarms.test`;
   const context = await browser.newContext({ baseURL: AUDIT_SITE_URL, storageState: { cookies: [], origins: [] } });
-  const number = await guestCashOrder(await context.newPage(), email);
+  const number = await customerCashOrder(await context.newPage(), email);
   await context.close();
   return { number, email };
 }
 
 const dialog = (page: Page) => page.getByRole("dialog");
+
+/** Bananas that can be sold, from the staff inventory: the public product's figure is capped. */
+async function bananasFree(page: Page): Promise<number> {
+  type Stock = { results: { product_slug: string; quantity_available: number }[] };
+  const { results } = await api<Stock>(page, "/staff/inventory/?search=Bananas");
+  return results.find((item) => item.product_slug === "bananas")!.quantity_available;
+}
 
 test.describe.configure({ timeout: 120_000 });
 
@@ -92,7 +99,7 @@ test("orders: a tab from the address, and search narrows to one order", async ({
 });
 
 test("an order from placed to delivered: pack, cash, refund, courier, delivered", async ({ adminPage: page, browser }) => {
-  const { number, email } = await newGuestOrder(browser, "life");
+  const { number, email } = await newCashOrder(browser, "life");
   await page.goto(`${ADMIN}/orders/${number}`);
 
   await page.getByRole("button", { name: "Start packing" }).click();
@@ -129,26 +136,45 @@ test("an order from placed to delivered: pack, cash, refund, courier, delivered"
   await expect(page.getByText(`${number} is now delivered.`)).toBeVisible();
 });
 
+test("an order refused at the door is cancelled and its goods go back on sale (A4 BIZ-5)", async ({ adminPage: page, browser }) => {
+  const { number, email } = await newCashOrder(browser, "refused");
+  const before = await bananasFree(page);
+  await page.goto(`${ADMIN}/orders/${number}`);
+  await expect(page.getByRole("button", { name: "Refused at the door…" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Start packing" }).click();
+  await page.getByRole("button", { name: "Mark packed" }).click();
+  await page.getByRole("button", { name: /ship by courier/i }).click();
+  await dialog(page).getByLabel(/^Carrier/).fill("GIG Logistics");
+  await dialog(page).getByLabel(/^Tracking number/).fill(`AUD-${stamp}-R`);
+  await dialog(page).getByRole("button", { name: "Record and mark shipped" }).click();
+
+  await page.getByRole("button", { name: "Refused at the door…" }).click();
+  await dialog(page).getByLabel(/^Why/).fill("Audit: changed their mind");
+  await dialog(page).getByRole("radio", { name: /can be sold again/ }).check();
+  await dialog(page).getByRole("button", { name: "Record and cancel the order" }).click();
+  await expect(page.getByText(`${number} was refused at the door and is cancelled.`)).toBeVisible();
+  await expect(page.getByText(/This order was cancelled/)).toBeVisible();
+  await expect(page.getByRole("button", { name: /record cash/i })).toHaveCount(0);
+  expect(await bananasFree(page)).toBe(before + 1);
+
+  await expect.poll(() => emailedSubjects(email).filter((subject) => /cancel/i.test(subject)).length).toBe(1);
+});
+
 test("cancelling an order releases the stock it held", async ({ adminPage: page, browser }) => {
-  // The staff inventory, not the public product: the public figure is capped.
-  type Stock = { results: { product_slug: string; quantity_available: number }[] };
-  const bananas = async () =>
-    (await api<Stock>(page, "/staff/inventory/?search=Bananas")).results.find((item) => item.product_slug === "bananas")!
-      .quantity_available;
-  const { number } = await newGuestOrder(browser, "cancel");
-  const before = await bananas();
+  const { number } = await newCashOrder(browser, "cancel");
+  const before = await bananasFree(page);
 
   await page.goto(`${ADMIN}/orders/${number}`);
   await page.getByRole("button", { name: "Cancel order" }).click();
   await dialog(page).getByRole("button", { name: "Cancel order" }).click();
   await expect(page.getByText(`${number} is cancelled.`)).toBeVisible();
 
-  expect(await bananas()).toBe(before + 1);
+  expect(await bananasFree(page)).toBe(before + 1);
 });
 
 test("delivery: a run refuses a cancelled order and will not leave with one unpacked", async ({ adminPage: page, browser }) => {
   test.skip(true, DELIVERY_SUSPENDED);
-  const { number } = await newGuestOrder(browser, "run");
+  const { number } = await newCashOrder(browser, "run");
   const cancelled = await api<{ results: { order_number: string }[] }>(page, "/staff/orders/?status=CANCELLED");
   test.skip(cancelled.results.length === 0, "No cancelled order on this stack.");
 

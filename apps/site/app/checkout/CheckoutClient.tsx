@@ -234,12 +234,20 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
   }, [address.state, idempotencyKey]);
 
   const quote = priced?.state === address.state ? priced.quote : null;
+  // Why cash cannot be chosen, in the API's words (A4 BIZ-5). The last total's
+  // answer stands while the next one is worked out, so the choice does not
+  // flicker; paying online is what is left.
+  const cashRule = priced?.quote.cash_on_delivery;
+  const cashRefusal = cashRule && !cashRule.available ? cashRule.reason : "";
+  const method: PaymentMethod = cashRefusal ? "PAYSTACK" : paymentMethod;
   const quoteProblem = !quote && quoteError?.state === address.state ? quoteError.text : "";
 
+  // Not before the session is restored: the API would answer for a guest.
   useEffect(() => {
+    if (sessionLoading) return;
     const timer = setTimeout(() => void refreshQuote(), 300);
     return () => clearTimeout(timer);
-  }, [refreshQuote, cart?.updated_at]);
+  }, [refreshQuote, cart?.updated_at, sessionLoading]);
 
   /**
    * The delivery rules, assembled per attempt.
@@ -331,7 +339,7 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
         {
           email: isAuthenticated ? undefined : email,
           shipping_address: address,
-          payment_method: paymentMethod,
+          payment_method: method,
           customer_notes: notes,
           accept_terms: acceptTerms,
           expected_total: quote.grand_total,
@@ -360,7 +368,7 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
         return;
       }
 
-      if (paymentMethod === "COD") {
+      if (method === "COD") {
         await loadCart();
         router.push(`/orders/${order.order_number}?placed=1`);
         return;
@@ -384,7 +392,7 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
         // A card start that fails leaves the order waiting; choosing cash on
         // delivery then places it as that (P8-C-9), so say so when it is offered.
         const instead =
-          placed && config?.cod_enabled
+          placed && config?.cod_enabled && !cashRefusal
             ? " Your order is saved: you can choose Cash on delivery and place it now."
             : "";
         refuse(err.message + instead);
@@ -694,12 +702,13 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
               <h2 id="checkout-payment" className="mb-4 scroll-mt-28 text-base font-bold text-ink">How you pay</h2>
 
               <div role="radiogroup" aria-labelledby="checkout-payment" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {METHODS.filter((method) => method.value === "PAYSTACK" || config?.cod_enabled).map((method) => (
+                {METHODS.filter(({ value }) => value === "PAYSTACK" || config?.cod_enabled).map(({ value, title, body }) => (
                   <label
-                    key={method.value}
+                    key={value}
                     className={cx(
                       "flex min-h-22 cursor-pointer flex-col gap-1 rounded-input border-2 bg-white p-4 transition-colors",
                       "border-border hover:border-action",
+                      "has-[input:disabled]:cursor-not-allowed has-[input:disabled]:border-dashed has-[input:disabled]:hover:border-border",
                       "has-[input:checked]:border-action has-[input:checked]:bg-brand-bg",
                       "has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-action",
                     )}
@@ -707,19 +716,30 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
                     <input
                       type="radio"
                       name="payment_method"
-                      value={method.value}
-                      checked={paymentMethod === method.value}
-                      onChange={() => setPaymentMethod(method.value)}
+                      value={value}
+                      checked={method === value}
+                      disabled={value === "COD" && cashRefusal !== ""}
+                      onChange={() => setPaymentMethod(value)}
                       className="sr-only"
                     />
-                    <span className="text-base font-bold text-ink">{method.title}</span>
-                    <span className="text-small text-body">{method.body}</span>
+                    <span className={cx("text-base font-bold", value === "COD" && cashRefusal ? "text-body" : "text-ink")}>{title}</span>
+                    <span className="text-small text-body">{value === "COD" && cashRefusal ? cashRefusal : body}</span>
                   </label>
                 ))}
               </div>
 
+              {cashRefusal && config?.cod_enabled && !isAuthenticated && (
+                <p className="mt-3 text-small text-body">
+                  Have an account?{" "}
+                  <Link href="/login?next=/checkout" className="font-semibold text-label underline">
+                    Sign in
+                  </Link>{" "}
+                  and your cart comes with you.
+                </p>
+              )}
+
               <p className="mt-3 text-small text-body">
-                {paymentMethod === "COD"
+                {method === "COD"
                   ? `Have ${quote ? formatPrice(quote.grand_total) : "the total"} ready in cash for the driver.`
                   : "You leave Kuyash for Paystack to pay, then come straight back here. We never see your card."}
               </p>
@@ -845,7 +865,7 @@ export default function CheckoutClient({ delivery }: { delivery: DeliveryInfo | 
                 <Button type="submit" size="md" className="w-full" loading={submitting} disabled={quoting || !quote}>
                   {submitting
                     ? "Placing order…"
-                    : paymentMethod === "COD"
+                    : method === "COD"
                       ? "Place order, pay on delivery"
                       : quote
                         ? `Pay ${formatPrice(quote.grand_total)} with Paystack`

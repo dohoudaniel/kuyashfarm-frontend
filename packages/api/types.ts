@@ -229,6 +229,11 @@ export interface CheckoutQuote {
    * (P8-C-1).
    */
   delivers: boolean;
+  /**
+   * Whether this customer may pay this total in cash, and if not, why, in
+   * words for them (A4 BIZ-5). Absent until the API that sends it is live.
+   */
+  cash_on_delivery?: { available: boolean; reason: string };
 }
 
 export interface ShippingAddressInput {
@@ -362,6 +367,8 @@ export interface StoreConfig {
   /** One source of truth. Never hardcode this in a component again. */
   free_shipping_threshold: string;
   cod_enabled: boolean;
+  /** The largest total payable in cash on delivery (A4 BIZ-5). Decimal string. */
+  cod_max_order?: string;
   guest_checkout_enabled: boolean;
   support_email: string;
   support_phone: string;

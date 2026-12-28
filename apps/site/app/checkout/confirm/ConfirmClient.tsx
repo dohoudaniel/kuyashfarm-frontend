@@ -63,7 +63,7 @@ export default function ConfirmClient() {
   const params = useSearchParams();
   const inShell = useContext(InShell);
   const reloadCart = useCartStore((state) => state.load);
-  const { isLoading: sessionLoading, isAuthenticated } = useAuth();
+  const { isLoading: sessionLoading, isAuthenticated, user } = useAuth();
 
   // Paystack sends both; `reference` is ours, `trxref` is theirs.
   const reference = params.get("reference") ?? params.get("trxref") ?? "";
@@ -75,7 +75,10 @@ export default function ConfirmClient() {
   const [message, setMessage] = useState(reference ? "" : "This link is missing its payment reference.");
   const [attempt, setAttempt] = useState(1);
   const [cashTotal, setCashTotal] = useState("");
-  const [codOffered, setCodOffered] = useState(false);
+  const [codOn, setCodOn] = useState(false);
+  // For signed-in customers with a confirmed email (A4 BIZ-5). The API holds
+  // the other limits, and its reason is shown if it refuses.
+  const codOffered = codOn && isAuthenticated && user?.is_email_verified !== false;
   const [busy, setBusy] = useState<"" | "retry" | "cash">("");
   const [problem, setProblem] = useState("");
   const [email, setEmail] = useState("");
@@ -171,8 +174,8 @@ export default function ConfirmClient() {
     if (outcome !== "failed" && outcome !== "unfinished") return;
     let cancelled = false;
     getStoreConfig().then(
-      (config) => !cancelled && setCodOffered(Boolean(config?.cod_enabled)),
-      () => !cancelled && setCodOffered(false),
+      (config) => !cancelled && setCodOn(Boolean(config?.cod_enabled)),
+      () => !cancelled && setCodOn(false),
     );
     return () => {
       cancelled = true;

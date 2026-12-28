@@ -4,7 +4,7 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 
 import { call } from "./api";
 import { auditPassword, persona, signIn, signInWithCode } from "./personas";
-import { guestCashOrder } from "./shop";
+import { customerCashOrder } from "./shop";
 import {
   AUDIT_ADMIN_URL,
   AUDIT_API_URL,
@@ -99,7 +99,7 @@ test("a guest is refused every back-office and driver call", async ({ request })
 
 test("a customer is refused the back office and the driver's runs, and another customer's order", async ({ browser }) => {
   const guest = await browser.newContext({ baseURL: AUDIT_SITE_URL, storageState: { cookies: [], origins: [] } });
-  const theirs = await guestCashOrder(await guest.newPage(), `audit-guest-${Date.now()}-perm@kuyashfarms.test`);
+  const theirs = await customerCashOrder(await guest.newPage(), `audit-guest-${Date.now()}-perm@kuyashfarms.test`);
   await guest.close();
 
   const page = await signedIn(browser, "customer", false);

@@ -137,6 +137,12 @@ describe("how delivery works", () => {
     expect(delivery()).toHaveTextContent("Pay by card or bank transfer through Paystack, or in cash on delivery.");
   });
 
+  it("says who may pay cash, and up to what (A4 BIZ-5)", async () => {
+    storeConfig.mockResolvedValue({ ...CONFIG, cod_max_order: "50000.00" });
+    await show();
+    expect(delivery()).toHaveTextContent("Cash is for signed-in customers, on orders up to ₦50,000.00.");
+  });
+
   it("offers cash on delivery only when the store has switched it on", async () => {
     storeConfig.mockResolvedValue({ ...CONFIG, cod_enabled: false });
     await show();
