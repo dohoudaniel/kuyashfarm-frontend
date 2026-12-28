@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 
 import { LegalPage, LegalSection } from "@/components/legal/LegalPage";
 import { storeConfig } from "@kuyash/api/store-config";
-import { SITE_CONFIG } from "@/lib/constants";
 import { registrationLabel } from "@/lib/registration";
 import { canonical } from "@/lib/canonical";
 
@@ -35,7 +34,7 @@ export default async function TermsPage() {
       {registration && (
         <LegalSection heading="Who we are">
           <p>
-            {SITE_CONFIG.legalName}, registration number {registration}.
+            Kuyash Integrated Farm, registration number {registration}.
           </p>
         </LegalSection>
       )}

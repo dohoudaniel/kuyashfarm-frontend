@@ -11,6 +11,22 @@
 @source "../backoffice";
 @source "../auth";
 
+/*
+ * The naira sign, cut from Inter 4.001 (SIL Open Font License,
+ * https://github.com/rsms/inter): 1 KB, every weight, one character. Google
+ * keeps it in Inter's 83 KB "Latin extended" file, which every page with a
+ * price then downloaded ahead of its scripts. Listed before Inter below, and
+ * used for this character only. `apps/site/tests/naira-font.test.ts`.
+ */
+@font-face {
+  font-family: "Naira";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: block;
+  src: url("data:font/woff2;base64,d09GMgABAAAAAATcABQAAAAACQwAAARvAAQAQgAAAAAAAAAAAAAAAAAAAAAAAAAAGhQbIBwqP0hWQVJEP01WQVJeBmA/U1RBVIFOJyYANC9sEQgKeIEVMIFwATYCJAMICwYABCAFhSYHIBvIByg+BPCGjOo3RCwKtEP3Uj1eIWq8tQiWS3vVfz4bTeLh/9f+dZ8784KMjollfFY0OWRHLdvW/gfPP/6V9w02gJbUiH8YEBXAEqqILjl90qYyAbKmV2Ll68sOWHhQNCBFaOTyQo0VqdmmftQHDIWU0p9wxCknlmALMPFcs5N/lycCwWP/BwwyTAln+au1VSw0nc4spj2JSsYj3xDNkBohinmWep3MkBrmmbuUsEdJTESdqaouny0QUAEg9DbK0cBiUlnd2MlYclAEUIxWYqlam+zUBdzMZb+FAGrAoMFTKxDQgJAeewNDlCJBgkCjFRJBAGUo0GNzk0/5b/Ig6Qc2z4wKPvD+uG1TS4CqwqItz8x614lGczbOKaCQkb/CDeFIr92mu8dTUEMiB0gAJoyaOnjcJPCPLP24BMp8TSNAPqz9gCYmEgRlyKCGCdCBSvH4V0outk6sARHCFtA5pRQVtYRLlq9aNz23lba6ICBJnskQBCKFMaGnesaZFh0gy00k2U+6T0Qz4j/QM9O0+iySnp01CeZkhyYqVLIMEEAHgtKPvYEKr8tX90btcq2WNLt7d3WIUpAggxrUBNSgoQnk5ASaBEVPme8Q0K4KFUEN4yhTEIoYEfvJNkOIpMAiRCo8JdIQiYh0xH4iA/GTyETqhchCuk9kIwtF5GiPB/GfApCAHDJoAcMwOAIyjWbhTitDK1gZGlo1YcX1Tz85/cVsQeIbv/Kp+qZkPhtWfOTs/YODj93OJ/3CH7q6jPbD95b/L1vD/c0HWk6ob/KYY3Gw04WHFD78bPrZb9avHrkyandEa8bcy0+2meCzw/WocA5YeZhUYTz0mPmHhqDs5MlTq7QRpIsH69CZdaPO4Cob9uPfIU5XOHZ0x8nHE5w6bi+m0VHpMk7n2DfdinvcKHZVjLfTkcsVxU0lTbX+8JgX1fz1Gus8FVxVrKh9qOxff/3zjwx7cF9qd9Xz9+7evHXp2vmjWGPN7ovbFg84q1nvqBPOu+zYfbzff10XHpFYVPANq6xD6RHPprElZ9BY7QuBhsr6pQXkDPv659x47pTC/0XGAj+3XJwDf05dz5SMwq/CChkJCPw+e6lYBpfcqAxLJG2p1EJWINGCukmAWdV9FyE04+AcCQTlOAeJStyAAr1cwlcifRMQoYLMhBRjJRRSzQy1gTTjpRDSTeYGZJgo1ZBpamgCZBkresg2PbQCcoyX1ZBrbugI5BkrJ6CUiXJBX/bq3XcMp/BYwcfGwiogVLpUabKF6mRlEqqOW4CJT6hWPgo7E4NOLhMUYKXw8QsVO2tSgIdfvhQpLGxc5yC9ZAYKlxTxufjhZVtRH7ducjsTiyAnHZ9upt7ZRuEWKlOy1G3NBQgmyXbJTDkMUumL7qM4WNLEzUzhTjjZGPKEn0nyIRmLHqZKFDVw2rhVWZ7x0WkktHGEJiZGNkEuHQnelV1O4WQM2jl1xooDJQ0cWngEfAY6yDtnB5uVTMZMkOsEFJyxvcSf6bipASV3TjEAAAA=") format("woff2");
+  unicode-range: U+20A6;
+}
+
 :root {
   /*
    * The brand palette. All of it.
@@ -47,7 +63,7 @@
 
   /* Font Variables */
   --font-serif: var(--font-playfair);
-  --font-sans: var(--font-inter);
+  --font-sans: "Naira", var(--font-inter);
 
   /*
    * DESIGN's names (ejirocastro/kuyashfarm). Same palette, different words:
@@ -83,7 +99,7 @@
   --color-wheat: var(--wheat);
   --color-cream: var(--cream);
 
-  --font-sans: var(--font-inter);
+  --font-sans: "Naira", var(--font-inter);
   --font-serif: var(--font-playfair);
 
   /* DESIGN's colour utilities: bg-brand, text-dark, border-border, … */
@@ -313,7 +329,7 @@ html {
 body {
   background: var(--cream);
   color: var(--dark);
-  font-family: var(--font-inter), sans-serif;
+  font-family: "Naira", var(--font-inter), sans-serif;
   overflow-x: hidden;
 }
 
