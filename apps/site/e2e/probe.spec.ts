@@ -29,6 +29,10 @@ async function problems(page: Page, path: string): Promise<string[]> {
   await expect(page.locator("main").first()).toBeVisible({ timeout: 20_000 });
   await hydrated(page.locator("body"));
   await page.waitForLoadState("networkidle");
+  // On a busy computer the network can fall quiet between signing in and
+  // fetching the order, and the probe then read the loading placeholder. A
+  // page whose heading never comes is still measured, and still fails.
+  await page.locator("h1").first().waitFor({ timeout: 15_000 }).catch(() => {});
   const result = await probe(page);
   return (Object.keys(result) as (keyof ProbeResult)[]).flatMap((check) =>
     result[check].map((detail) => `${path}: ${check}: ${detail}`),
